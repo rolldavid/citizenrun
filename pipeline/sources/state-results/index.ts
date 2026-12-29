@@ -37,6 +37,7 @@ import { parseContestTerm } from './contest-term.ts';
 import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
+import { asEoResults } from './as-eo.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import {
   arkansasWinnerThreshold,
@@ -77,6 +78,7 @@ import {
 import { expandJointGovernorTallies } from './ticket-split.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
+import { guGecResults } from './gu-gec.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
@@ -101,6 +103,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
+import { moCountyResults } from './mo-county-results.ts';
 import { SOURCE as msSosResults } from './ms.ts';
 import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
@@ -193,6 +196,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AK: [akDoeResults],
   AL: [alSosResults],
   AR: [arResults],
+  AS: [asEoResults],
   AZ: [azSosResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
@@ -201,6 +205,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   DE: [deSosResults],
   FL: [flDosResults],
   GA: [gaSosResults],
+  GU: [guGecResults],
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
@@ -221,7 +226,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ME: [meSosResults],
   MI: [miSosResults],
   MN: [mnSosResults],
-  MO: [moSosResults],
+  MO: [moSosResults, moCountyResults],
   MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],

@@ -104,6 +104,7 @@ type SheetProps = MapSheetProps & {
 function Sheet({
   place,
   offices,
+  more = null,
   groups,
   status,
   emptyText,
@@ -396,6 +397,7 @@ function Sheet({
           >
             <Content
               offices={offices}
+              more={more}
               {...(groups === undefined ? {} : { groups })}
               status={status}
               emptyText={emptyText}

@@ -65,11 +65,11 @@ const MARKS: readonly (Pick<WordmarkProps, 'capHeight'> & { name: string })[] = 
   { name: 'wordmark-rail', capHeight: size.wordmarkCap.rail },
 ];
 
-/** The lockup as the frame draws it: in the phone's bar, in the rail, and its tile alone. */
+/** The lockup as the frame draws it: in the phone's bar, in the rail, and its mark alone. */
 const LOCKUPS: readonly (LockupProps & { name: string })[] = [
   { name: 'lockup-app-bar', form: 'full', capHeight: size.wordmarkCap.appBar },
   { name: 'lockup-rail', form: 'full', capHeight: size.wordmarkCap.rail },
-  { name: 'lockup-tile', form: 'tile', capHeight: size.wordmarkCap.rail },
+  { name: 'lockup-mark', form: 'mark', capHeight: size.wordmarkCap.rail },
 ];
 
 /**
@@ -465,7 +465,7 @@ function Marks({ tone }: { tone: NonNullable<WordmarkProps['tone']> }): JSX.Elem
   );
 }
 
-/** The lockups on the page, then on a gradient, where the mark stands with no tile. */
+/** The lockups on the page, then on a gradient, where the mark is white. */
 function Lockups(): JSX.Element {
   return (
     <>

@@ -1,0 +1,74 @@
+schema_version: 1
+sources:
+  - url: https://www.lavote.gov/docs/rrcc/election-info/03052024_list-of-offices-to-be-filled.pdf?v=2
+    quote: Seven (7) members to be elected from each Assembly District contained either wholly or partially within the
+  - url: https://ocvote.gov/fileadmin/live/PRI2024/Run_21/cumulative.pdf
+    quote: Member, County Central Committee 59th Assembly District - Democratic - Vote for no more than Six
+  - url: https://ocgop.org/leadership/
+    quote: Each District Committee is comprised of six elected members, who are voted upon every four years.
+  - url: https://www.sdvote.com/content/dam/rov/en/election/2024March/CandidateList.pdf
+    quote: DEM CENTRAL COMM - 74TH ASSEMBLY DISTRICT
+  - url: https://www.sandiegorepublicans.org/leadership
+    quote: Supervisorial District 1
+sizes:
+  - state: CA
+    unit_key: party:CA:06037:democratic
+    office_type_id: party-committee
+    seats: 168
+    basis: official_source
+    source: 0
+    derived_from: 24 Assembly Districts wholly or partially in Los Angeles County x 7 elected members per Assembly District = 168 seats
+    arrangement: district
+    grade: A
+    as_of: 2024
+  - state: CA
+    unit_key: party:CA:06037:republican
+    office_type_id: party-committee
+    seats: 168
+    basis: official_source
+    source: 0
+    derived_from: 24 Assembly Districts wholly or partially in Los Angeles County x 7 elected members per Assembly District = 168 seats
+    arrangement: district
+    grade: A
+    as_of: 2024
+  - state: CA
+    unit_key: party:CA:06059:democratic
+    office_type_id: party-committee
+    seats: 54
+    basis: official_source
+    source: 1
+    derived_from: 9 Assembly Districts wholly or partially in Orange County (ADs 59, 64, 67, 68, 70, 71, 72, 73, 74) x 6 elected members per district = 54 seats
+    arrangement: district
+    grade: A
+    as_of: 2024
+  - state: CA
+    unit_key: party:CA:06059:republican
+    office_type_id: party-committee
+    seats: 54
+    basis: official_source
+    source: 2
+    derived_from: 9 Assembly Districts wholly or partially in Orange County (ADs 59, 64, 67, 68, 70, 71, 72, 73, 74) x 6 elected members per district = 54 seats
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: party:CA:06073:democratic
+    office_type_id: party-committee
+    seats: 42
+    basis: official_source
+    source: 3
+    derived_from: 7 Assembly Districts in San Diego County (ADs 74 through 80) x 6 elected members per district = 42 seats
+    arrangement: district
+    grade: A
+    as_of: 2024
+  - state: CA
+    unit_key: party:CA:06073:republican
+    office_type_id: party-committee
+    seats: 45
+    basis: official_source
+    source: 4
+    derived_from: 5 Supervisorial Districts in San Diego County x 9 elected members per Supervisorial District = 45 seats
+    arrangement: district
+    grade: A
+    as_of: 2026
+removals: []

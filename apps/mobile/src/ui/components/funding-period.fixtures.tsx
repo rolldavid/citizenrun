@@ -1,6 +1,8 @@
 import type { ColorToken } from '@/ui/tokens';
 
-import type { FundingFigure, FundingPeriodProps } from './funding-period';
+import type { CampaignTotalsProps } from './campaign-totals';
+import type { FundingPeriodProps } from './funding-period';
+import type { MoneyFact } from './money-facts';
 import type { MoneyRowProps } from './money-row';
 import { STATES as ROWS } from './money-row.fixtures';
 import type { InteractionPreviewState } from './pressable';
@@ -69,39 +71,40 @@ function withBars(rows: readonly MoneyRowProps[], weighed = rows): MoneyRowProps
   );
 }
 
-/** The raised amount as the figure a period leads with. */
-function raisedOf(state: string, over: Partial<FundingFigure> = {}): FundingFigure {
-  return {
-    label: 'Raised, 2025-26',
-    value: '$1,250,000',
-    lines: [RAISED, 'Built from reports through Wednesday, September 30, 2026.'],
-    testID: idOf(state, 'raised'),
-    ...over,
-  };
-}
-
-/** What came from committees and from individuals; an amount that is not known is null. */
-function partsOf(
+/** The campaign at a glance, with what stands behind it. */
+function glanceOf(
   state: string,
-  committees: string | null,
-  individuals: string | null,
-): NonNullable<FundingPeriodProps['figures']>['parts'] {
-  return [
-    {
-      id: 'committees',
-      label: 'From committees',
-      value: committees,
-      lines: [],
-      testID: idOf(state, 'from-committees'),
-    },
-    {
-      id: 'individuals',
-      label: 'Named gifts',
-      value: individuals,
-      lines: [],
-      testID: idOf(state, 'from-individuals'),
-    },
+  over: {
+    label?: string;
+    value?: string;
+    lines?: readonly string[];
+    beside?: CampaignTotalsProps['beside'];
+    committees?: string | null;
+    individuals?: string | null;
+  } = {},
+): CampaignTotalsProps {
+  const fact = (id: string, label: string, value: string | null | undefined): MoneyFact[] =>
+    value === undefined ? [] : [{ id, label, value, testID: idOf(state, `from-${id}`) }];
+  const facts = [
+    ...fact('committees', 'Committees', over.committees),
+    ...fact('individuals', 'Named gifts', over.individuals),
   ];
+  return {
+    raised: { label: over.label ?? 'Raised, 2025-26', value: over.value ?? '$1,250,000' },
+    beside: over.beside ?? [
+      { id: 'spent', label: 'Spent', value: '$905,300', said: 'Spent: $905,300' },
+      { id: 'cash', label: 'Cash on hand', value: '$344,700', said: 'Cash on hand: $344,700' },
+    ],
+    lines: [],
+    day: 'From reports through Wed, Sep 30, 2026',
+    detail: {
+      groups: facts.length === 0 ? [] : [{ id: 'from', heading: 'Where it came from', facts }],
+      lines: over.lines ?? [RAISED],
+      sources: [],
+      labels: { open: 'What is behind these amounts', close: 'Hide what is behind these amounts' },
+    },
+    testID: idOf(state, 'raised'),
+  };
 }
 
 function row(
@@ -283,7 +286,7 @@ function stateGroup(state: string, matched: boolean): Group {
 
 export const STATES = {
   covered: {
-    figures: { total: raisedOf('covered'), parts: partsOf('covered', '$180,000', '$850,000') },
+    glance: glanceOf('covered', { committees: '$180,000', individuals: '$850,000' }),
     totals: [total('individualsTotal', INDIVIDUALS)],
     coverageLine: null,
     groups: [
@@ -342,10 +345,7 @@ export const STATES = {
   },
   // The lead line of committee money, then one quiet line for each kind, in the order sent.
   typeBreakdown: {
-    figures: {
-      total: raisedOf('type-breakdown'),
-      parts: partsOf('type-breakdown', '$180,000', null),
-    },
+    glance: glanceOf('type-breakdown', { committees: '$180,000', individuals: null }),
     totals: [
       total(
         'typeBreakdown',
@@ -376,7 +376,7 @@ export const STATES = {
   },
   // A held "none" in the totals and a held "none" under the heading of spending by others.
   noneHeld: {
-    figures: { total: raisedOf('none-held'), parts: [] },
+    glance: glanceOf('none-held'),
     totals: [
       total('noCommitteeMoney', 'Under review', { underReview: true }),
       total('individualsTotal', INDIVIDUALS),
@@ -394,7 +394,7 @@ export const STATES = {
   },
   // The short list with "Show all", and the one "none" a group may carry, with its report control.
   groupShort: {
-    figures: { total: raisedOf('group-short'), parts: [] },
+    glance: glanceOf('group-short'),
     totals: [],
     coverageLine: null,
     groups: [
@@ -416,21 +416,21 @@ export const STATES = {
   },
   // "Show all" open: the pages so far, rows under the floor in their places, and more to load.
   groupAll: {
-    figures: { total: raisedOf('group-all'), parts: [] },
+    glance: glanceOf('group-all'),
     totals: [],
     coverageLine: null,
     groups: [openGroup('group-all', 'idle', 5)],
     testID: 'gallery.funding-period-group-all',
   },
   groupLoadingMore: {
-    figures: { total: raisedOf('group-loading-more'), parts: [] },
+    glance: glanceOf('group-loading-more'),
     totals: [],
     coverageLine: null,
     groups: [openGroup('group-loading-more', 'loading', 3)],
     testID: 'gallery.funding-period-group-loading-more',
   },
   groupMoreFailed: {
-    figures: { total: raisedOf('group-more-failed'), parts: [] },
+    glance: glanceOf('group-more-failed'),
     totals: [],
     coverageLine: null,
     groups: [openGroup('group-more-failed', 'failed', 3)],
@@ -438,7 +438,7 @@ export const STATES = {
   },
   // Committee money at zero, with its report control; spending by others that could not be checked.
   groupUnchecked: {
-    figures: { total: raisedOf('group-unchecked'), parts: [] },
+    glance: glanceOf('group-unchecked'),
     totals: [
       total('noCommitteeMoney', 'No committee money in 2025-26.', {
         report: REPORT,
@@ -459,7 +459,7 @@ export const STATES = {
   },
   // Opened from a topic line: the named committees' rows, the note under them, and Show all.
   groupTopicRows: {
-    figures: { total: raisedOf('group-topic-rows'), parts: [] },
+    glance: glanceOf('group-topic-rows'),
     totals: [],
     coverageLine: null,
     groups: [
@@ -472,28 +472,24 @@ export const STATES = {
     testID: 'gallery.funding-period-group-topic-rows',
   },
   stateScope: {
-    figures: {
-      total: raisedOf('state-scope', {
-        label: 'Contributions reported',
-        value: '$184,500',
-        lines: [SUMMARY],
-      }),
-      parts: [],
-    },
+    glance: glanceOf('state-scope', {
+      label: 'Contributions reported',
+      value: '$184,500',
+      lines: [SUMMARY],
+      beside: [],
+    }),
     totals: [],
     coverageLine: null,
     groups: [stateGroup('state-scope', false)],
     testID: 'gallery.funding-period-state-scope',
   },
   stateAsFiled: {
-    figures: {
-      total: raisedOf('state-as-filed', {
-        label: 'Contributions reported',
-        value: '$184,500',
-        lines: [SUMMARY],
-      }),
-      parts: [],
-    },
+    glance: glanceOf('state-as-filed', {
+      label: 'Contributions reported',
+      value: '$184,500',
+      lines: [SUMMARY],
+      beside: [],
+    }),
     totals: [AS_FILED],
     coverageLine: null,
     groups: [stateGroup('state-as-filed', true)],
@@ -524,7 +520,7 @@ export const STATES = {
     testID: 'gallery.funding-period-bundled',
   },
   platformTotal: {
-    figures: { total: raisedOf('platform-total'), parts: [] },
+    glance: glanceOf('platform-total'),
     totals: [
       total('individualsTotal', INDIVIDUALS),
       total(
@@ -541,7 +537,7 @@ export const STATES = {
   // How the campaign spent, as filed: each purpose's subtotal begins its payments, with room over
   // it in place of a rule, and the people paid stand last as one total with no name.
   spending: {
-    figures: { total: raisedOf('spending'), parts: [] },
+    glance: glanceOf('spending'),
     totals: [],
     coverageLine: null,
     groups: [
@@ -582,13 +578,12 @@ export const STATES = {
   // The largest and the smallest amounts beside each other, under the longest name, and one of the
   // two sources not known.
   extremes: {
-    figures: {
-      total: raisedOf('extremes', {
-        value: '$1,250,000,000',
-        lines: ["Dana Fixture's campaign reported raising $1,250,000,000 in 2025-26."],
-      }),
-      parts: partsOf('extremes', '$180,000,000', null),
-    },
+    glance: glanceOf('extremes', {
+      value: '$1,250,000,000',
+      lines: ["Dana Fixture's campaign reported raising $1,250,000,000 in 2025-26."],
+      committees: '$180,000,000',
+      individuals: null,
+    }),
     totals: [],
     coverageLine: null,
     groups: [

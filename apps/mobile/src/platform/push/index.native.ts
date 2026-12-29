@@ -268,6 +268,14 @@ export const push: Push = {
   setForegroundFilter: (filter) => {
     foregroundFilter = filter;
   },
+
+  clearDelivered: async () => {
+    try {
+      await Notifications.dismissAllNotificationsAsync();
+    } catch {
+      // They stay; what they open asks for the person's own session.
+    }
+  },
 };
 
 export type * from './types';

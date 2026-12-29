@@ -101,10 +101,16 @@ export type CountyOfficeFamily =
   | 'County Surveyor'
   | 'County Clerk'
   | 'County Treasurer'
+  | 'County Collector'
+  | 'County Assessor'
   | 'County Executive'
   | 'County Legislature'
   | 'County Attorney'
   | 'County Auditor'
+  | 'Circuit Clerk'
+  | 'Public Administrator'
+  | 'Director of Elections'
+  | 'Associate Circuit Judge'
   | 'Sheriff'
   | 'Coroner'
   | 'Township Clerk'
@@ -244,7 +250,7 @@ export function classifyCountyOffice(rawOffice: string): CountyOfficeFamily | nu
   }
 
   if (
-    /\b(?:county\s+commissioner|board\s+of\s+county\s+commissioners|county\s+commission|county\s+supervisor|board\s+of\s+supervisors)\b/iu.test(
+    /\b(?:presiding\s+commissioner|county\s+commissioner|(?:eastern|western)\s+(?:district\s+)?commissioner|board\s+of\s+county\s+commissioners|county\s+commission|county\s+council(?:\s+member)?|county\s+supervisor|board\s+of\s+supervisors)\b/iu.test(
       text,
     )
   ) {
@@ -256,8 +262,17 @@ export function classifyCountyOffice(rawOffice: string): CountyOfficeFamily | nu
   if (/\bcounty\s+executive\b/iu.test(text)) {
     return 'County Executive';
   }
+  if (/\bdirector\s+of\s+elections\b/iu.test(text)) {
+    return 'Director of Elections';
+  }
   if (/\b(?:county\s+surveyor|surveyor)\b/iu.test(text)) {
     return 'County Surveyor';
+  }
+  if (
+    /\b(?:circuit\s+clerk|clerk\s+of\s+the\s+circuit\s+court)\b/iu.test(text) &&
+    !/\brecorder\b/iu.test(text)
+  ) {
+    return 'Circuit Clerk';
   }
   if (
     /\b(?:county\s+recorder|recorder\s+of\s+deeds|clerk[\s/-]+recorder|assessor[\s/-]+recorder|assessor[\s/-]+county\s+clerk[\s/-]+recorder|county\s+clerk[\s/-]+recorder)\b/iu.test(
@@ -266,20 +281,35 @@ export function classifyCountyOffice(rawOffice: string): CountyOfficeFamily | nu
   ) {
     return 'County Recorder';
   }
-  if (/\b(?:county\s+clerk)\b/iu.test(text)) {
+  if (/\b(?:county\s+clerk|clerk\s+of\s+the\s+county\s+commission)\b/iu.test(text)) {
     return 'County Clerk';
   }
   if (/\btownship\s+clerk\b/iu.test(text) || /\bclerk\b.*\btownship\b/iu.test(text)) {
     return 'Township Clerk';
   }
-  if (/\bcounty\s+treasurer\b/iu.test(text)) {
+  if (
+    /\b(?:collector[\s-]+treasurer|collector\s+of\s+revenue|county\s+collector)\b/iu.test(text) ||
+    /^collector$/iu.test(text)
+  ) {
+    return 'County Collector';
+  }
+  if (/\b(?:county\s+treasurer|treasurer)\b/iu.test(text)) {
     return 'County Treasurer';
   }
-  if (/\bcounty\s+attorney\b/iu.test(text)) {
+  if (/\b(?:county\s+assessor|assessor)\b/iu.test(text)) {
+    return 'County Assessor';
+  }
+  if (/\b(?:county\s+attorney|prosecuting\s+attorney)\b/iu.test(text)) {
     return 'County Attorney';
   }
-  if (/\bcounty\s+auditor\b/iu.test(text)) {
+  if (/\b(?:county\s+auditor|auditor)\b/iu.test(text)) {
     return 'County Auditor';
+  }
+  if (/\bpublic\s+administrator\b/iu.test(text)) {
+    return 'Public Administrator';
+  }
+  if (/\bassociate\s+circuit\s+judge\b/iu.test(text)) {
+    return 'Associate Circuit Judge';
   }
   if (/\b(?:county\s+)?sheriff\b/iu.test(text)) {
     return 'Sheriff';
@@ -294,6 +324,38 @@ export function classifyCountyOffice(rawOffice: string): CountyOfficeFamily | nu
     return 'Appraisal District Director';
   }
   return null;
+}
+
+/** Strips leading report title/banner lines before the actual CSV header row. */
+function stripCsvBannerLines(raw: string): string {
+  const lines = raw.replace(/^\uFEFF/u, '').split(/\r?\n/u);
+  const headerIdx = lines.findIndex((line) => {
+    const lowered = line.toLowerCase();
+    return (
+      lowered.includes(',') &&
+      /\b(?:office|contest|race)\b/u.test(lowered) &&
+      /\b(?:candidate|choice)\b/u.test(lowered)
+    );
+  });
+  if (headerIdx > 0) {
+    return lines.slice(headerIdx).join('\n');
+  }
+  return lines.join('\n');
+}
+
+const INLINE_PARTY_RE =
+  /^(?<name>.+?)\s*\((?<party>REP|DEM|LIB|GRN|CON|IND|NP|Republican|Democratic|Libertarian|Nonpartisan)\)\s*$/iu;
+
+function splitInlineCandidateParty(
+  rawCandidate: string,
+  rawParty: string,
+): { readonly candidate: string; readonly party: string } {
+  if (rawParty !== '') return { candidate: rawCandidate, party: rawParty };
+  const m = INLINE_PARTY_RE.exec(rawCandidate);
+  if (m?.groups?.['name'] && m.groups['party']) {
+    return { candidate: m.groups['name'].trim(), party: m.groups['party'].trim() };
+  }
+  return { candidate: rawCandidate, party: rawParty };
 }
 
 function normalizeCounty(raw: string): string | null {
@@ -327,7 +389,7 @@ export function parseOpenElectionsCountyCsv(
     readonly verifiedByPrimary?: boolean | undefined;
   },
 ): OpenElectionsCountyParseResult {
-  const cleanedCsv = csvText.replace(/^\uFEFF/u, '');
+  const cleanedCsv = stripCsvBannerLines(csvText);
   if (cleanedCsv.trim() === '') {
     throw new ResultsFormatError(SOURCE_NAME, 'OpenElections CSV payload is empty');
   }
@@ -364,7 +426,7 @@ export function parseOpenElectionsCountyCsv(
   let droppedWriteIns = 0;
 
   for (const record of records) {
-    const rawOffice = getCol(record, ['office', 'contest', 'race']);
+    const rawOffice = getCol(record, ['office', 'contest', 'contest_name', 'contestname', 'race']);
     const family = classifyCountyOffice(rawOffice);
     if (family === null) continue;
 
@@ -374,8 +436,20 @@ export function parseOpenElectionsCountyCsv(
 
     const rawDistrict = getCol(record, ['district', 'seat']);
     const district = rawDistrict !== '' ? rawDistrict : null;
-    const rawCandidate = getCol(record, ['candidate', 'candidate_name', 'choice']);
-    const rawParty = getCol(record, ['party', 'party_name']);
+    const rawCandidateField = getCol(record, [
+      'candidate',
+      'candidate_name',
+      'candidatename',
+      'candidatechoice',
+      'choice_name',
+      'choicename',
+      'choice',
+    ]);
+    const rawPartyField = getCol(record, ['party', 'party_name']);
+    const { candidate: rawCandidate, party: rawParty } = splitInlineCandidateParty(
+      rawCandidateField,
+      rawPartyField,
+    );
 
     if (
       looksPersonal(rawCandidate) ||
@@ -640,7 +714,7 @@ export function parseOpenElectionsCountyTallies(
     readonly provenance?: CountyResultProvenance | undefined;
   },
 ): readonly ContestTally[] {
-  const cleanedCsv = csvText.replace(/^\uFEFF/u, '');
+  const cleanedCsv = stripCsvBannerLines(csvText);
   if (cleanedCsv.trim() === '') {
     throw new ResultsFormatError(SOURCE_NAME, 'OpenElections CSV payload is empty');
   }
@@ -672,7 +746,7 @@ export function parseOpenElectionsCountyTallies(
   const contests = new Map<string, ContestAgg>();
 
   for (const record of records) {
-    const rawOffice = getCol(record, ['office', 'contest', 'race']);
+    const rawOffice = getCol(record, ['office', 'contest', 'contest_name', 'contestname', 'race']);
     const family = classifyCountyOffice(rawOffice);
     if (family === null) continue;
 
@@ -682,8 +756,20 @@ export function parseOpenElectionsCountyTallies(
 
     const rawDistrict = getCol(record, ['district', 'seat']);
     const district = rawDistrict !== '' ? rawDistrict : null;
-    const rawCandidate = getCol(record, ['candidate', 'candidate_name', 'choice']);
-    const rawParty = getCol(record, ['party', 'party_name']);
+    const rawCandidateField = getCol(record, [
+      'candidate',
+      'candidate_name',
+      'candidatename',
+      'candidatechoice',
+      'choice_name',
+      'choicename',
+      'choice',
+    ]);
+    const rawPartyField = getCol(record, ['party', 'party_name']);
+    const { candidate: rawCandidate, party: rawParty } = splitInlineCandidateParty(
+      rawCandidateField,
+      rawPartyField,
+    );
 
     if (
       looksPersonal(rawCandidate) ||

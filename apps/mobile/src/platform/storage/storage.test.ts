@@ -97,13 +97,33 @@ class FixtureArea {
   }
 }
 
+const OWNER = '01890000-0000-7000-8000-000000004001';
+const OTHER = '01890000-0000-7000-8000-000000004002';
+
+/** The person who is here, for the storage loaded last and for every one before it. */
+let person: string | null = OWNER;
+
+async function sayWhoIsHere(): Promise<void> {
+  const generation = await import('@/lib/session-generation');
+  generation.readSessionPersonWith(() =>
+    person === null ? null : { id: person, signedInAt: NOW.toISOString() },
+  );
+}
+
+/** What the device holds for a value a person wrote. */
+function owned(value: unknown, owner = OWNER): { owner: string; value: unknown } {
+  return { owner, value };
+}
+
 async function freshNative(): Promise<AppStorage> {
   vi.resetModules();
+  await sayWhoIsHere();
   return (await vi.importActual<typeof NativeIndex>('./index.native')).storage;
 }
 
 async function freshWeb(): Promise<AppStorage> {
   vi.resetModules();
+  await sayWhoIsHere();
   return (await vi.importActual<typeof WebIndex>('./index.web')).storage;
 }
 
@@ -132,6 +152,7 @@ let local: FixtureArea;
 let session: FixtureArea;
 
 beforeEach(() => {
+  person = OWNER;
   fs.files.clear();
   fs.writes.length = 0;
   fs.nextWrites.length = 0;
@@ -468,8 +489,8 @@ describe('draft:post', () => {
 
   it('expiry rules', async () => {
     vi.setSystemTime(NOW);
-    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': draftAt(31) }));
-    local.setItem('s1:draft:post', JSON.stringify(draftAt(31)));
+    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': owned(draftAt(31)) }));
+    local.setItem('s1:draft:post', JSON.stringify(owned(draftAt(31))));
     const native = await freshNative();
     await native.hydrate();
     expect(native.get('draft:post')).toBeNull();
@@ -480,8 +501,8 @@ describe('draft:post', () => {
     expect(web.get('draft:post')).toBeNull();
     expect(local.getItem('s1:draft:post')).toBeNull();
 
-    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': draftAt(30) }));
-    local.setItem('s1:draft:post', JSON.stringify(draftAt(30)));
+    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': owned(draftAt(30)) }));
+    local.setItem('s1:draft:post', JSON.stringify(owned(draftAt(30))));
     const nativeAgain = await freshNative();
     await nativeAgain.hydrate();
     expect(nativeAgain.get('draft:post')).toEqual(draftAt(30));
@@ -500,8 +521,8 @@ describe('draft:post', () => {
     const noInstant = { text: 'fixture caption' };
     const numberText = { text: 4, savedAt: NOW.toISOString() };
     for (const stored of [noInstant, numberText]) {
-      fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': stored }));
-      local.setItem('s1:draft:post', JSON.stringify(stored));
+      fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': owned(stored) }));
+      local.setItem('s1:draft:post', JSON.stringify(owned(stored)));
       const native = await freshNative();
       await native.hydrate();
       expect(native.get('draft:post')).toBeNull();
@@ -544,7 +565,7 @@ describe('draft:post', () => {
       expect(storage.get('draft:post')?.text).toBe('short \u{1F5F3}');
     }
     const onWeb: unknown = JSON.parse(local.getItem('s1:draft:post') ?? 'null');
-    expect(onWeb).toEqual({ text: 'short \u{1F5F3}', savedAt: NOW.toISOString() });
+    expect(onWeb).toEqual(owned({ text: 'short \u{1F5F3}', savedAt: NOW.toISOString() }));
   });
 
   it('the fake keeps no draft text', async () => {
@@ -587,7 +608,7 @@ describe('the phone file of the drafts', () => {
       first.set('draft:post', newer);
       await first.flush();
       expect(storedFile()).toEqual({ theme: 'dark' });
-      expect(storedFile(name)).toEqual({ [KEY]: newer, 'draft:post': newer });
+      expect(storedFile(name)).toEqual({ [KEY]: owned(newer), 'draft:post': owned(newer) });
       expect([...fs.files.keys()].sort()).toEqual([FILE_NAME, name].sort());
 
       const second = await freshNative();
@@ -601,33 +622,36 @@ describe('the phone file of the drafts', () => {
   });
 
   it('moves the drafts an earlier version kept with the settings', async () => {
-    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old, 'draft:post': old }));
-    fs.files.set(IOS_DRAFTS_FILE, JSON.stringify({ [KEY]: newer }));
+    fs.files.set(
+      FILE_NAME,
+      JSON.stringify({ theme: 'dark', [KEY]: owned(old), 'draft:post': owned(old) }),
+    );
+    fs.files.set(IOS_DRAFTS_FILE, JSON.stringify({ [KEY]: owned(newer) }));
     const native = await freshNative();
     await native.hydrate();
     expect(native.get(KEY)).toEqual(newer);
     expect(native.get('draft:post')).toEqual(old);
     await native.flush();
     expect(storedFile()).toEqual({ theme: 'dark' });
-    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: newer, 'draft:post': old });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: owned(newer), 'draft:post': owned(old) });
   });
 
   it('an old draft stays where it is until its own file is written', async () => {
-    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old }));
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: owned(old) }));
     fs.nextWrites.push(() => Promise.reject(new Error('disk full')));
     const native = await freshNative();
     await native.hydrate();
     expect(await rejection(native.flush())).toMatchObject({ code: 'storage.write_failed' });
-    expect(storedFile()).toEqual({ theme: 'dark', [KEY]: old });
+    expect(storedFile()).toEqual({ theme: 'dark', [KEY]: owned(old) });
     // The next change tries again and finishes the move.
     native.set('theme', 'light');
     await native.flush();
     expect(storedFile()).toEqual({ theme: 'light' });
-    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: old });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: owned(old) });
   });
 
   it('clearUserData takes old drafts off the phone even when their own file fails', async () => {
-    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old }));
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: owned(old) }));
     const fails = () => Promise.reject(new Error('disk full'));
     fs.nextWrites.push(fails, fails);
     const native = await freshNative();
@@ -665,16 +689,16 @@ describe('draft:message', () => {
     vi.setSystemTime(NOW);
     fs.files.set(
       FILE_NAME,
-      JSON.stringify({ 'draft:message:abc': draftAt(0), [FIRST_KEY]: draftAt(0) }),
+      JSON.stringify({ 'draft:message:abc': owned(draftAt(0)), [FIRST_KEY]: owned(draftAt(0)) }),
     );
-    local.setItem('s1:draft:message:abc', JSON.stringify(draftAt(0)));
-    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(draftAt(0)));
+    local.setItem('s1:draft:message:abc', JSON.stringify(owned(draftAt(0))));
+    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(owned(draftAt(0))));
     const native = await freshNative();
     await native.hydrate();
     expect(native.get(FIRST_KEY)).toEqual(draftAt(0));
     await native.flush();
     expect(storedFile()).toEqual({});
-    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [FIRST_KEY]: draftAt(0) });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [FIRST_KEY]: owned(draftAt(0)) });
     const web = await freshWeb();
     await web.hydrate();
     expect(web.get(FIRST_KEY)).toEqual(draftAt(0));
@@ -686,17 +710,17 @@ describe('draft:message', () => {
     vi.setSystemTime(NOW);
     fs.files.set(
       FILE_NAME,
-      JSON.stringify({ [FIRST_KEY]: draftAt(31), [SECOND_KEY]: draftAt(29) }),
+      JSON.stringify({ [FIRST_KEY]: owned(draftAt(31)), [SECOND_KEY]: owned(draftAt(29)) }),
     );
-    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(draftAt(31)));
-    local.setItem(`s1:${SECOND_KEY}`, JSON.stringify(draftAt(29)));
+    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(owned(draftAt(31))));
+    local.setItem(`s1:${SECOND_KEY}`, JSON.stringify(owned(draftAt(29))));
     const native = await freshNative();
     await native.hydrate();
     expect(native.get(FIRST_KEY)).toBeNull();
     expect(native.get(SECOND_KEY)).toEqual(draftAt(29));
     await native.flush();
     expect(storedFile()).toEqual({});
-    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [SECOND_KEY]: draftAt(29) });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [SECOND_KEY]: owned(draftAt(29)) });
     const web = await freshWeb();
     await web.hydrate();
     expect(web.get(FIRST_KEY)).toBeNull();
@@ -878,5 +902,184 @@ describe('nudge dismissals and the announcement bar', () => {
     fake.clearUserData();
     expect(fake.get(DISMISSAL)).toBe(NOW.toISOString());
     storageFake.reset();
+  });
+});
+
+describe('what a person wrote is theirs', () => {
+  const MESSAGE_KEY = 'draft:message:01890000-0000-7000-8000-000000004204';
+  const UNREAD_KEY = 'draft:message:01890000-0000-7000-8000-000000004205';
+  const draft = { text: 'fixture private words', savedAt: NOW.toISOString() };
+
+  beforeEach(() => {
+    vi.setSystemTime(NOW);
+  });
+
+  /** Every value of the browser store in one text, to look for what must not be there. */
+  function everythingStored(): string {
+    return JSON.stringify([...local.map, ...session.map]);
+  }
+
+  it('is not given to the next person, and comes back to its own after a restart', async () => {
+    for (const fresh of [freshNative, freshWeb]) {
+      person = OWNER;
+      const first = await fresh();
+      await first.hydrate();
+      first.set('draft:post', draft);
+      first.set(MESSAGE_KEY, draft);
+      first.set('emoji.recent', ['\u{1F389}']);
+      await first.flush();
+
+      const second = await fresh();
+      await second.hydrate();
+      person = null; // Me has not come yet
+      expect(second.get('draft:post')).toBeNull();
+      person = OTHER;
+      expect(second.get('draft:post')).toBeNull();
+      expect(second.get(MESSAGE_KEY)).toBeNull();
+      expect(second.get('emoji.recent')).toBeNull();
+      person = OWNER;
+      expect(second.get('draft:post')).toEqual(draft);
+      expect(second.get(MESSAGE_KEY)).toEqual(draft);
+      expect(second.get('emoji.recent')).toEqual(['\u{1F389}']);
+    }
+  });
+
+  it('a draft of an earlier version names nobody and goes at the start', async () => {
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', 'draft:post': draft }));
+    local.setItem('s1:draft:post', JSON.stringify(draft));
+    local.setItem(`s1:${MESSAGE_KEY}`, JSON.stringify(draft));
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      expect(storage.get('draft:post')).toBeNull();
+      await storage.flush();
+    }
+    expect(everythingStored()).not.toContain('fixture private words');
+    expect(storedFile()).toEqual({ theme: 'dark' });
+  });
+
+  it('is refused while nobody is known to be here', async () => {
+    person = null;
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set('draft:post', draft);
+      person = OWNER;
+      expect(storage.get('draft:post')).toBeNull();
+      person = null;
+      await storage.flush();
+    }
+    expect(everythingStored()).not.toContain('fixture private words');
+  });
+
+  it('dropOthersData removes what is not the property of who is here, and nothing else', async () => {
+    for (const fresh of [freshNative, freshWeb]) {
+      person = OTHER;
+      const storage = await fresh();
+      await storage.hydrate();
+      storage.set('theme', 'dark');
+      storage.set('draft:post', draft);
+      person = OWNER;
+      storage.set(MESSAGE_KEY, draft);
+      storage.set('share.waiting', {
+        type: 'office',
+        key: 'one',
+        path: '/office/fixture',
+        note: 'Worth a look.',
+        savedAt: NOW.toISOString(),
+      });
+      storage.dropOthersData();
+      expect(storage.get(MESSAGE_KEY)).toEqual(draft);
+      expect(storage.get('theme')).toBe('dark');
+      expect(storage.get('share.waiting')).not.toBeNull();
+      person = OTHER;
+      expect(storage.get('draft:post')).toBeNull();
+      person = null;
+      storage.dropOthersData();
+      person = OWNER;
+      expect(storage.get(MESSAGE_KEY)).toBeNull();
+      storage.remove('share.waiting');
+    }
+    expect(everythingStored()).not.toContain('fixture private words');
+  });
+
+  it('two tabs: logging out in one takes what the other wrote, and leaves the rest', async () => {
+    local.setItem('elsewhere', 'kept');
+    const first = await freshWeb();
+    const second = await freshWeb();
+    await first.hydrate();
+    await second.hydrate();
+    first.set('theme', 'dark');
+    second.set('draft:post', draft);
+    second.set(UNREAD_KEY, draft);
+
+    first.clearUserData();
+    first.announceSession(null);
+
+    expect(everythingStored()).not.toContain('fixture private words');
+    expect(local.getItem('elsewhere')).toBe('kept');
+    expect(local.getItem('s1:theme')).toBe('"dark"');
+    // The other tab may still hold a write that waited.
+    expect(second.isSessionElsewhere()).toBe(true);
+    second.set('draft:post', draft);
+    expect(everythingStored()).not.toContain('fixture private words');
+    const reloaded = await freshWeb();
+    await reloaded.hydrate();
+    expect(reloaded.get('draft:post')).toBeNull();
+    expect(reloaded.isSessionElsewhere()).toBe(false);
+  });
+
+  it('a tab that slept through a change of person takes nothing of the new one', async () => {
+    const asleep = await freshWeb();
+    await asleep.hydrate();
+    asleep.set('draft:post', draft);
+    const awake = await freshWeb();
+    await awake.hydrate();
+    awake.clearUserData();
+    awake.announceSession(null);
+    person = OTHER;
+    awake.announceSession(null);
+    const theirs = { ...draft, text: 'fixture words of the next' };
+    awake.set('draft:post', theirs);
+
+    person = OWNER; // as the tab that slept still believes
+    asleep.remove('draft:post');
+    asleep.dropOthersData();
+    asleep.clearUserData();
+
+    person = OTHER;
+    expect(local.getItem('s1:draft:post')).toBe(JSON.stringify(owned(theirs, OTHER)));
+    const reloaded = await freshWeb();
+    await reloaded.hydrate();
+    expect(reloaded.get('draft:post')).toEqual(theirs);
+  });
+
+  it('a browser that refuses a write still lets go of what it holds', async () => {
+    const storage = await freshWeb();
+    await storage.hydrate();
+    storage.set('draft:post', draft);
+    local.throwOnSet = true;
+    storage.set('theme', 'dark');
+    storage.clearUserData();
+    expect(everythingStored()).not.toContain('fixture private words');
+  });
+
+  it('a tab hears of the change once, at once or when it is shown again', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    vi.stubGlobal('document', new EventTarget());
+    const first = await freshWeb();
+    const second = await freshWeb();
+    await first.hydrate();
+    await second.hydrate();
+    const heard = vi.fn();
+    const own = vi.fn();
+    second.onSessionChangedElsewhere(heard);
+    first.onSessionChangedElsewhere(own);
+    page.dispatchEvent(new Event('focus'));
+    expect(heard).not.toHaveBeenCalled();
+    first.announceSession(null);
+    page.dispatchEvent(new Event('pageshow'));
+    page.dispatchEvent(new Event('storage'));
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(own).not.toHaveBeenCalled();
   });
 });

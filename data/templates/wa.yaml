@@ -8037,6 +8037,8 @@ special_districts:
         - census:136284
         - census:136289
         - census:136290
+        - census:136324
+        - census:136325
         - census:136340
         - census:140705
         - census:140736
@@ -8098,12 +8100,8 @@ special_districts:
         - 63 - FLOOD CONTROL
       name_patterns:
         - ^lexington flood control zone district$
-        - ^wahkiakum county (?:consolidated )?diking district (?:no\.?\s*)?[15]$
         - ^grays river flood control district$
         - ^grays river habitat enhancement district$
-      extra_unit_keys:
-        - census:136324
-        - census:136325
     offices:
       - key: diking-flood-commissioner
         office_type: special-district-other

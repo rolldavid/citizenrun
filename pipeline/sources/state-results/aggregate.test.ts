@@ -1666,4 +1666,80 @@ describe('majority winner requirement (runoff hold)', () => {
       ).toBe(true);
     }
   });
+
+  it('honors official winner marks exclusively when fewer marks than seats exist and ignores ties among unmarked losers', () => {
+    // 7-seat contest with only 3 officially marked winners and low-vote tied unmarked write-ins:
+    // take ONLY the 3 marked winners, never promote unmarked losers, and never drop as a tie.
+    const partialMarked: ContestTally = {
+      contestName: 'Justice of the Peace',
+      districtText: 'Shoreham town',
+      jurisdictionText: 'Shoreham town',
+      partyText: null,
+      electionLabel: 'General Election',
+      magnitude: 7,
+      writeInTotal: 15,
+      certifiedWinners: ['Alice Marked', 'Bob Marked', 'Carol Marked'],
+      candidates: [
+        {
+          name: 'Alice Marked',
+          partyText: 'Democratic',
+          votes: 320,
+          writeIn: false,
+          isWinner: true,
+        },
+        { name: 'Bob Marked', partyText: 'Republican', votes: 290, writeIn: false, isWinner: true },
+        {
+          name: 'Carol Marked',
+          partyText: 'Democratic',
+          votes: 275,
+          writeIn: false,
+          isWinner: true,
+        },
+        { name: 'Dan Writein', partyText: null, votes: 14, writeIn: true, isWinner: false },
+        { name: 'Eve Writein', partyText: null, votes: 8, writeIn: true, isWinner: false },
+        { name: 'Frank Writein', partyText: null, votes: 5, writeIn: true, isWinner: false },
+        { name: 'Grace Writein', partyText: null, votes: 5, writeIn: true, isWinner: false },
+        { name: 'Henry Writein', partyText: null, votes: 5, writeIn: true, isWinner: false },
+      ],
+    };
+    const res = row(
+      build(partialMarked, 7, { officeSlug: 'vt-justice-of-the-peace-shoreham-town' }),
+    );
+    expect(res.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice Marked',
+      'Bob Marked',
+      'Carol Marked',
+    ]);
+    expect(res.candidates?.some((c) => c.name === 'Dan Writein')).toBe(false);
+    expect(res.winner_votes).toBe(275);
+
+    // Same rule when winner marks are supplied via candidate `isWinner` flags alone (no certifiedWinners array).
+    const flagOnlyMarked: ContestTally = {
+      contestName: 'Justice of the Peace',
+      districtText: 'Wallingford town',
+      jurisdictionText: 'Wallingford town',
+      partyText: null,
+      electionLabel: 'General Election',
+      magnitude: 10,
+      writeInTotal: 0,
+      candidates: [
+        { name: 'Winner One', partyText: 'Democratic', votes: 410, writeIn: false, isWinner: true },
+        { name: 'Winner Two', partyText: 'Republican', votes: 390, writeIn: false, isWinner: true },
+        { name: 'Loser Tied A', partyText: null, votes: 12, writeIn: false, isWinner: false },
+        { name: 'Loser Tied B', partyText: null, votes: 12, writeIn: false, isWinner: false },
+      ],
+    };
+    const flagRes = row(
+      build(flagOnlyMarked, 10, { officeSlug: 'vt-justice-of-the-peace-wallingford-town' }),
+    );
+    expect(flagRes.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Winner One',
+      'Winner Two',
+    ]);
+    expect(flagRes.candidates?.filter((c) => !c.winner).map((c) => c.name)).toEqual([
+      'Loser Tied A',
+      'Loser Tied B',
+    ]);
+    expect(flagRes.margin_votes).toBe(378);
+  });
 });

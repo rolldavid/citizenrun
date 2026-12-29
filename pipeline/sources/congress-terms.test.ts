@@ -257,6 +257,47 @@ describe('memberTerms', () => {
   it('a member with no terms has none', () => {
     expect(memberTerms({ bioguide: 'Z000005', terms: [] })).toBeNull();
   });
+
+  it('corrects the Puerto Rico Resident Commissioner two-year YAML end to the statutory four-year term (48 U.S.C. 891)', () => {
+    const pr = memberTerms({
+      bioguide: 'H001103',
+      terms: [
+        {
+          type: 'rep',
+          start: '2025-01-03',
+          end: '2027-01-03',
+          state: 'PR',
+          district: 0,
+          senateClass: null,
+        },
+      ],
+    });
+    expect(pr).toEqual({
+      since: '2025-01-03',
+      termEnd: '2029-01-03',
+      currentStart: '2025-01-03',
+    });
+
+    // Other territory delegates serve standard two-year House terms and are unchanged.
+    const gu = memberTerms({
+      bioguide: 'M001219',
+      terms: [
+        {
+          type: 'rep',
+          start: '2025-01-03',
+          end: '2027-01-03',
+          state: 'GU',
+          district: 0,
+          senateClass: null,
+        },
+      ],
+    });
+    expect(gu).toEqual({
+      since: '2025-01-03',
+      termEnd: '2027-01-03',
+      currentStart: '2025-01-03',
+    });
+  });
 });
 
 describe('loadCongressTerms', () => {

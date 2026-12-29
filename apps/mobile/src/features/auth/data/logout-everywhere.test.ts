@@ -6,7 +6,8 @@ import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stu
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
 
-import { LOGOUT_TIMEOUT_MS, logoutEverywhere } from './logout';
+import { LOGOUT_TIMEOUT_MS } from './confirm-logouts';
+import { logoutEverywhere } from './logout';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({

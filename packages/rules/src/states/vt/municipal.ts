@@ -3,9 +3,11 @@
 // has voted the Australian ballot system (§ 2680(a), (b)), its officers are nominated from the floor
 // and file nothing; a town that elects them by Australian ballot takes petitions to the municipal
 // clerk by 5:00 p.m. on the sixth Monday before the election (§ 2681). Burlington and Rutland elect
-// on the days and in the years their charters fix (24 V.S.A. App. ch. 3 § 3, ch. 9 § 2.1). A village
-// meets on the day its bylaws set (24 V.S.A. § 1305), and every other city on the day its charter or
-// council sets, so neither gets a contest here (D-330).
+// on the days and in the years their charters fix (24 V.S.A. App. ch. 3 § 3, ch. 9 § 2.1). Most
+// villages have a charter in 24 V.S.A. Appendix; where it fixes the day of the annual meeting, the offices
+// it elects there every year get that day (village-charters.ts). A village organized under the general
+// law meets on the day its bylaws set (24 V.S.A. § 1305), and every other city on the day its charter or
+// council sets, so these get no contest here (D-330).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
 import { MONDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, weekdayOf } from '../../dates.ts';
@@ -21,6 +23,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { VT_VILLAGE_CHARTERS } from './village-charters.ts';
 
 const STATUTES = 'https://legislature.vermont.gov/statutes/section';
 const T17_2640 = `${STATUTES}/17/055/02640`;
@@ -59,7 +62,7 @@ export const VT_MUNI_RUTLAND_ODD = 'vt_muni_rutland_odd';
 export const VT_MUNI_RUTLAND_EVEN = 'vt_muni_rutland_even';
 /** A city whose charter or council sets the day: no contest (D-330). */
 export const VT_MUNI_CITY_LOCAL = 'vt_muni_city_local';
-/** An incorporated village's annual meeting, on the day its bylaws set (24 V.S.A. § 1305): no contest. */
+/** An incorporated village's annual meeting: the day its charter fixes, else no contest. */
 export const VT_MUNI_VILLAGE = 'vt_muni_village';
 
 /** A town that has not voted the Australian ballot: candidates are nominated from the floor. */
@@ -70,7 +73,7 @@ export const VT_MUNI_AUSTRALIAN = 'vt_muni_australian';
 export const VT_MUNI_BURLINGTON_MAYOR_FILING = 'vt_muni_burlington_mayor_filing';
 /** Rutland's nomination papers (charter § 2.10). */
 export const VT_MUNI_RUTLAND = 'vt_muni_rutland';
-/** Officers whose election day each village or city sets: no contest, so no track. */
+/** Officers of a village or of a city that sets its own day: no filing rule is known. */
 export const VT_MUNI_LOCAL = 'vt_muni_local';
 
 function cite(citation: string, sourceUrl: string, quote: string): Citation {
@@ -153,6 +156,24 @@ function mayContest(year: number, dateCitation: Citation): ContestOut {
   };
 }
 
+/** The annual meeting of a village whose charter fixes the day, for an office it elects every year. */
+function villageContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const charter = VT_VILLAGE_CHARTERS[office.jurisdictionKey ?? ''];
+  if (charter === undefined || !charter.elects.includes(office.templateKey)) {
+    return [];
+  }
+  const { citation, sourceUrl, quote, month, weekday, nth } = charter;
+  return [
+    {
+      date: nthWeekdayOfMonth(year, month, weekday, nth),
+      kind: 'general',
+      party: null,
+      dateCitation: cite(citation, sourceUrl, quote),
+      electsOutright: true,
+    },
+  ];
+}
+
 /** Years `first + k × every`, k ≥ 0. */
 function inCycle(year: number, first: number, every: number): boolean {
   return year >= first && (year - first) % every === 0;
@@ -178,10 +199,11 @@ function contests(input: {
       return year % 2 === 1 ? [marchContest(year, RUTLAND_ODD_DAY)] : [];
     case VT_MUNI_RUTLAND_EVEN:
       return year % 2 === 0 ? [marchContest(year, RUTLAND_EVEN_DAY)] : [];
-    case VT_MUNI_CITY_LOCAL:
     case VT_MUNI_VILLAGE:
-      // The day is the village's bylaws' (24 V.S.A. § 1305) or the city's charter's or council's
-      // (South Burlington's charter § 502(a)): no contest (D-330).
+      return villageContests(office, year);
+    case VT_MUNI_CITY_LOCAL:
+      // The day is the city's charter's or council's (South Burlington's charter § 502(a)): no
+      // contest (D-330).
       return [];
     default:
       throw new RangeError(`vt municipal: unknown schedule ${office.schedule}`);
@@ -287,7 +309,7 @@ function filingTracks(input: {
   switch (office.trackSet) {
     case VT_MUNI_FLOOR:
     case VT_MUNI_LOCAL:
-      // Floor nominations file nothing; a meeting on a locally set day has no computed contest.
+      // Floor nominations file nothing; how a village's or such a city's candidates file is not known.
       return [];
     default: {
       const petition = PETITIONS[office.trackSet];

@@ -301,4 +301,60 @@ Douglas,Pct 2,State Treasurer,,REP,Steven Johnson,40000
       expect(await ksOpenElectionsCountyResults.certifiedStored?.(stored, bytes)).toBe(false);
     }
   });
+
+  it('parses banner-prefixed Buchanan CSV and Dunklin Candidate/Choice MO CSV while preserving archive_copy non-certification', () => {
+    const buchananBannerCsv = `OFFICIAL ELECTION RESULTS - BUCHANAN COUNTY MISSOURI
+GENERAL ELECTION - NOVEMBER 3, 2026
+Contest Name,Choice Name,Party Name,Total Votes
+Presiding Commissioner,Scott Burnham,REP,14800
+Presiding Commissioner,Opponent Name,DEM,9200
+Recorder of Deeds,Mary Baack Garvey,REP,16100
+Circuit Clerk,Gena Terstriep,REP,16250
+`;
+    const buchanan = parseOpenElectionsCountyCsv(buchananBannerCsv, {
+      state: 'MO',
+      defaultCounty: 'Buchanan County',
+      electionDate: '2026-11-03',
+      sourceUrl:
+        'https://raw.githubusercontent.com/openelections/openelections-sources-mo/abc/buchanan.csv',
+    });
+    expect(buchanan.winners).toHaveLength(3);
+    expect(buchanan.winners.map((w) => [w.officeFamily, w.candidateName])).toEqual([
+      ['Circuit Clerk', 'Gena Terstriep'],
+      ['County Commission', 'Scott Burnham'],
+      ['County Recorder', 'Mary Baack Garvey'],
+    ]);
+    expect(
+      buchanan.winners.every((w) => w.provenance === 'archive_copy' && !w.verifiedByPrimary),
+    ).toBe(true);
+
+    const dunklinCsv = `Contest,Candidate/Choice,Votes
+Collector of Revenue,Melissa Cagle (REP),6420
+Prosecuting Attorney,Nicholas Jain (REP),6310
+Director of Elections,Kurt Bahr (REP),5100
+`;
+    const dunklin = parseOpenElectionsCountyCsv(dunklinCsv, {
+      state: 'MO',
+      defaultCounty: 'Dunklin County',
+      electionDate: '2026-11-03',
+      sourceUrl:
+        'https://raw.githubusercontent.com/openelections/openelections-sources-mo/abc/dunklin.csv',
+    });
+    expect(dunklin.winners).toHaveLength(3);
+    expect(dunklin.winners.find((w) => w.officeFamily === 'County Collector')).toMatchObject({
+      candidateName: 'Melissa Cagle',
+      partyLines: ['REP'],
+      votes: 6420,
+      provenance: 'archive_copy',
+      verifiedByPrimary: false,
+    });
+    expect(dunklin.winners.find((w) => w.officeFamily === 'County Attorney')).toMatchObject({
+      candidateName: 'Nicholas Jain',
+      partyLines: ['REP'],
+    });
+    expect(dunklin.winners.find((w) => w.officeFamily === 'Director of Elections')).toMatchObject({
+      candidateName: 'Kurt Bahr',
+      partyLines: ['REP'],
+    });
+  });
 });

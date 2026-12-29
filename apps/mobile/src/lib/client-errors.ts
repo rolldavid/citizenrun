@@ -1,4 +1,4 @@
-import { ApiError, CreateClientErrorBodySchema, lastRequestId } from '@citizenrun/shared';
+import { ApiError, lastRequestId } from '@citizenrun/shared';
 import type { CreateClientErrorBody } from '@citizenrun/shared';
 import { createClientError } from '@citizenrun/shared/api';
 
@@ -26,6 +26,11 @@ const FILE_PATTERN = /^[A-Za-z0-9_\-/.@]+$/;
 const POSITION_MAX = 10_000_000;
 const NAME_PATTERN = /^[A-Za-z0-9_$.]+$/;
 const NAME_MAX = 100;
+const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
+const PLATFORMS: readonly string[] = ['ios', 'android', 'web'] satisfies ClientInfo['platform'][];
+// A UUID as zod reads one: of versions 1 to 8, or all zeros, or all ones.
+const UUID_PATTERN =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|0{8}-0{4}-0{4}-0{4}-0{12}|f{8}-f{4}-f{4}-f{4}-f{12})$/i;
 const CODE_PATTERN = /^[a-z][a-z0-9_.]{0,63}$/;
 const CHUNK_LOAD_MESSAGE =
   /Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Failed to load bundle|Loading module \S+ failed/i;
@@ -143,6 +148,27 @@ export function errorCode(error: unknown, fallbackCode: string): string {
   return CODE_PATTERN.test(code) ? code : 'app.unknown';
 }
 
+/**
+ * Whether the parts that come from outside this file fit CreateClientErrorBodySchema: the name, the
+ * code and the frames were made to fit above. The schema itself is not read here, because every page
+ * of the app loads this file, and an error can come before anything else could be loaded.
+ */
+function fits({
+  route,
+  component,
+  appVersion,
+  platform,
+  requestId,
+}: CreateClientErrorBody): boolean {
+  return (
+    (route === null || (route.length <= ROUTE_MAX && ROUTE_PATTERN.test(route))) &&
+    (component === null || (component.length <= NAME_MAX && NAME_PATTERN.test(component))) &&
+    VERSION_PATTERN.test(appVersion) &&
+    PLATFORMS.includes(platform) &&
+    (requestId === null || UUID_PATTERN.test(requestId))
+  );
+}
+
 /** E-SAFE-02's body. Pure. */
 export function buildClientErrorBody(
   error: unknown,
@@ -152,7 +178,7 @@ export function buildClientErrorBody(
   requestId: string | null,
 ): CreateClientErrorBody {
   const code = errorCode(error, fallbackCode);
-  const candidate = {
+  const candidate: CreateClientErrorBody = {
     name: errorName(error),
     code,
     route: context.route,
@@ -162,9 +188,8 @@ export function buildClientErrorBody(
     frames: error instanceof Error ? framesFromStack(error.stack) : [],
     requestId,
   };
-  const parsed = CreateClientErrorBodySchema.safeParse(candidate);
-  const body: CreateClientErrorBody = parsed.success
-    ? parsed.data
+  const body: CreateClientErrorBody = fits(candidate)
+    ? candidate
     : {
         name: 'Error',
         code,

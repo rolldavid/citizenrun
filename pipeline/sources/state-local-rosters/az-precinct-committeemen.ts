@@ -803,6 +803,8 @@ type PimaColumnLayout = {
   readonly lastMaxX: number | null;
   readonly firstMinX: number | null;
   readonly firstMaxX: number | null;
+  readonly middleMinX: number | null;
+  readonly middleMaxX: number | null;
   readonly nameMinX: number | null;
   readonly nameMaxX: number | null;
   readonly forbiddenX: number;
@@ -815,12 +817,17 @@ function detectPimaColumns(line: readonly PdfItem[]): PimaColumnLayout | null {
     if (text === '') continue;
     cols.push({ x: item.x, text });
   }
-  const precIdx = cols.findIndex((c) => /^(?:precinct|prec\.?\s*#?|pct\.?\s*#?)$/iu.test(c.text));
+  const precIdx = cols.findIndex((c) =>
+    /^(?:precinct|prec\.?|pct\.?)(?:\s*(?:#|no\.?|num(?:ber)?|name))?$/iu.test(c.text),
+  );
   if (precIdx === -1) return null;
 
   const partyIdx = cols.findIndex((c) => /^(?:political\s+)?party$/iu.test(c.text));
   const lastIdx = cols.findIndex((c) => /^last(?:\s+name)?$/iu.test(c.text));
   const firstIdx = cols.findIndex((c) => /^first(?:\s+name)?$/iu.test(c.text));
+  const middleIdx = cols.findIndex((c) =>
+    /^(?:mid(?:dle)?(?:\s+(?:name|initial))?|m\.?i\.?)$/iu.test(c.text),
+  );
   const nameIdx = cols.findIndex((c) =>
     /^(?:candidate(?:\s+name)?|committeeman|name|filer)$/iu.test(c.text),
   );
@@ -848,6 +855,8 @@ function detectPimaColumns(line: readonly PdfItem[]): PimaColumnLayout | null {
   const lastBounds = lastIdx !== -1 && cols[lastIdx] !== undefined ? boundsOf(cols[lastIdx]) : null;
   const firstBounds =
     firstIdx !== -1 && cols[firstIdx] !== undefined ? boundsOf(cols[firstIdx]) : null;
+  const middleBounds =
+    middleIdx !== -1 && cols[middleIdx] !== undefined ? boundsOf(cols[middleIdx]) : null;
   const nameBounds = nameIdx !== -1 && cols[nameIdx] !== undefined ? boundsOf(cols[nameIdx]) : null;
 
   return {
@@ -859,6 +868,8 @@ function detectPimaColumns(line: readonly PdfItem[]): PimaColumnLayout | null {
     lastMaxX: lastBounds?.[1] ?? null,
     firstMinX: firstBounds?.[0] ?? null,
     firstMaxX: firstBounds?.[1] ?? null,
+    middleMinX: middleBounds?.[0] ?? null,
+    middleMaxX: middleBounds?.[1] ?? null,
     nameMinX: nameBounds?.[0] ?? null,
     nameMaxX: nameBounds?.[1] ?? null,
     forbiddenX,
@@ -940,8 +951,12 @@ export function parsePimaPrecinctCommitteemen(
       ) {
         const last = slice(layout.lastMinX, layout.lastMaxX);
         const first = slice(layout.firstMinX, layout.firstMaxX);
+        const middle =
+          layout.middleMinX !== null && layout.middleMaxX !== null
+            ? slice(layout.middleMinX, layout.middleMaxX)
+            : '';
         if (last !== '' && first !== '') {
-          rawName = `${last}, ${first}`;
+          rawName = middle !== '' ? `${last}, ${first} ${middle}` : `${last}, ${first}`;
           isLastFirst = true;
         }
       } else if (layout.nameMinX !== null && layout.nameMaxX !== null) {
@@ -1224,6 +1239,7 @@ export function parseCochisePrecinctCommitteemen(
   let asOf: string | null = null;
   let sectionIdx = 0;
   let explicitSectionParty: AzPartyCode | null = null;
+  let sectionHeaderBounds: CochiseColBounds | null = null;
   let lastPrecNum = 0;
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
@@ -1240,7 +1256,10 @@ export function parseCochisePrecinctCommitteemen(
       asOf = parseUsSlashDate(topText);
     }
 
-    const headerBounds = detectCochiseHeaderBounds(lines);
+    const pageHeaderBounds = detectCochiseHeaderBounds(lines);
+    if (pageHeaderBounds !== null) {
+      sectionHeaderBounds = pageHeaderBounds;
+    }
 
     for (const line of lines) {
       const lineY = line[0]?.y ?? 0;
@@ -1262,6 +1281,7 @@ export function parseCochisePrecinctCommitteemen(
           explicitSectionParty = bodyParty;
           const idx = COCHISE_SECTION_ORDER.indexOf(bodyParty);
           if (idx !== -1) sectionIdx = idx;
+          sectionHeaderBounds = pageHeaderBounds;
           lastPrecNum = 0;
           continue;
         }
@@ -1281,6 +1301,7 @@ export function parseCochisePrecinctCommitteemen(
       if (lastPrecNum >= 40 && precNum <= 5) {
         sectionIdx += 1;
         explicitSectionParty = null;
+        sectionHeaderBounds = pageHeaderBounds;
       }
       lastPrecNum = precNum;
 
@@ -1289,7 +1310,7 @@ export function parseCochisePrecinctCommitteemen(
         return { kind: 'format', directory: dir, url: sourceUrl };
       }
 
-      const bounds = headerBounds ?? defaultCochiseBounds(sectionIdx);
+      const bounds = pageHeaderBounds ?? sectionHeaderBounds ?? defaultCochiseBounds(sectionIdx);
       const precName = words(
         line
           .filter((i) => i.x >= bounds.precNameMinX && i.x < bounds.precNameMaxX)

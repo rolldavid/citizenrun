@@ -1,8 +1,4 @@
-// Which election and filing track a declaration's reminders follow (L-ballot-line). Pure functions.
-import { nonpartisanTrackServesLine } from '@citizenrun/shared';
-
-/** The kinds of `filing_tracks.track`. */
-export type TrackKind = 'party_primary' | 'independent' | 'nonpartisan' | 'write_in' | 'incumbent';
+// Which election a declaration's reminders follow (L-ballot-line). Pure functions.
 
 /** The facts of one election that choosing a declaration's election needs. */
 export type ElectionFacts = {
@@ -94,51 +90,4 @@ export function lineElectionId(
     return upcoming.find((election) => election.kind === 'general')?.id ?? null;
   }
   return null;
-}
-
-/**
- * Whether the ballot line selects a track kind of that election; the incumbent track is always kept
- * beside it. On an election whose only filing track is nonpartisan, a null line, `party:<k>` and
- * `independent` select that track (D-959). Otherwise a null line on a partisan office selects every
- * track (the runner has not chosen); on any other office it selects the nonpartisan track.
- * `electionTrackKinds` are the kinds of every filing track of the election.
- */
-export function trackSelected(
-  ballotLine: string | null,
-  officePartisan: boolean | null,
-  track: TrackKind,
-  electionTrackKinds: readonly string[],
-): boolean {
-  if (track === 'incumbent') {
-    return true;
-  }
-  if (nonpartisanTrackServesLine(ballotLine, electionTrackKinds)) {
-    return track === 'nonpartisan';
-  }
-  if (ballotLine === null) {
-    return officePartisan === true || track === 'nonpartisan';
-  }
-  if (ballotLine.startsWith(PARTY_PREFIX)) {
-    return track === 'party_primary';
-  }
-  if (ballotLine === 'independent') {
-    return track === 'independent';
-  }
-  if (ballotLine === 'write_in') {
-    return track === 'write_in';
-  }
-  return false;
-}
-
-const TRACK_KINDS: readonly string[] = [
-  'party_primary',
-  'independent',
-  'nonpartisan',
-  'write_in',
-  'incumbent',
-] satisfies readonly TrackKind[];
-
-/** Whether the stored `track` text is one of the track kinds. */
-export function isTrackKind(value: string): value is TrackKind {
-  return TRACK_KINDS.includes(value);
 }

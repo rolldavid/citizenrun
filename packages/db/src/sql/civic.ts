@@ -35,6 +35,7 @@ import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { votesWithinSql } from './next-votes.ts';
+import { officeZoneSql } from './office-zone.ts';
 import { openOfficeIdsSql, openOfficesSql, openSeatSql } from './open-seat.ts';
 import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
@@ -99,6 +100,8 @@ export type OfficeElectionCandidateRow = {
   proof: unknown;
   /** The headline track's opens_on; null with no headline track. */
   headline_opens_on: string | null;
+  /** The law names no first day to file on a track that closes on the headline date; null with no headline track. */
+  headline_opening_not_set: boolean | null;
   /** The headline track's fee_cents (L-office-summary step 8c); null with no headline track. */
   headline_fee_cents: number | null;
   /** The headline track's signatures; null with no headline track. */
@@ -251,6 +254,10 @@ export type OfficeSummaryRow = {
   lastResultWinnerVotes: number | null;
   lastResultMarginVotes: number | null;
   lastResultContested: boolean | null;
+  lastResultCandidates:
+    { name: string; party: string | null; votes: number; winner: boolean }[] | null;
+  /** results.no_vote as it is stored; null while the table has no such column. */
+  lastResultNoVote: unknown;
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
@@ -662,7 +669,7 @@ export async function officeSummaryRows(
           j.kind as "jurisdictionKind",
           j.state::text as "jurisdictionState",
           j.website as "jurisdictionWebsite",
-          j.timezone as "jurisdictionTimezone",
+          ${officeZoneSql('j')} as "jurisdictionTimezone",
           d.id as "districtId",
           d.tile_id as "districtTileId",
           d.name as "districtName",
@@ -719,6 +726,8 @@ export async function officeSummaryRows(
           lr.winner_votes as "lastResultWinnerVotes",
           lr.margin_votes as "lastResultMarginVotes",
           lr.contested as "lastResultContested",
+          lr.candidates as "lastResultCandidates",
+          lr.no_vote as "lastResultNoVote",
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
@@ -759,6 +768,7 @@ export async function officeSummaryRows(
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
                    'proof', hp.proof,
                    'headline_opens_on', hp.opens_on,
+                   'headline_opening_not_set', hp.opening_not_set,
                    'headline_fee_cents', hp.fee_cents,
                    'headline_signatures', hp.signatures,
                    'headline_where_to_file', hp.where_to_file)) as candidates
@@ -799,6 +809,7 @@ export async function officeSummaryRows(
                                      else jsonb_build_object('rule_citation', ft.rule_citation) end
                    end as proof,
                    ft.opens_on,
+                   coalesce(bool_or(ft.opening_basis = 'not_set_by_law') over (), false) as opening_not_set,
                    ft.fee_cents,
                    ft.signatures,
                    ft.where_to_file
@@ -863,6 +874,7 @@ export async function officeSummaryRows(
         ) fh on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
+                 r.candidates, to_jsonb(r) -> 'no_vote' as no_vote,
                  r.certified, r.source_url, r.checked_at,
                  ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r
@@ -1586,7 +1598,7 @@ export async function placeOfficeCounts(
     ...(days === null
       ? []
       : [
-          sql`o.next_filing_deadline - (${input.now.toISOString()}::timestamptz at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}::text))::date between 0 and ${days}::int`,
+          sql`o.next_filing_deadline - (${input.now.toISOString()}::timestamptz at time zone coalesce(${officeZoneSql('j')}, ${FALLBACK_TIME_ZONE}::text))::date between 0 and ${days}::int`,
         ]),
   ];
   const jurisdiction =
@@ -1653,7 +1665,7 @@ export async function officeListSetPage(
                ${key.cmp ?? sql`null`}::text as k,
                o.placeholder as p,
                o.next_filing_deadline::text as "nextFilingDeadline",
-               j.timezone,
+               ${officeZoneSql('j')} as timezone,
                ${total} as total
         from offices o
         join office_types t on t.id = o.office_type_id
@@ -1797,7 +1809,7 @@ export async function officeOpeningPage(
   // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
     sql`select o.id, (o.rank_base::float8)::text as k, false as p, w.place,
-               o.next_filing_deadline::text as "nextFilingDeadline", j.timezone, null::int as total
+               o.next_filing_deadline::text as "nextFilingDeadline", ${officeZoneSql('j')} as timezone, null::int as total
         from ${openingRowsSql(input)} w
         join offices o on o.id = w.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -1932,7 +1944,7 @@ function narrowedPageSql(
       : sql``;
   // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
   return sql`${hits}select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
-                    j.timezone, null::int as total
+                    ${officeZoneSql('j')} as timezone, null::int as total
              from (${page}) o
              join jurisdictions j on j.id = o.jurisdiction_id
              order by ${order}`;
@@ -1968,7 +1980,7 @@ function orderedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeList
   // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
   // offices_state_spt, jurisdictions_pkey
   return sql`select x.id, x.k, false as p, x.next_filing_deadline::text as "nextFilingDeadline",
-                    j.timezone, null::int as total
+                    ${officeZoneSql('j')} as timezone, null::int as total
              from (select x.* from (${sql.join(branches, sql` union all `)}) x
                    order by ${order} ${limit}) x
              join jurisdictions j on j.id = x.jurisdiction_id
@@ -2071,7 +2083,7 @@ async function walkedPage(
     return null;
   }
   const bound = boundExpr(sort);
-  const columns = sql`false as p, o.next_filing_deadline::text as "nextFilingDeadline", j.timezone,
+  const columns = sql`false as p, o.next_filing_deadline::text as "nextFilingDeadline", ${officeZoneSql('j')} as timezone,
                       null::int as total`;
   if (onlyIssues(filters)) {
     // index: offices_pkey, jurisdictions_pkey
@@ -2265,7 +2277,7 @@ export async function declaredRunnerRows(
                to_char(dc.announced_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as "announcedAtKey",
                dc.election_id as "electionId",
                e.filing_deadline::text as "filingDeadline",
-               j.timezone
+               ${officeZoneSql('j')} as timezone
         ${declaredRunnerScope(input.officeId, visibleUser(input.viewerId, u), input.todayPagoPago)}
           and (${afterKey}::text is null
                or dc.announced_at < (${afterKey}::timestamp at time zone 'UTC')
@@ -2299,7 +2311,7 @@ export async function declaredRunnerCounts(
     sql`select (count(*) filter (where e.filing_deadline is null
                                    or e.filing_deadline + 14 > ${today} + 2))::int as sure,
                coalesce(jsonb_agg(jsonb_build_object('filingDeadline', e.filing_deadline::text,
-                                                     'timezone', j.timezone))
+                                                     'timezone', ${officeZoneSql('j')}))
                           filter (where e.filing_deadline + 14 between ${today} and ${today} + 2),
                         '[]'::jsonb) as edge
         ${declaredRunnerScope(input.officeId, visibleUser(input.viewerId, u), input.todayPagoPago)}`,

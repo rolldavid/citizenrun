@@ -247,11 +247,9 @@ describe('SystemScreen', () => {
       holderOf(content, body),
       holderOf(content, button),
     ]);
-    // The lockup: the tile, then the name at the rail's cap height.
+    // The lockup: the mark, then the name at the rail's cap height.
     expect(mark.getAttribute('aria-label')).toBe(BRAND.displayName);
-    expect((mark.firstElementChild as HTMLElement).style.height).toBe(
-      `${String(size.chipSmall)}px`,
-    );
+    expect((mark.firstElementChild as HTMLElement).style.height).toBe('30px');
     expect((mark.lastElementChild as HTMLElement).style.height).toBe(
       `${String(size.wordmarkCap.rail)}px`,
     );

@@ -30,6 +30,7 @@ export const push: Push = {
   takeLaunchData: () => Promise.resolve(null),
   // PM-push-open-thread: nothing arrives in the foreground on the web
   setForegroundFilter: () => undefined,
+  clearDelivered: () => Promise.resolve(),
 };
 
 export type * from './types';

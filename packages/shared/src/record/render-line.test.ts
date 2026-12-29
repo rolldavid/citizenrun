@@ -63,6 +63,21 @@ describe('renderLine', () => {
     );
   });
 
+  it('never says which campaigns of a person a total holds', () => {
+    const values = { name: 'Fixture Holder', totalCents: 650_000_000, cycle: 2026 };
+    expect(render('money.raised_campaigns', values)).toBe(
+      'Fixture Holder reported raising $6,500,000 in 2025-26.',
+    );
+    // A person's own money may have gone into several campaigns.
+    const { name } = values;
+    expect(render('money.own_money', { name })).toBe(
+      "Fixture Holder's own money, as reported. A loan may be paid back later.",
+    );
+    expect(render('money.own_money_none', { name })).toBe(
+      'Fixture Holder reported putting in no money of their own.',
+    );
+  });
+
   it('plural forms', () => {
     expect(render('money.not_shown', { count: 1 })).toBe(
       "1 committee's rows are not shown: our reading of its filings did not match the total it reported.",

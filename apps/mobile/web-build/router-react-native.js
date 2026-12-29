@@ -2,7 +2,7 @@
 // imports are not split by name as the app's are, and one of the whole entry brings every component
 // the web version has. scripts/metro-config.test.ts checks this list against the router's modules.
 export { default as ActivityIndicator } from 'react-native-web/dist/exports/ActivityIndicator';
-export { default as Animated } from 'react-native-web/dist/exports/Animated';
+export { Animated } from './router-animated.js';
 export { default as Appearance } from 'react-native-web/dist/exports/Appearance';
 export { default as BackHandler } from 'react-native-web/dist/exports/BackHandler';
 export { default as Dimensions } from 'react-native-web/dist/exports/Dimensions';

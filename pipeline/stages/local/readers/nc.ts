@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   NC_COUNTY_WEBSITES,
   readNorthCarolinaCountyWebsites,
@@ -59,6 +60,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NC_COURTS_JUDGES.key, (ctx) => readNcCourtsJudges(ctx)],
   [NC_DEMOCRATIC_OFFICERS.key, (ctx) => readNcDemocraticOfficers(ctx)],
   [NC_REPUBLICAN_OFFICERS.key, (ctx) => readNcRepublicanOfficers(ctx)],
+  civicPatchVerifiedReader('NC'),
 ];
 
 export const GATED_READERS: readonly string[] = [

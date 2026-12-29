@@ -13,6 +13,7 @@ import type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
+import { readInPages } from './sql/read-in-pages.ts';
 
 // L-message-body: the only code that reads or writes messages.body, conversations.last_preview and
 // reports.context (INV-44, D-488). Every statement is a parameterised template; nothing here logs.
@@ -528,27 +529,30 @@ export async function readReportContext(
   return ReportContextSchema.parse(row.context);
 }
 
-/** J-account.export: every message the user can still see, grouped by conversation; a conversation with an account being deleted is left out. */
+/** One message of an export, with the conversation it is in. */
+export type ExportMessage = {
+  conversationId: string;
+  otherHandle: string | null;
+  id: string;
+  fromUser: boolean;
+  body: string | null;
+  hasPhoto: boolean;
+  sharedType: MessageRow['sharedType'];
+  sharedId: string | null;
+  createdAt: string;
+};
+
+/**
+ * J-account.export: every message the user can still see, a page at a time, those of one
+ * conversation after another; a conversation with an account being deleted is left out.
+ */
 export async function selectExportMessages(
   db: Db,
   userId: string,
-): Promise<
-  Array<{
-    conversationId: string;
-    otherHandle: string | null;
-    messages: Array<{
-      id: string;
-      fromUser: boolean;
-      body: string | null;
-      hasPhoto: boolean;
-      sharedType: MessageRow['sharedType'];
-      sharedId: string | null;
-      createdAt: string;
-    }>;
-  }>
-> {
+  onPage: (messages: ExportMessage[], tx: Tx) => Promise<void>,
+): Promise<void> {
   // index: conversation_members_user, messages_thread
-  const rows = await db.execute<{
+  await readInPages<{
     conversation_id: string;
     other_handle: string | null;
     id: string;
@@ -559,6 +563,7 @@ export async function selectExportMessages(
     shared_id: string | null;
     created_at: PgInstant;
   }>(
+    db,
     sql`select cm.conversation_id, ou.handle as other_handle, m.id,
           m.sender_id = ${userId}::uuid as from_user,
           case when m.deleted_at is null then m.body end as body,
@@ -575,26 +580,23 @@ export async function selectExportMessages(
           and (m.status in ('sent', 'hidden')
                or (m.sender_id = ${userId}::uuid and m.status in ('processing', 'blocked')))
         order by cm.conversation_id, m.id`,
-    'objects',
+    async (rows, tx) => {
+      await onPage(
+        rows.map((row) => ({
+          conversationId: row.conversation_id,
+          otherHandle: row.other_handle,
+          id: row.id,
+          fromUser: row.from_user,
+          body: row.body,
+          hasPhoto: row.has_photo,
+          sharedType: row.shared_type,
+          sharedId: row.shared_id,
+          createdAt: toDate(row.created_at).toISOString(),
+        })),
+        tx,
+      );
+    },
   );
-  const out: Awaited<ReturnType<typeof selectExportMessages>> = [];
-  for (const row of rows) {
-    let group = out.at(-1);
-    if (group?.conversationId !== row.conversation_id) {
-      group = { conversationId: row.conversation_id, otherHandle: row.other_handle, messages: [] };
-      out.push(group);
-    }
-    group.messages.push({
-      id: row.id,
-      fromUser: row.from_user,
-      body: row.body,
-      hasPhoto: row.has_photo,
-      sharedType: row.shared_type,
-      sharedId: row.shared_id,
-      createdAt: toDate(row.created_at).toISOString(),
-    });
-  }
-  return out;
 }
 
 /** J-cleanup.retention: removed messages whose content may now be cleared, with their object keys. */

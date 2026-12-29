@@ -101,6 +101,11 @@ export const LEFT_OUT_NAMES = {
     'finishScreenTransition',
     'interpolateColor',
     'startScreenTransition',
+    'useAnimatedKeyboard',
+    'useAnimatedSensor',
+    'useTimestamp',
+    'withClamp',
+    'withDecay',
   ],
   'react-native-svg': [
     'LocalSvg',

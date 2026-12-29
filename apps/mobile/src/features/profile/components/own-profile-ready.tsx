@@ -7,7 +7,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { Paged } from '@/lib/view-models/common.types';
-import { useNow } from '@/lib/now';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { EmptyState } from '@/ui/components/empty-state';
 import type { EmptyStateProps } from '@/ui/components/empty-state';
 import { Link } from '@/ui/components/link';
@@ -288,8 +288,12 @@ function BookmarksTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
 /** The ready profile: the header and the tabs at the top of the active tab's own list. */
 export function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
   const { t, locale } = useProfileT();
-  const now = useNow();
   const { data } = vm;
+  // The offices the account runs for and those it saved, in one clock for both tabs.
+  const now = useOfficeNow([
+    ...data.running.items.map(({ declaration }) => declaration.office),
+    ...data.bookmarks.items.map(({ office }) => office),
+  ]);
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
 
   const compact = useBreakpoint().breakpoint === 'compact';

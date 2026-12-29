@@ -4409,6 +4409,48 @@
   name_order: first_last
   notes: Accomack County Local Officials HTML directory covering soil and water conservation district directors.
 
+- directory: wy-audit-special-district-budgets
+  state: WY
+  county: Laramie
+  county_geoid: '56021'
+  publisher: Wyoming Department of Audit Public Funds Division
+  landing_url: https://drive.google.com/drive/folders/1NrvsM6lpbQJoDHv_QEg7iBUiJp9ovW_t
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://drive.google.com/drive/folders/1NrvsM6lpbQJoDHv_QEg7iBUiJp9ovW_t
+    pick: direct
+  format: pdf
+  shape: wy_budget_forms
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - joint powers
+    - predator
+    - weed and pest
+    - solid waste
+    - tourism
+    - airport
+    - library
+    - recreation
+    - irrigation
+    - drainage
+    - conservancy
+  expected_refresh_by: '2027-08-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Wyoming Department of Audit Public Funds special-district yearly budget forms across all 23 counties; takes newest FY and Final/Amended filing over Proposed, reads Section S-C board member names, term ends, and seat counts, drops phone and email columns at parse time, excludes appointed boards and hired staff, and takes precedence over county lists.'
+
 - directory: wy-uinta-local-directory
   state: WY
   county: Uinta
@@ -4485,6 +4527,392 @@
   column_split: false
   name_order: first_last
   notes: Weston County Clerk Special Districts HTML page covering special district elected officers; strips office PO boxes and phone numbers.
+
+- directory: wy-carbon-local-directory
+  state: WY
+  county: Carbon
+  county_geoid: '56007'
+  publisher: Carbon County Clerk
+  landing_url: https://www.carboncountywy.gov/DocumentCenter/View/8405/2026-DIRECTORY-Single-page
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.carboncountywy.gov/DocumentCenter/View/8405/2026-DIRECTORY-Single-page
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+    school_district: '12-31'
+    city: '12-31'
+    town: '12-31'
+  skip_words:
+    - joint powers
+    - predator
+    - weed and pest
+    - solid waste
+    - visitors council
+    - library
+    - fair board
+    - recreation
+    - water conservancy
+    - planning
+    - economic development
+    - juvenile services
+    - urban systems
+    - jeffrey center
+    - appointed
+    - superintendent
+    - fire chief
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-01'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+    - school_district
+    - city
+    - town
+  county_board: null
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: Carbon County 2026 County Directory PDF; reads only boards marked Elected and municipal mayors/councils with printed term dates, drops appointed boards, staff, and address/phone lines, and filters expired 2026 terms.
+
+- directory: wy-park-local-directory
+  state: WY
+  county: Park
+  county_geoid: '56029'
+  publisher: Park County Clerk
+  landing_url: https://parkcounty-wy.gov/wp-content/uploads/2026/06/Elected-Officials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://parkcounty-wy.gov/wp-content/uploads/2026/06/Elected-Officials.pdf
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+    school_district: '12-31'
+    city: '12-31'
+    town: '12-31'
+  skip_words:
+    - president
+    - u.s. senator
+    - u.s. representative
+    - supreme court
+    - judge
+    - governor
+    - state senator
+    - state representative
+    - county commissioner
+    - republican party
+    - democratic party
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-03-30'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+    - school_district
+    - city
+    - town
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Park County Elected Officials PDF covering fire, cemetery, conservation, hospital, museum, college, school, and municipal boards; drops Phone and Email columns at parse time and filters expired 2024/2026 terms.
+
+- directory: wy-crook-local-directory
+  state: WY
+  county: Crook
+  county_geoid: '56011'
+  publisher: Crook County Clerk
+  landing_url: https://www.crookcounty.wy.gov/special_districts/Aladdin_Water_District/2026/AWD-Board%20Members%202026.pdf?t=202605102321010
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crookcounty.wy.gov/special_districts/Aladdin_Water_District/2026/AWD-Board%20Members%202026.pdf?t=202605102321010
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - predator
+    - recreation
+    - accountant
+    - bookkeeper
+    - operator
+  expected_refresh_by: '2027-05-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Crook County Clerk per-district board member PDFs; enforces printed 2025+ date per file, drops addresses/phones/emails/spouse lines and accountants/operators, and filters expired terms.
+
+- directory: wy-platte-local-directory
+  state: WY
+  county: Platte
+  county_geoid: '56031'
+  publisher: Platte County Clerk
+  landing_url: https://www.plattecountywyoming.com/antelope-gap-fire
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.plattecountywyoming.com/antelope-gap-fire
+    pick: direct
+  format: html
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+    school_district: '12-31'
+  skip_words:
+    - superintendent
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+    - school_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Platte County live HTML pages for 12 elected special and school districts; strips contact info, excludes superintendents, and filters expired 2026 terms.
+
+- directory: wy-teton-local-directory
+  state: WY
+  county: Teton
+  county_geoid: '56039'
+  publisher: Teton County Clerk
+  landing_url: https://tetoncountywy.gov/DocumentCenter/View/40943
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://tetoncountywy.gov/DocumentCenter/View/40943
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+    school_district: '12-31'
+  skip_words:
+    - joint powers
+    - weed and pest
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-03-09'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+    - school_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Teton County Special Districts PDF; reads district titles and right-column member names with explicit future term years only, drops all contact/address lines, excludes JPBs and Weed & Pest, and filters expired 2020-2026 terms.
+
+- directory: wy-albany-local-directory
+  state: WY
+  county: Albany
+  county_geoid: '56001'
+  publisher: Albany County Clerk
+  landing_url: https://www.albanycountywy.gov/388/Albany-County-Fire-District-1
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.albanycountywy.gov/388/Albany-County-Fire-District-1
+    pick: direct
+  format: html
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - predator
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Albany County 15 elected special-district HTML tables (excludes Predator Management District); reads Name, Position, Elected/Appointed, and Term columns only while dropping Address and Phone/Contact columns at parse time.
+
+- directory: wy-sheridan-local-directory
+  state: WY
+  county: Sheridan
+  county_geoid: '56033'
+  publisher: Sheridan County Clerk
+  landing_url: https://cms2.revize.com/revize/sheridan/Document%20Center/Departments/Elected%20Office/Elected%20Officials/Elected%20Officials%20Expiring%20Officials%202026-2028.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/sheridan/Document%20Center/Departments/Elected%20Office/Elected%20Officials/Elected%20Officials%20Expiring%20Officials%202026-2028.pdf
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: same_line
+  term_end_day:
+    special_district: '12-31'
+    school_district: '12-31'
+    city: '12-31'
+    town: '12-31'
+  skip_words:
+    - u.s. officials
+    - state officials
+    - county officials
+    - retained in office
+    - lodging tax
+    - sales and use tax
+    - proposed initiative
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-06-12'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+    - school_district
+    - city
+    - town
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Sheridan County Elected Officials Expiring Terms PDF (2026-06-12); parses side-by-side 2026 and 2028 columns on page 1, skips TBD placeholders and federal/state/county/ballot rows, and filters expired 2026 terms.
+
+- directory: wy-converse-local-directory
+  state: WY
+  county: Converse
+  county_geoid: '56009'
+  publisher: Converse County Clerk
+  landing_url: https://conversecountywy.gov/263/Special-Districts
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://conversecountywy.gov/263/Special-Districts
+    pick: direct
+  format: pdf
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - weed and pest
+    - solid waste
+    - irrigation
+    - recreation
+  expected_refresh_by: '2027-05-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-30'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Converse County Special Districts index discovering board-member PDFs; drops Address column at parse time, enforces printed 2025+ dates and appointee election caps, excludes Weed & Pest, Solid Waste, Irrigation, and Recreation boards, and filters expired terms.
+
+- directory: wy-johnson-local-directory
+  state: WY
+  county: Johnson
+  county_geoid: '56019'
+  publisher: Johnson County Clerk
+  landing_url: https://www.johnsoncowy.gov/districts/cemetery-district
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.johnsoncowy.gov/districts/cemetery-district
+    pick: direct
+  format: html
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - predator
+    - solid waste
+    - weed and pest
+    - liaison
+    - fire chief
+    - fire warden
+    - district clerk
+    - sexton
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Johnson County 8 elected special-district HTML pages (excludes Predator, Solid Waste, and Weed & Pest); strips phones and emails, excludes liaisons and hired chiefs/wardens/clerks, and filters expired 2026 terms.
+
+- directory: wy-niobrara-local-directory
+  state: WY
+  county: Niobrara
+  county_geoid: '56027'
+  publisher: Niobrara County Clerk
+  landing_url: https://www.niobraracounty.org/_departments/_special_districts/ruralfire.asp
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.niobraracounty.org/_departments/_special_districts/ruralfire.asp
+    pick: direct
+  format: html
+  shape: wy_county_directory
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '12-31'
+  skip_words:
+    - weed and pest
+    - predator
+    - fire warden
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Niobrara County elected special-district HTML pages (Rural Fire and Senior Citizens Service Districts); excludes appointed Weed & Pest and Predator boards and County Fire Warden, and filters expired November 2026 terms.
 
 - directory: wi-langlade-local-directory
   state: WI
@@ -11734,3 +12162,5545 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Geary County Township Contacts PDF (created 2023-06-16, predating the November 2024 township election); held with zero names emitted until a post-election edition is published.'
+
+- directory: oh-auglaize-townships-directory
+  state: OH
+  county: Auglaize
+  county_geoid: '39011'
+  publisher: Auglaize County
+  landing_url: https://www2.auglaizecounty.org/county-info/township-trustees
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www2.auglaizecounty.org/county-info/township-trustees
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - zoning inspector
+    - road superintendent
+    - cemetery
+    - fire
+    - police
+    - appointed
+    - administrator
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Auglaize County Township Trustees index linking to 14 same-host township pages; extracts trustees, fiscal officers, and recurring meeting schedules while discarding addresses, phones, emails, and zoning inspectors.'
+
+- directory: oh-belmont-townships-directory
+  state: OH
+  county: Belmont
+  county_geoid: '39013'
+  publisher: Belmont County Engineer
+  landing_url: https://belmontcountyengineer.com/wp-content/uploads/2020/11/10.01.2026-Township-Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://belmontcountyengineer.com/wp-content/uploads/2020/11/10.01.2026-Township-Directory.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - foreman
+    - garage
+    - emergency contact
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-10-01'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Belmont County Township Trustee and Fiscal Officer Directory (October 1, 2026 edition); reads the 16-township page-2 grid and meeting lines while skipping page-1 road foremen and garage contacts.'
+
+- directory: oh-brown-townships-directory
+  state: OH
+  county: Brown
+  county_geoid: '39015'
+  publisher: Brown County
+  landing_url: https://browncountyohio.gov/index.php/township-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://browncountyohio.gov/index.php/township-officials
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+    - appointed
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2024-09-05'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Brown County Township Officials page (modified 2024-09-05, predating the November 2025 township election and lacking office title labels); held with zero names emitted until a post-election edition is published.'
+
+- directory: oh-clinton-townships-directory
+  state: OH
+  county: Clinton
+  county_geoid: '39027'
+  publisher: Clinton County Engineer
+  landing_url: https://www.clintoncountyengineer.org/_files/ugd/3bfeb7_10a0f69d15be4b01a2a56b8b5152fd28.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.clintoncountyengineer.org/_files/ugd/3bfeb7_10a0f69d15be4b01a2a56b8b5152fd28.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+    - appointed
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Clinton County 2026 Township Officials PDF covering all 13 townships with trustees, fiscal officers, and recurring meeting schedules; street addresses and phone numbers are dropped at parse.'
+
+- directory: oh-coshocton-townships-directory
+  state: OH
+  county: Coshocton
+  county_geoid: '39031'
+  publisher: Coshocton County Engineer
+  landing_url: https://www.coshoctoncounty.net/engineer/wp-content/uploads/sites/13/2026/07/2026-Township-Trustee-Clerks.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.coshoctoncounty.net/engineer/wp-content/uploads/sites/13/2026/07/2026-Township-Trustee-Clerks.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+    - appointed
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-07'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Coshocton County 2026 Township Trustees and Fiscal Officers PDF covering all 22 townships; normalizes Millcreek to Mill Creek and drops street addresses and phone numbers.'
+
+- directory: oh-defiance-townships-directory
+  state: OH
+  county: Defiance
+  county_geoid: '39039'
+  publisher: Defiance County Engineer
+  landing_url: https://www.defiance-county.com/engineer/twp%20dir.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.defiance-county.com/engineer/twp%20dir.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - county engineer
+    - dog warden
+    - emergency management
+    - health department
+    - sheriff
+    - prosecutor
+    - recorder
+    - soil and water
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-06-10'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Defiance County 2026 Township Directory three-column PDF covering all 12 townships with meeting schedules; excludes the adjacent county officers column, zoning staff, addresses, and phones.'
+
+- directory: oh-hardin-townships-directory
+  state: OH
+  county: Hardin
+  county_geoid: '39065'
+  publisher: Hardin County Prosecutor
+  landing_url: https://hardincountyohio.gov/wp-content/uploads/2026/11/township_officials-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://hardincountyohio.gov/wp-content/uploads/2026/11/township_officials-1.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning officer
+    - zoning inspector
+    - cemetery sexton
+    - road superintendent
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-11-09'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Hardin County Current Township Officials PDF (as of November 9, 2026) covering all 15 townships and recurring meeting schedules; excludes zoning officers, cemetery sextons, addresses, phones, and emails.'
+
+- directory: oh-hocking-townships-directory
+  state: OH
+  county: Hocking
+  county_geoid: '39073'
+  publisher: Hocking County Engineer
+  landing_url: https://irp.cdn-website.com/9053001e/files/uploaded/2026+TWP+TRUSTEE+BROCHURE-1a348bc0.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://irp.cdn-website.com/9053001e/files/uploaded/2026+TWP+TRUSTEE+BROCHURE-1a348bc0.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - administrative assistant
+    - road superintendent
+    - accounting clerk
+    - county engineer
+    - zoning
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Hocking County 2026 Township Trustee Brochure three-column PDF covering all 11 townships; skips the county engineer staff columns on page 2 and drops all addresses and phone numbers.'
+
+- directory: oh-holmes-townships-directory
+  state: OH
+  county: Holmes
+  county_geoid: '39075'
+  publisher: Holmes County Engineer
+  landing_url: https://www.holmesengineer.org/township-trustees
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.holmesengineer.org/township-trustees
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Holmes County Engineer Township Trustees page covering all 14 townships with recurring meeting schedules; normalizes Saltcreek, Walnutcreek, and Washinton and strips all street addresses, phones, and emails.'
+
+- directory: oh-huron-townships-directory
+  state: OH
+  county: Huron
+  county_geoid: '39077'
+  publisher: Huron County
+  landing_url: https://www.huroncounty-oh.gov/departments/township_trustees.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.huroncounty-oh.gov/departments/township_trustees.php
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: after_name
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Huron County Township Trustees directory covering all 19 townships with term start/end dates and recurring meeting schedules; identifies fiscal officers by marker or statutory April-March term dates and strips contact details.'
+
+- directory: oh-jackson-townships-directory
+  state: OH
+  county: Jackson
+  county_geoid: '39079'
+  publisher: Jackson County
+  landing_url: https://www.jacksoncountyohio.us/wp-content/uploads/2026/09/Revised-Township-Official-list-08-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jacksoncountyohio.us/wp-content/uploads/2026/09/Revised-Township-Official-list-08-2026.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-08'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Jackson County 2026 Revised Township Official List PDF covering all 12 townships with explicit term start and end dates; drops all home addresses, phone numbers, and emails.'
+
+- directory: oh-knox-local-directory
+  state: OH
+  county: Knox
+  county_geoid: '39083'
+  publisher: Knox County Regional Planning Commission
+  landing_url: https://www.co.knox.oh.us/DocumentCenter/View/716/Township-City-Village-and-Zoning-Officials-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.knox.oh.us/DocumentCenter/View/716/Township-City-Village-and-Zoning-Officials-PDF
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning inspector
+    - rpc representative
+    - rpc rep
+    - development services mgr
+    - fire district
+    - town hall
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-12-14'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Knox County Township, City, Village, and Zoning Officials PDF (updated 2026-12-14) covering all 22 townships, 6 villages, and Mount Vernon with meeting schedules; excludes zoning inspectors, standalone RPC representatives, and appointed village fiscal officers.'
+
+- directory: oh-logan-townships-directory
+  state: OH
+  county: Logan
+  county_geoid: '39091'
+  publisher: Logan-Union-Champaign Regional Planning Commission
+  landing_url: https://www.lucplanning.com/logan-county-townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lucplanning.com/logan-county-townships
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning officer
+    - zoning inspector
+    - zoning commission
+    - board of zoning appeals
+    - cemetery
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'LUC Regional Planning Commission Logan County Townships index linking to same-host township pages with trustees, fiscal officers, and recurring meeting schedules; excludes zoning officers and zoning boards.'
+
+- directory: oh-marion-townships-directory
+  state: OH
+  county: Marion
+  county_geoid: '39101'
+  publisher: Marion County
+  landing_url: https://www.co.marion.oh.us/community/townships/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.marion.oh.us/community/townships/index.php
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning inspector
+    - zoning
+    - road
+    - cemetery
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Marion County Townships index linking to all 15 same-host township pages; extracts trustees, fiscal officers, and printed meeting times while excluding zoning inspectors, addresses, phones, and emails.'
+
+- directory: oh-putnam-townships-directory
+  state: OH
+  county: Putnam
+  county_geoid: '39137'
+  publisher: Putnam County
+  landing_url: https://putnamcountyohio.gov/wp-content/uploads/2026/11/Trustee-Contacts-Page-26.2.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://putnamcountyohio.gov/wp-content/uploads/2026/11/Trustee-Contacts-Page-26.2.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-11'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Putnam County 2026 Township Trustee Contacts PDF covering all 15 townships with chair/vice-chair/fiscal-officer markers and recurring meeting schedules; strips phones, emails, and township house addresses.'
+
+- directory: oh-scioto-townships-directory
+  state: OH
+  county: Scioto
+  county_geoid: '39145'
+  publisher: Scioto County Engineer
+  landing_url: https://www.sciotocountyengineer.org/scetownships.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sciotocountyengineer.org/scetownships.html
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - settlers
+    - pioneers
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Scioto County Engineer Townships page covering all 16 townships; reads only the structured Trustee and Fiscal Officer blocks and closes before contact sections and historical settler narratives.'
+
+- directory: oh-union-townships-directory
+  state: OH
+  county: Union
+  county_geoid: '39159'
+  publisher: Union County Engineer
+  landing_url: https://www.unioncountyohio.gov/media/Officials/Engineer/home/townshipdirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.unioncountyohio.gov/media/Officials/Engineer/home/townshipdirectory.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-09-22'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Union County Engineer Township Directory PDF (dated 2026-09-22) covering all 14 townships with recurring meeting schedules; excludes zoning inspectors, street addresses, phones, and emails.'
+
+- directory: oh-vinton-townships-directory
+  state: OH
+  county: Vinton
+  county_geoid: '39163'
+  publisher: Vinton County Engineer
+  landing_url: https://www.vintonengineer.gov/general-5
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.vintonengineer.gov/general-5
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: after_name
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Vinton County Engineer Township Trustees and Fiscal Officers page covering all 12 townships with explicit term end dates; splits three-per-line trustee entries on column whitespace and drops phones and emails.'
+
+- directory: oh-warren-local-directory
+  state: OH
+  county: Warren
+  county_geoid: '39165'
+  publisher: Warren County Board of Commissioners
+  landing_url: https://commissioners.warrencountyohio.gov/doc/PublicOfficialsDirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://commissioners.warrencountyohio.gov/doc/PublicOfficialsDirectory.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - clerk to council
+    - city manager
+    - administrator
+    - police department
+    - fire department
+    - zoning inspector
+    - road supervisor
+    - superintendent
+    - school treasurer
+    - educational service center
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+    - school_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Warren County Public Officials Directory PDF covering all 11 townships, 9 cities, 7 villages, and 11 local/city school boards with recurring meeting schedules; excludes all appointed staff, clerks, chiefs, administrators, and school superintendents/treasurers.'
+
+- directory: oh-washington-townships-directory
+  state: OH
+  county: Washington
+  county_geoid: '39167'
+  publisher: Washington County
+  landing_url: https://docs.google.com/spreadsheets/d/1NGfz54DvEouj7nTCb3zSdtZLGSn-mtCYRRcLs-agnC4/export?format=csv
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://docs.google.com/spreadsheets/d/1NGfz54DvEouj7nTCb3zSdtZLGSn-mtCYRRcLs-agnC4/export?format=csv
+    pick: direct
+  format: csv
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Washington County 2026 Trustees and Fiscal Officers CSV covering townships with term ranges and recurring meeting day/time schedules; drops all mailing addresses, phone numbers, and emails.'
+
+- directory: ks-barton-cities-directory
+  state: KS
+  county: Barton
+  county_geoid: '20009'
+  publisher: Barton County Clerk
+  landing_url: https://www.bartoncounty.org/vnews/display.v/SEC/County%20Clerk%7CCity%20Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.bartoncounty.org/vnews/display.v/SEC/County%20Clerk%7CCity%20Officials
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - hospital district
+    - assessor
+    - auditor
+    - superintendent
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-10'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Barton County Clerk City Officials HTML directory covering 9 cities (Albert, Claflin, Ellinwood, Galatia, Great Bend, Hoisington, Olmitz, Pawnee Rock, Susank) with wards where printed; skips Hospital District and strips all addresses and phone numbers.'
+
+- directory: ks-bourbon-local-directory
+  state: KS
+  county: Bourbon
+  county_geoid: '20011'
+  publisher: Bourbon County Clerk
+  landing_url: https://www.bourboncountyks.org/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.bourboncountyks.org/elected-officials/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: after_name
+  skip_words:
+    - city manager
+    - city clerk
+    - committeepersons
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-10-15'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - township
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Bourbon County Elected Officials page (updated 2026-10-15) covering 6 cities, USD 234 & USD 235 school boards, and 11 townships; Kansas township clerks elected in 2022 are held on/after 2027-01-11 until a post-handover edition is published.'
+
+- directory: ks-ellsworth-townships-directory
+  state: KS
+  county: Ellsworth
+  county_geoid: '20053'
+  publisher: Ellsworth County
+  landing_url: https://ellsworthcounty.org/residents/weather_center/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ellsworthcounty.org/residents/weather_center/index.php
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ellsworth County Townships HTML page covering all 19 townships (Trustee, Treasurer, Clerk); Kansas township clerks are held on/after 2027-01-11.'
+
+- directory: ks-ford-townships-directory
+  state: KS
+  county: Ford
+  county_geoid: '20057'
+  publisher: Ford County Clerk
+  landing_url: https://www.fordcounty.net/DocumentCenter/View/78/Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fordcounty.net/DocumentCenter/View/78/Townships
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: same_line
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-01-16'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ford County Township Clerks, Treasurers, and Trustees PDF (Updated January 2025) covering all 14 townships with Year Elected and Term Expires columns; clerks expiring 2026 are held on/after 2027-01-11 while addresses, phones, and emails are stripped.'
+
+- directory: ks-franklin-townships-directory
+  state: KS
+  county: Franklin
+  county_geoid: '20059'
+  publisher: Franklin County Clerk
+  landing_url: https://franklincountyks.gov/799/Township-Boards
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://franklincountyks.gov/799/Township-Boards
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Franklin County Township Boards HTML table covering all 16 townships (normalizes Culter to Cutler, skips vacant cells, strips all addresses and phone numbers, and holds clerks on/after 2027-01-11).'
+
+- directory: ks-franklin-cities-directory
+  state: KS
+  county: Franklin
+  county_geoid: '20059'
+  publisher: Franklin County
+  landing_url: https://www.franklincountyks.gov/499/Cities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.franklincountyks.gov/499/Cities
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: after_name
+  skip_words:
+    - monthly meetings
+    - city clerk
+    - city treasurer
+    - water/sewer
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-10'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Franklin County Cities multi-page directory following city links under /499/Cities (Lane, Ottawa, Pomona, Princeton, Rantoul, Richmond, Wellsville, Williamsburg); takes names after City Mayor and City Council/Commission Members and stops at Monthly Meetings or City Clerk.'
+
+- directory: ks-nemaha-townships-directory
+  state: KS
+  county: Nemaha
+  county_geoid: '20131'
+  publisher: Nemaha County Clerk
+  landing_url: https://irp.cdn-website.com/c09fd812/files/uploaded/TOWNSHIP-OFFICER-26_1_-12e935c4.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://irp.cdn-website.com/c09fd812/files/uploaded/TOWNSHIP-OFFICER-26_1_-12e935c4.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-04-16'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Nemaha County Township Officers PDF (updated 2026-04-16) covering all 20 townships (Trustee & Treasurer 2024-2028, Clerk 2022-2026 held on/after 2027-01-11); drops street addresses and phone numbers.'
+
+- directory: ks-pratt-local-directory
+  state: KS
+  county: Pratt
+  county_geoid: '20151'
+  publisher: Pratt County Clerk
+  landing_url: https://www.prattcounty.org/365/Pratt-County-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.prattcounty.org/365/Pratt-County-Elected-Officials
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: same_line
+  skip_words:
+    - precinct chairman
+    - precinct chairwoman
+    - community college
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - township
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Pratt County Elected Officials HTML table covering USD 382 & USD 438 school boards, Townships 6-12, and 7 cities with explicit term ranges and election years; holds 2026-expiring clerks on/after 2027-01-11.'
+
+- directory: ks-smith-townships-directory
+  state: KS
+  county: Smith
+  county_geoid: '20183'
+  publisher: Smith County Clerk
+  landing_url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/township-officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/township-officers
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Smith County Clerk Township Officers HTML page covering all 25 townships (Trustee, Treasurer, Clerk); strips street addresses and phone numbers and holds clerks on/after 2027-01-11.'
+
+- directory: ks-stafford-townships-directory
+  state: KS
+  county: Stafford
+  county_geoid: '20185'
+  publisher: Stafford County Clerk
+  landing_url: https://www.staffordcounty.org/uploads/1/3/3/6/133660997/2027_township_board.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.staffordcounty.org/uploads/1/3/3/6/133660997/2027_township_board.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - county commissioners
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-12-09'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Stafford County Township Officers matrix PDF (uploaded 2026-12-09) covering all 21 townships; strips appointment asterisks, street addresses, phones, and emails and holds pre-handover clerks on/after 2027-01-11.'
+
+- directory: ks-sumner-townships-directory
+  state: KS
+  county: Sumner
+  county_geoid: '20191'
+  publisher: Sumner County Clerk
+  landing_url: https://webgen1files1.revize.com/sumnercountryks/Twnshp%20Ofcs%20Elctd%202024-Updated%204.17.26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://webgen1files1.revize.com/sumnercountryks/Twnshp%20Ofcs%20Elctd%202024-Updated%204.17.26.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2026-04-17'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Sumner County Township Officers PDF (updated 2026-04-17) covering all 30 townships; skips township mailing-only lines, strips addresses and phone numbers, and holds clerks on/after 2027-01-11.'
+
+- directory: ks-thomas-townships-directory
+  state: KS
+  county: Thomas
+  county_geoid: '20193'
+  publisher: Thomas County Clerk
+  landing_url: https://www.thomascountyks.gov/1231/Township-Officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.thomascountyks.gov/1231/Township-Officers
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-11'
+  edition_date: '2025-01-13'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Thomas County Township Officers HTML page (Effective January 2025) covering all 13 townships; strips street addresses and phone numbers and holds clerks on/after 2027-01-11.'
+
+- directory: sd-clay-townships-directory
+  state: SD
+  county: Clay
+  county_geoid: '46027'
+  publisher: Clay County Auditor
+  landing_url: https://www.claycountysd.org/userfiles/files/Auditor%20and%20Elections/Township%20Officers%202025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.claycountysd.org/userfiles/files/Auditor%20and%20Elections/Township%20Officers%202025.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - constable
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2025-05-07'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Clay County 2025 Township Officers PDF covering all 12 townships; because the edition predates the March 2026 annual meeting, Clerk and Treasurer rows are held while active Supervisors remain attributed to 2025-05-07 and constables/contacts are stripped.'
+
+- directory: sd-davison-townships-directory
+  state: SD
+  county: Davison
+  county_geoid: '46035'
+  publisher: Davison County Auditor
+  landing_url: https://www.davisoncounty.org/township-board-members-9/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.davisoncounty.org/township-board-members-9/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Davison County Township Board Members HTML tables covering all 12 townships; strips street addresses and phone numbers.'
+
+- directory: sd-deuel-townships-directory
+  state: SD
+  county: Deuel
+  county_geoid: '46039'
+  publisher: Deuel County Auditor
+  landing_url: https://www.deuelcountysd.com/_files/ugd/1bce45_bd127af1d06c46889125831a1b2de886.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.deuelcountysd.com/_files/ugd/1bce45_bd127af1d06c46889125831a1b2de886.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - constable
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-04-30'
+  last_election_date: '2026-03-03'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Deuel County 2026 Township Officers PDF (updated 2026-04-30) covering all 16 townships; drops constables, addresses, phones, and emails.'
+
+- directory: sd-grant-townships-directory
+  state: SD
+  county: Grant
+  county_geoid: '46051'
+  publisher: Grant County Auditor
+  landing_url: https://grantcounty.sd.gov/wp-content/uploads/2025-Revised-Township-Officers-2.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://grantcounty.sd.gov/wp-content/uploads/2025-Revised-Township-Officers-2.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-02-12'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Grant County 2025 Revised Township Officers PDF (last-modified 2026-02-12) covering all 17 townships; pre-March-2026 Clerk and Treasurer rows are held while active Supervisors remain attributed to 2026-02-12.'
+
+- directory: sd-kingsbury-townships-directory
+  state: SD
+  county: Kingsbury
+  county_geoid: '46077'
+  publisher: Kingsbury County Auditor
+  landing_url: https://kingsbury.sdcounty.gov/community/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://kingsbury.sdcounty.gov/community/townships/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Kingsbury County Townships HTML page covering all 13 townships; strips mailing addresses and phone numbers.'
+
+- directory: sd-lake-townships-directory
+  state: SD
+  county: Lake
+  county_geoid: '46079'
+  publisher: Lake County Auditor
+  landing_url: https://intuviosolutions.blob.core.windows.net/templator-uploads/Uploads/documents/34/Township%20Officer%20List-%20Lake%20County%202025-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://intuviosolutions.blob.core.windows.net/templator-uploads/Uploads/documents/34/Township%20Officer%20List-%20Lake%20County%202025-2026.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - weed
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-04-28'
+  last_election_date: '2026-03-03'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Lake County 2025-2026 Township Officer List PDF (updated 2026-04-28) covering all 16 townships; skips Weed column and strips street addresses, phones, and emails.'
+
+- directory: sd-lincoln-townships-directory
+  state: SD
+  county: Lincoln
+  county_geoid: '46083'
+  publisher: Lincoln County Auditor
+  landing_url: https://www.lincolncountysd.gov/m/directory/department?did=30
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lincolncountysd.gov/m/directory/department?did=30
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Lincoln County CivicPlus Staff Directory (/m/directory/department?did=30) covering all 16 townships (maps Lincoln Superintendent title to Supervisor); strips mailing addresses and phone numbers.'
+
+- directory: sd-mccook-townships-directory
+  state: SD
+  county: McCook
+  county_geoid: '46087'
+  publisher: McCook County Auditor
+  landing_url: https://mccookcountysd.gov/wp-content/uploads/2026/04/2026-Township-Officers.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://mccookcountysd.gov/wp-content/uploads/2026/04/2026-Township-Officers.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - weed rep
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-04-10'
+  last_election_date: '2026-03-03'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'McCook County 2026 Township Officers PDF (updated 2026-04-10) covering all 16 townships; skips Weed Rep rows, strips weed asterisks, addresses, phones, and emails.'
+
+- directory: sd-miner-townships-directory
+  state: SD
+  county: Miner
+  county_geoid: '46097'
+  publisher: Miner County Auditor
+  landing_url: https://miner.sdcounty.gov/otherinformation/townshipofficers/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://miner.sdcounty.gov/otherinformation/townshipofficers/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - weed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-02'
+  edition_date: '2026-04-01'
+  last_election_date: '2026-03-03'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Miner County 2026-2027 Township Officers HTML page covering all 16 townships (expands combined Treasurer/Clerk rows); strips street addresses and phone numbers.'
+
+- directory: nd-burke-townships-directory
+  state: ND
+  county: Burke
+  county_geoid: '38013'
+  publisher: Burke County Auditor
+  landing_url: https://static1.squarespace.com/static/677803f84bd4b242f08d8553/t/6af2088a83dfe238cc3dc3a5/1794246794743/2026-2027.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://static1.squarespace.com/static/677803f84bd4b242f08d8553/t/6af2088a83dfe238cc3dc3a5/1794246794743/2026-2027.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - deputy clerk
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: '2026-11-09'
+  last_election_date: '2026-03-17'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Burke County 2026-2027 Township Officer List PDF covering 29 townships; skips Deputy Clerk rows, normalizes Leaf Mtn to Leaf Mountain, holds back 4-supervisor boards, and strips addresses, phones, and emails.'
+
+- directory: nd-eddy-townships-directory
+  state: ND
+  county: Eddy
+  county_geoid: '38027'
+  publisher: Eddy County Auditor
+  landing_url: https://www.eddycountynd.org/boards/township-boards/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.eddycountynd.org/boards/township-boards/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Eddy County Township Boards HTML page covering all 18 townships (expands combined Clk/Treas rows and strips phone numbers).'
+
+- directory: nd-renville-townships-directory
+  state: ND
+  county: Renville
+  county_geoid: '38075'
+  publisher: Renville County Auditor
+  landing_url: https://www.renvillecountynd.org/department/county-directory/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.renvillecountynd.org/department/county-directory/
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Renville County Directory HTML township table covering all 24 townships (expands combined Clerk-Treas rows and omits Assessors and appointed county staff).'
+
+- directory: nd-towner-townships-directory
+  state: ND
+  county: Towner
+  county_geoid: '38095'
+  publisher: Towner County Auditor
+  landing_url: https://www.tccounty.com/township-officers
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.tccounty.com/township-officers
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Towner County Township Officers HTML page covering all 28 townships (expands combined Clerk/Treasurer rows and strips Assessors, home addresses, phones, and emails).'
+
+- directory: nd-walsh-cities-directory
+  state: ND
+  county: Walsh
+  county_geoid: '38099'
+  publisher: Walsh County Auditor
+  landing_url: https://cms2.revize.com/revize/walshcounty/Documents/County%20Government/Contact%20Us/Copy%20of%20City%20Officials%202025.pdf?t=202503201106310
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/walshcounty/Documents/County%20Government/Contact%20Us/Copy%20of%20City%20Officials%202025.pdf?t=202503201106310
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - city auditor
+    - city administrator
+    - city assessor
+    - city attorney
+    - police chief
+    - supt
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2028-06-30'
+  edition_date: '2025-03-20'
+  last_election_date: '2026-06-09'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Walsh County City Officials 2025 PDF (dated 2025-03-20, predating the 2026-06-09 ND municipal election); deferred by freshness guard until a post-June-2026 edition is published.'
+
+- directory: nd-ward-local-directory
+  state: ND
+  county: Ward
+  county_geoid: '38101'
+  publisher: Ward County Auditor
+  landing_url: https://www.co.ward.nd.us/m/directory/department?did=41
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.ward.nd.us/m/directory/department?did=41
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - auditor
+    - assessor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-03-16'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ward County CivicPlus Staff Directory (/m/directory/department?did=41) covering townships and cities (normalizes Treasuer and Chairman / Road, expands combined Clerk/Treasurer, omits appointed city auditors, and strips phone numbers).'
+
+- directory: oh-butler-local-directory
+  state: OH
+  county: Butler
+  county_geoid: '39017'
+  publisher: Butler County Board of Elections
+  landing_url: https://elections.bcohio.gov/Documents/Campaigns/ElectedOfficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.bcohio.gov/Documents/Campaigns/ElectedOfficials.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state judicial
+    - central committee
+    - educational services center
+    - municipal court
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-07-27'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+    - township
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Butler County Board of Elections Elected Officials PDF (printed 2026-07-27) covering cities, villages, townships, and school boards with Elected and Next Election dates; skips Federal/State/Judicial/County/ESC rows and any row whose Next Election date has passed.'
+
+- directory: oh-gallia-local-directory
+  state: OH
+  county: Gallia
+  county_geoid: '39053'
+  publisher: Gallia County
+  landing_url: https://galliacountyoh.gov/trustees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://galliacountyoh.gov/trustees/
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Gallia County Trustees & Villages HTML page covering all 15 townships and 5 villages with sanitized recurring meeting schedules; excludes appointed village fiscal officers and strips all home addresses and phone numbers.'
+
+- directory: oh-muskingum-villages-directory
+  state: OH
+  county: Muskingum
+  county_geoid: '39119'
+  publisher: Muskingum County
+  landing_url: https://www.muskingumcountyoh.gov/Contacts/Villages
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.muskingumcountyoh.gov/Contacts/Villages
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - zoning
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Muskingum County Village Contacts HTML page covering all 10 villages (Mayor, Clerk-Treasurer, Council, Board of Public Affairs) with explicit Term Expires years; skips Vacant Seats and strips PO boxes and phone numbers.'
+
+- directory: oh-noble-townships-directory
+  state: OH
+  county: Noble
+  county_geoid: '39121'
+  publisher: Noble County
+  landing_url: https://noblecountyohio.gov/noble-county-township-trustees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://noblecountyohio.gov/noble-county-township-trustees/
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning officer
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Noble County Township Officials 2026 HTML page covering all 15 townships with sanitized meeting schedules; omits Zoning Officers and strips phone numbers.'
+
+- directory: oh-paulding-townships-directory
+  state: OH
+  county: Paulding
+  county_geoid: '39125'
+  publisher: Paulding County Engineer
+  landing_url: https://pauldingcountyengineer.com/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://pauldingcountyengineer.com/townships/
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - zoning inspector
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Paulding County Engineer Townships HTML page covering all 12 townships with sanitized meeting schedules; omits Zoning Inspectors and strips addresses, phones, and emails.'
+
+- directory: oh-wayne-townships-directory
+  state: OH
+  county: Wayne
+  county_geoid: '39169'
+  publisher: Wayne County
+  landing_url: https://www.wayneohio.org/townships/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wayneohio.org/townships/
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - road supt
+    - zoning
+    - cemetery
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Wayne County Townships HTML tables covering all 16 townships with sanitized meeting schedules; omits Road Supts and strips phone numbers and addresses.'
+
+- directory: oh-wyandot-townships-directory
+  state: OH
+  county: Wyandot
+  county_geoid: '39175'
+  publisher: Wyandot County
+  landing_url: https://www.co.wyandot.oh.us/DocumentCenter/View/140/Wyandot-County-Township-Trustees-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.wyandot.oh.us/DocumentCenter/View/140/Wyandot-County-Township-Trustees-PDF
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - zoning
+    - cemetery
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2024-02-20'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Wyandot County Township Trustees PDF covering all 13 townships with explicit Term Expires dates and sanitized meeting schedules; drops the 26 trustees whose terms expired 2025-12-31 while retaining active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+
+- directory: mo-knox-municipal-directory
+  state: MO
+  county: Knox
+  county_geoid: '29103'
+  publisher: Knox County
+  landing_url: https://www.knoxcountymo.org/index.cgi?tag=towns
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.knoxcountymo.org/index.cgi?tag=towns
+    pick: direct
+  format: html
+  shape: midwest_local_book
+  term_date_order: none
+  skip_words:
+    - volunteer fire
+    - post office
+    - city clerk
+    - clerk
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Knox County Missouri Towns & Villages HTML page covering Baring, Edina (Wards 1-3), Hurdland, Knox City, Newark, and Novelty; drops Volunteer Fire Departments, Post Office hours, appointed clerks, addresses, phones, and emails, and holds on 2027-04-06 MO municipal election turnover.'
+
+- directory: mn-olmsted-march-2024-townships
+  state: MN
+  county: Olmsted
+  county_geoid: '27109'
+  publisher: Olmsted County Property Records and Licensing
+  landing_url: https://www.olmstedcounty.gov/residents/elections-voting/voter-registration-location-election-results/election-results
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.olmstedcounty.gov/residents/elections-voting/voter-registration-location-election-results/election-results
+    pick: direct
+  format: html
+  shape: midwest_local_book
+  term_date_order: none
+  skip_words:
+    - clerk
+    - treasurer
+    - oronoco
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2024-03-12'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Olmsted County March 12, 2024 Township Election results block (Supervisor winners only; omits 2-year Clerks/Treasurers and November-voting Oronoco Township, repairs High Forrest and Mattthew typos, and holds on March 9, 2027 MN township election turnover).'
+
+- directory: oh-mahoning-local-directory
+  state: OH
+  county: Mahoning
+  county_geoid: '39099'
+  publisher: Mahoning County Board of Elections
+  landing_url: https://vote.mahoningcountyoh.gov/235/Current-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://vote.mahoningcountyoh.gov/235/Current-Elected-Officials
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - court
+    - judge
+    - charter review
+    - educational service center
+    - state board of education
+    - appointed
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+    - township
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Mahoning County Board of Elections Current Elected Officials HTML directory covering 11 municipalities, 14 townships, and K-12 public school boards; excludes federal, state, county, judicial, charter review, and educational service center rows.'
+
+- directory: oh-morrow-local-directory
+  state: OH
+  county: Morrow
+  county_geoid: '39117'
+  publisher: Morrow County Board of Elections
+  landing_url: https://cms8.revize.com/revize/morrowcounty/2026/Officials/REV012026%20Morrow%20County%20Trustees.pdf?t=202601051436320
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms8.revize.com/revize/morrowcounty/2026/Officials/REV012026%20Morrow%20County%20Trustees.pdf?t=202601051436320
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - hired position
+    - appointed
+    - zoning
+    - road
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-08-03'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Morrow County 2026 Township Trustees PDF (16 townships) paired with 2026 Village Officials PDF (7 villages); extracts explicit start/end term dates, skips hired village fiscal officers, and drops all street addresses and phone numbers.'
+
+- directory: oh-ottawa-local-directory
+  state: OH
+  county: Ottawa
+  county_geoid: '39123'
+  publisher: Ottawa County Board of Elections
+  landing_url: https://boe.ottawa.oh.gov/elected-officials/
+  edition_link:
+    href_pattern: 'wp-content/uploads/.*Elected[-_ ]?officials.*\.pdf'
+    text_pattern: 'Elected\s+Officials'
+    direct_url: https://boe.ottawa.oh.gov/wp-content/uploads/2026/11/Elected-officials-for-website-11-12-2026-2.pdf
+    pick: newest_year
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - appointed (not elected)
+    - vacant
+    - educational service center
+    - judge
+    - federal
+    - state
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-11-23'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ottawa County Board of Elections Elected Officials PDF (discovered via boe.ottawa.oh.gov/elected-officials/) covering 12 townships, 7 villages, City of Port Clinton, and 7 K-12 school districts with exact term-end dates; excludes county/judicial, federal/state, ESC, appointed village fiscal officers, and vacant seats.'
+
+- directory: oh-sandusky-villages-directory
+  state: OH
+  county: Sandusky
+  county_geoid: '39143'
+  publisher: Sandusky County Board of Elections
+  landing_url: https://sanduskycountyoh.gov/uploads/board%20of%20elections/2025/VILL%20OFFICIALS%2011.25.25.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://sanduskycountyoh.gov/uploads/board%20of%20elections/2025/VILL%20OFFICIALS%2011.25.25.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - vacant
+    - appointed by council
+    - fiscal officer
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2025-11-25'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Sandusky County Board of Elections Village Officials PDF (updated 11/25/25) covering Helena, Lindsey, Burgoon, Gibsonburg, Woodville, and Green Springs with 2027/2029 ballot years; skips appointed village fiscal officers, vacant seats, and all home addresses.'
+
+- directory: oh-trumbull-school-boards
+  state: OH
+  county: Trumbull
+  county_geoid: '39155'
+  publisher: Trumbull County Board of Elections
+  landing_url: https://boe.co.trumbull.oh.gov/pdfs/office%20holder%20details_tr_12-22-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://boe.co.trumbull.oh.gov/pdfs/office%20holder%20details_tr_12-22-26.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: after_name
+  skip_words:
+    - governing board
+    - state central committee
+    - court
+    - judge
+    - commissioner
+    - federal
+    - state
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-12-22'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Trumbull County Board of Elections Office Holder Details PDF (Run Date 12/22/2026) scoped strictly to all 20 K-12 public school district Boards of Education with explicit term start and end dates; excludes county, municipal, township (covered separately), ESC, and all residential addresses.'
+
+- directory: mo-bates-townships-directory
+  state: MO
+  county: Bates
+  county_geoid: '29013'
+  publisher: Bates County Clerk
+  landing_url: https://batescounty.net/wp-content/uploads/2026/08/TOWNSHIP-OFFICIALS-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://batescounty.net/wp-content/uploads/2026/08/TOWNSHIP-OFFICIALS-1.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - open position
+    - vacant
+    - bates county
+    - mailing address
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2026-06-03'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Bates County 2025-2027 Elected Township Officials PDF covering 24 townships (Trustee and Treasurer, Clerk, Board Members under RSMo 65.110); skips county commissioners, open positions, and all contact columns; held on 2027-04-06 municipal election turnover.'
+
+- directory: mo-texas-townships-directory
+  state: MO
+  county: Texas
+  county_geoid: '29215'
+  publisher: Texas County Clerk
+  landing_url: https://eadn-wc01-3627135.nxedge.io/wp-content/uploads/2026-T.C.-TOWNSHIP-OFFICIALS-Publish-Copy.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://eadn-wc01-3627135.nxedge.io/wp-content/uploads/2026-T.C.-TOWNSHIP-OFFICIALS-Publish-Copy.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - vacant
+    - board mailing address
+    - board meeting location
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2026'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Texas County 2026 Township Officials PDF covering 17 townships; maps printed Treasurer to Trustee and Treasurer per RSMo 65.110, preserves Board President role, strips all addresses/phones/emails, and holds on 2027-04-06.'
+
+- directory: mo-vernon-townships-directory
+  state: MO
+  county: Vernon
+  county_geoid: '29217'
+  publisher: Vernon County Clerk
+  landing_url: https://vernoncountymo.org/wp-content/uploads/Vernon-County-and-Township-Officers-Contacts-04222025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://vernoncountymo.org/wp-content/uploads/Vernon-County-and-Township-Officers-Contacts-04222025.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - vacant
+    - commissioner
+    - circuit clerk
+    - sheriff
+    - coroner
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2025-04-22'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Vernon County 2025 Township Officers PDF (as of 04-22-2025) covering 20 townships in a 5-column grid; skips county officials header and vacant seats, strips all addresses/phones/emails, and holds on 2027-04-06.'
+
+- directory: mo-daviess-local-directory
+  state: MO
+  county: Daviess
+  county_geoid: '29061'
+  publisher: Daviess County
+  landing_url: https://daviesscountymo.gov/officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://daviesscountymo.gov/officials/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - commissioner
+    - assessor
+    - circuit clerk
+    - sheriff
+    - coroner
+    - recorder
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Daviess County Officials HTML page scoped strictly to Township Contact Info (15 townships) and Special Road District Contact Info (3 districts); excludes county officers above, drops all phone/email strings, and holds on 2027-04-06.'
+
+- directory: mo-barton-townships-directory
+  state: MO
+  county: Barton
+  county_geoid: '29011'
+  publisher: Barton County Clerk
+  landing_url: https://img1.wsimg.com/blobby/go/7396ed82-50d2-4707-9031-b5a480348d96/downloads/0cf30d0c-99f9-41b2-a9e0-a1bd20271b06/TOWNSHIP%20OFFICERS%202025.docx?ver=1796743531964
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://img1.wsimg.com/blobby/go/7396ed82-50d2-4707-9031-b5a480348d96/downloads/0cf30d0c-99f9-41b2-a9e0-a1bd20271b06/TOWNSHIP%20OFFICERS%202025.docx?ver=1796743531964
+    pick: direct
+  format: docx
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - vacant
+    - open
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2025-05'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Barton County April 2025 Township Officers DOCX streamed in memory (word/document.xml) covering organized townships (Trustee and Treasurer, Board Members, Clerk); strips all street addresses and phone numbers and holds on 2027-04-06.'
+
+- directory: mo-boonslick-region-municipal-directory
+  state: MO
+  county: Boonslick Region
+  county_geoid: '29219'
+  publisher: Boonslick Regional Planning Commission
+  landing_url: https://boonslick.org/cities/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://boonslick.org/cities/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - staff
+    - clerk
+    - treasurer
+    - collector
+    - administrator
+    - manager
+    - director of operations
+    - planning
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Boonslick Regional Planning Commission municipal index covering 27 city and village pages across Lincoln, Montgomery, and Warren counties; emits only printed elected offices (Mayor, Chairperson, Council Members, Aldermen, Trustees) and stops before Staff sections; held on 2027-04-06.'
+
+- directory: mo-meramec-region-municipal-directory
+  state: MO
+  county: Meramec Region
+  county_geoid: '29161'
+  publisher: Meramec Regional Planning Commission
+  landing_url: https://www.meramecregion.org/about-the-meramec-region/counties-cities/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.meramecregion.org/about-the-meramec-region/counties-cities/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - clerk
+    - city administrator
+    - city attorney
+    - city prosecutor
+    - police chief
+    - fire chief
+    - public works
+    - floodplain
+    - planning administrator
+    - economic developer
+    - water district clerk
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Meramec Regional Planning Commission municipal index covering 34 city and village pages across Crawford, Dent, Gasconade, Maries, Osage, Phelps, Pulaski, and Washington counties; emits only printed elected offices and strips all staff headings and contact strings; held on 2027-04-06.'
+
+- directory: mo-semorpc-municipal-directory
+  state: MO
+  county: Southeast Missouri Region
+  county_geoid: '29157'
+  publisher: Southeast Missouri Regional Planning Commission
+  landing_url: https://semorpc.org/officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://semorpc.org/officials/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - presiding commissioner
+    - clerk
+    - city administrator
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Southeast Missouri Regional Planning Commission directory covering 7 county pages; emits only municipal Mayors and village Board Chairmen from the Executive column and excludes county officers, Clerks, and Administrators; held on 2027-04-06.'
+
+- directory: mo-scocog-municipal-directory
+  state: MO
+  county: South Central Ozark Region
+  county_geoid: '29091'
+  publisher: South Central Ozark Council of Governments
+  landing_url: https://www.scocog.org/uploads/9/0/4/8/9048504/scocog_edd_board_membership_roster_october_2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.scocog.org/uploads/9/0/4/8/9048504/scocog_edd_board_membership_roster_october_2026.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - presiding commissioner
+    - non-government
+    - private sector
+    - stakeholder
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2026-10'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'SCOCOG October 2026 EDD Board Membership Roster PDF scoped strictly to Section 1 City and Village elected executives (Mayors, Mayor Pro-Tem, Chairmen of the Board across 7 counties); skips county commissioners and private-sector members; held on 2027-04-06.'
+
+- directory: mo-jackson-school-boards
+  state: MO
+  county: Jackson
+  county_geoid: '29095'
+  publisher: Jackson County Election Board
+  landing_url: https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: same_line
+  skip_words:
+    - superintendent
+    - chancellor
+    - chief of staff
+    - secretary
+    - attorney
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: null
+  edition_date: '2024-04-22'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Jackson County Election Board School Elected Officials PDF (2024/2025 edition); per-row Term Ends filtering strictly drops all expired 2025-2026 terms and emits only active 2027-2030 seats across 10 K-12 school districts and Metropolitan Community College.'
+
+- directory: mo-polk-special-districts
+  state: MO
+  county: Polk
+  county_geoid: '29167'
+  publisher: Polk County Clerk
+  landing_url: https://polkcountymo.gov/wp-content/uploads/2025/06/Special-Road-District-Website.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://polkcountymo.gov/wp-content/uploads/2025/06/Special-Road-District-Website.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: same_line
+  skip_words:
+    - mailings
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: null
+  edition_date: '2025-04'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Polk County Special Road District Commissioners PDF (April 2025); per-row Term Ends filtering drops expired April 2026 seats and undated mailing/clerk lines while retaining active April 2027 and April 2028 commissioners with zero contact PII.'
+
+- directory: mo-pettis-local-directory
+  state: MO
+  county: Pettis
+  county_geoid: '29159'
+  publisher: Pettis County Clerk
+  landing_url: https://pettisclerk.com/wp-content/uploads/2022/12/Elected-Officials-Contacts-12-01-22.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://pettisclerk.com/wp-content/uploads/2022/12/Elected-Officials-Contacts-12-01-22.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - supreme court
+    - appointed
+    - county
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: null
+  edition_date: '2022-12-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Pettis County 2022 Elected Officials PDF; strict per-row Next Election filtering drops all expired 2023-2026 rows and emits only active 6-year community college and fire protection district seats running through April 2027 or April 2028.'
+
+- directory: mo-audrain-municipal-directory
+  state: MO
+  county: Audrain
+  county_geoid: '29007'
+  publisher: Audrain County
+  landing_url: https://www.audraincounty.org/communities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.audraincounty.org/communities
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - city manager
+    - city administrator
+    - city clerk
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Audrain County Communities HTML directory covering 8 municipalities; emits only printed Mayors and Board of Trustees Chairmen while excluding City Managers, City Administrators, Clerks, addresses, and phones; held on 2027-04-06.'
+
+- directory: mo-andrew-municipal-directory
+  state: MO
+  county: Andrew
+  county_geoid: '29003'
+  publisher: Andrew County
+  landing_url: https://andrewcounty.org/about-us/cities-and-villages/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://andrewcounty.org/about-us/cities-and-villages/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - clerk
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Andrew County Cities and Villages HTML table; reads strictly the Mayor column (5 cities) and skips rows with blank Mayor cells so appointed Clerks in column 2 are never emitted; held on 2027-04-06.'
+
+- directory: mo-ralls-municipal-directory
+  state: MO
+  county: Ralls
+  county_geoid: '29173'
+  publisher: Ralls County
+  landing_url: https://rallscountymo.gov/communities/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://rallscountymo.gov/communities/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - city manager
+    - clerk
+    - contact
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Ralls County Communities HTML page; emits only printed Mayors (5 cities) and skips Rensselaer Contact-only row, City Managers, Clerks, addresses, and phones; held on 2027-04-06.'
+
+- directory: mo-carroll-municipal-directory
+  state: MO
+  county: Carroll
+  county_geoid: '29033'
+  publisher: Carroll County Clerk
+  landing_url: https://www.carrollcountymo.gov/wp-content/uploads/2025/06/2025-Carroll-County-City-Officials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.carrollcountymo.gov/wp-content/uploads/2025/06/2025-Carroll-County-City-Officials.pdf
+    pick: direct
+  format: pdf
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - clerk
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2025-06-17'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Carroll County City Officials 3-column PDF (updated 6/17/2025) covering 7 cities; emits only Mayors and skips appointed Clerks, street addresses, phone numbers, and email addresses; held on 2027-04-06.'
+
+- directory: ca-contra-costa-local-directory
+  state: CA
+  county: Contra Costa
+  county_geoid: '06013'
+  publisher: Contra Costa County Elections
+  landing_url: https://www.contracostavote.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.contracostavote.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en-US&callback=cb
+    pick: direct
+  format: json
+  shape: ca_voter_feed
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - county
+    - judicial
+    - central committee
+    - appointed
+    - county superintendent of schools
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Contra Costa County voter-system JSONP feed covering cities, towns, school districts, and special districts; filters out federal, state, county, judicial, vacant, and expired November 2026 terms per row.'
+
+- directory: ca-shasta-local-directory
+  state: CA
+  county: Shasta
+  county_geoid: '06089'
+  publisher: Shasta County Elections
+  landing_url: https://elections.shastacounty.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.shastacounty.gov/ce/mobile/seam/resource/rest/voter/getelectedofficials?lang=en
+    pick: direct
+  format: json
+  shape: ca_voter_feed
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - county
+    - judicial
+    - appointed
+    - city manager
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Shasta County voter-system JSON feed covering cities, school districts, and special districts; expands category-grouped district labels and strictly refuses expired 2024 and November 2026 terms.'
+
+- directory: ca-san-bernardino-local-directory
+  state: CA
+  county: San Bernardino
+  county_geoid: '06071'
+  publisher: San Bernardino County Registrar of Voters
+  landing_url: https://elections.sbcounty.gov/elected-officials-candidates/special-district/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.sbcounty.gov/elected-officials-candidates/special-district/
+    pick: direct
+  format: html
+  shape: ca_registrar_directory
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - appointed
+    - vacant
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: last_first
+  max_bytes: 10000000
+  notes: 'San Bernardino County Registrar three HTML roster pages (special districts, cities/towns, schools) paired with the October 6, 2026 Appointments in Lieu of Election PDF notices; undated HTML rows require at least three new November 3, 2026 winners/appointees before admission, and the notices take precedence on matching seats.'
+
+- directory: ca-sacramento-local-directory
+  state: CA
+  county: Sacramento
+  county_geoid: '06067'
+  publisher: Sacramento County Voter Registration and Elections
+  landing_url: https://elections.saccounty.gov/content/vre/us/en/list-of-elected-officials/list-of-elected-officials--cities.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.saccounty.gov/content/vre/us/en/list-of-elected-officials/list-of-elected-officials--cities.html
+    pick: direct
+  format: html
+  shape: ca_registrar_directory
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - vacant
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Sacramento County Voter Registration and Elections twelve HTML category pages; excludes appointed resource conservation districts and expired November 3, 2026 terms per row.'
+
+- directory: ca-santa-cruz-local-directory
+  state: CA
+  county: Santa Cruz
+  county_geoid: '06087'
+  publisher: Santa Cruz County Elections
+  landing_url: https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty.aspx
+    pick: direct
+  format: html
+  shape: ca_registrar_directory
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - vacant
+  expected_refresh_by: '2028-12-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Santa Cruz County Elections public officials roster across eight category pages discovering 47 board pages (post-November 2026 update); excludes the appointed resource conservation district, the three appointed seats on Pajaro Valley Water Management District, and any expired terms.'
+
+- directory: ca-sonoma-special-district-directory
+  state: CA
+  county: Sonoma
+  county_geoid: '06097'
+  publisher: Sonoma County Auditor-Controller-Treasurer-Tax Collector
+  landing_url: https://sonomacounty.gov/Main%20County%20Site/Administrative%20Support%20%26%20Fiscal%20Services/ACTTC/Documents/Administration/Special%20District%20Informaiton/Sonoma%20County%20Special%20District%20Roster.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://sonomacounty.gov/Main%20County%20Site/Administrative%20Support%20%26%20Fiscal%20Services/ACTTC/Documents/Administration/Special%20District%20Informaiton/Sonoma%20County%20Special%20District%20Roster.pdf
+    pick: direct
+  format: pdf
+  shape: ca_registrar_directory
+  term_date_order: after_name
+  skip_words:
+    - cemetery
+    - mosquito
+    - library
+    - life support
+    - sanitation zone
+    - supervisor
+    - groundwater sustainability
+    - air quality
+    - air pollution
+    - bridge
+    - redwood trail
+    - redcom
+    - zero waste
+    - open space
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: null
+  edition_date: '2026-03'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Sonoma County ACTTC Special District Roster PDF (Updated March 2026); excludes dependent Board of Supervisors zones, appointed boards (cemetery, mosquito, library, life support), JPAs, undated boards, and terms ending on or before the read date.'
+
+- directory: fl-palm-beach-league-cities
+  state: FL
+  county: Palm Beach
+  county_geoid: '12099'
+  publisher: Palm Beach County League of Cities
+  landing_url: https://www.palmbeachcountyleagueofcities.com/membership/municipalmembers.htm
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.palmbeachcountyleagueofcities.com/membership/municipalmembers.htm
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - administrative officials
+    - city manager
+    - town manager
+    - village manager
+    - city clerk
+    - town clerk
+    - village clerk
+    - attorney
+    - police
+    - fire
+  expected_refresh_by: '2027-04-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Palm Beach County League of Cities HTML directory covering all 39 municipalities (39 mayors plus council and commission seats); stops each table at Administrative Officials & Staff; 30 municipalities vote on 2027-03-09.'
+
+- directory: fl-broward-league-cities
+  state: FL
+  county: Broward
+  county_geoid: '12011'
+  publisher: Broward League of Cities
+  landing_url: https://browardleague.org/membership-d/
+  edition_link:
+    href_pattern: 'BLOC-Membership-Directory.*\.pdf$'
+    text_pattern: 'Membership\s+Directory'
+    direct_url: https://browardleague.org/wp-content/uploads/2026/12/BLOC-Membership-Directory-Layout-December-2026.pdf
+    pick: newest_year
+  format: pdf
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - past presidents
+    - board of directors
+    - associate members
+    - trustee members
+    - city manager
+    - city clerk
+    - city attorney
+    - police chief
+    - fire chief
+  expected_refresh_by: '2027-04-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-12'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+  column_split: true
+  name_order: first_last
+  max_bytes: 30000000
+  notes: 'Broward League of Cities monthly PDF membership directory discovered from /membership-d/; parses only the left column of the 30 municipal member pages, excluding past presidents, committee rosters, associate/trustee sponsors, and city staff.'
+
+- directory: fl-orange-local-directory
+  state: FL
+  county: Orange
+  county_geoid: '12095'
+  publisher: Orange County Supervisor of Elections
+  landing_url: https://voteorangefl.gov/your-elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://voteorangefl.gov/your-elected-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - bay lake
+    - lake buena vista
+    - federal
+    - state
+    - judicial
+    - constitutional
+  expected_refresh_by: '2027-04-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-12'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Orange County SOE HTML directory covering School Board, Soil & Water Conservation District, and 11 municipalities; excludes landowner-elected Bay Lake and Lake Buena Vista.'
+
+- directory: fl-volusia-local-directory
+  state: FL
+  county: Volusia
+  county_geoid: '12127'
+  publisher: Volusia County Supervisor of Elections
+  landing_url: https://www.volusiaelections.gov/public-officials/municipal.stml
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.volusiaelections.gov/public-officials/municipal.stml
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - appointed by
+    - superintendent
+    - county council
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Volusia County SOE municipal and county HTML directories covering 16 cities/towns, School Board, West Volusia Hospital Authority, Soil & Water Conservation District, and Indigo/Pioneer/Rivington CDDs; drops rows still printing Next Election 2026.'
+
+- directory: fl-manatee-local-directory
+  state: FL
+  county: Manatee
+  county_geoid: '12081'
+  publisher: Manatee County Supervisor of Elections
+  landing_url: https://www.votemanatee.gov/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votemanatee.gov/elected-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - city clerk
+    - town clerk
+    - fire chief
+    - chief
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Manatee County SOE HTML directory covering School Board, Mosquito Control, Soil & Water, seven fire rescue/control districts, and municipalities; per-row Term Expires filter drops expired 2025/2026 terms.'
+
+- directory: fl-seminole-local-directory
+  state: FL
+  county: Seminole
+  county_geoid: '12117'
+  publisher: Seminole County Supervisor of Elections
+  landing_url: https://voteseminole.gov/elections/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://voteseminole.gov/elections/elected-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - vacant
+    - party officials
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Seminole County SOE HTML directory covering School Board, Soil & Water Conservation District (skipping vacant seats), and seven cities.'
+
+- directory: fl-gadsden-local-directory
+  state: FL
+  county: Gadsden
+  county_geoid: '12039'
+  publisher: Gadsden County Supervisor of Elections
+  landing_url: https://votegadsdenfl.gov/wp-content/uploads/2026/06/CITY-OFFICIALS-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://votegadsdenfl.gov/wp-content/uploads/2026/06/CITY-OFFICIALS-1.pdf
+    pick: direct
+  format: pdf
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - appointed
+  expected_refresh_by: '2027-05-15'
+  turnover_hold_on: '2027-04-27'
+  edition_date: '2026-06-24'
+  last_election_date: '2026-04-28'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Gadsden County SOE City Officials PDF (Quincy, Havana, Midway, Gretna, Chattahoochee, Greensboro) paired with School Board districts from federal-state-local-officials/; strips home addresses after year and excludes appointed seats.'
+
+- directory: fl-escambia-local-directory
+  state: FL
+  county: Escambia
+  county_geoid: '12033'
+  publisher: Escambia County Supervisor of Elections
+  landing_url: https://escambiavotes.gov/elected-officials-in-escambia-county
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://escambiavotes.gov/elected-officials-in-escambia-county
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - santa rosa island authority
+    - county administrator
+    - judge
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Escambia County SOE HTML directory covering Emerald Coast Utilities Authority, School Board, City of Pensacola, Escambia Soil & Water Conservation District, and Town of Century; excludes appointed Santa Rosa Island Authority.'
+
+- directory: fl-putnam-local-directory
+  state: FL
+  county: Putnam
+  county_geoid: '12107'
+  publisher: Putnam County Supervisor of Elections
+  landing_url: https://www.voteputnamflorida.gov/elected_officials/municipal.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.voteputnamflorida.gov/elected_officials/municipal.php
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Putnam County SOE municipal and county HTML directories covering Palatka, Crescent City, Interlachen, Pomona Park, Welaka, School Board, and Soil & Water Conservation District; filters expired Next Election 2026 rows.'
+
+- directory: fl-indian-river-local-directory
+  state: FL
+  county: Indian River
+  county_geoid: '12061'
+  publisher: Indian River County Supervisor of Elections
+  landing_url: https://www.voteindianriver.gov/2026%20Govt%20Officials%20Guide%20-%20083126%20English.pdf?t=202609011511340
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.voteindianriver.gov/2026%20Govt%20Officials%20Guide%20-%20083126%20English.pdf?t=202609011511340
+    pick: direct
+  format: pdf
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - sebastian inlet
+    - appointed
+    - vacant
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-08-31'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Indian River County SOE 4-column Government Officials Guide PDF split by x-coordinate; filters expired 2022-2026 and 2024-2026 terms and omits Sebastian Inlet District (counted once in Brevard).'
+
+- directory: fl-hendry-local-directory
+  state: FL
+  county: Hendry
+  county_geoid: '12051'
+  publisher: Hendry County Supervisor of Elections
+  landing_url: https://www.hendryelections.gov/voter/elected_officials.php
+  edition_link:
+    href_pattern: 'Special\s+Districts\.docx'
+    text_pattern: 'Special\s+Districts'
+    direct_url: https://www.hendryelections.gov/Documents/Voter%20Information/Elected%20Officials/2026%20Special%20Districts.docx?t=202611130948300
+    pick: newest_year
+  format: docx
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - elected by landowners
+    - appointed
+    - appt
+    - vacant
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-11-13'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hendry County SOE post-November 2026 DOCX rosters discovered dynamically from elected_officials.php (Special Districts, City Officials, County School Board); excludes landowner-elected Central County WCD seats, appointed seats, and vacancies.'
+
+- directory: fl-bradford-local-directory
+  state: FL
+  county: Bradford
+  county_geoid: '12007'
+  publisher: Bradford County Supervisor of Elections
+  landing_url: https://www.votebradfordfl.gov/voter/contact/starke_lawtey_hampton_brooker_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votebradfordfl.gov/voter/contact/starke_lawtey_hampton_brooker_officials.php
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city clerk
+    - town clerk
+    - city hall
+    - town hall
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Bradford County SOE HTML directory covering Starke, Lawtey, Hampton, and Brooker; reads only Name and Title columns, discarding home addresses, phones, emails, and appointed clerks.'
+
+- directory: fl-dixie-local-directory
+  state: FL
+  county: Dixie
+  county_geoid: '12029'
+  publisher: Dixie County Supervisor of Elections
+  landing_url: https://dixievotes.gov/about-us/your-elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dixievotes.gov/about-us/your-elected-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city manager
+    - city clerk
+    - town clerk
+    - city attorney
+    - town attorney
+    - fire chief
+    - police chief
+    - vacant
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Dixie County SOE HTML directory covering School Board, Cross City, Horseshoe Beach, Suwannee Water & Sewer District, and Dixie Soil & Water Conservation District.'
+
+- directory: fl-highlands-local-directory
+  state: FL
+  county: Highlands
+  county_geoid: '12055'
+  publisher: Highlands County Supervisor of Elections
+  landing_url: https://www.votehighlands.gov/city-elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votehighlands.gov/city-elected-officials
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city manager
+    - town clerk
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Highlands County SOE city and current-elected HTML pages covering Avon Park, Sebring, Lake Placid, and Highlands County School Board; normalizes all-caps names and excludes appointed clerks/managers.'
+
+- directory: fl-gilchrist-local-directory
+  state: FL
+  county: Gilchrist
+  county_geoid: '12041'
+  publisher: Gilchrist County Supervisor of Elections
+  landing_url: https://www.votegilchrist.com/election_information/elected_officials/city_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votegilchrist.com/election_information/elected_officials/city_officials.php
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city manager
+    - clerk
+    - county commissioners
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Gilchrist County SOE city and local officials HTML directories covering Fanning Springs, Trenton, Bell, School Board, and Soil & Water Conservation District; excludes City Manager and Clerk entries.'
+
+- directory: fl-hamilton-local-directory
+  state: FL
+  county: Hamilton
+  county_geoid: '12047'
+  publisher: Hamilton County Supervisor of Elections
+  landing_url: https://www.hamiltonvotesfl.gov/resources/city-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.hamiltonvotesfl.gov/resources/city-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - superintendent
+    - judges
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hamilton County SOE city and county officials HTML pages covering Jasper, Jennings, White Springs, School Board, and Soil & Water Conservation District; filters expired Retention Election 2026 seats.'
+
+- directory: fl-citrus-local-directory
+  state: FL
+  county: Citrus
+  county_geoid: '12017'
+  publisher: Citrus County Supervisor of Elections
+  landing_url: https://www.votecitrus.gov/DocumentCenter/View/1878/Elected-Officials-and-Polling-Locations---English
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votecitrus.gov/DocumentCenter/View/1878/Elected-Officials-and-Polling-Locations---English
+    pick: direct
+  format: pdf
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - polling locations
+    - charitable foundation
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Citrus County SOE Rev. 11/2026 3-column PDF covering School Board, Mosquito Control District, Inverness, Crystal River, and Homosassa Special Water District; stops before polling locations.'
+
+- directory: fl-brevard-special-districts
+  state: FL
+  county: Brevard
+  county_geoid: '12009'
+  publisher: Brevard County Supervisor of Elections
+  landing_url: https://www.votebrevard.gov/Voter-Information/Contact-Your-Elected-Officials/County-Government-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votebrevard.gov/Voter-Information/Contact-Your-Elected-Officials/County-Government-Officials
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - vacant
+    - chief executive officer
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: '2026-11'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Brevard County SOE special district blocks (Canaveral Port Authority, Sebastian Inlet District, Soil & Water Conservation District); enforces Current Term Ends expiry and avoids duplicating county/city officials.'
+
+- directory: fl-franklin-local-directory
+  state: FL
+  county: Franklin
+  county_geoid: '12037'
+  publisher: Franklin County Supervisor of Elections
+  landing_url: https://www.votefranklinfl.gov/resources/elected_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votefranklinfl.gov/resources/elected_officials.php
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city clerk
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Franklin County SOE HTML directory covering City of Apalachicola (untitled first block) and City of Carrabelle; excludes appointed city clerks.'
+
+- directory: fl-gulf-local-directory
+  state: FL
+  county: Gulf
+  county_geoid: '12045'
+  publisher: Gulf County Supervisor of Elections
+  landing_url: https://votegulf.gov/resources/municipal-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://votegulf.gov/resources/municipal-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: after_name
+  skip_words:
+    - superintendent
+    - vacant
+    - location
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Gulf County SOE municipal and school officials HTML pages covering Port St. Joe, Wewahitchka, and Gulf County School Board; per-row Retention Election filter drops expired 2026 terms.'
+
+- directory: fl-madison-local-directory
+  state: FL
+  county: Madison
+  county_geoid: '12079'
+  publisher: Madison County Supervisor of Elections
+  landing_url: https://www.votemadison.com/madison-city-government/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votemadison.com/madison-city-government/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city hall
+    - meetings
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Madison County SOE municipal HTML pages covering City of Madison, Town of Greenville, and Town of Lee.'
+
+- directory: fl-jefferson-local-directory
+  state: FL
+  county: Jefferson
+  county_geoid: '12065'
+  publisher: Jefferson County Supervisor of Elections
+  landing_url: https://jeffersonvotesfl.gov/city-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jeffersonvotesfl.gov/city-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - city clerk
+    - police chief
+    - photo of
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Jefferson County SOE city and school officials HTML pages covering City of Monticello and Jefferson County School Board; strips alt-text duplicates and home street addresses.'
+
+- directory: fl-taylor-local-directory
+  state: FL
+  county: Taylor
+  county_geoid: '12123'
+  publisher: Taylor County Supervisor of Elections
+  landing_url: https://www.taylorelectionsfl.gov/contact-city-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.taylorelectionsfl.gov/contact-city-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - school board attorney
+    - superintendent
+    - photo of
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Taylor County SOE city and school officials HTML pages covering City of Perry and Taylor County School Board; normalizes Roman numeral districts and discards home street addresses.'
+
+- directory: fl-union-local-directory
+  state: FL
+  county: Union
+  county_geoid: '12125'
+  publisher: Union County Supervisor of Elections and City of Lake Butler
+  landing_url: https://unionflvotes.com/resources/union-county-school-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://unionflvotes.com/resources/union-county-school-officials/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+    - city manager
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Union County SOE school board HTML page paired with City of Lake Butler elected-officials page covering all five Lake Butler City Commission seats.'
+
+- directory: fl-leon-school-board
+  state: FL
+  county: Leon
+  county_geoid: '12073'
+  publisher: Leon County Schools
+  landing_url: https://www.leonschools.net/school-board-home
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.leonschools.net/school-board-home
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - student
+    - high school
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Leon County Schools board page covering Districts 1–5; excludes the non-voting student representative.'
+
+- directory: fl-washington-school-board
+  state: FL
+  county: Washington
+  county_geoid: '12133'
+  publisher: Washington County School District
+  landing_url: https://www.wcsdschools.com/board-member-biographies
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wcsdschools.com/board-member-biographies
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Washington County School District board biographies HTML page covering Districts 1–5; discards private street addresses, phones, and emails.'
+
+- directory: fl-jackson-school-board
+  state: FL
+  county: Jackson
+  county_geoid: '12063'
+  publisher: Jackson County School Board
+  landing_url: https://www.jcsb.org/421891_2
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jcsb.org/421891_2
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Jackson County School Board official HTML page covering Districts 1–5.'
+
+- directory: fl-lafayette-school-board
+  state: FL
+  county: Lafayette
+  county_geoid: '12067'
+  publisher: Lafayette County School District
+  landing_url: https://www.lafayette.k12.fl.us/SchoolBoard
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lafayette.k12.fl.us/SchoolBoard
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Lafayette County School District 2026–2027 HTML page covering Districts 1–5 (normalizing ordinal words First–Fifth District).'
+
+- directory: fl-st-lucie-school-board
+  state: FL
+  county: St. Lucie
+  county_geoid: '12111'
+  publisher: St. Lucie Public Schools
+  landing_url: https://www.stlucie.k12.fl.us/our-district/meet-the-board/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.stlucie.k12.fl.us/our-district/meet-the-board/
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'St. Lucie Public Schools Meet the Board HTML page covering Districts 1–5.'
+
+- directory: fl-liberty-school-board
+  state: FL
+  county: Liberty
+  county_geoid: '12077'
+  publisher: Liberty County School District
+  landing_url: https://www.lcsb.org/schoolboard
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lcsb.org/schoolboard
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Liberty County School District board HTML page covering Districts 1–5 (normalizing Roman numerals District I–V).'
+
+- directory: fl-holmes-school-board
+  state: FL
+  county: Holmes
+  county_geoid: '12059'
+  publisher: Holmes District School Board
+  landing_url: https://www.hdsb.org/school-board
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.hdsb.org/school-board
+    pick: direct
+  format: html
+  shape: fl_soe_directory
+  term_date_order: none
+  skip_words:
+    - superintendent
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Holmes District School Board HTML page covering Districts 1–5.'
+
+- directory: de-udel-municipal-directory
+  state: DE
+  county: New Castle
+  county_geoid: '10003'
+  publisher: University of Delaware Institute for Public Administration
+  landing_url: https://www.udel.edu/academics/colleges/biden-school/research-public-service/ipa/people/delaware-municipal-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.udel.edu/academics/colleges/biden-school/research-public-service/ipa/people/delaware-municipal-officials/
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - police chief
+    - solicitor
+    - town manager
+    - city manager
+    - town clerk
+    - city clerk
+    - special events
+    - appointed
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'University of Delaware IPA Delaware Municipal Officials HTML directory covering incorporated Delaware cities, towns, villages, and Lewes Board of Public Works; excludes county panels, appointed commissions, festivals, and municipal staff.'
+
+- directory: md-frederick-local-directory
+  state: MD
+  county: Frederick
+  county_geoid: '24021'
+  publisher: Frederick County Division of Planning and Permitting
+  landing_url: https://www.frederickcountymd.gov/DocumentCenter/View/349441
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.frederickcountymd.gov/DocumentCenter/View/349441
+    pick: direct
+  format: pdf
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - planning commission
+    - board of appeals
+    - historic preservation
+    - historic district
+    - agricultural preservation
+    - planning liaison
+    - town staff
+    - city staff
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: '2026-12-15'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Frederick County December 15, 2026 County and Municipal Officials Directory PDF covering Frederick County Executive/Council and all 12 incorporated municipalities; excludes state delegation, planning commissions, appeals boards, liaisons, and staff.'
+
+- directory: md-carroll-local-directory
+  state: MD
+  county: Carroll
+  county_geoid: '24013'
+  publisher: Carroll County Board of Elections
+  landing_url: https://elections.carrollcountymd.gov/OfficialsMayors.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.carrollcountymd.gov/OfficialsMayors.aspx
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - mount airy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Carroll County Board of Elections Mayors and Council Members HTML page covering Hampstead, Manchester, New Windsor, Sykesville, Taneytown, Union Bridge, and Westminster; skips Mount Airy which is covered by Frederick County December 2026 PDF.'
+
+- directory: va-northampton-local-directory
+  state: VA
+  county: Northampton
+  county_geoid: '51131'
+  publisher: Northampton County Voter Registration and Elections
+  landing_url: https://www.co.northampton.va.us/government/departments_elected_offices/voter_registration_and_elections/elected_officials_county
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.northampton.va.us/government/departments_elected_offices/voter_registration_and_elections/elected_officials_county
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: before_name
+  term_end_day:
+    town: '12-31'
+    school_district: '12-31'
+    special_district: '12-31'
+  skip_words:
+    - appointment
+    - appointed
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Northampton County Elected Officials HTML directory covering Board of Supervisors, Constitutional Officers, Eastern Shore SWCD, School Board, and incorporated towns with strict per-block term-end filtering and street-address stripping.'
+
+- directory: va-greensville-jarratt-directory
+  state: VA
+  county: Greensville
+  county_geoid: '51081'
+  publisher: Greensville County
+  landing_url: https://www.greensvillecountyva.gov/discover_greensville/town_of_jarratt.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.greensvillecountyva.gov/discover_greensville/town_of_jarratt.php
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - town manager
+    - town clerk
+    - fire chief
+    - zoning administrator
+    - planning commission
+  expected_refresh_by: '2027-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Greensville County Town of Jarratt HTML directory covering the Mayor and 6-member Town Council; excludes appointed town staff and planning commission.'
+
+- directory: sc-bcdcog-regional-directory
+  state: SC
+  county: Charleston
+  county_geoid: '45019'
+  publisher: Berkeley-Charleston-Dorchester Council of Governments
+  landing_url: https://bcdcog.com/wp-content/uploads/2026/04/2026-Regional-Directory-Full-Document.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bcdcog.com/wp-content/uploads/2026/04/2026-Regional-Directory-Full-Document.pdf
+    pick: direct
+  format: pdf
+  shape: midatlantic_local_directory
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    school_district: '11-30'
+    special_district: '12-31'
+  skip_words:
+    - federal
+    - state
+    - ex-officio
+    - appointed
+    - next appointment date
+    - vacant
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: null
+  edition_date: '2026-03'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'BCDCOG March 2026 Regional Directory spread PDF covering Berkeley, Charleston, and Dorchester county councils, 21 municipalities, 4 school districts, and 5 elected PSDs/CPWs with x-coordinate spread/column splitting and per-row term-end filtering.'
+
+- directory: sc-anderson-local-directory
+  state: SC
+  county: Anderson
+  county_geoid: '45007'
+  publisher: Anderson County Board of Voter Registration and Elections
+  landing_url: https://www.andersoncountysc.org/wp-content/uploads/2025/01/Current-Elected-Officials-2024.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.andersoncountysc.org/wp-content/uploads/2025/01/Current-Elected-Officials-2024.pdf
+    pick: direct
+  format: pdf
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - county council
+    - school trustees
+    - board of education
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: null
+  edition_date: '2024'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: true
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Anderson County Elected Officials PDF strictly scoped to Homeland Park Water and Sewer District, Piedmont Public Service District, and four watershed conservation districts (excluding 2024 county and school offices).'
+
+- directory: wv-region3-regional-directory
+  state: WV
+  county: Kanawha
+  county_geoid: '54039'
+  publisher: BCKP Regional Intergovernmental Council (WV Region 3)
+  landing_url: https://wvregion3.org/assets/front/img/doc/DirectoryFinal.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://wvregion3.org/assets/front/img/doc/DirectoryFinal.pdf
+    pick: direct
+  format: pdf
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - police chief
+    - fire chief
+    - sanitary board
+    - municipal judge
+    - town attorney
+    - city attorney
+    - city clerk
+    - vacant
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: true
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'WV Region 3 (Boone, Clay, Kanawha, Putnam) 2026 Directory PDF covering 4 county commissions and 25 municipalities; holds any municipality whose printed Date of Next Municipal Election has already passed.'
+
+- directory: wv-sos-school-boards
+  state: WV
+  county: Kanawha
+  county_geoid: '54039'
+  publisher: West Virginia Secretary of State
+  landing_url: https://apps.sos.wv.gov/elections/Officials/Home/ByOffice?Year=2025&Office=Board%20of%20Education
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://apps.sos.wv.gov/elections/Officials/Home/ByOffice?Year=2025&Office=Board%20of%20Education
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  term_end_day:
+    school_district: '06-30'
+  skip_words:
+    - vacant
+    - levy
+    - unexpired
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2025'
+  last_election_date: '2024-05-14'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'West Virginia Secretary of State 2025 Official Register Board of Education cross-checked against certified May 14, 2024 county Clarity ENR full-term contests so only verified 2024-2028 members are emitted across all 55 counties.'
+
+- directory: wv-fayette-municipalities
+  state: WV
+  county: Fayette
+  county_geoid: '54019'
+  publisher: Fayette County, West Virginia
+  landing_url: https://fayettecounty.wv.gov/Pages/About.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://fayettecounty.wv.gov/Pages/About.aspx
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - council meets
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Fayette County WV Incorporated Municipalities HTML table covering mayors of all 10 incorporated municipalities in Fayette County.'
+
+- directory: wv-region4-regional-directory
+  state: WV
+  county: Greenbrier
+  county_geoid: '54025'
+  publisher: Region 4 Planning and Development Council
+  landing_url: https://reg4wv.org/the-council/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://reg4wv.org/the-council/
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - designee
+    - city manager
+    - private sector
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Region 4 Planning and Development Council HTML directory covering mayors and county commissioners across Fayette, Greenbrier, Nicholas, Pocahontas, and Webster counties; excludes designees, staff, and private-sector members.'
+
+- directory: wv-region6-regional-directory
+  state: WV
+  county: Marion
+  county_geoid: '54049'
+  publisher: Region VI Planning and Development Council
+  landing_url: https://regionvi.com/about
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://regionvi.com/about
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - representative
+    - executive director
+    - private
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Region VI Planning and Development Council HTML directory covering elected mayors and county commission representatives across Doddridge, Harrison, Marion, Monongalia, Preston, and Taylor counties.'
+
+- directory: wv-region9-regional-directory
+  state: WV
+  county: Berkeley
+  county_geoid: '54003'
+  publisher: Eastern Panhandle Regional Planning and Development Council (Region 9)
+  landing_url: https://region9wv.com/board-members
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://region9wv.com/board-members
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words:
+    - appointee
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Region 9 Eastern Panhandle PDC HTML board page covering explicit elected mayors, councilmembers, and county commissioners across Berkeley, Jefferson, and Morgan counties; excludes all appointees.'
+
+- directory: wv-middlebourne-town-directory
+  state: WV
+  county: Tyler
+  county_geoid: '54095'
+  publisher: Town of Middlebourne
+  landing_url: https://middlebourne.wv.gov/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://middlebourne.wv.gov/elected-officials
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Town of Middlebourne WV Elected Officials HTML page covering Mayor, Recorder, and 5-member Town Council.'
+
+- directory: wv-cairo-town-directory
+  state: WV
+  county: Ritchie
+  county_geoid: '54085'
+  publisher: Town of Cairo
+  landing_url: https://local.wv.gov/cairo/Pages/ElectedOfficials.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://local.wv.gov/cairo/Pages/ElectedOfficials.aspx
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Town of Cairo WV Elected Officials HTML page on local.wv.gov covering Mayor and 4-member Town Council.'
+
+- directory: wv-clearview-village-directory
+  state: WV
+  county: Ohio
+  county_geoid: '54069'
+  publisher: Village of Clearview
+  landing_url: https://local.wv.gov/Clearview/Pages/ElectedOfficials.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://local.wv.gov/Clearview/Pages/ElectedOfficials.aspx
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Village of Clearview WV Elected Officials HTML page on local.wv.gov covering Mayor, Village Council, Recorder, and Treasurer.'
+
+- directory: wv-flatwoods-town-directory
+  state: WV
+  county: Braxton
+  county_geoid: '54007'
+  publisher: Town of Flatwoods
+  landing_url: https://flatwoodswv.org/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://flatwoodswv.org/elected-officials/
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: before_name
+  term_end_day:
+    town: '06-30'
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Town of Flatwoods WV Elected Officials HTML page covering Mayor, Recorder, and 5 Town Council members with terms through June 30, 2029.'
+
+- directory: wv-elkins-city-directory
+  state: WV
+  county: Randolph
+  county_geoid: '54083'
+  publisher: City of Elkins
+  landing_url: https://cityofelkinswv.gov/city-government/city-council/meet-city-council/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cityofelkinswv.gov/city-government/city-council/meet-city-council/
+    pick: direct
+  format: html
+  shape: midatlantic_local_directory
+  term_date_order: after_name
+  term_end_day:
+    city: '06-30'
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-06-10'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'City of Elkins WV Meet City Council HTML page covering all 10 City Council members across Wards 1-5 with explicit June 30, 2027 and June 30, 2029 term-end dates.'
+
+- directory: al-cahaba-valley-fire-district
+  state: AL
+  county: Shelby
+  county_geoid: '01117'
+  publisher: Cahaba Valley Fire District
+  landing_url: https://cahabavalleyfire.org/board-of-trustees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cahabavalleyfire.org/board-of-trustees/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Cahaba Valley Fire District Board of Trustees HTML page covering Places 1-5 in Shelby County.'
+
+- directory: al-jefferson-constables
+  state: AL
+  county: Jefferson
+  county_geoid: '01073'
+  publisher: Jefferson County Circuit Clerk
+  landing_url: https://jeffersoncircuitclerk.alacourt.gov/media/7198/jefferson-county-constables.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jeffersoncircuitclerk.alacourt.gov/media/7198/jefferson-county-constables.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - municipality
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Jefferson County Constables PDF (reads clean vector table on page 5 only; excludes scanned OCR contact table on page 6).'
+
+- directory: al-warc-regional-directory
+  state: AL
+  county: Tuscaloosa
+  county_geoid: '01125'
+  publisher: West Alabama Regional Commission
+  landing_url: https://www.warc.info/regional-directory
+  edition_link:
+    href_pattern: 'REGIONAL-DIRECTORY.*\.pdf'
+    text_pattern: null
+    direct_url: https://www.warc.info/s/1-REGIONAL-DIRECTORY-R-12926.pdf
+    pick: newest_year
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026-12-09'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'West Alabama Regional Commission (WARC) 7-county directory PDF (Bibb, Fayette, Greene, Hale, Lamar, Pickens, Tuscaloosa); skips McMullen and Memphis no-update pages and all staff.'
+
+- directory: ar-crawford-local-directory
+  state: AR
+  county: Crawford
+  county_geoid: '05033'
+  publisher: Crawford County Election Commission
+  landing_url: https://crawford-county-elections.org/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://crawford-county-elections.org/elected-officials/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Crawford County AR Elected Officials HTML page; enforces per-office and per-seat next-election year filtering so 2026 cohorts wait for post-turnover updates.'
+
+- directory: ar-ashley-municipalities
+  state: AR
+  county: Ashley
+  county_geoid: '05003'
+  publisher: Ashley County, Arkansas
+  landing_url: https://ashleycountyar.com/cities-towns/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ashleycountyar.com/cities-towns/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Ashley County AR Cities and Towns HTML page covering 7 municipalities; undated roster gated until 2027-01-01 turnover.'
+
+- directory: ga-dekalb-local-directory
+  state: GA
+  county: DeKalb
+  county_geoid: '13089'
+  publisher: DeKalb County Board of Registrations and Elections
+  landing_url: https://dekalbcountyga.gov/sites/default/files/2026-08/ELECTED%20OFFICIALS%20revised%20%208.26.2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dekalbcountyga.gov/sites/default/files/2026-08/ELECTED%20OFFICIALS%20revised%20%208.26.2026.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-08-26'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'DeKalb County GA 2-column Elected Officials PDF; enforces per-card Term Ends filtering and excludes appointed/2026 cohorts.'
+
+- directory: ga-houston-local-directory
+  state: GA
+  county: Houston
+  county_geoid: '13153'
+  publisher: Houston County, Georgia
+  landing_url: https://www.houstoncountyga.gov/residents/elected-officials.cms
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.houstoncountyga.gov/residents/elected-officials.cms
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Houston County GA Elected Officials HTML tables; filters out 2026 and appointed rows.'
+
+- directory: ga-effingham-local-directory
+  state: GA
+  county: Effingham
+  county_geoid: '13103'
+  publisher: Effingham County, Georgia
+  landing_url: https://www.effinghamcounty.org/482/Current-Local-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.effinghamcounty.org/482/Current-Local-Officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Effingham County GA Current Local Officials HTML tables; filters out 2026 term-end rows.'
+
+- directory: ga-fayette-local-directory
+  state: GA
+  county: Fayette
+  county_geoid: '13113'
+  publisher: Fayette County, Georgia
+  landing_url: https://www.fayettecountyga.gov/government/elected_officials.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fayettecountyga.gov/government/elected_officials.php
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Fayette County GA Elected Officials HTML cards; filters out 12/31/2026 rows.'
+
+- directory: ga-forsyth-local-directory
+  state: GA
+  county: Forsyth
+  county_geoid: '13117'
+  publisher: Forsyth County Voter Registrations and Elections
+  landing_url: https://www.forsythco.com/government/departments/voter-registrations-elections/contact-elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.forsythco.com/government/departments/voter-registrations-elections/contact-elected-officials/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Forsyth County GA Contact Elected Officials HTML page; filters out 2026 and appointment-ending-Jan-2027 rows.'
+
+- directory: ga-henry-local-directory
+  state: GA
+  county: Henry
+  county_geoid: '13151'
+  publisher: Henry County, Georgia
+  landing_url: https://www.henrycountyga.gov/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.henrycountyga.gov/elected-officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Henry County GA Elected Officials HTML tables; excludes Executive Leadership staff, vacant seats, and 2026 term-end rows.'
+
+- directory: ga-oconee-local-directory
+  state: GA
+  county: Oconee
+  county_geoid: '13219'
+  publisher: Oconee County, Georgia
+  landing_url: https://www.oconeecountyga.gov/1549/County-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.oconeecountyga.gov/1549/County-Elected-Officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Oconee County GA County Elected Officials HTML page; filters out 2026 term-end rows.'
+
+- directory: ga-talbot-local-directory
+  state: GA
+  county: Talbot
+  county_geoid: '13263'
+  publisher: Talbot County Board of Elections and Registration
+  landing_url: https://www.talbotcountyga.org/178/Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.talbotcountyga.org/178/Elected-Officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Talbot County GA Elected Officials HTML tables; filters out December 31, 2026 rows.'
+
+- directory: ga-walker-local-directory
+  state: GA
+  county: Walker
+  county_geoid: '13295'
+  publisher: Walker County, Georgia
+  landing_url: https://www.walkercountyga.gov/Documents/Elected-Officials%202026%20FED%20STATE%20LOCAL.docx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.walkercountyga.gov/Documents/Elected-Officials%202026%20FED%20STATE%20LOCAL.docx
+    pick: direct
+  format: docx
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Walker County GA Elected Officials DOCX tables; skips federal/state tables, interim/appointed placeholders, and 2026 rows.'
+
+- directory: ga-coastal-rc-regional-directory
+  state: GA
+  county: Chatham
+  county_geoid: '13051'
+  publisher: Coastal Regional Commission of Georgia
+  landing_url: https://coastalrc.ga.gov/s/2026-City-County-Directory_Oct-Changes.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://coastalrc.ga.gov/s/2026-City-County-Directory_Oct-Changes.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-10'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Coastal Regional Commission of Georgia 2026 Directory PDF; enforces strict per-page NEXT ELECTION >= 2027 guard (automatically holds Kingsland, St. Marys, Midway, Port Wentworth, and 2026 county cohorts) and stops at staff headings.'
+
+- directory: ga-walton-local-directory
+  state: GA
+  county: Walton
+  county_geoid: '13297'
+  publisher: Walton County, Georgia
+  landing_url: https://www.waltoncountyga.gov/281/Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.waltoncountyga.gov/281/Elected-Officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Walton County GA Elected Officials HTML page; undated list gated until 2027-01-01 turnover; skips party chairs and federal/state sections.'
+
+- directory: ga-washington-municipalities
+  state: GA
+  county: Washington
+  county_geoid: '13303'
+  publisher: Washington County, Georgia
+  landing_url: https://www.washingtoncountyga.gov/BusinessDirectoryII.aspx?lngBusinessCategoryID=22
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.washingtoncountyga.gov/BusinessDirectoryII.aspx?lngBusinessCategoryID=22
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Washington County GA Municipalities HTML directory covering 7 mayors; undated list gated until 2027-01-01.'
+
+- directory: ga-madison-municipalities
+  state: GA
+  county: Madison
+  county_geoid: '13195'
+  publisher: Madison County, Georgia
+  landing_url: https://www.madisoncountyga.us/community/municipalities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.madisoncountyga.us/community/municipalities
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Madison County GA Municipalities HTML page covering 6 mayors; undated list gated until 2027-01-01.'
+
+- directory: ky-boone-local-directory
+  state: KY
+  county: Boone
+  county_geoid: '21015'
+  publisher: Boone County Clerk
+  landing_url: https://boonecountyclerk.ky.gov/wp-content/uploads/2025/07/Elected-Officials-Representing-Boone-County-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://boonecountyclerk.ky.gov/wp-content/uploads/2025/07/Elected-Officials-Representing-Boone-County-1.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2025-07'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Boone County KY Elected Officials PDF; strictly filters out 2026 expired cohorts, vacancies, and appointed-to-fill-vacancy entries.'
+
+- directory: ky-pennyrile-regional-directory
+  state: KY
+  county: Christian
+  county_geoid: '21047'
+  publisher: Pennyrile Area Development District
+  landing_url: https://storage2.snappages.site/agtnxh8yn9/assets/files/2026-Local-Officials-Directory-WEB.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://storage2.snappages.site/agtnxh8yn9/assets/files/2026-Local-Officials-Directory-WEB.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: '2027-01-04'
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Pennyrile ADD 9-county Kentucky directory PDF (Caldwell, Christian, Crittenden, Hopkins, Livingston, Lyon, Muhlenberg, Todd, Trigg); gated until KY Jan 4, 2027 municipal/county handover.'
+
+- directory: ky-hopkins-city-mayors
+  state: KY
+  county: Hopkins
+  county_geoid: '21107'
+  publisher: Hopkins County Fiscal Court
+  landing_url: https://hopkinscounty.ky.gov/index.php/elected-officials/city-mayors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://hopkinscounty.ky.gov/index.php/elected-officials/city-mayors
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-04'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hopkins County KY City Mayors HTML page covering 9 municipalities; gated until KY Jan 4, 2027 handover.'
+
+- directory: ky-pike-local-directory
+  state: KY
+  county: Pike
+  county_geoid: '21195'
+  publisher: Big Sandy Area Development District
+  landing_url: https://bigsandy.org/pike-county-directory/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bigsandy.org/pike-county-directory/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-04'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Big Sandy ADD Pike County KY directory HTML; excludes appointed staff/treasurer/clerks/chambers and gates until KY Jan 4, 2027 handover.'
+
+- directory: ky-floyd-local-directory
+  state: KY
+  county: Floyd
+  county_geoid: '21071'
+  publisher: Big Sandy Area Development District
+  landing_url: https://bigsandy.org/floyd-county-directory/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bigsandy.org/floyd-county-directory/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-04'
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Big Sandy ADD Floyd County KY directory HTML; excludes appointed staff/treasurer/clerks/chambers and gates until KY Jan 4, 2027 handover.'
+
+- directory: la-jackson-municipalities
+  state: LA
+  county: Jackson
+  county_geoid: '22049'
+  publisher: Jackson Parish Police Jury
+  landing_url: https://www.jacksonparishpolicejury.org/community/page/municipalities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jacksonparishpolicejury.org/community/page/municipalities
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: '2027-01-01'
+  expected_kinds:
+    - town
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Jackson Parish LA Municipalities HTML page covering 7 town and village mayors; undated list gated until 2027-01-01.'
+
+- directory: ms-rankin-local-directory
+  state: MS
+  county: Rankin
+  county_geoid: '28121'
+  publisher: Rankin County Circuit Clerk
+  landing_url: https://www.rankincounty.org/topic/index.php?topicid=75&structureid=3
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.rankincounty.org/topic/index.php?topicid=75&structureid=3
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Rankin County MS Elected Officials HTML page; skips Special Election placeholders and District 0 Pearl School District entry.'
+
+- directory: tn-sullivan-local-directory
+  state: TN
+  county: Sullivan
+  county_geoid: '47163'
+  publisher: Sullivan County Election Commission
+  landing_url: https://www.scelect.org/electedofficials.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.scelect.org/electedofficials.html
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Sullivan County TN Elected Officials HTML page; enforces term-expiration filtering and skips federal/state sections.'
+
+- directory: tn-dyer-local-directory
+  state: TN
+  county: Dyer
+  county_geoid: '47045'
+  publisher: Dyer County, Tennessee
+  landing_url: https://www.dyercounty.com/elected-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dyercounty.com/elected-officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Dyer County TN Elected Officials HTML tables; filters out 2026/appointed/vacant rows and stops before footer template artifact.'
+
+- directory: tn-wilson-local-directory
+  state: TN
+  county: Wilson
+  county_geoid: '47189'
+  publisher: Wilson County Election Commission
+  landing_url: https://www.wilsontnvotes.gov/contact-your-elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wilsontnvotes.gov/contact-your-elected-officials/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Wilson County TN Contact Your Elected Officials HTML cards; strips contact blocks and filters out 2026 term-end rows.'
+
+- directory: tn-tipton-local-directory
+  state: TN
+  county: Tipton
+  county_geoid: '47167'
+  publisher: Tipton County Election Commission
+  landing_url: https://cms4files1.revize.com/tiptoncounty/Site%20Setup/document_center/ELECTED_APPOINTED_OFFICIALS.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms4files1.revize.com/tiptoncounty/Site%20Setup/document_center/ELECTED_APPOINTED_OFFICIALS.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Tipton County TN 3-column PDF; filters out APPOINTED rows, VACANT/VACAN seats, federal/state pages, and home addresses/phones.'
+
+- directory: tn-monroe-local-directory
+  state: TN
+  county: Monroe
+  county_geoid: '47123'
+  publisher: Monroe County Election Commission
+  landing_url: https://img1.wsimg.com/blobby/go/c12ec801-c11c-4849-b628-aa43ea951c0f/Office%20Holders%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://img1.wsimg.com/blobby/go/c12ec801-c11c-4849-b628-aa43ea951c0f/Office%20Holders%202026.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Monroe County TN 2026 Office Holders PDF; excludes appointed department heads, Director of Schools, and contact details.'
+
+- directory: tn-dekalb-local-directory
+  state: TN
+  county: DeKalb
+  county_geoid: '47041'
+  publisher: DeKalb County Election Commission
+  landing_url: https://www.dekalbelections.com/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dekalbelections.com/elected-officials/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'DeKalb County TN Elected Officials HTML cards; filters out Appointed, Vacant, and expired rows.'
+
+- directory: tn-hamilton-local-directory
+  state: TN
+  county: Hamilton
+  county_geoid: '47065'
+  publisher: Hamilton County Election Commission
+  landing_url: https://elect.hamiltontn.gov/CurrentElected.aspx
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elect.hamiltontn.gov/CurrentElected.aspx
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026-12-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hamilton County TN Current Elected Officials table; filters out interim/appointed placeholders and federal/state rows.'
+
+- directory: tn-hardin-local-directory
+  state: TN
+  county: Hardin
+  county_geoid: '47071'
+  publisher: Hardin County Election Commission
+  landing_url: https://www.hardincoelections.com/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.hardincoelections.com/elected-officials/
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hardin County TN Elected Officials HTML tables covering county offices plus Adamsville, Crump, Saltillo, Savannah, and Milledgeville.'
+
+- directory: tn-hardeman-local-directory
+  state: TN
+  county: Hardeman
+  county_geoid: '47069'
+  publisher: Hardeman County Election Commission
+  landing_url: https://www.hardemanvotes.com/p/your-elected-officials.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.hardemanvotes.com/p/your-elected-officials.html
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Hardeman County TN Elected Officials HTML table; reads only Office, Level, and Name columns and strips all mailing addresses and emails.'
+
+- directory: tn-johnson-local-directory
+  state: TN
+  county: Johnson
+  county_geoid: '47091'
+  publisher: Johnson County Election Commission
+  landing_url: https://jctnvote.com/county-and-city-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jctnvote.com/county-and-city-officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026-11-13'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Johnson County TN County and City Officials HTML page (revised 11/13/2026); skips appointed Administrator of Elections and Clerk and Master.'
+
+- directory: tn-crockett-cities-directory
+  state: TN
+  county: Crockett
+  county_geoid: '47033'
+  publisher: Crockett County Election Commission
+  landing_url: https://www.crockettvote.com/city-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crockettvote.com/city-officials
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Crockett County TN City Officials HTML page; reads only the immediate table after each h2 city heading so the stale unlabeled Bells table is ignored.'
+
+- directory: tn-crockett-school-boards
+  state: TN
+  county: Crockett
+  county_geoid: '47033'
+  publisher: Crockett County Election Commission
+  landing_url: https://www.crockettvote.com/school-board-members
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crockettvote.com/school-board-members
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Crockett County TN School Board Members HTML table; drops address column and table header row.'
+
+- directory: tn-montgomery-local-directory
+  state: TN
+  county: Montgomery
+  county_geoid: '47125'
+  publisher: Montgomery County Election Commission
+  landing_url: https://montgomerytn.gov/storage/departments/election/Copy%20of%20Elected%20Officials%20List_.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://montgomerytn.gov/storage/departments/election/Copy%20of%20Elected%20Officials%20List_.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-09-28'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Montgomery County TN Elected Officials PDF (updated 9/28/2026); filters out 2026 Clarksville rows and appointed Director of Schools.'
+
+- directory: tn-humphreys-school-board
+  state: TN
+  county: Humphreys
+  county_geoid: '47085'
+  publisher: Humphreys County, Tennessee
+  landing_url: https://www.humphreyscountytn.gov/board_of_ed.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.humphreyscountytn.gov/board_of_ed.html
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Humphreys County TN Board of Education HTML table covering 7 members.'
+
+- directory: tn-scott-local-directory
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - municipality
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN County and Constitutional Officials HTML page with explicit August 2028 and August 2030 next-election dates.'
+
+- directory: tn-scott-school-board
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/scott-county-schools
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/scott-county-schools
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN Board of Education HTML page; excludes appointed Director of Schools.'
+
+- directory: tn-van-buren-local-directory
+  state: TN
+  county: Van Buren
+  county_geoid: '47175'
+  publisher: Van Buren County, Tennessee
+  landing_url: https://vanburencountytn.com/elected_officials/index.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://vanburencountytn.com/elected_officials/index.html
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Van Buren County TN Elected Officials HTML page; excludes Deputy Trustee and deduplicates sitting County Mayor from prior School Board District 3 listing.'
+
+- directory: tn-unicoi-local-directory
+  state: TN
+  county: Unicoi
+  county_geoid: '47171'
+  publisher: Unicoi County Election Commission
+  landing_url: https://unicoivotes.com/wp-content/uploads/2026/01/2026-COUNTY-OFFICEHOLDERS.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://unicoivotes.com/wp-content/uploads/2026/01/2026-COUNTY-OFFICEHOLDERS.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-01'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Unicoi County TN 2026 County Officeholders PDF; strictly filters out 2022-2026 rows and keeps only verified 2024-2028 and 2022-2030 county rows.'
+
+- directory: or-clatsop-local-directory
+  state: OR
+  county: Clatsop
+  county_geoid: '41007'
+  publisher: Clatsop County Clerk & Elections
+  landing_url: https://www.clatsopcounty.gov/DocumentCenter/View/3269/Special-Districts
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.clatsopcounty.gov/DocumentCenter/View/3269/Special-Districts
+    pick: direct
+  format: pdf
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-05-20'
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Clatsop County OR Special Districts current-holders PDF; reads CURRENT rows with printed term start and term end dates and filters expiring 2026 terms.'
+
+- directory: or-hood-river-local-directory
+  state: OR
+  county: Hood River
+  county_geoid: '41027'
+  publisher: Hood River County Elections
+  landing_url: https://www.hoodrivercounty.gov/elections
+  edition_link:
+    href_pattern: 'Current_Election_Officials\.pdf$'
+    text_pattern: 'Current Election Officials'
+    direct_url: https://www.hoodrivercounty.gov/vertical/Sites/%7B4BB5BFDA-3709-449E-9B16-B62A0A0DD6E4%7D/uploads/2025.09.29_-_Current_Election_Officials.pdf
+    pick: newest_year
+  format: pdf
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: '2025-09-29'
+  last_election_date: '2025-05-20'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: last_first
+  max_bytes: 10000000
+  notes: 'Hood River County OR rotated OCVR Current Elected Officials PDF; reconstructs 90-degree rotated table rows, skips federal/state/judicial/county sections, and filters expired 2026 terms.'
+
+- directory: id-bingham-local-directory
+  state: ID
+  county: Bingham
+  county_geoid: '16011'
+  publisher: Bingham County Elections
+  landing_url: https://www.binghamid.gov/departments/elections/CemeteryDistricts
+  edition_link:
+    href_pattern: 'SpecialDistricts/.*\.pdf$'
+    text_pattern: null
+    direct_url: https://www.binghamid.gov/departments/elections/CemeteryDistricts
+    pick: direct
+  format: pdf
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-11-30'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Bingham County ID special-district rosters discovered across 8 election category index pages (38 PDFs); excludes District Election Official contact headers and school-board-appointed seats, joins kerning-split election years, and filters expired 2026 terms.'
+
+- directory: id-cassia-local-directory
+  state: ID
+  county: Cassia
+  county_geoid: '16031'
+  publisher: Cassia County Elections
+  landing_url: https://www.cassia.gov/CemeteryTaxingDistricts
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cassia.gov/CemeteryTaxingDistricts
+    pick: direct
+  format: html
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-11-30'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Cassia County ID taxing-district HTML rosters across 8 category pages; strips Contact Name/Phone/Email rows and filters expired 2023/2025/2026 re-election rows.'
+
+- directory: id-idaho-county-local-directory
+  state: ID
+  county: Idaho
+  county_geoid: '16049'
+  publisher: Idaho County Clerk
+  landing_url: https://idahocounty.org/planb/wp-content/uploads/2025/07/Taxing-Dist-Clerk-Board-July-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://idahocounty.org/planb/wp-content/uploads/2025/07/Taxing-Dist-Clerk-Board-July-2025.pdf
+    pick: direct
+  format: pdf
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-11-30'
+  turnover_hold_on: null
+  edition_date: '2025-07'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Idaho County ID July 2025 Taxing Districts Contacts PDF; drops Address/City/Phone/Email columns at read time, excludes hired district clerks on header lines, and filters expired 2025 and 2026 terms.'
+
+- directory: id-power-county-local-directory
+  state: ID
+  county: Power
+  county_geoid: '16077'
+  publisher: Power County Clerk
+  landing_url: https://www.powercounty.gov/DocumentCenter/View/326/Taxing-District-Officers-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.powercounty.gov/DocumentCenter/View/326/Taxing-District-Officers-PDF
+    pick: direct
+  format: pdf
+  shape: id_or_local_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-11-30'
+  turnover_hold_on: null
+  edition_date: '2024-03-27'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Power County ID Taxing District Officers PDF; excludes county officers, hired city/district clerks, fire chiefs, and library directors, strips phone suffixes, and filters expired 2024/2025/2026 terms.'

@@ -38,6 +38,7 @@ import {
   matchCanonicalRowOfficer,
   matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
+  matchCanonicalRowOfficers,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
   matchPartyOffice,
@@ -8061,5 +8062,199 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         units,
       ),
     ).toBeNull();
+  });
+
+  it('keeps governing-body seats when a town name contains park, water, light, or harbor while still rejecting real side boards', () => {
+    // Winter Park, Oak Park, Menlo Park, and Watertown city councils keep their seats.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'City Commissioner',
+          body_name: 'Winter Park City Commission',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Village Trustee',
+          body_name: 'Oak Park Village Board',
+          role: null,
+          unit_name: 'Oak Park village',
+        },
+        'city',
+        'IL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Menlo Park City Council Member',
+          body_name: 'Menlo Park City Council',
+          role: null,
+          unit_name: 'Menlo Park city',
+        },
+        'city',
+        'CA',
+      ),
+    ).toBe('member');
+
+    // Real park/water/harbor side boards in Winter Park still get no council seat.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Winter Park Parks and Recreation Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Park Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+  });
+
+  it('places Vermont Assistant Judges and Justices of the Peace while rejecting non-principal assistant titles', () => {
+    const countyUnit = 'census:135927';
+    const sheriff = rowOffice('vt-chittenden-county-sheriff', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'sheriff',
+      title: 'Chittenden County Sheriff',
+      seats: 1,
+      placeholder: false,
+    });
+    const statesAttorney = rowOffice('vt-chittenden-county-states-attorney', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'district-attorney',
+      title: "Chittenden County State's Attorney",
+      seats: 1,
+      placeholder: false,
+    });
+    const highBailiff = rowOffice('vt-chittenden-county-high-bailiff', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'county-row-other',
+      title: 'Chittenden County High Bailiff',
+      seats: 1,
+      placeholder: false,
+    });
+    const assistantJudge = rowOffice('vt-chittenden-county-assistant-judge', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'trial-judge',
+      title: 'Chittenden County Assistant Judge',
+      seats: 2,
+      placeholder: false,
+    });
+    const probateJudge = rowOffice('vt-chittenden-county-probate-judge', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'trial-judge',
+      title: 'Chittenden County Probate Judge',
+      seats: 1,
+      placeholder: false,
+    });
+    const sizedJp = rowOffice('vt-justice-of-the-peace-colchester-town', {
+      jurisdiction_key: 'census:176600',
+      office_type_id: 'trial-judge',
+      title: 'Justice of the peace, Colchester town',
+      seats: 15,
+      placeholder: false,
+    });
+    const placeholderJp = rowOffice('vt-justice-of-the-peace-victory-town', {
+      jurisdiction_key: 'census:176700',
+      office_type_id: 'trial-judge',
+      title: 'Justice of the peace, Victory town',
+      seats: 1,
+      placeholder: true,
+    });
+    const countyOffices = [sheriff, statesAttorney, highBailiff, assistantJudge, probateJudge].map(
+      bodyOfficeOf,
+    );
+    const records = new Map(
+      [
+        sheriff,
+        statesAttorney,
+        highBailiff,
+        assistantJudge,
+        probateJudge,
+        sizedJp,
+        placeholderJp,
+      ].map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+
+    expect(
+      matchCanonicalRowOfficers({
+        officeTitle: 'Assistant Judge',
+        seat: null,
+        unitName: 'Chittenden County',
+        unitOffices: countyOffices,
+        records,
+      }),
+    ).toEqual({ matches: [{ slug: assistantJudge.slug, seat: null }] });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'High Bailiff',
+        seat: null,
+        unitName: 'Chittenden County',
+        unitOffices: countyOffices,
+        records,
+      }),
+    ).toEqual({ slug: highBailiff.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: null,
+        unitName: 'Colchester town',
+        unitOffices: [bodyOfficeOf(sizedJp)],
+        records,
+      }),
+    ).toEqual({ slug: sizedJp.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: null,
+        unitName: 'Victory town',
+        unitOffices: [bodyOfficeOf(placeholderJp)],
+        records,
+      }),
+    ).toEqual({ slug: placeholderJp.slug, seat: null });
+
+    for (const rejected of [
+      'Acting Assistant Judge',
+      'Former Assistant Judge',
+      'Deputy Assistant Judge',
+      'Assistant Judge-Elect',
+      'Assistant District Attorney',
+      'Assistant Sheriff',
+      'Assistant Town Clerk',
+    ]) {
+      expect(
+        matchCanonicalRowOfficers({
+          officeTitle: rejected,
+          seat: null,
+          unitName: 'Chittenden County',
+          unitOffices: countyOffices,
+          records,
+        }),
+        rejected,
+      ).toBeNull();
+    }
   });
 });

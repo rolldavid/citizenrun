@@ -180,7 +180,7 @@ describe('Arizona counties fragment', () => {
     const offices = whole.template.government_types
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices);
-    expect(offices).toHaveLength(9);
+    expect(offices).toHaveLength(10);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [AZ_COUNTY_CLERK, AZ_COUNTY_QUADRENNIAL].sort(),
     );

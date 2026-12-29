@@ -4,6 +4,7 @@ export { useEmailCodeFlow } from './view-models/use-email-code-flow';
 export type { EmailCodeFlow } from './view-models/use-email-code-flow';
 export { useLogout, logout, logoutEverywhere, useLogoutEverywhere } from './data/logout';
 export type { LogoutEverywhereResult } from './data/logout';
+export { confirmLogouts } from './data/confirm-logouts';
 export { startSession } from './data/session-start';
 export type { ReauthViewModel } from './view-models/reauth.types';
 export type { SignInViewModel, SignInStage } from './view-models/sign-in.types';

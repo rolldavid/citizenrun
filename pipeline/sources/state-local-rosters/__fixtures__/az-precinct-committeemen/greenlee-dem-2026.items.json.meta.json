@@ -1,0 +1,11 @@
+{
+  "url": "https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Dems.pdf",
+  "fetchedAt": "2026-12-27T12:08:42.364Z",
+  "sha256": "42d140eee99e3676114058ba3a4bcee87b0699e8b76a5800e6691c74960227d9",
+  "contentType": "application/json",
+  "originalSha256": "75476172aca3848fa1a68e49d80cf86c70767ba1dde08ce5bccacfc4fb41614f",
+  "transformations": [
+    "Extracted unpdf positioned text items from Greenlee County Democratic PC PDF",
+    "Removed all Address column items (x >= 400) before saving so zero personal contact data is stored"
+  ]
+}

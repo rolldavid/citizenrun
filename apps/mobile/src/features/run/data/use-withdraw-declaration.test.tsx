@@ -4,11 +4,13 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { calendar } from '@/platform/calendar';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { calendarFake } from '@/test/platform/calendar';
@@ -58,6 +60,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetRouterMock();
   resetNavigationState();
+  resetSessionPresence();
 });
 
 function renderWithdraw() {
@@ -66,6 +69,7 @@ function renderWithdraw() {
       declarationId: DECLARATION_ID,
       officeId: OFFICE.id,
       officeSlug: OFFICE.slug,
+      office: OFFICE,
       officeHref: OFFICE_HREF,
     }),
   );
@@ -84,12 +88,12 @@ describe('useWithdrawDeclaration', () => {
     const { result, client } = renderWithdraw();
     const seenAtRemoval: { navigations: number; running: boolean | undefined }[] = [];
     const remove = calendar.removeDeclarationEvents.bind(calendar);
-    vi.spyOn(calendar, 'removeDeclarationEvents').mockImplementation((id) => {
+    vi.spyOn(calendar, 'removeDeclarationEvents').mockImplementation((id, signs) => {
       seenAtRemoval.push({
         navigations: routerCalls.length,
         running: cachedViewer(client)?.running,
       });
-      return remove(id);
+      return remove(id, signs);
     });
     act(() => {
       result.current.withdraw();
@@ -111,6 +115,47 @@ describe('useWithdrawDeclaration', () => {
     expect(result.current.errorCode).toBeNull();
   });
 
+  it('leaves although the calendar never answers', async () => {
+    stub.use([{ method: 'DELETE', path: PATH, reply: { kind: 'empty', status: 204 } }]);
+    vi.spyOn(calendar, 'removeDeclarationEvents').mockReturnValue(new Promise(() => undefined));
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE_HREF }]);
+    });
+    expect(cachedViewer(client)).toMatchObject({ running: false });
+    expect(result.current.pending).toBe(false);
+  });
+
+  it('after the session ended the dates go, and nothing else happens', async () => {
+    stub.use([
+      {
+        method: 'DELETE',
+        path: PATH,
+        reply: () => {
+          void session.endLocal('logout');
+          return { kind: 'empty', status: 204 };
+        },
+      },
+    ]);
+    setSessionPresence('present');
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(result.current.pending).toBe(false);
+    });
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: DECLARATION_ID },
+    ]);
+    expect(routerCalls).toEqual([]);
+    expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
+    expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
+  });
+
   it('a failed withdrawal stays', async () => {
     stub.use([{ method: 'DELETE', path: PATH, reply: apiError(500, 'internal') }]);
     const { result, client } = renderWithdraw();
@@ -126,6 +171,42 @@ describe('useWithdrawDeclaration', () => {
     expect(routerCalls).toEqual([]);
     expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
     expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
+  });
+
+  it('answered after a logout: the dates leave the phone, and nothing else is done', async () => {
+    let answer = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stub.use([
+      {
+        method: 'DELETE',
+        path: PATH,
+        reply: { kind: 'held', ready, reply: { kind: 'empty', status: 204 } },
+      },
+    ]);
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    await session.endLocal('logout');
+    // What the next session has read of the same office.
+    client.setQueryData(OFFICE_KEY, OFFICE);
+    answer();
+    await waitFor(() => {
+      expect(result.current.pending).toBe(false);
+    });
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: DECLARATION_ID },
+    ]);
+    expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
+    expect(client.getQueryState(OFFICE_KEY)?.isInvalidated).toBe(false);
+    expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
+    expect(result.current.errorCode).toBeNull();
+    expect(routerCalls).toEqual([]);
   });
 
   it('a second press while pending sends nothing more', async () => {

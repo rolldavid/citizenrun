@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
@@ -7,6 +9,7 @@ import type { CoDistrictSiteEntry } from '../../sources/state-local-rosters/co-d
 import {
   coSiteSeatHold,
   countyConflictOnPage,
+  discoverBoardLinks,
   parseCoDistrictSitePage,
   parseCoTermEnd,
   parseDistrictNumbersInText,
@@ -16,11 +19,22 @@ import {
 } from '../../sources/state-local-rosters/co-district-sites.ts';
 import type { readCoDistrictSitePage } from '../../sources/state-local-rosters/co-district-sites.ts';
 import { CO_SPECIAL_DISTRICT_CONFIGS } from '../../sources/state-local-rosters/co-special-district-boards.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   coDistrictSiteHoldings,
   coloradoDistrictSiteTargets,
   coloradoDistrictSites,
 } from './co-district-sites.ts';
+
+const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../sources/state-local-rosters/__fixtures__/co-district-sites',
+);
+
+async function loadFixtureHtml(name: string): Promise<string> {
+  const { bytes } = await readSavedSample(path.join(FIXTURES_DIR, name));
+  return Buffer.from(bytes).toString('utf8');
+}
 
 const DAY = '2026-12-27';
 const AT = `${DAY}T10:00:00.000Z`;
@@ -54,9 +68,21 @@ describe('Colorado verified district site table invariants', () => {
       'census:196158', // Sheridan Lake-Brandon (county recreation district)
       'census:196156', // West Kiowa (county recreation district)
       'census:137663', // Sunset MD (2023 page)
+      'census:253388', // Eastgate 1 (conflicting end years on shared page)
+      'census:253389', // Eastgate 2
+      'census:253390', // Eastgate 3
+      'census:253391', // Eastgate 4
+      'census:253392', // Eastgate 5
+      'census:253393', // Eastgate 6
+      'census:248040', // Talon Pointe Coordinating (namesake of Talon Pointe MD)
     ]);
 
-    expect(CO_DISTRICT_SITES.length).toBeGreaterThanOrEqual(400);
+    expect(CO_DISTRICT_SITES.length).toBeGreaterThanOrEqual(416);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:123813')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:194461')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:204153')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:248280')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:223366')).toBe(true);
     for (const row of CO_DISTRICT_SITES) {
       expect(seenKeys.has(row.censusKey), row.censusKey).toBe(false);
       seenKeys.add(row.censusKey);
@@ -593,6 +619,302 @@ describe('coloradoDistrictSites stage runner', () => {
       const entry = byKey.get(key);
       expect(entry, key).toBeDefined();
       expect(entry?.seats, key).toBe(5);
+    }
+  });
+
+  it('supports reactivated units, bounded one-hop board discovery, prior-row preservation, and conflict quarantine', async () => {
+    const rootUrl = 'https://www.indianmountain-example.org/';
+    const boardUrl = 'https://www.indianmountain-example.org/board-members';
+    const site = makeEntry({
+      censusKey: 'census:196150',
+      district: 'Indian Mountain Metropolitan Recreation and Park District',
+      county: 'Park',
+      url: rootUrl,
+    });
+    const inactiveUnit = jurisdiction('census:196150', {
+      kind: 'special_district',
+      state: 'CO',
+      name: site.district,
+      census_active: false,
+      parent_key: 'tiger:county:08093',
+    });
+    const b = office('co-indian-mountain-board', {
+      jurisdiction_key: inactiveUnit.source_key,
+      district_key: 'county_approx:' + inactiveUnit.source_key,
+      title: inactiveUnit.name + ' Board of Directors',
+      seats: 5,
+      body_size: 5,
+      office_type_id: 'special-district-other',
+    });
+    const r = officeRef('co-indian-mountain-board', {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: inactiveUnit.source_key,
+      county_geoid: '08093',
+      district_key: b.district_key,
+      office_type_id: b.office_type_id,
+      template_key: 'park-and-recreation-district-board',
+      schedule: 'co_district_regular',
+      seats: 5,
+      body_size: 5,
+      template_seats: 5,
+      elected_in_part: true,
+    });
+    const baseInput = {
+      units: [inactiveUnit],
+      refs: [r],
+      offices: [b],
+      blocked: new Set<string>(),
+    };
+
+    // Inactive without reactivation is excluded; reactivated by DOLA Active is included.
+    expect(coloradoDistrictSiteTargets(baseInput, [site]).size).toBe(0);
+    const input = { ...baseInput, reactivated: new Set(['census:196150']) };
+    expect(coloradoDistrictSiteTargets(input, [site]).size).toBe(1);
+
+    const rootHtml = `
+      <html><head><title>Indian Mountain Metropolitan Recreation and Park District</title></head>
+      <body>
+        <h1>Indian Mountain Metropolitan Recreation and Park District</h1>
+        <nav>
+          <a href="/board-members">Board Members</a>
+          <a href="/pension-meetings">Pension Meetings</a>
+          <a href="/board-minutes.pdf">Minutes PDF</a>
+          <a href="https://offsite.example.com/board-members">External</a>
+        </nav>
+        <p>Welcome to the district homepage.</p>
+      </body></html>`;
+    const boardHtml = `
+      <html><head><title>Board Members - Indian Mountain Metropolitan Recreation and Park District</title></head>
+      <body>
+        <h1>Indian Mountain Metropolitan Recreation and Park District</h1>
+        <h2>Board Members</h2>
+        <p>Alice Summit, President - Term Expires May 2027<br>
+        Alice Summit, President - Term Expires May 2027<br>
+        Brian Ridge, Treasurer - Term Expires May 2029</p>
+      </body></html>`;
+
+    expect(discoverBoardLinks(rootHtml, rootUrl)).toEqual([boardUrl]);
+
+    const seenUrls: string[] = [];
+    const hopRead: typeof readCoDistrictSitePage = (_ctx, reqUrl) => {
+      seenUrls.push(reqUrl);
+      if (reqUrl === rootUrl)
+        return Promise.resolve({ kind: 'ok', html: rootHtml, finalUrl: rootUrl });
+      if (reqUrl === boardUrl)
+        return Promise.resolve({ kind: 'ok', html: boardHtml, finalUrl: boardUrl });
+      return Promise.resolve({ kind: 'missing' });
+    };
+
+    const { ctx } = harness({}, new Date(AT));
+    const first = await coloradoDistrictSites(ctx, input, false, hopRead, Date.now, [site]);
+    expect(seenUrls).toEqual([rootUrl, boardUrl]);
+    expect(first.counts).toMatchObject({ ok: 1, secondHop: 1, offices: 1, holders: 2 });
+
+    // Eight days later: transient empty / missing page MUST preserve prior good rows!
+    const nextWeek = { ...ctx, now: new Date('2027-01-05T10:00:00.000Z'), today: '2027-01-05' };
+    const missingRead: typeof readCoDistrictSitePage = () => Promise.resolve({ kind: 'missing' });
+    const preserved = await coloradoDistrictSites(nextWeek, input, false, missingRead, Date.now, [
+      site,
+    ]);
+    expect(preserved.counts).toMatchObject({ missing: 1, offices: 1, holders: 2, prior: 1 });
+
+    // A conflicting-term page quarantines the board (0 holdings, conflict count = 1).
+    const conflictHtml = `
+      <html><head><title>Indian Mountain Metropolitan Recreation and Park District</title></head>
+      <body>
+        <h1>Indian Mountain Metropolitan Recreation and Park District</h1>
+        <table>
+          <tr><th>Name</th><th>Term</th></tr>
+          <tr><td>Alice Summit</td><td>2025-2029</td></tr>
+          <tr><td>Alice Summit</td><td>2025-2027</td></tr>
+        </table>
+      </body></html>`;
+    const conflictRead: typeof readCoDistrictSitePage = (_ctx, reqUrl) =>
+      Promise.resolve({ kind: 'ok', html: conflictHtml, finalUrl: reqUrl });
+    const conflictRun = await coloradoDistrictSites(
+      nextWeek,
+      input,
+      false,
+      conflictRead,
+      Date.now,
+      [site],
+    );
+    expect(conflictRun.counts).toMatchObject({ conflict: 1, offices: 0, holders: 0 });
+  });
+});
+
+describe('Colorado saved real-page fixtures (PII-redacted with sidecar verification)', () => {
+  it('reads Windler multi-table fixture with BID exclusion and per-member district qualifiers', async () => {
+    const html = await loadFixtureHtml('windler-md-board.html');
+    const w1 = makeEntry({
+      censusKey: 'census:218129',
+      district: 'Windler Metropolitan District 1',
+      county: 'Adams',
+      url: 'https://www.windlermetrodistrict.com/board-members',
+    });
+    const w9 = makeEntry({
+      censusKey: 'census:251993',
+      district: 'Windler Metropolitan District 9',
+      county: 'Adams',
+      url: 'https://www.windlermetrodistrict.com/board-members',
+    });
+    const r1 = parseCoDistrictSitePage(html, w1, DAY, 5);
+    const r9 = parseCoDistrictSitePage(html, w9, DAY, 5);
+    expect(r1.kind).toBe('ok');
+    expect(r9.kind).toBe('ok');
+    if (r1.kind === 'ok' && r9.kind === 'ok') {
+      expect(r1.data.layout).toBe('table');
+      expect(r1.data.members).toHaveLength(5);
+      expect(r1.data.members.map((m) => m.name)).toContain('Douglas Hatfield');
+      expect(r1.data.members.map((m) => m.name)).not.toContain('Tracye Herrington');
+      expect(r9.data.members).toHaveLength(5);
+      expect(r9.data.members.map((m) => m.name)).toContain('Tracye Herrington');
+      expect(r9.data.members.map((m) => m.name)).not.toContain('Douglas Hatfield');
+    }
+  });
+
+  it('reads Tailholt GoDaddy/freeform multi-block fixture for District No. 3', async () => {
+    const html = await loadFixtureHtml('tailholt-md-board.html');
+    const d3 = makeEntry({
+      censusKey: 'census:248039',
+      district: 'Tailholt Metropolitan District No. 3',
+      county: 'Weld',
+      url: 'https://www.tailholtdistrict.com/board-members',
+    });
+    const res = parseCoDistrictSitePage(html, d3, DAY, 5);
+    expect(res.kind).toBe('ok');
+    if (res.kind === 'ok') {
+      expect(res.data.layout).toBe('lines');
+      expect(res.data.members).toHaveLength(5);
+      expect(res.data.members.map((m) => m.name)).toContain('James Donahue');
+      expect(
+        res.data.members.every((m) => m.termEnd === '2027-05-04' || m.termEnd === '2029-05-08'),
+      ).toBe(true);
+    }
+  });
+
+  it('reads North-West Fire Streamline card fixture with May 2027 terms', async () => {
+    const html = await loadFixtureHtml('north-west-fire-board.html');
+    const entry = makeEntry({
+      censusKey: 'census:204153',
+      district: 'North-West Fire Protection District',
+      county: 'Park',
+      url: 'https://www.nwfpd.org/board-members',
+      aliases: ['Northwest Fire Protection District'],
+    });
+    const res = parseCoDistrictSitePage(html, entry, DAY, 5);
+    expect(res.kind).toBe('ok');
+    if (res.kind === 'ok') {
+      expect(res.data.layout).toBe('cards');
+      expect(res.data.members).toHaveLength(5);
+      expect(res.data.members.every((m) => m.termEnd === '2027-05-04')).toBe(true);
+    }
+  });
+
+  it('enforces whole-name and service-kind namesake guard on Talon Pointe fixture', async () => {
+    const html = await loadFixtureHtml('talon-pointe-md-board.html');
+    const own = makeEntry({
+      censusKey: 'census:223366',
+      district: 'Talon Pointe Metropolitan District',
+      county: 'Adams',
+      url: 'https://www.talonpointemetrodistrict.com/board-members',
+    });
+    const coord = makeEntry({
+      censusKey: 'census:248040',
+      district: 'Talon Pointe Coordinating Metropolitan District',
+      county: 'Adams',
+      url: 'https://www.talonpointemetrodistrict.com/board-members',
+    });
+    const water = makeEntry({
+      censusKey: 'census:999999',
+      district: 'Talon Pointe Water District',
+      county: 'Adams',
+      url: 'https://www.talonpointemetrodistrict.com/board-members',
+    });
+
+    const ok = parseCoDistrictSitePage(html, own, DAY, 5);
+    expect(ok.kind).toBe('ok');
+    if (ok.kind === 'ok') {
+      expect(ok.data.members).toHaveLength(5);
+      expect(ok.data.members.some((m) => m.role === 'Assistant Secretary')).toBe(true);
+    }
+    expect(parseCoDistrictSitePage(html, coord, DAY, 5).kind).toBe('scope');
+    expect(parseCoDistrictSitePage(html, water, DAY, 5).kind).toBe('scope');
+  });
+
+  it('drops expired May 2025 directors on EC West card fixture while keeping 2027 seats', async () => {
+    const html = await loadFixtureHtml('ec-west-md-board.html');
+    const entry = makeEntry({
+      censusKey: 'census:253399',
+      district: 'EC West Metropolitan District 3',
+      county: 'Elbert',
+      url: 'https://www.ecwestmetrodistricts.org/board-members',
+    });
+    const res = parseCoDistrictSitePage(html, entry, DAY, 5);
+    expect(res.kind).toBe('ok');
+    if (res.kind === 'ok') {
+      expect(res.data.layout).toBe('cards');
+      expect(res.data.members.map((m) => m.name)).toEqual([
+        'Timothy Craft',
+        'Jim Yates',
+        'Margaret Brown',
+      ]);
+      expect(res.data.members.every((m) => m.termEnd === '2027-05-04')).toBe(true);
+      expect(res.data.members.some((m) => m.termEnd?.startsWith('2025'))).toBe(false);
+    }
+  });
+
+  it('quarantines conflicting end years on Eastgate transparency fixture', async () => {
+    const html = await loadFixtureHtml('eastgate-md-transparency.html');
+    const entry = makeEntry({
+      censusKey: 'census:253388',
+      district: 'Eastgate Metropolitan District 1',
+      county: 'Arapahoe',
+      url: 'https://www.eastgatemetrodistricts.org/district-transparency',
+    });
+    expect(parseCoDistrictSitePage(html, entry, DAY, 5).kind).toBe('conflict');
+  });
+
+  it('reads Oxford-comma district heading (Districts 6, 8, 9, and 10) on Windsor Highlands fixture', async () => {
+    const html = await loadFixtureHtml('windsor-highlands-md-board.html');
+    for (const num of [6, 8, 9, 10]) {
+      const entry = makeEntry({
+        censusKey: `census:24980${String(num % 10)}`,
+        district: `Windsor Highlands Metropolitan District ${String(num)}`,
+        county: 'Larimer',
+        url: 'https://www.windsorhighlandsmetrodistrict.com/board-members',
+      });
+      const res = parseCoDistrictSitePage(html, entry, DAY, 5);
+      expect(res.kind, `District ${String(num)}`).toBe('ok');
+      if (res.kind === 'ok') {
+        expect(res.data.members).toHaveLength(3);
+        expect(res.data.vacancies).toBe(2);
+      }
+    }
+  });
+
+  it('reads Four Mile Fire fixture with 5/2027 and 5/2029 term dates after email scrubbing', async () => {
+    const html = await loadFixtureHtml('four-mile-fire-board.html');
+    const entry = makeEntry({
+      censusKey: 'census:144049',
+      district: 'Four Mile Fire Protection District',
+      county: 'Teller',
+      url: 'https://www.4milefire.com/board-members',
+    });
+    const res = parseCoDistrictSitePage(html, entry, DAY, 5);
+    expect(res.kind).toBe('ok');
+    if (res.kind === 'ok') {
+      expect(res.data.members).toHaveLength(5);
+      expect(res.data.members.map((m) => m.termEnd)).toEqual([
+        '2027-05-04',
+        '2027-05-04',
+        '2029-05-08',
+        '2029-05-08',
+        '2027-05-04',
+      ]);
+      for (const m of res.data.members) {
+        expect(looksPersonal(siteBoardQuote(res.data, m))).toBe(false);
+      }
     }
   });
 });

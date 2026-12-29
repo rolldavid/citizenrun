@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { onDemand } from '@/lib/on-demand';
 import { askToRun, endRun, useRunMoment, useRunOffered } from '@/lib/run-request';
-import { useSessionPresence } from '@/lib/session-state';
+import { isPhoneApp, useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
 
 // Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
@@ -14,6 +14,12 @@ import { showToast } from '@/ui/components/toast';
 const hostCode = onDemand(async () => {
   const { loadRunMomentHost } = await import('./run-moment-loader');
   return loadRunMomentHost();
+});
+
+// What ended runs leave in the phone's calendar.
+const datesCode = onDemand(async () => {
+  const { loadLeftDatesHost } = await import('./run-moment-loader');
+  return loadLeftDatesHost();
 });
 
 export type RunHostProps = {
@@ -26,7 +32,7 @@ export type RunHostProps = {
  * fetched ahead of the press for a person with an account; a visitor's press opens the sign-up
  * instead. Where it does not arrive the press is let go and a toast offers it again.
  */
-export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | null {
+export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element {
   const { t } = useTranslation(['common', 'errors']);
   const moment = useRunMoment();
   const path = usePathname();
@@ -34,6 +40,10 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
   const offered = useRunOffered();
   const present = useSessionPresence() === 'present';
   hostCode.useAhead(offered && present);
+
+  // One host for the app, and none on the web, whose calendar the app does not reach.
+  const isDatesHost = !inPlanSheet && isPhoneApp();
+  const dates = datesCode.useParts(isDatesHost);
 
   // The person left before the code was there: nothing opens when they come back.
   useEffect(() => {
@@ -63,5 +73,10 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
     });
   }, [failed, moment, retry, t]);
 
-  return parts === null ? null : <parts.RunMomentHost inPlanSheet={inPlanSheet} />;
+  return (
+    <>
+      {isDatesHost && dates.parts !== null ? <dates.parts.LeftDatesHost /> : null}
+      {parts === null ? null : <parts.RunMomentHost inPlanSheet={inPlanSheet} />}
+    </>
+  );
 }

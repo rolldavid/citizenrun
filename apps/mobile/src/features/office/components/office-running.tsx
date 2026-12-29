@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { TrackRecordBlock } from '@/features/track-record';
-import { trackRecordOf } from '@/lib/view-models/listed-money';
+import { raceCampaignsOf, trackRecordOf } from '@/lib/view-models/listed-money';
 import { Button } from '@/ui/components/button';
 import { GroupCard } from '@/ui/components/group-card';
 import { PersonRow } from '@/ui/components/person-row';
@@ -46,7 +46,8 @@ const QUIET = {
  * runner never does. A signed-in viewer finds a menu at the end of each row, from which the filing
  * match or the declaration is reported; a visitor's rows have none, and keep the tag at the right.
  * Right under a filed person's row stand their votes and money, the same two figures for everyone
- * (INV-76), then the control that opens their positions on the viewer's issues
+ * (INV-76); the money is left out of every row where the block of the race's campaign money stands
+ * below. Then the control that opens their positions on the viewer's issues
  * and the campaign's own links, the same for every candidate who has either (D-943, D-945).
  * While the page shows the data it came with, the people who say they are running are not known
  * yet: the head carries no count and loading rows stand in their place. Everything a person only
@@ -78,6 +79,8 @@ export function OfficeRunning({
     candidatePartyOf(data.office, data.depth),
   );
   const { declared } = running;
+  // The block of everyone's campaign money right below says it for the whole race.
+  const moneyBelow = raceCampaignsOf(data.office) !== null;
   /** The menu of the declared runner at `index`; none for a visitor. */
   const menuOf = (index: number): JSX.Element | null => {
     const declaration = data.declaredRunners.entries[index]?.declaration;
@@ -116,7 +119,8 @@ export function OfficeRunning({
           {running.rows.map((row, index) => {
             const listed = data.candidates.entries[index];
             const candidacy = listed?.candidacy;
-            const figures = candidacy !== undefined && trackRecordOf(candidacy) !== null;
+            const record = candidacy === undefined ? null : trackRecordOf(candidacy);
+            const figures = record !== null && (!moneyBelow || record.votes !== null);
             return (
               // Every row has the same id: the filing is what tells one from the next.
               <Fragment key={candidacy?.id ?? index}>
@@ -127,6 +131,7 @@ export function OfficeRunning({
                     name={candidacy.person.name}
                     ctx={ctx}
                     form="row"
+                    votesOnly={moneyBelow}
                     testID={OFFICE_TEST_IDS.trackRecord}
                   />
                 )}
@@ -148,12 +153,14 @@ export function OfficeRunning({
                   underFigures={figures}
                   t={t}
                 />
-                <OfficeFundingPointer
-                  item={candidacy}
-                  slug={candidacy?.person.slug}
-                  underFigures={figures}
-                  t={t}
-                />
+                {moneyBelow ? null : (
+                  <OfficeFundingPointer
+                    item={candidacy}
+                    slug={candidacy?.person.slug}
+                    underFigures={figures}
+                    t={t}
+                  />
+                )}
               </Fragment>
             );
           })}

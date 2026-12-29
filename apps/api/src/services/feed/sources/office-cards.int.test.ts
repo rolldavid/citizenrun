@@ -473,13 +473,16 @@ describe('officeCards', () => {
     const close = await insertOffice(db, scored('0.8'));
     const atRatio = await insertOffice(db, scored('0.7'));
     const noIssue = await insertOffice(db, scored('0.6'));
-    for (const office of [uncontested, close, atRatio]) {
+    const noVotes = await insertOffice(db, scored('0.5'));
+    for (const office of [uncontested, close, atRatio, noVotes]) {
       await setOfficeIssues(db, office.id, [{ issueId, relevance: 3 }]);
     }
     const r1 = await insertResult(db, {
       officeId: uncontested.id,
       kind: 'general',
       contested: false,
+      totalVotes: 900,
+      winnerVotes: 900,
     });
     const r2 = await insertResult(db, {
       officeId: close.id,
@@ -495,7 +498,20 @@ describe('officeCards', () => {
       totalVotes: 1000,
       marginVotes: 50,
     });
-    await insertResult(db, { officeId: noIssue.id, kind: 'general', contested: false });
+    await insertResult(db, {
+      officeId: noIssue.id,
+      kind: 'general',
+      contested: false,
+      totalVotes: 900,
+      winnerVotes: 900,
+    });
+    // One name with no votes, whom nobody declared the winner: nothing can be said of the race.
+    await insertResult(db, {
+      officeId: noVotes.id,
+      kind: 'general',
+      contested: false,
+      candidates: [{ name: 'Fixture One', party: null, votes: 0, winner: false }],
+    });
 
     const cards = await cardsFor(viewer.id);
     expect(cardOf(cards, uncontested.id)).toMatchObject({
@@ -515,6 +531,7 @@ describe('officeCards', () => {
       resultId: null,
     });
     expect(cardOf(cards, noIssue.id)).toMatchObject({ cardType: 'run_against', sleeper: null });
+    expect(cardOf(cards, noVotes.id)).toMatchObject({ cardType: 'run_against', sleeper: null });
 
     // 21 sleeper candidates: the 20 with the highest Opportunity are sleepers. The offices above
     // are retired first, so they are not among the new viewer's nation offices.
@@ -530,7 +547,13 @@ describe('officeCards', () => {
         ease: '50',
       });
       await setOfficeIssues(db, office.id, [{ issueId, relevance: 3 }]);
-      await insertResult(db, { officeId: office.id, kind: 'general', contested: false });
+      await insertResult(db, {
+        officeId: office.id,
+        kind: 'general',
+        contested: false,
+        totalVotes: 900,
+        winnerVotes: 900,
+      });
       many.push(office);
     }
     const manyCards = await cardsFor(other.id);

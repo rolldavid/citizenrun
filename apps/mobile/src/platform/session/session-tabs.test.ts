@@ -1,0 +1,200 @@
+import * as shared from '@citizenrun/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type * as StorageWebIndex from '@/platform/storage/index.web';
+import type { AppStorage } from '@/platform/storage';
+
+import type * as WebIndex from './index.web';
+import type { Session } from './types';
+
+// The real web files of session and storage together: each call of openTab() is one tab, with fresh
+// modules over the same browser store and a visit store of its own.
+
+vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.4.0', extra: {} } } }));
+vi.mock('@citizenrun/shared', async (importOriginal) => {
+  const actual = await importOriginal<typeof shared>();
+  return { ...actual, configureApiClient: vi.fn(actual.configureApiClient) };
+});
+
+class FixtureArea {
+  readonly map = new Map<string, string>();
+  get length(): number {
+    return this.map.size;
+  }
+  key(index: number): string | null {
+    return [...this.map.keys()][index] ?? null;
+  }
+  getItem(name: string): string | null {
+    return this.map.get(name) ?? null;
+  }
+  setItem(name: string, value: string): void {
+    this.map.set(name, value);
+  }
+  removeItem(name: string): void {
+    this.map.delete(name);
+  }
+}
+
+const A = '01890000-0000-7000-8000-000000004001';
+const B = '01890000-0000-7000-8000-000000004002';
+const A_SIGNED_IN = '2027-03-10T12:00:00.000Z';
+const B_SIGNED_IN = '2027-03-10T13:00:00.000Z';
+const EXPIRES_AT = '2027-12-25T00:00:00.000Z';
+const DRAFT = { text: 'fixture private words', savedAt: new Date().toISOString() };
+const callbacks = { onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() };
+
+type Tab = {
+  session: Session;
+  storage: AppStorage;
+  api: shared.ApiClientConfig;
+  /** Who the tab's Me names. */
+  person: { id: string; signedInAt: string } | null;
+  generation: () => number;
+};
+
+let local: FixtureArea;
+let page: EventTarget & { location: { reload: () => void } };
+const reload = vi.fn();
+
+async function openTab(person: Tab['person'] = null): Promise<Tab> {
+  vi.resetModules();
+  vi.stubGlobal('sessionStorage', new FixtureArea());
+  vi.doMock('@/platform/storage', () =>
+    vi.importActual<typeof StorageWebIndex>('@/platform/storage/index.web'),
+  );
+  const generation = await import('@/lib/session-generation');
+  const { storage } = await import('@/platform/storage');
+  const { session } = await vi.importActual<typeof WebIndex>('./index.web');
+  await storage.hydrate();
+  vi.mocked(shared.configureApiClient).mockClear();
+  session.configure(callbacks);
+  const api = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
+  if (api === undefined) throw new Error('fixture: the client was not configured');
+  const tab: Tab = { session, storage, api, person, generation: generation.sessionGeneration };
+  generation.readSessionPersonWith(() => tab.person);
+  return tab;
+}
+
+async function signIn(tab: Tab, person: { id: string; signedInAt: string }): Promise<void> {
+  await tab.session.adopt({ token: null, expiresAt: EXPIRES_AT, person });
+  tab.person = person;
+}
+
+beforeEach(() => {
+  local = new FixtureArea();
+  page = Object.assign(new EventTarget(), { location: { reload } });
+  reload.mockClear();
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('window', page);
+  vi.stubGlobal('document', new EventTarget());
+});
+
+afterEach(() => {
+  vi.doUnmock('@/platform/storage');
+  vi.unstubAllGlobals();
+});
+
+describe('the session of a browser over its tabs', () => {
+  it('a logout the server has not confirmed restores nobody after a reload', async () => {
+    const tab = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    expect(await tab.session.hydrate()).toBe('unknown');
+    await tab.session.endLocal('logout');
+
+    const reloaded = await openTab();
+    expect(await reloaded.session.hydrate()).toBe('absent');
+    // Its cookie may still be there and speaks for nobody, except where the logout or a sign-in needs it.
+    expect(reloaded.api.isCookieless?.('/v1/me')).toBe(true);
+    expect(reloaded.api.isCookieless?.('/v1/auth/logout')).toBe(false);
+    const [end, ...rest] = await reloaded.session.unconfirmedEnds();
+    expect(rest).toEqual([]);
+    expect(end?.signedInAt).toBe(A_SIGNED_IN);
+    // Who it was stays in no store.
+    expect(end?.personId).toBeNull();
+
+    await end?.settle();
+    expect(reloaded.api.isCookieless?.('/v1/me')).toBe(false);
+    expect(await (await openTab()).session.hydrate()).toBe('unknown');
+  });
+
+  it('a sign-in ends the tries for the session before it', async () => {
+    const tab = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    await tab.session.endLocal('logout');
+    const [old] = await tab.session.unconfirmedEnds();
+    expect(old?.personId).toBe(A);
+    tab.person = null;
+    await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+    expect(await tab.session.unconfirmedEnds()).toEqual([]);
+    expect(tab.api.isCookieless?.('/v1/me')).toBe(false);
+
+    // The answer to the old try comes last, after another logout: it settles only its own.
+    await tab.session.endLocal('logout');
+    await old?.settle();
+    expect((await tab.session.unconfirmedEnds()).map((end) => end.signedInAt)).toEqual([
+      B_SIGNED_IN,
+    ]);
+  });
+
+  it('the other tab starts again when it hears of a logout, with nothing of the person', async () => {
+    const first = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    const second = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    second.storage.set('draft:post', DRAFT);
+    const before = second.generation();
+    await first.session.endLocal('logout');
+    page.dispatchEvent(new Event('storage'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(second.generation()).toBe(before + 1);
+    second.storage.set('draft:post', DRAFT);
+    expect(JSON.stringify([...local.map])).not.toContain(DRAFT.text);
+  });
+
+  it('a tab that slept logs nobody else out', async () => {
+    const asleep = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    const awake = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    await awake.session.endLocal('logout');
+    awake.person = null;
+    await signIn(awake, { id: B, signedInAt: B_SIGNED_IN });
+    awake.storage.set('draft:post', DRAFT);
+    const before = new Map(local.map);
+
+    await asleep.session.endLocal('logout');
+    expect(await asleep.session.unconfirmedEnds()).toEqual([]);
+    expect(local.map).toEqual(before);
+    expect(awake.storage.isSessionElsewhere()).toBe(false);
+  });
+
+  it('the same person signing in again disturbs no other tab', async () => {
+    const tab = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    const before = tab.generation();
+    await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+    expect(tab.generation()).toBe(before + 1);
+    page.dispatchEvent(new Event('storage'));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('a logout in a tab that knows an older sign-in names the session the browser is in now', async () => {
+    const first = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    const second = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+    // The first tab proved again who is here: a new session of the same person, and a new cookie.
+    await signIn(first, { id: A, signedInAt: B_SIGNED_IN });
+    await second.session.endLocal('logout');
+    const ends = await second.session.unconfirmedEnds();
+    expect(ends.map((end) => end.signedInAt)).toEqual([B_SIGNED_IN]);
+  });
+
+  it('a press that waits for an account goes on in a tab where nobody was', async () => {
+    const visitor = await openTab();
+    const waiting = {
+      type: 'office',
+      key: 'one',
+      path: '/office/fixture',
+      note: 'Worth a look.',
+      savedAt: new Date().toISOString(),
+    } as const;
+    visitor.storage.set('share.waiting', waiting);
+    const other = await openTab();
+    await signIn(other, { id: A, signedInAt: A_SIGNED_IN });
+    page.dispatchEvent(new Event('focus'));
+    expect(visitor.storage.get('share.waiting')).toEqual(waiting);
+  });
+});

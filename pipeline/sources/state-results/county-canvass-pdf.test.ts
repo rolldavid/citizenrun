@@ -655,5 +655,35 @@ describe('county-canvass-pdf', () => {
         verification: 'withheld_missing_vote_for',
       });
     });
+
+    it('accepts St. Louis County Official Results PDF even when the cumulative template header prints Election Night', () => {
+      const lines = [
+        'St. Louis County, Missouri',
+        'November 3, 2026 General Election',
+        'Official Results',
+        'Cumulative Results Report Election Night Run Time 9:28 AM Run Date 11/17/2026',
+        'County Executive',
+        'Vote For 1',
+        'TOTAL',
+        'Sam Page DEM 215,000 54.00%',
+        'Mark Mantovani REP 183,000 46.00%',
+        'Total Votes Cast 398,000',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'St. Louis County',
+        requireExplicitCertification: true,
+        requirePrintedTotal: true,
+      });
+      expect(parsed.certification).toMatchObject({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(parsed.tallies).toHaveLength(1);
+      expect(parsed.tallies[0]).toMatchObject({
+        contestName: 'County Executive',
+        jurisdictionText: 'St. Louis County',
+      });
+    });
   });
 });

@@ -2468,6 +2468,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^village\s+(?:court\s+)?(?:justices?|judge)$/u, 'village_justice'],
   [/^justices?$/u, 'local_justice'],
   [/^(?:county\s+(?:court\s+)?judge|judge\s+of\s+(?:the\s+)?county\s+court)$/u, 'county_judge'],
+  [/^(?:county\s+)?assistant\s+judges?$/u, 'assistant_judge'],
   [/^(?:city\s+(?:court\s+)?judge|judge\s+of\s+(?:the\s+)?city\s+court)$/u, 'city_judge'],
 ];
 

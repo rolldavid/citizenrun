@@ -30,18 +30,60 @@ const PARTY_TAIL =
 const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
 
+const LEADING_FOR = /^for\s+/u;
+const REPORT_PREFIX =
+  /^(?:[a-z]{2}\s+[a-z .'-]+\s+\d{6}\s+(?:general|primary|special)\s+election\S*\s+(?:[a-z]+\s+\d{1,2}\s+\d{4}\s+)?(?:[a-z .'-]+\s+county\s+missouri\s+)?|20\d{2}\s+(?:general|primary|special)\s+election\s+\d+\s+last\s+updated\s*:\s*[\d/:\s]+\s+[a-z .'-]+\s+county\s+summary\s+results\s+report\s+)/u;
+const TERM_TAIL =
+  /(?:\s*(?:-|\u2013|\u2014|,)?\s*(?:(?:two|four|six|\d+)[- ]year\s+term|vote\s+for\s+(?:one|two|three|\d+)))+$/u;
+
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
+    .replace(REPORT_PREFIX, '')
+    .replace(LEADING_FOR, '')
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
+    .replace(TERM_TAIL, '')
     .replace(SPECIAL_TAIL, '')
+    .replace(TERM_TAIL, '')
     .replace(PARTY_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
     .trim();
+}
+
+const ROMAN_DIVISIONS: Readonly<Record<string, number>> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+  vii: 7,
+  viii: 8,
+  ix: 9,
+  x: 10,
+  xi: 11,
+  xii: 12,
+  xiii: 13,
+  xiv: 14,
+  xv: 15,
+  xvi: 16,
+  xvii: 17,
+  xviii: 18,
+  xix: 19,
+  xx: 20,
+};
+
+function parseDivisionNumber(raw: string): number | null {
+  const cleaned = raw.trim().toLowerCase();
+  if (/^\d{1,2}$/u.test(cleaned)) {
+    const n = Number(cleaned);
+    return Number.isSafeInteger(n) && n >= 1 ? n : null;
+  }
+  return ROMAN_DIVISIONS[cleaned] ?? null;
 }
 
 function rx(source: string): RegExp {
@@ -157,26 +199,53 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
   );
 }
 
-const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
-  'presiding commissioner': { type: 'county-commission', suffix: 'presiding commissioner' },
-  'county executive': { type: 'county-executive', suffix: 'county executive' },
+const COUNTY_ROLES: Readonly<
+  Record<string, { readonly type: string; readonly suffixes: readonly string[] }>
+> = {
+  'presiding commissioner': { type: 'county-commission', suffixes: ['presiding commissioner'] },
+  'county executive': { type: 'county-executive', suffixes: ['county executive', 'executive'] },
+  executive: { type: 'county-executive', suffixes: ['county executive', 'executive'] },
   'clerk of the county commission': {
     type: 'county-clerk',
-    suffix: 'clerk of the county commission',
+    suffixes: ['clerk of the county commission', 'county clerk'],
   },
-  'county clerk': { type: 'county-clerk', suffix: 'clerk of the county commission' },
-  'collector of revenue': { type: 'county-treasurer', suffix: 'collector of revenue' },
-  'collector-treasurer': { type: 'county-treasurer', suffix: 'collector-treasurer' },
-  treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
-  assessor: { type: 'county-assessor', suffix: 'assessor' },
-  'prosecuting attorney': { type: 'district-attorney', suffix: 'prosecuting attorney' },
-  sheriff: { type: 'sheriff', suffix: 'sheriff' },
-  'circuit clerk': { type: 'county-row-other', suffix: 'circuit clerk' },
-  'recorder of deeds': { type: 'county-row-other', suffix: 'recorder of deeds' },
-  'public administrator': { type: 'county-row-other', suffix: 'public administrator' },
-  coroner: { type: 'county-row-other', suffix: 'coroner' },
-  surveyor: { type: 'county-row-other', suffix: 'surveyor' },
-  auditor: { type: 'county-clerk', suffix: 'auditor' },
+  'county clerk': {
+    type: 'county-clerk',
+    suffixes: ['clerk of the county commission', 'county clerk'],
+  },
+  'director of elections': { type: 'county-clerk', suffixes: ['director of elections'] },
+  'collector of revenue': { type: 'county-treasurer', suffixes: ['collector of revenue'] },
+  'county collector': { type: 'county-treasurer', suffixes: ['collector of revenue'] },
+  collector: { type: 'county-treasurer', suffixes: ['collector of revenue'] },
+  'collector-treasurer': { type: 'county-treasurer', suffixes: ['collector-treasurer'] },
+  'collector treasurer': { type: 'county-treasurer', suffixes: ['collector-treasurer'] },
+  'county treasurer': { type: 'county-treasurer', suffixes: ['treasurer'] },
+  treasurer: { type: 'county-treasurer', suffixes: ['treasurer'] },
+  'county assessor': { type: 'county-assessor', suffixes: ['assessor'] },
+  assessor: { type: 'county-assessor', suffixes: ['assessor'] },
+  'prosecuting attorney': { type: 'district-attorney', suffixes: ['prosecuting attorney'] },
+  'county sheriff': { type: 'sheriff', suffixes: ['sheriff'] },
+  sheriff: { type: 'sheriff', suffixes: ['sheriff'] },
+  'clerk of the circuit court': { type: 'county-row-other', suffixes: ['circuit clerk'] },
+  'circuit clerk': { type: 'county-row-other', suffixes: ['circuit clerk'] },
+  'circuit clerk and ex-officio recorder of deeds': {
+    type: 'county-row-other',
+    suffixes: ['circuit clerk'],
+  },
+  'circuit clerk and ex officio recorder of deeds': {
+    type: 'county-row-other',
+    suffixes: ['circuit clerk'],
+  },
+  'county recorder of deeds': { type: 'county-row-other', suffixes: ['recorder of deeds'] },
+  'recorder of deeds': { type: 'county-row-other', suffixes: ['recorder of deeds'] },
+  recorder: { type: 'county-row-other', suffixes: ['recorder of deeds'] },
+  'public administrator': { type: 'county-row-other', suffixes: ['public administrator'] },
+  'county coroner': { type: 'county-row-other', suffixes: ['coroner'] },
+  coroner: { type: 'county-row-other', suffixes: ['coroner'] },
+  'county surveyor': { type: 'county-row-other', suffixes: ['surveyor'] },
+  surveyor: { type: 'county-row-other', suffixes: ['surveyor'] },
+  'county auditor': { type: 'county-clerk', suffixes: ['auditor'] },
+  auditor: { type: 'county-clerk', suffixes: ['auditor'] },
 };
 
 export const MO_RESULTS_CONTEST_RULES: readonly MoResultsContestRule[] = [
@@ -315,7 +384,7 @@ export const MO_RESULTS_CONTEST_RULES: readonly MoResultsContestRule[] = [
   {
     id: 'associate-circuit-judge',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) county )?associate circuit judge(?: (?<stl>city of st\.? louis)| (?<county2>[a-z .]+?) county)?(?: (?:division|div\.?) (?<div1>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .]+?) county )?associate circuit judge(?: circuit \d{1,2})?(?: (?<stl>city of st\.? louis)| (?<county2>[a-z .]+?) county)?(?: (?:division|div\.?) (?<div1>\d{1,2}|[ivx]{1,4}))?`,
     ),
     resolve: (m, row, parse) => {
       if (m.groups?.['stl']) {
@@ -328,13 +397,15 @@ export const MO_RESULTS_CONTEST_RULES: readonly MoResultsContestRule[] = [
       const county = moCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);
       if (county === null) return null;
       const base = `associate circuit judge, ${normaliseOfficeText(county.name)}`;
-      const div = m.groups?.['div1'] ?? '';
-      const wanted = div !== '' ? `${base}, division ${String(Number(div))}` : base;
+      const divRaw = m.groups?.['div1'] ?? '';
+      const divNum = divRaw !== '' ? parseDivisionNumber(divRaw) : null;
+      const wanted = divNum !== null ? `${base}, division ${String(divNum)}` : base;
       return pickOne(
         parse.offices.filter(
           (office) =>
             !office.placeholder &&
-            office.jurisdictionKey === county.key &&
+            (office.jurisdictionKey === county.key ||
+              (office.jurisdictionKey === STATE_KEY && office.districtKey === county.key)) &&
             office.officeTypeId === 'trial-judge' &&
             normaliseOfficeText(office.title) === wanted,
         ),
@@ -344,9 +415,57 @@ export const MO_RESULTS_CONTEST_RULES: readonly MoResultsContestRule[] = [
     },
   },
   {
+    id: 'clay-charter-commissioner',
+    test: rx(
+      String.raw`(?:clay county )?(?<side>eastern|western)(?: district)? commissioner(?: (?<side2>eastern|western)(?: district)? commissioner)?(?: (?<seat>seat [12]|at[- ]large))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = moCounty('Clay County', row, parse);
+      if (county === null) return null;
+      const side = (m.groups?.['side'] ?? '').toLowerCase();
+      const seatRaw = (m.groups?.['seat'] ?? '').toLowerCase().replace('-', ' ');
+      const candidates = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-commission' &&
+          normaliseOfficeText(office.title).includes(`${side} district`),
+      );
+      if (seatRaw !== '') {
+        const exact = candidates.filter((office) =>
+          normaliseOfficeText(office.title).endsWith(seatRaw),
+        );
+        return pickOne(exact, row, parse);
+      }
+      return pickOne(candidates, row, parse);
+    },
+  },
+  {
+    id: 'county-council-district',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?council(?: member)?(?: district (?<n>[1-7]))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = moCounty(m.groups?.['county'] ?? '', row, parse);
+      const n = readNumber(m, row);
+      if (county === null || n === null || n > 7) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === 'county-commission' &&
+            seatMatches(office, county.key, 'district', n),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'county-commissioner-district',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>commissioner|legislator)(?: (?<atlarge>at[- ]large))?(?: district (?<n>[1-6]))?`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>commissioner|legislator)(?: (?<atlarge>at[- ]large))?(?: district (?<n>[1-7]))?`,
     ),
     resolve: (m, row, parse) => {
       const county = moCounty(m.groups?.['county'] ?? '', row, parse);
@@ -373,20 +492,21 @@ export const MO_RESULTS_CONTEST_RULES: readonly MoResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>presiding commissioner|county executive|clerk of the county commission|county clerk|collector of revenue|collector-treasurer|treasurer|assessor|prosecuting attorney|sheriff|circuit clerk|recorder of deeds|public administrator|coroner|surveyor|auditor)`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>presiding commissioner|county executive|executive|clerk of the county commission|county clerk|director of elections|collector of revenue|county collector|collector-treasurer|collector treasurer|collector|county treasurer|treasurer|county assessor|assessor|prosecuting attorney|county sheriff|sheriff|clerk of the circuit court|circuit clerk and ex-?officio recorder of deeds|circuit clerk|county recorder of deeds|recorder of deeds|recorder|public administrator|county coroner|coroner|county surveyor|surveyor|county auditor|auditor)`,
     ),
     resolve: (m, row, parse) => {
       const county = moCounty(m.groups?.['county'] ?? '', row, parse);
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (county === null || role === undefined) return null;
-      const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+      const countyPrefix = normaliseOfficeText(county.name);
+      const wanted = new Set(role.suffixes.map((s) => `${countyPrefix} ${s}`));
       return pickOne(
         parse.offices.filter(
           (office) =>
             !office.placeholder &&
             office.jurisdictionKey === county.key &&
             office.officeTypeId === role.type &&
-            normaliseOfficeText(office.title) === wanted,
+            wanted.has(normaliseOfficeText(office.title)),
         ),
         row,
         parse,

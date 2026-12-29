@@ -6,6 +6,8 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { ageAssurance } from '@/platform/age-assurance';
+import { session } from '@/platform/session';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock } from '@/test/router-mock';
@@ -19,6 +21,19 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
 
+/** What happens on the device by the time the answer has been read. */
+const meanwhile = vi.hoisted(() => ({ run: null as (() => void) | null }));
+
+vi.mock('./me-answer', async (importOriginal) => {
+  const actual = await importOriginal<{ meOf: (value: unknown) => unknown }>();
+  return {
+    meOf: (value: unknown) => {
+      meanwhile.run?.();
+      return actual.meOf(value);
+    },
+  };
+});
+
 const CHECKED_AT = '2027-01-20T12:00:00.000Z';
 const DELETION = {
   deletionRequestedAt: '2027-01-20T12:00:00.000Z',
@@ -28,6 +43,7 @@ const DELETION = {
 let stub: ApiStub;
 
 beforeEach(() => {
+  meanwhile.run = null;
   resetColdStartAgeCheck();
   stub = installApiStub([]);
   configureTestApiClient();
@@ -115,6 +131,32 @@ describe('runColdStartAgeCheck', () => {
     ]);
     expect(readMeFromCache(client)?.age?.method).toBe('store_signal');
     expect(endLocalCalls()).toEqual([]);
+  });
+
+  it('says nothing about the next person', async () => {
+    setSessionPresence('present');
+    vi.spyOn(ageAssurance, 'requestStoreSignal').mockImplementationOnce(async () => {
+      await session.endLocal('logout');
+      await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+      return { kind: 'minor', tier: 'confirmed', under13: false };
+    });
+    expect(await runColdStartAgeCheck(noSignal, queryClient.get())).toBe('none');
+    expect(stub.requests).toEqual([]);
+    expect(isMinorEnded()).toBe(false);
+    expect(getSessionPresence()).toBe('present');
+  });
+
+  it('writes nothing for the next person who comes while the answer is read', async () => {
+    const client = queryClient.get();
+    setSessionPresence('present');
+    ageAssuranceFake.scriptSignal({ kind: 'adult', tier: 'declared' });
+    stub.use([{ method: 'POST', path: '/v1/me/age', reply: json(200, selfDeclared) }]);
+    meanwhile.run = () => {
+      void session.endLocal('logout');
+      void session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    };
+    expect(await runColdStartAgeCheck(noSignal, client)).toBe('none');
+    expect(readMeFromCache(client)).toBeNull();
   });
 
   it('keeps the cache when the adult answer is not a Me', async () => {

@@ -1,0 +1,10 @@
+{
+  "url": "https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20REP%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152166&isSection=False&isAttachment=True",
+  "fetchedAt": "2026-12-27T12:08:33.802Z",
+  "sha256": "f188ad7dfc410fa945bbe4413b9f3ade07c6d026c4737982d202e5260a5ab086",
+  "contentType": "application/json",
+  "originalSha256": "60c8efb0c336ccb0ba8c7b8153a4809073555dfc9ad9f49ff7d79cc6c8edafc0",
+  "transformations": [
+    "Extracted unpdf positioned text items from Maricopa REP PC cancellation PDF page 1 and representative rows (NONE placeholder in SAHUARO RANCH, last precinct MEDLOCK)"
+  ]
+}

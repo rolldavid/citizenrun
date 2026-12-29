@@ -45,6 +45,13 @@ describe('the facts', () => {
       '12',
       'closes Fri, Nov 27',
     ]);
+    // One fact alone: one tile over the width of both, its lines where the first tile has them.
+    const lone = draw(FactsRegion({ facts: [known[0]], colors: COLORS, ground: 'paper' }));
+    expect(lone.filter((node) => node.type === Rect).map((rect) => rect.props)).toEqual([
+      { x: 66, y: 936, width: 948, height: 240, fill: 'c-tint-blue', rx: 40 },
+    ]);
+    expect(linesOf(lone).map((line) => line.text)).toEqual(['Votes to win', 'about', '2,100']);
+    expect(lineWith(lone, 'Votes to win').props).toMatchObject({ x: 100, y: 996 });
     expect(lineWith(drawn, 'Votes to win').props).toEqual({
       x: 100,
       y: 996,

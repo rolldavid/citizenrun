@@ -96,7 +96,7 @@ const UNCONTESTED_RESULT: ResultView = {
   retention: null,
 };
 
-const CANDIDATE = { name: 'Fixture Candidate', party: null, votes: 1108, winner: false };
+const CANDIDATE = { name: 'Fixture Runner', party: null, votes: 1108, winner: false };
 
 /** The office's November 2026 general: contested, certified, three candidates. */
 const CONTESTED_RESULT: ResultView = {
@@ -287,6 +287,7 @@ const DEADLINE_TRACK: FilingTrack = {
   id: fixtureUuid(701),
   track: 'nonpartisan',
   opensOn: '2026-10-01',
+  openingBasis: null,
   closesOn: CLOSES_IN_TWELVE,
   closesTime: null,
   timezone: ZONE,

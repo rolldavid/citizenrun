@@ -53,8 +53,17 @@ describe('trackFundingOf', () => {
         smallDonorShareBp: 2_500,
         giftCount: 8,
         averageGiftCents: 500,
+        severalCampaigns: false,
       },
     });
+  });
+
+  it('says that the person has several campaigns, whose total may not hold them all', () => {
+    const several = (over: Partial<MoneyPersonCycleRow>) =>
+      trackFundingOf([reported(over)]).period?.severalCampaigns;
+    expect(several({ candidateIds: ['H9ZZ00001', 'S6ZZ00001'] })).toBe(true);
+    expect(several({ candidateIds: ['H9ZZ00001'] })).toBe(false);
+    expect(several({ scope: 'WA', linkedCommittees: [{ name: 'A' }, { name: 'B' }] })).toBe(true);
   });
 
   it('a newest period with no total, two that disagree or no coverage is not known, never an older one', () => {

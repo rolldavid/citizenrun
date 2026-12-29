@@ -1,6 +1,7 @@
 import type { FormView } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { holdSession } from '@/lib/session-generation';
 import { links } from '@/platform/links';
 import { pdf } from '@/platform/pdf';
 import type { FormFillValues, PdfDocumentHandle, PdfOutputAction } from '@/platform/pdf';
@@ -31,6 +32,8 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
   // Bumped on every open and close, so a late answer for a sheet that has gone changes nothing.
   const session = useRef(0);
   const documentRef = useRef<PdfDocumentHandle | null>(null);
+  // Bumped by "Forget": a form that is being made then no longer stores what it was given.
+  const forgets = useRef(0);
 
   useEffect(() => {
     formsRef.current = input.forms;
@@ -108,6 +111,8 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
         return;
       }
       const token = session.current;
+      const forgetsBefore = forgets.current;
+      const isSameSession = holdSession();
       setOpen({ ...current, status: 'filling', failure: null, failureDetail: null });
       const copies =
         form.kind === 'petition' && form.sheetsToPrint !== null ? form.sheetsToPrint : 1;
@@ -125,7 +130,7 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
           values,
           { copies, packetNotice },
         );
-        if (session.current !== token) {
+        if (session.current !== token || !isSameSession()) {
           if (outcome.kind === 'filled') pdf.discard(outcome.document);
           return;
         }
@@ -133,14 +138,16 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
           case 'filled':
             documentRef.current = outcome.document;
             update(token, { status: 'filled' });
-            if (remember && pdf.rememberSupported) {
+            if (remember && pdf.rememberSupported && forgets.current === forgetsBefore) {
               try {
                 await pdf.remember(values);
                 const remembered = await pdf.loadRemembered();
                 update(token, { remembered });
               } catch {
-                // The filled form is unaffected.
-                update(token, { failure: 'remember_failed' });
+                // The filled form is unaffected. What was to be forgotten meanwhile is no failure.
+                if (forgets.current === forgetsBefore && isSameSession()) {
+                  update(token, { failure: 'remember_failed' });
+                }
               }
             }
             return;
@@ -191,8 +198,10 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
 
   const onForget = useCallback(() => {
     const token = session.current;
+    forgets.current += 1;
     void pdf.forgetRemembered().then(() => {
-      update(token, { remembered: null });
+      // What could not be removed keeps its button, and the device tries again by itself.
+      update(token, pdf.isForgetPending() ? { failure: 'forget_failed' } : { remembered: null });
     });
   }, [update]);
 

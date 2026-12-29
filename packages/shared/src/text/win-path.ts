@@ -18,7 +18,9 @@ import type {
   WinResultPart,
   WinVotesPart,
 } from '../schemas/civic.ts';
+import { soleRunOf } from '../office/result-people.ts';
 import { seatsNotKnown } from './seats-known.ts';
+import { sentOrNull } from './sent-or-null.ts';
 
 // L-win-path (D-943, D-948): the "What it takes to win" sentences, templates only. Every output
 // string is one whole catalog value; numbers, money and dates are formatted before interpolation.
@@ -204,7 +206,13 @@ function resultClause(
     return null;
   }
   const year = yearOf(general.electionDate);
-  if (general.contested === false) {
+  const sole = soleRunOf(general);
+  if (sole === 'none_listed') {
+    return general.certified
+      ? t('office:winPath.result.noneListed', { year })
+      : t('office:winPath.result.noneListedUnofficial', { year });
+  }
+  if (sole === 'nobody_else') {
     if (unknownSeats) {
       return general.certified
         ? t('office:winPath.result.uncontested', { year })
@@ -539,6 +547,14 @@ function moneySentences(
   const lines = part.holders.flatMap((holder) => holderSentences(holder, industryNames, t, locale));
   if (part.benchmark !== null) {
     lines.push(benchmarkSentence(part.benchmark, t, locale));
+    // An older answer says nothing of what the winners spent.
+    const spent = sentOrNull(part.benchmark.medianSpentCents);
+    const count = sentOrNull(part.benchmark.spentSample);
+    if (spent !== null && count !== null) {
+      lines.push(
+        t('office:winPath.money.benchmarkSpent', { amount: dollars(spent, locale), count }),
+      );
+    }
   }
   return lines;
 }
@@ -800,7 +816,10 @@ export function winPathSentences(
 function lineResult(result: NonNullable<OfficeWinLine['result']>, t: TFunction): string {
   switch (result.kind) {
     case 'unopposed':
-      return t('office:winPath.line.unopposed', { year: result.year });
+      // An answer from before the verdict was sent bears nothing out.
+      return sentOrNull(result.nobodyElseRan) === true
+        ? t('office:winPath.line.unopposed', { year: result.year })
+        : t('office:winPath.line.noneListed', { year: result.year });
     case 'margin':
       return result.seats === null
         ? t('office:winPath.line.decidedBy', { count: result.marginVotes, year: result.year })

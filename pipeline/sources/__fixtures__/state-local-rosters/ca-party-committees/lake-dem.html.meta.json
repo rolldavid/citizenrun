@@ -1,0 +1,10 @@
+{
+  "url": "https://lakecountydemocrats.org/about-us/dcc-members/",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "3ba241e801b20e41e3eca5c886243e55f1034d684973eed057200725b4dddb50",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "7e7c36830e714ab75960fe396490e4cc9cf4d3f3f17d323cb66e0bfff1937402",
+  "transformations": [
+    "cut to the DCC Voting Members main content section including supervisor headers, regular seats, alternates, and ex-officio"
+  ]
+}

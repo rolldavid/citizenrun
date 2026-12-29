@@ -350,7 +350,7 @@ special_districts:
         - '64 - IRRIGATION'
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
-        - '^(?!(broward county|central broward|old plantation|sunshine|pine ?tree) )(.+ )?water control( \(drainage\)| drainage)? district'
+        - '^(?!(broward county|central broward|central county|old plantation|sunshine|pine ?tree) )(.+ )?water control( \(drainage\)| drainage)? district'
     offices: []
   # Soil and water conservation districts (chapter 582).
   - key: 'soil-and-water-conservation-district'
@@ -1092,6 +1092,644 @@ special_districts:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
           quote: 'Thereafter, elections for the board of trustees shall be held annually on a date to be specified in the ordinance creating the district, and those persons elected after the initial election shall be elected to serve for terms of 2 years each.'
           citation: 's. 418.302(3), F.S.'
+  # Special-act elected hospital, port, inlet, utility, water, and mixed-electorate water control districts.
+  - key: 'west-volusia-hospital-authority'
+    enabling_statute:
+      value: 'Chapter 2004-421, Laws of Florida (West Volusia Hospital Authority)'
+      source_url: 'https://laws.flrules.org/2004/421'
+      quote: 'An act relating to the West Volusia Hospital Authority; codifying, amending, reenacting, and repealing the prior special acts of the authority, an independent special tax district in Volusia County'
+      citation: 'ch. 2004-421, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2004/421'
+      quote: 'The commissioners in Group A and Group B shall qualify for and be elected to the office of commissioner on a nonpartisan basis'
+      citation: 'ch. 2004-421, s. 3(5)(1), Laws of Fla.'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH']
+      name_patterns: ['^west volusia hospital authority$']
+    offices:
+      - key: 'west-volusia-hospital-authority-commissioners'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2004/421'
+            quote: 'shall consist of five commissioners who shall be qualified residing in the district.'
+            citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2004/421'
+          quote: 'shall consist of five commissioners who shall be qualified residing in the district.'
+          citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2004/421'
+          quote: 'Thereafter, in subsequent elections, each commissioner shall be elected for a term of 4 years.'
+          citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2004/421'
+          quote: 'The commissioners in Group A and Group B shall qualify for and be elected to the office of commissioner on a nonpartisan basis'
+          citation: 'ch. 2004-421, s. 3(5)(1), Laws of Fla.'
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2004/421'
+            quote: 'An act relating to the West Volusia Hospital Authority; codifying, amending, reenacting, and repealing the prior special acts of the authority, an independent special tax district in Volusia County'
+            citation: 'ch. 2004-421, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector residing in the district'
+            source_url: 'https://laws.flrules.org/2004/421'
+            quote: 'shall consist of five commissioners who shall be qualified residing in the district.'
+            citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2004/421'
+          quote: 'three of whom were elected for a term of 2 years, and which commissioners were identified as Group A; and two of whom were elected for a term of 4 years'
+          citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
+  - key: 'indian-river-county-hospital-district'
+    enabling_statute:
+      value: 'Chapter 2003-382, Laws of Florida (Indian River County Hospital District)'
+      source_url: 'https://laws.flrules.org/2003/382'
+      quote: 'An act relating to the Indian River County Hospital District, Indian River County; codifying special laws relating to the district'
+      citation: 'ch. 2003-382, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2003/382'
+      quote: 'The governing body of the Indian River County Hospital District shall consist of seven trustees who shall be qualified electors and freeholders residing in said district.'
+      citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH']
+      name_patterns: ['^indian river county hospital district$']
+    offices:
+      - key: 'indian-river-county-hospital-district-trustees'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://laws.flrules.org/2003/382'
+            quote: 'The governing body of the Indian River County Hospital District shall consist of seven trustees who shall be qualified electors and freeholders residing in said district.'
+            citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://laws.flrules.org/2003/382'
+          quote: 'The governing body of the Indian River County Hospital District shall consist of seven trustees who shall be qualified electors and freeholders residing in said district.'
+          citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2003/382'
+          quote: 'The trustees so elected shall serve for a term of 4 years and until their successors are elected and qualified.'
+          citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan: null
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2003/382'
+            quote: 'The board of trustees is authorized and empowered to establish, construct, purchase, operate, maintain, and lease, as lessee or lessor, such health facilities in or through which the district provides health and medical services'
+            citation: 'ch. 2003-382, s. 2, Laws of Fla.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2003/382'
+            quote: 'It shall be the duty of the board of trustees and the said board is hereby authorized and empowered to annually assess and levy against the taxable property within the district a special tax not to exceed 5 mills on the dollar'
+            citation: 'ch. 2003-382, s. 14(1), Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector residing in the district'
+            source_url: 'https://laws.flrules.org/2003/382'
+            quote: 'The governing body of the Indian River County Hospital District shall consist of seven trustees who shall be qualified electors and freeholders residing in said district.'
+            citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2003/382'
+          quote: 'at one general election and three trustees are elected at the next ensuing general election.'
+          citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+  - key: 'canaveral-port-authority'
+    enabling_statute:
+      value: 'Chapter 2014-241, Laws of Florida (Canaveral Port District)'
+      source_url: 'https://laws.flrules.org/2014/241'
+      quote: 'An act relating to the Canaveral Port District, Brevard County; providing legislative intent; codifying, amending, repealing, and reenacting special acts relating to the district'
+      citation: 'ch. 2014-241, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2014/241'
+      quote: 'The five Port Commissioners shall be elected at the general election held in each Commissioner Port District next ensuing and at all subsequent general primaries and general elections thereafter upon the official county ballots, pursuant to this charter.'
+      citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
+    classifier:
+      function_names: ['87 - SEA AND INLAND PORT FACILITIES', '01 - AIR TRANSPORTATION']
+      name_patterns: ['^canaveral port (authority|district)$']
+    offices:
+      - key: 'canaveral-port-authority-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2014/241'
+            quote: 'The five Port Commissioners shall be elected at the general election held in each Commissioner Port District next ensuing and at all subsequent general primaries and general elections thereafter upon the official county ballots, pursuant to this charter.'
+            citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2014/241'
+          quote: 'The five Port Commissioners shall be elected at the general election held in each Commissioner Port District next ensuing and at all subsequent general primaries and general elections thereafter upon the official county ballots, pursuant to this charter.'
+          citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2014/241'
+          quote: 'Nomination of candidates shall be made by residency districts at the primary elections, by the various political parties, as general law provides for County Commissioners of Brevard County'
+          citation: 'ch. 2014-241, art. V, s. 2(b), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://laws.flrules.org/2014/241'
+          quote: 'Nomination of candidates shall be made by residency districts at the primary elections, by the various political parties, as general law provides for County Commissioners of Brevard County'
+          citation: 'ch. 2014-241, art. V, s. 2(b), Laws of Fla.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2014/241'
+            quote: 'levy, assess, collect, and enforce ad valorem taxes upon all of the real and personal property in the Port District for the purpose of defraying operating, maintenance, and general administration expenses'
+            citation: 'ch. 2014-241, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector residing in the Commissioner Port District'
+            source_url: 'https://laws.flrules.org/2014/241'
+            quote: 'Each Commissioner Port District shall be a residency district for all elections hereunder.'
+            citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2014/241'
+          quote: 'The five Port Commissioners shall be elected at the general election held in each Commissioner Port District next ensuing and at all subsequent general primaries and general elections thereafter upon the official county ballots, pursuant to this charter.'
+          citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
+  - key: 'sebastian-inlet-district'
+    enabling_statute:
+      value: 'Chapter 2003-373, Laws of Florida (Sebastian Inlet Tax District)'
+      source_url: 'https://laws.flrules.org/2003/373'
+      quote: 'An act relating to Indian River and Brevard Counties; codifying, amending, and reenacting special acts relating to the Sebastian Inlet Tax District, an independent special district'
+      citation: 'ch. 2003-373, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2003/373'
+      quote: 'Board members shall be elected on a nonpartisan basis by a majority of the qualified electors of the District voting at the election to be held in both Indian River and Brevard Counties'
+      citation: 'ch. 2003-373, s. 3(b), Laws of Fla.'
+    classifier:
+      function_names:
+        [
+          '87 - SEA AND INLAND PORT FACILITIES',
+          '59 - OTHER NATURAL RESOURCES',
+          '89 - OTHER SINGLE FUNCTION DISTRICTS',
+        ]
+      name_patterns: ['^sebastian inlet( tax)? district$']
+    offices:
+      - key: 'sebastian-inlet-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2003/373'
+            quote: 'known and designated as the “Board of Commissioners of Sebastian Inlet Tax District,” shall be composed of five members, who shall have been and shall be elected as provided by law.'
+            citation: 'ch. 2003-373, s. 2, Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2003/373'
+          quote: 'known and designated as the “Board of Commissioners of Sebastian Inlet Tax District,” shall be composed of five members, who shall have been and shall be elected as provided by law.'
+          citation: 'ch. 2003-373, s. 2, Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2003/373'
+          quote: 'The terms of office of such Board members shall be for 4 years and until their successors are duly elected and qualified.'
+          citation: 'ch. 2003-373, s. 3(a), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2003/373'
+          quote: 'Board members shall be elected on a nonpartisan basis by a majority of the qualified electors of the District voting at the election to be held in both Indian River and Brevard Counties'
+          citation: 'ch. 2003-373, s. 3(b), Laws of Fla.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2003/373'
+            quote: 'authorizing the levy of taxes'
+            citation: 'ch. 2003-373, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector and resident within the District'
+            source_url: 'https://laws.flrules.org/2003/373'
+            quote: 'Each member shall be a qualified elector and resident within the District'
+            citation: 'ch. 2003-373, s. 3(a), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2003/373'
+          quote: 'The terms of the Board members shall be staggered, with three Board members standing for election in one general election for a 4-year term, and two Board members shall be elected 2 years later at the general election for a 4-year term.'
+          citation: 'ch. 2003-373, s. 3(a)1., Laws of Fla.'
+  - key: 'emerald-coast-utilities-authority'
+    enabling_statute:
+      value: 'Chapter 2001-324, Laws of Florida (Emerald Coast Utilities Authority)'
+      source_url: 'https://laws.flrules.org/2001/324'
+      quote: 'An act relating to Escambia County; codifying, repealing, amending, and reenacting special laws relating to the Escambia County Utilities Authority; declaring the authority to be an independent special district'
+      citation: 'ch. 2001-324, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2001/324'
+      quote: 'Members shall be elected by a majority of their electors in partisan elections'
+      citation: 'ch. 2001-324, s. 4(a), Laws of Fla.'
+    classifier:
+      function_names:
+        ['98 - SEWERAGE AND WATER SUPPLY', '91 - WATER SUPPLY UTILITY', '80 - SEWERAGE']
+      name_patterns: ['^(emerald coast|escambia county) utilities authority$']
+    offices:
+      - key: 'emerald-coast-utilities-authority-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board Member'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2001/324'
+            quote: 'The governing body of the authority shall consist of five members.'
+            citation: 'ch. 2001-324, s. 4(a), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2001/324'
+          quote: 'The governing body of the authority shall consist of five members.'
+          citation: 'ch. 2001-324, s. 4(a), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2001/324'
+          quote: 'Thereafter each member shall be elected for a term of 4 years.'
+          citation: 'ch. 2001-324, s. 4(b), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://laws.flrules.org/2001/324'
+          quote: 'Members shall be elected by a majority of their electors in partisan elections'
+          citation: 'ch. 2001-324, s. 4(a), Laws of Fla.'
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2001/324'
+            quote: 'the authority all powers with respect to water, sewer, and such other additional utilities as may be hereafter designated'
+            citation: 'ch. 2001-324, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the district from which elected'
+            source_url: 'https://laws.flrules.org/2001/324'
+            quote: 'Each member shall be an elector of the district from which he or she is elected and shall be elected by the qualified electors of that respective district.'
+            citation: 'ch. 2001-324, s. 4(b), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2001/324'
+          quote: 'Members elected for Districts Two and Four at the general election held in 1984 shall be elected to a 2-year term.'
+          citation: 'ch. 2001-324, s. 4(b), Laws of Fla.'
+  - key: 'homosassa-special-water-district'
+    enabling_statute:
+      value: 'Chapter 2003-354, Laws of Florida (Homosassa Special Water District)'
+      source_url: 'https://laws.flrules.org/2003/354'
+      quote: 'An act relating to the Homosassa Special Water District in Citrus County; codifying, reenacting, amending, and repealing special acts related to the District'
+      citation: 'ch. 2003-354, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2003/354'
+      quote: 'The governing body of the District shall be a board of five Commissioners elected pursuant to chapter 189, Florida Statutes, by the electors of the District'
+      citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY', '98 - SEWERAGE AND WATER SUPPLY']
+      name_patterns: ['^homosassa special water district$']
+    offices:
+      - key: 'homosassa-special-water-district-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2003/354'
+            quote: 'The governing body of the District shall be a board of five Commissioners elected pursuant to chapter 189, Florida Statutes, by the electors of the District'
+            citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2003/354'
+          quote: 'The governing body of the District shall be a board of five Commissioners elected pursuant to chapter 189, Florida Statutes, by the electors of the District'
+          citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2003/354'
+          quote: 'Each member of the board shall be elected for a term of 4 years and shall serve until his or her successor assumes office'
+          citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2003/354'
+            quote: 'To levy ad valorem taxes and non-ad valorem assessments, as provided by this act and chapter 197, Florida Statutes, on all taxable property within the territorial boundaries of the District.'
+            citation: 'ch. 2003-354, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://laws.flrules.org/2003/354'
+            quote: 'The governing body of the District shall be a board of five Commissioners elected pursuant to chapter 189, Florida Statutes, by the electors of the District'
+            citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2003/354'
+          quote: 'Each member of the board shall be elected for a term of 4 years and shall serve until his or her successor assumes office'
+          citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+  - key: 'lehigh-acres-municipal-services-improvement-district'
+    enabling_statute:
+      value: 'Chapter 2015-202, Laws of Florida (Lehigh Acres Municipal Services Improvement District)'
+      source_url: 'https://laws.flrules.org/2015/202'
+      quote: 'creating and establishing the Lehigh Acres Municipal Services Improvement District as an independent special district'
+      citation: 'ch. 2015-202, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2015/202'
+      quote: 'district commissioners shall be registered voters and residents of the district and elected at large by nonpartisan plurality vote'
+      citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '99 - OTHER MULTI-FUNCTION DISTRICTS', '91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^lehigh acres municipal services improvement district$']
+    offices:
+      - key: 'lehigh-acres-msid-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2015/202'
+            quote: 'the five-member Board of District Commissioners of the Lehigh Acres Municipal Services Improvement District, with existing 4-year terms of office to remain intact.'
+            citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2015/202'
+          quote: 'the five-member Board of District Commissioners of the Lehigh Acres Municipal Services Improvement District, with existing 4-year terms of office to remain intact.'
+          citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2015/202'
+          quote: 'the five-member Board of District Commissioners of the Lehigh Acres Municipal Services Improvement District, with existing 4-year terms of office to remain intact.'
+          citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: 'https://laws.flrules.org/2015/202'
+          quote: 'The term of each commissioner shall begin 10 days after that'
+          citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2015/202'
+          quote: 'district commissioners shall be registered voters and residents of the district and elected at large by nonpartisan plurality vote'
+          citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2015/202'
+            quote: 'support the method of non-ad valorem assessment used by the East County Water Control District'
+            citation: 'ch. 2015-202, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter and resident of the district'
+            source_url: 'https://laws.flrules.org/2015/202'
+            quote: 'district commissioners shall be registered voters and residents of the district and elected at large by nonpartisan plurality vote'
+            citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2015/202'
+          quote: 'the five-member Board of District Commissioners of the Lehigh Acres Municipal Services Improvement District, with existing 4-year terms of office to remain intact.'
+          citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
+  # Central County Water Control District (Hendry County): Seats 2 and 4 are elected by qualified
+  # resident voters on a nonpartisan ballot (ch. 2007-315); Seats 1, 3, and 5 are landowner-elected.
+  - key: 'central-county-water-control-district'
+    enabling_statute:
+      value: 'Chapter 2007-315, Laws of Florida (amending ch. 2000-415, Central County Water Control District)'
+      source_url: 'https://laws.flrules.org/2007/315'
+      quote: 'An act relating to the Central County Water Control District, Hendry County; amending chapter 2000-415, Laws of Florida; revising election provisions for members of the board of supervisors'
+      citation: 'ch. 2007-315, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2007/315'
+      quote: 'Two board members shall be elected by qualified electors, as defined in section 97.041, Florida Statutes, who are residents of the district.'
+      citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '64 - IRRIGATION', '91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^central county water control district$']
+    offices:
+      - key: 'central-county-wcd-popular-supervisors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor (Popularly Elected Seat)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://laws.flrules.org/2007/315'
+            quote: 'Board member seats shall be numbered 1, 3, and 5 for board members elected pursuant to chapter 298, Florida Statutes, by landowners, and numbered 2 and 4 for members elected by qualified electors.'
+            citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2007/315'
+          quote: 'There shall be five members of the district board.'
+          citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2007/315'
+          quote: 'Thereafter, all board members shall serve terms of 4 years each from the date of election, which terms shall expire 10 days after the election of a successor supervisor.'
+          citation: 'ch. 2007-315, s. 1 (amending s. 9(2)), Laws of Fla.'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: 'https://laws.flrules.org/2007/315'
+          quote: 'Thereafter, all board members shall serve terms of 4 years each from the date of election, which terms shall expire 10 days after the election of a successor supervisor.'
+          citation: 'ch. 2007-315, s. 1 (amending s. 9(2)), Laws of Fla.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2007/315'
+          quote: 'Supervisors to be elected by qualified electors shall qualify and run as nonpartisan candidates pursuant to general law.'
+          citation: 'ch. 2007-315, s. 1 (amending s. 9(3)), Laws of Fla.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2000/415'
+            quote: 'The board of supervisors shall determine, order, and levy the amount'
+            citation: 'ch. 2000-415, Laws of Fla.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector residing in the district'
+            source_url: 'https://laws.flrules.org/2007/315'
+            quote: 'Two board members shall be elected by qualified electors, as defined in section 97.041, Florida Statutes, who are residents of the district.'
+            citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2007/315'
+          quote: 'Board member seats shall be numbered 1, 3, and 5 for board members elected pursuant to chapter 298, Florida Statutes, by landowners, and numbered 2 and 4 for members elected by qualified electors.'
+          citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
   # Then the appointed kinds, largest unit count first: no public office and no placeholder.
   - key: 'housing-authority'
     enabling_statute:

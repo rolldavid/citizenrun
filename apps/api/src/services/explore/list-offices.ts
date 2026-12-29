@@ -7,6 +7,7 @@ import {
   officeListRankedPage,
   officeListSetPage,
   officeOpeningPage,
+  officeZoneSql,
 } from '@citizenrun/db';
 import type {
   Db,
@@ -119,7 +120,7 @@ async function deadlinesOf(db: Db, ids: readonly string[]): Promise<Map<string, 
     nextFilingDeadline: string | null;
     timezone: string | null;
   }>(
-    sql`select o.id, o.next_filing_deadline::text as "nextFilingDeadline", j.timezone
+    sql`select o.id, o.next_filing_deadline::text as "nextFilingDeadline", ${officeZoneSql('j')} as timezone
         from offices o
         join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = any(${sql.param(ids)}::uuid[])`,

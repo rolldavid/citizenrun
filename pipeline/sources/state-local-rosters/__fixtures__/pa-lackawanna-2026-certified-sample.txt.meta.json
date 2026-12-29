@@ -1,0 +1,10 @@
+{
+  "url": "https://www.lackawannacounty.org/Document_center/Department/Elections/P26.SUM.Certified.pdf",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "22c3df438de8ce621161e00616888b128e32a4bae4f378a89f7dbefecaa5422a",
+  "contentType": "text/plain",
+  "originalSha256": "f46b67bf2e4da11256ccdf7b679830db54282b5f80ed408a61643c0f927118e2",
+  "transformations": [
+    "extracted text lines from official certified P26.SUM.Certified.pdf and excerpted report header plus first three committee contests"
+  ]
+}

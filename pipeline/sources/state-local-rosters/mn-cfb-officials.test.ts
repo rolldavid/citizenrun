@@ -11,6 +11,7 @@ import {
   parseMnCfbOfficialsJson,
   readMnCfbOfficials,
 } from './mn-cfb-officials.ts';
+import { MN_JUDICIAL_BALLOT_URLS, MN_STATEWIDE_JUDICIAL_BALLOT_URLS } from './mn-judges-ballot.ts';
 
 function streamFetcher(
   bucket: ReturnType<typeof createMemoryBucket>,
@@ -327,5 +328,158 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(parsedEight).not.toBeNull();
     expect(parsedEight?.rows).toHaveLength(0);
     expect(parsedEight?.unread.some((line) => line.includes('Olmsted'))).toBe(true);
+  });
+
+  it('enriches sitting MN judges from readMnCfbOfficials with seat numbers and statutory six-year term ends from 2022/2024/2026 ballot files', async () => {
+    const mediaRow = (id: string, title: string, name: string, votes: number) =>
+      [
+        'MN',
+        '',
+        '',
+        id,
+        title,
+        '01',
+        '9001',
+        name,
+        '',
+        '',
+        'NP',
+        '10',
+        '10',
+        String(votes),
+        '99.00',
+        String(votes + 10),
+      ].join(';');
+
+    const gridPayload = {
+      data: [
+        {
+          agency_name: 'Minnesota Supreme Court',
+          office_title: 'Chief Justice',
+          official_name: 'Hudson, Natalie',
+        },
+        {
+          agency_name: 'Minnesota Court of Appeals',
+          office_title: 'Judge',
+          official_name: 'Frisch, Jennifer',
+        },
+        {
+          agency_name: '8th Judicial District',
+          office_title: 'District Court Judge',
+          official_name: 'Thomas Van Hon',
+        },
+        {
+          agency_name: '4th Judicial District',
+          office_title: 'District Court Judge',
+          official_name: 'Outgoing Judge',
+        },
+        {
+          agency_name: '4th Judicial District',
+          office_title: 'District Court Judge',
+          official_name: 'Appointed Judge',
+        },
+        {
+          agency_name: 'Aitkin County',
+          office_title: 'County Commissioner District 3',
+          official_name: 'Travis Leiviska',
+        },
+      ],
+    };
+
+    const bucket = createMemoryBucket();
+    const statewide2024 = MN_STATEWIDE_JUDICIAL_BALLOT_URLS[2024] ?? '';
+    const district2022 = MN_JUDICIAL_BALLOT_URLS[2022] ?? '';
+    const district2024 = MN_JUDICIAL_BALLOT_URLS[2024] ?? '';
+    const district2026 = MN_JUDICIAL_BALLOT_URLS[2026] ?? '';
+    const base = fakeFetcher(bucket, {
+      [statewide2024]: {
+        body: [
+          mediaRow('0331', 'Chief Justice - Supreme Court', 'Natalie Hudson', 1800000),
+          mediaRow('0342', 'Judge - Court of Appeals 12', 'Jennifer Frisch', 1750000),
+        ].join('\n'),
+        contentType: 'text/plain',
+      },
+      [district2022]: {
+        body: mediaRow('8801', 'Judge - 8th District Court 4', 'Thomas Van Hon', 42000),
+        contentType: 'text/plain',
+      },
+      [district2024]: {
+        body: mediaRow('8409', 'Judge - 4th District Court 9', 'Outgoing Judge', 210000),
+        contentType: 'text/plain',
+      },
+      [district2026]: {
+        body: mediaRow('8409', 'Judge - 4th District Court 9', 'Incoming Winner', 235000),
+        contentType: 'text/plain',
+      },
+    });
+    const fetcher: Fetcher = {
+      ...base,
+      async stream(req, consumer) {
+        const bytes = new TextEncoder().encode(JSON.stringify(gridPayload));
+        const outcome = await consumer(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.byteLength,
+          aborted: outcome === 'abort',
+        };
+      },
+    };
+
+    // On 2027-01-04, 2026 winners take office and every ballot-matched judge gets seat + termEnd.
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-04T12:00:00Z') });
+    const result = await readMnCfbOfficials(ctx);
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+
+    const byName = new Map(result.rows.map((r) => [r.holder?.full, r]));
+    // Non-judicial county commissioner preserved untouched.
+    expect(byName.get('Travis Leiviska')).toMatchObject({
+      officeTitle: 'County Commissioner',
+      seat: 'District 3',
+    });
+    // Supreme Court Chief Justice + Court of Appeals Judge from judicial.txt (2024 -> 2031-01-06).
+    expect(byName.get('Natalie Hudson')).toMatchObject({
+      officeTitle: 'Chief Justice of the Minnesota Supreme Court',
+      seat: null,
+      termStart: '2025-01-06',
+      termEnd: '2031-01-06',
+    });
+    expect(byName.get('Jennifer Frisch')).toMatchObject({
+      officeTitle: 'Judge of the Minnesota Court of Appeals',
+      seat: 'Seat 12',
+      termStart: '2025-01-06',
+      termEnd: '2031-01-06',
+    });
+    // District court 2022 winner from judicialdst.txt (2022 -> 2029-01-01).
+    expect(byName.get('Thomas Van Hon')).toMatchObject({
+      officeTitle: 'Judge of the District Court, Eighth Judicial District',
+      seat: 'Seat 4',
+      termStart: '2023-01-02',
+      termEnd: '2029-01-01',
+    });
+    // 2026 ballot winner replaces lagging CFB incumbent in Seat 9 on 2027-01-04 (2026 -> 2033-01-03).
+    expect(byName.has('Outgoing Judge')).toBe(false);
+    expect(byName.get('Incoming Winner')).toMatchObject({
+      officeTitle: 'Judge of the District Court, Fourth Judicial District',
+      seat: 'Seat 9',
+      termStart: '2027-01-04',
+      termEnd: '2033-01-03',
+    });
+    // Appointed judge with no ballot match remains seated without seat number or term end.
+    expect(byName.get('Appointed Judge')).toMatchObject({
+      officeTitle: 'Judge of the District Court, Fourth Judicial District',
+      seat: null,
+      termStart: null,
+      termEnd: null,
+    });
   });
 });

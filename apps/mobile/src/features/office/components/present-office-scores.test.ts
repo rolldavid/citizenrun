@@ -418,6 +418,29 @@ describe('what Ease is worked out from', () => {
     }
   });
 
+  it('says that nobody else ran only where the votes of those races bear it out', () => {
+    const sentenceOf = (value: number, more: number): string | null | undefined => {
+      const results = OFFICE.results.map((result) => ({
+        ...result,
+        contested: false,
+        candidates: [{ name: 'Fixture Holder', party: null, votes: 1_000, winner: true }],
+        winnerVotes: 1_000,
+        totalVotes: 1_000 + more,
+      }));
+      const { easeInputs } = withEaseRow('uncontested', { value, known: true });
+      const inputs = presentEaseInputs(officeWith({ easeInputs, results }), t, ctx);
+      return inputs.find((input) => input.id === 'uncontested')?.sentence;
+    };
+    expect(sentenceOf(1, 0)).toBe(t('office:ease.input.uncontestedBoth'));
+    expect(sentenceOf(0.5, 0)).toBe(t('office:ease.input.uncontestedOne'));
+    expect(sentenceOf(1, 30)).toBe(
+      'No other candidate was listed in either of the last two elections.',
+    );
+    expect(sentenceOf(0.5, 30)).toBe(
+      'No other candidate was listed in one of the last two elections.',
+    );
+  });
+
   it('an input nobody knows is named and has no sentence', () => {
     const inputs = presentEaseInputs(
       withEaseRow('margin_pct', { known: false, value: null }),
@@ -481,6 +504,8 @@ describe('what Ease is worked out from', () => {
     });
     const benchmark = {
       medianReceiptsCents: 10_000_000,
+      medianSpentCents: null,
+      spentSample: null,
       sample: 7,
       cycles: [2024, 2022],
       groupLevel: 'state' as const,

@@ -1029,6 +1029,7 @@ describe('the gift figures, small-donor money and history', () => {
       smallDonorShareBp: null,
       giftCount: null,
       averageGiftCents: null,
+      severalCampaigns: false,
     };
     expect(TrackRecordFundingSchema.safeParse({ status: 'known', period }).success).toBe(true);
     for (const status of ['not_known', 'off'] as const) {

@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useOfficeNow } from '@/lib/filing-clock';
 import { Dialog } from '@/ui/components/dialog';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -136,6 +137,11 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
     setLast(list);
   }
   const shown = list ?? last;
+  useOfficeNow(
+    (shown?.list.items ?? []).flatMap((item) =>
+      item.kind === 'office' ? [item.entry.office] : [],
+    ),
+  );
   if (shown === null) {
     return null;
   }

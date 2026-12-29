@@ -1,9 +1,8 @@
-import { LIMITS, apiResponseStatus } from '@citizenrun/shared';
+import { LIMITS, acrossSessionsInit, apiResponseStatus } from '@citizenrun/shared';
 import type { DeclarationView } from '@citizenrun/shared';
 import {
   getDeclaration,
   getGetDeclarationQueryKey,
-  getGetMeQueryKey,
   getGetOfficeQueryKey,
   getListMyDeclarationsInfiniteQueryKey,
   getListMyDeclarationsQueryKey,
@@ -21,11 +20,14 @@ import { applyFeedPatch } from '@/lib/optimistic-feed';
 import { reportActionFailure } from '@/lib/optimistic-failures';
 import { askWithRuns, endRun, runMoment, stepRun } from '@/lib/run-request';
 import type { RunAsk, RunStep } from '@/lib/run-request';
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
 
-import { forgetDeclaration, forgetRunEvents } from './forget-declaration';
+import { forgetDeclaration } from './forget-declaration';
+import { removeRunDates } from './left-dates';
+import { personOf } from './same-person';
 
 // What happens between a yes and the plan. The one place in the app that sends E-RUN-01.
 
@@ -67,11 +69,6 @@ function planHref(ask: RunAsk): string {
   return `/office/${ask.office.slug}/run`;
 }
 
-/** The record of who is here: another one later is another person. */
-function personOf(client: QueryClient): Query | undefined {
-  return client.getQueryCache().find({ queryKey: getGetMeQueryKey() });
-}
-
 /** Runs the server was asked to drop and gave no answer about, each with the person who asked. */
 const unanswered = new Map<string, { run: DeclarationView; person: Query | undefined }>();
 /** Asks that sent a run and got no answer. */
@@ -81,9 +78,10 @@ const newAsks = new WeakSet<RunAsk>();
 /** Runs whose start was reported already, by the id of the declaration. */
 const reported = new Set<string>();
 
-function forgetRun(run: DeclarationView, client: QueryClient): Promise<void> {
+/** What the app shows of a dropped run. Its dates in the phone's calendar go by removeRunDates. */
+function forgetRun(run: DeclarationView, client: QueryClient): void {
   unanswered.delete(run.id);
-  return forgetDeclaration(client, {
+  forgetDeclaration(client, {
     declarationId: run.id,
     officeId: run.office.id,
     officeSlug: run.office.slug,
@@ -96,12 +94,12 @@ function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient)
     if (person !== personOf(client)) {
       unanswered.delete(run.id);
     } else if (!left.some((other) => other.id === run.id)) {
+      void removeRunDates(run, holdSession());
       if (left.some((other) => other.office.id === run.office.id)) {
         // The person runs for the office again, so it stays as it is.
         unanswered.delete(run.id);
-        void forgetRunEvents(run.id);
       } else {
-        void forgetRun(run, client);
+        forgetRun(run, client);
       }
     }
   }
@@ -310,8 +308,16 @@ async function dropOne(
     return;
   }
 
-  const sent = await attempt(() => withdrawDeclaration(run.id));
+  const sent = await attempt(() => withdrawDeclaration(run.id, acrossSessionsInit({})));
   const code = sent.ok ? null : failureCode(sent.failure);
+  if (code === null || code === 'not_found') {
+    // The run is over whoever is here by now.
+    void removeRunDates(run, stillThem);
+  }
+  if (!stillThem()) {
+    endRun(ask);
+    return;
+  }
   let after: readonly DeclarationView[] | null = null;
   if (!sent.ok && mayHaveWorked(sent.failure)) {
     noteUnanswered(run, person, client);
@@ -326,7 +332,7 @@ async function dropOne(
       ask,
       before.filter((other) => !isIt(other)),
     );
-    await forgetRun(run, client);
+    forgetRun(run, client);
     return;
   }
   if (after !== null && !after.some(isIt)) {
@@ -376,8 +382,11 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   }
   stepRun(ask, { at: 'sending' });
   const person = personOf(client);
+  const isSameSession = holdSession();
   const stillThem = (): boolean =>
-    getSessionPresence() === 'present' && (person === undefined || personOf(client) === person);
+    isSameSession() &&
+    getSessionPresence() === 'present' &&
+    (person === undefined || personOf(client) === person);
   if (dropped !== undefined && runs !== null && runs.length > LIMITS.openRunsAtOnce) {
     await dropOne(ask, dropped, client, person, stillThem);
     return;
@@ -386,8 +395,16 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   // No ballot line: it is chosen in the plan. An empty body still: the client sends a JSON content
   // type, and the API reads no body under it as a malformed request.
   const sent = await attempt(() =>
-    runForOffice(office.id, dropped === undefined ? {} : { insteadOf: dropped.id }),
+    runForOffice(
+      office.id,
+      dropped === undefined ? {} : { insteadOf: dropped.id },
+      acrossSessionsInit({}),
+    ),
   );
+  if (sent.ok && dropped !== undefined && apiResponseStatus(sent.value) === 201) {
+    // The dropped run is over whoever is here by now.
+    void removeRunDates(dropped, stillThem);
+  }
   if (!stillThem()) {
     endRun(ask);
     return;
@@ -408,7 +425,7 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
       showPlanInstead(ask, declaration, client);
     }
     if (isNew && dropped !== undefined) {
-      await forgetRun(dropped, client);
+      forgetRun(dropped, client);
     } else if (unanswered.size > 0) {
       await readRuns(client);
     }

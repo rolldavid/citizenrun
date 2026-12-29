@@ -1,0 +1,166 @@
+[
+  [
+    {
+      "x": 9,
+      "y": 520,
+      "str": "Precinct Committeean",
+      "width": 127
+    },
+    {
+      "x": 57,
+      "y": 505,
+      "str": "Name",
+      "width": 33
+    },
+    {
+      "x": 158,
+      "y": 511,
+      "str": "Appoint Date",
+      "width": 74
+    },
+    {
+      "x": 314,
+      "y": 511,
+      "str": "Term",
+      "width": 29
+    },
+    {
+      "x": 5,
+      "y": 458,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 428,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 398,
+      "str": "Breen, Susan - Chairman",
+      "width": 136
+    },
+    {
+      "x": 191,
+      "y": 398,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 249,
+      "y": 398,
+      "str": "Oct 1, 2026 - Oct 1, 2028",
+      "width": 135
+    },
+    {
+      "x": 5,
+      "y": 383,
+      "str": "Lejoly, Cassandra",
+      "width": 96
+    },
+    {
+      "x": 191,
+      "y": 383,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 249,
+      "y": 383,
+      "str": "Oct 1, 2026 - Oct 1, 2028",
+      "width": 135
+    },
+    {
+      "x": 5,
+      "y": 368,
+      "str": "Reyes, B. Waddell",
+      "width": 100
+    },
+    {
+      "x": 191,
+      "y": 368,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 249,
+      "y": 368,
+      "str": "Oct 1, 2026 - Oct 1, 2028",
+      "width": 135
+    },
+    {
+      "x": 5,
+      "y": 335,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 305,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 275,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 260,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 225,
+      "y": 290,
+      "str": "Precinct 6 - Duncan (2 seats)",
+      "width": 165
+    },
+    {
+      "x": 222,
+      "y": 354,
+      "str": "Precinct 4 - Morenci (1 seats)",
+      "width": 167
+    },
+    {
+      "x": 222,
+      "y": 321,
+      "str": "Precinct 5 - York/Sheldon (1 seats)",
+      "width": 198
+    },
+    {
+      "x": 392,
+      "y": 581,
+      "str": "Greenlee County",
+      "width": 96
+    },
+    {
+      "x": 344,
+      "y": 565,
+      "str": "Democrat Precinct Committeemen",
+      "width": 196
+    },
+    {
+      "x": 225,
+      "y": 474,
+      "str": "Precinct 1 - Eagle (1 seat)",
+      "width": 149
+    },
+    {
+      "x": 225,
+      "y": 444,
+      "str": "Precinct 2 - Blue (1 seat)",
+      "width": 140
+    },
+    {
+      "x": 225,
+      "y": 413,
+      "str": "Precinct 3 - Clifton (3 seats)",
+      "width": 162
+    }
+  ]
+]

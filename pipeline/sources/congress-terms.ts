@@ -138,13 +138,35 @@ function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
 }
 
+/**
+ * Resolves the statutory term end date for a Congress term. Under 48 U.S.C. § 891, the Resident
+ * Commissioner of Puerto Rico serves a four-year term beginning January 3 following each
+ * presidential election year; upstream `legislators-current.yaml` periodically lists a two-year
+ * end date (`YYYY+2-01-03`) for that seat, which would prematurely expire the seat mid-term.
+ */
+export function statutoryCongressTermEnd(
+  term: Pick<CongressTerm, 'type' | 'state' | 'start' | 'end'>,
+): string {
+  if (term.state === 'PR' && term.type === 'rep') {
+    const startYear = Number(term.start.slice(0, 4));
+    if (Number.isSafeInteger(startYear) && startYear >= 1917) {
+      const offset = (((startYear - 1) % 4) + 4) % 4;
+      const cycleStart = startYear - offset;
+      if (term.end === `${String(cycleStart + 2)}-01-03`) {
+        return `${String(cycleStart + 4)}-01-03`;
+      }
+    }
+  }
+  return term.end;
+}
+
 /** Whether `next` continues the run of `previous`: same chamber, state and House district, no long gap. */
 function continues(previous: CongressTerm, next: CongressTerm): boolean {
   return (
     previous.type === next.type &&
     previous.state === next.state &&
     (next.type === 'sen' || previous.district === next.district) &&
-    dayNumber(next.start) - dayNumber(previous.end) <= RUN_GAP_DAYS
+    dayNumber(next.start) - dayNumber(statutoryCongressTermEnd(previous)) <= RUN_GAP_DAYS
   );
 }
 
@@ -169,7 +191,11 @@ export function memberTerms(
     }
     first = previous;
   }
-  return { since: first.start, termEnd: current.end, currentStart: current.start };
+  return {
+    since: first.start,
+    termEnd: statutoryCongressTermEnd(current),
+    currentStart: current.start,
+  };
 }
 
 export type CongressTerms = {
