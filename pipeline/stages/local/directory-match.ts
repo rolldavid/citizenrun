@@ -2035,6 +2035,7 @@ export type CanonicalRowOfficerFamily =
   | 'library_board'
   | 'police_fire_commission'
   | 'water_sewer_commission'
+  | 'town_meeting_member'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
@@ -2137,6 +2138,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   library_board: new Set(['township-officer', 'city-officer']),
   police_fire_commission: new Set(['township-officer', 'city-officer']),
   water_sewer_commission: new Set(['township-officer', 'city-officer']),
+  town_meeting_member: new Set(['township-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2163,6 +2165,7 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'police_fire_commission',
   'town_justice',
   'trust_fund_trustee',
+  'town_meeting_member',
   'village_justice',
   'water_sewer_commission',
   'zoning_board_of_appeals',
@@ -2442,6 +2445,10 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [
     /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
     'water_sewer_commission',
+  ],
+  [
+    /^(?:(?:town\s+)?representative\s+)?town\s+meeting(?:\s+(?:members?|representatives?))?$/u,
+    'town_meeting_member',
   ],
 
   // Justices of the peace and local trial court judges (strictly excluding Supreme Court, clerks,

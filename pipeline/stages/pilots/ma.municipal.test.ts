@@ -515,4 +515,37 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('worcester-council-district').seats.district_count?.value).toBe(5);
     expect(entry('worcester-council-district').body_size?.value).toBe(11);
   });
+
+  it('models Representative Town Meeting precinct offices for 22 verified towns while holding Plymouth and Reading', () => {
+    const townType = template.government_types.find((t) => t.key === 'town');
+    expect(townType).toBeDefined();
+    const rtmEntries = (townType?.offices ?? []).filter((o) => o.key.endsWith('-town-meeting'));
+    expect(rtmEntries).toHaveLength(22);
+    // All town meeting entries use township-officer so town-select-board (township-board) is never suppressed.
+    expect(rtmEntries.every((o) => o.office_type === 'township-officer')).toBe(true);
+    expect(rtmEntries.some((o) => o.key.includes('plymouth') || o.key.includes('reading'))).toBe(
+      false,
+    );
+
+    const wellesley = entry('wellesley-town-meeting');
+    expect(wellesley.seats.district_count?.value).toBe(8);
+    expect(wellesley.seats.label_pattern).toBe('Precinct {letter}');
+    expect(wellesley.seats.per_district).toBe(30);
+    expect(wellesley.body_size?.value).toBe(240);
+
+    const milton = entry('milton-town-meeting');
+    expect(milton.seats.district_count?.value).toBe(10);
+    expect(milton.seats.district_labels).toHaveLength(10);
+    expect(milton.body_size?.value).toBe(279);
+    const miltonSeatSum = (milton.seats.district_labels ?? []).reduce(
+      (sum, item) => sum + (typeof item === 'string' ? 1 : item.seats),
+      0,
+    );
+    expect(miltonSeatSum).toBe(279);
+
+    const dartmouth = entry('dartmouth-town-meeting');
+    expect(dartmouth.seats.district_count?.value).toBe(9);
+    expect(dartmouth.seats.per_district).toBe(34);
+    expect(dartmouth.body_size?.value).toBe(306);
+  });
 });

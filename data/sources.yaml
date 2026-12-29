@@ -51172,6 +51172,58 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ma-wellesley-town-meeting
+  kind: crawl_host
+  name: 'Town of Wellesley Town Meeting Members'
+  publisher: 'Town of Wellesley, Massachusetts'
+  url: https://www.wellesleyma.gov/DocumentCenter/View/54743
+  terms_url: null
+  terms_read_on: 2026-12-28
+  basis: 'Official Town of Wellesley DocumentCenter PDF listing elected Town Meeting Members across Precincts A through H. Streams in memory and extracts only member name and precinct; vote columns are ignored.'
+  licence_spdx: null
+  attribution: 'Town of Wellesley, Massachusetts'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: MA
+  hosts: [www.wellesleyma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.wellesleyma.gov/DocumentCenter/View/54743',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-28: robots.txt on www.wellesleyma.gov allows /DocumentCenter/View/54743. Extracts only member name and precinct across Precincts A through H.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-milton-town-meeting
+  kind: crawl_host
+  name: 'Town of Milton Town Meeting Members'
+  publisher: 'Town of Milton, Massachusetts'
+  url: https://www.miltonma.gov/DocumentCenter/View/10280
+  terms_url: null
+  terms_read_on: 2026-12-28
+  basis: 'Official Town of Milton DocumentCenter PDF listing elected Town Meeting Members across Precincts 1 through 10 with term expiration years. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and term year, discards home addresses at parse, and excludes Ex-Officio and resigned rows.'
+  licence_spdx: null
+  attribution: 'Town of Milton, Massachusetts'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: MA
+  hosts: [www.miltonma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.miltonma.gov/DocumentCenter/View/10280',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-28: robots.txt on www.miltonma.gov allows /DocumentCenter/View/10280. Streams strictly in memory and discards all home addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ri-pawtucket-council
   kind: crawl_host
   name: 'City of Pawtucket City Council Directory'

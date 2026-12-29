@@ -21,6 +21,12 @@ import {
   readMaTownBoards,
 } from '../../../sources/state-local-rosters/ma-town-boards.ts';
 import {
+  MA_MILTON_TOWN_MEETING,
+  MA_WELLESLEY_TOWN_MEETING,
+  readMiltonTownMeeting,
+  readWellesleyTownMeeting,
+} from '../../../sources/state-local-rosters/ma-town-meeting.ts';
+import {
   MA_MACD_CONSERVATION_WEBSITES,
   readMaMacdConservationWebsites,
 } from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
@@ -61,6 +67,8 @@ export const READERS: readonly DirectoryReader[] = [
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
   [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
   civicPatchVerifiedReader('MA'),
+  [MA_WELLESLEY_TOWN_MEETING.key, (ctx) => readWellesleyTownMeeting(ctx)],
+  [MA_MILTON_TOWN_MEETING.key, (ctx) => readMiltonTownMeeting(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -16,11 +16,13 @@ import {
   evaluateCaliforniaTermGuard,
   evaluateCountyDirectoryRefreshSchedule,
   evaluateCountyListSeatGuard,
+  evaluateDirectoryTermHold,
   evaluateLocalTermHold,
   evaluateRosterTurnover,
   evaluateSpecialDistrictSeatRetention,
   evaluateWvCharlestonTermStop,
   indexCertifiedWinnersByOffice,
+  hasCertifiedSuccessorForTermEnd,
   isDeferredNyCountyEdition,
   isDirectoryEditionCurrent,
   isDirectoryListRefreshedAfter,
@@ -1623,5 +1625,256 @@ describe('roster retention helpers', () => {
     expect(jan4.holdings.map((h) => h.name).sort()).toEqual(['Dana Running', 'Linda Bodie']);
     expect(termOver(jan3.listed)).toEqual([]);
     expect(termOver(jan4.listed).map(([, name]) => name)).toEqual(['Becki Ceperley']);
+  });
+
+  it('keeps marked Wyoming and Oregon soil rows past day 60 while freshly read within 21 days without a certified successor', () => {
+    // Pure helper checks: day 61 stays marked when freshly read within 21 days, drops if stale/carried/no-hold.
+    expect(
+      evaluateDirectoryTermHold({
+        termEnd: '2026',
+        today: '2027-03-02',
+        readOn: '2027-02-20',
+        holdDays: 60,
+        carried: false,
+      }),
+    ).toEqual({ status: 'held', termEndedOn: '2026-12-31', extendedByLiveList: true });
+    expect(
+      evaluateDirectoryTermHold({
+        termEnd: '2026',
+        today: '2027-03-02',
+        readOn: '2027-02-01',
+        holdDays: 60,
+        carried: false,
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateDirectoryTermHold({
+        termEnd: '2026',
+        today: '2027-03-02',
+        readOn: '2027-02-20',
+        holdDays: 60,
+        carried: true,
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateDirectoryTermHold({
+        termEnd: '2026',
+        today: '2027-03-02',
+        readOn: '2027-02-20',
+        holdDays: 0,
+        carried: false,
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      hasCertifiedSuccessorForTermEnd([{ electionDate: '2026-11-03' }], '2026-12-31', '2027-03-02'),
+    ).toBe(true);
+    expect(
+      hasCertifiedSuccessorForTermEnd([{ electionDate: '2022-11-08' }], '2026-12-31', '2027-03-02'),
+    ).toBe(false);
+
+    // End-to-end placeDirectoryRows: Wyoming council members printed with 2026 stay marked on Mar 2
+    // when freshly read within 21 days; one newly printed 2030 member never clears other rows' marks.
+    const wyTown = {
+      source_key: 'census:560001',
+      kind: 'city' as const,
+      name: 'Pineville town',
+      state: 'WY',
+      census_id: null,
+      parent_key: null,
+      population: 3000,
+      website: 'https://pineville.example.invalid/',
+      timezone: 'America/Denver',
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const wyCouncil = {
+      slug: 'wy-pineville-town-council',
+      title: 'Pineville town Town Council',
+      placeholder: false,
+    };
+    const orDistrict = {
+      source_key: 'census:410001',
+      kind: 'special_district' as const,
+      name: 'Cedar Creek Soil and Water Conservation District',
+      state: 'OR',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: 'https://cedarcreekswcd.example.invalid/',
+      timezone: 'America/Los_Angeles',
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const orBoard = {
+      slug: 'or-cedar-creek-swcd-board',
+      title: 'Cedar Creek Soil and Water Conservation District Board of Directors',
+      placeholder: false,
+    };
+    const makeRow = (
+      directory: string,
+      unitName: string,
+      unitKind: 'town' | 'special_district',
+      officeTitle: string,
+      name: string,
+      termEnd: string,
+      readOn: string,
+      seat: string | null = null,
+    ) => {
+      const [first = '', last = ''] = name.split(' ');
+      return {
+        directory,
+        unit_name: unitName,
+        unit_kind: unitKind,
+        office_title: officeTitle,
+        body_name: unitKind === 'special_district' ? 'Board of Directors' : 'Town Council',
+        seat,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        role: null,
+        term_start: null,
+        term_end: termEnd,
+        term_years: null,
+        body_size: null,
+        meeting_schedule: null,
+        unit_site: null,
+        body_page: null,
+        source_url: 'https://example.invalid/roster',
+        quote: `${unitName} | ${officeTitle} | ${name} | ${termEnd}`,
+        read_on: readOn,
+      };
+    };
+
+    const wyRowsFresh = [
+      makeRow(
+        'wy-wam-municipal',
+        'Pineville',
+        'town',
+        'Councilmember',
+        'Avery Pine',
+        '2026',
+        '2027-02-20',
+      ),
+      makeRow(
+        'wy-wam-municipal',
+        'Pineville',
+        'town',
+        'Councilmember',
+        'Jordan Spruce',
+        '2030',
+        '2027-02-20',
+      ),
+    ];
+    const wyCommon = {
+      units: [wyTown],
+      offices: [
+        {
+          slug: wyCouncil.slug,
+          jurisdictionKey: wyTown.source_key,
+          officeTypeId: 'city-council',
+          seats: 4,
+          label: null,
+        },
+      ],
+      records: new Map([[wyCouncil.slug, wyCouncil]]),
+      outcomes: { 'wy-wam-municipal': 'ok' },
+      checkedAt: '2027-03-02T06:00:00.000Z',
+      today: '2027-03-02',
+    };
+
+    const mar2Fresh = placeDirectoryRows({ ...wyCommon, rows: wyRowsFresh });
+    expect(mar2Fresh.holdings.map((h) => [h.name, h.termEndedOn ?? null])).toEqual([
+      ['Avery Pine', '2026-12-31'],
+      ['Jordan Spruce', null],
+    ]);
+
+    // When a certified winner took the seat in November 2026, the past-day-60 marked row drops.
+    const mar2WithWinner = placeDirectoryRows({
+      ...wyCommon,
+      rows: wyRowsFresh,
+      winnerSeats: new Map([
+        [wyCouncil.slug, [{ nameKey: 'morgan cedar', suffix: null, electionDate: '2026-11-03' }]],
+      ]),
+    });
+    expect(mar2WithWinner.holdings.map((h) => h.name)).toEqual(['Jordan Spruce']);
+
+    // When the list was not re-read within 21 days, the past-day-60 row drops on March 2.
+    const mar2Stale = placeDirectoryRows({
+      ...wyCommon,
+      rows: [
+        makeRow(
+          'wy-wam-municipal',
+          'Pineville',
+          'town',
+          'Councilmember',
+          'Avery Pine',
+          '2026',
+          '2027-02-01',
+        ),
+        makeRow(
+          'wy-wam-municipal',
+          'Pineville',
+          'town',
+          'Councilmember',
+          'Jordan Spruce',
+          '2030',
+          '2027-02-01',
+        ),
+      ],
+    });
+    expect(mar2Stale.holdings.map((h) => h.name)).toEqual(['Jordan Spruce']);
+
+    // Oregon soil directors' terms end Jan 1 by law: marked on 2027-01-01 and kept marked on Mar 2.
+    const orRow = makeRow(
+      'or-oda-swcd-directors',
+      'Cedar Creek Soil and Water Conservation District',
+      'special_district',
+      'Director',
+      'Taylor Alder',
+      '2026',
+      '2027-01-01',
+      'Zone 1',
+    );
+    const orCommon = {
+      units: [orDistrict],
+      offices: [
+        {
+          slug: orBoard.slug,
+          jurisdictionKey: orDistrict.source_key,
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          label: null,
+        },
+      ],
+      records: new Map([[orBoard.slug, orBoard]]),
+      outcomes: { 'or-oda-swcd-directors': 'ok' },
+    };
+    const orJan1 = placeDirectoryRows({
+      ...orCommon,
+      rows: [orRow],
+      checkedAt: '2027-01-01T06:00:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(orJan1.holdings).toHaveLength(1);
+    expect(orJan1.holdings[0]?.termEndedOn).toBe('2026-12-31');
+
+    const orMar2 = placeDirectoryRows({
+      ...orCommon,
+      rows: [{ ...orRow, read_on: '2027-02-25' }],
+      checkedAt: '2027-03-02T06:00:00.000Z',
+      today: '2027-03-02',
+    });
+    expect(orMar2.holdings).toHaveLength(1);
+    expect(orMar2.holdings[0]?.termEndedOn).toBe('2026-12-31');
   });
 });
