@@ -36,10 +36,10 @@ async function followOffices(page: Page, count: number): Promise<OfficeSummary[]
   const followed = offices.slice(0, count);
   expect(followed).toHaveLength(count);
   for (const { id } of followed) {
-    const put = await page.request.put(pathOf('followOffice', id), {
+    const sent = await page.request.post(pathOf('followOffice', id), {
       headers: await apiHeaders(page),
     });
-    expect(put.ok(), `follow answers ${String(put.status())}`).toBe(true);
+    expect(sent.ok(), `follow answers ${String(sent.status())}`).toBe(true);
   }
   return followed;
 }
