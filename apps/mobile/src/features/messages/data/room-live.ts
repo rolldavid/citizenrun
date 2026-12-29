@@ -14,6 +14,9 @@ import { pauseLeft } from './use-chats';
 
 /** Pages of changes read one after the other; what is left waits for the next time. */
 const CHANGES_ROUNDS = 5;
+/** The pause after questions that came to nothing: it grows, and half of it is chance. */
+const REST_MS = 10_000;
+const REST_MOST_MS = 5 * 60_000;
 
 export type Edge = 'idle' | 'loading' | 'error';
 export type Edges = { older: Edge; newer: Edge };
@@ -31,6 +34,10 @@ export type RoomLive = {
   newer: () => void;
   /** Asks what has changed, now or as soon as the server wants to be asked again. */
   catchUp: () => Promise<void>;
+  /** The person or the network came back: the pause after a failure is over, one the server asked for is not. */
+  comeBack: () => void;
+  /** What was read is out of date: whether one may write, and the part around the reader. */
+  renew: () => Promise<void>;
   setReader: (reader: Reader) => void;
   setEpoch: (epoch: RoomView['epoch']) => void;
   begin: () => void;
@@ -56,6 +63,8 @@ export function createRoomLive(
   let busy = false;
   let again = false;
   let waitUntil = 0;
+  let restUntil = 0;
+  let failures = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const asking = { older: false, newer: false };
   const read = (): RoomWindow | undefined => client.getQueryData<RoomWindow>(queryKey);
@@ -120,6 +129,11 @@ export function createRoomLive(
     });
   };
 
+  const renew = async (): Promise<void> => {
+    void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
+    await goTo(reader.atEnd ? null : reader.position);
+  };
+
   const rounds = async (): Promise<void> => {
     for (let round = 0; round < CHANGES_ROUNDS; round += 1) {
       const held = read();
@@ -131,10 +145,10 @@ export function createRoomLive(
       );
       if (part !== mine || !isLive()) return;
       if (answer.reset) {
-        void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
-        await goTo(reader.atEnd ? null : reader.position);
+        await renew();
         return;
       }
+      failures = 0;
       changeWindow(client, roomId, (now) => withChanges(now, answer, reader));
       if (!answer.more) return;
     }
@@ -146,7 +160,7 @@ export function createRoomLive(
       return;
     }
     if (read() === undefined || !isLive()) return;
-    const wait = waitUntil - Date.now();
+    const wait = Math.max(waitUntil, restUntil) - Date.now();
     if (wait > 0) {
       timer ??= setTimeout(() => {
         timer = null;
@@ -159,6 +173,9 @@ export function createRoomLive(
       await rounds();
     } catch (error) {
       failed(error);
+      restUntil =
+        Date.now() + Math.min(REST_MOST_MS, REST_MS * 2 ** failures) * (0.5 + 0.5 * Math.random());
+      failures += 1;
     } finally {
       busy = false;
     }
@@ -189,6 +206,13 @@ export function createRoomLive(
       further('newer');
     },
     catchUp,
+    comeBack: () => {
+      restUntil = 0;
+      failures = 0;
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    },
+    renew,
     setReader: (next) => {
       reader = next;
     },

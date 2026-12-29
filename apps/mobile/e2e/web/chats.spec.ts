@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import type { Page, Route } from '@playwright/test';
+import type { Page, Route, WebSocketRoute } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 
@@ -188,6 +188,11 @@ type Server = {
   member: boolean;
   members: Json[];
   invited: boolean;
+  /** Every socket the page opened, and the rooms it asked to hear of. */
+  sockets: WebSocketRoute[];
+  watched: (string | null)[];
+  /** Tells the page's newest socket that the room has changed. */
+  tell: () => void;
   /** Somebody else writes. */
   write: (position: number) => void;
 };
@@ -249,6 +254,18 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
     member: true,
     members: members(),
     invited: true,
+    sockets: [],
+    watched: [],
+    tell: () => {
+      server.sockets.at(-1)?.send(
+        JSON.stringify({
+          type: 'room',
+          roomId: ROOM,
+          revision: server.room.revision,
+          spreadMs: 250,
+        }),
+      );
+    },
     write: (position) => {
       const arrived = message(position);
       server.history.push(arrived);
@@ -402,7 +419,31 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
     }
   };
   await page.route('**/v1/**', answer);
-  await page.routeWebSocket('**/v1/**', () => undefined);
+  await page.routeWebSocket('**/v1/**', (socket) => {
+    server.sockets.push(socket);
+    socket.onMessage((text) => {
+      const frame = JSON.parse(String(text)) as {
+        type: string;
+        id?: number;
+        roomId?: string | null;
+        seq?: number;
+      };
+      if (frame.type === 'ping') socket.send(JSON.stringify({ type: 'pong', id: frame.id }));
+      if (frame.type !== 'watch') return;
+      const roomId = frame.roomId ?? null;
+      server.watched.push(roomId);
+      if (roomId === null) return;
+      socket.send(
+        JSON.stringify({
+          type: 'watching',
+          roomId,
+          seq: frame.seq,
+          revision: server.room.revision,
+          spreadMs: 250,
+        }),
+      );
+    });
+  });
   return server;
 }
 
@@ -491,6 +532,7 @@ test('a discussion opens at its end, and older messages move nothing under the e
 
   // Somebody writes: the reader stays, and is told.
   server.write(HISTORY + 1);
+  server.tell();
   await expect(page.getByTestId(messages.toNewest)).toContainText('New messages', {
     timeout: 15_000,
   });
@@ -522,6 +564,36 @@ test('what is written stands at the end at once, and once', async ({ page }) => 
   expect(
     server.asked.filter((one) => one.startsWith('POST') && one.endsWith('/messages')),
   ).toHaveLength(2);
+});
+
+test('the socket says that something is new, and what was missed without it is read afterwards', async ({
+  page,
+}) => {
+  const server = await serve(page);
+  await page.goto(`/chats/discussion/${ROOM}`);
+  await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeInViewport();
+  await expect.poll(() => server.watched.at(-1)).toBe(ROOM);
+  const changes = (): number => server.asked.filter((one) => one.includes('/changes?')).length;
+  await rest(page);
+  const before = changes();
+
+  server.write(HISTORY + 1);
+  server.tell();
+  await expect(page.getByText(`Message ${String(HISTORY + 1)}`, { exact: true })).toBeInViewport({
+    timeout: 2_000,
+  });
+  expect(changes()).toBe(before + 1);
+
+  // The server goes and comes back: what was written meanwhile is asked for, and no page is read again.
+  const pages = server.asked.filter((one) => one.includes('/messages')).length;
+  await server.sockets.at(-1)?.close({ code: 1011 });
+  server.write(HISTORY + 2);
+  await expect(page.getByText(`Message ${String(HISTORY + 2)}`, { exact: true })).toBeInViewport({
+    timeout: 8_000,
+  });
+  expect(server.sockets).toHaveLength(2);
+  expect(server.watched.filter((id) => id === ROOM)).toHaveLength(2);
+  expect(server.asked.filter((one) => one.includes('/messages'))).toHaveLength(pages);
 });
 
 test('a discussion is left after a question, and joined again by asking', async ({ page }) => {

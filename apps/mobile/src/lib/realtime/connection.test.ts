@@ -27,6 +27,8 @@ type Harness = {
   headers: string[];
   poller: RecordingPoller;
   dispatched: WsServerFrame[];
+  others: unknown[];
+  closed: number[];
   counts: { opens: number; sessionEnded: number; clientHeader: number };
   setRandom(value: number): void;
   setOpenThrows(value: boolean): void;
@@ -42,6 +44,8 @@ function harness(
   const sockets: FakeWebSocket[] = [];
   const headers: string[] = [];
   const dispatched: WsServerFrame[] = [];
+  const others: unknown[] = [];
+  const closed: number[] = [];
   const counts = { opens: 0, sessionEnded: 0, clientHeader: 0 };
   const poller: RecordingPoller = {
     running: false,
@@ -84,6 +88,12 @@ function harness(
     dispatch: (frame) => {
       dispatched.push(frame);
     },
+    onOther: (raw) => {
+      others.push(raw);
+    },
+    onClosed: (code) => {
+      closed.push(code);
+    },
     onOpen: () => {
       counts.opens += 1;
     },
@@ -100,6 +110,8 @@ function harness(
     headers,
     poller,
     dispatched,
+    others,
+    closed,
     counts,
     setRandom: (value) => {
       random = value;
@@ -243,6 +255,37 @@ describe('createRealtimeConnection', () => {
     socket.onmessage?.call(socket, new MessageEvent('message', { data: new ArrayBuffer(4) }));
     expect(h.dispatched).toEqual([{ type: 'message', conversationId: C1, messageId: M1 }]);
     expect(h.connection.state()).toBe('open');
+  });
+
+  it('hands on what it does not know, and nothing that is no JSON', async () => {
+    const h = harness();
+    const socket = await startOpen(h);
+    socket.serverSend({ type: 'rooms_reset' });
+    socket.serverSend({ type: 'unread', messages: -1, requests: 0 });
+    socket.onmessage?.({ data: 'not json' } as MessageEvent);
+    expect(h.dispatched).toEqual([]);
+    expect(h.others).toEqual([
+      { type: 'rooms_reset' },
+      { type: 'unread', messages: -1, requests: 0 },
+    ]);
+    h.connection.stop();
+  });
+
+  it('sends for the chats on the open socket alone, and says with which code it was closed', async () => {
+    const h = harness({ answerPings: false });
+    expect(h.connection.send('before')).toBe(false);
+    h.connection.start();
+    expect(h.connection.send('while connecting')).toBe(false);
+    h.latest().serverOpen();
+    await advance(0);
+    expect(h.connection.send('{"type":"watch"}')).toBe(true);
+    expect(h.latest().sent).toEqual(['{"type":"watch"}']);
+    h.latest().serverClose(4400);
+    expect(h.closed).toEqual([4400]);
+    expect(h.connection.send('after')).toBe(false);
+    // One it closes itself says nothing.
+    h.connection.stop();
+    expect(h.closed).toEqual([4400]);
   });
 
   it('pings every 25 seconds with an incrementing id', async () => {

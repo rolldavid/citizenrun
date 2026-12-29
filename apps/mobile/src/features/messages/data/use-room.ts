@@ -10,12 +10,15 @@ import { IDLE_EDGES, createRoomLive } from './room-live';
 import type { Edges, RoomLive } from './room-live';
 import { roomRequests } from './room-requests';
 import { roomKeys, rowIsUnread } from './room-store';
+import { isWatched, watchRoom } from './room-watch';
 import { keptOf } from './room-window';
 import type { RoomWindow } from './room-window';
 import { ASK_RULES } from './use-chats';
 
 /** How often an open room asks what has changed, while no socket tells it. */
 export const CHANGES_EVERY_MS = 10_000;
+/** Each app asks at a time of its own: up to a fifth sooner or later. */
+const SPREAD = 0.2;
 /** How often its settings are read again: whether one may write, and with what. */
 const ACCESS_EVERY_MS = 60_000;
 /** The messages kept of a room that was left, for a quick return. */
@@ -82,12 +85,29 @@ export function useRoomMessages(
     retry: ASK_RULES.retry,
   });
 
+  const isMember = room !== null;
   const epoch = room?.epoch ?? 0;
   useEffect(() => {
     live.setEpoch(epoch);
   }, [epoch, live]);
 
-  // While the room is in front it asks at once, then again and again, and as the app comes back.
+  // While the room is in front the socket tells it that something has changed.
+  useEffect(() => {
+    if (!isOpen || !isMember) return undefined;
+    return watchRoom(client, {
+      id: roomId,
+      revision: () => client.getQueryData<RoomWindow>(roomKeys.messages(roomId))?.revision ?? null,
+      ask: () => {
+        void live.catchUp();
+      },
+      renew: () => {
+        void live.renew();
+      },
+    });
+  }, [client, isMember, isOpen, live, roomId]);
+
+  // It asks at once, and as the app or the network comes back, and again and again while no socket
+  // tells it.
   const isRead = query.data !== undefined;
   useEffect(() => {
     if (!isOpen || !isRead) return undefined;
@@ -95,15 +115,36 @@ export function useRoomMessages(
     const ask = (): void => {
       if (isAppFocused() && isAppOnline()) void live.catchUp();
     };
+    let timer: ReturnType<typeof setTimeout>;
+    const askInTurn = (): void => {
+      timer = setTimeout(
+        () => {
+          if (!isWatched(roomId)) ask();
+          askInTurn();
+        },
+        CHANGES_EVERY_MS * (1 + SPREAD * (2 * Math.random() - 1)),
+      );
+    };
     ask();
-    const timer = setInterval(ask, CHANGES_EVERY_MS);
-    const stopReturn = subscribeAppReturn(ask);
+    askInTurn();
+    const stopReturn = subscribeAppReturn(() => {
+      live.comeBack();
+      ask();
+    });
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       stopReturn();
       live.stop();
     };
-  }, [isOpen, isRead, live]);
+  }, [isOpen, isRead, live, roomId]);
+
+  // The room's settings are read again each minute and say how far it is: a word of the socket that was
+  // lost is found out by them.
+  const revision = room?.revision ?? 0;
+  useEffect(() => {
+    const held = client.getQueryData<RoomWindow>(roomKeys.messages(roomId));
+    if (isOpen && held !== undefined && revision > held.revision) void live.catchUp();
+  }, [client, isOpen, live, revision, roomId]);
 
   // What stays when the room is left is its end alone.
   useEffect(

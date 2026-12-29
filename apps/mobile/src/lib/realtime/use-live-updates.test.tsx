@@ -18,6 +18,7 @@ import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 
+import { liveRooms } from './live-rooms';
 import { holdLive } from './live-session';
 import { liveThread } from './live-thread';
 import { liveKeys } from './query-keys';
@@ -295,6 +296,30 @@ describe('useLiveUpdates', () => {
     expect(client.getQueryData(liveKeys.unreadCounts())).toEqual({ messages: 3, requests: 1 });
     await serverSend(socketAt(0), { type: 'notification', unreadNotifications: 120 });
     expect(client.getQueryData<Me>(liveKeys.me())?.unreadNotifications).toBe(120);
+  });
+
+  it('carries the chats on the one socket, and tells them of each gap', async () => {
+    await renderConnected();
+    const heard: unknown[] = [];
+    liveRooms.read({
+      opened: () => heard.push('opened'),
+      closed: (code) => heard.push(code),
+      frame: (raw) => heard.push(raw),
+    });
+    expect(liveRooms.send('{"type":"watch","id":1}')).toBe(true);
+    expect(socketAt(0).sent).toContain('{"type":"watch","id":1}');
+    await serverSend(socketAt(0), { type: 'rooms_reset' });
+    await serverSend(socketAt(0), { type: 'resync' });
+    await serverClose(socketAt(0), 1006);
+    expect(liveRooms.send('{}')).toBe(false);
+    await advance(500);
+    await accept(socketAt(1));
+    expect(heard).toEqual([{ type: 'rooms_reset' }, 'opened', 1006, 'opened']);
+    // With nobody to hear it a frame of the chats is dropped.
+    liveRooms.read(null);
+    await serverSend(socketAt(1), { type: 'rooms_reset' });
+    expect(heard).toHaveLength(4);
+    expect(sessionFake.sockets).toHaveLength(2);
   });
 
   it('4401 refetches Me and reconnects while a session exists', async () => {

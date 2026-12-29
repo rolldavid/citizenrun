@@ -10,6 +10,7 @@ import { session } from '@/platform/session';
 import { createRealtimeConnection } from './connection';
 import type { RealtimeConnection } from './connection';
 import { createDispatcher } from './dispatch';
+import { liveRooms } from './live-rooms';
 import { liveSocket, liveThread, showWhileForeground } from './live-thread';
 import { createPoller } from './polling';
 import { liveKeys } from './query-keys';
@@ -40,16 +41,21 @@ function createRuntime(queryClient: QueryClient): Runtime {
     clientHeader: () => session.client.header,
     dispatch: (frame) => {
       dispatcher.dispatch(frame);
+      if (frame.type === 'resync') liveRooms.reader()?.opened();
     },
     onOpen: () => {
       dispatcher.resync();
+      liveRooms.reader()?.opened();
     },
+    onOther: (raw) => liveRooms.reader()?.frame(raw),
+    onClosed: (code) => liveRooms.reader()?.closed(code),
     onSessionEnded,
     random: () => Math.random(),
     timers: systemTimers,
     poller,
   });
   liveSocket.follow(() => connection.state() === 'open');
+  liveRooms.carry((text) => connection.send(text));
   return {
     queryClient,
     connection,

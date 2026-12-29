@@ -1,8 +1,9 @@
 import type { ErrorCode } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
@@ -11,6 +12,7 @@ import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
 import type { ChatsFilter, ChatsUnread } from '../data/chat-types';
+import { watchChats } from '../data/room-watch';
 import { chatsKeys, useChats, useChatsUnread } from '../data/use-chats';
 import { useConversations } from '../data/use-conversations';
 
@@ -29,6 +31,14 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   const queryClient = useQueryClient();
   const router = useRouter();
   const online = useIsOnline();
+
+  // While the list is on screen it hears of what is new in groups that are not open.
+  const appFocused = useAppFocused();
+  const inFront = useIsFocused();
+  useEffect(
+    () => (appFocused && inFront ? watchChats(queryClient) : undefined),
+    [appFocused, inFront, queryClient],
+  );
 
   const startNewChat = useContext(NewChatContext);
   const [toast, setToast] = useState<InboxToast | null>(null);

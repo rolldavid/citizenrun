@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { liveThread } from '@/lib/realtime';
+import { liveRooms } from '@/lib/realtime/live-rooms';
+import { liveSocket } from '@/lib/realtime/live-thread';
 import { sessionOwner } from '@/lib/session-generation';
 import { addressPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
@@ -112,6 +114,8 @@ beforeEach(() => {
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
   });
   vi.setSystemTime(new Date('2026-12-29T12:00:00.000Z'));
+  // The middle of every spread.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   stub = installApiStub([]);
   configureTestApiClient();
   resetShareHandoff();
@@ -253,6 +257,67 @@ describe('a room as it is read', () => {
     expect(asked('GET', `${PATH}/changes`)).toHaveLength(after);
     await advance(5_000);
     expect(places(member().entries).at(-1)).toBe(21);
+  });
+
+  it('asks more and more seldom while its questions come to nothing, and at once as the network is back', async () => {
+    start(20);
+    await open();
+    server.instead[`GET ${PATH}/changes`] = apiError(500, 'internal');
+    const before = asked('GET', `${PATH}/changes`).length;
+    await advance(5 * 60_000);
+    // Every ten seconds it would be thirty.
+    const tries = asked('GET', `${PATH}/changes`).length - before;
+    expect(tries).toBeGreaterThan(2);
+    expect(tries).toBeLessThan(12);
+    server.instead[`GET ${PATH}/changes`] = null;
+    const failed = asked('GET', `${PATH}/changes`).length;
+    await run(() => {
+      queryClientFake.setOnline(false);
+      queryClientFake.setOnline(true);
+    });
+    expect(asked('GET', `${PATH}/changes`).length).toBeGreaterThan(failed);
+  });
+
+  it('asks nothing of itself while the socket tells of the room, and asks again when that ends', async () => {
+    let isOpen = true;
+    const told: { roomId: string | null; seq: number }[] = [];
+    liveSocket.follow(() => isOpen);
+    liveRooms.carry((text) => {
+      told.push(JSON.parse(text) as (typeof told)[number]);
+      return true;
+    });
+    start(20);
+    const { member, unmount } = await open();
+    await advance();
+    expect(told.map(({ roomId }) => roomId)).toEqual([ROOM_ID]);
+    const frame = (more: Record<string, unknown>): void => {
+      liveRooms.reader()?.frame({ roomId: ROOM_ID, spreadMs: 1_000, ...more });
+    };
+    frame({ type: 'watching', seq: told[0]?.seq, revision: 0 });
+    const before = asked('GET', `${PATH}/changes`).length;
+    await advance(50_000);
+    expect(asked('GET', `${PATH}/changes`)).toHaveLength(before);
+
+    server.put(roomMessage(21));
+    frame({ type: 'room', revision: 1_000_000 });
+    await advance(500);
+    expect(places(member().entries).at(-1)).toBe(21);
+    expect(asked('GET', `${PATH}/messages`)).toHaveLength(1);
+
+    // A word that was lost is found out by the settings, which are read each minute.
+    server.put(roomMessage(22));
+    await advance(60_000);
+    expect(places(member().entries).at(-1)).toBe(22);
+
+    isOpen = false;
+    liveRooms.reader()?.closed(1001);
+    server.put(roomMessage(23));
+    await advance(10_000);
+    expect(places(member().entries).at(-1)).toBe(23);
+    unmount();
+    liveSocket.follow(() => false);
+    liveRooms.carry(() => false);
+    liveRooms.read(null);
   });
 
   it('drops the messages of a room that is closed to the person', async () => {

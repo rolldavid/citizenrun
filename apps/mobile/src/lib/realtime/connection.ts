@@ -25,12 +25,18 @@ export type RealtimeConnection = {
   focusChanged(focused: boolean): void;
   onlineChanged(online: boolean): void;
   state(): ConnectionState;
+  /** Sends a frame of the chats on the open socket; false where none is open. */
+  send(text: string): boolean;
 };
 
 export type RealtimeConnectionDeps = {
   openSocket: (clientHeader: string) => WebSocket;
   clientHeader: () => string;
   dispatch: (f: WsServerFrame) => void;
+  /** Hears a parsed message that is no frame of this connection. */
+  onOther: (raw: unknown) => void;
+  /** The server or the network closed the socket. */
+  onClosed: (code: number) => void;
   onOpen: () => void;
   onSessionEnded: () => void;
   random: () => number;
@@ -41,13 +47,13 @@ export type RealtimeConnectionDeps = {
 type TimeoutHandle = ReturnType<typeof setTimeout>;
 type IntervalHandle = ReturnType<typeof setInterval>;
 
-/** A frame from the server, parsed; null for anything that is not one (dropped with no log). */
-function parseFrame(data: unknown): WsServerFrame | null {
-  if (typeof data !== 'string') return null;
+/** A message from the server, parsed; undefined for anything that is not JSON (dropped with no log). */
+function parsed(data: unknown): unknown {
+  if (typeof data !== 'string') return undefined;
   try {
-    return serverFrameOf(JSON.parse(data));
+    return JSON.parse(data);
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -177,8 +183,12 @@ export function createRealtimeConnection(deps: RealtimeConnectionDeps): Realtime
   };
 
   const handleMessage = (event: MessageEvent): void => {
-    const frame = parseFrame(event.data);
-    if (frame === null) return;
+    const raw = parsed(event.data);
+    const frame = serverFrameOf(raw);
+    if (frame === null) {
+      if (raw !== undefined) deps.onOther(raw);
+      return;
+    }
     if (frame.type === 'pong') {
       if (frame.id === outstandingPingId) clearPongTimer();
       return;
@@ -197,6 +207,7 @@ export function createRealtimeConnection(deps: RealtimeConnectionDeps): Realtime
     clearPingTimer();
     clearPongTimer();
     socket = null;
+    deps.onClosed(event.code);
     switch (event.code) {
       case WS_CLOSE.sessionEnded:
         // No reconnect until start() is called again: a session exists again.
@@ -309,5 +320,15 @@ export function createRealtimeConnection(deps: RealtimeConnectionDeps): Realtime
       }
     },
     state: () => current,
+    send: (text) => {
+      if (socket === null || current !== 'open') return false;
+      try {
+        socket.send(text);
+        return true;
+      } catch {
+        // The close event or the pong timeout follows.
+        return false;
+      }
+    },
   };
 }
