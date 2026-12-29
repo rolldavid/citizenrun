@@ -18448,3 +18448,58 @@
   column_split: false
   name_order: first_last
   notes: Cumberland County 2026 Directory PDF covering 14 municipalities, used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: ca-fresno-special-district-directory
+  state: CA
+  county: Fresno
+  county_geoid: '06019'
+  publisher: Fresno County Clerk / Registrar of Voters
+  landing_url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+    pick: direct
+  format: pdf
+  shape: ca_registrar_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-01-05'
+  turnover_hold_on: null
+  edition_date: '2026-12-22'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Fresno County Clerk / Registrar of Voters Special District Board Member Roster PDF (22 December 2026, 44 boards) on www2.fresnocountyca.gov; decodes E, AE, AB, AD, and EX term dates, strips all postal addresses, phones, and emails, emits explicit empty seats with edition date, drops expired terms, and marks cross-county irrigation districts as Fresno-only partial slices.'
+
+- directory: sc-upper-savannah-regional-directory
+  state: SC
+  county: Greenwood
+  county_geoid: '45047'
+  publisher: Upper Savannah Council of Governments
+  landing_url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: null
+  edition_date: '2026-04-01'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Upper Savannah Council of Governments Regional Directory PDF (April 2026, 30 local governments across Abbeville, Edgefield, Greenwood, Laurens, McCormick, and Saluda counties); skips legislator pages containing home addresses, takes Mayor and Council Members through Departments only, emits Abbeville vacant mayor explicitly, and stamps edition date 2026-04-01 so November 3, 2026 county election results supersede county council seats.'

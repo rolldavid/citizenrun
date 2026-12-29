@@ -15,7 +15,7 @@ import {
 } from './types.ts';
 import type { PdfItem } from './va.ts';
 
-export type SouthStateCode = 'AL' | 'AR' | 'GA' | 'KY' | 'LA' | 'MS' | 'TN';
+export type SouthStateCode = 'AL' | 'AR' | 'GA' | 'KY' | 'LA' | 'MS' | 'SC' | 'TN';
 
 export type SouthParseContext = {
   readonly directory: string;

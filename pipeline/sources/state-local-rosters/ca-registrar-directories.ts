@@ -30,6 +30,7 @@ import {
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
+import { parseFresnoSpecialDistrictRoster } from './ca-fresno-districts.ts';
 import {
   cleanRows,
   directoryRow,
@@ -1426,6 +1427,30 @@ async function readSonomaSpecialDistrictDirectory(
   return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1);
 }
 
+async function readFresnoSpecialDistrictDirectory(
+  ctx: RunContext,
+  entry: CountyLocalDirectoryEntry,
+): Promise<DirectoryRead> {
+  const targetUrl = entry.edition_link.direct_url;
+  const fetched = await streamTransient(ctx, targetUrl, 'CA', entry.max_bytes ?? 15_000_000);
+  if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+
+  const bytes = new Uint8Array(fetched.bytes);
+  if (!isPdfBytes(bytes)) {
+    return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+  }
+
+  const pages = await pdfPageLines(bytes);
+  const readOn = ctx.now.toISOString().slice(0, 10);
+  const rows = parseFresnoSpecialDistrictRoster(pages, {
+    directory: entry.directory,
+    readOn,
+    sourceUrl: fetched.finalUrl,
+  });
+
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1);
+}
+
 /** Dispatches a `shape: 'ca_registrar_directory'` entry to its county registrar/auditor reader. */
 export async function readCaRegistrarDirectory(
   ctx: RunContext,
@@ -1440,6 +1465,8 @@ export async function readCaRegistrarDirectory(
       return readSantaCruzDirectory(ctx, entry);
     case 'ca-sonoma-special-district-directory':
       return readSonomaSpecialDistrictDirectory(ctx, entry);
+    case 'ca-fresno-special-district-directory':
+      return readFresnoSpecialDistrictDirectory(ctx, entry);
     default:
       return { kind: 'format', directory: entry.directory, url: entry.landing_url };
   }
