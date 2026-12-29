@@ -336,6 +336,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-democratic-officers',
     'ga-ethics-local-filings',
     'ga-gma-cities',
+    'ga-water-register',
     ...countyLocalDirectoryReaders('GA').map(([key]) => key),
   ],
   HI: [
@@ -538,6 +539,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-montgomery-democratic-committeepersons',
     'il-montgomery-republican-committeepersons',
     'il-sbe-officials',
+    'il-water-register',
     'us-county-office-pages',
     'il-ogle-officials',
     'il-will-clerk-feed',
@@ -649,6 +651,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-boston-republican-ward-committees',
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
+    'ma-housing-plans',
     'ma-town-boards',
     'ma-rtm-rosters',
     'civicpatch-verified-ma',
@@ -812,6 +815,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ms-biloxi-council',
     'ms-mml-town-pages',
     'ms-levee-boards',
+    'ms-water-register',
   ],
   MT: [
     'mt-courts-district-clerks',
@@ -824,6 +828,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mt-missoula-schools',
     'mt-carter-schools',
     'mt-silver-bow-precinct-committee',
+    'mt-aspen-library-boards',
     ...countyLocalDirectoryReaders('MT').map(([key]) => key),
   ],
   NC: [
@@ -852,6 +857,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nd-sos-county-auditors',
     'nd-ndaco-commissioners',
     'nd-ndaco-county-websites',
+    'nd-dpi-school-presidents',
     'nd-republican-executive-committee',
     'nd-mclean-townships',
     'nd-ramsey-townships',
@@ -1121,6 +1127,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ok-ctao-treasurers',
     'ok-seb-county-officers',
     'ok-seb-judges',
+    'ok-water-register',
   ],
   OR: [
     'or-portland-council',
@@ -1514,6 +1521,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wy-teton-democratic-precinct-committee',
     'wy-teton-republican-precinct-committee',
     'wy-sweetwater-precinct-committee',
+    'wy-water-register',
     ...countyLocalDirectoryReaders('WY').map(([key]) => key),
   ],
 };
