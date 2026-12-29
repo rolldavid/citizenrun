@@ -300,7 +300,7 @@ describe('OnboardingHandleScreenView', () => {
   it('offline the action says so', () => {
     const onContinue = vi.fn<() => void>();
     const root = draw({ ...fixtures.handleOffline, onContinue });
-    expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(within(root).getByText('No connection.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs a connection' })).toBe(continueButton());
     expect(isDisabled(continueButton())).toBe(true);
     fireEvent.click(continueButton());

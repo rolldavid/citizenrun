@@ -68,7 +68,7 @@ const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 
-const OFFLINE = 'No connection. This may be out of date.';
+const OFFLINE = 'No connection.';
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */

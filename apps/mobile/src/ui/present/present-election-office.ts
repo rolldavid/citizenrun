@@ -1,18 +1,10 @@
-import {
-  CONTACT_CONFIRMED_DAYS,
-  contactPlaceOf,
-  daysUntil,
-  formatUsPhone,
-  sentOrNull,
-} from '@citizenrun/shared';
+import { contactPlaceOf, formatUsPhone, sentOrNull } from '@citizenrun/shared';
 import type { ElectionOfficeView, TFunction } from '@citizenrun/shared';
 
 import { contactTargetOf } from '@/lib/contact-target';
 import type { ElectionOfficeRowProps } from '@/ui/components/election-office-row';
 
 import { sourceDomain } from './present-sources';
-import { sheetDayWords } from './proof-day';
-import type { ProofCtx } from './proof-day';
 
 /** What the row says; the page that holds it gives the rest. */
 export type ElectionOfficeWords = Omit<ElectionOfficeRowProps, 'onOpenContact' | 'testID'>;
@@ -70,18 +62,16 @@ function officeName({ desk, place }: ElectionOfficeView, t: TFunction): string {
 }
 
 /**
- * The election office under "Confirm with your election office." (L-election-office): what it is
- * called, whose it is, its number and its page, and the footing of both. It never says that a person
- * files there. Null where the answer names none or came from an older server or its cache.
+ * The election office a person asks about running (L-election-office): what it is called, whose it is,
+ * its number and its page. It never says that a person files there. Null where the answer names none
+ * or came from an older server or its cache.
  */
 export function presentElectionOffice(
   sent: ElectionOfficeView | null | undefined,
   t: TFunction,
-  ctx: ProofCtx,
 ): ElectionOfficeWords | null {
   const view = sentOrNull(sent);
-  const publisher = view === null ? null : sourceDomain(view.sourceUrl);
-  if (view === null || publisher === null) {
+  if (view === null || sourceDomain(view.sourceUrl) === null) {
     return null;
   }
   const { phone, pageUrl, place } = view;
@@ -96,10 +86,6 @@ export function presentElectionOffice(
     name,
     place: place.name,
     number,
-    note:
-      daysUntil(view.checkedOn, null, ctx.now) >= -CONTACT_CONFIRMED_DAYS
-        ? null
-        : t('office:contact.old'),
     call:
       target === null || number === null
         ? null
@@ -126,11 +112,5 @@ export function presentElectionOffice(
               }),
             }),
           },
-    source: {
-      name: t('office:electionOffice.source', { office: name }),
-      publisher,
-      url: view.sourceUrl,
-      checked: sheetDayWords([view.checkedOn], false, t, ctx),
-    },
   };
 }

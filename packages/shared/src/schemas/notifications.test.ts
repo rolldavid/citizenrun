@@ -263,7 +263,7 @@ describe('NotificationView', () => {
     for (const view of Object.values(VIEWS)) {
       expect(NotificationViewSchema.parse(view), view.type).toEqual(view);
     }
-    expect(NotificationViewSchema.options).toHaveLength(26);
+    expect(NotificationViewSchema.options).toHaveLength(27);
     expect(
       NotificationViewSchema.safeParse({
         ...COMMON,

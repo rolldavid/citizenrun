@@ -718,14 +718,12 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const onRefresh = vi.fn();
     drawView(<InboxScreenView vm={{ ...withData('inboxStale', { onRefresh }) }} />, EXPANDED);
     const pane = screen.getByTestId('messages.list-pane');
-    expect(pane.textContent).toContain('No connection. This may be out of date.');
+    expect(pane.textContent).toContain('No connection.');
     fireEvent.click(within(pane).getByTestId('messages.offline-retry'));
     expect(onRefresh).toHaveBeenCalledTimes(1);
     // On a phone the screen's own line says it.
     drawView(<InboxScreenView vm={{ ...withData('inboxStale', { onRefresh }) }} />);
-    expect(screen.getByTestId('messages.inbox-screen').textContent).toContain(
-      'No connection. This may be out of date.',
-    );
+    expect(screen.getByTestId('messages.inbox-screen').textContent).toContain('No connection.');
     fireEvent.click(screen.getByTestId('messages.inbox-screen-offline-retry'));
     expect(onRefresh).toHaveBeenCalledTimes(2);
     // Up to date, neither says so.

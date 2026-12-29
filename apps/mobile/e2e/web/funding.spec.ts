@@ -11,24 +11,22 @@ import {
 } from '@citizenrun/shared';
 import type { MoneyRow } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Locator, Page, Response } from '@playwright/test';
-import { z } from 'zod';
+import type { APIRequestContext, APIResponse, Page, Response } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { operationPath } from './helpers/api.ts';
-import { t } from './helpers/catalog.ts';
+import { apiHeaders, operationPath } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
 import {
   FUNDING_USERS,
   FundingFactsSchema,
   amountToken,
+  committeeLinkId,
   excludedRowKeys,
   fecLink,
   formatPercent,
   moneyRowId,
   pickFundingPerson,
-  receiptId,
   resetRunReports,
 } from './helpers/funding.ts';
 import type { FundingPick, PickedRow } from './helpers/funding.ts';
@@ -37,13 +35,13 @@ import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-funding, steps 1 to 9 of the funding journey on the seeded stack, whose seed loads the
 // sample money folder and turns Funding on (D-577 item 3, D-581). Logged out: the section inline
-// on an unclaimed person's page, a receipt, "Show all" in the published order, a committee's page,
+// on an unclaimed person's page, its plain rows, "Show all" in the published order, a committee's page,
 // the method's numbers, a claimed person's entry row and an office's pointers. Signed in as the
 // project's own seed user: a sourced report that holds its row at once, and a report on another
 // host that is refused. Steps 10 and 11 run in the other repository's journey (D-801). Without the
 // sample folder the journey is absent, never skipped (00 section 14.8).
 
-const { funding, person, office, committee, method, record } = SELECTORS;
+const { funding, person, office, committee, method } = SELECTORS;
 
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const REPO_ROOT = resolve(MOBILE_DIR, '../..');
@@ -58,7 +56,8 @@ const JOURNEY_TIMEOUT_MS = 300_000;
 const PAGE_ROWS = 25;
 /** A link on a host no report may cite (L-record-hold step 1). */
 const OTHER_HOST_LINK = 'https://example.com/fec/report';
-const FEC_HOSTS: ReadonlySet<string> = new Set(['docquery.fec.gov', 'www.fec.gov']);
+/** Words about how the amounts were gathered, which no section says (D-1175). */
+const NOTES = /under review|not known yet|source:|checked|how this is counted|report a/i;
 /**
  * The campaign's own Donate and Volunteer links and the "I'll help" control of a person's page
  * (06b section 8.1). The journey asserts by these ids that none stands beside the section.
@@ -74,19 +73,8 @@ const OWNER_CHECK = {
     'the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim',
 } as const;
 
-/** The office page's people and their pointers, as much of E-OFF-01's answer as step 7 reads. */
-const ListedSchema = z.object({
-  person: z.object({ slug: z.string() }),
-  fundingPointer: z.object({ cycle: z.number().nullable() }).nullable(),
-});
-const OfficePointersSchema = z.object({
-  officeholders: z.array(ListedSchema),
-  candidates: z.array(ListedSchema),
-});
-
 /** The report ids this test's run sent, and the reads of their answers still under way. */
 const runReports = new Set<string>();
-const pendingReads: Promise<void>[] = [];
 
 /** An operation's path with its one path parameter filled in. */
 function pathOf(operationId: string, value: string): string {
@@ -117,60 +105,26 @@ function answers(method: string, path: string) {
     response.request().method() === method && new URL(response.url()).pathname === path;
 }
 
-/** Keeps the id of every report a page sends, so the cleanup finds it even after a failure. */
-function collectReports(page: Page): void {
-  const path = operationPath('createRecordReport');
-  page.on('response', (response) => {
-    if (!answers('POST', path)(response) || response.status() !== 201) {
-      return;
-    }
-    pendingReads.push(
-      response.json().then(
-        (body: unknown) => {
-          const parsed = RecordReportCreatedSchema.safeParse(body);
-          if (parsed.success) {
-            runReports.add(parsed.data.id);
-          }
-        },
-        () => undefined,
-      ),
-    );
-  });
-}
-
 /** Opens the Funding tab of a person's page and waits for its rows. */
-async function openFunding(page: Page, slug: string, pick: FundingPick): Promise<void> {
+async function openFunding(page: Page, slug: string): Promise<void> {
   await page.goto(`/c/${slug}`);
   await page.getByTestId(person.tab.id('funding')).click();
-  await sectionReady(page, pick);
+  await sectionReady(page);
 }
 
 /** Waits until the person's Funding section has drawn its rows, not its loading blocks. */
-async function sectionReady(page: Page, pick: FundingPick): Promise<void> {
+async function sectionReady(page: Page): Promise<void> {
   await expect(page.getByTestId(funding.section).first()).toBeVisible();
-  await expect(
-    page.getByTestId(receiptId(pick.receiptRow.group, pick.receiptRow.index)),
-  ).toBeVisible();
+  await expect(page.getByTestId(moneyRowId('campaign', 0))).toBeVisible();
 }
 
-/** Opens a picked row's detail and asks to report it; resolves with the report sheet. */
-async function openReport(page: Page, picked: PickedRow): Promise<Locator> {
-  await page.getByTestId(receiptId(picked.group, picked.index)).click();
-  const detail = page.getByTestId(funding.detail);
-  await expect(detail).toBeVisible();
-  await detail.getByTestId(funding.detailReport.id('report')).click();
-  const sheet = page.getByTestId(record.reportSheet);
-  await expect(sheet).toBeVisible();
-  return sheet;
-}
-
-/** Chooses "wrong value", types the link and sends; resolves with the API's answer. */
-async function sendReport(page: Page, sheet: Locator, link: string): Promise<Response> {
-  await sheet.getByTestId(record.reportSheetReason.id('wrong_value')).click();
-  await sheet.getByTestId(record.reportSheetPart.id('source')).fill(link);
-  const answered = page.waitForResponse(answers('POST', operationPath('createRecordReport')));
-  await sheet.getByTestId(record.reportSheetPart.id('send')).click();
-  return answered;
+/** Sends a report of a picked row as the page's account; the app itself has no control for it. */
+async function sendReport(page: Page, picked: PickedRow, link: string): Promise<APIResponse> {
+  const { targetType, targetKey } = picked.row.reportTarget;
+  return page.request.post(operationPath('createRecordReport'), {
+    headers: await apiHeaders(page),
+    data: { targetType, targetKey, reason: 'wrong_value', sourceUrl: link },
+  });
 }
 
 /** The row of the person's current answer with the key given. */
@@ -187,8 +141,7 @@ async function currentRow(
 }
 
 function registerJourney(): void {
-  test.afterEach(async () => {
-    await Promise.all(pendingReads.splice(0));
+  test.afterEach(() => {
     const ids = [...runReports];
     runReports.clear();
     resetRunReports(ids);
@@ -214,7 +167,7 @@ function registerJourney(): void {
       await freezeClock(page);
 
       await test.step('1: the section stands in its tab, with nothing of it in the HTML', async () => {
-        await openFunding(page, slug, pick);
+        await openFunding(page, slug);
         for (const id of [...Object.values(SOLICITING), person.fundingEntry]) {
           await expect(page.getByTestId(id), id).toHaveCount(0);
         }
@@ -233,35 +186,18 @@ function registerJourney(): void {
         await shot(page, 'funding-inline');
       });
 
-      await test.step('2: a receipt opens its detail with nofollow links to the FEC', async () => {
-        const { receiptRow } = pick;
-        await page.getByTestId(receiptId(receiptRow.group, receiptRow.index)).click();
-        const detail = page.getByTestId(funding.detail);
-        await expect(detail).toBeVisible();
-        await expect(detail).toContainText(receiptRow.row.committee.nameAsFiled);
-        const links = await detail.locator('a[href]').evaluateAll((anchors) =>
-          anchors.map((anchor) => ({
-            href: anchor.getAttribute('href') ?? '',
-            rel: anchor.getAttribute('rel') ?? '',
-          })),
+      await test.step('2: a row says who gave what, and nothing of where it was read', async () => {
+        const section = page.getByTestId(funding.section).first();
+        const [first] = pick.campaignPage;
+        await expect(section).toContainText(
+          first?.committee.name ?? pick.committeeRow.row.committee.name,
         );
-        const fec = links.filter((link) => {
-          try {
-            return FEC_HOSTS.has(new URL(link.href).hostname);
-          } catch {
-            return false;
-          }
-        });
-        expect(fec.length, 'the detail links the FEC').toBeGreaterThan(0);
-        for (const link of fec) {
-          const rel = link.rel.split(/\s+/);
-          expect(rel, link.href).toContain('nofollow');
-          expect(rel, link.href).toContain('noopener');
-        }
-        await expectNoA11yViolations(page);
-        await shot(page, 'funding-receipt');
-        await page.keyboard.press('Escape');
-        await expect(detail).toBeHidden();
+        await expect(section).not.toContainText(NOTES);
+        const hosts = await section
+          .locator('a[href^="http"]')
+          .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href') ?? ''));
+        expect(hosts, 'no link leaves the app').toEqual([]);
+        await shot(page, 'funding-rows');
       });
 
       await test.step('3: "Show all" lists 25 rows in the published order', async () => {
@@ -273,12 +209,14 @@ function registerJourney(): void {
         expect(response.status(), 'E-FND-02 answers').toBe(200);
         const { items } = MoneyRowPageSchema.parse(await response.json());
         expect(items.length, 'E-FND-02 sends its first page').toBe(PAGE_ROWS);
-        for (const [n, item] of items.entries()) {
+        // A row that is held is not drawn, and the next one has its place.
+        const drawn = items.filter((item) => !item.underReview);
+        for (const [n, item] of drawn.entries()) {
           await expect(page.getByTestId(moneyRowId('campaign', n))).toContainText(
             item.committee.name,
           );
         }
-        await expect(page.getByTestId(moneyRowId('campaign', PAGE_ROWS))).toHaveCount(0);
+        await expect(page.getByTestId(moneyRowId('campaign', drawn.length))).toHaveCount(0);
         await expect(page.getByTestId(funding.showMore.id('campaign'))).toBeVisible();
         await expectNoA11yViolations(page);
         await shot(page, 'funding-show-all');
@@ -290,10 +228,7 @@ function registerJourney(): void {
         if (fecId === null) {
           throw new Error('The picked committee row has no FEC id');
         }
-        await page.getByTestId(receiptId(committeeRow.group, committeeRow.index)).click();
-        const detail = page.getByTestId(funding.detail);
-        await expect(detail).toBeVisible();
-        await detail.getByTestId(funding.detailCommittee.id('committee')).click();
+        await page.getByTestId(committeeLinkId(committeeRow.group, committeeRow.index)).click();
         await expect
           .poll(() => new URL(page.url()).pathname, { message: 'the committee page opens' })
           .toBe(`/committees/${fecId}`);
@@ -310,15 +245,8 @@ function registerJourney(): void {
         await shot(page, 'funding-committee');
       });
 
-      await test.step('5: "How this is counted" shows the method\'s numbers', async () => {
-        await openFunding(page, slug, pick);
-        await page.getByTestId(funding.methodLink).click();
-        await expect
-          .poll(() => {
-            const url = new URL(page.url());
-            return `${url.pathname}${url.hash}`;
-          })
-          .toBe('/how-we-count#money');
+      await test.step('5: the method page keeps its address and its numbers', async () => {
+        await page.goto('/how-we-count#money');
         await expect(page.getByTestId(method.section.id('money'))).toBeVisible();
         const answered = await anon.request.get(operationPath('getMoneyMethod'));
         expect(answered.status(), 'E-FND-04 answers').toBe(200);
@@ -378,80 +306,50 @@ function registerJourney(): void {
         }
         const answered = await anon.request.get(pathOf('getOffice', officeSlug));
         expect(answered.status(), 'E-OFF-01 answers').toBe(200);
-        const listed = OfficePointersSchema.parse(await answered.json());
-        const expected = [...listed.officeholders, ...listed.candidates]
-          .filter((each) => each.fundingPointer !== null)
-          .map((each) => `/c/${each.person.slug}/funding`)
-          .sort();
-        expect(expected.length, 'the office lists a person with a pointer').toBeGreaterThan(0);
         await page.goto(`/office/${officeSlug}`);
-        await expect(page.getByTestId(office.dealLine)).toBeVisible();
-        const pointers = page.getByTestId(office.fundingPointer);
-        await expect(pointers).toHaveCount(expected.length);
-        const texts = await pointers.allInnerTexts();
-        expect(new Set(texts).size, 'every pointer reads the same').toBe(1);
-        const hrefs = await pointers.evaluateAll((elements) =>
-          elements.map((element) => (element.closest('a') ?? element).getAttribute('href') ?? ''),
-        );
-        expect(hrefs.map((href) => new URL(href, page.url()).pathname).sort()).toEqual(expected);
+        await expect(page.getByTestId(office.now)).toBeVisible();
+        // The people are named there; their money is on their own pages.
+        await expect(page.locator(`[href$="/funding"]`)).toHaveCount(0);
         await expectNoA11yViolations(page);
-        await shot(page, 'funding-office-pointers');
+        await shot(page, 'funding-office');
       });
 
       const userPage = await user.newPage();
-      collectReports(userPage);
       await freezeClock(userPage);
 
-      await test.step('8: a sourced report holds its row at once', async () => {
+      await test.step('8: a held row leaves the page', async () => {
         const { reportRow } = pick;
         await userPage.goto(`/c/${slug}/funding`);
-        await expect(userPage.getByTestId(funding.screen)).toBeVisible();
-        await sectionReady(userPage, pick);
-        const origin = await userPage.evaluate(() => performance.timeOrigin);
-        const sheet = await openReport(userPage, reportRow);
-        const response = await sendReport(userPage, sheet, fecLink(reportRow.row));
+        await sectionReady(userPage);
+        const response = await sendReport(userPage, reportRow, fecLink(reportRow.row));
         expect(response.status(), 'E-REC-05 accepts the report').toBe(201);
         const created = RecordReportCreatedSchema.parse(await response.json());
         runReports.add(created.id);
         expect(created.held, 'the row is held at once').toBe(true);
-        await expect(sheet.getByTestId(record.reportSheetPart.id('sent'))).toHaveText(
-          t('record:ui.report.sentTitle'),
+        await userPage.reload();
+        await expect(userPage.getByTestId(funding.section).first()).toBeVisible();
+        await expect(userPage.getByTestId(funding.group.id(reportRow.group))).not.toContainText(
+          reportRow.row.committee.name,
         );
-        await expect(sheet).toContainText(t('record:ui.report.sentHeld'));
-        await sheet.getByTestId(record.reportSheetPart.id('done')).click();
-        await expect(sheet).toBeHidden();
-        const row = userPage.getByTestId(moneyRowId(reportRow.group, reportRow.index));
-        await expect(row.getByTestId(funding.underReview)).toBeVisible();
-        const cents = reportRow.row.amountCents;
-        if (cents !== null) {
-          await expect(row).not.toContainText(amountToken(cents));
-        }
-        expect(await userPage.evaluate(() => performance.timeOrigin), 'no reload').toBe(origin);
         await expectNoA11yViolations(userPage);
-        await shot(userPage, 'funding-under-review');
+        await shot(userPage, 'funding-held');
       });
 
       await test.step('9: a report citing another host is refused and holds nothing', async () => {
         const { refusedRow } = pick;
-        const sheet = await openReport(userPage, refusedRow);
-        const response = await sendReport(userPage, sheet, OTHER_HOST_LINK);
+        const response = await sendReport(userPage, refusedRow, OTHER_HOST_LINK);
         expect(response.status(), 'E-REC-05 refuses the report').toBe(422);
         const refused = ErrorEnvelopeSchema.parse(await response.json());
         expect(refused.error.code).toBe('source_not_official');
-        await expect(
-          sheet.getByTestId(record.reportSheetPart.id('source')),
-        ).toHaveAccessibleDescription(new RegExp(escapeRegExp(t('errors:source_not_official'))));
-        await expectNoA11yViolations(userPage);
-        await shot(userPage, 'funding-source-refused');
-        await userPage.keyboard.press('Escape');
-        await expect(sheet).toBeHidden();
-        const row = userPage.getByTestId(moneyRowId(refusedRow.group, refusedRow.index));
+        await userPage.reload();
+        // The row before it is held and left the list, so its place is another one.
+        const group = userPage.getByTestId(funding.group.id(refusedRow.group));
         const cents = refusedRow.row.amountCents;
         if (cents === null) {
           throw new Error('The refused row has no amount');
         }
-        await expect(row).toContainText(amountToken(cents));
-        await expect(row.getByTestId(funding.underReview)).toHaveCount(0);
+        await expect(group).toContainText(refusedRow.row.committee.name);
+        await expect(group).toContainText(amountToken(cents));
         const now = await currentRow(anon.request, pick, refusedRow.row.key);
         expect(now?.underReview, 'E-FND-01 shows the row').toBe(false);
         await expectNoA11yViolations(userPage);

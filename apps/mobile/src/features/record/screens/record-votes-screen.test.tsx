@@ -147,13 +147,7 @@ describe('RecordVotesScreenView', () => {
   it('a vote worked out from the result never reads as recorded, in the row or in its detail', () => {
     draw(fixtures.recordVotesWorkedOut);
     expect(row(0).textContent).toContain('Voted yes, worked out from the result');
-    expect(row(0).getAttribute('aria-label')).toContain(
-      'Voted yes, worked out from the result The record does not say how each member voted.',
-    );
-    expect(screen.getByTestId('votes.row-0-worked-out').textContent).toBe(
-      'The record does not say how each member voted.',
-    );
-    expect(screen.queryByTestId('votes.row-1-worked-out')).toBeNull();
+    expect(row(0).getAttribute('aria-label')).toContain('Voted yes, worked out from the result');
     expect(row(1).textContent).not.toContain('worked out');
     expect(row(2).textContent).toContain('Absent, taken from the attendance');
     // The counts of a worked-out roll call are not the record's: its result stands alone.
@@ -164,35 +158,17 @@ describe('RecordVotesScreenView', () => {
     expect(row(1).textContent).toContain('4 yes, 3 no. Result: Passed.');
     fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
     const dialog = screen.getByTestId('votes.detail');
-    expect(screen.getByTestId('votes.detail-worked-out').textContent).toContain(
-      'This vote is worked out from the result and who was present.',
-    );
-    expect(dialog.textContent).toContain('This vote is wrong');
+    expect(dialog.textContent).toContain('Official record');
+    expect(dialog.textContent).not.toMatch(/does not say|report a|is wrong|label|model/i);
     expect(dialog.textContent).not.toContain('recorded');
   });
 
-  it('a held vote keeps what it was on, with the notice in place of the vote', () => {
+  it('a held vote is not drawn, and the others keep their ids', () => {
     draw(fixtures.recordVotesHeld);
-    expect(screen.getByTestId('votes.row-0-under-review').textContent).toBe('Under review');
-    expect(row(0).textContent).not.toMatch(/Voted (?:yes|no)/u);
+    expect(screen.queryByTestId('votes.row-0')).toBeNull();
     expect(row(1).textContent).toContain('Voted yes');
-  });
-
-  it('the detail of a vote with no topic has its page and its report, and names no label', () => {
-    const vm = readyOf(fixtures.recordVotesCouncil);
-    const onOpen = vi.fn<RecordVotesReadyData['report']['onOpen']>();
-    draw(withData(vm, { report: { ...vm.data.report, onOpen } }));
-    fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
-    const dialog = screen.getByTestId('votes.detail');
-    expect(dialog.textContent).toContain('The measure');
-    expect(dialog.textContent).not.toMatch(/label|model/iu);
-    fireEvent.click(screen.getByTestId('votes.detail-report-vote'));
-    const sent = vm.data.votes.items[0];
-    expect(onOpen).toHaveBeenCalledWith({
-      targetType: 'member_vote',
-      targetKey: sent?.reportTargets[0]?.targetKey,
-      subject: sent?.measure.identifier,
-    });
+    expect(screen.getByTestId('votes.list').textContent).not.toMatch(/under review/i);
+    expect(screen.queryByTestId('votes.newer-lines')).toBeNull();
   });
 
   it('opened at a vote: it says so, focus is on that vote, and a link leads to the newest', () => {

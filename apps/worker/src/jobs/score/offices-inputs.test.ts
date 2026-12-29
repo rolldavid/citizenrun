@@ -75,6 +75,8 @@ function electionRow(
     filing_opens: null,
     filing_deadline: filingDeadline,
     filing_deadline_time: null,
+    deadline_conflict: null,
+    window_tracks: null,
     turnout_class: kind === 'primary' ? 'primary' : 'midterm_general',
     elects_outright: electsOutright,
     track_id: null,

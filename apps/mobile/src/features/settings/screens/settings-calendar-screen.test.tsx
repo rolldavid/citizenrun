@@ -323,7 +323,7 @@ describe('SettingsCalendarScreenView', () => {
       ...withData(fixtures.calendarStale, { onRotate, onDisable }),
       stale: true,
     });
-    expect(stale.textContent).toContain('No connection. This may be out of date.');
+    expect(stale.textContent).toContain('No connection.');
     expect(stale.textContent).toContain('Your calendar link is on.');
     for (const testID of ['settings.calendar-rotate', 'settings.calendar-disable']) {
       const button = screen.getByTestId(testID);

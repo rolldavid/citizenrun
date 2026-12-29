@@ -144,4 +144,18 @@ describe('evaluateUnprovedSeats', () => {
     expect(report.totals.provedSeats).toBe(5);
     expect(report.alarms).toEqual([]);
   });
+
+  it('counts boards without a known term start date apart and never guesses them', () => {
+    const report = evaluateUnprovedSeats([], '2027-02-15', {
+      unknownTermStartOffices: 42,
+      unknownTermStartSeats: 180,
+    });
+    expect(report.totals.unknownTermStartOffices).toBe(42);
+    expect(report.totals.unknownTermStartSeats).toBe(180);
+    expect(report.totals.unprovedSeats).toBe(0);
+    const markdown = unprovedSeatLines(report).join('\n');
+    expect(markdown).toContain(
+      'Counted apart without a known term start date: 180 seats across 42 offices',
+    );
+  });
 });

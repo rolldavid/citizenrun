@@ -7,7 +7,7 @@ import { HeaderLoading, QUIET_BLOCK } from '@/features/profile/components/header
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { usePersonPage } from '@/features/profile/components/person-page-loader';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
-import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
+import { PersonSectionLoading } from '@/features/profile/components/person-section-loading';
 import { errorSentence, usePersonT } from '@/features/profile/components/use-person-t';
 import { useTakeOver } from '@/features/profile/components/use-take-over';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
@@ -23,15 +23,14 @@ import { size, space } from '@/ui/tokens';
 export type PersonScreenProps = { slug: string };
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-// The loading blocks stand where the header and the first posts will.
+// The loading blocks stand where the header and the first section will.
 const LOADING_ASIDE: ViewStyle = { gap: space.x3 };
 const LOADING_TOP: ViewStyle = { paddingTop: space.x3 };
 const LOADING_TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
-const LOADING_GRID: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
-const LOADING_GRID_UNDER_OFFICE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
-const LOADING_NOTES: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+const LOADING_SECTION: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
+const LOADING_SECTION_UNDER_TABS: ViewStyle = { paddingBottom: space.x12 };
+const LOADING_ACTION: ViewStyle = { paddingTop: space.x3 };
 const LOADING_TABS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x3 };
-const LOADING_SOURCE: ViewStyle = { height: size.target, justifyContent: 'center' };
 /** Back from a person's page: where the viewer came from, or Home on a direct load. */
 function leave(): void {
   goBack('/');
@@ -60,28 +59,23 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
 }
 
 /**
- * What stands between the header and the posts where no column stands beside them: the notes, the
- * main action, the tabs, and the office with the line of its source.
+ * What stands between the header and the first section where no column stands beside them: the
+ * main action and the tabs.
  */
-function OverPostsLoading(): JSX.Element {
+function ActionsLoading(): JSX.Element {
   return (
-    <View {...QUIET_BLOCK} testID={PERSON_TEST_IDS.loadingOverPosts}>
-      <View style={LOADING_NOTES}>
-        <Skeleton shape="line" lines={2} />
+    <View {...QUIET_BLOCK} testID={PERSON_TEST_IDS.loadingActions}>
+      <View style={LOADING_ACTION}>
+        <Skeleton shape="block" height={size.button} />
       </View>
-      <Skeleton shape="block" height={size.button} />
       <View style={LOADING_TABS}>
         <Skeleton shape="block" height={size.target} />
-      </View>
-      <Skeleton shape="block" height={size.listRowMin} />
-      <View style={LOADING_SOURCE}>
-        <Skeleton shape="line" />
       </View>
     </View>
   );
 }
 
-/** The page while it loads: blocks in the shape of the header, then of the first posts. */
+/** The page while it loads: blocks in the shape of the header, then of the first section. */
 function PersonLoading(): JSX.Element {
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
@@ -94,7 +88,6 @@ function PersonLoading(): JSX.Element {
       appBar={compact ? { variant: 'screen', title: null, onBack: leave } : null}
       aside={
         <View {...QUIET_BLOCK} style={LOADING_ASIDE}>
-          <Skeleton shape="block" height={size.listRowMin} />
           <Skeleton shape="block" height={size.mapCardWide + size.target} />
         </View>
       }
@@ -102,10 +95,14 @@ function PersonLoading(): JSX.Element {
     >
       <View style={compact ? LOADING_TOP : LOADING_TOP_NO_BAR}>
         <HeaderLoading avatar="candidate" />
-        {expanded ? null : <OverPostsLoading />}
+        {expanded ? null : <ActionsLoading />}
       </View>
-      <View style={expanded ? LOADING_GRID : LOADING_GRID_UNDER_OFFICE}>
-        <PostGridLoading quiet={true} testID={PERSON_TEST_IDS.postGrid} />
+      <View
+        {...QUIET_BLOCK}
+        style={expanded ? LOADING_SECTION : LOADING_SECTION_UNDER_TABS}
+        testID={PERSON_TEST_IDS.sectionLoading}
+      >
+        <PersonSectionLoading />
       </View>
     </Screen>
   );

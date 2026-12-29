@@ -305,6 +305,8 @@ const ROTATIONS: ReadonlyMap<string, Rotation> = new Map([
 ]);
 
 const COMMISSION_KEY = /^([a-z]+)-commissioner-district-([1-3])$/;
+const COMMISSION_SLUG = /^nh-([a-z]+)-county-commissioner-district-([1-3])$/;
+const COMMISSION_TITLE = /^([A-Za-z]+)\s+County\s+Commissioner,\s*District\s+([1-3])$/i;
 
 /** The district given the four-year term at the general election of `year` (year >= base). */
 function fourYearDistrict(r: Rotation, year: number): number {
@@ -328,6 +330,57 @@ function commissionElected(
   const elected =
     year === r.base ? r.baseElected.includes(district) : fourYearDistrict(r, year - 2) !== district;
   return { elected, citation: r.citation };
+}
+
+/**
+ * Statutory term length (2 or 4 years) for a rotating New Hampshire county commissioner district
+ * elected at the general election of `year` under RSA 653:1, VI(b) and (d)-(j). Returns null when
+ * the key/slug does not identify a rotating commissioner seat or that district was not elected in
+ * `year`.
+ */
+export function nhCountyCommissionerTermYears(
+  templateKeyOrSlug: string,
+  year: number,
+): 2 | 4 | null {
+  if (!Number.isInteger(year) || year % 2 !== 0) return null;
+  const match = COMMISSION_KEY.exec(templateKeyOrSlug) ?? COMMISSION_SLUG.exec(templateKeyOrSlug);
+  const county = match?.[1];
+  const r = county === undefined ? undefined : ROTATIONS.get(county);
+  if (match === null || r === undefined || year < r.base) return null;
+  const district = Number(match[2]);
+  const elected =
+    year === r.base ? r.baseElected.includes(district) : fourYearDistrict(r, year - 2) !== district;
+  if (!elected) return null;
+  return fourYearDistrict(r, year) === district ? 4 : 2;
+}
+
+/**
+ * Resolves the statutory term length (2 or 4 years) for a New Hampshire county commissioner
+ * office elected in `cycleYear`, falling back to `fallback` for non-rotating seats (Hillsborough
+ * and Strafford) or other offices.
+ */
+export function nhCountyCommissionerTermYearsForOffice(
+  office: {
+    readonly state: string;
+    readonly officeTypeId: string;
+    readonly slug: string;
+    readonly title: string;
+  },
+  cycleYear: number,
+  fallback: number | null,
+): number | null {
+  if (office.state !== STATE || office.officeTypeId !== 'county-commission') {
+    return fallback;
+  }
+  const fromSlug = nhCountyCommissionerTermYears(office.slug, cycleYear);
+  if (fromSlug !== null) return fromSlug;
+  const titleMatch = COMMISSION_TITLE.exec(office.title.trim());
+  if (titleMatch?.[1] !== undefined && titleMatch[2] !== undefined) {
+    const key = `${titleMatch[1].toLowerCase()}-commissioner-district-${titleMatch[2]}`;
+    const fromTitle = nhCountyCommissionerTermYears(key, cycleYear);
+    if (fromTitle !== null) return fromTitle;
+  }
+  return fallback;
 }
 
 /** The general election's citation and whether the office is elected in `year` (an even year). */

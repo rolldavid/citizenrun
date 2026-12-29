@@ -954,6 +954,12 @@ export const UnitOverrideSchema = z
       .string()
       .regex(/^\d{3}$/, 'not a three-digit FIPS county code')
       .optional(),
+    // Additional three-digit FIPS county codes for a multi-county special district tied to more than one county.
+    extra_fips_counties: z
+      .array(z.string().regex(/^\d{3}$/, 'not a three-digit FIPS county code'))
+      .min(1)
+      .max(20)
+      .optional(),
     // The unit's place code in the TIGER vintage in use, where the listing has an older one (D-887).
     fips_place: z
       .string()
@@ -986,12 +992,14 @@ export const UnitOverrideSchema = z
       row.website !== undefined ||
       row.name !== undefined ||
       row.fips_state !== undefined ||
+      row.fips_county !== undefined ||
+      row.extra_fips_counties !== undefined ||
       row.fips_place !== undefined ||
       row.add !== undefined ||
       row.exclude !== undefined ||
       row.active !== undefined ||
       row.ended_on !== undefined,
-    'an override sets website, name, fips_state, fips_place, add, exclude, active or ended_on',
+    'an override sets website, name, fips_state, fips_county, extra_fips_counties, fips_place, add, exclude, active or ended_on',
   )
   .refine(
     (row) => !(row.add === true && row.exclude === true),
@@ -2392,6 +2400,7 @@ export const SpecialElectionTargetSchema = z
       .string()
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
       .optional(),
+    all_seats: z.boolean().optional(),
   })
   .refine(
     (target) =>
@@ -2448,7 +2457,7 @@ export const SpecialElectionEntrySchema = z
     term_end: CalendarDateSchema.nullable().default(null),
     seats: z.int().min(1).max(100).nullable().default(null),
     target: SpecialElectionTargetSchema,
-    filing: z.array(SpecialElectionFilingSchema).min(1).max(5),
+    filing: z.array(SpecialElectionFilingSchema).max(5).default([]),
     source_url: SafeUrlSchema,
     quote: text(2000),
     rule_citation: text(300).nullable().default(null),
@@ -2980,6 +2989,7 @@ export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line'
 export type CountyTermDateOrder = (typeof COUNTY_TERM_DATE_ORDERS)[number];
 
 export const COUNTY_DIRECTORY_UNIT_KINDS = [
+  'county',
   'city',
   'town',
   'village',

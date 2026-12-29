@@ -7,6 +7,7 @@ import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { DeadLetterSource } from './boss.ts';
 import type { WorkerEnv } from './env.ts';
 import { createWorkerAi } from './lib/ai.ts';
+import { dbForJob } from './lib/db.ts';
 import { ClassifierError } from './lib/media/classifier.ts';
 import type { ImageClassifier } from './lib/media/classifier.ts';
 import { matchKnownMaterial } from './lib/media/known-material.ts';
@@ -36,7 +37,7 @@ export type JobContext = {
   signal: AbortSignal;
   /** The worker's logger with `job` and `jobId` on every line. */
   log: Logger;
-  /** The app pool (D-138). */
+  /** The app pool (D-138); without just-in-time compilation for the jobs of notices. */
   db: Db;
   enqueue: Enqueue;
   /**
@@ -158,7 +159,7 @@ export function createJobContext(
     now: () => runtime.clock.now(),
     signal: runtime.abort.signal,
     log: runtime.logger.child({ job: job.name, jobId: job.id }),
-    db: runtime.db,
+    db: dbForJob(runtime.db, job.name),
     enqueue: runtime.enqueue,
     storage: {
       backups: runtime.storage.backups,

@@ -174,7 +174,7 @@ export function createHub(deps: {
   async function sendNotificationCount(userId: string, reader: NoticeReader): Promise<void> {
     let unreadNotifications: number;
     try {
-      unreadNotifications = await countUnreadNotifications(db, userId, flags, reader);
+      unreadNotifications = await countUnreadNotifications(db, userId, flags, now(), reader);
     } catch (error) {
       logger.warn('realtime.count_failed', {
         userId,

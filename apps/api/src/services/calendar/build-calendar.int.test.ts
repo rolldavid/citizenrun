@@ -274,7 +274,7 @@ describe('buildCalendarBody', () => {
     expect(sequenceOf(after)).toBe(sequenceOf(before));
   });
 
-  it('source and caution', async () => {
+  it('source, and no caution', async () => {
     const { declaration, slug } = await nonpartisanDeclaration();
     const { declaration: noTime } = await nonpartisanDeclaration({ closesTime: null });
     const officePage = `${testApp.deps.env.PUBLIC_URL}/office/${slug}`;
@@ -283,18 +283,18 @@ describe('buildCalendarBody', () => {
       const deadline = eventOf(body, declaration.id, 'deadline');
       expect(lineOf(deadline, 'URL')).toMatch(/[;:]https:\/\/example\.test\/fixture-source$/);
       expect(lineOf(deadline, 'DESCRIPTION')).toBe(
-        `DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}\\n${confirmLine}`,
+        `DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}`,
       );
       // The election date has no proof of its own: the office page stands in for the source.
       const election = eventOf(body, declaration.id, 'election');
       expect(lineOf(election, 'URL').endsWith(officePage)).toBe(true);
       expect(lineOf(election, 'DESCRIPTION')).toContain(officePage);
       expect(lineOf(eventOf(body, noTime.id, 'deadline'), 'DESCRIPTION')).toBe(
-        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}\\n${confirmLine}`,
+        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}`,
       );
       for (const kind of ['opens', 'deadline', 'petition', 'election']) {
         const description = lineOf(eventOf(body, declaration.id, kind), 'DESCRIPTION');
-        expect(description).toContain(confirmLine);
+        expect(description).not.toContain(confirmLine);
         expect(description).toContain(kind === 'election' ? officePage : SOURCE);
       }
     });
@@ -350,6 +350,32 @@ describe('buildCalendarBody', () => {
       expect(none).not.toContain('BEGIN:VEVENT');
       expect(none).toContain('BEGIN:VCALENDAR');
     });
+  });
+
+  it('a closing day two sources give differently has no entry', async () => {
+    const { declaration, trackId } = await nonpartisanDeclaration();
+    const { db } = testApp.deps;
+    const uids = async () =>
+      unfold(await bodyOf([declaration]))
+        .split('\r\n')
+        .filter((line) => line.startsWith('UID:'))
+        .map((line) => line.slice(`UID:${declaration.id}-`.length).split('@')[0]);
+    expect(await uids()).toContain('deadline');
+    const dispute = (track: string) =>
+      db.execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'track', ${track}::text, 'field', 'closes_on',
+                'computed', jsonb_build_object('value', '2027-03-05', 'rule_citation', 'Fixture Code 1-2'),
+                'scraped', jsonb_build_object('value', '2027-03-08')))
+            where id = (select election_id from filing_tracks where id = ${trackId}::uuid)`,
+      );
+    // A dispute about another track takes no entry away.
+    await dispute('write_in');
+    expect(await uids()).toContain('deadline');
+    await dispute('nonpartisan');
+    const kinds = await uids();
+    expect(kinds).not.toContain('deadline');
+    expect(kinds).toEqual(expect.arrayContaining(['opens', 'petition', 'election']));
   });
 
   it('nothing private', async () => {
@@ -659,15 +685,22 @@ describe("the declaration's own reports", () => {
       .update(financeReportDeadlines)
       .set({ retiredAt: new Date(NOW.getTime() + MINUTE_MS) })
       .where(eq(financeReportDeadlines.id, was.id));
-    await db
-      .insert(financeReportDeadlines)
-      .values(reportRow(state, level, '2099-10-25', { calendarAgrees: false }));
+    await db.insert(financeReportDeadlines).values(reportRow(state, level, '2099-10-25'));
     const body = await bodyOf([declaration]);
     expect(count(body, 'SUMMARY:Fixture pre-general report')).toBe(1);
     const moved = eventOf(body, declaration.id, kind);
     expect(moved).toContain('DTSTART;VALUE=DATE:20991025');
     expect(sequenceOf(moved)).toBe(sequenceOf(first) + 1);
-    expect(lineOf(moved, 'DESCRIPTION')).toContain("The agency's own calendar gives another day.");
+  });
+
+  it("one the agency's own calendar gives differently is no entry", async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const { state, level } = await placeOf(declaration.officeId);
+    await db
+      .insert(financeReportDeadlines)
+      .values(reportRow(state, level, '2099-10-25', { calendarAgrees: false }));
+    expect(await bodyOf([declaration])).not.toContain('SUMMARY:Fixture pre-general report');
   });
 
   it('two due dates of one rule have two ids', async () => {

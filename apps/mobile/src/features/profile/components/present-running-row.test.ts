@@ -117,10 +117,10 @@ describe('presentRunningRow', () => {
       t,
       { locale: 'en', now: TWENTY_DAYS_BEFORE },
     );
-    expect(unknown.deadline).toBe('Filing deadline not known yet');
+    expect(unknown.deadline).toBe('Filing closes: date unavailable');
   });
 
-  it('gives the filing deadline once, and keeps the rest of the way onto the ballot', () => {
+  it('gives the filing deadline once, and leaves the fee to the plan', () => {
     const ballot = {
       deadline: { date: '2027-03-05', time: null, timezone: 'America/New_York' },
       feeCents: 2500,
@@ -132,10 +132,11 @@ describe('presentRunningRow', () => {
       presentRunningRow(runningEntry(declarationOf(PRIVATE, { ...TREASURER, ...office })), t, at);
     const row = rowOf({ winLine });
     expect(row.deadline).toBe('Closes Fri, Mar 5');
-    expect(row.win).toContain('$25 fee');
-    expect(row.win).not.toContain('File by');
+    expect(row.win).toBeNull();
     // Where the closing line has no date, the win line keeps the one it was sent.
-    expect(rowOf({ winLine, filingDeadline: null }).win).toContain('File by');
+    const undated = rowOf({ winLine, filingDeadline: null }).win;
+    expect(undated).toContain('File by');
+    expect(undated).not.toContain('$25');
   });
 
   it('Opens the run plan', () => {

@@ -61,7 +61,7 @@ We use data to run the service: to show you the offices and people on your ballo
 
 - Campaign finance filings name individual donors. Our data jobs read the filings to add up totals, and sort contributions by the employer and occupation each donor reported. We never show or list an individual donor's name, and we show no amount or count for fewer than five individuals.
 - Some pages show a short summary of a person's record on an issue. An AI model wrote it from the votes, bills and statements it cites, and it is marked as written by AI.
-- If a vote, an amount or a label is wrong, anyone signed in can use Report a problem. Officials, candidates and political committees can ask for a correction or a removal on the [Support](/support) page.
+- If a vote, an amount or a label is wrong, officials, candidates and political committees can ask for a correction or a removal on the [Support](/support) page.
 
 ## Who receives data
 

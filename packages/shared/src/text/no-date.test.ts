@@ -17,18 +17,15 @@ const text = (noDate: Partial<NoDate>, kind: Kind = 'township', name = 'Wren tow
     'en',
   );
 const window = (from: string, to: string) =>
-  text({ reason: 'window', from, to }, 'special_district')?.line;
+  text({ reason: 'window', from, to }, 'special_district');
 
 describe('why the next election has no date', () => {
   it('says who sets the day', () => {
-    expect(text({})).toEqual({
-      line: 'The town sets its own election day',
-      sentence: "The town sets the day of this election itself. We don't know the next date yet.",
-    });
-    expect(text({}, 'special_district')?.line).toBe('The district sets its own election day');
-    expect(text({}, 'school_district')?.line).toBe('The district sets its own election day');
-    expect(text({}, 'city')?.line).toBe('Election day is set locally');
-    expect(text({}, 'township', 'Wren plantation')?.line).toBe('Election day is set locally');
+    expect(text({})).toBe('The town sets its own election day');
+    expect(text({}, 'special_district')).toBe('The district sets its own election day');
+    expect(text({}, 'school_district')).toBe('The district sets its own election day');
+    expect(text({}, 'city')).toBe('Election day is set locally');
+    expect(text({}, 'township', 'Wren plantation')).toBe('Election day is set locally');
   });
 
   it('says a window by its months where it is made of whole ones, and never as a promise', () => {
@@ -42,22 +39,14 @@ describe('why the next election has no date', () => {
     );
   });
 
-  it('says that the year, or a part of the board, is not known', () => {
-    expect(text({ reason: 'year_unknown' })?.line).toBe('Year of the next election not known yet');
-    expect(text({ reason: 'part_unknown' })?.line).toBe(
-      'Election year of part of the board not known yet',
-    );
+  it('says nothing where the year, or a part of the board, is not known', () => {
+    expect(text({ reason: 'year_unknown' })).toBeNull();
+    expect(text({ reason: 'part_unknown' })).toBeNull();
   });
 
-  it('never says that no election is planned', () => {
-    for (const reason of ['set_locally', 'year_unknown', 'part_unknown'] as const) {
-      const said = text({ reason });
-      expect(said).not.toBeNull();
-      expect(`${said?.line ?? ''} ${said?.sentence ?? ''}`).not.toMatch(
-        /\bno (?:next )?election|scheduled|planned/i,
-      );
-      expect(said?.sentence).toContain("don't know");
-    }
+  it('never says that no election is planned, or that a day is looked for', () => {
+    const said = [text({}), text({}, 'city'), window('03-01', '03-31')].join(' ');
+    expect(said).not.toMatch(/\bno (?:next )?election|scheduled|planned|don't know|not known/i);
   });
 
   it('gives nothing for an office without a reason, an older answer or a reason of a later version', () => {

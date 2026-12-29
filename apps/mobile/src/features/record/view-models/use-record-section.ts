@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
-import { links } from '@/platform/links';
 
 import { usePersonRecordQuery } from '../data/person-record';
 import { usePersonDocumentsQuery, usePersonServiceQuery } from '../data/service';
@@ -12,14 +11,12 @@ import { useViewerIssueIds } from '../data/viewer-issues';
 import { useRecordLinkShare } from '../data/share';
 import { usePersonVotesPages } from '../data/votes';
 
-import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
 import { fundingTopicHref, lensShown, lensTopics, recentVotes } from './record-section.build';
 import type { RecordLens, RecordLensValue, RecordSectionModel } from './record-section.types';
 import { voteItems } from './record-votes.build';
 import type { RecentVotes } from './record-votes.types';
 import type { ItemFocus, ReceiptShare } from './shared.types';
 import { useQuoteHistory } from './use-quote-history';
-import { useRecordReportFlow } from './use-record-report-flow';
 import { useReplyEditor } from './use-reply-editor';
 import { useStalled } from './use-stalled';
 
@@ -116,22 +113,7 @@ export function useRecordSection(input: {
     refetch: refetchRecord,
   });
 
-  // After a report that placed a hold: the record, the seats, the documents and the open quote
-  // history, read again.
-  const refetchHistory = quotes.refetch;
-  const { refetch: refetchService } = serviceQuery;
-  const { refetch: refetchDocuments } = documentsQuery;
   const { refetch: refetchVotes } = votesPages;
-  const report = useRecordReportFlow({
-    personId,
-    refetch: () => {
-      void refetchRecordQuery({ cancelRefetch: false });
-      void refetchService({ cancelRefetch: false });
-      void refetchDocuments({ cancelRefetch: false });
-      if (votesPages.data !== undefined) void refetchVotes({ cancelRefetch: false });
-      refetchHistory();
-    },
-  });
 
   const fundingHref = useCallback(
     (each: { cycle: number; committees: readonly string[] }) => fundingTopicHref(slug, each),
@@ -146,9 +128,6 @@ export function useRecordSection(input: {
     }),
     [onShare, personName],
   );
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
 
   if (!active) {
     return null;
@@ -200,16 +179,11 @@ export function useRecordSection(input: {
       votes,
       personName,
       fundingHref,
-      topicListHref,
-      quoteHistory: quotes.history,
+      quoteHistory: quotes,
       reply,
       focus,
-      report,
       share: receiptShare,
       shareMenu: share.menu,
-      onOpenLink,
-      methodHref: RECORD_METHOD_HREF,
-      coverageHref: RECORD_COVERAGE_HREF,
     },
     refreshing: recordQuery.fetchStatus === 'fetching',
     stale: !online,

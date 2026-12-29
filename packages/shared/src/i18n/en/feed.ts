@@ -67,7 +67,6 @@ export const feed = {
     // Its last words stay together, so none stands alone on a line.
     promiseVotes: 'It takes about <n>{{votes}}</n> votes\u00a0to\u00a0win.',
     promiseSource: 'That is {{office}}, {{place}}.',
-    promiseSources: '<src>See\u00a0pay\u00a0and\u00a0deadline\u00a0sources</src>.',
     promisePlain:
       'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
     exploreOffices: 'Explore offices',
@@ -82,9 +81,9 @@ export const feed = {
     countMore: 'Read how every number is made',
     countPay: 'Pay',
     countPayTitle: 'Only pay that is on record',
-    countPayBody: 'Each office page lists its sources, with the date we checked each one.',
+    countPayBody: 'Where no pay is on record, the office page shows none.',
     countDates: 'Deadlines',
-    countDatesTitle: 'Dates with their source',
+    countDatesTitle: 'No date while sources disagree',
     countGaps: 'Gaps',
     countGapsTitle: 'We say what is not known',
     countGapsBody: 'We never fill a gap with a guess, and we never show a chance of winning.',

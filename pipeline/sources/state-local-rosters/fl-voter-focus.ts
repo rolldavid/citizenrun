@@ -41,6 +41,7 @@ import type {
   DirectoryUnitKind,
   HolderName,
 } from './types.ts';
+import type { FlSpecialDistrictSeatPlan } from './fl-special-district-notices.ts';
 
 export const SOURCE_IDS = ['fl-voter-focus'] as const;
 
@@ -297,6 +298,13 @@ export type FlVoterFocusFreshnessReport = {
   readonly schoolBoard: FlVoterFocusFamilyCheck;
 };
 
+export type FlVoterFocusDistrictWinner = {
+  readonly county: string;
+  readonly districtName: string;
+  readonly seat?: string | null;
+  readonly name: string;
+};
+
 export type FlVoterFocusParseOptions = {
   readonly county: string;
   readonly sourceUrl: string;
@@ -313,6 +321,15 @@ export type FlVoterFocusParseOptions = {
    * and matching all seated winners inside that body releases a static hold.
    */
   readonly winners?: readonly FlVoterFocusExpectedWinner[];
+  /**
+   * Optional 2024/2026 Notice of General Election seat plans from `fl-special-district-notices`.
+   * When supplied, special-district seats absent from both notices (possible landowner seats) are
+   * held, and seats voted on in 2026 in non-fresh counties are held after handover until a winner
+   * list confirms the same person.
+   */
+  readonly noticePlans?: readonly FlSpecialDistrictSeatPlan[];
+  /** Optional confirmed 2026 special-district winners used to release 2026 seat holds. */
+  readonly districtWinners?: readonly FlVoterFocusDistrictWinner[];
 };
 
 export type FlVoterFocusParseResult = {
@@ -322,6 +339,8 @@ export type FlVoterFocusParseResult = {
   readonly skippedStaleCity: number;
   readonly skippedStaleCountyBoard: number;
   readonly skippedStaleSchoolBoard: number;
+  readonly skippedUnnoticedDistrictSeat: number;
+  readonly skippedStaleDistrict2026: number;
   readonly skippedVacant: number;
   readonly skippedStateOrFederal: number;
   readonly skippedStaffOrAppointed: number;
@@ -331,8 +350,11 @@ export type FlVoterFocusParseResult = {
   readonly unread: readonly string[];
 };
 
+const CLERK_OF_COURTS_RE =
+  /\b(?:clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?courts?(?:\s+and\s+comptroller)?|circuit\s+court\s+clerk)\b/iu;
+
 const STATE_OR_FEDERAL_OFFICE_RE =
-  /^(?:president|congress)$|\b(?:united\s+states\s+(?:senat(?:or|e)|representative|president)|u\.?\s*s\.?\s+(?:senat(?:or|e)|representative|congress|house|supreme\s+court)|representative\s+in\s+congress|member\s+of\s+congress|president\s+of\s+the\s+united\s+states|governor|lieutenant\s+governor|attorney\s+general|chief\s+financial\s+officer|commissioner\s+of\s+agriculture|state\s+senat(?:or|e)|state\s+(?:representative|house)|florida\s+(?:senate|house|supreme\s+court)|(?:justice\s+of\s+the\s+|state\s+)?supreme\s+court|district\s+court\s+of\s+appeals?|circuit\s+court(?!.*clerk)|state\s+attorney|public\s+defender)\b/iu;
+  /^(?:president|congress)$|\b(?:united\s+states\s+(?:senat(?:or|e)|representative|president)|u\.?\s*s\.?\s+(?:senat(?:or|e)|representative|congress|house|supreme\s+court)|representative\s+in\s+congress|member\s+of\s+congress|president\s+of\s+the\s+united\s+states|governor|lieutenant\s+governor|attorney\s+general|chief\s+financial\s+officer|commissioner\s+of\s+agriculture|state\s+senat(?:or|e)|state\s+(?:representative|house)|florida\s+(?:senate|house|supreme\s+court)|(?:justice\s+of\s+the\s+|state\s+)?supreme\s+court|district\s+court\s+of\s+appeals?|(?<!clerk\s+of\s+(?:the\s+)?)circuit\s+court(?!.*clerk)|state\s+attorney|public\s+defender)\b/iu;
 
 const VACANT_OR_PLACEHOLDER_RE =
   /^(?:vacant|vacancy|unfilled|open|open\s+seat|to\s+be\s+elected|to\s+be\s+announced|tba|tbd|none|n\/a|no\s+holder|five\s+member\s+board|seven\s+member\s+board|three\s+member\s+board|board\s+members?)$/iu;
@@ -347,14 +369,18 @@ const GLUED_OFFICE_WORD_RE =
   /([a-z])(Council(?:member|man|woman|person)?s?|Commission(?:ers?)?|Mayor|Vice\s+Mayor|Alder(?:man|woman|person)s?|Seat\b|District\b|Ward\b|Group\b)/gu;
 
 const MUNICIPAL_PREFIX_RE =
-  /^(City|Town|Village)\s+of\s+([A-Za-z][A-Za-z.' -]{1,50}?)(?:\s*[-–—,:]|\s+(?:Mayor|Council(?:member|man|woman|person)?s?|Commission(?:ers?)?|Vice|Alder|Seat|District|Ward|Group|At[- ]Large)|$)/iu;
+  /^(City|Town|Village)\s+of\s+([A-Za-z][A-Za-z.' -]{1,50}?)(?:\s*[-–—,:|]|\s+(?:Mayor|Council(?:member|man|woman|person|lor|or|mem)?s?|Commission(?:ers?)?|Comm\.?|Vice|Alder|Seat|District|Ward|Group|Grp\.?|At[- ]Large)|$)/iu;
 const MUNICIPAL_NAMED_KIND_RE =
-  /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(City|Town|Village)\s+(Council(?:member|man|woman|person)?s?|Commission(?:ers?)?|Mayor|Vice\s+Mayor|Alder(?:man|woman|person)s?)\b/iu;
+  /^([A-Za-z][A-Za-z.' -]{1,50}?)(?:,\s*|\s+)(City|Town|Village)\s+(Council(?:member|man|woman|person|lor|or|mem)?s?|Commission(?:ers?)?|Comm\.?|Mayor|Vice\s+Mayor|Alder(?:man|woman|person)s?)\b/iu;
 const MUNICIPAL_NAMED_OFFICE_RE =
-  /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(Council\s*members?|Council(?:man|woman|person)s?|Council|Mayor|Vice\s+Mayor|Alder(?:man|woman|person)s?)\b/iu;
+  /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(Council\s*members?|Council(?:man|woman|person|lor|or)s?|Council|Mayor|Vice\s+Mayor|Alder(?:man|woman|person)s?)\b/iu;
+const MUNICIPAL_COLON_RE = /^([A-Za-z][A-Za-z.' -]{1,50}?)\s*:\s*(.+)$/u;
+const MUNICIPAL_MAYOR_OF_RE = /^Mayor\s+of\s+([A-Za-z][A-Za-z.' -]{1,50})$/iu;
+const MUNICIPAL_DISTRICT_COUNCIL_RE =
+  /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(District\s*\d{1,3}[A-Za-z]?)\s+(City|Town|Village)\s+(Council(?:member)?s?|Commission(?:ers?)?)\b/iu;
 const MUNICIPAL_NAMED_COMMISSIONER_RE = /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+Commissioner\b/iu;
 const MUNICIPAL_KEYWORD_RE =
-  /\b(?:city\s+of\s+|town\s+of\s+|village\s+of\s+|city\s+council|city\s+commission(?:er)?|town\s+council|town\s+commission(?:er)?|village\s+council|village\s+commission(?:er)?|municipal|mayor|vice\s+mayor|council\s*member|alder(?:man|woman|person))\b/iu;
+  /\b(?:city\s+of\s+|town\s+of\s+|village\s+of\s+|city\s+council|city\s+commission(?:er)?|town\s+council|town\s+commission(?:er)?|village\s+council|village\s+commission(?:er)?|municipal|mayor|vice\s+mayor|council\s*member|council\s*mem\b|councill?or|alder(?:man|woman|person))\b/iu;
 const MANATEE_MUNICIPALITIES_RE =
   /\b(?:bradenton|palmetto|holmes\s+beach|anna\s+maria|bradenton\s+beach|longboat\s+key)\b/iu;
 
@@ -379,7 +405,7 @@ const FL_PROPER_VILLAGE_SUFFIX_PREFIXES: ReadonlySet<string> = new Set([
 const SCHOOL_OFFICE_RE =
   /\b(?:school\s+board|board\s+of\s+education|superintendent\s+of\s+schools)\b/iu;
 const SPECIAL_DISTRICT_RE =
-  /\b(?:community\s+development\s+district|\bcdd\b|fire\s+(?:control|protection|rescue|district)|\bfcd\b|mosquito\s+control|\bmcd\b|soil\s*(?:&|and)\s*water|\bswcd\b|\bs\s*&\s*wcd\b|conservation\s+district|water\s+(?:control|management|district|(?:\s*(?:&|and)\s*)?sewer)|\bwcd\b|\bwmd\b|wastewater|sewer\s+(?:district|board|authority|commission)|drainage\s+district|\bdd\b|hospital\s+(?:board|district|authority)|port\s+authority|airport\s+authority|inlet\s+district|library\s+district|recreation\s+district|improvement\s+district|stewardship\s+district|navigation\s+district|sanitary\s+district|utility\s+(?:district|dependant\s+district|dependent\s+district|authority|board)|dependant\s+district|dependent\s+district|lighting\s+district|beach\s+(?:and|&)\s+park|park\s+district|taxing\s+district|transit\s+authority|housing\s+authority|development\s+district|special\s+district|bd\.|auth\.|dist\.(?!\s*\d))/iu;
+  /\b(?:community\s+development\s+district|\bcdd\b|fire\s+(?:control|protection|rescue|district)|\bfcd\b|mosquito\s+control|\bmcd\b|soil\s*(?:&|and)\s*water|\bswcd\b|\bs\s*&\s*wcd\b|conservation\s+district|cons\.?\s*dist\.?|water\s+(?:control|management|district|board|(?:\s*(?:&|and)\s*)?sewer)|\bwcd\b|\bwmd\b|wastewater|sewer\s+(?:district|board|authority|commission)|drainage\s+district|\bdd\b|hospital\s+(?:board|district|authority)|port\s+authority|port,\s*waterway\s*(?:&|and)\s*beach|airport\s+authority|inlet\s+district|library\s+district|recreation\s+district|improvement\s+district|stewardship\s+district|navigation\s+district|sanitary\s+district|municipal\s+service\s+dist(?:rict|\.)?|utility\s+(?:district|dependant\s+district|dependent\s+district|authority|board)|dependant\s+district|dependent\s+district|lighting\s+district|beach\s+(?:and|&)\s+park|park\s+district|taxing\s+district|transit\s+authority|housing\s+authority|development\s+district|special\s+district|bd\.|auth\.|dist\.(?!\s*\d))/iu;
 const SPECIAL_DISTRICT_ROLE_RE =
   /^([A-Za-z][A-Za-z0-9.'& -]{1,60}?)\s+(Supervisor|Trustee|Director)\b/iu;
 const EXPLICIT_COUNTY_COUNCIL_RE = /\bcounty\s+council(?:\s*members?)?\b/iu;
@@ -388,12 +414,12 @@ const EXPLICIT_COUNTY_COMMISSION_RE =
 const COUNTY_BOARD_OFFICE_RE =
   /\b(?:board\s+of\s+county\s+commissioners?|county\s+commission(?:ers?)?|county\s+council(?:\s*members?)?|county\s+(?:mayor|chair(?:man|woman|person)?))\b/iu;
 const EXPLICIT_COUNTY_OFFICE_RE =
-  /\b(?:county\s+(?:commission(?:ers?)?|council(?:\s*members?)?|chair(?:man|woman|person)?|judge|court(?:\s+judge)?|mayor|clerk|attorney|auditor|comptroller|treasurer|coroner|engineer|surveyor|charter)|board\s+of\s+county\s+commissioners?|sheriff|property\s+appraiser|tax\s+collector|supervisor\s+of\s+elections|clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?court(?:\s+and\s+comptroller)?)\b/iu;
+  /\b(?:county\s+(?:commission(?:ers?)?|council(?:\s*members?)?|chair(?:man|woman|person)?|judge|court(?:\s+judge)?|mayor|clerk|attorney|auditor|comptroller|treasurer|coroner|engineer|surveyor|charter)|board\s+of\s+county\s+commissioners?|sheriff|property\s+appraiser|tax\s+collector|supervisor\s+of\s+elections|clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?courts?(?:\s+and\s+comptroller)?|circuit\s+court\s+clerk)\b|^comptroller$/iu;
 const GENERIC_DISTRICT_TEXT_RE =
-  /^(?:countywide|citywide|townwide|villagewide|statewide|all|at[- ]large|(?:district|seat|group|ward|zone|division|area|place|post|subdistrict|precinct)\s*(?:no\.?\s*|#\s*)?(?:\d+[a-z]?|[a-z]))$/iu;
+  /^(?:countywide|citywide|townwide|villagewide|statewide|all|at[- ]large|(?:district|dist\.?|seat|group|grp\.?|ward|zone|division|area|place|post|subdistrict|precinct)\s*(?:no\.?\s*|#\s*)?(?:iv|iii|ii|i|v|vi|vii|viii|ix|x|\d+[a-z]?|[a-z]))$/iu;
 
 const SEAT_RE =
-  /\b((?:District|Seat|Group|Ward|Zone|Division|Area|Place|Post|Subdistrict|Precinct)\s*(?:No\.?\s*|#\s*)?(?:\d{1,4}[A-Za-z]?|[A-Z](?![a-z]))|At[- ]Large)\b/iu;
+  /\b((?:District|Dist\.?|Seat|Group|Grp\.?|Ward|Zone|Division|Area|Place|Post|Subdistrict|Precinct)\s*(?:No\.?\s*|#\s*)?(?:VIII|VII|III|VI|IV|II|IX|X|V|I(?![a-z])|\d{1,4}[A-Za-z]?|[A-Z](?![a-z]))|At[- ]Large)\b/iu;
 
 const TRAILING_PARTY_RE =
   /\s*(?:\(?\b(?:NOP|NON|NPA|DEM|REP|IND|LPF|GRE|REF|ECO|CPF|PSL|Nonpartisan|No\s+Party\s+Affiliation)\b\)?)\s*$/u;
@@ -812,9 +838,11 @@ export function expandFlSpecialDistrictName(raw: string): string {
     raw
       .replace(/\bS\s*&\s*WCD\b/giu, 'Soil and Water Conservation District')
       .replace(/\bSWCD\b/giu, 'Soil and Water Conservation District')
+      .replace(/\bCons\.?\s+Dist\.?\b/giu, 'Conservation District')
       .replace(/\bCDD\b/giu, 'Community Development District')
       .replace(/\bFCD\b/giu, 'Fire Control District')
       .replace(/\bMCD\b/giu, 'Mosquito Control District')
+      .replace(/\bMosquito\s+Control\s+Board\b/giu, 'Mosquito Control District')
       .replace(/\bWCD\b/giu, 'Water Control District')
       .replace(/\bWMD\b/giu, 'Water Management District')
       .replace(/\bDD\b/giu, 'Drainage District')
@@ -826,21 +854,495 @@ export function expandFlSpecialDistrictName(raw: string): string {
   );
 }
 
+export type FlVoterFocusUnitAlias = {
+  readonly countySlug: string;
+  readonly printedKey: string;
+  readonly unitName: string;
+  readonly kind: DirectoryUnitKind;
+  readonly censusKey: string;
+  /** Canonical county when a district or municipality spans into a neighbor county's listing. */
+  readonly canonicalCounty?: string;
+};
+
+function normalizeAliasKey(raw: string): string {
+  return words(raw)
+    .toLowerCase()
+    .replace(/&/gu, ' and ')
+    .replace(/['’`]/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function aliasEntry(
+  countySlug: string,
+  printed: string,
+  unitName: string,
+  kind: DirectoryUnitKind,
+  censusKey: string,
+  canonicalCounty?: string,
+): FlVoterFocusUnitAlias {
+  return {
+    countySlug,
+    printedKey: normalizeAliasKey(printed),
+    unitName,
+    kind,
+    censusKey,
+    ...(canonicalCounty !== undefined ? { canonicalCounty } : {}),
+  };
+}
+
+/**
+ * County-scoped alias table mapping abbreviated, short, misspelled, or neighbor-county printed
+ * Florida Voter Focus names to canonical official unit names and Census unit keys.
+ * Every entry is scoped by county so ambiguous names (e.g. Holiday Park in Brevard vs Sarasota,
+ * Mirada in Lee vs Pasco) never cross-match. Mediterra is intentionally excluded until its two
+ * Census units (Mediterra North and Mediterra South) are reconciled.
+ */
+export const FL_VOTER_FOCUS_UNIT_ALIASES: readonly FlVoterFocusUnitAlias[] = Object.freeze([
+  // Bay County
+  aliasEntry(
+    'bay',
+    'PCB Mosquito Control District',
+    'Beach Mosquito Control District',
+    'special_district',
+    'census:144437',
+  ),
+  aliasEntry(
+    'bay',
+    'Lake Powell Community Development District',
+    'Lake Powel Residential Golf Community Development District',
+    'special_district',
+    'census:196853',
+  ),
+  // Brevard County (Holiday Park is scoped strictly to Brevard, never Sarasota)
+  aliasEntry(
+    'brevard',
+    'Baytree',
+    'Baytree Community Development District',
+    'special_district',
+    'census:137743',
+  ),
+  aliasEntry(
+    'brevard',
+    'Holiday Park',
+    'Port Malabar Holiday Park Mobile Home Recreation District',
+    'special_district',
+    'census:144443',
+  ),
+  aliasEntry(
+    'brevard',
+    'Barefoot Bay',
+    'Barefoot Bay Recreation District',
+    'special_district',
+    'census:144444',
+  ),
+  aliasEntry('brevard', 'Melbourne Village', 'Melbourne Village', 'town', 'census:124231'),
+  // Charlotte County (including neighbor-county fire districts)
+  aliasEntry(
+    'charlotte',
+    'Airport Authority',
+    'Charlotte County Airport Authority',
+    'special_district',
+    'census:204193',
+  ),
+  aliasEntry(
+    'charlotte',
+    'Boca Grande Fire District',
+    'Boca Grande Fire Control District',
+    'special_district',
+    'census:102058',
+    'Lee',
+  ),
+  aliasEntry(
+    'charlotte',
+    'Englewood Fire District',
+    'Englewood Area Fire Control District',
+    'special_district',
+    'census:102091',
+    'Sarasota',
+  ),
+  // Citrus County
+  aliasEntry(
+    'citrus',
+    'Homosassa Water Board',
+    'Homosassa Special Water District',
+    'special_district',
+    'census:216836',
+  ),
+  aliasEntry(
+    'citrus',
+    'Homosassa Water',
+    'Homosassa Special Water District',
+    'special_district',
+    'census:216836',
+  ),
+  // Clay County
+  aliasEntry('clay', 'GCS', 'Green Cove Springs', 'city', 'census:101932'),
+  aliasEntry('clay', 'KH', 'Keystone Heights', 'city', 'census:204176'),
+  aliasEntry('clay', 'OP', 'Orange Park', 'town', 'census:161600'),
+  aliasEntry('clay', 'PF', 'Penney Farms', 'town', 'census:193146'),
+  aliasEntry(
+    'clay',
+    'Pine Ridge Community Development District',
+    'Pine Ridge Plantation Community Development District',
+    'special_district',
+    'census:217859',
+  ),
+  aliasEntry(
+    'clay',
+    'Pine Ridge',
+    'Pine Ridge Plantation Community Development District',
+    'special_district',
+    'census:217859',
+  ),
+  // Collier County
+  aliasEntry(
+    'collier',
+    'Immokaee Fire Control District',
+    'Immokalee Fire Control District',
+    'special_district',
+    'census:124307',
+  ),
+  aliasEntry(
+    'collier',
+    'Greater Naples Fire District',
+    'Greater Naples Fire Rescue District',
+    'special_district',
+    'census:216794',
+  ),
+  // Flagler County
+  aliasEntry(
+    'flagler',
+    "Hunter's Ridge No. 1 Community Development District",
+    "Hunter's Ridge Community Development District No. 1",
+    'special_district',
+    'census:247414',
+  ),
+  // Gilchrist and Levy counties (Fanning Springs spans the county line)
+  aliasEntry(
+    'gilchrist',
+    'Fanning Springs',
+    'Fanning Springs',
+    'city',
+    'census:161628',
+    'Gilchrist',
+  ),
+  aliasEntry('levy', 'Fanning Springs', 'Fanning Springs', 'city', 'census:161628', 'Gilchrist'),
+  // Lake County
+  aliasEntry(
+    'lake',
+    'North Lake Hospital District',
+    'North Lake County Hospital District',
+    'special_district',
+    'census:191997',
+  ),
+  aliasEntry(
+    'lake',
+    'North Lake Hospital District NE',
+    'North Lake County Hospital District',
+    'special_district',
+    'census:191997',
+  ),
+  aliasEntry(
+    'lake',
+    'North Lake Hospital District NW',
+    'North Lake County Hospital District',
+    'special_district',
+    'census:191997',
+  ),
+  // Lee County
+  aliasEntry(
+    'lee',
+    'Boca Grande Fire District',
+    'Boca Grande Fire Control District',
+    'special_district',
+    'census:102058',
+  ),
+  aliasEntry(
+    'lee',
+    'Bayside Community Development District',
+    'Bayside Improvement Community Development District',
+    'special_district',
+    'census:124330',
+  ),
+  aliasEntry(
+    'lee',
+    'Gateway Community Development District',
+    'Gateway Services Community Development District',
+    'special_district',
+    'census:144565',
+  ),
+  aliasEntry(
+    'lee',
+    'Brooks I of Bonita Springs Community Development District',
+    'Brooks of Bonita Springs Community Development District',
+    'special_district',
+    'census:196830',
+  ),
+  aliasEntry(
+    'lee',
+    'East Bonita Beach Road Community Development District',
+    'East Bonita Beach Road Cdd',
+    'special_district',
+    'census:236005',
+  ),
+  // Manatee and Sarasota counties (Longboat Key spans both counties)
+  aliasEntry('manatee', 'LBK', 'Longboat Key', 'town', 'census:124263', 'Manatee'),
+  aliasEntry('sarasota', 'LBK', 'Longboat Key', 'town', 'census:124263', 'Manatee'),
+  aliasEntry('sarasota', 'Longboat Key', 'Longboat Key', 'town', 'census:124263', 'Manatee'),
+  // Monroe County
+  aliasEntry(
+    'monroe',
+    'K.L. Wastewater Board',
+    'Key Largo Wastewater Treatment District',
+    'special_district',
+    'census:201132',
+  ),
+  aliasEntry(
+    'monroe',
+    'KL Wastewater Board',
+    'Key Largo Wastewater Treatment District',
+    'special_district',
+    'census:201132',
+  ),
+  // Nassau County
+  aliasEntry(
+    'nassau',
+    'Amelia Island Mosquito Control',
+    'Amelia Island Mosquito Control District',
+    'special_district',
+    'census:204197',
+  ),
+  // Palm Beach County
+  aliasEntry(
+    'palmbeach',
+    'Northern PBC Improvement District',
+    'Northern Palm Beach County Improvement District',
+    'special_district',
+    'census:102077',
+  ),
+  aliasEntry(
+    'palmbeach',
+    'Greater Boca Raton Beach & Park District',
+    'Greater Boca Raton Beach Tax (beach and Park District)',
+    'special_district',
+    'census:144643',
+  ),
+  aliasEntry(
+    'palmbeach',
+    'Winston Trails East Community Development District',
+    'Winston Trails Community Development District East',
+    'special_district',
+    'census:196870',
+  ),
+  // Sarasota County
+  aliasEntry(
+    'sarasota',
+    'Englewood Fire District',
+    'Englewood Area Fire Control District',
+    'special_district',
+    'census:102091',
+  ),
+  // St. Johns County
+  aliasEntry(
+    'stjohns',
+    'Port, Waterway & Beach',
+    'St Augustine Port Waterway and Beach District',
+    'special_district',
+    'census:102085',
+  ),
+  aliasEntry(
+    'stjohns',
+    'PV Municipal Service District',
+    'Ponte Vedra Beach Municipal Service District',
+    'special_district',
+    'census:144671',
+  ),
+  aliasEntry(
+    'stjohns',
+    'St. Johns County Airport Authority',
+    'St Augustine Airport',
+    'special_district',
+    'census:192461',
+  ),
+  // Walton and Liberty counties (Liberty Fire District is located in Walton County)
+  aliasEntry(
+    'walton',
+    'Argyle Volunteer Fire District',
+    'Argyle Fire District',
+    'special_district',
+    'census:144712',
+  ),
+  aliasEntry(
+    'walton',
+    'South Walton Mosquito Control',
+    'South Walton County Mosquito Control District',
+    'special_district',
+    'census:206249',
+  ),
+  aliasEntry(
+    'walton',
+    'Liberty Volunteer Fire District',
+    'Liberty Fire District',
+    'special_district',
+    'census:216724',
+    'Walton',
+  ),
+  aliasEntry(
+    'liberty',
+    'Liberty Volunteer Fire District',
+    'Liberty Fire District',
+    'special_district',
+    'census:216724',
+    'Walton',
+  ),
+]);
+
+const ALIAS_BY_COUNTY_AND_KEY: ReadonlyMap<string, FlVoterFocusUnitAlias> = new Map(
+  FL_VOTER_FOCUS_UNIT_ALIASES.map((entry) => [`${entry.countySlug}|${entry.printedKey}`, entry]),
+);
+
+/** Single Soil and Water Conservation District per Florida county for generic county-less headings. */
+const FL_SINGLE_SOIL_DISTRICT_BY_COUNTY: Readonly<Record<string, string>> = Object.freeze({
+  alachua: 'Alachua Soil and Water Conservation District',
+  brevard: 'Brevard Soil and Water Conservation District',
+  broward: 'Broward Soil and Water Conservation District',
+  calhoun: 'Chipola River Soil and Water Conservation District',
+  clay: 'Clay Soil and Water Conservation District',
+  collier: 'Collier Soil and Water Conservation District',
+  desoto: 'Peace River Soil and Water Conservation District',
+  duval: 'Duval Soil and Water Conservation District',
+  escambia: 'Escambia County Soil and Water Conservation District',
+  franklin: 'Franklin Soil and Water Conservation District',
+  gadsden: 'Gadsden Soil and Water Conservation District',
+  gilchrist: 'Gilchrist Soil and Water Conservation District',
+  glades: 'Glades Soil and Water Conservation District',
+  gulf: 'Tupelo Soil and Water Conservation District',
+  hamilton: 'Hamilton County Soil and Water Conservation District',
+  hardee: 'Hardee Soil and Water Conservation District',
+  hendry: 'Hendry Soil and Water Conservation District',
+  highlands: 'Highlands Soil and Water Conservation District',
+  hillsborough: 'Hillsborough County Soil and Water Conservation District',
+  indianriver: 'Indian River Soil and Water Conservation District',
+  jackson: 'Jackson Soil and Water Conservation District',
+  jefferson: 'Jefferson Soil and Water Conservation District',
+  leon: 'Leon Soil and Water Conservation District',
+  levy: 'Levy Soil and Water Conservation District',
+  madison: 'Madison County Soil and Water Conservation District',
+  manatee: 'Manatee River Soil and Water Conservation District',
+  marion: 'Marion Soil and Water Conservation District',
+  nassau: 'Nassau Soil and Water Conservation District',
+  okaloosa: 'Yellow River Soil Conservation District',
+  okeechobee: 'Okeechobee Soil and Water Conservation District',
+  orange: 'Orange Soil and Water Conservation District',
+  palmbeach: 'Palm Beach Soil and Water Conservation District',
+  putnam: 'Putnam Soil and Water Conservation District',
+  santarosa: 'Blackwater Soil and Water Conservation District',
+  sarasota: 'Sarasota Soil and Water Conservation District',
+  seminole: 'Seminole Soil and Water Conservation District',
+  stlucie: 'Saint Lucie Soil and Water Conservation District',
+  suwannee: 'Suwannee River Soil and Water Conservation District',
+  volusia: 'Volusia Soil and Water Conservation District',
+  wakulla: 'Wakulla Soil and Water Conservation District',
+  walton: 'Choctawhatchee River Soil Conservation District',
+  washington: 'Orange Hills Soil Water Conservation District',
+});
+
+/** Single Mosquito Control District per Florida county (Lee and Glades each have two, so omitted). */
+const FL_SINGLE_MOSQUITO_DISTRICT_BY_COUNTY: Readonly<Record<string, string>> = Object.freeze({
+  bay: 'Beach Mosquito Control District',
+  citrus: 'Citrus County Mosquito Control District',
+  collier: 'Collier Mosquito Control District',
+  flagler: 'East Flagler Mosquito Control District',
+  indianriver: 'Indian River Mosquito Control District',
+  manatee: 'Manatee County Mosquito Control District',
+  monroe: 'Florida Keys (monroe County) Mosquito Control District',
+  nassau: 'Amelia Island Mosquito Control District',
+  pasco: 'Pasco County Mosquito Control District',
+  stjohns: 'Anastasia Mosquito Control District',
+  walton: 'South Walton County Mosquito Control District',
+});
+
+const GENERIC_SOIL_RE = /^soil\s*(?:&|and)\s*water\s*conservation(?:\s+district)?$/iu;
+const GENERIC_MOSQUITO_RE = /^mosquito\s+control(?:\s+(?:district|board))?$/iu;
+
+/** Resolves a printed Florida unit name in a given county against the county-scoped alias table. */
+export function resolveFlVoterFocusUnitAlias(
+  countySlugOrName: string,
+  printedName: string,
+): FlVoterFocusUnitAlias | null {
+  const county = findFlVoterFocusCounty(countySlugOrName);
+  const slug =
+    county?.slug ??
+    countySlugOrName
+      .trim()
+      .toLowerCase()
+      .replace(/\s+county$/u, '')
+      .replace(/[\s.]+/gu, '');
+  return ALIAS_BY_COUNTY_AND_KEY.get(`${slug}|${normalizeAliasKey(printedName)}`) ?? null;
+}
+
+const ROMAN_TO_ARABIC: Readonly<Record<string, string>> = Object.freeze({
+  I: '1',
+  II: '2',
+  III: '3',
+  IV: '4',
+  V: '5',
+  VI: '6',
+  VII: '7',
+  VIII: '8',
+  IX: '9',
+  X: '10',
+});
+
+function normalizeSeatLabel(raw: string): string {
+  const cleaned = words(raw);
+  if (/^at[- ]large$/iu.test(cleaned)) return 'At-Large';
+  const match =
+    /^(District|Dist\.?|Seat|Group|Grp\.?|Ward|Zone|Division|Area|Place|Post|Subdistrict|Precinct)\s*(?:No\.?\s*|#\s*)?(VIII|VII|III|VI|IV|II|IX|X|V|I|\d{1,4}[A-Za-z]?|[A-Z])$/iu.exec(
+      cleaned,
+    );
+  if (match === null) return cleaned;
+  const rawKind = (match[1] ?? '').replace(/\.$/u, '').toLowerCase();
+  const kind =
+    rawKind === 'grp'
+      ? 'Group'
+      : rawKind === 'dist'
+        ? 'District'
+        : rawKind.charAt(0).toUpperCase() + rawKind.slice(1);
+  const rawNum = (match[2] ?? '').toUpperCase();
+  const num = ROMAN_TO_ARABIC[rawNum] ?? match[2] ?? '';
+  return `${kind} ${num}`;
+}
+
+function specialDistrictBodyName(districtName: string): string | null {
+  const cleaned = words(districtName);
+  if (cleaned === '') return null;
+  if (/\bgoverning\s+board$/iu.test(cleaned)) return cleaned;
+  return `${cleaned} Governing Board`;
+}
+
 function municipalBodyName(
   cityName: string,
   kind: DirectoryUnitKind,
   title: string,
 ): string | null {
   if (
-    !/\b(?:council(?:member|man|woman|person|lor|or)?s?|commission(?:ers?)?|alder(?:man|woman|person)s?)\b/iu.test(
+    !/\b(?:council(?:member|man|woman|person|lor|or|mem)?s?|council\s+mem\b|commission(?:ers?)?|comm\.|alder(?:man|woman|person)s?)\b/iu.test(
       title,
     )
   ) {
     return null;
   }
-  if (/\bmayor\b/iu.test(title) && !/\b(?:vice\s+mayor|mayor\s+pro)\b/iu.test(title)) return null;
+  const hasMayor =
+    /\bmayor\b/iu.test(title) && !/\b(?:vice|dep(?:uty)?)\s+mayor|\bmayor\s+pro\b/iu.test(title);
+  const hasCouncilOrComm =
+    /\b(?:council(?:member|man|woman|person|lor|or|mem)?s?|council\s+mem\b|commission(?:ers?)?|comm\.)\b/iu.test(
+      title,
+    );
+  if (hasMayor && !hasCouncilOrComm) return null;
   const kindLabel = kind === 'town' ? 'Town' : kind === 'village' ? 'Village' : 'City';
-  const bodyKind = /\bcommission(?:ers?)?\b/iu.test(title) ? 'Commission' : 'Council';
+  const bodyKind = /\b(?:commission(?:ers?)?|comm\.)\b/iu.test(title) ? 'Commission' : 'Council';
   const alreadyHasKind = new RegExp(`\\b${kindLabel}$`, 'iu').test(cityName);
   return alreadyHasKind ? `${cityName} ${bodyKind}` : `${cityName} ${kindLabel} ${bodyKind}`;
 }
@@ -889,13 +1391,21 @@ function classifyUnitAndOffice(
 } {
   const cleanOffice = words(officeName.replace(GLUED_OFFICE_WORD_RE, '$1 $2'));
   const cleanDistrict = words(districtText);
-  const seatFromDistrict = SEAT_RE.exec(cleanDistrict)?.[1] ?? null;
-  const seatFromOffice = SEAT_RE.exec(cleanOffice)?.[1] ?? null;
+  const countySlug =
+    findFlVoterFocusCounty(countyName)?.slug ??
+    countyName
+      .trim()
+      .toLowerCase()
+      .replace(/\s+county$/u, '')
+      .replace(/[\s.]+/gu, '');
+
+  const rawSeatFromDistrict = SEAT_RE.exec(cleanDistrict)?.[1] ?? null;
+  const rawSeatFromOffice = SEAT_RE.exec(cleanOffice)?.[1] ?? null;
   const seat =
-    seatFromDistrict !== null
-      ? words(seatFromDistrict)
-      : seatFromOffice !== null
-        ? words(seatFromOffice)
+    rawSeatFromDistrict !== null
+      ? normalizeSeatLabel(rawSeatFromDistrict)
+      : rawSeatFromOffice !== null
+        ? normalizeSeatLabel(rawSeatFromOffice)
         : null;
 
   // 1. Explicit school district offices.
@@ -916,26 +1426,116 @@ function classifyUnitAndOffice(
     };
   }
 
-  // 2. Explicit municipal prefix: `City/Town/Village of <Name> <Office>`.
+  // 2. Explicit municipal prefix: `City/Town/Village of <Name> [|] <Office>` or `Mayor of <Name>`.
+  const mayorOf = MUNICIPAL_MAYOR_OF_RE.exec(cleanOffice);
+  if (mayorOf !== null) {
+    const rawPlace = words(mayorOf[1] ?? '');
+    if (!isCountyPrefix(rawPlace, countyName)) {
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
+      return {
+        unit: {
+          state: 'FL',
+          name: alias?.unitName ?? rawPlace,
+          kind: alias?.kind ?? 'city',
+          county: alias?.canonicalCounty ?? countyName,
+        },
+        officeTitle: cleanOffice,
+        bodyName: null,
+        seat,
+        isMunicipal: true,
+      };
+    }
+  }
+
   const muniPrefix = MUNICIPAL_PREFIX_RE.exec(cleanOffice);
   if (muniPrefix !== null) {
     const kindWord = (muniPrefix[1] ?? 'city').toLowerCase();
-    const kind: DirectoryUnitKind =
+    const defaultKind: DirectoryUnitKind =
       kindWord === 'town' ? 'town' : kindWord === 'village' ? 'village' : 'city';
-    const cityName = words(muniPrefix[2] ?? '');
+    const rawCity = words(muniPrefix[2] ?? '');
+    const alias = resolveFlVoterFocusUnitAlias(countySlug, rawCity);
+    const cityName = alias?.unitName ?? rawCity;
+    const kind = alias?.kind ?? defaultKind;
+    const targetCounty = alias?.canonicalCounty ?? countyName;
     const officeStart =
       muniPrefix[0].length -
-      (/(?:Mayor|Council(?:member|man|woman|person)?s?|Commission(?:ers?)?|Vice|Alder|Seat|District|Ward|Group|At[- ]Large)$/iu.exec(
+      (/(?:Mayor|Council(?:member|man|woman|person|lor|or|mem)?s?|Commission(?:ers?)?|Comm\.?|Vice|Alder|Seat|District|Ward|Group|Grp\.?|At[- ]Large)$/iu.exec(
         muniPrefix[0],
       )?.[0].length ?? 0);
-    const rest = words(cleanOffice.slice(officeStart));
+    const rest = words(cleanOffice.slice(officeStart).replace(/^[|:\-–—,\s]+/u, ''));
     return {
-      unit: { state: 'FL', name: cityName, kind, county: countyName },
+      unit: { state: 'FL', name: cityName, kind, county: targetCounty },
       officeTitle: cleanOffice,
       bodyName: municipalBodyName(cityName, kind, rest || cleanOffice),
       seat,
       isMunicipal: true,
     };
+  }
+
+  // 2b. Colon-separated municipal titles (e.g. `WILDWOOD: COMMISSIONER 2`, `BUSHNELL: SEAT 1, MAYOR`,
+  //     `WEBSTER: MAYOR/COMM./SEAT 2`, `CENTER HILL: MAYOR`).
+  const colonMuni = MUNICIPAL_COLON_RE.exec(cleanOffice);
+  if (colonMuni !== null) {
+    const rawPlace = words(colonMuni[1] ?? '');
+    const rest = words(colonMuni[2] ?? '');
+    const looksMuniRole =
+      /\b(?:mayor|comm(?:ission(?:er)?)?\.?|council(?:member|lor|or|mem)?|alder(?:man|woman|person)|seat)\b/iu.test(
+        rest,
+      );
+    if (
+      looksMuniRole &&
+      !isCountyPrefix(rawPlace, countyName) &&
+      !SPECIAL_DISTRICT_RE.test(rawPlace) &&
+      !EXPLICIT_COUNTY_OFFICE_RE.test(cleanOffice)
+    ) {
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
+      const cityName =
+        alias?.unitName ??
+        (rawPlace === rawPlace.toUpperCase()
+          ? rawPlace.toLowerCase().replace(/\b[a-z]/gu, (ch) => ch.toUpperCase())
+          : rawPlace);
+      const kind: DirectoryUnitKind =
+        alias?.kind ??
+        (/\btown\b/iu.test(cityName)
+          ? 'town'
+          : /\bvillage\b/iu.test(cityName)
+            ? 'village'
+            : 'city');
+      const bareTrailingNum =
+        seat === null
+          ? (/\b(?:commissioner|comm\.?)\s+(\d{1,2})\b/iu.exec(rest)?.[1] ?? null)
+          : null;
+      const effectiveSeat = seat ?? (bareTrailingNum !== null ? `Seat ${bareTrailingNum}` : null);
+      return {
+        unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
+        officeTitle: cleanOffice,
+        bodyName: municipalBodyName(cityName, kind, rest),
+        seat: effectiveSeat,
+        isMunicipal: true,
+      };
+    }
+  }
+
+  // 2c. `<Place> District N City/Town/Village Council/Commission` (e.g. `Lake City District 10 City Council`).
+  const districtCouncil = MUNICIPAL_DISTRICT_COUNCIL_RE.exec(cleanOffice);
+  if (districtCouncil !== null) {
+    const rawPlace = words(districtCouncil[1] ?? '');
+    const rawDistrictSeat = words(districtCouncil[2] ?? '');
+    const kindWord = (districtCouncil[3] ?? 'city').toLowerCase();
+    const roleWord = words(districtCouncil[4] ?? '');
+    if (!isCountyPrefix(rawPlace, countyName)) {
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
+      const kind: DirectoryUnitKind =
+        alias?.kind ?? (kindWord === 'town' ? 'town' : kindWord === 'village' ? 'village' : 'city');
+      const cityName = alias?.unitName ?? rawPlace;
+      return {
+        unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
+        officeTitle: cleanOffice,
+        bodyName: municipalBodyName(cityName, kind, roleWord),
+        seat: seat ?? normalizeSeatLabel(rawDistrictSeat),
+        isMunicipal: true,
+      };
+    }
   }
 
   // 3. Explicit county offices (must be checked before generic `<Place> Commissioner` or `<Place> Supervisor`).
@@ -963,46 +1563,79 @@ function classifyUnitAndOffice(
   // 4. Special districts (including short forms like CDD, SWCD, FCD, WCD, WMD, DD, Bd., Dist.).
   if (SPECIAL_DISTRICT_RE.test(cleanOffice)) {
     const expanded = expandFlSpecialDistrictName(cleanOffice);
-    const districtName = words(
-      expanded
+    const trailingDistrictSeat =
+      /\b(?:fire|water)\s+district\s+(\d{1,2})\b/iu.exec(expanded)?.[1] ?? null;
+    const withoutDivisionTail = expanded.replace(/\s*-\s*[A-Za-z0-9 .]+$/u, '');
+    const cleanedDistrictName = words(
+      withoutDivisionTail
         .replace(SEAT_RE, '')
-        .replace(/\b(?:supervisor|commissioner|board\s+member|director|trustee)\b/giu, '')
+        .replace(/\b(?:fire|water)\s+district\s+\d{1,2}\b/giu, (m) => m.replace(/\s+\d{1,2}$/u, ''))
+        .replace(/\b(?:supervisor|commissioner|board\s+member|member|director|trustee)\b/giu, '')
         .replace(/[,;\s-]+$/gu, ''),
     );
+
+    let resolvedName = cleanedDistrictName;
+    let resolvedCounty = countyName;
+    const alias =
+      resolveFlVoterFocusUnitAlias(countySlug, cleanedDistrictName) ??
+      resolveFlVoterFocusUnitAlias(
+        countySlug,
+        expanded.replace(SEAT_RE, '').replace(/[,;\s-]+$/gu, ''),
+      );
+    if (alias !== null) {
+      resolvedName = alias.unitName;
+      resolvedCounty = alias.canonicalCounty ?? countyName;
+    } else if (GENERIC_SOIL_RE.test(cleanedDistrictName)) {
+      const countySoil = FL_SINGLE_SOIL_DISTRICT_BY_COUNTY[countySlug];
+      if (countySoil !== undefined) {
+        resolvedName = countySoil;
+      }
+    } else if (GENERIC_MOSQUITO_RE.test(cleanedDistrictName)) {
+      const countyMosquito = FL_SINGLE_MOSQUITO_DISTRICT_BY_COUNTY[countySlug];
+      if (countyMosquito !== undefined) {
+        resolvedName = countyMosquito;
+      }
+    }
+
+    const effectiveSeat =
+      seat ?? (trailingDistrictSeat !== null ? `District ${trailingDistrictSeat}` : null);
     return {
       unit: {
         state: 'FL',
-        name: districtName || `${countyName} County Special District`,
+        name: resolvedName || `${countyName} County Special District`,
         kind: 'special_district',
-        county: countyName,
+        county: resolvedCounty,
       },
       officeTitle: expanded,
-      bodyName: districtName || null,
-      seat,
+      bodyName: specialDistrictBodyName(resolvedName),
+      seat: effectiveSeat,
       isMunicipal: false,
     };
   }
 
-  // 5. Named municipal office with explicit kind word: `<Place> City/Town/Village Council/Commission/Commissioner/Mayor`.
+  // 5. Named municipal office with explicit kind word: `<Place>[,] City/Town/Village Council/Commission/Commissioner/Mayor`.
   const namedMuniKind = MUNICIPAL_NAMED_KIND_RE.exec(cleanOffice);
   if (namedMuniKind !== null) {
     const rawPlace = words(namedMuniKind[1] ?? '');
     const kindWord = (namedMuniKind[2] ?? 'city').toLowerCase();
     const roleWord = words(namedMuniKind[3] ?? '');
     if (!isCountyPrefix(rawPlace, countyName)) {
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
       const keepCitySuffix =
         kindWord === 'city' && FL_PROPER_CITY_SUFFIX_PREFIXES.has(rawPlace.toLowerCase());
       const keepVillageSuffix =
         kindWord === 'village' && FL_PROPER_VILLAGE_SUFFIX_PREFIXES.has(rawPlace.toLowerCase());
-      const cityName = keepCitySuffix
-        ? `${rawPlace} City`
-        : keepVillageSuffix
-          ? `${rawPlace} Village`
-          : rawPlace;
+      const cityName =
+        alias?.unitName ??
+        (keepCitySuffix
+          ? `${rawPlace} City`
+          : keepVillageSuffix
+            ? `${rawPlace} Village`
+            : rawPlace);
       const kind: DirectoryUnitKind =
-        kindWord === 'town' ? 'town' : kindWord === 'village' ? 'village' : 'city';
+        alias?.kind ?? (kindWord === 'town' ? 'town' : kindWord === 'village' ? 'village' : 'city');
       return {
-        unit: { state: 'FL', name: cityName, kind, county: countyName },
+        unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
         officeTitle: cleanOffice,
         bodyName: municipalBodyName(cityName, kind, roleWord),
         seat,
@@ -1011,7 +1644,7 @@ function classifyUnitAndOffice(
     }
   }
 
-  // 6. Named municipal office without kind word: `<Place> Councilmember/Council/Mayor/Alderman`.
+  // 6. Named municipal office without kind word: `<Place> Councilmember/Councilor/Council/Mayor/Alderman`.
   const namedMuniOffice = MUNICIPAL_NAMED_OFFICE_RE.exec(cleanOffice);
   if (namedMuniOffice !== null) {
     const rawPlace = words(namedMuniOffice[1] ?? '');
@@ -1020,15 +1653,19 @@ function classifyUnitAndOffice(
       rawPlace,
     );
     if (!isGenericPrefix && !isCountyPrefix(rawPlace, countyName)) {
-      const kind: DirectoryUnitKind = /\btown\b/iu.test(rawPlace)
-        ? 'town'
-        : /\bvillage\b/iu.test(rawPlace)
-          ? 'village'
-          : 'city';
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
+      const kind: DirectoryUnitKind =
+        alias?.kind ??
+        (/\btown\b/iu.test(rawPlace)
+          ? 'town'
+          : /\bvillage\b/iu.test(rawPlace)
+            ? 'village'
+            : 'city');
+      const cityName = alias?.unitName ?? rawPlace;
       return {
-        unit: { state: 'FL', name: rawPlace, kind, county: countyName },
+        unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
         officeTitle: cleanOffice,
-        bodyName: municipalBodyName(rawPlace, kind, roleWord),
+        bodyName: municipalBodyName(cityName, kind, roleWord),
         seat,
         isMunicipal: true,
       };
@@ -1038,21 +1675,24 @@ function classifyUnitAndOffice(
   // 7. Named special-district trustee/supervisor/director (e.g., `Barefoot Bay Trustee`, `Baytree Supervisor`).
   const specialRole = SPECIAL_DISTRICT_ROLE_RE.exec(cleanOffice);
   if (specialRole !== null) {
-    const entityName = expandFlSpecialDistrictName(words(specialRole[1] ?? ''));
+    const rawEntity = expandFlSpecialDistrictName(words(specialRole[1] ?? ''));
     if (
-      entityName !== '' &&
-      !isCountyPrefix(entityName, countyName) &&
-      !/\b(?:school|election|elections)\b/iu.test(entityName)
+      rawEntity !== '' &&
+      !isCountyPrefix(rawEntity, countyName) &&
+      !/\b(?:school|election|elections)\b/iu.test(rawEntity)
     ) {
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawEntity);
+      const entityName = alias?.unitName ?? rawEntity;
+      const targetCounty = alias?.canonicalCounty ?? countyName;
       return {
         unit: {
           state: 'FL',
           name: entityName,
           kind: 'special_district',
-          county: countyName,
+          county: targetCounty,
         },
         officeTitle: expandFlSpecialDistrictName(cleanOffice),
-        bodyName: entityName,
+        bodyName: specialDistrictBodyName(entityName),
         seat,
         isMunicipal: false,
       };
@@ -1067,15 +1707,19 @@ function classifyUnitAndOffice(
       rawPlace,
     );
     if (!isGenericPrefix && !isCountyPrefix(rawPlace, countyName)) {
-      const kind: DirectoryUnitKind = /\btown\b/iu.test(rawPlace)
-        ? 'town'
-        : /\bvillage\b/iu.test(rawPlace)
-          ? 'village'
-          : 'city';
+      const alias = resolveFlVoterFocusUnitAlias(countySlug, rawPlace);
+      const kind: DirectoryUnitKind =
+        alias?.kind ??
+        (/\btown\b/iu.test(rawPlace)
+          ? 'town'
+          : /\bvillage\b/iu.test(rawPlace)
+            ? 'village'
+            : 'city');
+      const cityName = alias?.unitName ?? rawPlace;
       return {
-        unit: { state: 'FL', name: rawPlace, kind, county: countyName },
+        unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
         officeTitle: cleanOffice,
-        bodyName: municipalBodyName(rawPlace, kind, 'Commission'),
+        bodyName: municipalBodyName(cityName, kind, 'Commission'),
         seat,
         isMunicipal: true,
       };
@@ -1092,6 +1736,17 @@ function classifyUnitAndOffice(
         : 'city';
     const fromDistrict = extractMunicipalityFromDistrict(cleanDistrict);
     if (fromDistrict === null) {
+      // Consolidated Duval County / City of Jacksonville prints bare `City Council At Large Group N`
+      // and `City Council Dist. N` rows without repeating `Jacksonville` in the District cell.
+      if (countySlug === 'duval' && /^city\s+council\b/iu.test(cleanOffice)) {
+        return {
+          unit: { state: 'FL', name: 'Jacksonville', kind: 'city', county: countyName },
+          officeTitle: cleanOffice,
+          bodyName: municipalBodyName('Jacksonville', 'city', cleanOffice),
+          seat,
+          isMunicipal: true,
+        };
+      }
       return {
         unit: null,
         officeTitle: cleanOffice,
@@ -1100,11 +1755,13 @@ function classifyUnitAndOffice(
         isMunicipal: true,
       };
     }
-    const kind = fromDistrict.kind ?? inferredKind;
+    const alias = resolveFlVoterFocusUnitAlias(countySlug, fromDistrict.name);
+    const kind = alias?.kind ?? fromDistrict.kind ?? inferredKind;
+    const cityName = alias?.unitName ?? fromDistrict.name;
     return {
-      unit: { state: 'FL', name: fromDistrict.name, kind, county: countyName },
+      unit: { state: 'FL', name: cityName, kind, county: alias?.canonicalCounty ?? countyName },
       officeTitle: cleanOffice,
-      bodyName: municipalBodyName(fromDistrict.name, kind, cleanOffice),
+      bodyName: municipalBodyName(cityName, kind, cleanOffice),
       seat,
       isMunicipal: true,
     };
@@ -1134,6 +1791,60 @@ function classifyUnitAndOffice(
     seat,
     isMunicipal: false,
   };
+}
+
+function normalizeDistrictJoinKey(name: string): string {
+  return normalizeAliasKey(expandFlSpecialDistrictName(name));
+}
+
+function extractSeatNumber(seat: string | null): string | null {
+  if (seat === null) return null;
+  const match = /\b(\d{1,2})\b/u.exec(seat);
+  return match?.[1] ?? null;
+}
+
+function findMatchingNoticePlan(
+  unitName: string,
+  countySlug: string,
+  plans: readonly FlSpecialDistrictSeatPlan[],
+): FlSpecialDistrictSeatPlan | null {
+  const key = normalizeDistrictJoinKey(unitName);
+  const exactInCounty = plans.filter(
+    (plan) =>
+      normalizeDistrictJoinKey(plan.districtName) === key &&
+      (findFlVoterFocusCounty(plan.countyName)?.slug ?? plan.countyName.toLowerCase()) ===
+        countySlug,
+  );
+  if (exactInCounty.length === 1) return exactInCounty[0] ?? null;
+  const statewide = plans.filter((plan) => normalizeDistrictJoinKey(plan.districtName) === key);
+  return statewide.length === 1 ? (statewide[0] ?? null) : null;
+}
+
+function hasConfirmedDistrictWinner(
+  row: DirectoryRow,
+  countySlug: string,
+  districtWinners: readonly FlVoterFocusDistrictWinner[] | undefined,
+): boolean {
+  if (districtWinners === undefined || districtWinners.length === 0 || row.holder === null) {
+    return false;
+  }
+  const holderProfile = profileFromHolder(row.holder);
+  if (holderProfile === null) return false;
+  const rowDistrictKey = normalizeDistrictJoinKey(row.unit.name);
+  const rowSeatNum = extractSeatNumber(row.seat);
+  for (const winner of districtWinners) {
+    const winnerCounty = findFlVoterFocusCounty(winner.county)?.slug ?? winner.county.toLowerCase();
+    if (winnerCounty !== countySlug) continue;
+    if (normalizeDistrictJoinKey(winner.districtName) !== rowDistrictKey) continue;
+    if (winner.seat !== undefined && winner.seat !== null && rowSeatNum !== null) {
+      if (extractSeatNumber(winner.seat) !== rowSeatNum) continue;
+    }
+    const winnerProfile = profileFromName(winner.name);
+    if (winnerProfile !== null && surnameProfilesMatch(winnerProfile, holderProfile)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -1192,7 +1903,7 @@ export function parseFlVoterFocusHtml(
 
     if (officeName === '') continue;
 
-    if (STATE_OR_FEDERAL_OFFICE_RE.test(officeName)) {
+    if (!CLERK_OF_COURTS_RE.test(officeName) && STATE_OR_FEDERAL_OFFICE_RE.test(officeName)) {
       skippedStateOrFederal += 1;
       continue;
     }
@@ -1342,7 +2053,18 @@ export function parseFlVoterFocusHtml(
 
   let skippedStaleCountyBoard = 0;
   let skippedStaleSchoolBoard = 0;
+  let skippedUnnoticedDistrictSeat = 0;
+  let skippedStaleDistrict2026 = 0;
   const finalRows: DirectoryRow[] = [];
+  const countySlug =
+    countyInfo?.slug ??
+    opts.county
+      .trim()
+      .toLowerCase()
+      .replace(/\s+county$/u, '')
+      .replace(/[\s.]+/gu, '');
+  const isFreshCounty = countyInfo?.gate === 'pass';
+  const noticePlans = opts.noticePlans;
 
   for (const row of cleaned.rows) {
     const family = flVoterFocusRowFamily(row);
@@ -1354,6 +2076,64 @@ export function parseFlVoterFocusHtml(
       skippedStaleSchoolBoard += 1;
       continue;
     }
+
+    // Join special-district rows with 2024/2026 Notices of General Election seat plans when
+    // supplied: hold seats absent from both notices (possible landowner seats), and hold seats
+    // voted on in 2026 in non-fresh counties after handover until a winner list confirms the holder.
+    if (
+      row.unit.kind === 'special_district' &&
+      noticePlans !== undefined &&
+      noticePlans.length > 0
+    ) {
+      const targetCountySlug =
+        row.unit.county !== null
+          ? (findFlVoterFocusCounty(row.unit.county)?.slug ?? countySlug)
+          : countySlug;
+      const plan = findMatchingNoticePlan(row.unit.name, targetCountySlug, noticePlans);
+      const seatNum = extractSeatNumber(row.seat);
+      if (plan === null) {
+        skippedUnnoticedDistrictSeat += 1;
+        continue;
+      }
+      const hasNumberedSeats = Object.keys(plan.seatElectionYear).length > 0;
+      if (hasNumberedSeats && seatNum !== null) {
+        const seatYear = plan.seatElectionYear[seatNum];
+        if (seatYear === undefined) {
+          skippedUnnoticedDistrictSeat += 1;
+          continue;
+        }
+        if (seatYear === 2026) {
+          // Soil and mosquito winners of November 2026 take office on the first Tuesday in January
+          // (2027-01-05); other special district boards take office on the November handover date.
+          const handover =
+            plan.family === 'soil' || plan.family === 'mosquito'
+              ? FL_VOTER_FOCUS_VOLUSIA_BOARD_HANDOVER
+              : FL_VOTER_FOCUS_2026_BOARD_HANDOVER;
+          if (
+            opts.readOn >= handover &&
+            !isFreshCounty &&
+            !hasConfirmedDistrictWinner(row, targetCountySlug, opts.districtWinners)
+          ) {
+            skippedStaleDistrict2026 += 1;
+            continue;
+          }
+        }
+      } else if (!hasNumberedSeats && (plan.countByYear['2026'] ?? 0) > 0) {
+        const handover =
+          plan.family === 'soil' || plan.family === 'mosquito'
+            ? FL_VOTER_FOCUS_VOLUSIA_BOARD_HANDOVER
+            : FL_VOTER_FOCUS_2026_BOARD_HANDOVER;
+        if (
+          opts.readOn >= handover &&
+          !isFreshCounty &&
+          !hasConfirmedDistrictWinner(row, targetCountySlug, opts.districtWinners)
+        ) {
+          skippedStaleDistrict2026 += 1;
+          continue;
+        }
+      }
+    }
+
     finalRows.push(row);
   }
 
@@ -1364,6 +2144,8 @@ export function parseFlVoterFocusHtml(
     skippedStaleCity,
     skippedStaleCountyBoard,
     skippedStaleSchoolBoard,
+    skippedUnnoticedDistrictSeat,
+    skippedStaleDistrict2026,
     skippedVacant,
     skippedStateOrFederal,
     skippedStaffOrAppointed,
@@ -1388,6 +2170,8 @@ export async function readFlVoterFocusCounty(
     readonly skipStaleCountyBoardRows?: boolean;
     readonly skipStaleSchoolBoardRows?: boolean;
     readonly winners?: readonly FlVoterFocusExpectedWinner[];
+    readonly noticePlans?: readonly FlSpecialDistrictSeatPlan[];
+    readonly districtWinners?: readonly FlVoterFocusDistrictWinner[];
   } = {},
 ): Promise<DirectoryRead> {
   const entry = findFlVoterFocusCounty(countySlugOrName);
@@ -1423,13 +2207,17 @@ export async function readFlVoterFocusCounty(
       ? { skipStaleSchoolBoardRows: opts.skipStaleSchoolBoardRows }
       : {}),
     ...(opts.winners !== undefined ? { winners: opts.winners } : {}),
+    ...(opts.noticePlans !== undefined ? { noticePlans: opts.noticePlans } : {}),
+    ...(opts.districtWinners !== undefined ? { districtWinners: opts.districtWinners } : {}),
   });
 
   if (parsed.rows.length === 0) {
     if (
       parsed.skippedStaleCountyBoard > 0 ||
       parsed.skippedStaleSchoolBoard > 0 ||
-      parsed.skippedStaleCity > 0
+      parsed.skippedStaleCity > 0 ||
+      parsed.skippedUnnoticedDistrictSeat > 0 ||
+      parsed.skippedStaleDistrict2026 > 0
     ) {
       return { kind: 'not_found', directory: FL_VOTER_FOCUS_KEY, url: page.finalUrl };
     }
@@ -1457,6 +2245,8 @@ export async function readFlVoterFocus(
   opts: {
     readonly counties?: readonly FlVoterFocusCounty[];
     readonly winners?: readonly FlVoterFocusExpectedWinner[];
+    readonly noticePlans?: readonly FlSpecialDistrictSeatPlan[];
+    readonly districtWinners?: readonly FlVoterFocusDistrictWinner[];
   } = {},
 ): Promise<DirectoryRead> {
   const targets = (opts.counties ?? FL_VOTER_FOCUS_COUNTIES).filter(
@@ -1474,11 +2264,11 @@ export async function readFlVoterFocus(
   let droppedContact = 0;
 
   for (const entry of targets) {
-    const read = await readFlVoterFocusCounty(
-      ctx,
-      entry.slug,
-      opts.winners !== undefined ? { winners: opts.winners } : {},
-    );
+    const read = await readFlVoterFocusCounty(ctx, entry.slug, {
+      ...(opts.winners !== undefined ? { winners: opts.winners } : {}),
+      ...(opts.noticePlans !== undefined ? { noticePlans: opts.noticePlans } : {}),
+      ...(opts.districtWinners !== undefined ? { districtWinners: opts.districtWinners } : {}),
+    });
     if (read.kind === 'ok') {
       allRows.push(...read.rows);
       documents += read.counts.documents;

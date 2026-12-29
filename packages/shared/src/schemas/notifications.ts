@@ -164,6 +164,13 @@ export const NotificationViewSchema = z
         .nullable(),
       timezone: z.string().nullable(),
     }),
+    // A stored `deadline_reminder` whose day the sources differ on now: no day is sent.
+    NotificationCommonSchema.extend({
+      type: z.literal('deadline_unsettled'),
+      office: ActivityOfficeRefSchema,
+      electionId: z.uuid(),
+      declarationId: z.uuid().nullable(),
+    }),
     NotificationCommonSchema.extend({
       type: z.literal('deadline_changed'),
       office: ActivityOfficeRefSchema,

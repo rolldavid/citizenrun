@@ -4,6 +4,7 @@ export {
   DatabaseUnavailableError,
   shareOfDb,
   waitForDatabase,
+  withoutJit,
 } from './client.ts';
 export type { Db, Tx } from './client.ts';
 export { MigrationConnectError, runMigrations } from './migrator.ts';
@@ -147,6 +148,7 @@ export {
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
+  windowTracksSql,
 } from './sql/civic.ts';
 export type {
   DeclaredRunnerRow,

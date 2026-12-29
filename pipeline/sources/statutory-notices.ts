@@ -4710,7 +4710,17 @@ const MN_TOWNSHIP_PREFIX_STOP: ReadonlySet<string> = new Set([
   'QUALIFIED',
   'PUBLIC',
   'LEGAL',
+  'CLERK',
+  'BE',
+  'ELECTED',
+  'FOLLOWING',
+  'HAVE',
+  'LIVED',
+  'RESIDENCY',
 ]);
+
+const MN_TOWNSHIP_NOISE_PREFIX_RE =
+  /^(?:(?:clerk\s+of|be\s+elected(?:\s+(?:in|for|of))?|following|have\s+lived\s+in|residency\s+in)\s+)+/iu;
 
 const MN_INVALID_TOWNSHIP_NAMES: ReadonlySet<string> = new Set([
   'THE',
@@ -4765,7 +4775,7 @@ function extractMnTownshipName(text: string): string | null {
   for (const m of unglued.matchAll(
     /\b([A-Za-z][A-Za-z'.-]*(?:[ \t]+[A-Za-z][A-Za-z'.-]*){0,3})[ \t]+Township\b/giu,
   )) {
-    const raw = (m[1] ?? '').trim();
+    const raw = (m[1] ?? '').trim().replace(MN_TOWNSHIP_NOISE_PREFIX_RE, '');
     const words = raw.split(/\s+/u).filter(Boolean);
     let start = 0;
     while (start < words.length - 1) {
@@ -4773,7 +4783,12 @@ function extractMnTownshipName(text: string): string | null {
       if (!MN_TOWNSHIP_PREFIX_STOP.has(upper)) break;
       start += 1;
     }
-    const trimmed = words.slice(start).join(' ').trim();
+    const trimmed = words
+      .slice(start)
+      .join(' ')
+      .trim()
+      .replace(MN_TOWNSHIP_NOISE_PREFIX_RE, '')
+      .trim();
     const norm = normalizeMnTownshipName(trimmed);
     if (norm.length >= 2 && !MN_INVALID_TOWNSHIP_NAMES.has(norm)) {
       candidates.push(toTitleCase(trimmed));
@@ -4788,9 +4803,10 @@ function extractMnTownshipName(text: string): string | null {
       unglued,
     );
   if (townOf?.[1]) {
-    const norm = normalizeMnTownshipName(townOf[1]);
+    const cleanedTownOf = townOf[1].trim().replace(MN_TOWNSHIP_NOISE_PREFIX_RE, '').trim();
+    const norm = normalizeMnTownshipName(cleanedTownOf);
     if (norm.length >= 2 && !MN_INVALID_TOWNSHIP_NAMES.has(norm)) {
-      return `${toTitleCase(townOf[1].trim())} Township`;
+      return `${toTitleCase(cleanedTownOf)} Township`;
     }
   }
   return null;
@@ -4807,7 +4823,7 @@ function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
   };
 
   const seatRe =
-    /\b(?:(?<count>one|two|three|[1-3])\s*(?:\(\s*\d\s*\)\s*)?)?(?:town(?:ship)?\s+)?(?<role>clerk\s*[/-]\s*treasurer|supervisors?|treasurer|clerk)\b(?:\s*(?:seat|position|pos\.?)?\s*(?<label>[A-E]|[1-5])\b)?(?:[^.;\n]{0,55}?(?:\(\s*)?(?<term>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?[-\s]*year\s*(?<unexp>unexpired\s+|short\s+|remaining\s+|partial\s+)?term|\(\s*(?<termParen>[1-6])\s*[-\s]*year\s*(?<unexpParen>unexpired\s+|short\s+)?term\s*\))?/giu;
+    /\b(?:(?<count>one|two|three|[1-3])\s*(?:\(\s*\d\s*\)\s*)?)?(?:town(?:ship)?\s+)?(?<role>clerk\s*[/-]\s*treasurer|supervisors?|treasurer|clerk)\b(?:\s*[,:\-–—]?\s*(?:(?<explicitSeat>seat|position|pos\.?)\s*#?\s*)?(?:["'“”‘’]\s*(?<labelQ>[A-E]|[1-5])\s*["'“”‘’]|\(\s*(?<labelP>[A-E]|[1-5])\s*\)|(?<label>[A-E]|[1-5])\b(?!\s*(?:one|two|three|four|five|six|\d)\s*[-\s]*year\b)))?(?:[^.;\n]{0,55}?(?:\(\s*)?(?<term>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?[-\s]*year\s*(?<unexp>unexpired\s+|short\s+|remaining\s+|partial\s+)?term|\(\s*(?<termParen>[1-6])\s*[-\s]*year\s*(?<unexpParen>unexpired\s+|short\s+)?term\s*\))?/giu;
 
   for (const m of text.matchAll(seatRe)) {
     const rawRole = (m.groups?.['role'] ?? '').toLowerCase();
@@ -4833,11 +4849,19 @@ function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
     const rawTerm = (m.groups?.['term'] ?? m.groups?.['termParen'])?.toLowerCase();
     const termYears = rawTerm ? (WORD_TO_SMALL_INT[rawTerm] ?? Number(rawTerm)) : null;
     const hasExplicitUnexpired = Boolean(m.groups?.['unexp'] || m.groups?.['unexpParen']);
+    const rawBareLabel = m.groups?.['label'];
+    const rawLabel =
+      m.groups?.['labelQ'] ??
+      m.groups?.['labelP'] ??
+      (rawBareLabel !== undefined &&
+      (m.groups?.['explicitSeat'] !== undefined || /^[A-E1-5]$/u.test(rawBareLabel))
+        ? rawBareLabel
+        : undefined);
     // Avoid matching generic prose like "Clerk or Treasurer" without a seat/term qualifier unless preceded by count or "positions of".
     if (
       termYears === null &&
       rawCount === undefined &&
-      !m.groups?.['label'] &&
+      rawLabel === undefined &&
       !/\b(?:positions?\s+of|offices?\s+(?:of|open\s+are))\b/iu.test(before)
     ) {
       continue;
@@ -4856,7 +4880,7 @@ function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
       (office === 'Supervisor' && termYears !== null && termYears < 3) ||
       (office !== 'Supervisor' && termYears !== null && termYears < 2);
 
-    const seatLabel = m.groups?.['label'] ? `Seat ${m.groups['label'].toUpperCase()}` : null;
+    const seatLabel = rawLabel !== undefined ? `Seat ${rawLabel.toUpperCase()}` : null;
     addSeat({
       office,
       seatCount: Number.isInteger(seatCount) && seatCount >= 1 ? seatCount : 1,

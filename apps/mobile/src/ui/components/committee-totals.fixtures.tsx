@@ -14,12 +14,6 @@ const REPORTED_COLUMNS = [
   { id: 'independent', header: 'Independent spending', numeric: true },
   { id: 'independentThrough', header: 'Through' },
 ] as const satisfies MethodTableProps['columns'];
-const SHOWN_COLUMNS = [
-  { id: 'period', header: 'Period' },
-  { id: 'kind', header: 'Kind' },
-  { id: 'amount', header: 'Amount', numeric: true },
-  { id: 'rows', header: 'Rows', numeric: true },
-] as const satisfies MethodTableProps['columns'];
 const REACH_COLUMNS = [
   { id: 'period', header: 'Period' },
   { id: 'kind', header: 'Kind' },
@@ -29,17 +23,15 @@ const REACH_COLUMNS = [
 
 const TITLE = 'Reported totals';
 const REPORTED_CAPTION = 'As the committee reported';
-const SHOWN_CAPTION = 'Rows shown here';
 const REACH_CAPTION = 'Current officeholders with a row of $1,000 or more';
 const NOTE = 'Counts of officeholders, by chamber. No names are listed here.';
 const DIRECT = "A committee's own contribution";
 const SUPPORTING = 'Independent spending, supporting';
 
-/** The ids of the three tables of one state. */
+/** The ids of the two tables of one state. */
 function parts(state: string): CommitteeTotalsProps['partTestIDs'] {
   return {
     reported: `gallery.committee-totals-${state}-reported`,
-    shown: `gallery.committee-totals-${state}-shown`,
     reach: `gallery.committee-totals-${state}-reach`,
   };
 }
@@ -74,31 +66,6 @@ export const STATES = {
         },
       ],
       testID: 'gallery.committee-totals-ready-reported',
-    },
-    shown: {
-      caption: SHOWN_CAPTION,
-      columns: SHOWN_COLUMNS,
-      rows: [
-        {
-          id: '2026-direct',
-          cells: {
-            period: known('2025-26'),
-            kind: known(DIRECT),
-            amount: known('$412,500'),
-            rows: known('61'),
-          },
-        },
-        {
-          id: '2026-ie_support',
-          cells: {
-            period: known('2025-26'),
-            kind: known(SUPPORTING),
-            amount: known('$1,250,000'),
-            rows: known('7'),
-          },
-        },
-      ],
-      testID: 'gallery.committee-totals-ready-shown',
     },
     reach: {
       caption: REACH_CAPTION,
@@ -149,22 +116,6 @@ export const STATES = {
       ],
       testID: 'gallery.committee-totals-unknown-reported',
     },
-    shown: {
-      caption: SHOWN_CAPTION,
-      columns: SHOWN_COLUMNS,
-      rows: [
-        {
-          id: '2026-direct',
-          cells: {
-            period: known('2025-26'),
-            kind: known(DIRECT),
-            amount: known('$12,500'),
-            rows: known('5'),
-          },
-        },
-      ],
-      testID: 'gallery.committee-totals-unknown-shown',
-    },
     reach: {
       caption: REACH_CAPTION,
       columns: REACH_COLUMNS,
@@ -193,12 +144,6 @@ export const STATES = {
       columns: REPORTED_COLUMNS,
       rows: [],
       testID: 'gallery.committee-totals-empty-reported',
-    },
-    shown: {
-      caption: SHOWN_CAPTION,
-      columns: SHOWN_COLUMNS,
-      rows: [],
-      testID: 'gallery.committee-totals-empty-shown',
     },
     reach: {
       caption: REACH_CAPTION,

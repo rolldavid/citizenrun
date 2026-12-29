@@ -105,6 +105,7 @@ describe('the filing adapter registry', () => {
       'fec-f2',
       'fl-elections',
       'id-sos',
+      'il-sbe-finance',
       'ks-sos',
       'ky-sos',
       'ky-sos-statewide',
@@ -265,7 +266,7 @@ describe('the filing adapter registry', () => {
       expect(ids, entry.id).not.toContain(entry.id);
     }
     // The notice adapters of these states read stage 6's candidates, never the refused lists.
-    expect(listIds.some((id) => id.startsWith('il-') || id.startsWith('oh-'))).toBe(false);
+    expect(listIds.some((id) => id.startsWith('oh-'))).toBe(false);
     expect(listIds.some((id) => id.startsWith('ma-') || id.startsWith('ny-'))).toBe(false);
     // Georgia's, Iowa's, Nevada's and Arizona's lists answered a challenge.
     for (const id of ['ga-sos', 'ia-sos', 'nv-sos', 'az-sos']) {
@@ -313,6 +314,7 @@ describe('the filing adapter registry', () => {
       'fec-f2': 'single_file',
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
+      'il-sbe-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-parish': 'form_driven',
       'la-sos': 'form_driven',
@@ -394,8 +396,10 @@ describe('the filing adapter registry', () => {
     // contests on the same ballot.
     expect(adapterById('nd-sos')?.coversLocalOffices).toBe(true);
     // Vermont's general list holds the town and city justices of the peace; Delaware's lists hold
-    // the county offices and the school boards.
+    // the county offices and the school boards; Illinois SBE campaign disclosure covers municipal
+    // and school board candidate committees statewide.
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
+    expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',
@@ -445,6 +449,7 @@ describe('the finance registration sources', () => {
     expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual([
       'ak-apoc-registrations',
       'co-tracer-candidates',
+      'il-sbe-finance',
       'tx-finance',
       'wa-finance',
     ]);

@@ -33,6 +33,12 @@ export function candidacyTagFor(status: CandidacyStatus, t: TFunction): Candidac
   }
 }
 
+/** The word of a status under a race; null for one newer than this build. */
+export function statusWord(status: CandidacyStatus, t: TFunction): string | null {
+  const { label } = candidacyTagFor(status, t);
+  return label === t('profile:status.other') ? null : label;
+}
+
 /** The words of one step of a filing timeline. */
 export function timelineStatusLabel(status: CandidacyStatus, t: TFunction): string {
   switch (status) {

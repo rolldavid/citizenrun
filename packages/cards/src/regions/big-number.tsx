@@ -12,8 +12,9 @@ import { CanvasText } from './canvas-text.tsx';
 // caption under it. The figure is fitted to the tile's inner width, not stepped, and every fit is
 // measured at zero tracking, so it is the same on every target.
 
-/** The figure tile: its top and its height. */
-const TILE = { y: 620, height: 292 } as const;
+/** The top of the figure tile. */
+export const FIGURE_TILE_TOP = 620;
+const TILE = { y: FIGURE_TILE_TOP, height: 292 } as const;
 const BASELINE = 798;
 const CAPTION_BASELINE = 872;
 /** The share of its size a figure moves left, so its left side bearing meets the tile's padding. */
@@ -26,16 +27,24 @@ export type BigNumberLayout = {
   /** The top of the tile: what the holder block above gives way to. */
   capTop: number;
   baseline: number;
-  /** The fitted figure; null when the tile holds the unknown phrase. */
+  /** The fitted figure; null when the tile holds a phrase. */
   figure: { text: string; x: number; size: number; width: number } | null;
   /** The estimate word before the figure. */
   about: { text: string; x: number; size: number; width: number } | null;
   /** The width the estimate word and its gap take; 0 without a word. */
   prefix: number;
-  /** The unknown phrase in the figure's place. */
+  /** A phrase in the figure's place. */
   phrase: { text: string; x: number; size: number; width: number } | null;
   caption: { text: string; x: number; baseline: number; width: number; cut: boolean };
 };
+
+/**
+ * Where the tiles of an office canvas start: no line of the top zone reaches past it. No bound
+ * without a tile.
+ */
+export function lowerTop(model: { big: BigNumberModel | null; facts: readonly unknown[] }): number {
+  return model.big === null && model.facts.length === 0 ? Number.POSITIVE_INFINITY : TILE.y;
+}
 
 function layoutCaption(caption: string): BigNumberLayout['caption'] {
   const style = { face: 'medium', size: CANVAS.type.caption } as const;
@@ -103,7 +112,7 @@ export type BigNumberRegionProps = {
   gradientId: string;
 };
 
-/** The figure tile on paper: the wash, then the figure or the unknown phrase, then the caption. */
+/** The figure tile on paper: the wash, then the figure or the phrase, then the caption. */
 export function BigNumberRegion(props: BigNumberRegionProps): JSX.Element {
   const { model, colors, gradientId } = props;
   const layout = layoutBigNumber(model);

@@ -42,13 +42,13 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     parentKey: null,
   },
   {
-    key: 'census:310202',
+    key: 'census:180965',
     kind: 'school_district',
     name: 'Mid-Plains Community College Area',
     parentKey: null,
   },
   {
-    key: 'census:310203',
+    key: 'census:181063',
     kind: 'school_district',
     name: 'Western Nebraska Community College Area',
     parentKey: null,
@@ -111,6 +111,24 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     key: 'census:190845',
     kind: 'special_district',
     name: 'Lincoln Airport Authority',
+    parentKey: null,
+  },
+  {
+    key: 'census:108598',
+    kind: 'special_district',
+    name: 'Northeast Nebraska Public Power District',
+    parentKey: null,
+  },
+  {
+    key: 'census:152054',
+    kind: 'special_district',
+    name: 'North Loup River Public Power & Irrigation District',
+    parentKey: null,
+  },
+  {
+    key: 'census:139160',
+    kind: 'special_district',
+    name: 'Loup Basin Reclamation District',
     parentKey: null,
   },
 ];
@@ -380,8 +398,8 @@ const OFFICES: readonly ContestOffice[] = [
   {
     slug: 'ne-mpcc-d4',
     title: 'Mid-Plains Community College Area Board of Governors, District 4',
-    jurisdictionKey: 'census:310202',
-    districtKey: 'parent_fallback:census:310202:district-4',
+    jurisdictionKey: 'census:180965',
+    districtKey: 'parent_fallback:census:180965:district-4',
     officeTypeId: 'community-college-board',
     seats: 2,
     placeholder: false,
@@ -389,8 +407,8 @@ const OFFICES: readonly ContestOffice[] = [
   {
     slug: 'ne-wncc-d1',
     title: 'Western Nebraska Community College Area Board of Governors, District 1',
-    jurisdictionKey: 'census:310203',
-    districtKey: 'parent_fallback:census:310203:district-1',
+    jurisdictionKey: 'census:181063',
+    districtKey: 'parent_fallback:census:181063:district-1',
     officeTypeId: 'community-college-board',
     seats: 2,
     placeholder: false,
@@ -405,10 +423,55 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ne-mpcc-d3',
+    title: 'Mid-Plains Community College Area Board of Governors, District 3',
+    jurisdictionKey: 'census:180965',
+    districtKey: 'parent_fallback:census:180965:district-3',
+    officeTypeId: 'community-college-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-esu3-d2',
+    title: 'Educational Serv Unit 3 Board, District 2',
+    jurisdictionKey: 'census:117456',
+    districtKey: 'parent_fallback:census:117456:district-2',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-cpnrd-s8',
+    title: 'Central Platte Natural Resources District Board of Directors, Subdistrict 8',
+    jurisdictionKey: 'census:151735',
+    districtKey: 'parent_fallback:census:151735:subdistrict-8',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-cpnrd-al',
+    title: 'Central Platte Natural Resources District Board of Directors, At Large',
+    jurisdictionKey: 'census:151735',
+    districtKey: 'parent_fallback:census:151735:at-large',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'ne-central-platte-nrd',
     title: 'Central Platte Natural Resources District Board',
     jurisdictionKey: 'census:151735',
     districtKey: 'county_approx:census:151735',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-papio-s4',
+    title: 'Papio-missouri River Natural Resources District Board of Directors, Subdistrict 4',
+    jurisdictionKey: 'census:151677',
+    districtKey: 'parent_fallback:census:151677:subdistrict-4',
     officeTypeId: 'soil-water-conservation-board',
     seats: 1,
     placeholder: false,
@@ -419,6 +482,24 @@ const OFFICES: readonly ContestOffice[] = [
     jurisdictionKey: 'census:151677',
     districtKey: 'county_approx:census:151677',
     officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-dawson-ppd-buffalo',
+    title: 'Dawson County Public Power District Board of Directors, Buffalo Subdivision',
+    jurisdictionKey: 'census:206813',
+    districtKey: 'parent_fallback:census:206813:buffalo-subdivision',
+    officeTypeId: 'public-power-board',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-neppd-sub4',
+    title: 'Northeast Nebraska Public Power District Board of Directors, Subdivision 4',
+    jurisdictionKey: 'census:108598',
+    districtKey: 'parent_fallback:census:108598:subdivision-4',
+    officeTypeId: 'public-power-board',
     seats: 1,
     placeholder: false,
   },
@@ -441,11 +522,29 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ne-nlrppid-s3',
+    title: 'North Loup River Public Power & Irrigation District Board of Directors, Subdistrict 3',
+    jurisdictionKey: 'census:152054',
+    districtKey: 'parent_fallback:census:152054:subdistrict-3',
+    officeTypeId: 'public-power-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'ne-cedar-knox-ppd-board',
     title: 'Cedar-Knox Public Power District Board',
     jurisdictionKey: 'census:151478',
     districtKey: 'county_approx:census:151478',
     officeTypeId: 'public-power-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-mud-d5',
+    title: 'Omaha Metropolitan Utilities District Board of Directors, District 5',
+    jurisdictionKey: 'census:206815',
+    districtKey: 'parent_fallback:census:206815:district-5',
+    officeTypeId: 'water-district-board',
     seats: 1,
     placeholder: false,
   },
@@ -456,6 +555,15 @@ const OFFICES: readonly ContestOffice[] = [
     districtKey: 'parent_fallback:census:206815:district-3',
     officeTypeId: 'water-district-board',
     seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-loup-basin-sub2',
+    title: 'Loup Basin Reclamation District Board of Directors, Subdivision 2',
+    jurisdictionKey: 'census:139160',
+    districtKey: 'parent_fallback:census:139160:subdivision-2',
+    officeTypeId: 'water-district-board',
+    seats: 3,
     placeholder: false,
   },
   {
@@ -620,6 +728,55 @@ describe('NE results contest map', () => {
         PARSE,
       ),
     ).toBe('ne-mcc-al');
+    expect(resolveOffice(row('Mid-Plains Community College - District 3'), PARSE)).toBe(
+      'ne-mpcc-d3',
+    );
+    expect(
+      resolveOffice(row('For Western Community College For Board of Governors District 1'), PARSE),
+    ).toBe('ne-wncc-d1');
+    expect(resolveOffice(row('Educational Service Unit No. 3 - District 2'), PARSE)).toBe(
+      'ne-esu3-d2',
+    );
+  });
+
+  it('resolves NRD, public power, utilities, and reclamation boards and refuses special-district 2-year terms', () => {
+    expect(
+      resolveOffice(row('Central Platte Natural Resources District - Subdistrict 8'), PARSE),
+    ).toBe('ne-cpnrd-s8');
+    expect(resolveOffice(row('Central Platte Natural Resources District - At Large'), PARSE)).toBe(
+      'ne-cpnrd-al',
+    );
+    expect(
+      resolveOffice(row('Papio-Missouri River Natural Resources District - Subdistrict 4'), PARSE),
+    ).toBe('ne-papio-s4');
+    expect(resolveOffice(row('Dawson Public Power District - Buffalo Subdivision'), PARSE)).toBe(
+      'ne-dawson-ppd-buffalo',
+    );
+    expect(resolveOffice(row('Northeast Nebraska Public Power District - District 4'), PARSE)).toBe(
+      'ne-neppd-sub4',
+    );
+    expect(
+      resolveOffice(
+        row('North Loup River Public Power and Irrigation District - Subdistrict 3'),
+        PARSE,
+      ),
+    ).toBe('ne-nlrppid-s3');
+    expect(
+      resolveOffice(row('Metropolitan Utilities District of Omaha - Subdivision 5'), PARSE),
+    ).toBe('ne-mud-d5');
+    expect(resolveOffice(row('Loup Basin Reclamation District - Subdivision 2'), PARSE)).toBe(
+      'ne-loup-basin-sub2',
+    );
+    // Unexpired 2-year special district seats are not stripped into full-term seats.
+    expect(
+      resolveOffice(
+        row('Central Platte Natural Resources District - Subdistrict 8 - 2 Year Term'),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Dawson Public Power District - Buffalo Subdivision - 2 Year Term'), PARSE),
+    ).toBeNull();
     expect(
       resolveOffice(
         row('Mid-Plains Community College For Board of Governors', {
@@ -664,7 +821,7 @@ describe('NE results contest map', () => {
         row('Dawson Public Power District', { district_text: 'Buffalo Subdivision' }),
         PARSE,
       ),
-    ).toBe('ne-dawson-ppd-board');
+    ).toBe('ne-dawson-ppd-buffalo');
     expect(
       resolveOffice(
         row('Cedar-Knox Public Power District', { district_text: 'Subdivision 02' }),

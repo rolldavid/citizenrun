@@ -1,4 +1,3 @@
-import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
   contactLinkLabel,
@@ -13,12 +12,9 @@ import type {
   OfficeReadyData,
 } from '@/features/office/view-models/office.types';
 import type { ContactTarget } from '@/lib/contact-target';
-import { sourceDomain, sourceLine } from '@/ui/present/present-sources';
+import { sourceDomain } from '@/ui/present/present-sources';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
-
-/** The page a contact point was read on, worded, and its address. */
-export type ContactSource = { text: string; url: string };
 
 /** What the button of a row does: it calls, it writes, or it opens a page outside the app. */
 export type ContactAction = {
@@ -39,12 +35,8 @@ export type ContactRow = {
   dialled: boolean;
   /** Whose it is: "The whole town government", "Part of the town government". */
   whose: string;
-  /** Said of a value whose source was read long ago. */
-  note: string | null;
   /** Null for what is only read. */
   action: ContactAction | null;
-  /** Null where the block's one line names the source of every row. */
-  source: ContactSource | null;
   /** The row's part of its ids: "phone-1". */
   id: string;
 };
@@ -54,8 +46,6 @@ export type ContactBlock = {
   rows: readonly ContactRow[];
   /** The rows that stand open at first; all of them where they are few. */
   first: readonly ContactRow[];
-  /** The one source of every row; null where each row names its own. */
-  source: ContactSource | null;
 };
 
 /** The kinds as a person needs them: a way to talk, to write, to look it up, then where and when. */
@@ -224,14 +214,12 @@ function firstOf(rows: readonly { kind: ContactKind; row: ContactRow }[]): Conta
 
 /**
  * The official contact points of the office, its body and its government in words (D-1125): what
- * each is, whose it is, its source with the day of the check, and in words that a value may have
- * changed since. The government's contact page (D-1110) is a row like the others, once. Null where the
+ * each is and whose it is. The government's contact page (D-1110) is a row like the others, once. Null where the
  * page has no contact block; no rows where nothing is known.
  */
 export function presentContact(
   data: Pick<OfficeReadyData, 'contact' | 'office'>,
   t: TFunction,
-  ctx: CardContext,
 ): ContactBlock | null {
   const { contact, office } = data;
   if (contact === null) {
@@ -258,16 +246,7 @@ export function presentContact(
         lines: entry.host === null ? entry.lines : [entry.host],
         dialled: kind === 'phone' || kind === 'office_mailbox',
         whose: whoseOf(entry, office, t),
-        note: entry.confirmed ? null : t('office:contact.old'),
         action: actionOf(entry, title, t),
-        source: {
-          text: sourceLine(
-            { sourceUrl: entry.sourceUrl, checkedAt: entry.checkedOn, ruleCitation: null },
-            t,
-            ctx,
-          ),
-          url: entry.sourceUrl,
-        },
       });
     }
     const link = sentOrNull(office.contactUrl);
@@ -279,47 +258,25 @@ export function presentContact(
       !pages.some((page) => page.href !== null && samePage(page.href) === samePage(link))
     ) {
       const title = contactLinkLabel(office.jurisdiction, t);
-      const proof = office.fieldMeta.contactUrl;
       add({
         key: 'contactUrl',
         title,
         lines: [host],
         dialled: false,
         whose: governmentOf(office.jurisdiction, true, t),
-        note: null,
         action: {
           label: t('office:contact.open'),
           name: openName(title, host, t),
           open: { href: link },
         },
-        source:
-          proof === undefined || proof.sourceUrl === null
-            ? null
-            : { text: sourceLine(proof, t, ctx), url: proof.sourceUrl },
       });
     }
   }
-  const [one] = rows;
-  const source = one?.row.source ?? null;
-  const shared =
-    rows.length > 1 &&
-    source !== null &&
-    rows.every(({ row }) => row.source?.url === source.url && row.source.text === source.text);
-  const worded = shared
-    ? rows.map(({ kind, row }) => ({ kind, row: { ...row, source: null } }))
-    : rows;
-  return {
-    rows: worded.map(({ row }) => row),
-    first: firstOf(worded),
-    source: shared
-      ? { url: source.url, text: t('office:contact.allFrom', { source: source.text }) }
-      : null,
-  };
+  return { rows: rows.map(({ row }) => row), first: firstOf(rows) };
 }
 
 /** The ids of a row's parts. */
 export const contactIds = {
   row: (row: ContactRow): string => `${OFFICE_TEST_IDS.contact}-${row.id}`,
   open: (row: ContactRow): string => `${OFFICE_TEST_IDS.contactOpen}-${row.id}`,
-  source: (row: ContactRow): string => `${OFFICE_TEST_IDS.contactSource}-${row.id}`,
 };

@@ -301,6 +301,15 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         ),
       };
     }
+    case 'deadline_unsettled': {
+      const { title } = n.office;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...sentence((name) =>
+          t('notifications:deadlineReminder.rowUnsettled', { office: name(title) }),
+        ),
+      };
+    }
     case 'deadline_changed': {
       const { title } = n.office;
       return {

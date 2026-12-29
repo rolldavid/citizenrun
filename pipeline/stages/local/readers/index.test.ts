@@ -947,6 +947,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-nyssa-sheriffs',
     'ny-erie-legislature',
     'ny-erie-schools',
+    'ny-syracuse-school-board',
     'ny-state-library-districts',
     'ny-fire-district-winners-2026',
     'ny-democratic-state-committee',

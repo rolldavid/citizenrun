@@ -99,7 +99,7 @@ describe('L-notification-groups', () => {
       { groupKey: follows, day: '2027-03-09', headId: followed.id, count: 1, read: false },
       { groupKey: likes, day: '2027-03-08', headId: older.id, count: 1, read: false },
     ]);
-    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(4);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES, NOW)).toBe(4);
   });
 
   it('likes among the follows take no place on a page and are not counted', async () => {
@@ -123,7 +123,7 @@ describe('L-notification-groups', () => {
     const pages = await allPages(db, viewer.id, 10);
     expect(pages.map((page) => page.length)).toEqual([10, 10, 5]);
     expect(pages.flat().map((group) => group.headId)).toEqual([...heads].sort().reverse());
-    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(25);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES, NOW)).toBe(25);
   });
 
   it('the same group on two UTC days forms two groups', async () => {
@@ -423,6 +423,6 @@ describe('L-notification-groups', () => {
     const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW, SWITCHES);
     expect(groups.map((group) => group.headId)).toEqual([followed.id]);
     expect(await selectPinned(db, admin.id)).toEqual([]);
-    expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
+    expect(await countUnreadNotifications(db, admin.id, SWITCHES, NOW)).toBe(1);
   });
 });

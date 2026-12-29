@@ -6,6 +6,7 @@ import {
   FL_VOTER_FOCUS_KEY,
   FL_VOTER_FOCUS_STALE_BOARD_COUNTIES,
   FL_VOTER_FOCUS_STALE_SCHOOL_BOARD_COUNTIES,
+  FL_VOTER_FOCUS_UNIT_ALIASES,
   FL_VOTER_FOCUS_VOLUSIA_BOARD_HANDOVER,
   evaluateFlVoterFocusFreshness,
   expandFlSpecialDistrictName,
@@ -17,7 +18,9 @@ import {
   parseFlVoterFocusHtml,
   readFlVoterFocus,
   readFlVoterFocusCounty,
+  resolveFlVoterFocusUnitAlias,
 } from './fl-voter-focus.ts';
+import type { FlSpecialDistrictSeatPlan } from './fl-special-district-notices.ts';
 import { FL_FAC_COUNTIES_PAGE_URL, parseFlFacCounties } from './fl-fac-counties.ts';
 
 function mockContext(body: string, url: string): { ctx: RunContext; requested: string[] } {
@@ -388,17 +391,23 @@ describe('Florida Voter Focus HTML parser', () => {
         'special_district',
         'Baytree Community Development District',
         'Columbia',
-        'Baytree Community Development District',
+        'Baytree Community Development District Governing Board',
         'Tessa Alvarez',
       ],
       [
         'special_district',
         'Columbia Soil and Water Conservation District',
         'Columbia',
-        'Columbia Soil and Water Conservation District',
+        'Columbia Soil and Water Conservation District Governing Board',
         'Caleb Foster',
       ],
-      ['special_district', 'Barefoot Bay', 'Columbia', 'Barefoot Bay', 'Nora Caldwell'],
+      [
+        'special_district',
+        'Barefoot Bay',
+        'Columbia',
+        'Barefoot Bay Governing Board',
+        'Nora Caldwell',
+      ],
       ['city', 'Alachua', 'Columbia', 'Alachua City Council', 'Liam Rhodes'],
     ]);
     // Generic municipal title with no city name in OfficeName or District is held as unread,
@@ -764,5 +773,344 @@ describe('Florida Voter Focus async county reader', () => {
     const agg = await readFlVoterFocus(untestedCtx, { counties: [customUntested] });
     expect(requested).toEqual([]);
     expect(agg.kind).toBe('format');
+  });
+
+  it('appends Governing Board to special district body names and enforces 2024/2026 notice holds', () => {
+    const html = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Amelia Walk Community Development District, Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Avery Quinn</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Amelia Walk Community Development District, Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Jordan Blake</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">Amelia Walk Community Development District, Seat 5</td>
+    <td class="OfficeHolder"><span class="Value Holder">Morgan Ellis</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 5</td>
+  </tr>
+  <tr id="ResultRow_4">
+    <td class="OfficeName">Soil &amp; Water Cons Dist, Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Riley Mercer</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+</table></body></html>`;
+
+    const noticePlans: FlSpecialDistrictSeatPlan[] = [
+      {
+        districtName: 'Amelia Walk Community Development District',
+        family: 'cdd',
+        countyCode: 'CLA',
+        countyName: 'Clay',
+        seatKind: 'Seat',
+        seatElectionYear: { '1': 2024, '2': 2026 },
+        countByYear: {},
+        totalDistinctVoterSeats: 2,
+        sourceUrls: ['https://dos.fl.gov/elections/for-voters/notices-of-general-election/'],
+      },
+      {
+        districtName: 'Clay Soil and Water Conservation District',
+        family: 'soil',
+        countyCode: 'CLA',
+        countyName: 'Clay',
+        seatKind: 'Seat',
+        seatElectionYear: { '1': 2026, '2': 2024 },
+        countByYear: {},
+        totalDistinctVoterSeats: 2,
+        sourceUrls: ['https://dos.fl.gov/elections/for-voters/notices-of-general-election/'],
+      },
+    ];
+
+    // On 2026-12-29 in non-fresh county Clay (gate: overlay_first):
+    // - Seat 1 (2024 notice) stands with Governing Board body name.
+    // - Seat 2 (2026 notice, CDD handover Nov 17) is held until a winner confirms Jordan Blake.
+    // - Seat 5 (absent from both 2024 and 2026 notices) is held as possible landowner seat.
+    // - Soil Seat 1 (2026 notice, handover Jan 5 2027) still stands before Jan 5, 2027!
+    const decRun = parseFlVoterFocusHtml(html, {
+      county: 'clay',
+      sourceUrl: flVoterFocusCountyUrl('clay'),
+      readOn: '2026-12-29',
+      noticePlans,
+    });
+    expect(decRun.skippedUnnoticedDistrictSeat).toBe(1);
+    expect(decRun.skippedStaleDistrict2026).toBe(1);
+    expect(decRun.rows.map((r) => [r.unit.name, r.bodyName, r.seat, r.holder?.full])).toEqual([
+      [
+        'Amelia Walk Community Development District',
+        'Amelia Walk Community Development District Governing Board',
+        'Seat 1',
+        'Avery Quinn',
+      ],
+      [
+        'Clay Soil and Water Conservation District',
+        'Clay Soil and Water Conservation District Governing Board',
+        'Seat 1',
+        'Riley Mercer',
+      ],
+    ]);
+
+    // On 2027-01-06 (after soil/mosquito handover), Soil Seat 1 is also held unless confirmed,
+    // while confirming Jordan Blake for CDD Seat 2 releases Seat 2.
+    const janRun = parseFlVoterFocusHtml(html, {
+      county: 'clay',
+      sourceUrl: flVoterFocusCountyUrl('clay'),
+      readOn: '2027-01-06',
+      noticePlans,
+      districtWinners: [
+        {
+          county: 'clay',
+          districtName: 'Amelia Walk Community Development District',
+          seat: 'Seat 2',
+          name: 'Jordan Blake',
+        },
+      ],
+    });
+    expect(janRun.skippedUnnoticedDistrictSeat).toBe(1);
+    expect(janRun.skippedStaleDistrict2026).toBe(1);
+    expect(janRun.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
+      ['Amelia Walk Community Development District', 'Seat 1', 'Avery Quinn'],
+      ['Amelia Walk Community Development District', 'Seat 2', 'Jordan Blake'],
+    ]);
+  });
+
+  it('resolves county-scoped short names, four municipal title forms, generic soil/mosquito, neighbor counties, and clerks', () => {
+    expect(FL_VOTER_FOCUS_UNIT_ALIASES.length).toBeGreaterThanOrEqual(40);
+    // Ambiguous names stay strictly county-scoped: Holiday Park aliases in Brevard, not Sarasota.
+    expect(resolveFlVoterFocusUnitAlias('brevard', 'Holiday Park')?.censusKey).toBe(
+      'census:144443',
+    );
+    expect(resolveFlVoterFocusUnitAlias('sarasota', 'Holiday Park')).toBeNull();
+    // Mirada and Mediterra are intentionally not globally aliased.
+    expect(resolveFlVoterFocusUnitAlias('lee', 'Mirada')).toBeNull();
+    expect(resolveFlVoterFocusUnitAlias('lee', 'Mediterra CDD')).toBeNull();
+
+    const clayHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Clerk of the Circuit Court and Comptroller</td>
+    <td class="OfficeHolder"><span class="Value Holder">Tara Jenkins</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation">123 Main St | 904-555-0101 | tjenkins@example.invalid</td>
+    <td class="District">Countywide</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Clerk of Courts</td>
+    <td class="OfficeHolder"><span class="Value Holder">Nolan Vance</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Countywide</td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">GCS City Council Member, Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Maya Brooks</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">City of Wrong District</td>
+  </tr>
+  <tr id="ResultRow_4">
+    <td class="OfficeName">KH City Council Member, Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Eliott Frost</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_5">
+    <td class="OfficeName">OP Town Council Member, Seat 3</td>
+    <td class="OfficeHolder"><span class="Value Holder">Claire Sutton</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 3</td>
+  </tr>
+  <tr id="ResultRow_6">
+    <td class="OfficeName">PF Town Council Member, Seat 4</td>
+    <td class="OfficeHolder"><span class="Value Holder">Owen Hart</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 4</td>
+  </tr>
+</table></body></html>`;
+
+    const clayParsed = parseFlVoterFocusHtml(clayHtml, {
+      county: 'clay',
+      sourceUrl: flVoterFocusCountyUrl('clay'),
+      readOn: '2026-12-29',
+    });
+    expect(clayParsed.skippedStateOrFederal).toBe(0);
+    // Title naming a city wins over the District cell (`GCS` -> Green Cove Springs, not District cell).
+    expect(clayParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.seat, r.holder?.full])).toEqual([
+      ['county', 'Clay County', null, 'Tara Jenkins'],
+      ['county', 'Clay County', null, 'Nolan Vance'],
+      ['city', 'Green Cove Springs', 'Seat 1', 'Maya Brooks'],
+      ['city', 'Keystone Heights', 'Seat 2', 'Eliott Frost'],
+      ['town', 'Orange Park', 'Seat 3', 'Claire Sutton'],
+      ['town', 'Penney Farms', 'Seat 4', 'Owen Hart'],
+    ]);
+    expectNoContactLeak(clayParsed.rows);
+
+    const formsHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">WILDWOOD: COMMISSIONER 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Samira Patel</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Citywide</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">City of Oviedo | Council Mem, Grp II</td>
+    <td class="OfficeHolder"><span class="Value Holder">Darius Cole</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District"></td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">DeFuniak Springs, City Council Member, Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Hannah Reid</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+  <tr id="ResultRow_4">
+    <td class="OfficeName">Neptune Beach Councilor Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Gavin Shaw</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_5">
+    <td class="OfficeName">Liberty Volunteer Fire District, Seat 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Elena Cross</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 2</td>
+  </tr>
+  <tr id="ResultRow_6">
+    <td class="OfficeName">Mosquito Control District</td>
+    <td class="OfficeHolder"><span class="Value Holder">Lucas Meyer</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+</table></body></html>`;
+
+    const waltonParsed = parseFlVoterFocusHtml(formsHtml, {
+      county: 'walton',
+      sourceUrl: flVoterFocusCountyUrl('walton'),
+      readOn: '2026-12-29',
+    });
+    expect(
+      waltonParsed.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.unit.county,
+        r.bodyName,
+        r.seat,
+        r.holder?.full,
+      ]),
+    ).toEqual([
+      ['city', 'Wildwood', 'Walton', 'Wildwood City Commission', 'Seat 2', 'Samira Patel'],
+      ['city', 'Oviedo', 'Walton', 'Oviedo City Council', 'Group 2', 'Darius Cole'],
+      [
+        'city',
+        'DeFuniak Springs',
+        'Walton',
+        'DeFuniak Springs City Council',
+        'Seat 1',
+        'Hannah Reid',
+      ],
+      ['city', 'Neptune Beach', 'Walton', 'Neptune Beach City Council', 'Seat 2', 'Gavin Shaw'],
+      [
+        'special_district',
+        'Liberty Fire District',
+        'Walton',
+        'Liberty Fire District Governing Board',
+        'Seat 2',
+        'Elena Cross',
+      ],
+      [
+        'special_district',
+        'South Walton County Mosquito Control District',
+        'Walton',
+        'South Walton County Mosquito Control District Governing Board',
+        'Seat 1',
+        'Lucas Meyer',
+      ],
+    ]);
+
+    // St. Johns abbreviated special districts & Monroe K.L. Wastewater & Bay Lake Powell
+    const stJohnsHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">PV Municipal Service Dist. Trustee - Seat 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Nora Lin</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Seat 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Port, Waterway &amp; Beach Commissioner - Grp. 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Victor Ramos</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Grp. 1</td>
+  </tr>
+</table></body></html>`;
+    const stJohnsParsed = parseFlVoterFocusHtml(stJohnsHtml, {
+      county: 'stjohns',
+      sourceUrl: flVoterFocusCountyUrl('stjohns'),
+      readOn: '2026-12-29',
+    });
+    expect(stJohnsParsed.rows.map((r) => [r.unit.name, r.bodyName, r.seat])).toEqual([
+      [
+        'Ponte Vedra Beach Municipal Service District',
+        'Ponte Vedra Beach Municipal Service District Governing Board',
+        'Seat 1',
+      ],
+      [
+        'St Augustine Port Waterway and Beach District',
+        'St Augustine Port Waterway and Beach District Governing Board',
+        'Group 1',
+      ],
+    ]);
+
+    // Consolidated Duval / Jacksonville bare City Council rows and standalone County Comptroller
+    const duvalHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">City Council At Large Group 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Amina Brooks</span><span class="Value Party">DEM</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">At-Large</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Comptroller</td>
+    <td class="OfficeHolder"><span class="Value Holder">Owen Price</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Countywide</td>
+  </tr>
+</table></body></html>`;
+    const duvalParsed = parseFlVoterFocusHtml(duvalHtml, {
+      county: 'duval',
+      sourceUrl: flVoterFocusCountyUrl('duval'),
+      readOn: '2026-12-29',
+    });
+    expect(duvalParsed.rows.map((r) => [r.unit.kind, r.unit.name, r.bodyName, r.seat])).toEqual([
+      ['city', 'Jacksonville', 'Jacksonville City Council', 'At-Large'],
+      ['county', 'Duval County', null, null],
+    ]);
   });
 });

@@ -7,21 +7,8 @@ import {
   formsStateOf,
   officeHrefOf,
   runPlanPhaseOf,
-  winSourceOf,
 } from './run-plan.build';
 import { fixtureRunDetail, fixtureRunForms, fixtureRunOffice } from './run-plan.fixture-data';
-
-type EaseInput = NonNullable<OfficeDetail['easeInputs']>[number];
-
-const CHECKED_AT = '2026-11-20T15:00:00.000Z';
-
-function ease(
-  key: EaseInput['key'],
-  sourceUrl: string | null,
-  checkedAt: string | null,
-): EaseInput {
-  return { key, value: 2100, known: true, sourceUrl, checkedAt, contribution: 0.2, note: null };
-}
 
 const OFFICE: OfficeDetail = fixtureRunOffice;
 const NOT_RUNNING: OfficeDetail = {
@@ -49,28 +36,6 @@ describe('run plan builder', () => {
     entries[2]?.onOpenOfficial();
     entries[0]?.onOpenOfficial();
     expect(opened).toEqual([fixtureRunForms[2]?.sourceUrl, fixtureRunForms[0]?.sourceUrl]);
-  });
-
-  it('the votes to win source', () => {
-    const url = 'https://example.test/elections';
-    expect(winSourceOf(null)).toBeNull();
-    expect(winSourceOf([])).toBeNull();
-    expect(winSourceOf([ease('votes_to_win', url, CHECKED_AT)])).toEqual({
-      url,
-      checkedAt: CHECKED_AT,
-    });
-    expect(
-      winSourceOf([
-        ease('open_seat', 'https://example.test/other', CHECKED_AT),
-        ease('votes_to_win', url, CHECKED_AT),
-      ]),
-    ).toEqual({ url, checkedAt: CHECKED_AT });
-    expect(winSourceOf([ease('votes_to_win', url, null)])).toEqual({ url, checkedAt: null });
-    expect(winSourceOf([ease('votes_to_win', null, CHECKED_AT)])).toBeNull();
-    // Only the source decides: an unknown figure with a source still has its proof.
-    expect(
-      winSourceOf([{ ...ease('votes_to_win', url, CHECKED_AT), known: false, value: null }]),
-    ).toEqual({ url, checkedAt: CHECKED_AT });
   });
 
   describe('the phase', () => {

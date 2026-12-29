@@ -1,4 +1,4 @@
-import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
+import { publicPageVisitor } from '@/features/record/fixtures';
 import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
@@ -67,10 +67,9 @@ export const personFundingRowLink: PersonFundingViewModel = ready({
   section: { ...SECTION, data: { ...SECTION.data, focus: { param: 'row', value: FIRST_ROW_KEY } } },
 });
 
-// The web with no session: the public footer, and "Report a problem" is the correction form's link.
+// The web with no session: the public footer.
 export const personFundingLoggedOut: PersonFundingViewModel = ready({
   ...READY_DATA,
-  section: { ...SECTION, data: { ...SECTION.data, report: reportFlowStates.reportLoggedOut } },
   publicPage: publicPageVisitor,
 });
 

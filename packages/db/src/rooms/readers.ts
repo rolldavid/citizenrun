@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
+import { settleRoomReplies } from '../notifications/settle.ts';
 import type { RoomAtDoor } from './state.ts';
 import { readDiscussionRecords, subjectKey, uuidArray } from './subjects.ts';
 
@@ -220,7 +221,8 @@ export async function readReaderTies(
 export type ReadMark = { userId: string; epoch: number; position: number };
 
 /**
- * Moves the read marks of many members of one room, none of them back, and returns where each stands.
+ * Moves the read marks of many members of one room, none of them back, settles the rows in Activity
+ * about what was read, and returns where each stands.
  * Who is no active member of that membership is not in the answer. Rows are held in one order, so two
  * of these never wait for each other.
  */
@@ -253,7 +255,9 @@ export async function moveReadMarks(
         returning me.user_id as "userId", me.epoch, me.last_read_position as position`,
     'objects',
   );
-  return new Map(
+  const moved = new Map(
     rows.map(({ userId, epoch, position }) => [userId, { epoch, position: Number(position) }]),
   );
+  await settleRoomReplies(db, roomId, moved);
+  return moved;
 }

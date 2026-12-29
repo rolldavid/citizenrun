@@ -21,9 +21,9 @@ export const method = {
   },
   summary: {
     money:
-      'Campaign money is what campaigns and committees reported to the FEC and to state and local agencies. Every row links to its official source.',
+      'Campaign money is what campaigns and committees reported to the FEC and to state and local agencies.',
     votes: 'Votes are recorded floor votes. Each links to the official record.',
-    missing: 'What has no official source is never guessed. It reads "not known yet".',
+    missing: 'What has no official source is never guessed. It is left out.',
   },
   places: {
     loaded: 'Campaign money is loaded for {{places}}.',
@@ -114,7 +114,7 @@ export const method = {
   },
   money: {
     intro:
-      'Funding lists what was reported to the Federal Election Commission and to state and local agencies, in kinds of row that are never added together: what a committee or an organization gave from its own account, what individuals gave earmarked through a committee, and what others reported spending for or against a candidate. Every row links to its official source.',
+      'Funding lists what was reported to the Federal Election Commission and to state and local agencies, in kinds of row that are never added together: what a committee or an organization gave from its own account, what individuals gave earmarked through a committee, and what others reported spending for or against a candidate.',
   },
   channel: {
     direct:
@@ -248,7 +248,7 @@ export const method = {
   },
   corrections: {
     intro:
-      'Any vote, tag, direction, count, quote, money row or committee placement can be reported with a link to the official page or filing. A report with an official source hides the item at once. Reports are decided within 5 business days, and within 2 business days in the 60 days before an election. Corrections are listed on the corrections page.',
+      'When a vote, a label, a quote, an amount or the placement of a committee is corrected, the change is listed with its day and its reason on the corrections page.',
     title: 'Corrections',
     lead: 'Changes to labels and corrections in force, newest first.',
     none: 'No changes recorded yet.',

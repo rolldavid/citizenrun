@@ -121,13 +121,75 @@ export async function waitForDatabase(
   }
 }
 
+/** The same database, whose every connection comes from `connect` instead of the pool. */
+function viewOfDb(pool: Pool, connect: () => Promise<PoolClient>): Db {
+  // A query without a transaction asks the pool for its connection as well.
+  const view = Object.create(pool, {
+    connect: {
+      value: (done?: (error: Error | undefined, client?: PoolClient) => void) => {
+        if (done === undefined) {
+          return connect();
+        }
+        connect().then(
+          (client) => {
+            done(undefined, client);
+          },
+          (error: unknown) => {
+            done(error instanceof Error ? error : new Error('no connection'));
+          },
+        );
+        return undefined;
+      },
+    },
+  }) as Pool;
+  return createDb(view);
+}
+
+function poolOf(db: Db): Pool {
+  return (db as Db & { $client: Pool }).$client;
+}
+
+/**
+ * The same database for short statements: just-in-time compilation is off on a connection while this
+ * work holds it, and as it was before for whoever takes the connection next.
+ */
+export function withoutJit(db: Db): Db {
+  const pool = poolOf(db);
+  return viewOfDb(pool, async () => {
+    const client = await pool.connect();
+    const release = client.release.bind(client);
+    try {
+      await client.query('set jit = off');
+    } catch (error) {
+      release(true);
+      throw error;
+    }
+    client.release = (error) => {
+      if (error !== undefined && error !== false) {
+        release(error);
+        return;
+      }
+      client.query('reset jit').then(
+        () => {
+          release();
+        },
+        () => {
+          // A connection that keeps the setting is closed, not handed on.
+          release(true);
+        },
+      );
+    };
+    return client;
+  });
+}
+
 /**
  * The same database for a kind of work that takes at most `connections` of the pool's connections at a
  * time, so that the pool's other users always find one free. Work inside a transaction must stay on its
  * connection.
  */
 export function shareOfDb(db: Db, connections: number): Db {
-  const pool = (db as Db & { $client: Pool }).$client;
+  const pool = poolOf(db);
   const waiting: (() => void)[] = [];
   let taken = 0;
   const free = (): void => {
@@ -161,26 +223,7 @@ export function shareOfDb(db: Db, connections: number): Db {
     };
     return client;
   };
-  // A query without a transaction asks the pool for its connection as well.
-  const share = Object.create(pool, {
-    connect: {
-      value: (done?: (error: Error | undefined, client?: PoolClient) => void) => {
-        if (done === undefined) {
-          return connect();
-        }
-        connect().then(
-          (client) => {
-            done(undefined, client);
-          },
-          (error: unknown) => {
-            done(error instanceof Error ? error : new Error('no connection'));
-          },
-        );
-        return undefined;
-      },
-    },
-  }) as Pool;
-  return createDb(share);
+  return viewOfDb(pool, connect);
 }
 
 /** A Drizzle database over `pool` with the `pg` driver and no relational schema (D-235). */

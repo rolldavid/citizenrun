@@ -1107,6 +1107,14 @@ export const TX_CENSUS_OPEN_DISTRICT_SITES: readonly TxCensusDistrictSiteTarget[
     url: 'https://www.foresthilllibrary.org/board-of-trustees',
     officeTitle: 'Board of Trustees',
   },
+  {
+    unitName: 'Orange County Emergency Services District 3',
+    unitKey: 'census:158195',
+    county: 'Orange County',
+    seats: 5,
+    url: 'https://ocesd3.net/meet-our-team/',
+    officeTitle: 'Board of Commissioners',
+  },
 ]);
 
 export const TX_CENSUS_DISTRICT_SITES: DirectorySource = {
@@ -1123,6 +1131,7 @@ export const TX_CENSUS_DISTRICT_SITES: DirectorySource = {
     'bcdd5.com',
     'wimberleylibrary.org',
     'www.foresthilllibrary.org',
+    'ocesd3.net',
   ],
   form: 'html',
   cadence: 'weekly',
@@ -1137,6 +1146,72 @@ export const TX_CENSUS_DISTRICT_SITES: DirectorySource = {
   notes:
     'Reads verified open Texas special-district board pages discovered from Census unit web addresses, explicitly excluding Woodside MUD 1 and all held/stale/mismatched sites.',
 };
+
+/**
+ * Fallback parser for board pages structured as a `Board of Commissioners` / `Board of Directors`
+ * heading followed by repeating `<h4>Name</h4>` and `<h6>Role</h6>` cards (such as `ocesd3.net`),
+ * stopping immediately at the next major section heading (`Command Staff`, etc.).
+ */
+function parseHeadingCardBoardHtml(html: string): readonly {
+  readonly name: string;
+  readonly role: string | null;
+  readonly term: string | null;
+}[] {
+  const $ = load(html);
+  const headings = $('h1, h2, h3, h4, h5, h6').toArray();
+  const members: {
+    readonly name: string;
+    readonly role: string | null;
+    readonly term: string | null;
+  }[] = [];
+  let inBoardSection = false;
+  let pendingName: string | null = null;
+
+  const BOARD_SECTION_RE = /\bboard\s+of\s+(?:commissioners|directors|trustees)\b/iu;
+  const STOP_SECTION_RE = /\b(?:command\s+staff|staff|chief|captains?|contact|copyright|links)\b/iu;
+  const COMMISSIONER_ROLE_RE =
+    /^(?:(?:board\s+)?(?:president|vice[\s-]+president|secretary|treasurer|assistant\s+secretary|assistant\s+treasurer|secretary\s*\/\s*treasurer|chair(?:man|woman|person)?|vice[\s-]+chair(?:man|woman|person)?|member|commissioner|director|trustee))$/iu;
+
+  for (const el of headings) {
+    const tag = el.tagName.toLowerCase();
+    const text = words($(el).text());
+    if (text === '') continue;
+
+    if (tag === 'h1' || tag === 'h2' || tag === 'h3') {
+      if (BOARD_SECTION_RE.test(text)) {
+        inBoardSection = true;
+        pendingName = null;
+        continue;
+      }
+      if (inBoardSection && STOP_SECTION_RE.test(text)) {
+        break;
+      }
+      if (inBoardSection) {
+        break;
+      }
+      continue;
+    }
+
+    if (!inBoardSection) continue;
+
+    if (tag === 'h4') {
+      if (pendingName !== null) {
+        members.push({ name: pendingName, role: null, term: null });
+      }
+      pendingName = text;
+    } else if ((tag === 'h5' || tag === 'h6') && pendingName !== null) {
+      const role = COMMISSIONER_ROLE_RE.test(text) ? text : null;
+      if (role !== null) {
+        members.push({ name: pendingName, role, term: null });
+      }
+      pendingName = null;
+    }
+  }
+  if (inBoardSection && pendingName !== null) {
+    members.push({ name: pendingName, role: null, term: null });
+  }
+  return members;
+}
 
 /** Parses one verified Texas special-district own board page into PII-free `DirectoryRow` records. */
 export function parseTxDistrictBoardPageHtml(
@@ -1155,14 +1230,20 @@ export function parseTxDistrictBoardPageHtml(
     return { rows: [], droppedContact: 0, unread: [] };
   }
   const parsed = parseTxDirectoryBoardHtml(html);
-  if (parsed === null || parsed.temporary) {
+  const boardMembers =
+    parsed !== null && !parsed.temporary
+      ? parsed.board
+      : parsed?.temporary === true
+        ? []
+        : parseHeadingCardBoardHtml(html);
+  if (boardMembers.length === 0) {
     return { rows: [], droppedContact: 0, unread: [] };
   }
   const rawRows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
 
-  for (const member of parsed.board) {
+  for (const member of boardMembers) {
     if (member.name === 'VACANT') continue;
     // Drop ended terms (whole day, month, or year).
     if (member.term !== null) {

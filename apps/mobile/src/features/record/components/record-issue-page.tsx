@@ -12,7 +12,6 @@ import { LargerBills } from '@/ui/components/larger-bills';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { OwnWords } from '@/ui/components/own-words';
-import { RecordFooters } from '@/ui/components/record-footers';
 import { ReplyBlock } from '@/ui/components/reply-block';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
@@ -31,25 +30,21 @@ import {
   presentVoteRowDetail,
   recordBodyNames,
 } from '@/ui/present/present-record';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
 
 import { initialBody, initialGroup, voteFocusStep } from '../view-models/record-issue.build';
 
-import { afterClosing } from './after-closing';
 import { usePublicPageReady } from './public-page';
 import { QuoteHistorySheet } from './quote-history-sheet';
 import { COLUMN, ISSUE_TEST_IDS, PART } from './record-issue-parts';
 import type { ReadyIssue, RequestedGroup, VoteGroup } from './record-issue-parts';
 import { useRecordWords } from './record-words';
 import { ReplyEditorHost } from './reply-editor-host';
-import { ReportSheetHost } from './report-sheet-host';
 import { SharedVoteRow, voteShare } from './shared-vote';
 
 // What the screen draws once the topic has answered. It loads it on demand, by
 // './record-issue-page-loader' (D-448).
 
-const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 /** The body control stays a segmented control up to this many bodies with short names. */
 const SEGMENTED_MAX_BODIES = 4;
 const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
@@ -77,7 +72,7 @@ const ROW: ViewStyle = { ...IN_LIST, paddingBottom: space.x3 };
 const CONTROL_ROW: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
 const TABS_ROW: ViewStyle = { marginTop: space.x4 };
 const EMPTY_GROUP: ViewStyle = { marginTop: space.x4 };
-const FOOTERS: ViewStyle = {
+const END: ViewStyle = {
   ...IN_LIST,
   paddingTop: space.x6,
   paddingBottom: space.x12,
@@ -105,7 +100,7 @@ function useLandOnce(ref: React.RefObject<HostInstance | null>, active: boolean)
 /**
  * The votes screen itself: the person's link, the topic's counts, own words, reply and topic line
  * above the votes they count, then the body control (when two or more bodies show), the Votes /
- * Larger bills tabs, the newest-first rows and the fixed footers.
+ * Larger bills tabs and the newest-first rows.
  */
 export function RecordIssuePage({
   vm,
@@ -116,7 +111,7 @@ export function RecordIssuePage({
   requestedBody: string | null;
   requestedGroup: RequestedGroup;
 }): JSX.Element {
-  const { t, record: recordT, report: reportT, ctx } = useRecordWords();
+  const { t, record: recordT } = useRecordWords();
   const { stale, refreshing } = vm;
   const {
     person,
@@ -125,7 +120,6 @@ export function RecordIssuePage({
     bodyKey,
     group,
     votes,
-    footers,
     measureHref,
     section,
     focus,
@@ -151,11 +145,10 @@ export function RecordIssuePage({
 
   const bodyNames = useMemo(() => recordBodyNames(bodies), [bodies]);
 
-  // Present header pieces once so dropped counts reach the list's footers.
+  // Present header pieces once so dropped counts reach the list's end.
   const families = topic.families.map((claim, index) => {
-    const presented = presentFamilyLines(claim, recordT, ctx, {
+    const presented = presentFamilyLines(claim, recordT, {
       bodyName: familyBodyName(claim, bodyNames),
-      report: reportControl(section.report, claim.reportTarget, topic.topicName, reportT, stale),
       testID: `${ISSUE_TEST_IDS.family}-${String(index)}`,
     });
     const focusedFamily =
@@ -170,18 +163,10 @@ export function RecordIssuePage({
   const ownWords =
     topic.ownWords === null
       ? null
-      : presentOwnWords(topic.ownWords, recordT, ctx, {
+      : presentOwnWords(topic.ownWords, recordT, {
           onOpenHistory: () => {
             section.quoteHistory.onOpen(topic.issueId);
           },
-          report: reportControl(
-            section.report,
-            topic.ownWords.reportTarget,
-            topic.topicName,
-            reportT,
-            stale,
-          ),
-          onOpen: section.onOpenLink,
           testID: ISSUE_TEST_IDS.quote,
         });
 
@@ -189,7 +174,7 @@ export function RecordIssuePage({
     topic.reply === null
       ? null
       : (() => {
-          const presented = presentReplyBlock(topic.reply, section.personName, recordT, ctx, {
+          const presented = presentReplyBlock(topic.reply, section.personName, recordT, {
             onEdit:
               section.reply === null
                 ? null
@@ -209,33 +194,27 @@ export function RecordIssuePage({
 
   const moneyLine = presentTopicMoneyLine(topic, section.personName, recordT, {
     fundingHref: section.fundingHref,
-    topicListHref: section.topicListHref,
-    report: reportControl(section.report, topic.reportTarget, topic.topicName, reportT, stale),
     testID: ISSUE_TEST_IDS.moneyLine,
   });
-  const hasMoneyLine = moneyLine !== null && moneyLine.props.line !== '';
-
-  const footerLines = presentLines(footers, recordT);
 
   const landsOnFamily = families.some((item) => item.focused);
   const landsOnQuote =
     focus?.param === 'quote' &&
     topic.ownWords !== null &&
     focus.value === topic.ownWords.reportTarget.targetKey;
-  const landsOnMoneyLine = focus?.param === 'topicLine' && hasMoneyLine;
+  const landsOnMoneyLine = focus?.param === 'topicLine' && moneyLine.props !== null;
 
   useLandOnce(familyFrame, landsOnFamily);
   useLandOnce(quoteFrame, landsOnQuote);
   useLandOnce(moneyLineFrame, landsOnMoneyLine);
 
   const presentedRowEntries = votes.items.map((row, index) =>
-    presentVoteRow(row, recordT, ctx, {
-      onOpenReceipt: () => {
+    presentVoteRow(row, recordT, {
+      onOpenMore: () => {
         setDetail({ key: row.rollCallKey, open: true });
       },
       focused: index === linkedVoteIndex,
       testID: `${ISSUE_TEST_IDS.vote}-${String(index)}`,
-      sourceTestID: `${ISSUE_TEST_IDS.voteSource}-${String(index)}`,
     }),
   );
   const presentedRows = presentedRowEntries.map((entry) => entry.props);
@@ -244,8 +223,7 @@ export function RecordIssuePage({
     families.reduce((sum, item) => sum + item.dropped, 0) +
     larger.dropped +
     (ownWords?.dropped ?? 0) +
-    (moneyLine?.dropped ?? 0) +
-    footerLines.dropped +
+    moneyLine.dropped +
     presentedRowEntries.reduce((sum, item) => sum + item.dropped, 0);
 
   const tabs = [
@@ -290,8 +268,7 @@ export function RecordIssuePage({
         </View>
       )}
 
-      {ownWords === null ||
-      (ownWords.props.line === null && ownWords.props.underReview === null) ? null : (
+      {ownWords === null || ownWords.props === null ? null : (
         <View
           ref={landsOnQuote ? quoteFrame : undefined}
           style={landsOnQuote ? [PART, LANDING_STYLE] : PART}
@@ -331,7 +308,7 @@ export function RecordIssuePage({
         </View>
       ) : null}
 
-      {hasMoneyLine ? (
+      {moneyLine.props !== null ? (
         <View
           ref={landsOnMoneyLine ? moneyLineFrame : undefined}
           style={landsOnMoneyLine ? [PART, LANDING_STYLE] : PART}
@@ -392,16 +369,12 @@ export function RecordIssuePage({
   );
 
   const end = (
-    <View style={FOOTERS}>
-      <RecordFooters
-        lines={footerLines.texts}
-        links={[
-          { label: t('record:ui.footer.method'), href: section.methodHref },
-          { label: t('record:ui.footer.coverage'), href: section.coverageHref },
-        ]}
-        note={dropped > 0 ? t('record:ui.newerLines') : null}
-        testID={ISSUE_TEST_IDS.footers}
-      />
+    <View style={END}>
+      {dropped > 0 ? (
+        <Text role="caption" tone="secondary" testID={ISSUE_TEST_IDS.note}>
+          {t('record:ui.newerLines')}
+        </Text>
+      ) : null}
     </View>
   );
 
@@ -410,37 +383,10 @@ export function RecordIssuePage({
   const detailProps =
     activeRow === null || detail === null
       ? null
-      : presentVoteRowDetail(activeRow, recordT, ctx, {
+      : presentVoteRowDetail(activeRow, recordT, {
           open: detail.open,
           onClose: closeDetail,
-          onOpenLink: section.onOpenLink,
           measureHref: measureHref(activeRow.measure.slug),
-          reports: {
-            vote: afterClosing(
-              reportControl(
-                section.report,
-                activeRow.reportTargets.find((target) => target.targetType === 'member_vote') ??
-                  null,
-                activeRow.measure.identifier,
-                reportT,
-                stale,
-              ),
-              closeDetail,
-            ),
-            label: afterClosing(
-              reportControl(
-                section.report,
-                activeRow.reportTargets.find((target) => target.targetType === 'measure_label') ??
-                  null,
-                activeRow.measure.identifier,
-                reportT,
-                stale,
-              ),
-              closeDetail,
-            ),
-          },
-          signedIn: section.report.signedIn,
-          supportHref: section.report.supportHref,
           // A vote that cannot be shared as a card keeps the link to it.
           share:
             (sharesOpen ? voteShare(activeRow, t('common:ui.actions.share'), closeDetail) : null) ??
@@ -469,7 +415,7 @@ export function RecordIssuePage({
           renderItem={(_row, index) => {
             const props = presentedRows[index];
             const vote = votes.items[index];
-            return props === undefined || vote === undefined ? (
+            return props === undefined || props === null || vote === undefined ? (
               <View />
             ) : (
               <View style={ROW} {...(props.focused ? voteTarget : {})}>
@@ -493,20 +439,12 @@ export function RecordIssuePage({
         />
       </View>
       {detailProps === null ? null : <VoteRowDetail {...detailProps} />}
-      <QuoteHistorySheet
-        history={section.quoteHistory}
-        topicName={topic.topicName}
-        report={section.report}
-        offline={stale}
-        focusKey={historyFocusKey}
-        onOpenLink={section.onOpenLink}
-      />
+      <QuoteHistorySheet history={section.quoteHistory} focusKey={historyFocusKey} />
       <ReplyEditorHost
         state={section.reply}
         topicName={() => topic.topicName}
         hasReply={topic.reply !== null}
       />
-      <ReportSheetHost flow={section.report} testID={REPORT_SHEET_TEST_ID} />
     </>
   );
 }

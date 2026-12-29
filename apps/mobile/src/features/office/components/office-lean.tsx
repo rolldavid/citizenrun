@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { GroupCard } from '@/ui/components/group-card';
 import { LeanBar } from '@/ui/components/lean-bar';
 import { Notice } from '@/ui/components/notice';
-import { SectionHeader } from '@/ui/components/section-header';
 
 import { UNDER } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -24,7 +23,6 @@ export type OfficeLeanProps = {
 export function OfficeLean({ lean, t }: OfficeLeanProps): JSX.Element {
   return (
     <View>
-      <SectionHeader label={t('office:section.lean')} />
       <GroupCard>
         <LeanBar {...lean.bar} />
       </GroupCard>

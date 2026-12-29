@@ -327,11 +327,13 @@ describe('createHub', () => {
       ]);
       expect(countMessages).toHaveBeenCalledTimes(1);
       expect(countNotifications).toHaveBeenCalledTimes(1);
-      expect(countNotifications).toHaveBeenCalledWith(db, USER_A, flags, { hasChats: false });
+      expect(countNotifications).toHaveBeenCalledWith(db, USER_A, flags, expect.any(Date), {
+        hasChats: false,
+      });
     });
 
     it('two apps of one person, an older and a newer, each get the count of what they list', async () => {
-      countNotifications.mockImplementation((_db, _user, _flags, reader) =>
+      countNotifications.mockImplementation((_db, _user, _flags, _now, reader) =>
         Promise.resolve(reader?.hasChats === true ? 5 : 4),
       );
       const hub = makeHub();

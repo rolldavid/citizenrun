@@ -78,8 +78,9 @@ function primaryPetition({ declaration, plan }: PlanData): string | null {
   return null;
 }
 
-export function stepForms(data: PlanData, shown: RunPlanStep | undefined): RunFormEntry[] {
-  if (!shown || typeof data.forms === 'string') return [];
+/** The official forms of a step by the kinds it asks for, and the one sample petition it may add. */
+function stepForms(data: PlanData, shown: RunPlanStep): RunFormEntry[] {
+  if (typeof data.forms === 'string') return [];
   const forms = data.forms.filter((entry) => shown.formKinds.includes(entry.form.kind));
   if (
     shown.id !== 'prepare_declaration' ||
@@ -101,4 +102,31 @@ export function stepForms(data: PlanData, shown: RunPlanStep | undefined): RunFo
   if (petition && !forms.some(({ form }) => form.id === petition.form.id || form.sourceUrl === url))
     forms.push(petition);
   return forms;
+}
+
+/** The step that holds what no step asks for by itself: filing, else the declaration, else the last. */
+export function homeStepId(steps: readonly RunPlanStep[]): string | null {
+  const home =
+    steps.find((step) => step.id === 'file_paperwork') ??
+    steps.find((step) => step.id === 'prepare_declaration') ??
+    steps.at(-1);
+  return home?.id ?? null;
+}
+
+/**
+ * The official forms beside a step. A form of this ballot line that no step asks for stands with the
+ * step the paperwork is filed in, so none is lost.
+ */
+export function formsOfStep(data: PlanData, shown: RunPlanStep): RunFormEntry[] {
+  const own = stepForms(data, shown);
+  const { steps, ballotLine } = data.plan;
+  if (typeof data.forms === 'string' || shown.id !== homeStepId(steps)) return own;
+  const placed = new Set(steps.flatMap((step) => stepForms(data, step).map(({ form }) => form.id)));
+  return [
+    ...own,
+    ...data.forms.filter(
+      ({ form }) =>
+        !placed.has(form.id) && (form.ballotLine === null || form.ballotLine === ballotLine),
+    ),
+  ];
 }

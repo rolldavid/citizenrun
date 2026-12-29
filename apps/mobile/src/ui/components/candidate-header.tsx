@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space, z } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { useLargerText } from './crowded-beside';
@@ -16,15 +16,11 @@ export type CandidateHeaderProps = {
   image: { key: string; url: string } | null;
   /** The name as people write it. */
   name: string;
-  /** One C-Tag beside the name: where the person stands. */
-  tag: ReactElement | null;
-  /** One line of text: the office, its place and the party as a word. */
-  line: ReactElement | null;
-  /** What the person does inside the body they sit in, right under the line; pressed, it opens its source. */
-  duty?: ReactElement | null;
+  /** The office held, then the race: each its own lines of text, none for someone with neither. */
+  lines: readonly ReactElement[];
   /** "@dana.okafor · 2,318 followers"; null for a page nobody has claimed. */
   meta: string | null;
-  /** Caption lines under the line, each its own fact: where sources differ, where the page came from. */
+  /** Caption lines of the page's own, under everything about the person: a photo that is checked. */
   notes: readonly { text: string; testID: string }[];
   bio: string | null;
   link: { href: string; domain: string } | null;
@@ -44,11 +40,8 @@ const TOP: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: sp
 const TOP_WIDE: ViewStyle = { ...TOP, gap: space.x6 };
 const INFO: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
 const INFO_WIDE: ViewStyle = { ...INFO, gap: space.x2 };
-// The target of the duty reaches down over the caption under it, which nobody presses; where there
-// is none it keeps that room free.
-const DUTY: ViewStyle = { zIndex: z.sticky };
-const DUTY_LAST: ViewStyle = { ...DUTY, marginBottom: space.x4 };
-// The tag goes under a name that fills the line.
+// The office held and the race stand a step apart, so each reads as one.
+const LINES: ViewStyle = { gap: space.x2 };
 const NAME_ROW: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -79,7 +72,7 @@ function row(items: readonly ReactElement[]): JSX.Element[] {
 
 /**
  * C-CandidateHeader: the top of the page of a candidate or an officeholder. The round photo or the
- * initials, the name with one tag, one line that says what the person runs for or holds, then the
+ * initials, the name, what the person holds and what they run for, each on lines of its own, then the
  * buttons: the solid ones and then the quiet ones, in one row beside the photo where they fit it and in
  * two on a phone.
  * Every person gets the same header, and nothing in it takes a party's color.
@@ -87,9 +80,7 @@ function row(items: readonly ReactElement[]): JSX.Element[] {
 export function CandidateHeader({
   image,
   name,
-  tag,
-  line,
-  duty = null,
+  lines,
   meta,
   notes,
   bio,
@@ -144,14 +135,10 @@ export function CandidateHeader({
                 {name}
               </Text>
             </View>
-            {tag}
             {/* With no button to stand after, the menu ends the name's own line. */}
             {compact || !alone ? null : <View style={ALONE}>{more}</View>}
           </View>
-          {line}
-          {duty === null ? null : (
-            <View style={meta === null && notes.length === 0 ? DUTY_LAST : DUTY}>{duty}</View>
-          )}
+          {lines.length === 0 ? null : <View style={LINES}>{row(lines)}</View>}
           {meta === null ? null : (
             <Text role="meta" tone="secondary">
               {meta}

@@ -134,6 +134,10 @@ export const notifications = {
     genericAfterRun_one: 'A filing deadline for one of your offices is in {{count}} day.',
     genericAfterRun_other: 'A filing deadline for one of your offices is in {{count}} days.',
     genericAfterRunToday: 'A filing deadline for one of your offices is today.',
+    unsettled:
+      'The filing day for {{office}} is not settled. Ask the election office before you plan.',
+    genericUnsettled:
+      "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
   },
   deadlineChanged: {
     title: 'Filing details changed',
@@ -194,6 +198,10 @@ export const notifications = {
     subjectToday: 'Filing for {{office}} closes today',
     subjectGeneric_one: "A filing deadline for an office you're running for is in {{count}} day",
     subjectGeneric_other: "A filing deadline for an office you're running for is in {{count}} days",
+    subjectUnsettled: 'The filing day for {{office}} is not settled',
+    subjectUnsettledGeneric: "The filing day for an office you're running for is not settled",
+    unsettledBody:
+      'The filing day for this office is not settled. Ask the election office before you plan.',
     date: 'The filing deadline is {{date}}.',
     time: 'Filing closes at {{time}}.',
     timeUnknown: 'The closing time is not known yet.',

@@ -6,24 +6,24 @@ import type { ViewStyle } from 'react-native';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { GroupCard } from '@/ui/components/group-card';
 import { Notice } from '@/ui/components/notice';
+import { OfficialLink } from '@/ui/components/official-link';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
-import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
-import { eligibilityRequirement, sourceDomain } from '@/ui/present';
+import { eligibilityRequirement, officialRuleUrl } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
 import { eligibilityRow } from './present-run-plan';
 import type { EligibilityAnswer } from './present-run-plan';
 import { passFocusOn, SHEET_SCROLL_CONTENT, UNDER, useSheetScroll } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
-import { SourceUnknown } from './source-row';
 
 const ANSWERS = ['meets', 'check', 'notSure'] as const satisfies readonly EligibilityAnswer[];
 const DETENTS = ['content', 'full'] as const;
 
-const PART: ViewStyle = { marginTop: space.x3 };
+const RULE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+const RULE_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const ANSWER: ViewStyle = { marginTop: space.x4 };
 
 /**
@@ -38,8 +38,7 @@ export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
   const [sheet, setSheet] = useState<{ index: number; open: boolean } | null>(null);
   const scroller = useSheetScroll(sheet?.open === true);
   const shown = sheet === null ? undefined : checks?.[sheet.index];
-  const domain = shown === undefined ? null : sourceDomain(shown.sourceUrl);
-  const link = shown === undefined || domain === null ? null : shown.sourceUrl;
+  const rule = officialRuleUrl(shown?.sourceUrl);
   const close = (): void => {
     setSheet((current) => (current === null ? null : { ...current, open: false }));
   };
@@ -86,26 +85,15 @@ export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
             onFocus={passFocusOn}
             showsVerticalScrollIndicator={false}
           >
-            <Text role="body">{eligibilityRequirement(shown, t)}</Text>
-            {shown.quote === null ? null : (
-              <View style={PART}>
-                <Text role="caption" selectable={true}>
-                  {t('common:ui.sources.quote', { quote: shown.quote })}
-                </Text>
+            <View style={RULE}>
+              <View style={RULE_WORDS}>
+                <Text role="body">{eligibilityRequirement(shown, t)}</Text>
               </View>
-            )}
-            <View style={PART}>
-              {link === null || domain === null ? (
-                <SourceUnknown t={t} />
-              ) : (
-                // The link opens outside the app: no sources sheet is laid over this sheet.
-                <SourceLink
-                  confidence={shown.confidence}
-                  text={domain}
-                  onPress={() => {
-                    data.onOpenSource(link);
-                  }}
-                  testID="run.eligibility-source"
+              {rule === null ? null : (
+                <OfficialLink
+                  href={rule}
+                  label={t('run:rule.eligibility')}
+                  testID="run.eligibility-rule"
                 />
               )}
             </View>

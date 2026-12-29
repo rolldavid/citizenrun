@@ -111,6 +111,8 @@ export type PushRow =
       /** Null for someone who never ran for the office. */
       runId: string | null;
       closesOn: string;
+      /** Sources differ on the day: it is said, and no day is. */
+      unsettled: boolean;
       /** Until the closing minute, at most as long as the push service keeps a reminder. */
       secondsLeft: number;
       office: PushOfficeFacts;
@@ -374,6 +376,11 @@ function publicDeclarationText(rows: readonly PublicDeclarationRow[], t: Notific
 }
 
 function deadlineReminderBody(row: DeadlineReminderRow, count: number, t: NotificationsT): string {
+  if (row.unsettled) {
+    return row.generic
+      ? t('notifications:deadlineReminder.genericUnsettled', PLAIN_TEXT)
+      : t('notifications:deadlineReminder.unsettled', { office: row.office.title, ...PLAIN_TEXT });
+  }
   if (row.generic && !row.declared) {
     return count === 0
       ? t('notifications:deadlineReminder.genericAfterRunToday', PLAIN_TEXT)

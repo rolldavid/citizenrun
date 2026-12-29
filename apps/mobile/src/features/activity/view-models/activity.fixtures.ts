@@ -764,6 +764,7 @@ function longRow(n: NotificationView): NotificationView {
       return { ...row, room: longRoom(row.room) };
     case 'public_declaration':
     case 'deadline_reminder':
+    case 'deadline_unsettled':
     case 'deadline_changed':
     case 'government_ends':
     case 'result_certified':

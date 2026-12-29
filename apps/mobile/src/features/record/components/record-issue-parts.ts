@@ -25,9 +25,8 @@ export const ISSUE_TEST_IDS = {
   replyEdit: 'record.issue-reply-edit',
   moneyLine: 'record.issue-money-line',
   vote: 'record.vote',
-  voteSource: 'record.vote-source',
   voteDetail: 'record.vote-detail',
-  footers: 'record.footers',
+  note: 'record.note',
   notFound: 'record.not-found',
   notFoundAction: 'record.not-found-action',
 } as const;

@@ -28,7 +28,7 @@ const ROWS: readonly {
   {
     name: 'a closed window whose date is not on file',
     input: { status: 'closed', opensOn: null, closesOn: null, closesTime: null },
-    expected: { state: 'unknown' },
+    expected: { state: 'closed' },
   },
   { name: 'closed by the server', input: { status: 'closed' }, expected: { state: 'closed' } },
   {

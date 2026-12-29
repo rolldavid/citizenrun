@@ -209,17 +209,14 @@ describe('SettingsAboutScreenView', () => {
       expect(link.getAttribute('target')).toBe('_blank');
     }
 
-    // Then where to check a figure, and the one caution sentence, before the policies.
-    const caution = within(root).getByText(
-      'Every figure links to its source. Confirm with your election office.',
-    );
+    // Then the policies, with nothing said of the figures between the two.
     const last = items[items.length - 1];
     const policies = within(root).getByRole('heading', { name: 'Policies and help' });
     if (last === undefined) {
       throw new Error('the list has no item');
     }
-    expect(last.compareDocumentPosition(caution)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(caution.compareDocumentPosition(policies)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(last.compareDocumentPosition(policies)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(root.textContent).not.toMatch(/links to its source|Confirm with/u);
     expect(rowIds(root)).toEqual(ROWS);
   });
 
@@ -249,8 +246,6 @@ describe('SettingsAboutScreenView', () => {
   it('has no sources section without sources', () => {
     const root = draw(fixtures.aboutM1);
     expect(root.textContent).not.toContain('Where the data comes from');
-    expect(root.textContent).not.toContain('Every figure links to its source.');
-    expect(root.textContent).not.toContain('Confirm with your election office.');
     expect(within(root).queryAllByRole('listitem')).toEqual([]);
     expect(root.querySelector('[data-testid^="settings.about-source-"]')).toBeNull();
   });

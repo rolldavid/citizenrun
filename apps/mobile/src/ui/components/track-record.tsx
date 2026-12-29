@@ -1,5 +1,4 @@
 import type { JSX } from 'react';
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -10,24 +9,21 @@ import { size, space, textScale } from '@/ui/tokens';
 
 import { WordSpace } from './fact-row';
 import { FigureCard } from './figure-head';
-import { Tag } from './tag';
 import { Text } from './text';
 
 /** One half of a track record: a figure under its label, and the lines that say what it is of. */
 export type TrackRecordHalf = {
   label: string;
-  /** Null reads "not known yet", or the words of `missing`. */
-  figure: string | null;
-  missing?: string;
+  figure: string;
   lines: readonly string[];
 };
 
 export type TrackRecordProps = {
   /** Names the two figures for a screen reader. */
   label: string;
-  /** Votes cast in current and earlier offices; null while no one's votes are shown. */
+  /** Votes cast in current and earlier offices; null with no count to give. */
   votes: TrackRecordHalf | null;
-  /** The money of one campaign period; null while no one's money is shown. */
+  /** The money of one campaign period; null with no amount to give. */
   money: TrackRecordHalf | null;
   /** 'card' on a person's own page; 'row' under a person's row in a list. */
   form: 'card' | 'row';
@@ -63,13 +59,9 @@ function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): J
       </Text>
       <WordSpace />
       <View style={VALUE}>
-        {half.figure === null ? (
-          <Tag variant="unknown" {...(half.missing === undefined ? {} : { label: half.missing })} />
-        ) : (
-          <Text role="numeralHeading" tabular={true}>
-            {half.figure}
-          </Text>
-        )}
+        <Text role="numeralHeading" tabular={true}>
+          {half.figure}
+        </Text>
       </View>
       {half.lines.map((line) => (
         <View key={line} style={LINE}>
@@ -85,9 +77,8 @@ function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): J
 
 /**
  * C-TrackRecord: a person's record in two figures, votes and money, the same for everyone listed. A
- * figure that is not known keeps its place and says so; on a person's own page with neither known the
- * two are quiet lines and no card. Nothing ranks a person or compares two:
- * there is no bar, no color and no order but the page's own.
+ * figure that is not known has no words and no room. Nothing ranks a person or compares two: there is
+ * no bar, no color and no order but the page's own.
  */
 export function TrackRecord({
   label,
@@ -98,7 +89,6 @@ export function TrackRecord({
 }: TrackRecordProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const { t } = useTranslation('common');
   const scale = Math.max(layout.fontScale, theme.textScale);
   const stacked = scale >= textScale.tightFrom;
   // A figure too long for its half takes a row of its own. The two halves ask for the same room: a
@@ -109,31 +99,6 @@ export function TrackRecord({
   const compact = layout.breakpoint === 'compact';
   if (votes === null && money === null) {
     return null;
-  }
-  const known = [votes, money].some((half) => half !== null && half.figure !== null);
-  if (form === 'card' && !known) {
-    // With neither known there is no figure to set large: a person's own page says both quietly.
-    return (
-      <View role="group" aria-label={label} testID={testID}>
-        {[votes, money].map((half) =>
-          half === null ? null : (
-            <View key={half.label} accessible={true}>
-              {[
-                t('ui.factRow.label', {
-                  label: half.label,
-                  value: half.missing ?? t('notKnownYet'),
-                }),
-                ...half.lines,
-              ].map((line) => (
-                <Text key={line} role="caption" tone="secondary">
-                  {line}
-                </Text>
-              ))}
-            </View>
-          ),
-        )}
-      </View>
-    );
   }
   const halves = (
     <View style={stacked ? STACKED : HALVES}>

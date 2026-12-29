@@ -243,7 +243,7 @@ function personDescription(
 }
 
 /**
- * The head of `/c/:slug` (E-WEB-16): one sentence from public records about the race or the seat
+ * The head of `/c/:slug` (E-WEB-16): one sentence about the race or the seat
  * the person is named by, then each of the lines that fits whole; noindex once retired.
  */
 export function personPageMeta(

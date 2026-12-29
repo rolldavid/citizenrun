@@ -174,6 +174,10 @@ import {
   stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './merge.ts';
+import {
+  detectUnexplainedHolderDropFallbacks,
+  type PreviousStateHolderCountsResult,
+} from './directory-funnel.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 import {
@@ -899,6 +903,10 @@ export async function runBundle(
     readonly withhold?: readonly WithholdableFile[];
     /** `<stage>:<ST>` pairs that did not complete in the matrix run and should fall back per state. */
     readonly failedStages?: readonly string[];
+    /** States with a planned turnover/change list that should not trigger holder-drop fallback. */
+    readonly expectedTurnoverStates?: ReadonlySet<string>;
+    /** Override the calendar switch for unexplained holder-drop fallback (defaults to active from Feb 1). */
+    readonly enforceHolderDropFallback?: boolean;
   },
   deps: BundleDeps,
 ): Promise<BundleRunResult> {
@@ -1446,6 +1454,46 @@ export async function runBundle(
     powerPhrases: assembledPowerPhrases,
     searchSynonyms: assembledSearchSynonyms,
   });
+  let previousHolders: PreviousStateHolderCountsResult | null = null;
+  let termEndedDroppedByState: ReadonlyMap<string, number> = new Map();
+  const holderDropFallbackStates = new Set<string>();
+  if (opts.kind === 'full') {
+    previousHolders = await previousStateHolderCounts(ctx, {
+      loads: acceptedLoads,
+      today: ctx.today,
+    });
+    const dropPlan = detectUnexplainedHolderDropFallbacks({
+      states: states
+        .filter((state) => !stateFailures.has(state.state))
+        .map((state) => ({
+          state: state.state,
+          officeholders: state.rows.officeholders,
+        })),
+      previousHolders,
+      today: ctx.today,
+      ...(opts.expectedTurnoverStates !== undefined
+        ? { expectedTurnoverStates: opts.expectedTurnoverStates }
+        : {}),
+      ...(opts.enforceHolderDropFallback !== undefined
+        ? { enforceFallback: opts.enforceHolderDropFallback }
+        : {}),
+    });
+    termEndedDroppedByState = dropPlan.termEndedDroppedByState;
+    for (const [state, reasons] of dropPlan.fallbackStates) {
+      holderDropFallbackStates.add(state);
+      for (const reason of reasons) addStateFailure(state, reason);
+      const drop = dropPlan.drops.find((d) => d.state === state);
+      ctx.log.warn('bundle.state_holder_drop_fallback', {
+        state,
+        previous: drop?.previous ?? 0,
+        current: drop?.current ?? 0,
+        dropped: drop?.dropped ?? 0,
+        term_ended_dropped: drop?.term_ended_dropped ?? 0,
+        unexplained_dropped: drop?.unexplained_dropped ?? drop?.dropped ?? 0,
+        ...(previousHolders.status === 'ok' ? { baseline_version: previousHolders.version } : {}),
+      });
+    }
+  }
   const fallenBackStates = new Set<string>();
   // A state this edition does not carry keeps the first day of its fallback.
   const carriedStates = new Set(states.map(({ state }) => state));
@@ -1521,7 +1569,7 @@ export async function runBundle(
     }
     const failedSet = new Set(stateFailures.keys());
     const loaded =
-      acceptedEdition === null
+      acceptedEdition === null || holderDropFallbackStates.size > 0
         ? await readAcceptedEdition(ctx, acceptedVer, failedSet)
         : { ok: true as const, edition: acceptedEdition };
     if (!loaded.ok) {
@@ -1532,8 +1580,13 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
-    const accepted = soundAcceptedRows(loaded.edition.rows, failedSet, rows, ctx.today, (state) =>
-      unseatedOfState(fallbackHistory, state),
+    const accepted = soundAcceptedRows(
+      loaded.edition.rows,
+      failedSet,
+      rows,
+      ctx.today,
+      (state) => unseatedOfState(fallbackHistory, state),
+      { strictEndedTermStates: holderDropFallbackStates },
     );
     logHeld(accepted.heldRows);
     logCleared(accepted.clearedRows);
@@ -1591,7 +1644,7 @@ export async function runBundle(
         passed: true,
         detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
       });
-      if (exceededSet.has(state)) {
+      if (exceededSet.has(state) || holderDropFallbackStates.has(state)) {
         ctx.log.warn('bundle.state_fallback_streak_alarm', {
           state,
           acceptedVersion: loaded.edition.version,
@@ -1649,6 +1702,10 @@ export async function runBundle(
         })),
       rampDroppedOffices,
       previousHolders,
+      termEndedDroppedByState,
+      ...(opts.expectedTurnoverStates !== undefined
+        ? { expectedTurnoverStates: opts.expectedTurnoverStates }
+        : {}),
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
     checks.push(...stateHolderDropAlarmChecks(bundleFunnel));

@@ -271,6 +271,7 @@ function renderDeadlineEmail(
     {
       ...base,
       days,
+      unsettled: reminder?.unsettled === true,
       named:
         generic || reminder === null
           ? null

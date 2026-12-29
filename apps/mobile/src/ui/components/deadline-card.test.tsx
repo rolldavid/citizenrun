@@ -194,7 +194,7 @@ describe('DeadlineCard', () => {
     expect(STATES.unknown).toMatchObject({
       ease: { score: null, phrase: null },
       impact: { score: null, phrase: null },
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       costLine: null,
       source: { confidence: 'low' },
     });
@@ -286,20 +286,20 @@ describe('DeadlineCard', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('names only what is known, and says that the closing day is unavailable', () => {
     for (const theme of ['light', 'dark'] as const) {
-      // Nothing known: the alt text, the canvas, both meters and the closing line all say so.
+      // Nothing known but the vote: the name and the canvas say that; the meters and the line say what is missing.
       const card = draw(STATES.unknown, { theme });
       const box = screen.getByTestId('gallery.deadline-card-unknown-box');
-      expect(box.getAttribute('aria-label')).toContain(UNKNOWN);
-      expect(canvasOf('gallery.deadline-card-unknown').textContent).toContain(UNKNOWN);
+      expect(box.getAttribute('aria-label')).not.toContain(UNKNOWN);
+      expect(canvasOf('gallery.deadline-card-unknown').textContent).not.toContain(UNKNOWN);
       for (const meter of ['ease', 'impact'] as const) {
         expect(
           within(screen.getByTestId(`gallery.deadline-card-unknown-${meter}`)).getByText(UNKNOWN),
         ).toBeTruthy();
       }
       const closing = within(card).getByText(STATES.unknown.closingLine ?? '');
-      expect(closing.textContent).toContain(UNKNOWN);
+      expect(closing.textContent).toBe('Filing closes: date unavailable.');
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');
       expect(screen.queryByTestId('gallery.deadline-card-unknown-cost')).toBeNull();

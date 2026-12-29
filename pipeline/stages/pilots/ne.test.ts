@@ -392,17 +392,16 @@ describe('Nebraska, the merged template', () => {
         `county_approx:${GOTHENBURG_HOSPITAL}`,
       ],
     ]);
-    // 70-604(7): public power districts elect directors on the public-power-board entry
-    // (seat count varies by charter, seat_count_known: false).
-    expect(rows(r, OMAHA_PUBLIC_POWER)).toEqual([
-      [
-        'Omaha Public Power District Board',
+    // 70-604(7): Omaha Public Power District elects directors from eight numbered subdivisions.
+    expect(rows(r, OMAHA_PUBLIC_POWER)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n): Row => [
+        `Omaha Public Power District Board of Directors, Subdivision ${String(n)}`,
         'public-power-board',
         1,
         false,
-        `county_approx:${OMAHA_PUBLIC_POWER}`,
-      ],
-    ]);
+        `parent_fallback:${OMAHA_PUBLIC_POWER}:subdivision-${String(n)}`,
+      ]),
+    );
     // 71-1594: housing authority commissioners are appointed: no office.
     expect(officesOf(r, LINCOLN_HOUSING)).toEqual([]);
   });

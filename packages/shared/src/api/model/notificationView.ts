@@ -199,6 +199,23 @@ export type NotificationView =
       actors: UserSummary[];
       /** @minimum 0 */
       actorCount: number;
+      type: 'deadline_unsettled';
+      office: ActivityOfficeRef;
+      electionId: string;
+      /** @nullable */
+      declarationId: string | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
       type: 'deadline_changed';
       office: ActivityOfficeRef;
       /** @nullable */

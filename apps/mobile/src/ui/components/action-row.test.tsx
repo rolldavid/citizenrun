@@ -6,6 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
+import type { DiscussForm } from '@/lib/discuss-slot';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
@@ -93,6 +94,14 @@ const STATE_NAMES = [
   'stickyTight',
   'runningFollowingBookmarked',
   'withPartTestIDs',
+] as const;
+
+/** The office page's three actions, with the way into its discussion beside Follow. */
+const DISCUSS_STATE_NAMES = [
+  'stickyDiscuss',
+  'stickyDiscussRunning',
+  'stickyDiscussClosed',
+  'stackedDiscuss',
 ] as const;
 
 const POST_STATE_NAMES = [
@@ -484,9 +493,11 @@ describe('ActionRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the eighteen office states, the post states, then the states of a feed card', () => {
+  it('the fixtures hold the office states, the post states, then the states of a feed card', () => {
     expect(Object.keys(STATES)).toEqual([
-      ...STATE_NAMES,
+      ...STATE_NAMES.slice(0, -2),
+      ...DISCUSS_STATE_NAMES,
+      ...STATE_NAMES.slice(-2),
       ...POST_STATE_NAMES,
       ...SINGLE_STATE_NAMES,
       ...LOCATION_STATE_NAMES,
@@ -603,6 +614,73 @@ describe('ActionRow', () => {
     expect(stampScale(screen.getByTestId(part.follow), root)).toBe(1);
     // The commitment is still felt.
     expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
+  });
+
+  it('the way into the discussion stands after Follow, in a form there is room for', () => {
+    const asked = (
+      fixture: OfficeRowProps,
+      width: number,
+      textScale: 1 | 1.3 = 1,
+    ): { forms: DiscussForm[]; ids: (string | null)[] } => {
+      const forms: DiscussForm[] = [];
+      layout.width = width;
+      const root = draw(
+        {
+          ...fixture,
+          discuss: (form) => {
+            forms.push(form);
+            return fixture.discuss?.(form);
+          },
+        },
+        { textScale },
+      );
+      return {
+        forms,
+        ids: within(root)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('data-testid')),
+      };
+    };
+    const { stickyDiscuss, stackedDiscuss } = STATES;
+    const word = { look: 'button', size: 'lg', fullWidth: false };
+    const sign = { ...word, look: 'icon' };
+    // A small phone, and any phone with larger text, has the sign alone; Run and Follow keep words.
+    for (const [width, textScale, form] of [
+      [360, 1, sign],
+      [360, 1.3, sign],
+      [430, 1.3, sign],
+      [390, 1, word],
+      [430, 1, word],
+      [820, 1, word],
+      [820, 1.3, word],
+    ] as const) {
+      const where = `${String(width)} ${String(textScale)}`;
+      const { forms, ids: order } = asked(stickyDiscuss, width, textScale);
+      expect(forms, where).toEqual([form]);
+      expect(order, where).toEqual([
+        `${stickyDiscuss.testID}-run`,
+        `${stickyDiscuss.testID}-follow`,
+        `${stickyDiscuss.testID}-entry`,
+      ]);
+      expect(wordsOf(screen.getByTestId(`${stickyDiscuss.testID}-follow`)), where).toBe('Follow');
+    }
+    // "Filing closed" would break into two lines beside three words: the sign gives it the room.
+    const closed = {
+      ...stickyDiscuss,
+      run: { state: 'unavailable', label: 'Filing closed' },
+    } as unknown as typeof stickyDiscuss;
+    expect(asked(closed, 390).forms).toEqual([sign]);
+    expect(asked(closed, 820).forms).toEqual([word]);
+    // The card beside the page has room for every word.
+    const card = asked(stackedDiscuss, 1440);
+    expect(card.forms).toEqual([{ look: 'button', size: 'md', fullWidth: true }]);
+    expect(card.ids).toEqual([
+      `${stackedDiscuss.testID}-run`,
+      `${stackedDiscuss.testID}-follow`,
+      `${stackedDiscuss.testID}-entry`,
+    ]);
+    // A bar with none keeps no place for it.
+    expect(draw({ ...stickyDiscuss, discuss: null }).children).toHaveLength(2);
   });
 
   it('Run is always in its slot', () => {

@@ -74,6 +74,15 @@ describe('isSmallGroup', () => {
     });
   });
 
+  it('2028 uses the $4,000 safe upper ceiling for small-group suppression before official publication', () => {
+    // 4 x 400,000 x 2 = 3,200,000
+    expect(uncounted(3_200_000, 2028, 2)).toBe(true);
+    expect(uncounted(3_200_001, 2028, 2)).toBe(false);
+    // 4 x 400,000 x 3 = 4,800,000
+    expect(uncounted(4_800_000, 2028, 3)).toBe(true);
+    expect(uncounted(4_800_001, 2028, 3)).toBe(false);
+  });
+
   it('a cycle with no limit is small', () => {
     expect(uncounted(99_000_000, 2016, 2)).toBe(true);
   });
@@ -101,12 +110,20 @@ describe('partFewGivers', () => {
     expect(parts(0, 2026, null)).toBe(false);
   });
 
+  it('2028 uses its safe upper privacy ceiling before official publication', () => {
+    // 4 x 400,000 x 2 = 3,200,000; unknown elections = 4 x 400,000 x 4 = 6,400,000
+    expect(parts(3_200_000, 2028, 2)).toBe(true);
+    expect(parts(3_200_001, 2028, 2)).toBe(false);
+    expect(parts(6_400_000, 2028, null)).toBe(true);
+    expect(parts(6_400_001, 2028, null)).toBe(false);
+  });
+
   it('a cycle with no limit uses the newest known one', () => {
     // 4 x 350,000 x 2 = 2,800,000
-    expect(parts(2_800_000, 2028, 2)).toBe(true);
-    expect(parts(2_800_001, 2028, 2)).toBe(false);
-    expect(parts(5_600_000, 2028, null)).toBe(true);
-    expect(parts(5_600_001, 2028, null)).toBe(false);
+    expect(parts(2_800_000, 2030, 2)).toBe(true);
+    expect(parts(2_800_001, 2030, 2)).toBe(false);
+    expect(parts(5_600_000, 2030, null)).toBe(true);
+    expect(parts(5_600_001, 2030, null)).toBe(false);
   });
 
   it('a cycle with a limit keeps its own', () => {

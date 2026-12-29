@@ -139,6 +139,8 @@ function withTrack(track: {
         filing_opens: null,
         filing_deadline: '2027-03-03',
         filing_deadline_time: '12:00',
+        deadline_conflict: null,
+        window_tracks: null,
         proof: null,
         headline_opens_on: null,
         headline_opening_not_set: null,

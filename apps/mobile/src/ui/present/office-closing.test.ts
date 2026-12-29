@@ -114,8 +114,8 @@ describe('what the app says of filing, by the server’s status', () => {
   it('a date nobody knows, no election, and closed', () => {
     expect(said(office('dates_not_known', { filingDeadline: null }))).toMatchObject({
       flag: null,
-      row: 'Filing deadline not known yet',
-      card: 'Filing deadline not known yet. Confirm with your election office.',
+      row: 'Filing closes: date unavailable',
+      card: 'Filing closes: date unavailable.',
       map: null,
     });
     expect(said(office('no_election', { filingDeadline: null, nextElection: null }))).toMatchObject(

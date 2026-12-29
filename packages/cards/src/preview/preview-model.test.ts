@@ -120,8 +120,6 @@ describe('preview frame model', () => {
     });
     expect(model.kind).toBe('office');
     expect(model.left).toEqual({ kind: 'canvas', canvas });
-    // The canvas keeps its source lines: a preview is the office's own card.
-    expect(canvas.sources.length).toBeGreaterThan(0);
     expect(titleOf(model)).toBe(canvas.top.title);
     expect(titleOf(model)).toBe('County Treasurer');
     expect(model.second).toEqual({
@@ -130,11 +128,7 @@ describe('preview frame model', () => {
       lines: [{ text: canvas.top.place, baseline: round1(titleBaseline(64, 0) + 58) }],
     });
     expect(secondOf(model)).toBe('Fixture Wren County, ZZ');
-    expect([1, 2]).toContain(model.caution.length);
-    expect(model.caution[0]).toEqual({
-      text: 'Check filing details with your election office.',
-      baseline: 580,
-    });
+    expect(JSON.stringify(model)).not.toMatch(/source|checked|election office|public record/iu);
     expect(model.alt).toBe(altText(known, t, ctx));
   });
 
@@ -214,7 +208,7 @@ describe('preview frame model', () => {
     expect(previewDealSentences(noVotes, t, ctx).votes).toBeNull();
     expect(thirdOf(build(officeInput(noVotes)))).toBe(['Pays $52,900 a year.', closes].join(' '));
 
-    // Nothing in a deal says that a value is not known: the canvas beside it does.
+    // Nothing says that a value is not known.
     for (const data of [noPay, noVotes]) {
       expect(thirdOf(build(officeInput(data)))).not.toContain('not known');
     }
@@ -222,8 +216,7 @@ describe('preview frame model', () => {
     const nothing = RUN_AGAINST_FIXTURES.allUnknown;
     expect(previewDealSentences(nothing, t, ctx)).toEqual({ pay: null, votes: null, closes: null });
     expect(build(officeInput(nothing)).third).toEqual([]);
-    // The caution line stays: the frame is still an office's.
-    expect(build(officeInput(nothing)).caution).toHaveLength(1);
+    expect(JSON.stringify(build(officeInput(nothing)))).not.toContain('not known');
   });
 
   it('says why no filing closes: a party fills the seat, or the office is no longer listed', () => {
@@ -248,8 +241,6 @@ describe('preview frame model', () => {
     const model = build(officeInput(dataOf(officeWith({ endedOn: '2026-06-30' }))));
     expect(thirdOf(model)).toBe('Ended Jun 30, 2026. No one can run for this office.');
     expect(model.alt).toContain('This government ended on June 30, 2026.');
-    // Nobody files for it, so there is no word about confirming before you file.
-    expect(model.caution).toEqual([]);
   });
 
   it('a past deadline has no closing sentence', () => {
@@ -294,25 +285,25 @@ describe('preview frame model', () => {
     );
   });
 
-  it('the third block stops at y 464, and keeps the sentences that fit whole', () => {
+  it('the third block stops at y 500, and keeps the sentences that fit whole', () => {
     const data = dataOf(officeWith({ title: 'Fixture County Treasurer' }));
     const model = build(officeInput(data));
     expect(model.title.size).toBe(64);
     expect(model.title.lines.map((line) => line.baseline)).toEqual([223.7, 291.7]);
-    // The first line of the deal stands at 421.7; a second would stand at 469.7, under 464. The
-    // pay is the one sentence with room, and the others are left out, not cut.
-    expect(model.third).toEqual([{ text: 'Pays $52,900 a year.', baseline: 421.7 }]);
+    // Two lines have room, and a third would stand at 517.7: a sentence without room is left out.
+    expect(model.third).toEqual([
+      { text: 'Pays $52,900 a year. About', baseline: 421.7 },
+      { text: '2,100 votes to win.', baseline: 469.7 },
+    ]);
   });
 
-  it('a third block that starts below 464 is left off', () => {
+  it('a third block of one line keeps the first sentence alone', () => {
     const data = dataOf(officeWith({ title: 'Fixture County Board of Supervisors Seat' }));
     const model = build(officeInput(data));
     expect(model.title.size).toBe(64);
     expect(model.title.lines.map((line) => line.baseline)).toEqual([223.7, 291.7, 359.7]);
     expect(model.second?.lines[0]?.baseline).toBe(417.7);
-    // The first line of the deal would stand at 489.7.
-    expect(model.third).toEqual([]);
-    expect(model.caution).toHaveLength(1);
+    expect(model.third).toEqual([{ text: 'Pays $52,900 a year.', baseline: 489.7 }]);
   });
 
   it('candidate second line by status', () => {
@@ -332,24 +323,28 @@ describe('preview frame model', () => {
     expect(lineOf('won')).toBe('Won County Treasurer');
     expect(lineOf('holds')).toBe('Holds County Treasurer');
     expect(lineOf('term_ended')).toBe('Term ended');
-    expect(lineOf('none')).toBe('From public records');
+    // Where nothing says what the person has to do with the office, its deal is not said either.
     // Past the last day of a term nothing is said of who holds the office.
-    expect(lineOf('term_ran')).toBe('From public records');
+    for (const status of ['none', 'term_ran'] as const) {
+      expect(build(personInput({ status }))).toMatchObject({
+        second: null,
+        third: [],
+        alt: 'Fixture Candidate Lee',
+      });
+    }
     const model = build(personInput());
     expect(model.kind).toBe('candidate');
     expect(model.second).toMatchObject({ face: 'regular', size: 34 });
     expect(model.left.kind).toBe('canvas');
-    // The deal is the office's, and the caution line stands with it.
+    // The deal is the office's.
     const deal = previewDealSentences(known, t, ctx);
     expect(thirdOf(build(personInput({ name: 'Fixture Lee' })))).toBe(
       [deal.pay, deal.votes, deal.closes].join(' '),
     );
-    expect(model.caution).toHaveLength(1);
     expect(model.alt).toBe('Fixture Candidate Lee. Filed for County Treasurer');
   });
 
-  it('a holder whose term ended has the mark whole under a name of any length, then the office held', () => {
-    const mark = 'Term ended, successor not confirmed';
+  it('a holder whose term ended has that whole under a name of any length, then the office held', () => {
     for (const name of [
       'Fixture Lee',
       'Fixture Candidate Lee',
@@ -357,16 +352,16 @@ describe('preview frame model', () => {
     ]) {
       const long = build(personInput({ name, status: 'term_ended' }));
       expect(secondOf(long), name).toBe('Term ended');
-      expect(long.third[0]?.text, name).toMatch(/^Successor not confirmed\./);
+      expect(long.third[0]?.text, name).toMatch(/^Held County Treasurer\./);
     }
     const ended = build(personInput({ name: 'Fixture Lee', status: 'term_ended' }));
-    expect(thirdOf(ended).startsWith('Successor not confirmed. Held County Treasurer.')).toBe(true);
-    expect(ended.alt).toBe(`Fixture Lee. Held County Treasurer. ${mark}`);
+    expect(thirdOf(ended).startsWith('Held County Treasurer.')).toBe(true);
+    expect(ended.alt).toBe('Fixture Lee. Held County Treasurer. Term ended');
     const alone = build(
       personInput({ name: 'Fixture Lee', status: 'term_ended', officeCard: null }),
     );
     expect(secondOf(alone)).toBe('Term ended');
-    expect(thirdOf(alone)).toBe('Successor not confirmed. Held County Treasurer.');
+    expect(thirdOf(alone)).toBe('Held County Treasurer.');
   });
 
   it('a candidate with no office card stands on the empty chair', () => {
@@ -374,17 +369,16 @@ describe('preview frame model', () => {
     expect(titled.left).toEqual({ kind: 'chair' });
     expect(secondOf(titled)).toBe('Filed for County Treasurer');
     expect(titled.third).toEqual([]);
-    expect(titled.caution).toEqual([]);
-    // With no office to name, the line is the one that claims nothing.
+    // With no office to name there is the name alone.
     const untitled = build(personInput({ officeCard: null, officeTitle: null, status: 'won' }));
-    expect(secondOf(untitled)).toBe('From public records');
-    expect(untitled.alt).toBe('Fixture Candidate Lee. From public records');
+    expect(untitled.second).toBeNull();
+    expect(untitled.alt).toBe('Fixture Candidate Lee');
     expect(build(FIXTURES.candidateNoOffice)).toMatchObject({
       kind: 'candidate',
       left: { kind: 'chair' },
+      second: null,
       third: [],
-      caution: [],
-      alt: 'Fixture Person Ortiz. From public records',
+      alt: 'Fixture Person Ortiz',
     });
   });
 
@@ -405,9 +399,9 @@ describe('preview frame model', () => {
     expect(secondOf(model)).toBe(`Filed for ${shortName}`);
     expect(secondOf(model)).not.toContain('李');
     expect(model.alt).toBe(`Fixture Candidate Lee. Filed for ${title}`);
-    // With no card to take a short name from, the line claims nothing; the alt text keeps the title.
+    // With no card to take a short name from there is no line; the alt text keeps the title.
     const bare = build(personInput({ officeTitle: title, officeCard: null }));
-    expect(secondOf(bare)).toBe('From public records');
+    expect(bare.second).toBeNull();
     expect(bare.alt).toBe(`Fixture Candidate Lee. Filed for ${title}`);
   });
 
@@ -445,7 +439,6 @@ describe('preview frame model', () => {
       lines: [{ text: '@test_wren', baseline: 281.7 }],
     });
     expect(model.third).toEqual([]);
-    expect(model.caution).toEqual([]);
     expect(model.left).toEqual({ kind: 'chair' });
     expect(model.alt).toBe(`Wren Fixture on ${brand.displayName}.`);
   });
@@ -475,12 +468,11 @@ describe('preview frame model', () => {
     expect(model.third.length).toBeGreaterThan(0);
     expect(model.third.length).toBeLessThanOrEqual(3);
     for (const line of model.third) {
-      expect(line.baseline).toBeLessThanOrEqual(464);
+      expect(line.baseline).toBeLessThanOrEqual(500);
     }
     expect(model.third[0]?.text.startsWith('Fixture caption:')).toBe(true);
     // The fixture's caption needs more than three lines: the last one ends in an ellipsis.
     expect(model.third.at(-1)?.text.endsWith('…')).toBe(true);
-    expect(model.caution).toEqual([]);
     expect(model.alt).toBe(`A post by Wren Fixture on ${brand.displayName}.`);
     // A character no face has is left out of the caption, and the rest is drawn.
     const folded = build(postInput({ caption: 'Fixture 李 caption' }));
@@ -505,7 +497,6 @@ describe('preview frame model', () => {
     expect(titleOf(model)).toBe('See the offices you could run for.');
     expect(model.second).toBeNull();
     expect(model.third).toEqual([]);
-    expect(model.caution).toEqual([]);
     // The brand's own ground, not the chair of an empty state.
     expect(model.left).toEqual({ kind: 'hero' });
     expect(model.alt).toBe('See the offices you could run for.');
@@ -520,7 +511,7 @@ describe('preview frame model', () => {
       const { link } = build(input);
       const whole = displayLink(input.link.host, input.link.path, brand);
       const fits = measureText(whole, style) <= 584 - 2 * 28;
-      expect(link.baseline, name).toBe(516);
+      expect(link.baseline, name).toBe(576);
       expect(link.text, name).toBe(fits ? whole : `${brand.displayName}.test/`);
       // The pill holds the link and its padding, inside the column.
       expect(link.pillWidth, name).toBe(round1(measureText(link.text, style) + 56));
@@ -553,15 +544,12 @@ describe('preview frame model', () => {
   });
 
   it('the layout keeps the third block clear of the pill and the foot inside the frame', () => {
-    const { card, pill, thirdLastBaseline, linkBaseline, cautionBaseline, cautionStep } =
-      PREVIEW_LAYOUT;
+    const { card, pill, thirdLastBaseline, linkBaseline } = PREVIEW_LAYOUT;
     expect(thirdLastBaseline).toBeLessThan(pill.y);
     expect(linkBaseline).toBeGreaterThan(pill.y);
     expect(linkBaseline).toBeLessThan(pill.y + pill.height);
-    expect(pill.y + pill.height).toBeLessThan(
-      cautionBaseline - CAP_HEIGHT * CANVAS.type.preview.caution,
-    );
-    expect(cautionBaseline + cautionStep).toBeLessThan(CANVAS.preview.height);
+    // The pill stands on the card's own foot.
+    expect(pill.y + pill.height).toBe(card.y + card.height);
     expect(PREVIEW_LAYOUT.x + PREVIEW_LAYOUT.measure).toBeLessThan(CANVAS.preview.width);
     // The card is a canvas at 558 high, to the whole unit, as far from the frame's top and foot as from its left edge.
     expect(card.width).toBe(Math.round((CANVAS.width * card.height) / CANVAS.height));

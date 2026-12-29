@@ -115,11 +115,27 @@ const CO_COUNTIES: Readonly<Record<string, string>> = {
   YUMA: 'Yuma County',
 };
 
+/** Five-member Boards of County Commissioners among the 62 non-consolidated Colorado counties; the other 57 counties have three seats. */
+const FIVE_SEAT_CO_COUNTIES: ReadonlySet<string> = new Set([
+  'Adams County',
+  'Arapahoe County',
+  'El Paso County',
+  'Pitkin County',
+  'Weld County',
+]);
+
+/** Expected commissioner seat count for a non-consolidated Colorado county. */
+export function expectedCoCountySeats(countyName: string): number {
+  return FIVE_SEAT_CO_COUNTIES.has(countyName) ? 5 : 3;
+}
+
 const NON_INCUMBENT =
   /\b(?:vacant|vacancy|interim|acting|temporary|tbd|pending|retired|former|resigned|deceased|elect|none|n\/a|unknown)\b/iu;
 
 type MergedLine = {
   readonly x: number;
+  readonly right: number;
+  readonly centerX: number;
   readonly y: number;
   readonly text: string;
 };
@@ -178,8 +194,12 @@ function mergeNearbyLines(items: readonly PdfItem[]): MergedLine[] {
       }
       prev = part;
     }
+    const left = ordered[0]?.x ?? 0;
+    const right = ordered.reduce((max, part) => Math.max(max, part.x + part.width), left);
     return {
-      x: ordered[0]?.x ?? 0,
+      x: left,
+      right,
+      centerX: (left + right) / 2,
       y: ordered[0]?.y ?? 0,
       text: words(text.replace(/"\s+([^"]+?)\s+"/gu, '"$1"').replace(/"([^"]+?)\s+"/gu, '"$1"')),
     };
@@ -258,6 +278,7 @@ function extractFullAsOfDate(lines: readonly MergedLine[], readOn: string): stri
 type CountyAnchor = {
   readonly county: string;
   readonly x: number;
+  readonly centerX: number;
   readonly y: number;
 };
 
@@ -315,7 +336,7 @@ export function parseCoCciCommissioners(
 
     const direct = CO_COUNTIES[upper];
     if (direct !== undefined) {
-      anchors.push({ county: direct, x: line.x, y: line.y });
+      anchors.push({ county: direct, x: line.x, centerX: line.centerX, y: line.y });
       consumedHeading.add(i);
       continue;
     }
@@ -334,8 +355,15 @@ export function parseCoCciCommissioners(
       if (partnerIdx >= 0) {
         const partner = lines[partnerIdx];
         const combined = partner ? CO_COUNTIES[`SAN ${partner.text.toUpperCase()}`] : undefined;
-        if (combined !== undefined) {
-          anchors.push({ county: combined, x: line.x, y: line.y });
+        if (combined !== undefined && partner !== undefined) {
+          const left = Math.min(line.x, partner.x);
+          const right = Math.max(line.right, partner.right);
+          anchors.push({
+            county: combined,
+            x: left,
+            centerX: (left + right) / 2,
+            y: line.y,
+          });
           consumedHeading.add(i);
           consumedHeading.add(partnerIdx);
         }
@@ -369,16 +397,20 @@ export function parseCoCciCommissioners(
       continue;
     }
 
-    // Assign each commissioner line to its closest matching county heading on the map.
+    // Assign each commissioner line to its closest matching county heading on the map,
+    // measuring horizontal distance from the horizontal center of the name to the horizontal
+    // center of the county heading so wide or centered county blocks do not bleed into neighbors.
     let bestAnchor: CountyAnchor | null = null;
     let bestScore = Number.POSITIVE_INFINITY;
     for (const anchor of anchors) {
-      const dx = line.x - anchor.x;
+      const dx = line.centerX - anchor.centerX;
       const dy = anchor.y - line.y; // positive when name sits below heading
       // Allow slight upward offset (up to 15pt) for side-by-side labels (Dolores, San Miguel).
       if (dy < -15 || dy > 65 || Math.abs(dx) > 55) continue;
-      // Prefer names directly beneath the county heading without penalizing side-by-side map blocks.
-      const penalty = dy < 0 ? 4 : 0;
+      // Penalize assigning a name to a heading directly below it (stacked counties such as Gilpin
+      // above Clear Creek or Fremont above Custer), while keeping side-by-side blocks (Dolores,
+      // San Miguel) with a small upward offset lightweight.
+      const penalty = dy < 0 ? (Math.abs(dx) < 25 ? 20 : 4) : 0;
       const score = Math.abs(dx) * 0.8 + Math.abs(dy) + penalty;
       if (score < bestScore) {
         bestScore = score;
@@ -412,12 +444,30 @@ export function parseCoCciCommissioners(
   }
 
   if (rawRows.length === 0) return null;
-  rawRows.sort(
+
+  // Hold any county whose assigned commissioner count exceeds its board size so misassigned names
+  // never overwrite a neighboring county's board.
+  const countByCounty = new Map<string, number>();
+  for (const row of rawRows) {
+    countByCounty.set(row.unit.name, (countByCounty.get(row.unit.name) ?? 0) + 1);
+  }
+  const heldCounties = new Set<string>();
+  for (const [county, count] of countByCounty) {
+    if (count > expectedCoCountySeats(county)) {
+      heldCounties.add(county);
+      unread += count;
+    }
+  }
+  const fittingRows =
+    heldCounties.size === 0 ? rawRows : rawRows.filter((row) => !heldCounties.has(row.unit.name));
+  if (fittingRows.length === 0) return null;
+
+  fittingRows.sort(
     (a, b) =>
       a.unit.name.localeCompare(b.unit.name) ||
       (a.holder?.full ?? '').localeCompare(b.holder?.full ?? ''),
   );
-  const cleaned = cleanRows(rawRows);
+  const cleaned = cleanRows(fittingRows);
   return { rows: cleaned.rows, droppedContact: cleaned.droppedContact, unread };
 }
 

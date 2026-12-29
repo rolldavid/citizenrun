@@ -30,17 +30,44 @@ export async function settleNewChat(
   await settle(db, input.userId, sql`dedupe_key = ${newChatKey(input.conversationId)}`);
 }
 
-/** The person has read the room up to a place. */
+/**
+ * These people have read the room, each up to a place. One statement for all of them; rows are held in one
+ * order, so two of these never wait for each other.
+ */
 export async function settleRoomReplies(
-  db: Db | Tx,
-  input: { userId: string; roomId: string; position: number },
+  db: Db,
+  roomId: string,
+  readers: ReadonlyMap<string, { position: number }>,
 ): Promise<void> {
-  await settle(
-    db,
-    input.userId,
-    sql`type = 'room_reply' and group_key = ${roomReplyGroup(input.roomId)}
-        and (target ->> 'position')::bigint <= ${input.position}::bigint`,
+  if (readers.size === 0) {
+    return;
+  }
+  const places = [...readers.values()].map(({ position }) => String(position));
+  // index: notifications_unread, notifications_pkey
+  const settled = await db.execute<{ userId: string }>(
+    sql`with held as (
+          select n.id
+          from unnest(${sql.param([...readers.keys()])}::uuid[], ${sql.param(places)}::bigint[])
+            as r (user_id, position)
+          join notifications n on n.user_id = r.user_id
+          where n.read_at is null and n.type = 'room_reply' and n.group_key = ${roomReplyGroup(roomId)}
+            and (n.target ->> 'position')::bigint <= r.position
+          order by n.id for no key update of n
+        )
+        update notifications n set read_at = now()
+        from held
+        where n.id = held.id and n.read_at is null
+        returning n.user_id as "userId"`,
+    'objects',
   );
+  const told = new Set(settled.map(({ userId }) => userId));
+  if (told.size > 0) {
+    await db.transaction(async (tx) => {
+      for (const userId of told) {
+        await emitEvent(tx, { u: userId, t: 'notification' });
+      }
+    });
+  }
 }
 
 /**

@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { settleRoomReplies } from '../notifications/settle.ts';
 import { isoInstant } from '../room-body.ts';
 import { emitRoomChange } from './live.ts';
 
@@ -195,31 +194,6 @@ export async function refreshLastMessage(tx: Tx, roomId: string): Promise<void> 
           order by m.position desc limit 1)
         where r.id = ${roomId}::uuid`,
   );
-}
-
-/** Moves a member's read mark on, never back and never past the newest message, and settles the rows in Activity. */
-export async function moveReadMark(
-  db: Db,
-  input: { roomId: string; userId: string; epoch: number; position: number },
-): Promise<{ position: number } | null> {
-  // index: room_members_pkey, rooms_pkey
-  const [row] = await db.execute<{ position: string }>(
-    sql`update room_members me
-        set last_read_position =
-              greatest(me.last_read_position, least(${input.position}::bigint, coalesce(r.last_position, 0)))
-        from rooms r
-        where r.id = me.room_id and me.room_id = ${input.roomId}::uuid
-          and me.user_id = ${input.userId}::uuid and me.status = 'active'
-          and me.epoch = ${input.epoch}
-        returning me.last_read_position as position`,
-    'objects',
-  );
-  if (row === undefined) {
-    return null;
-  }
-  const position = Number(row.position);
-  await settleRoomReplies(db, { userId: input.userId, roomId: input.roomId, position });
-  return { position };
 }
 
 /** Turns the notices of a room off or on for one member. False when they are not one. */

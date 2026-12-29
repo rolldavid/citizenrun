@@ -74,6 +74,6 @@ export async function markNotificationsRead(
       }
     }
     await emitEvent(tx, { u: viewerId, t: 'notification' });
-    return { unread: await countUnreadNotifications(tx, viewerId, switches, reader) };
+    return { unread: await countUnreadNotifications(tx, viewerId, switches, now, reader) };
   });
 }

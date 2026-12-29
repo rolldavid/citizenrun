@@ -1201,3 +1201,431 @@ export function parseAdapterHealthInput(raw: unknown): {
     thresholds: (parsed.thresholds ?? {}) as AdapterHealthThresholds,
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Home-only / CI-status nightly source tracker (rolling 7-night window, 5-of-7 evidence rule)
+
+/** Bucket key storing the nightly rolling CI reachability classification for sources. */
+export const SOURCE_CI_STATUS_REPORT_KEY = 'reports/collection/source-ci-status.json';
+
+/** Rolling window length in nights for classifying a source's CI reachability. */
+export const CI_STATUS_WINDOW_NIGHTS = 7;
+
+/** Minimum matching nights within the rolling window before classifying a source (never 1 night). */
+export const CI_STATUS_MIN_EVIDENCE_NIGHTS = 5;
+
+export const NightlyCiStatusSchema = z.enum([
+  'open',
+  'refused_in_cloud',
+  'needs_browser',
+  'needs_person',
+  'unknown',
+]);
+export type NightlyCiStatus = z.infer<typeof NightlyCiStatusSchema>;
+
+export const HomeOnlyNextStepSchema = z.enum([
+  'alternate_publisher',
+  'office_sent_file',
+  'annual_owner_save',
+  'home_weekly_fetch',
+]);
+export type HomeOnlyNextStep = z.infer<typeof HomeOnlyNextStepSchema>;
+
+export type SourceNightlyAnswer = {
+  readonly sourceKey: string;
+  readonly state: string;
+  /** ISO day (`YYYY-MM-DD`) of the run. */
+  readonly day: string;
+  readonly outcome?: string | null;
+  readonly httpStatus?: number | null;
+  readonly accessReason?: string | null;
+  readonly needsBrowser?: boolean;
+  readonly needsPerson?: boolean;
+};
+
+export type SourceCiMetadata = {
+  readonly sourceKey: string;
+  readonly state: string;
+  readonly affectedSeats: number;
+  readonly cadence?: 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+  readonly hasAlternatePublisher?: boolean;
+  readonly officeCanSendFile?: boolean;
+};
+
+export const SourceCiStatusRowSchema = z.strictObject({
+  sourceKey: z.string().min(1),
+  state: z.string().min(2).max(16),
+  status: NightlyCiStatusSchema,
+  affectedSeats: z.int().nonnegative(),
+  nightsObserved: z.int().nonnegative(),
+  matchingNights: z.int().nonnegative(),
+  nextStep: HomeOnlyNextStepSchema.nullable(),
+  recheckOn: z.string().regex(ISO_DAY).nullable().optional(),
+});
+export type SourceCiStatusRow = z.infer<typeof SourceCiStatusRowSchema>;
+
+export const SourceCiStateSummarySchema = z.strictObject({
+  state: z.string().min(2).max(16),
+  totalSources: z.int().nonnegative(),
+  openSources: z.int().nonnegative(),
+  unknownSources: z.int().nonnegative(),
+  homeOnlySources: z.int().nonnegative(),
+  affectedSeats: z.int().nonnegative(),
+  refusedInCloud: z.int().nonnegative(),
+  needsBrowser: z.int().nonnegative(),
+  needsPerson: z.int().nonnegative(),
+});
+export type SourceCiStateSummary = z.infer<typeof SourceCiStateSummarySchema>;
+
+export const SourceCiStatusReportSchema = z.strictObject({
+  day: z.string().regex(ISO_DAY),
+  windowNights: z.int().positive(),
+  minEvidenceNights: z.int().positive(),
+  totals: z.strictObject({
+    totalSources: z.int().nonnegative(),
+    open: z.int().nonnegative(),
+    refused_in_cloud: z.int().nonnegative(),
+    needs_browser: z.int().nonnegative(),
+    needs_person: z.int().nonnegative(),
+    unknown: z.int().nonnegative(),
+    homeOnlySources: z.int().nonnegative(),
+    homeOnlySeats: z.int().nonnegative(),
+  }),
+  byState: z.array(SourceCiStateSummarySchema),
+  sources: z.array(SourceCiStatusRowSchema),
+});
+export type SourceCiStatusReport = z.infer<typeof SourceCiStatusReportSchema>;
+
+const NEEDS_PERSON_TOKENS = new Set([
+  'captcha',
+  'login_required',
+  'login',
+  'terms',
+  'terms_refused',
+  'terms_held',
+  'needs_person',
+  'manual_only',
+  'owner_review',
+]);
+
+const NEEDS_BROWSER_TOKENS = new Set([
+  'needs_browser',
+  'browser_required',
+  'js_shell',
+  'spa_shell',
+  'empty_shell',
+]);
+
+const CLOUD_REFUSED_TOKENS = new Set([
+  'refused',
+  'refused_in_cloud',
+  'blocked',
+  'blocked_host',
+  'forbidden',
+  'forbidden_host',
+  'challenge',
+  'waf',
+  'rate_limited',
+  'access_denied',
+  'empty_202',
+  'robots',
+  'robots_disallow',
+  'disallowed',
+  'local_only',
+]);
+
+const OPEN_ANSWER_TOKENS = new Set(['ok', 'written', 'loaded', 'not_modified', 'open', 'cached']);
+
+/** Classifies a single night's fetch answer into one of the four CI reachability buckets. */
+export function classifyNightlyAnswer(
+  answer: SourceNightlyAnswer,
+): Exclude<NightlyCiStatus, 'unknown'> | 'other' {
+  const outcome = cleanToken(answer.outcome);
+  const accessReason = cleanToken(answer.accessReason);
+  const httpStatus = answer.httpStatus ?? null;
+
+  if (
+    answer.needsPerson === true ||
+    NEEDS_PERSON_TOKENS.has(outcome) ||
+    NEEDS_PERSON_TOKENS.has(accessReason)
+  ) {
+    return 'needs_person';
+  }
+  if (
+    answer.needsBrowser === true ||
+    NEEDS_BROWSER_TOKENS.has(outcome) ||
+    NEEDS_BROWSER_TOKENS.has(accessReason)
+  ) {
+    return 'needs_browser';
+  }
+  if (
+    httpStatus === 403 ||
+    httpStatus === 429 ||
+    httpStatus === 202 ||
+    CLOUD_REFUSED_TOKENS.has(outcome) ||
+    CLOUD_REFUSED_TOKENS.has(accessReason)
+  ) {
+    return 'refused_in_cloud';
+  }
+  if (httpStatus === 200 || httpStatus === 304 || OPEN_ANSWER_TOKENS.has(outcome)) {
+    return 'open';
+  }
+  return 'other';
+}
+
+function addCalendarDays(day: string, deltaDays: number): string {
+  const ms = Date.parse(`${day}T00:00:00.000Z`);
+  return new Date(ms + deltaDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Recommends a concrete, compliant next step for every home-only source so none is left without
+ * an action plan. Never suggests bypassing a refusal.
+ */
+export function recommendHomeOnlyNextStep(
+  status: NightlyCiStatus,
+  meta: Pick<SourceCiMetadata, 'cadence' | 'hasAlternatePublisher' | 'officeCanSendFile'>,
+  day: string,
+): { readonly nextStep: HomeOnlyNextStep | null; readonly recheckOn: string | null } {
+  if (status === 'open' || status === 'unknown') {
+    return { nextStep: null, recheckOn: null };
+  }
+  if (meta.hasAlternatePublisher === true) {
+    return { nextStep: 'alternate_publisher', recheckOn: null };
+  }
+  if (meta.officeCanSendFile === true) {
+    return { nextStep: 'office_sent_file', recheckOn: null };
+  }
+  if (meta.cadence === 'yearly' || status === 'needs_person') {
+    return {
+      nextStep:
+        status === 'needs_person' && meta.cadence !== 'yearly'
+          ? 'office_sent_file'
+          : 'annual_owner_save',
+      recheckOn: addCalendarDays(day, 365),
+    };
+  }
+  return { nextStep: 'home_weekly_fetch', recheckOn: null };
+}
+
+/**
+ * Classifies sources each night from their rolling 7-night run answers:
+ * - Requires at least `minEvidenceNights` (default 5 of 7 nights) before assigning `open`,
+ *   `refused_in_cloud`, `needs_browser`, or `needs_person`; a single night's refusal stays
+ *   `unknown` until confirmed.
+ * - Reports affected seat counts by state and guarantees every home-only source has a next step.
+ */
+export function classifySourcesCiStatus(input: {
+  readonly day: string;
+  readonly answers: readonly SourceNightlyAnswer[];
+  readonly metadata?: readonly SourceCiMetadata[];
+  readonly windowNights?: number;
+  readonly minEvidenceNights?: number;
+}): SourceCiStatusReport {
+  if (!ISO_DAY.test(input.day)) {
+    throw new RangeError(`Expected YYYY-MM-DD day, got ${input.day}`);
+  }
+  const windowNights = Math.max(1, Math.floor(input.windowNights ?? CI_STATUS_WINDOW_NIGHTS));
+  const minEvidenceNights = Math.max(
+    1,
+    Math.min(windowNights, Math.floor(input.minEvidenceNights ?? CI_STATUS_MIN_EVIDENCE_NIGHTS)),
+  );
+  const windowStart = addCalendarDays(input.day, -(windowNights - 1));
+
+  const metaByKey = new Map<string, SourceCiMetadata>();
+  for (const meta of input.metadata ?? []) {
+    metaByKey.set(meta.sourceKey, meta);
+  }
+
+  // Deduplicate to one answer per (sourceKey, day) inside [windowStart, input.day].
+  const perSourceDays = new Map<string, Map<string, SourceNightlyAnswer>>();
+  const stateByKey = new Map<string, string>();
+  for (const meta of input.metadata ?? []) {
+    stateByKey.set(meta.sourceKey, meta.state);
+  }
+  for (const ans of input.answers) {
+    if (!ISO_DAY.test(ans.day)) continue;
+    if (ans.day < windowStart || ans.day > input.day) continue;
+    stateByKey.set(ans.sourceKey, ans.state);
+    const byDay = perSourceDays.get(ans.sourceKey) ?? new Map<string, SourceNightlyAnswer>();
+    byDay.set(ans.day, ans);
+    perSourceDays.set(ans.sourceKey, byDay);
+  }
+
+  const allKeys = [...new Set([...metaByKey.keys(), ...perSourceDays.keys()])].sort((a, b) =>
+    a.localeCompare(b),
+  );
+
+  const rows: SourceCiStatusRow[] = [];
+  const stateAcc = new Map<
+    string,
+    {
+      totalSources: number;
+      openSources: number;
+      unknownSources: number;
+      homeOnlySources: number;
+      affectedSeats: number;
+      refusedInCloud: number;
+      needsBrowser: number;
+      needsPerson: number;
+    }
+  >();
+
+  const totals = {
+    totalSources: 0,
+    open: 0,
+    refused_in_cloud: 0,
+    needs_browser: 0,
+    needs_person: 0,
+    unknown: 0,
+    homeOnlySources: 0,
+    homeOnlySeats: 0,
+  };
+
+  for (const sourceKey of allKeys) {
+    const meta = metaByKey.get(sourceKey);
+    const state = meta?.state ?? stateByKey.get(sourceKey) ?? 'US';
+    const affectedSeats = Math.max(0, Math.floor(meta?.affectedSeats ?? 0));
+    const dayMap = perSourceDays.get(sourceKey);
+    const nightsObserved = dayMap?.size ?? 0;
+
+    const bucketCounts: Record<Exclude<NightlyCiStatus, 'unknown'>, number> = {
+      open: 0,
+      refused_in_cloud: 0,
+      needs_browser: 0,
+      needs_person: 0,
+    };
+    for (const ans of dayMap?.values() ?? []) {
+      const cls = classifyNightlyAnswer(ans);
+      if (cls !== 'other') bucketCounts[cls] += 1;
+    }
+
+    // Precedence among confirmed (>= minEvidenceNights) classes:
+    // needs_person -> needs_browser -> refused_in_cloud -> open -> unknown.
+    let status: NightlyCiStatus = 'unknown';
+    let matchingNights = 0;
+    for (const candidate of [
+      'needs_person',
+      'needs_browser',
+      'refused_in_cloud',
+      'open',
+    ] as const) {
+      if (bucketCounts[candidate] >= minEvidenceNights) {
+        status = candidate;
+        matchingNights = bucketCounts[candidate];
+        break;
+      }
+    }
+
+    const { nextStep, recheckOn } = recommendHomeOnlyNextStep(status, meta ?? {}, input.day);
+    const isHomeOnly =
+      status === 'refused_in_cloud' || status === 'needs_browser' || status === 'needs_person';
+
+    rows.push({
+      sourceKey,
+      state,
+      status,
+      affectedSeats,
+      nightsObserved,
+      matchingNights,
+      nextStep,
+      ...(recheckOn !== null ? { recheckOn } : {}),
+    });
+
+    totals.totalSources += 1;
+    totals[status] += 1;
+    if (isHomeOnly) {
+      totals.homeOnlySources += 1;
+      totals.homeOnlySeats += affectedSeats;
+    }
+
+    const st = stateAcc.get(state) ?? {
+      totalSources: 0,
+      openSources: 0,
+      unknownSources: 0,
+      homeOnlySources: 0,
+      affectedSeats: 0,
+      refusedInCloud: 0,
+      needsBrowser: 0,
+      needsPerson: 0,
+    };
+    st.totalSources += 1;
+    if (status === 'open') st.openSources += 1;
+    else if (status === 'unknown') st.unknownSources += 1;
+    else {
+      st.homeOnlySources += 1;
+      st.affectedSeats += affectedSeats;
+      if (status === 'refused_in_cloud') st.refusedInCloud += 1;
+      else if (status === 'needs_browser') st.needsBrowser += 1;
+      else st.needsPerson += 1;
+    }
+    stateAcc.set(state, st);
+  }
+
+  rows.sort(
+    (a, b) =>
+      a.state.localeCompare(b.state) ||
+      b.affectedSeats - a.affectedSeats ||
+      a.sourceKey.localeCompare(b.sourceKey),
+  );
+
+  const byState: SourceCiStateSummary[] = [...stateAcc.entries()]
+    .map(([state, counts]) => ({ state, ...counts }))
+    .sort(
+      (a, b) =>
+        b.homeOnlySources - a.homeOnlySources ||
+        b.affectedSeats - a.affectedSeats ||
+        a.state.localeCompare(b.state),
+    );
+
+  return SourceCiStatusReportSchema.parse({
+    day: input.day,
+    windowNights,
+    minEvidenceNights,
+    totals,
+    byState,
+    sources: rows,
+  });
+}
+
+/** Renders the home-only / CI-status source tracker report as concise Markdown lines. */
+export function renderSourceCiStatusMarkdown(report: SourceCiStatusReport): string {
+  const { totals } = report;
+  const lines = [
+    '### Home-only & CI reachability sources',
+    '',
+    `Rolling ${String(report.windowNights)}-night classification (${String(report.minEvidenceNights)}-of-${String(report.windowNights)} rule as of ${report.day}): ${String(totals.homeOnlySources)} home-only sources affecting ${String(totals.homeOnlySeats)} seats (refused_in_cloud=${String(totals.refused_in_cloud)}, needs_browser=${String(totals.needs_browser)}, needs_person=${String(totals.needs_person)}; open=${String(totals.open)}, unknown=${String(totals.unknown)}).`,
+  ];
+
+  const homeOnlyStates = report.byState.filter((s) => s.homeOnlySources > 0);
+  if (homeOnlyStates.length > 0) {
+    lines.push(
+      '',
+      '| State | Home-only sources | Affected seats | Refused in cloud | Needs browser | Needs person |',
+      '|---|---:|---:|---:|---:|---:|',
+      ...homeOnlyStates.map(
+        (s) =>
+          `| ${s.state} | ${String(s.homeOnlySources)} | ${String(s.affectedSeats)} | ${String(s.refusedInCloud)} | ${String(s.needsBrowser)} | ${String(s.needsPerson)} |`,
+      ),
+    );
+  }
+
+  const homeOnlySources = report.sources.filter(
+    (row) =>
+      row.status === 'refused_in_cloud' ||
+      row.status === 'needs_browser' ||
+      row.status === 'needs_person',
+  );
+  if (homeOnlySources.length > 0) {
+    lines.push(
+      '',
+      '| State | Source | Status | Affected seats | Nights | Next step |',
+      '|---|---|---|---:|---:|---|',
+      ...homeOnlySources.map(
+        (row) =>
+          `| ${row.state} | ${row.sourceKey} | ${row.status} | ${String(row.affectedSeats)} | ${String(row.matchingNights)}/${String(row.nightsObserved)} | ${row.nextStep ?? 'home_weekly_fetch'} |`,
+      ),
+    );
+  }
+  return lines.join('\n') + '\n';
+}

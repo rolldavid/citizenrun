@@ -7,16 +7,23 @@ import {
   insertNotificationRows,
   officeZoneSql,
   reminderClosed,
+  windowTracksSql,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
 import {
+  dayDispute,
   daysUntil,
+  headlineDispute,
   isTrackKind,
   localDateTimeIn,
   newId,
   resolveNotificationSetting,
+  speakingTracks,
+  sureWindow,
+  trackDispute,
   trackSelected,
 } from '@citizenrun/shared';
+import type { TrackDays, WindowConflicts, WindowDispute, WindowTrack } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -51,8 +58,10 @@ type ReminderPair = {
   declarationId: string | null;
   /** An earlier run of the user for the office has ended. */
   again: boolean;
-  closesOn: string;
+  closesOn: string | null;
   closesTime: string | null;
+  /** What sources differ on for this date. */
+  dispute: WindowDispute;
   timezone: string | null;
   settings: unknown;
 };
@@ -76,14 +85,15 @@ export function addDays(date: string, days: number): string {
  * most two days late. Null on a passed deadline, beyond 30 days, or between thresholds.
  */
 export function dueThreshold(d: number): ReminderThreshold | null {
-  if (d < 0) {
-    return null;
-  }
-  const t = [...REMINDER_THRESHOLDS].sort((a, b) => a - b).find((threshold) => threshold >= d);
-  if (t === undefined || t - d > MAX_CATCH_UP_DAYS) {
-    return null;
-  }
-  return t;
+  const t = nextThreshold(d);
+  return t === null || t - d > MAX_CATCH_UP_DAYS ? null : t;
+}
+
+// The smallest threshold at least `d`; null on a passed deadline or beyond 30 days.
+function nextThreshold(d: number): ReminderThreshold | null {
+  return d < 0
+    ? null
+    : ([...REMINDER_THRESHOLDS].sort((a, b) => a - b).find((threshold) => threshold >= d) ?? null);
 }
 
 function throwIfAborted(ctx: JobContext): void {
@@ -108,8 +118,9 @@ type DeclaredRow = {
   track: string;
   /** Every filing track kind of the track's election (D-959). */
   election_tracks: string[] | null;
-  closes_on: string;
+  closes_on: string | null;
   closes_time: string | null;
+  conflict: WindowConflicts;
 };
 
 type ElectionRow = {
@@ -120,13 +131,14 @@ type ElectionRow = {
   filing_deadline: string | null;
 };
 
-// One batch of open declarations with a track closing in the window, keyset by declaration id.
+// One batch of open declarations with a track closing in the window, or with an election whose
+// sources differ on a date, keyset by declaration id.
 async function declaredIds(
   db: Db,
   window: { from: string; to: string },
   after: string,
 ): Promise<string[]> {
-  // index: filing_tracks_closes; declarations_office
+  // index: filing_tracks_closes; declarations_office; elections_office
   const rows = await db.execute<{ id: string }>(
     sql`select distinct d.id
         from filing_tracks t
@@ -137,7 +149,16 @@ async function declaredIds(
         where t.closes_on between ${window.from}::date and ${window.to}::date
           and ${electionStandsAloneSql('e')}
           and d.id > ${after}::uuid
-        order by d.id
+        union
+        select d.id
+        from declarations d
+        join elections e on e.office_id = d.office_id and e.retired_at is null
+          and e.deadline_conflict is not null
+        join offices o on o.id = d.office_id and o.retired_at is null and not o.placeholder
+        join users u on u.id = d.user_id and u.status = 'active'
+        where d.ended_at is null and ${electionStandsAloneSql('e')}
+          and d.id > ${after}::uuid
+        order by id
         limit ${BATCH_SIZE}`,
     'objects',
   );
@@ -166,14 +187,15 @@ async function declaredPairs(
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
                 where ft.election_id = e.id) as election_tracks,
                t.closes_on::text as closes_on,
-               to_char(t.closes_time, 'HH24:MI') as closes_time
+               to_char(t.closes_time, 'HH24:MI') as closes_time, e.deadline_conflict as conflict
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         join elections e on e.office_id = o.id and e.retired_at is null
         join filing_tracks t on t.election_id = e.id
-          and t.closes_on between ${window.from}::date and ${window.to}::date
+          and (t.closes_on between ${window.from}::date and ${window.to}::date
+               or e.deadline_conflict is not null)
         where d.id = any(${sql.param(ids)}::uuid[]) and ${electionStandsSql('e', 'j')}`,
     'objects',
   );
@@ -218,11 +240,32 @@ async function declaredPairs(
   kept.sort(
     (a, b) =>
       compareText(a.declaration_id, b.declaration_id) ||
-      compareText(a.closes_on, b.closes_on) ||
+      compareText(a.closes_on ?? '', b.closes_on ?? '') ||
       Number(a.track === 'incumbent') - Number(b.track === 'incumbent') ||
       compareText(a.track, b.track),
   );
-  return kept.map((row) => ({
+  const disputeOf = (row: DeclaredRow): WindowDispute =>
+    trackDispute(
+      { track: row.track, opensOn: null, closesOn: row.closes_on, closesTime: row.closes_time },
+      row.conflict,
+    );
+  const asked = kept.map((row) => ({ row, dispute: disputeOf(row) }));
+  const byRun = new Map<string, TrackDays[]>();
+  for (const { row, dispute } of asked) {
+    const days = byRun.get(row.declaration_id) ?? [];
+    const closesOn = dispute.closes === null ? row.closes_on : null;
+    days.push({ track: row.track, closesOn, unsettled: dispute.closes });
+    byRun.set(row.declaration_id, days);
+  }
+  // A disputed day of a few is not announced to a run that has a track of its own, and no other track
+  // makes the disputed day of its own sure.
+  const told = asked.filter(({ row, dispute }) => {
+    const days = byRun.get(row.declaration_id) ?? [];
+    return dispute.closes === null
+      ? row.closes_on === null || dayDispute(row.closes_on, days) === null
+      : speakingTracks(days).some(({ track }) => track === row.track);
+  });
+  return told.map(({ row, dispute }) => ({
     kind: 'declared',
     userId: row.user_id,
     officeId: row.office_id,
@@ -231,9 +274,25 @@ async function declaredPairs(
     again: row.again,
     closesOn: row.closes_on,
     closesTime: row.closes_time,
+    dispute,
     timezone: row.timezone,
     settings: row.notification_settings,
   }));
+}
+
+type DatedPair = ReminderPair & { closesOn: string; unsettled: boolean };
+
+// A closing day sources differ on is named to nobody, and neither is such an hour. A runner alone is
+// told once, by the first of the days, that it is not settled.
+function surePair(pair: ReminderPair): DatedPair[] {
+  const { closes } = pair.dispute;
+  if (closes !== null) {
+    return pair.kind === 'declared'
+      ? [{ ...pair, closesOn: closes.first, closesTime: null, unsettled: true }]
+      : [];
+  }
+  const { closesOn, closesTime } = sureWindow({ ...pair, opensOn: null }, pair.dispute);
+  return closesOn === null ? [] : [{ ...pair, closesOn, closesTime, unsettled: false }];
 }
 
 function compareText(a: string, b: string): number {
@@ -248,6 +307,8 @@ type FollowedRow = {
   filing_deadline_time: string | null;
   timezone: string | null;
   notification_settings: unknown;
+  conflict: WindowConflicts;
+  window_tracks: WindowTrack[] | null;
 };
 
 // One batch of one state's followed offices whose headline deadline is in the window, keyset by
@@ -263,7 +324,8 @@ async function followedPairs(
     sql`select f.follower_id as user_id, o.id as office_id, o.next_election_id as election_id,
                e.filing_deadline::text as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               ${officeZoneSql('j')} as timezone, u.notification_settings
+               ${officeZoneSql('j')} as timezone, u.notification_settings,
+               e.deadline_conflict as conflict, ${windowTracksSql('e')} as window_tracks
         from offices o
         join elections e on e.id = o.next_election_id and e.retired_at is null
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -289,21 +351,26 @@ async function followedPairs(
     again: false,
     closesOn: row.filing_deadline,
     closesTime: row.filing_deadline_time,
+    dispute: headlineDispute(
+      { opensOn: null, closesOn: row.filing_deadline, closesTime: row.filing_deadline_time },
+      (row.window_tracks ?? []).map((track) => ({ ...track, opensOn: null })),
+      row.conflict,
+    ),
     timezone: row.timezone,
     settings: row.notification_settings,
   }));
 }
 
-type DueRow = { insert: NotificationInsert; pair: ReminderPair; threshold: ReminderThreshold };
+type DueRow = { insert: NotificationInsert; pair: DatedPair; threshold: ReminderThreshold };
 
 // The reminder each pair is due today, at most one per user and dedupe key: the first pair wins, and
 // when its closing minute has passed no later one of the day speaks for it.
 function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
   const seen = new Set<string>();
   const due: DueRow[] = [];
-  for (const pair of pairs) {
+  for (const pair of pairs.flatMap(surePair)) {
     const d = daysUntil(pair.closesOn, pair.timezone, now);
-    const threshold = dueThreshold(d);
+    const threshold = pair.unsettled ? nextThreshold(d) : dueThreshold(d);
     if (threshold === null) {
       continue;
     }
@@ -316,6 +383,7 @@ function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
       threshold,
       closesOn: pair.closesOn,
       closesTime: pair.closesTime,
+      unsettled: pair.unsettled,
     });
     const key = `${pair.userId} ${row.dedupeKey}`;
     if (seen.has(key)) {
@@ -363,7 +431,7 @@ async function writeBatch(
         }
         if (
           pair.kind === 'declared' &&
-          EMAIL_THRESHOLDS.has(threshold) &&
+          (pair.unsettled || EMAIL_THRESHOLDS.has(threshold)) &&
           resolveNotificationSetting(pair.settings, 'deadline_reminder', 'email')
         ) {
           await ctx.enqueue(
@@ -453,7 +521,8 @@ async function runFollowed(
 /**
  * J-notify.deadlines: the daily filing-deadline reminders at 30, 14, 7, 3 and 1 days, for declared
  * offices (the track the ballot line selects) and followed offices (the headline deadline), with a
- * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key, one
+ * push for both and the opted-in email for a declared office at 14 and 3 days. A day sources differ
+ * on is named to nobody; a declared runner is told once that it is not settled. The dedupe key, one
  * per user, election, closing day and threshold, makes a late, repeated or caught-up run correct;
  * the log holds counts only.
  */

@@ -332,6 +332,11 @@ import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/c
 import type { ParsedListingRow } from './sources/census-gus.ts';
 import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
 import type { MoCensusUnit } from './sources/mo-public-notices.ts';
+import {
+  censusListingRowToMnTownshipUnit,
+  runMnTownshipFilingNotices,
+} from './sources/notice-portals.ts';
+import type { MnTownshipCensusUnit } from './sources/statutory-notices.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
@@ -567,6 +572,8 @@ export type CliDeps = {
   readonly adapterHealthDefaultPath?: () => string;
   /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
+  /** `mn-filing-notices`: Minnesota township Census unit table unless loaded from the Census listing. */
+  readonly mnTownshipCensusUnits?: (ctx: RunContext) => Promise<readonly MnTownshipCensusUnit[]>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -3328,6 +3335,92 @@ function moFilingNoticesCommand(deps: CliDeps): Command {
       if (result.staleAlarm) {
         console.error(
           `mo-filing-notices: stale-read alarm — no successful Missouri notice read within ${String(3)} days (last_good_read_at=${result.lastGoodReadAt ?? 'none'})`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
+
+const MN_FILING_NOTICES_USAGE =
+  'mn-filing-notices [--year <YYYY>] [--since <YYYY-MM-DD>] [--dry-run] [--json]';
+
+async function loadMnTownshipCensusUnitsFromBucket(
+  ctx: RunContext,
+): Promise<readonly MnTownshipCensusUnit[]> {
+  try {
+    const meta = await readStageMeta(ctx.bucket, 's01-base', 'MN');
+    const edition = meta?.datasets[LISTING_DATASET]?.edition ?? LISTING_EDITION;
+    const units: MnTownshipCensusUnit[] = [];
+    for await (const row of readParsedListing(ctx, edition)) {
+      const unit = censusListingRowToMnTownshipUnit(row);
+      if (unit !== null) units.push(unit);
+    }
+    return units;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * `mn-filing-notices`: daily caller for Minnesota March township filing notices on the Column
+ * full-text feed. Strips clerk phone numbers, emails, and residential addresses in memory, matches
+ * strictly on `(township, county)` together, and preserves stored rows on failed reads.
+ */
+function mnFilingNoticesCommand(deps: CliDeps): Command {
+  return {
+    name: 'mn-filing-notices',
+    usage: MN_FILING_NOTICES_USAGE,
+    description:
+      'Fetch and parse full-text Minnesota township filing notices for the March election cycle',
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const allowed = new Set(['year', 'since', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${MN_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const yearRaw = args.flags.get('year');
+      if (yearRaw !== undefined && !/^20\d{2}$/u.test(yearRaw)) {
+        console.error(`usage: pnpm run pipeline ${MN_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const sinceRaw = args.flags.get('since');
+      if (sinceRaw !== undefined && !isDay(sinceRaw)) {
+        console.error(`usage: pnpm run pipeline ${MN_FILING_NOTICES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const activeFetcher = requireFetcher(fetcher);
+      const yearRaw = args.flags.get('year');
+      const todayMonth = Number(ctx.today.slice(5, 7));
+      const todayYear = Number(ctx.today.slice(0, 4));
+      const targetElectionYear =
+        yearRaw !== undefined ? Number(yearRaw) : todayMonth >= 10 ? todayYear + 1 : todayYear;
+      const since = args.flags.get('since');
+      const censusUnits =
+        deps.mnTownshipCensusUnits !== undefined
+          ? await deps.mnTownshipCensusUnits(ctx)
+          : await loadMnTownshipCensusUnitsFromBucket(ctx);
+
+      const result = await runMnTownshipFilingNotices(
+        { fetcher: activeFetcher, bucket: ctx.bucket },
+        {
+          censusUnits,
+          targetElectionYear,
+          today: ctx.today,
+          ...(since !== undefined ? { since } : {}),
+          dryRun: args.dryRun,
+        },
+      );
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `mn-filing-notices year=${String(result.targetElectionYear)} ok=${String(result.ok)} raw=${String(result.rawFetched)} unique=${String(result.uniqueRaw)} parsed=${String(result.parsed)} matched=${String(result.matched.length)} missing_county=${String(result.missingCounty)} unmatched=${String(result.unmatched)} pii_stripped=${String(result.piiTokensStripped)}`,
         );
       }
       return result.ok ? 0 : 1;
@@ -6978,6 +7071,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     lawWatchCommand,
     moFilingNoticesCommand(deps),
+    mnFilingNoticesCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,

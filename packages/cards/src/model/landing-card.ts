@@ -2,7 +2,7 @@ import { size } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
-import { layoutBigNumber } from '../regions/big-number.tsx';
+import { lowerTop } from '../regions/big-number.tsx';
 import { FACT_GAP } from '../regions/facts.tsx';
 import { layoutOfficeTop } from '../regions/office-top.tsx';
 import { winLinePlace } from '../templates/run-against.tsx';
@@ -48,7 +48,7 @@ export function landingCardSteps(model: RunAgainstModel | null): number {
   if (model === null) {
     return MOST;
   }
-  const { capTop } = layoutBigNumber(model.big);
+  const capTop = lowerTop(model);
   const { art, bottom } = layoutOfficeTop(model.top, capTop);
   const words = Math.max(bottom, winLinePlace(model)?.baseline ?? 0) + DESCENT;
   const end = art === null ? words : Math.max(words, art.y + art.size);

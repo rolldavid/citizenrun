@@ -285,7 +285,7 @@ async function readChats(
   try {
     const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
     const subjects = page.map(({ type, id }) => ({ kind: type, id }));
-    return await roomGateOf(deps.db).run(`campaigns:${userId}`, () =>
+    return await roomGateOf(deps.db).run('other', `campaigns:${userId}`, () =>
       discussionStates(deps.db, userId, subjects, { joinsOpen, now }),
     );
   } catch (error) {

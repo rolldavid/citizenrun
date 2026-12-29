@@ -26,16 +26,10 @@ import type {
 
 /** The test ids of the depth parts, as the screens and the journeys name them. */
 export const DEPTH_TEST_IDS = {
-  officeProofSheet: 'office.proof-sheet',
   officeElectoral: 'office.electoral',
   officeResultTurnout: 'office.result-turnout',
   officeResultRetention: 'office.result-retention',
-  officeHolderTerm: 'office.holder-term',
   officeNoticePartySeat: 'office.notice-party-seat',
-  personFacts: 'person.facts',
-  personPartyTags: 'person.party-tags',
-  personPartyNote: 'person.party-note',
-  fieldProofSheet: 'common.field-proof-sheet',
 } as const;
 
 /** The office type of a party's precinct seat (D-942 O-F). */

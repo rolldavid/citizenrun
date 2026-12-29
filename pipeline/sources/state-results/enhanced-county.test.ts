@@ -1073,4 +1073,286 @@ describe('Enhanced Voting countywide results', () => {
       electionKey: null,
     });
   });
+
+  it('places Idaho December 2, 2025 municipal runoffs labeled "2025 December Special Election" as general_runoff', () => {
+    const bonnevilleUnit = {
+      key: 'census:160019',
+      kind: 'county' as const,
+      name: 'Bonneville County',
+      folded: 'bonneville county',
+      countyGeoids: ['16019'],
+      active: true,
+    };
+    const idahoFallsUnit = {
+      key: 'census:160191',
+      kind: 'city' as const,
+      name: 'Idaho Falls city',
+      folded: 'idaho falls city',
+      countyGeoids: ['16019'],
+      active: true,
+    };
+    const bannockUnit = {
+      key: 'census:160005',
+      kind: 'county' as const,
+      name: 'Bannock County',
+      folded: 'bannock county',
+      countyGeoids: ['16005'],
+      active: true,
+    };
+    const pocatelloUnit = {
+      key: 'census:160051',
+      kind: 'city' as const,
+      name: 'Pocatello city',
+      folded: 'pocatello city',
+      countyGeoids: ['16005'],
+      active: true,
+    };
+    const runoffParse = {
+      ...id.parse,
+      offices: [
+        ...id.parse.offices,
+        {
+          slug: 'id-idaho-falls-city-mayor',
+          title: 'Idaho Falls city Mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: idahoFallsUnit.key,
+          districtKey: 'tiger:place:1639700',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-pocatello-city-mayor',
+          title: 'Pocatello city Mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: pocatelloUnit.key,
+          districtKey: 'tiger:place:1664090',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const runoffInventory = {
+      ...id.inventory,
+      units: [...id.inventory.units, bonnevilleUnit, idahoFallsUnit, bannockUnit, pocatelloUnit],
+    };
+
+    const idahoFalls = resolveEnhancedCounty(
+      'ID',
+      {
+        contestName: 'Idaho Falls Mayor',
+        jurisdictionText: 'Bonneville County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2025 December Special Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Avery Park', votes: 6800, partyText: null, writeIn: false },
+          { name: 'Jordan Cole', votes: 5200, partyText: null, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      '2025-12-02',
+      'https://results.voteidaho.gov/results/public/api/elections/bonneville-county-id/dec2025/data',
+      runoffParse,
+      source,
+      runoffInventory,
+    );
+    expect(idahoFalls).toEqual({
+      officeSlug: 'id-idaho-falls-city-mayor',
+      kind: 'general_runoff',
+      party: null,
+      electionKey: null,
+    });
+
+    const pocatello = resolveEnhancedCounty(
+      'ID',
+      {
+        contestName: 'Pocatello Mayor',
+        jurisdictionText: 'Bannock County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2025 December Special Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Morgan Ellis', votes: 6400, partyText: null, writeIn: false },
+          { name: 'Casey Reed', votes: 5100, partyText: null, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      '2025-12-02',
+      'https://results.voteidaho.gov/results/public/api/elections/bannock-county-id/dec2025/data',
+      runoffParse,
+      source,
+      runoffInventory,
+    );
+    expect(pocatello).toEqual({
+      officeSlug: 'id-pocatello-city-mayor',
+      kind: 'general_runoff',
+      party: null,
+      electionKey: null,
+    });
+  });
+
+  it('resolves Williamson County Illinois Enhanced Voting contests with trailing dashes while refusing statewide and cross-county races', async () => {
+    const { readSavedSample } = await import('../../testing/saved-sample.ts');
+    const { parseEnhancedVotingData } = await import('../enhanced-voting.ts');
+    const { join } = await import('node:path');
+    const { bytes } = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__/il-williamson-2026-11-03-enhanced-cut.json'),
+    );
+    const parsed = parseEnhancedVotingData(bytes, 'county');
+    expect(parsed.certified).toBe(true);
+    expect(parsed.jurisdictionName).toBe('Williamson County');
+
+    const williamsonUrl =
+      'https://app.enhancedvoting.com/results/public/api/elections/williamson-county-il/2026GeneralElection/data';
+    const ilParse: ParseContext = {
+      state: 'IL',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:IL', kind: 'state', name: 'Illinois', parentKey: null },
+        { key: 'census:170199', kind: 'county', name: 'Williamson County', parentKey: null },
+        { key: 'census:170077', kind: 'county', name: 'Jackson County', parentKey: null },
+        { key: 'census:170500', kind: 'city', name: 'Carbondale city', parentKey: null },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'il-us-sen-c2',
+          title: 'U.S. Senator, Class 2',
+          jurisdictionKey: 'state:IL',
+          districtKey: 'tiger:state:17',
+          officeTypeId: 'us-senate',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-williamson-clerk',
+          title: 'Williamson County Clerk',
+          jurisdictionKey: 'census:170199',
+          districtKey: 'tiger:county:17199',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-williamson-sheriff',
+          title: 'Williamson County Sheriff',
+          jurisdictionKey: 'census:170199',
+          districtKey: 'tiger:county:17199',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-williamson-treasurer',
+          title: 'Williamson County Treasurer',
+          jurisdictionKey: 'census:170199',
+          districtKey: 'tiger:county:17199',
+          officeTypeId: 'county-treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-carbondale-mayor',
+          title: 'Carbondale city Mayor',
+          jurisdictionKey: 'census:170500',
+          districtKey: 'tiger:place:1711163',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'il-williamson-clerk|2026-11-03|general|',
+          officeSlug: 'il-williamson-clerk',
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const ilInv: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'census:170199',
+          kind: 'county',
+          name: 'Williamson County',
+          folded: 'williamson county',
+          countyGeoids: ['17199'],
+          active: true,
+        },
+        {
+          key: 'census:170500',
+          kind: 'city',
+          name: 'Carbondale city',
+          folded: 'carbondale city',
+          countyGeoids: ['17077', '17199'],
+          active: true,
+        },
+      ],
+      offices: [],
+    };
+
+    const clerkTally = parsed.tallies.find((t) => t.contestName === 'COUNTY CLERK -');
+    expect(clerkTally).toBeDefined();
+    if (clerkTally === undefined) throw new Error('expected clerkTally');
+    expect(
+      resolveEnhancedCounty('IL', clerkTally, '2026-11-03', williamsonUrl, ilParse, source, ilInv),
+    ).toEqual({
+      officeSlug: 'il-williamson-clerk',
+      kind: 'general',
+      party: null,
+      electionKey: 'il-williamson-clerk|2026-11-03|general|',
+    });
+
+    const sheriffTally = parsed.tallies.find((t) => t.contestName === 'COUNTY SHERIFF -');
+    expect(sheriffTally).toBeDefined();
+    if (sheriffTally === undefined) throw new Error('expected sheriffTally');
+    expect(
+      resolveEnhancedCounty(
+        'IL',
+        sheriffTally,
+        '2026-11-03',
+        williamsonUrl,
+        ilParse,
+        source,
+        ilInv,
+      ),
+    ).toEqual({
+      officeSlug: 'il-williamson-sheriff',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+
+    // Statewide race in the Williamson export MUST NOT resolve from a single county's slice.
+    const senateTally = parsed.tallies.find((t) => t.contestName === 'U.S. SENATOR');
+    expect(senateTally).toBeDefined();
+    if (senateTally === undefined) throw new Error('expected senateTally');
+    expect(
+      resolveEnhancedCounty('IL', senateTally, '2026-11-03', williamsonUrl, ilParse, source, ilInv),
+    ).toBeUndefined();
+
+    // Multi-county city (Carbondale spans Jackson + Williamson) MUST NOT resolve from Williamson alone.
+    expect(
+      resolveEnhancedCounty(
+        'IL',
+        {
+          ...clerkTally,
+          contestName: 'CITY OF CARBONDALE MAYOR',
+        },
+        '2026-11-03',
+        williamsonUrl,
+        ilParse,
+        source,
+        ilInv,
+      ),
+    ).toBeUndefined();
+  });
 });

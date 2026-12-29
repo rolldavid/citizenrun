@@ -11,6 +11,7 @@ import {
   readMergedPeople,
   readStandingNews,
   reminderClosed,
+  reminderUnsettled,
   secondsUntilClosed,
   targetSchemaFor,
 } from '@citizenrun/db';
@@ -76,6 +77,8 @@ type Parsed =
       /** The stored date and time; what is pushed is read from current rows. */
       closesOn: string;
       closesTime: string | null;
+      /** The one row that says that the day is not settled. */
+      unsettled: boolean;
     }
   | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string; runId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
@@ -269,6 +272,7 @@ function parseRow(row: StoredNotification): Parsed | null {
             runId: target.data.declaration_id,
             closesOn: target.data.closes_on,
             closesTime: target.data.closes_time,
+            unsettled: target.data.unsettled === true,
           }
         : null;
     }
@@ -836,7 +840,13 @@ export async function loadPushRows(
       }
       case 'deadline_reminder': {
         const today = localDateTimeIn(office.timezone, now).date;
-        const deadline = currentDeadline(elections.get(row.electionId), row, declaration, today);
+        const election = elections.get(row.electionId);
+        // Once the day is settled the reminders of that day take the place of this one.
+        const deadline = !row.unsettled
+          ? currentDeadline(election, row, declaration, today)
+          : reminderUnsettled(election, row.closesOn, declaration, today)
+            ? row
+            : null;
         if (deadline === null) {
           log.info('notify.push.skipped', { reason: 'deadline_unknown' });
           break;
@@ -851,6 +861,7 @@ export async function loadPushRows(
           electionId: row.electionId,
           runId: ruling?.id ?? null,
           closesOn: deadline.closesOn,
+          unsettled: row.unsettled,
           secondsLeft: secondsUntilClosed(
             deadline,
             office.timezone,

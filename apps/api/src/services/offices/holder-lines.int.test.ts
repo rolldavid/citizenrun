@@ -222,7 +222,7 @@ describe('the seats nobody is known to hold', () => {
       await hold(stated.id);
     }
     expect((await officeAt(stated.id)).holdersNotKnown).toBe(2);
-    expect(await text(`/office/${stated.slug}`)).toContain('2 holders not known yet');
+    expect(await text(`/office/${stated.slug}`)).toContain('2 more holders not listed');
   });
 
   it('a person who was taken down leaves a seat like any other nobody is on file for', async () => {
@@ -251,11 +251,11 @@ describe('the seats nobody is known to hold', () => {
     }
     // Nothing on the page tells the two gaps apart but the address of the holder.
     const [taken, never] = pages.map((page) => page.replaceAll(/dale-pike[\w-]*/gu, 'holder'));
-    expect(taken).toContain('2 holders not known yet');
+    expect(taken).toContain('2 more holders not listed');
     expect(taken).toBe(never);
   });
 
-  it('one seat of a divided board says so on its page, unless it is held or a source calls it vacant', async () => {
+  it('one seat of a divided board names nobody and calls it vacant only where a source does', async () => {
     const holdersOf = async (office: { id: string; slug: string }) => {
       const page = await text(`/office/${office.slug}`);
       return {
@@ -265,7 +265,7 @@ describe('the seats nobody is known to hold', () => {
         vacant: page.includes('Open seat: it is vacant.'),
       };
     };
-    const notKnown = { count: 1, said: 'Holder not known yet', vacant: false };
+    const notKnown = { count: 1, said: 'Holder not listed', vacant: false };
     const { db } = testApp.deps;
     const place = await city();
     const division = { seats: 1, bodySize: 5 };
@@ -282,7 +282,7 @@ describe('the seats nobody is known to hold', () => {
     const vacant = await council(place, { ...division, seatsUpNext: 1, vacantSeatsUpNext: 1 });
     await insertElection(db, { officeId: vacant.id, electionDate: '2027-04-06', kind: 'special' });
     expect((await officeAt(vacant.id)).openSeat).toBe('vacant');
-    expect(await holdersOf(vacant)).toEqual({ count: 0, said: 'None listed', vacant: true });
+    expect(await holdersOf(vacant)).toEqual({ count: 0, said: 'Vacant', vacant: true });
 
     const held = await council(place, division);
     await hold(held.id);
@@ -313,7 +313,7 @@ describe('the seats nobody is known to hold', () => {
     expect((await officeAt(unsized.id)).holdersNotKnown).toBe(0);
   });
 
-  it('a placeholder with many holders is no office of one seat: its page says the number is not known', async () => {
+  it('a placeholder with many holders is no office of one seat: its page names who is on file and no number', async () => {
     const office = await council(await city(), { seats: 1, placeholder: true });
     await hold(office.id, { termLimited: true, termEnd: '2028-12-31' });
     await hold(office.id);
@@ -321,7 +321,8 @@ describe('the seats nobody is known to hold', () => {
     const detail = await officeAt(office.id);
     expect(detail).toMatchObject({ seatsKnown: false, openSeat: null, featuredOfficeholder: null });
     const page = await text(`/office/${office.slug}`);
-    expect(page).toContain('How many people hold this office is not known yet.');
+    expect(page).toMatch(/<dt>Who holds it now<\/dt><dd>Dale Pike, /u);
+    expect(page).not.toMatch(/How many people hold|not listed<\/dd>/u);
   });
 
   it('a placeholder of a mayor is one seat: its page names the holder and asks for no number', async () => {
@@ -335,7 +336,7 @@ describe('the seats nobody is known to hold', () => {
       holdersNotKnown: 0,
     });
     expect(detail.featuredOfficeholder?.name).toBe('Dale Pike');
-    expect(await text(`/office/${held.slug}`)).not.toContain('How many people hold this office');
+    expect(await text(`/office/${held.slug}`)).toContain('<dd>Dale Pike</dd>');
     // Nobody on file: there is a mayor, and the name is not known.
     expect((await officeAt((await council(await city(), mayor)).id)).holdersNotKnown).toBe(1);
   });
