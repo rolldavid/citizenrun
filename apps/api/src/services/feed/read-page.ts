@@ -40,8 +40,8 @@ import { loadUserSummaries } from '../users/user-summary.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
 import { loadFeaturedOffices } from './featured-person.ts';
 import type { FeaturedOffice } from './featured-person.ts';
-import { filedCounts, storyCountKey, storyCounts } from './read-page-facts.ts';
-import type { StoryCounts, StoryRef } from './read-page-facts.ts';
+import { filedCounts, storyCountKey, storySeatsUp } from './read-page-facts.ts';
+import type { StoryRef } from './read-page-facts.ts';
 import { newestStageResults } from './sources/stage-result.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
 import type { SuggestionTargetRef } from './suggestion-views.ts';
@@ -74,7 +74,7 @@ type Hydrated = {
   lastResultIds: ReadonlyMap<string, string>;
   reportedCandidacies: ReadonlySet<string>;
   filed: ReadonlyMap<string, number | null>;
-  stories: ReadonlyMap<string, StoryCounts>;
+  stories: ReadonlyMap<string, number | null>;
   officeTypes: ReadonlyMap<string, OfficeType>;
   suggestions: ReadonlyMap<string, SuggestionView>;
   userNames: ReadonlyMap<string, UserSummary>;
@@ -405,7 +405,7 @@ async function hydrate(
   });
   const reportedCandidacies = await openReportedCandidacies(tx, ids.candidacyIds);
   const filed = await filedCounts(tx, [...ids.candidacyIds]);
-  const stories = await storyCounts(tx, ids.stories);
+  const stories = await storySeatsUp(tx, ids.stories);
   const officeTypes = await loadOfficeTypes(tx, ids.officeTypeIds);
   const suggestionViews = await buildSuggestionViews(tx, viewerId, ids.targets, now, civic);
   const suggestions = new Map(
@@ -645,9 +645,6 @@ function toFeedItem(item: FeedSnapshotItem, common: Common, facts: Hydrated): Fe
       if (offices.length < minOffices || officeType === undefined) {
         return null;
       }
-      const counts = facts.stories.get(
-        storyCountKey(item.ref.office_type_id, item.ref.election_year),
-      );
       return {
         ...common,
         type: 'nationwide_story',
@@ -655,8 +652,10 @@ function toFeedItem(item: FeedSnapshotItem, common: Common, facts: Hydrated): Fe
         electionYear: item.ref.election_year,
         states: [...item.ref.states],
         offices,
-        seatsUp: counts?.seatsUp ?? null,
-        unfiledSeats: counts?.unfiledSeats ?? null,
+        seatsUp:
+          facts.stories.get(storyCountKey(item.ref.office_type_id, item.ref.election_year)) ?? null,
+        // That no filing is on file proves nothing: how many seats nobody filed for is not known.
+        unfiledSeats: null,
       };
     }
     case 'suggested_follows': {

@@ -497,7 +497,7 @@ describe('readFeedPage', () => {
   });
 
   it(
-    'story counts',
+    'story counts: the seats up, and never how many nobody filed for, which no list on file proves',
     async () => {
       const viewer = await insertUser(db);
       const officeTypeId = await firstOfficeType();
@@ -542,8 +542,8 @@ describe('readFeedPage', () => {
           .where(eq(offices.id, office.id));
         return { officeId: office.id, electionId: election.id };
       }
-      // Counted: A (ZZ) 1 seat, two filed, 0 unfiled; B (ZX) 3 of 5 seats up, one filed and one
-      // withdrawn, 2 unfiled; C (ZY) 2 seats, none filed, 2 unfiled. seatsUp 6, unfiledSeats 4.
+      // Counted: A (ZZ) 1 seat, two filed; B (ZX) 3 of 5 seats up, one filed and one withdrawn;
+      // C (ZY) 2 seats, none filed that is on file. seatsUp 6.
       const a = await storyOffice('ZZ', { seats: 1 });
       const b = await storyOffice('ZX', { seats: 5, seatsUpNext: 3 });
       const c = await storyOffice('ZY', { seats: 2 });
@@ -605,9 +605,9 @@ describe('readFeedPage', () => {
       await insertCandidacyFiling(db, { candidacyId: bFiled.id });
       expect(await counts()).toStrictEqual([6, null, null, null]);
 
-      // Filing data in every state: the worked sum; with seatsUp null it stays null.
+      // Filing data in every state: a filing for one office says nothing of the lists of the others.
       await insertCandidacyFiling(db, { candidacyId: cWithdrawn.id });
-      expect(await counts()).toStrictEqual([6, 4, null, null]);
+      expect(await counts()).toStrictEqual([6, null, null, null]);
     },
     LONG_TIMEOUT_MS,
   );
@@ -1102,7 +1102,7 @@ type Story = {
 /**
  * A nationwide story of the first office type next year over ZZ, ZX and ZY: one office per state
  * with 2 seats up, one `filed` candidacy in ZZ and ZX and a `withdrawn` one in ZY, so 6 seats are
- * up and 4 are left without a filing. No candidacy_filings row exists anywhere at the start.
+ * up and 4 have no filing on file. No candidacy_filings row exists anywhere at the start.
  */
 async function storyOfThreeStates(viewerId: string, year: number): Promise<Story> {
   const officeTypeId = await firstOfficeType();
@@ -1215,12 +1215,12 @@ describe('readFeedPage card facts', () => {
   );
 
   it(
-    'unfiledSeats is the seats left without a filing',
+    'unfiledSeats is null with filing data in every state: that no filing is on file proves nothing',
     async () => {
       const viewer = await insertUser(db);
       const story = await storyOfThreeStates(viewer.id, new Date().getUTCFullYear() + 1);
       await loadFilings(story, ['ZZ', 'ZX', 'ZY']);
-      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: 4 });
+      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: null });
     },
     LONG_TIMEOUT_MS,
   );
@@ -1233,7 +1233,7 @@ describe('readFeedPage card facts', () => {
       await loadFilings(story, ['ZZ', 'ZX']);
       expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: null });
       await loadFilings(story, ['ZY']);
-      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: 4 });
+      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: null });
     },
     LONG_TIMEOUT_MS,
   );
