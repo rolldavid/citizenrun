@@ -38,6 +38,9 @@ export function filingStanding(input: FilingStandingInput, now: Date): FilingSta
     case 'closed':
       return { state: window.state };
     case 'not_open':
+      // The server reads the same opening day by its own clock: a device that is behind it never
+      // takes back what has opened.
+      if (status === 'open') return { state: 'open', daysLeft: window.closesInDays };
       return {
         state: 'opens',
         opensInDays: window.opensInDays,

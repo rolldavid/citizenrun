@@ -69,6 +69,12 @@ const ROWS: readonly {
     expected: { state: 'opens', opensInDays: 1, closesInDays: 3 },
   },
   {
+    name: 'an office the server has opened, on a device whose clock is behind',
+    input: { status: 'open' },
+    now: '2027-01-05T04:59:59Z',
+    expected: { state: 'open', daysLeft: 3 },
+  },
+  {
     name: 'a closing hour that has passed since the answer',
     input: { status: 'open', opensOn: '2027-01-02' },
     now: '2027-01-07T22:00:00Z',
