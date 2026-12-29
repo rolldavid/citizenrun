@@ -28,12 +28,16 @@ import {
   isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
+  parseClarityDetailXmlElectorate,
+  parseClaritySummaryCsvElectorate,
   parseClaritySummaryJson,
+  parseClaritySummaryZipElectorate,
   parseParticipatingCounties,
   participatingCountyDetailXmlUrl,
   participatingCountySummaryJsonUrl,
   stripLeadingChoiceParty,
   summaryJsonUrl,
+  summaryZipUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
 import type { ClarityElection } from './clarity.ts';
@@ -1452,5 +1456,135 @@ describe('a results source that serves several states', () => {
       'Jordan Sample',
       'Non Example',
     ]);
+  });
+
+  it('extracts local contest registered voters and ballots cast from county detail.xml and summary.zip while refusing statewide files', async () => {
+    expect(summaryZipUrl(SITE, '355869')).toBe(
+      'https://results.enr.clarityelections.com/PA/Allegheny/122424/355869/reports/summary.zip',
+    );
+
+    const countyXml = Buffer.from(
+      `<?xml version="1.0" encoding="utf-8"?>
+      <ElectionResult>
+        <Region>Maple County</Region>
+        <ElectionName>2026 General Election</ElectionName>
+        <VoterTurnout totalVoters="1000" ballotsCast="650">
+          <Precincts>
+            <Precinct name="P1" totalVoters="300" ballotsCast="200" />
+            <Precinct name="P2" totalVoters="250" ballotsCast="150" />
+            <Precinct name="P3" totalVoters="450" ballotsCast="300" />
+            <Precinct name="P4" totalVoters="0" ballotsCast="0" />
+          </Precincts>
+        </VoterTurnout>
+        <Contest text="County Commissioner District 1 (Vote For 1)" voteFor="1">
+          <Choice text="Avery Pine" totalVotes="210">
+            <VoteType name="Election Day" votes="150">
+              <Precinct name="P1" votes="90" />
+              <Precinct name="P2" votes="60" />
+            </VoteType>
+            <VoteType name="Absentee" votes="60">
+              <Precinct name="P1" votes="40" />
+              <Precinct name="P2" votes="20" />
+            </VoteType>
+          </Choice>
+        </Contest>
+        <Contest text="County Sheriff" voteFor="1">
+          <Choice text="Blair Oak" totalVotes="500">
+            <VoteType name="Election Day" votes="500">
+              <Precinct name="P1" votes="160" />
+              <Precinct name="P2" votes="120" />
+              <Precinct name="P3" votes="220" />
+            </VoteType>
+          </Choice>
+        </Contest>
+        <Contest text="Unsupplied Local Board" voteFor="1">
+          <Choice text="Casey Zero" totalVotes="0">
+            <VoteType name="Election Day" votes="0">
+              <Precinct name="P4" votes="0" />
+            </VoteType>
+          </Choice>
+        </Contest>
+      </ElectionResult>`,
+      'utf8',
+    );
+
+    const xmlElectorate = parseClarityDetailXmlElectorate(countyXml, 'county');
+    expect(xmlElectorate).toEqual([
+      {
+        contestName: 'County Commissioner District 1',
+        county: 'Maple County',
+        registeredVoters: 550,
+        ballotsCast: 350,
+        countyRegistered: 1000,
+        precinctCount: 2,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+      {
+        contestName: 'County Sheriff',
+        county: 'Maple County',
+        registeredVoters: 1000,
+        ballotsCast: 650,
+        countyRegistered: 1000,
+        precinctCount: 3,
+        isSubCounty: false,
+        basis: 'at_most',
+      },
+    ]);
+
+    // Statewide detail.xml (with <ElectionVoterTurnout>) MUST return empty — never use statewide totals!
+    const statewideXml = Buffer.from(
+      `<?xml version="1.0" encoding="utf-8"?>
+      <ElectionResult>
+        <ElectionName>2026 General Election</ElectionName>
+        <ElectionVoterTurnout totalVoters="2000000" ballotsCast="1200000" />
+        <Contest text="State Representative District 1" voteFor="1">
+          <Choice text="Dana State" totalVotes="5000" />
+        </Contest>
+      </ElectionResult>`,
+      'utf8',
+    );
+    expect(parseClarityDetailXmlElectorate(statewideXml, 'county')).toEqual([]);
+    expect(parseClarityDetailXmlElectorate(countyXml, 'statewide')).toEqual([]);
+
+    // County summary.zip / summary.csv extraction and statewide refusal.
+    const summaryCsv = [
+      'contest name,registered voters,ballots cast',
+      'County Sheriff,1000,650',
+      'Maple School Board District 2 (Vote For 1),420,275',
+      'Zero Supplied Contest,0,0',
+    ].join('\n');
+    const summaryZip = storedZip([{ name: 'summary.csv', data: Buffer.from(summaryCsv, 'utf8') }]);
+    const zipElectorate = await parseClaritySummaryZipElectorate(
+      new Uint8Array(summaryZip),
+      'county',
+      'Maple',
+    );
+    expect(zipElectorate).toEqual([
+      {
+        contestName: 'County Sheriff',
+        county: 'Maple',
+        registeredVoters: 1000,
+        ballotsCast: 650,
+        countyRegistered: 1000,
+        precinctCount: null,
+        isSubCounty: false,
+        basis: 'at_most',
+      },
+      {
+        contestName: 'Maple School Board District 2',
+        county: 'Maple',
+        registeredVoters: 420,
+        ballotsCast: 275,
+        countyRegistered: 1000,
+        precinctCount: null,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+    ]);
+    expect(parseClaritySummaryCsvElectorate(summaryCsv, 'statewide', null)).toEqual([]);
+    expect(
+      await parseClaritySummaryZipElectorate(new Uint8Array(summaryZip), 'statewide', null),
+    ).toEqual([]);
   });
 });

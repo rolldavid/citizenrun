@@ -4066,12 +4066,12 @@ describe('data/county-local-directories.yaml', () => {
     const ks = byState('KS');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(470);
+    expect(entries).toHaveLength(480);
     expect(ca).toHaveLength(16);
-    expect(wi).toHaveLength(39);
+    expect(wi).toHaveLength(44);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(28);
-    expect(il).toHaveLength(43);
+    expect(mi).toHaveLength(31);
+    expect(il).toHaveLength(44);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(17);
@@ -4093,12 +4093,14 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MD')).toHaveLength(2);
     expect(byState('WV')).toHaveLength(11);
     expect(byState('AL')).toHaveLength(3);
-    expect(byState('AR')).toHaveLength(2);
+    expect(byState('AR')).toHaveLength(3);
     expect(byState('KY')).toHaveLength(5);
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(470);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(480);
+    expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
+    expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4231,7 +4233,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(27);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(28);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);

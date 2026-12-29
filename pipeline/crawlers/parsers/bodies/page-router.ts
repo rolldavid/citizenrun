@@ -3401,3 +3401,543 @@ export function routeAndCheckPages(
     kept,
   };
 }
+
+// --- Multi-board & New England all-elected-offices block-by-block parsing ---
+
+/** End of March 2027: New England towns and schools voting in March 2027 require terms past this cutoff. */
+export const NEW_ENGLAND_MARCH_2027_CUTOFF = '2027-03-31';
+
+const NEW_ENGLAND_MARCH_VOTE_STATES: ReadonlySet<string> = new Set(['NH', 'VT', 'ME', 'MA', 'RI']);
+
+const MONTH_INDEX: Readonly<Record<string, string>> = Object.freeze({
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+});
+
+/**
+ * Extracts a normalized ISO end date (`YYYY-MM-DD`) from a printed term string such as
+ * `Term expires 2028`, `2025-2029`, `May 2027`, `04/15/2028`, or `2027-03-09`.
+ * Bare year `YYYY` in New England town/school pages resolves to `YYYY-03-31` so a bare `2027`
+ * does not bypass the March 2027 turnover guard, whereas `2028` (`2028-03-31`) passes.
+ */
+export function parsePrintedTermEndIso(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const text = raw.replace(/\s+/gu, ' ').trim();
+  if (text === '') return null;
+
+  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(text);
+  if (iso?.[0] !== undefined) return iso[0];
+
+  const slashMdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(text);
+  if (slashMdy?.[1] && slashMdy[2] && slashMdy[3]) {
+    return `${slashMdy[3]}-${slashMdy[1].padStart(2, '0')}-${slashMdy[2].padStart(2, '0')}`;
+  }
+
+  const slashMy = /\b(0?[1-9]|1[0-2])\/(20\d{2})\b/u.exec(text);
+  if (slashMy?.[1] && slashMy[2]) {
+    const mm = slashMy[1].padStart(2, '0');
+    return `${slashMy[2]}-${mm}-28`;
+  }
+
+  const namedDay =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+      text,
+    );
+  if (namedDay?.[1] && namedDay[2] && namedDay[3]) {
+    const mm = MONTH_INDEX[namedDay[1].toLowerCase()];
+    if (mm !== undefined) {
+      return `${namedDay[3]}-${mm}-${namedDay[2].padStart(2, '0')}`;
+    }
+  }
+
+  const namedMonth =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(20\d{2})\b/iu.exec(
+      text,
+    );
+  if (namedMonth?.[1] && namedMonth[2]) {
+    const mm = MONTH_INDEX[namedMonth[1].toLowerCase()];
+    if (mm !== undefined) {
+      return `${namedMonth[2]}-${mm}-28`;
+    }
+  }
+
+  const yearRange = /\b20\d{2}\s*[-–—]\s*(20\d{2})\b/u.exec(text);
+  if (yearRange?.[1]) {
+    return `${yearRange[1]}-03-31`;
+  }
+
+  const termYear =
+    /\b(?:term|exp(?:ires?)?|ends?|until|thru|through)[^0-9]{0,12}(20[2-3]\d)\b/iu.exec(text);
+  if (termYear?.[1]) {
+    return `${termYear[1]}-03-31`;
+  }
+
+  const bareYear = /\b(20[2-3]\d)\b/u.exec(text);
+  if (bareYear?.[1]) {
+    return `${bareYear[1]}-03-31`;
+  }
+
+  return null;
+}
+
+/** True when a printed term runs strictly past March 2027 (`> 2027-03-31`). */
+export function isTermPastMarch2027(termText: string | null | undefined): boolean {
+  const iso = parsePrintedTermEndIso(termText);
+  return iso !== null && iso > NEW_ENGLAND_MARCH_2027_CUTOFF;
+}
+
+const EXCLUDED_INTERMEDIARY_BOARD =
+  /\b(?:boces|board of cooperative educational services|cooperative educational services|advisory (?:board|committee|council)|appointed (?:board|committee|officials)|budget committee|library trustees?|cemetery (?:commissioners?|trustees?)|light board|planning board|zoning board|conservation commission)\b/i;
+
+/** True when a multi-board page heading names a non-voter intermediary or unmodeled board (e.g. BOCES). */
+export function isExcludedIntermediaryBoardHeading(heading: string): boolean {
+  return EXCLUDED_INTERMEDIARY_BOARD.test(heading);
+}
+
+export type MultiBoardUnitTarget = RouterUnit & {
+  readonly unitKey: string;
+  readonly aliases?: readonly string[];
+};
+
+export type MultiBoardBlockMember = {
+  readonly unitKey: string;
+  readonly unitName: string;
+  readonly heading: string;
+  readonly person: readonly [string, string];
+  readonly role: string;
+  readonly termEnd: string | null;
+};
+
+export type MultiBoardBlockResult = {
+  readonly members: readonly MultiBoardBlockMember[];
+  readonly skippedBlocks: readonly { readonly heading: string; readonly reason: string }[];
+  readonly heldForMarchTurnover: number;
+};
+
+function normalizeMatchText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/gu, ' and ')
+    .replace(/\b(?:central|union free|unified|regional|public)?\s*school district\b/giu, ' ')
+    .replace(/\b(?:school board|board of education|prudential committee|fire district)\b/giu, ' ')
+    .replace(/\b(?:town|city|village) of\b/giu, ' ')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function matchMultiBoardTarget(
+  heading: string,
+  targets: readonly MultiBoardUnitTarget[],
+): MultiBoardUnitTarget | null {
+  const rawLower = heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  const normHeading = normalizeMatchText(heading);
+  if (rawLower === '' && normHeading === '') return null;
+
+  let best: { target: MultiBoardUnitTarget; score: number } | null = null;
+  for (const target of targets) {
+    const candidates = [target.name, ...(target.aliases ?? [])];
+    for (const candidate of candidates) {
+      const candRaw = candidate
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, ' ')
+        .trim();
+      const candNorm = normalizeMatchText(candidate);
+      if (candRaw !== '' && rawLower === candRaw) {
+        return target;
+      }
+      if (candNorm !== '' && normHeading === candNorm) {
+        const score = candNorm.length + 100;
+        if (best === null || score > best.score) best = { target, score };
+      } else if (
+        candRaw.length >= 4 &&
+        (rawLower.includes(candRaw) || candRaw.includes(rawLower)) &&
+        rawLower.length >= 4
+      ) {
+        const score = Math.min(candRaw.length, rawLower.length) + 50;
+        if (best === null || score > best.score) best = { target, score };
+      } else if (
+        candNorm.length >= 4 &&
+        normHeading.length >= 4 &&
+        (normHeading.includes(candNorm) || candNorm.includes(normHeading))
+      ) {
+        const score = Math.min(candNorm.length, normHeading.length);
+        if (best === null || score > best.score) best = { target, score };
+      }
+    }
+  }
+  return best?.target ?? null;
+}
+
+/**
+ * Parses a multi-board or multi-school HTML page block by block at headings that match target
+ * units (e.g. association school-board listings, New Hampshire SAU multi-board pages, or Vermont
+ * town fire-district listings). Excludes non-voter intermediary boards such as BOCES, isolates
+ * each heading block so members never bleed into a neighbor, strips street addresses, and enforces
+ * the March 2027 New England turnover guard when enabled.
+ */
+export function extractMultiBoardBlocks(
+  html: string,
+  targets: readonly MultiBoardUnitTarget[],
+  opts: {
+    readonly requireTermPastMarch2027?: boolean;
+  } = {},
+): MultiBoardBlockResult {
+  const structured = stripAddressLines(extractStructuredLines(html));
+  const members: MultiBoardBlockMember[] = [];
+  const skippedBlocks: { heading: string; reason: string }[] = [];
+  let heldForMarchTurnover = 0;
+
+  type Block = {
+    readonly heading: string;
+    readonly target: MultiBoardUnitTarget | null;
+    readonly excludedReason: string | null;
+    readonly lines: string[];
+  };
+  const blocks: Block[] = [];
+  let current: Block | null = null;
+
+  for (const line of structured) {
+    const isHeading = /^#{1,6}\s+/.test(line);
+    const clean = line.replace(/^#+\s*/, '').trim();
+    if (clean === '') continue;
+
+    if (isHeading) {
+      if (isExcludedIntermediaryBoardHeading(clean)) {
+        current = {
+          heading: clean,
+          target: null,
+          excludedReason: 'intermediary_or_unmodeled',
+          lines: [],
+        };
+        blocks.push(current);
+        continue;
+      }
+      const matched = matchMultiBoardTarget(clean, targets);
+      if (matched !== null) {
+        current = { heading: clean, target: matched, excludedReason: null, lines: [] };
+        blocks.push(current);
+        continue;
+      }
+      if (STAFF_HEADING.test(clean) || OTHER_BODY.test(clean)) {
+        current = { heading: clean, target: null, excludedReason: 'non_board_heading', lines: [] };
+        blocks.push(current);
+        continue;
+      }
+      // Unmatched heading closes the active board block so names never bleed across units.
+      if (current !== null && current.target !== null && !STRONG_HEADING.test(clean)) {
+        current = { heading: clean, target: null, excludedReason: 'unmatched_heading', lines: [] };
+        blocks.push(current);
+        continue;
+      }
+    }
+    if (current !== null) {
+      current.lines.push(line);
+    }
+  }
+
+  for (const block of blocks) {
+    if (block.target === null) {
+      if (block.excludedReason !== null) {
+        skippedBlocks.push({ heading: block.heading, reason: block.excludedReason });
+      }
+      continue;
+    }
+    const target = block.target;
+    const ownWords = ownWordsOf(`${target.name} ${target.county ?? ''}`);
+    const enforceMarchGuard =
+      opts.requireTermPastMarch2027 ??
+      NEW_ENGLAND_MARCH_VOTE_STATES.has(target.state.toUpperCase());
+    const seenInBlock = new Set<string>();
+
+    for (let i = 0; i < block.lines.length; i += 1) {
+      const line = block.lines[i] ?? '';
+      if (line.length > 400) continue;
+      if (FORMER_V2.test(line) || HARD_STAFF_ROLE.test(line)) continue;
+      const people = extractPersons(line, ownWords);
+      if (people.length === 0) continue;
+
+      const { role, type } = roleNearLine(block.lines, i, ownWords);
+      if (type === 'staff' || HARD_STAFF_ROLE.test(role)) continue;
+
+      const nextLine =
+        i + 1 < block.lines.length &&
+        extractPersons(block.lines[i + 1] ?? '', ownWords).length === 0
+          ? (block.lines[i + 1] ?? '')
+          : '';
+      const termText = `${line} ${role} ${nextLine}`;
+      const termEnd = parsePrintedTermEndIso(termText);
+
+      for (const person of people) {
+        const personKey = `${person[0]}|${person[1]}`;
+        if (seenInBlock.has(personKey)) continue;
+        if (enforceMarchGuard && !isTermPastMarch2027(termEnd)) {
+          heldForMarchTurnover += 1;
+          continue;
+        }
+        seenInBlock.add(personKey);
+        members.push({
+          unitKey: target.unitKey,
+          unitName: target.name,
+          heading: block.heading,
+          person,
+          role: role || 'Member',
+          termEnd,
+        });
+      }
+    }
+  }
+
+  return { members, skippedBlocks, heldForMarchTurnover };
+}
+
+type TownOfficePattern = {
+  readonly officeKey: string;
+  readonly pattern: RegExp;
+  readonly states?: ReadonlySet<string>;
+};
+
+/** Modeled elected town offices on New England all-elected-officials pages. */
+const NEW_ENGLAND_ELECTED_OFFICE_PATTERNS: readonly TownOfficePattern[] = [
+  {
+    officeKey: 'selectboard',
+    pattern: /\b(?:select ?board|board of select(?:men|persons)|select(?:man|men|person|woman))\b/i,
+  },
+  {
+    officeKey: 'town-council',
+    pattern: /\b(?:town|city|village) (?:council|trustees?|board)\b/i,
+  },
+  {
+    officeKey: 'mayor',
+    pattern: /\bmayor\b/i,
+  },
+  {
+    officeKey: 'town-clerk',
+    pattern: /\b(?:town|city|village) clerk\b|^clerk$/i,
+  },
+  {
+    officeKey: 'town-treasurer',
+    pattern: /\b(?:town|city|village) treasurer\b|^treasurer$/i,
+  },
+  {
+    officeKey: 'moderator',
+    pattern: /\b(?:town |district )?moderator\b/i,
+  },
+  {
+    officeKey: 'supervisors-of-the-checklist',
+    pattern: /\bsupervisors? of the checklist\b/i,
+    states: new Set(['NH']),
+  },
+  {
+    officeKey: 'trustees-of-trust-funds',
+    pattern: /\btrustees? of (?:the )?trust funds?\b/i,
+    states: new Set(['NH', 'VT']),
+  },
+  {
+    officeKey: 'listers',
+    pattern: /\b(?:board of )?listers?\b/i,
+    states: new Set(['VT']),
+  },
+  {
+    officeKey: 'town-auditors',
+    pattern: /\b(?:town )?auditors?\b/i,
+    states: new Set(['VT']),
+  },
+  {
+    officeKey: 'first-constable',
+    pattern: /\bfirst constable\b/i,
+    states: new Set(['VT']),
+  },
+  {
+    officeKey: 'tax-collector',
+    pattern: /\b(?:tax collector|collector of taxes)\b/i,
+  },
+  {
+    officeKey: 'prudential-committee',
+    pattern: /\bprudential committee\b/i,
+    states: new Set(['MA', 'VT']),
+  },
+  {
+    officeKey: 'water-fire-board',
+    pattern: /\b(?:board of wardens|fire commissioners?|water commissioners?)\b/i,
+    states: new Set(['RI', 'MA', 'VT']),
+  },
+];
+
+const UNMODELED_TOWN_OFFICE_HEADING =
+  /\b(?:library|cemetery|budget committee|second constable|light board|electric light|planning|zoning|conservation|historic|recreation|parks?|appointed|advisory|fence viewer|weigher|tree warden|surveyor of wood|health officer|agent to prosecute|grand juror|delinquent tax)\b/i;
+
+export type TownElectedOfficeRow = {
+  readonly officeKey: string;
+  readonly heading: string;
+  readonly person: readonly [string, string];
+  readonly role: string;
+  readonly termEnd: string | null;
+};
+
+export type TownAllElectedOfficesResult = {
+  readonly rows: readonly TownElectedOfficeRow[];
+  readonly skippedDelegates: number;
+  readonly skippedUnmodeled: number;
+  readonly heldForMarchTurnover: number;
+};
+
+function matchNewEnglandTownOffice(heading: string, state: string): string | null {
+  if (UNMODELED_TOWN_OFFICE_HEADING.test(heading)) return null;
+  if (/\bappointed\b/i.test(heading) && !/\belected\b/i.test(heading)) return null;
+  const st = state.toUpperCase();
+  for (const entry of NEW_ENGLAND_ELECTED_OFFICE_PATTERNS) {
+    if (entry.states !== undefined && !entry.states.has(st)) continue;
+    if (entry.pattern.test(heading)) return entry.officeKey;
+  }
+  return null;
+}
+
+/**
+ * Reads a New England town "Elected Officials" page block by block, keeping only statutory
+ * modeled elected offices (excluding library, cemetery, budget, second constable, light, and
+ * appointed boards), deduplicating selectmen or officers who appear again as delegates on other
+ * boards (first heading wins), stripping addresses, and enforcing the March 2027 turnover guard.
+ */
+export function extractTownAllElectedOffices(
+  html: string,
+  unit: RouterUnit,
+  opts: {
+    readonly requireTermPastMarch2027?: boolean;
+  } = {},
+): TownAllElectedOfficesResult {
+  const structured = stripAddressLines(extractStructuredLines(html));
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+  const enforceMarchGuard =
+    opts.requireTermPastMarch2027 ?? NEW_ENGLAND_MARCH_VOTE_STATES.has(unit.state.toUpperCase());
+
+  const rows: TownElectedOfficeRow[] = [];
+  const seenPeople = new Set<string>();
+  let currentHeading = '';
+  let currentOfficeKey: string | null = null;
+  let skippedDelegates = 0;
+  let skippedUnmodeled = 0;
+  let heldForMarchTurnover = 0;
+
+  for (let i = 0; i < structured.length; i += 1) {
+    const line = structured[i] ?? '';
+    const isHeading = /^#{1,6}\s+/.test(line);
+    const clean = line.replace(/^#+\s*/, '').trim();
+    if (clean === '') continue;
+
+    if (isHeading) {
+      currentHeading = clean;
+      if (UNMODELED_TOWN_OFFICE_HEADING.test(clean) || STAFF_HEADING.test(clean)) {
+        currentOfficeKey = null;
+        skippedUnmodeled += 1;
+        continue;
+      }
+      currentOfficeKey = matchNewEnglandTownOffice(clean, unit.state);
+      continue;
+    }
+
+    if (currentOfficeKey === null) {
+      // Allow inline office label lines such as "Moderator: Jane Sample (Term expires 2028)".
+      const colonIdx = clean.indexOf(':');
+      if (colonIdx > 2 && colonIdx <= 48) {
+        const label = clean.slice(0, colonIdx).trim();
+        const rest = clean.slice(colonIdx + 1).trim();
+        if (UNMODELED_TOWN_OFFICE_HEADING.test(label) || /\bappointed\b/i.test(clean)) {
+          skippedUnmodeled += 1;
+          continue;
+        }
+        const inlineKey = matchNewEnglandTownOffice(label, unit.state);
+        if (inlineKey !== null) {
+          const inlinePeople = extractPersons(rest, ownWords);
+          const termEnd = parsePrintedTermEndIso(rest);
+          for (const person of inlinePeople) {
+            const pKey = `${person[0]}|${person[1]}`;
+            if (seenPeople.has(pKey)) {
+              skippedDelegates += 1;
+              continue;
+            }
+            if (enforceMarchGuard && !isTermPastMarch2027(termEnd)) {
+              heldForMarchTurnover += 1;
+              continue;
+            }
+            seenPeople.add(pKey);
+            rows.push({
+              officeKey: inlineKey,
+              heading: label,
+              person,
+              role: label,
+              termEnd,
+            });
+          }
+          continue;
+        }
+      }
+      continue;
+    }
+
+    if (
+      line.length > 400 ||
+      FORMER_V2.test(line) ||
+      HARD_STAFF_ROLE.test(line) ||
+      /\b(?:by appointment|appointed by|appointed)\b/i.test(line)
+    ) {
+      continue;
+    }
+
+    const people = extractPersons(line, ownWords);
+    if (people.length === 0) continue;
+
+    const nextLine =
+      i + 1 < structured.length && extractPersons(structured[i + 1] ?? '', ownWords).length === 0
+        ? (structured[i + 1] ?? '')
+        : '';
+    const termEnd = parsePrintedTermEndIso(`${line} ${nextLine}`);
+
+    for (const person of people) {
+      const pKey = `${person[0]}|${person[1]}`;
+      if (seenPeople.has(pKey)) {
+        // Delegate or repeat mention on a later board: count only under the first heading.
+        skippedDelegates += 1;
+        continue;
+      }
+      if (enforceMarchGuard && !isTermPastMarch2027(termEnd)) {
+        heldForMarchTurnover += 1;
+        continue;
+      }
+      seenPeople.add(pKey);
+      rows.push({
+        officeKey: currentOfficeKey,
+        heading: currentHeading,
+        person,
+        role: currentHeading,
+        termEnd,
+      });
+    }
+  }
+
+  return { rows, skippedDelegates, skippedUnmodeled, heldForMarchTurnover };
+}

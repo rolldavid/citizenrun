@@ -35,10 +35,12 @@ import { resolveVaElection } from './elections.ts';
 import { vaNotRunningFacts, vaQuote, vaRowFacts } from './facts.ts';
 import {
   VA_INDEX_URL,
+  VA_LOCAL_PARTY_YEARS,
   VA_PREVIOUS_INDEX_URL,
   VA_SOURCE_ID,
   VA_STATE,
   listPageUrls,
+  listPreviousLocalPartyPageUrls,
 } from './pages.ts';
 import { vaParty } from './status-map.ts';
 import { extractVaXlsxRows, isXlsxBytes, looksLikeListHeader } from './xlsx.ts';
@@ -158,15 +160,18 @@ export const VA_FEDERAL_COLUMNS: readonly string[] = [
 /** The table layouts the pages use; a table with any other header is not a candidate table. */
 const LAYOUTS: readonly (readonly string[])[] = [VA_COLUMNS, VA_FEDERAL_COLUMNS];
 
-/** A table row's cells under VA_COLUMNS: by position for the full layout, else each cell to its column's place. */
+/** Set of contact/PII column names dropped immediately while reading HTML tables. */
+const VA_CONTACT_COLUMN_SET: ReadonlySet<string> = new Set(VA_CONTACT_COLUMNS);
+
+/** A table row's cells under VA_COLUMNS: drops all contact/address/phone/email columns while reading. */
 function underColumns(layout: readonly string[], cells: readonly string[]): string[] {
-  if (layout === VA_COLUMNS) {
-    return [...cells];
-  }
   const placed = VA_COLUMNS.map(() => '');
   cells.forEach((value, index) => {
     const column = layout[index];
-    const target = column === undefined ? -1 : VA_COLUMNS.indexOf(column);
+    if (column === undefined || VA_CONTACT_COLUMN_SET.has(column)) {
+      return;
+    }
+    const target = VA_COLUMNS.indexOf(column);
     if (target !== -1) {
       placed[target] = value;
     }
@@ -589,3 +594,347 @@ export function createVaElections(deps: {
 
 /** The Virginia adapter; its fetch uses the run's fetcher. */
 export const vaElections: FilingAdapter & MultiPartSource = createVaElections({ fetcher: null });
+
+// --- Virginia county constitutional officer printed ballot party extraction (Nov 2023, 2024, 2026) ---
+
+export type VaConstitutionalOfficeType =
+  'sheriff' | 'county-row-other' | 'district-attorney' | 'county-treasurer' | 'county-assessor';
+
+const VA_CONSTITUTIONAL_PATTERNS: readonly {
+  readonly officeType: VaConstitutionalOfficeType;
+  readonly officeLabel: string;
+  readonly pattern: RegExp;
+}[] = [
+  { officeType: 'sheriff', officeLabel: 'Sheriff', pattern: /^sheriff\b/iu },
+  {
+    officeType: 'county-row-other',
+    officeLabel: 'Clerk of Circuit Court',
+    pattern: /^clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?court\b/iu,
+  },
+  {
+    officeType: 'district-attorney',
+    officeLabel: "Commonwealth's Attorney",
+    pattern: /^commonwealth['’]s\s+attorney\b/iu,
+  },
+  { officeType: 'county-treasurer', officeLabel: 'Treasurer', pattern: /^treasurer\b/iu },
+  {
+    officeType: 'county-assessor',
+    officeLabel: 'Commissioner of Revenue',
+    pattern: /^commissioner\s+of\s+(?:the\s+)?revenue\b/iu,
+  },
+];
+
+const VA_NONPARTISAN_LOCAL_OFFICE_RE =
+  /\b(?:city\s+council|town\s+council|school\s+board|mayor|town\s+recorder)\b/iu;
+
+/**
+ * Classifies a Virginia local office title into one of the five constitutional officer types
+ * (Sheriff, Clerk of Circuit Court, Commonwealth's Attorney, Treasurer, Commissioner of Revenue),
+ * or returns null for any other office (including council, mayor, and school board seats).
+ */
+export function classifyVaConstitutionalOffice(
+  officeTitle: string,
+): { readonly officeType: VaConstitutionalOfficeType; readonly officeLabel: string } | null {
+  const cleaned = officeTitle.replace(/\s+/gu, ' ').trim();
+  if (cleaned === '' || VA_NONPARTISAN_LOCAL_OFFICE_RE.test(cleaned)) {
+    return null;
+  }
+  for (const entry of VA_CONSTITUTIONAL_PATTERNS) {
+    if (entry.pattern.test(cleaned)) {
+      return { officeType: entry.officeType, officeLabel: entry.officeLabel };
+    }
+  }
+  return null;
+}
+
+/** True when a Virginia local office is a nonpartisan council, mayor, or school board seat that must show no party. */
+export function isVaNonPartisanCouncilOrSchoolSeat(officeTitle: string): boolean {
+  return VA_NONPARTISAN_LOCAL_OFFICE_RE.test(officeTitle);
+}
+
+/** Allowed non-contact column aliases for historical 2023/2024/2026 VA local candidate tables. */
+const VA_LOCAL_PARTY_HEADER_MAP: Readonly<
+  Record<string, 'locality' | 'office' | 'district' | 'party' | 'name'>
+> = Object.freeze({
+  locality: 'locality',
+  'locality name': 'locality',
+  'county city': 'locality',
+  'county or city': 'locality',
+  jurisdiction: 'locality',
+  'office title': 'office',
+  office: 'office',
+  'office name': 'office',
+  'office sought': 'office',
+  contest: 'office',
+  district: 'district',
+  'district name': 'district',
+  'candidate party': 'party',
+  party: 'party',
+  'political party': 'party',
+  'ballot party': 'party',
+  'party affiliation': 'party',
+  'candidate name': 'name',
+  candidate: 'name',
+  'ballot name': 'name',
+  'name on ballot': 'name',
+  'candidate ballot name': 'name',
+  name: 'name',
+});
+
+const VA_DROP_PII_COLUMN_RE =
+  /\b(?:address|home|mailing|residence|street|city|state|zip|postal|phone|telephone|tel|cell|mobile|email|e-?mail|fax)\b/iu;
+
+function normalizeLocalPartyHeader(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+export type VaConstitutionalPartyRow = {
+  readonly state: 'VA';
+  readonly locality: string;
+  readonly officeTitle: string;
+  readonly officeType: VaConstitutionalOfficeType;
+  readonly district: string | null;
+  readonly candidateName: string;
+  readonly partyPrinted: string;
+  readonly partyKey: string;
+  readonly electionYear: number;
+  readonly sourceUrl: string;
+  readonly quote: string;
+};
+
+export type VaLocalPartyExtractionResult = {
+  readonly rows: readonly VaConstitutionalPartyRow[];
+  readonly skippedUnsupportedYear: number;
+  readonly skippedPrimaryList: number;
+  readonly skippedCouncilOrSchool: number;
+  readonly skippedBlankParty: number;
+  readonly droppedContactColumns: number;
+};
+
+const YEAR_TOKEN_RE = /(?<!\d)(20\d{2})(?!\d)/gu;
+const NOVEMBER_LIST_RE = /\b(?:november|nov)\b/iu;
+const PRIMARY_LIST_RE = /\bprimary\b/iu;
+
+function extractEligibleLocalPartyYear(
+  label: string,
+  url: string,
+): {
+  readonly year: number | null;
+  readonly reason: 'ok' | 'primary' | 'unsupported_year';
+} {
+  const combined = `${label} ${url}`;
+  if (PRIMARY_LIST_RE.test(combined)) {
+    return { year: null, reason: 'primary' };
+  }
+  if (!NOVEMBER_LIST_RE.test(combined)) {
+    return { year: null, reason: 'unsupported_year' };
+  }
+  const years = [...new Set([...combined.matchAll(YEAR_TOKEN_RE)].map((m) => Number(m[1])))];
+  const [only] = years;
+  if (years.length !== 1 || only === undefined || !VA_LOCAL_PARTY_YEARS.has(only)) {
+    return { year: null, reason: 'unsupported_year' };
+  }
+  return { year: only, reason: 'ok' };
+}
+
+/**
+ * Extracts printed ballot party for Virginia county constitutional officers (Sheriff, Clerk of
+ * Circuit Court, Commonwealth's Attorney, Treasurer, Commissioner of Revenue) ONLY from November
+ * 2023, 2024, and 2026 general local candidate lists.
+ *
+ * Enforces every safety and accuracy guard while reading:
+ * - Drops all home address, mailing address, phone, and email columns immediately at column-map
+ *   time (never reads those cells into variables or output).
+ * - Rejects 2021 (no party column) and 2022 (blank party on 1,030 council/mayor rows) lists.
+ * - Rejects June 2025 and any other primary candidate lists (nominees are not winners).
+ * - Rejects 2025 local lists (November 2025 local list returns 404; city officers stay open).
+ * - Enforces no party on council, mayor, and school board seats, and never treats a blank party
+ *   cell as Independent.
+ */
+export function extractVaLocalConstitutionalParties(
+  parts: readonly Pick<RawPart, 'url' | 'label' | 'body'>[],
+): VaLocalPartyExtractionResult {
+  const rows: VaConstitutionalPartyRow[] = [];
+  const seen = new Set<string>();
+  let skippedUnsupportedYear = 0;
+  let skippedPrimaryList = 0;
+  let skippedCouncilOrSchool = 0;
+  let skippedBlankParty = 0;
+  let droppedContactColumns = 0;
+
+  for (const part of parts) {
+    let text = Buffer.from(part.body).toString('utf8');
+    if (text.startsWith(BOM)) text = text.slice(BOM.length);
+    const $ = load(text);
+    const heading = cellText($('h1').first().text());
+    const effectiveLabel = part.label ?? heading;
+
+    const eligibility = extractEligibleLocalPartyYear(effectiveLabel, part.url);
+    if (eligibility.reason === 'primary') {
+      skippedPrimaryList += 1;
+      continue;
+    }
+    if (eligibility.reason !== 'ok' || eligibility.year === null) {
+      skippedUnsupportedYear += 1;
+      continue;
+    }
+    const electionYear = eligibility.year;
+
+    for (const table of $('table').toArray()) {
+      const trs = $(table).find('tr').toArray();
+      if (trs.length < 2) continue;
+      const firstRow = trs[0];
+      if (firstRow === undefined) continue;
+      const rawHeaders = $(firstRow)
+        .find('td,th')
+        .toArray()
+        .map((c) => cellText($(c).text()));
+
+      let localityCol = -1;
+      let officeCol = -1;
+      let districtCol = -1;
+      let partyCol = -1;
+      let nameCol = -1;
+
+      for (let col = 0; col < rawHeaders.length; col += 1) {
+        const rawHeader = rawHeaders[col] ?? '';
+        const norm = normalizeLocalPartyHeader(rawHeader);
+        if (norm === '') continue;
+        // Explicitly drop home address, phone, email, and mailing columns while reading headers.
+        if (
+          VA_DROP_PII_COLUMN_RE.test(norm) &&
+          norm !== 'county city' &&
+          norm !== 'county or city'
+        ) {
+          droppedContactColumns += 1;
+          continue;
+        }
+        const mapped = VA_LOCAL_PARTY_HEADER_MAP[norm];
+        if (mapped === 'locality' && localityCol === -1) localityCol = col;
+        else if (mapped === 'office' && officeCol === -1) officeCol = col;
+        else if (mapped === 'district' && districtCol === -1) districtCol = col;
+        else if (mapped === 'party' && partyCol === -1) partyCol = col;
+        else if (mapped === 'name' && nameCol === -1) nameCol = col;
+      }
+
+      // Require an explicit party column alongside office and candidate name (refuses 2021-style layouts).
+      if (officeCol === -1 || nameCol === -1 || partyCol === -1) {
+        continue;
+      }
+
+      for (const tr of trs.slice(1)) {
+        const tdNodes = $(tr).find('td,th').toArray();
+        // Read ONLY allow-listed column indexes; contact/home address/phone cells are never accessed.
+        const locality = localityCol >= 0 ? cellText($(tdNodes[localityCol]).text()) : '';
+        const officeTitle = cellText($(tdNodes[officeCol]).text());
+        const districtRaw = districtCol >= 0 ? cellText($(tdNodes[districtCol]).text()) : '';
+        const partyPrinted = cellText($(tdNodes[partyCol]).text());
+        const candidateName = cellText($(tdNodes[nameCol]).text());
+
+        if (officeTitle === '' || candidateName === '') continue;
+
+        if (isVaNonPartisanCouncilOrSchoolSeat(officeTitle)) {
+          skippedCouncilOrSchool += 1;
+          continue;
+        }
+
+        const constitutional = classifyVaConstitutionalOffice(officeTitle);
+        if (constitutional === null) continue;
+
+        if (partyPrinted === '') {
+          // Never default a blank party cell to Independent.
+          skippedBlankParty += 1;
+          continue;
+        }
+
+        const partyKey = vaParty(partyPrinted);
+        if (partyKey === null) {
+          skippedBlankParty += 1;
+          continue;
+        }
+
+        const effectiveLocality = locality || districtRaw;
+        if (effectiveLocality === '') continue;
+
+        const dedupeKey = `${String(electionYear)}|${effectiveLocality.toUpperCase()}|${constitutional.officeType}|${candidateName.toUpperCase()}`;
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+
+        rows.push({
+          state: 'VA',
+          locality: effectiveLocality,
+          officeTitle: constitutional.officeLabel,
+          officeType: constitutional.officeType,
+          district: districtRaw === '' ? null : districtRaw,
+          candidateName,
+          partyPrinted,
+          partyKey,
+          electionYear,
+          sourceUrl: part.url,
+          quote: `${effectiveLocality} | ${constitutional.officeLabel} | ${candidateName} | ${partyPrinted} (${String(electionYear)})`,
+        });
+      }
+    }
+  }
+
+  rows.sort(
+    (a, b) =>
+      a.electionYear - b.electionYear ||
+      byteOrder(a.locality, b.locality) ||
+      byteOrder(a.officeType, b.officeType) ||
+      byteOrder(a.candidateName, b.candidateName),
+  );
+
+  return {
+    rows,
+    skippedUnsupportedYear,
+    skippedPrimaryList,
+    skippedCouncilOrSchool,
+    skippedBlankParty,
+    droppedContactColumns,
+  };
+}
+
+/**
+ * Fetches Virginia November 2023, 2024, and 2026 local candidate list pages from the previous
+ * candidate lists archive (gracefully skipping 404 responses such as the missing November 2025
+ * local list) and extracts county constitutional officer ballot parties with zero contact retention.
+ */
+export async function fetchVaLocalConstitutionalParties(
+  ctx: AdapterContext,
+  deps: Pick<VaDeps, 'fetcher'>,
+): Promise<VaLocalPartyExtractionResult> {
+  const fetcher = deps.fetcher ?? ctx.run.fetcher;
+  const indexRes = await fetcher.fetch({
+    url: VA_PREVIOUS_INDEX_URL,
+    class: 'adapter',
+    state: VA_STATE,
+  });
+  if (indexRes.kind !== 'ok') {
+    throw fetchError(indexRes);
+  }
+  const indexHtml = await ctx.run.bucket.getBytes(indexRes.cacheKey);
+  if (indexHtml === null) {
+    throw new FilingFetchError('fetch_failed', 'the previous candidate lists index is not cached');
+  }
+  const links = listPreviousLocalPartyPageUrls(
+    Buffer.from(indexHtml).toString('utf8'),
+    indexRes.finalUrl,
+  );
+  const parts: Pick<RawPart, 'url' | 'label' | 'body'>[] = [];
+  for (const link of links) {
+    const res = await fetcher.fetch({ url: link.url, class: 'adapter', state: VA_STATE });
+    if (res.kind !== 'ok') {
+      // Missing archive pages (such as a 404 on November 2025) leave those officers open rather than failing.
+      if (res.kind === 'error' && res.status === 404) continue;
+      throw fetchError(res);
+    }
+    const bytes = await ctx.run.bucket.getBytes(res.cacheKey);
+    if (bytes === null) continue;
+    parts.push({ url: res.finalUrl, label: link.label, body: bytes });
+  }
+  return extractVaLocalConstitutionalParties(parts);
+}

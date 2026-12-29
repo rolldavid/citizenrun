@@ -53,6 +53,7 @@ import { readWyCountyDirectory } from './wy-county-directories.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
 import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
+import { readCountyTownPages, readWiGreenCountyDirectoryPdf } from './county-town-pages.ts';
 import { readMoLocalDirectory } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
@@ -113,6 +114,16 @@ export const SOURCE_IDS = [
   'wi-washington-local-directory',
   'wi-waukesha-local-directory',
   'wi-wood-local-directory',
+  'wi-douglas-town-pages',
+  'wi-buffalo-town-pages',
+  'wi-sawyer-town-pages',
+  'wi-iron-town-pages',
+  'wi-green-local-directory',
+  'ar-crittenden-town-pages',
+  'il-warren-town-pages',
+  'mi-osceola-town-pages',
+  'mi-missaukee-town-pages',
+  'mi-sanilac-town-pages',
   'ny-albany-local-directory',
   'ny-broome-local-directory',
   'ny-cayuga-local-directory',
@@ -5030,6 +5041,14 @@ export async function readCountyLocalDirectory(
       entry,
       options.units !== undefined ? { units: options.units } : {},
     );
+  }
+
+  if (entry.shape === 'county_town_pages') {
+    return readCountyTownPages(ctx, entry);
+  }
+
+  if (entry.shape === 'wi_green_directory_pdf') {
+    return readWiGreenCountyDirectoryPdf(ctx, entry);
   }
 
   if (entry.shape === 'il_county_book') {

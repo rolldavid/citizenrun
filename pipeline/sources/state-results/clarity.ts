@@ -6,6 +6,7 @@
 // from its election's `/data` answer, whose official flag is the certified status it states.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parse as parseCsv } from 'csv-parse/sync';
 import { IsoDateSchema, STATE_CODES, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -206,6 +207,11 @@ export function currentVersionUrl(siteUrl: string): string {
 /** `<site><version>/reports/detailxml.zip`. */
 export function detailXmlUrl(siteUrl: string, version: string): string {
   return new URL(`${version}/reports/detailxml.zip`, siteUrl).toString();
+}
+
+/** `<site><version>/reports/summary.zip`. */
+export function summaryZipUrl(siteUrl: string, version: string): string {
+  return new URL(`${version}/reports/summary.zip`, siteUrl).toString();
 }
 
 /** `<site><version>/json/en/summary.json`, used when a Clarity site publishes no `detailxml.zip`. */
@@ -632,6 +638,207 @@ export function parseClaritySummaryJson(
 /** True when the export's `detail.xml` carries the source's certified label as written (A4 rule 3); never without a label. */
 export function carriesCertifiedLabel(detailXml: Uint8Array, label: string | null): boolean {
   return label !== null && label !== '' && decodeText(detailXml).includes(label);
+}
+
+// --- Local contest electorate extraction (registered voters & ballots cast) ---------------------
+
+/**
+ * Registered voters and ballots cast for one local contest from a county Clarity file.
+ * Clarity sums whole precincts that touch the contest, so counts are upper bounds (`at_most`)
+ * unless precincts nest cleanly. Never populated from statewide Clarity files (which sum every
+ * county a contest touches and severely overcount districts).
+ */
+export type ClarityContestElectorate = {
+  readonly contestName: string;
+  readonly county: string | null;
+  readonly registeredVoters: number;
+  readonly ballotsCast: number;
+  readonly countyRegistered: number;
+  readonly precinctCount: number | null;
+  readonly isSubCounty: boolean;
+  readonly basis: 'at_most';
+};
+
+const VOTE_FOR_SUFFIX_RE = /\s*\(Vote\s+For.*?\)\s*$/iu;
+
+function cleanClarityContestName(raw: string): string {
+  return raw.replace(VOTE_FOR_SUFFIX_RE, '').replace(/\s+/gu, ' ').trim();
+}
+
+/**
+ * Extracts registered voters and ballots cast per contest from a county Clarity `detail.xml` by
+ * summing `VoterTurnout/Precincts/Precinct` over the distinct whole precincts participating in
+ * each contest. Refuses statewide files (`scope === 'statewide'` or `<ElectionVoterTurnout>`
+ * present) so statewide county totals are never misattributed to local contests, and omits
+ * contests with `0` registered voters (not supplied).
+ */
+export function parseClarityDetailXmlElectorate(
+  raw: Uint8Array,
+  scope: ClarityScope = 'county',
+  source: string = SOURCE_FOR_ERRORS,
+): readonly ClarityContestElectorate[] {
+  if (scope === 'statewide') return [];
+  let doc: unknown;
+  try {
+    doc = parseXml(decodeText(raw));
+  } catch {
+    throw new ResultsFormatError(source, 'the export is not well-formed XML');
+  }
+  const [root] = nodes((doc as XmlNode | null)?.['ElectionResult']);
+  if (root === undefined) {
+    throw new ResultsFormatError(source, 'the export is not a Clarity detail XML');
+  }
+  // Statewide Clarity exports carry <ElectionVoterTurnout> and sum entire counties per contest;
+  // never derive local contest electorate counts from a statewide export.
+  if (root['ElectionVoterTurnout'] !== undefined) {
+    return [];
+  }
+  const county = textOf(root['Region']);
+  const [turnout] = nodes(root['VoterTurnout']);
+  if (turnout === undefined) return [];
+
+  const precinctStats = new Map<string, { registered: number; ballots: number }>();
+  for (const precinctsContainer of nodes(turnout['Precincts'])) {
+    for (const precinct of nodes(precinctsContainer['Precinct'])) {
+      const name = (attr(precinct, 'name') ?? '').trim();
+      if (name === '') continue;
+      const registered = countCell(source, attr(precinct, 'totalVoters')) ?? 0;
+      const ballots = countCell(source, attr(precinct, 'ballotsCast')) ?? 0;
+      precinctStats.set(name, { registered, ballots });
+    }
+  }
+  const totalFromRoot = countCell(source, attr(turnout, 'totalVoters')) ?? 0;
+  const sumAllPrecincts = [...precinctStats.values()].reduce((sum, p) => sum + p.registered, 0);
+  const countyRegistered = totalFromRoot > 0 ? totalFromRoot : sumAllPrecincts;
+  if (countyRegistered <= 0 || precinctStats.size === 0) return [];
+
+  const byContest = new Map<string, ClarityContestElectorate>();
+  for (const contest of nodes(root['Contest'])) {
+    const contestName = cleanClarityContestName(attr(contest, 'text') ?? '');
+    if (contestName === '') continue;
+
+    const participating = new Set<string>();
+    for (const directPrecinct of nodes(contest['Precinct'])) {
+      const name = (attr(directPrecinct, 'name') ?? '').trim();
+      if (name !== '' && precinctStats.has(name)) participating.add(name);
+    }
+    for (const choice of nodes(contest['Choice'])) {
+      for (const voteType of nodes(choice['VoteType'])) {
+        for (const precinct of nodes(voteType['Precinct'])) {
+          const name = (attr(precinct, 'name') ?? '').trim();
+          if (name !== '' && precinctStats.has(name)) participating.add(name);
+        }
+      }
+    }
+    if (participating.size === 0) continue;
+
+    let registeredVoters = 0;
+    let ballotsCast = 0;
+    for (const name of participating) {
+      const stat = precinctStats.get(name);
+      if (stat === undefined) continue;
+      registeredVoters += stat.registered;
+      ballotsCast += stat.ballots;
+    }
+    // 0 means registered voters were not supplied by the county file.
+    if (registeredVoters <= 0) continue;
+
+    const existing = byContest.get(contestName);
+    if (existing === undefined || registeredVoters > existing.registeredVoters) {
+      byContest.set(contestName, {
+        contestName,
+        county,
+        registeredVoters,
+        ballotsCast,
+        countyRegistered,
+        precinctCount: participating.size,
+        isSubCounty: registeredVoters > 0 && registeredVoters < countyRegistered,
+        basis: 'at_most',
+      });
+    }
+  }
+
+  return [...byContest.values()].sort((a, b) => a.contestName.localeCompare(b.contestName));
+}
+
+/**
+ * Extracts registered voters and ballots cast per contest from a county Clarity `summary.csv`.
+ * Refuses statewide files (`scope === 'statewide'`) and treats `0` registered voters as not supplied.
+ */
+export function parseClaritySummaryCsvElectorate(
+  csvText: string,
+  scope: ClarityScope = 'county',
+  county: string | null = null,
+  source: string = SOURCE_FOR_ERRORS,
+): readonly ClarityContestElectorate[] {
+  if (scope === 'statewide') return [];
+  const cleaned = csvText.replace(/^\uFEFF/u, '');
+  let records: Record<string, string>[];
+  try {
+    records = parseCsv(cleaned, {
+      columns: (headers: string[]) => headers.map((h) => h.trim().toLowerCase()),
+      skip_empty_lines: true,
+      relax_column_count: true,
+    });
+  } catch {
+    throw new ResultsFormatError(source, 'the summary CSV is not valid CSV');
+  }
+  const byContest = new Map<string, { registered: number; ballots: number }>();
+  for (const row of records) {
+    const rawName = row['contest name'] ?? row['contest_name'] ?? '';
+    const contestName = cleanClarityContestName(rawName);
+    if (contestName === '') continue;
+    const regRaw = (row['registered voters'] ?? row['registered_voters'] ?? '')
+      .replaceAll(',', '')
+      .trim();
+    const balRaw = (row['ballots cast'] ?? row['ballots_cast'] ?? '').replaceAll(',', '').trim();
+    const registered = regRaw === '' ? 0 : (countCell(source, regRaw) ?? 0);
+    const ballots = balRaw === '' ? 0 : (countCell(source, balRaw) ?? 0);
+    const prev = byContest.get(contestName);
+    if (prev === undefined || registered > prev.registered) {
+      byContest.set(contestName, { registered, ballots });
+    }
+  }
+  const allRegs = [...byContest.values()].map((v) => v.registered).filter((n) => n > 0);
+  if (allRegs.length === 0) return [];
+  const countyRegistered = Math.max(...allRegs);
+
+  const out: ClarityContestElectorate[] = [];
+  for (const [contestName, stats] of byContest) {
+    if (stats.registered <= 0) continue;
+    out.push({
+      contestName,
+      county,
+      registeredVoters: stats.registered,
+      ballotsCast: stats.ballots,
+      countyRegistered,
+      precinctCount: null,
+      isSubCounty: stats.registered > 0 && stats.registered < countyRegistered,
+      basis: 'at_most',
+    });
+  }
+  return out.sort((a, b) => a.contestName.localeCompare(b.contestName));
+}
+
+/**
+ * Extracts registered voters and ballots cast per contest from a county Clarity `summary.zip`.
+ * Refuses statewide files (`scope === 'statewide'`).
+ */
+export async function parseClaritySummaryZipElectorate(
+  raw: Uint8Array,
+  scope: ClarityScope = 'county',
+  county: string | null = null,
+  source: string = SOURCE_FOR_ERRORS,
+): Promise<readonly ClarityContestElectorate[]> {
+  if (scope === 'statewide') return [];
+  return withZip(source, raw, async (zip) => {
+    const csvEntry = zip.names.find((name) => /\.csv$/iu.test(name));
+    if (csvEntry === undefined) {
+      throw new ResultsFormatError(source, 'the summary archive holds no CSV file');
+    }
+    const text = decodeText(await zip.read(csvEntry));
+    return parseClaritySummaryCsvElectorate(text, scope, county, source);
+  });
 }
 
 // --- the sources ----------------------------------------------------------------------------------

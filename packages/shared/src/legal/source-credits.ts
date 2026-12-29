@@ -203,4 +203,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)', url: 'https://int.nyt.com/' },
   { name: 'Montana State Library, Administrative Boundaries Framework (Voting Precincts)', url: 'https://services.arcgis.com/' },
   { name: 'Sedgwick County GIS (Election Precincts)', url: 'https://services7.arcgis.com/' },
+  { name: 'North Carolina State Board of Elections', url: 'https://s3.amazonaws.com/' },
 ] as const;

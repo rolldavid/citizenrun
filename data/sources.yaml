@@ -78500,3 +78500,214 @@
   notes: 'Verified 2026-12-27: robots.txt on legislature.maine.gov allows both /house/house/MemberProfiles/List and /senate/district-listing/9526 (only bill search and LawMakerWeb paths are disallowed). Streams both chamber rosters in memory, excludes tribal rows by district/party/nation, drops email columns at read time, and confirms sitting Maine legislators so they are not marked term-ended on January 5, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: wi-douglas-town-pages
+  kind: crawl_host
+  name: 'Douglas County municipal and town official pages'
+  publisher: 'Douglas County'
+  url: https://www.douglascountywi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Douglas County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips county site-frame names, and drops street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Douglas County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.douglascountywi.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Douglas County town and village pages hosted on www.douglascountywi.gov; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: wi-buffalo-town-pages
+  kind: crawl_host
+  name: 'Buffalo County municipal and town official pages'
+  publisher: 'Buffalo County'
+  url: https://www.buffalocountywi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Buffalo County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Buffalo County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.buffalocountywi.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Buffalo County town, village, and city pages hosted under /municipality/; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: wi-sawyer-town-pages
+  kind: crawl_host
+  name: 'Sawyer County town official pages'
+  publisher: 'Sawyer County'
+  url: https://www.sawyercounty.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted town directory pages published by Sawyer County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Sawyer County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.sawyercounty.gov]
+  fetch_class: adapter
+  notes: 'Covers 10 Sawyer County town pages hosted on www.sawyercounty.gov; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: wi-iron-town-pages
+  kind: crawl_host
+  name: 'Iron County town official pages'
+  publisher: 'Iron County'
+  url: https://www.co.iron.wi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted town directory pages published by Iron County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Iron County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.co.iron.wi.gov]
+  fetch_class: adapter
+  notes: 'Covers Iron County town pages including Kimball, Knight, Mercer, and Sherman; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: wi-green-local-directory
+  kind: crawl_host
+  name: 'Green County 2026-2027 Official Directory PDF'
+  publisher: 'Green County Clerk'
+  url: https://www.greencountywi.org/DocumentCenter/View/334/2026-2027-Green-County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official 2026-2027 Green County Directory PDF published by the Green County Clerk covering the county board of supervisors, cities, villages, and towns. Streams PDF transiently in memory and drops street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Green County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.greencountywi.org]
+  fetch_class: adapter
+  notes: 'Single-file 2026-2027 PDF directory replacing 24 single municipal pages; handles District 24 page breaks and applies the April 20, 2027 spring turnover hold to municipal rows while keeping county supervisors through April 2028.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: ar-crittenden-town-pages
+  kind: crawl_host
+  name: 'Crittenden County municipal official pages'
+  publisher: 'Crittenden County'
+  url: https://www.crittendencountyar.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Crittenden County, Arkansas (Ark. Code 14-42-201). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Crittenden County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AR
+  hosts: [www.crittendencountyar.org]
+  fetch_class: adapter
+  notes: 'Covers 13 Crittenden County city and town pages hosted on www.crittendencountyar.org.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: il-warren-town-pages
+  kind: crawl_host
+  name: 'Warren County township official pages'
+  publisher: 'Warren County'
+  url: https://warrencountyil.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Warren County, Illinois (60 ILCS 1/50-5). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Warren County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [warrencountyil.gov]
+  fetch_class: adapter
+  notes: 'Covers 18 Warren County township pages hosted under /townships/.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: mi-osceola-town-pages
+  kind: crawl_host
+  name: 'Osceola County township official pages'
+  publisher: 'Osceola County'
+  url: https://www.osceola-county.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Osceola County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Osceola County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.osceola-county.org]
+  fetch_class: adapter
+  notes: 'Covers 15 Osceola County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: mi-missaukee-town-pages
+  kind: crawl_host
+  name: 'Missaukee County township official pages'
+  publisher: 'Missaukee County'
+  url: https://www.missaukee.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Missaukee County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Missaukee County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.missaukee.org]
+  fetch_class: adapter
+  notes: 'Covers 16 Missaukee County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: mi-sanilac-town-pages
+  kind: crawl_host
+  name: 'Sanilac County township official pages'
+  publisher: 'Sanilac County'
+  url: https://www.sanilaccounty.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Sanilac County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Sanilac County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.sanilaccounty.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Sanilac County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 1 * *' }
+
+- id: nc-vip-feed
+  kind: dataset
+  name: 'North Carolina Open VIP Ballot Feed'
+  publisher: 'North Carolina State Board of Elections'
+  url: https://s3.amazonaws.com/dl.ncsbe.gov/data/vipFeed/vipFeed-37-2026-11-03.zip
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-29
+  basis: 'Public Voting Information Project (VIP) ballot feed published by the North Carolina State Board of Elections; state terms permit copying non-image information for non-commercial use with attribution. Contains precinct-to-district mappings and street segment ranges only; never reads individual voter files (ncvoter/ncvhis).'
+  licence_spdx: null
+  attribution: 'North Carolina State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NC
+  hosts: [s3.amazonaws.com]
+  fetch_class: dataset
+  refuse_paths: ['ncvoter', 'ncvhis']
+  notes: 'Open NC VIP ballot feeds (2023-2026, path pattern data/vipFeed/vipFeed-37-YYYY-MM-DD.zip) joined with aggregate voter_stats counts for whole-precinct districts only (never emitting town totals) and transient street-range district lookups with zero address retention.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '15 4 * * 1' }
+  publication: { name: 'Per-election VIP ballot feed publication', every_days: 180 }

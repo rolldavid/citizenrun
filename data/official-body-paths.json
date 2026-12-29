@@ -14811,6 +14811,69 @@
       "school_district",
       "Fremont County School District 21",
       "https://www.fortwashakieschool.com/board-of-education"
+    ],
+    [
+      "MA",
+      "census:128166",
+      "special_district",
+      "Cotuit Fire District",
+      "https://www.cotuitfiredistrict.org/prudential",
+      "2026-12-29",
+      "cotuit fire district"
+    ],
+    [
+      "ME",
+      "census:179715",
+      "school_district",
+      "School Administrative District 51",
+      "https://www.msad51.org/apps/pages/board_of_directors",
+      "2026-12-29",
+      "msad 51"
+    ],
+    [
+      "NH",
+      "census:170063",
+      "township",
+      "Bow town",
+      "https://www.bownh.gov/559/Elected-Officials",
+      "2026-12-29",
+      "town of bow"
+    ],
+    [
+      "RI",
+      "census:134407",
+      "special_district",
+      "Kingston Water District",
+      "https://kingstonwaterdistrict.com/board-members",
+      "2026-12-29",
+      "kingston water district"
+    ],
+    [
+      "RI",
+      "census:156510",
+      "special_district",
+      "Lime Rock Fire District",
+      "https://limerockfd.org/content/commissioners",
+      "2026-12-29",
+      "lime rock fire district"
+    ],
+    [
+      "RI",
+      "census:156524",
+      "special_district",
+      "Union Fire District of South Kingstown",
+      "https://unionfiredistrictri.gov/board-of-wardens/",
+      "2026-12-29",
+      "union fire district"
+    ],
+    [
+      "RI",
+      "census:156525",
+      "special_district",
+      "Richmond Carolina Fire District",
+      "https://rcfd.org/content/board",
+      "2026-12-29",
+      "richmond carolina fire district"
     ]
   ]
 }
