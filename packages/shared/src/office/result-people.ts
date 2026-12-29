@@ -70,7 +70,7 @@ export function nobodyElseRan(result: RaceFacts): boolean {
 }
 
 /** Whether a race on file as uncontested says who stood in it: somebody listed who has votes or is marked as the winner. */
-function namesTheOne(result: RaceFacts): boolean {
+function namesTheOne(result: VoteFacts): boolean {
   const counted = (result.totalVotes ?? 0) > 0;
   if (result.candidates === null) {
     return counted;
@@ -89,13 +89,19 @@ type VoteFacts = Pick<ResultView, 'candidates' | 'contested' | 'totalVotes' | 'w
 type RaceFacts = VoteFacts & Pick<ResultView, 'noVote'>;
 
 /**
- * `contested` as the scores read it: null as well where the race is on file as uncontested and too many
- * votes went to names not listed. No words come from it: those are soleRunOf's.
+ * `contested` as the scores read it: null as well where the race is on file as uncontested and names nobody
+ * who stood, or too many votes went to names not listed. No words come from it: those are soleRunOf's.
  */
 export function scoredContested(result: VoteFacts): boolean | null {
   const { contested, totalVotes, winnerVotes } = result;
-  if (contested !== false || totalVotes === null || totalVotes === 0) {
+  if (contested !== false) {
     return contested;
+  }
+  if (!namesTheOne(result)) {
+    return null;
+  }
+  if (totalVotes === null || totalVotes === 0) {
+    return false;
   }
   const { people, gap } = resultPeople(result);
   const named = people.reduce((votes, person) => votes + (person.votes ?? 0), 0);
@@ -164,11 +170,12 @@ export function lastRacesBearOut(
     }
   }
   const said = results
-    .filter((result) =>
-      [...(days.get(keyOf(result)) ?? [])].sort().slice(-EASE_DAYS).includes(result.electionDate),
+    .filter(
+      (result) =>
+        result.contested === false &&
+        [...(days.get(keyOf(result)) ?? [])].sort().slice(-EASE_DAYS).includes(result.electionDate),
     )
-    .map(soleRunOf)
-    .filter((sole) => sole !== null);
+    .map(soleRunOf);
   return said.length > 0 && said.every((sole) => sole === 'nobody_else');
 }
 

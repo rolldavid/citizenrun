@@ -234,11 +234,21 @@ describe('scoredContested', () => {
   it('goes by the winner without the names, and is as on file with no votes counted', () => {
     expect(scoredContested(listedOf(950, 1_000, { candidates: null }))).toBe(false);
     expect(scoredContested(listedOf(800, 1_000, { candidates: null }))).toBeNull();
-    expect(scoredContested(listedOf(950, 1_000, { candidates: [] }))).toBe(false);
     // Votes of nobody in particular.
     expect(scoredContested(listedOf(0, 1_000, { candidates: null, winnerVotes: null }))).toBeNull();
     expect(scoredContested(listedOf(0, 0))).toBe(false);
     expect(scoredContested(listedOf(900, null))).toBe(false);
+  });
+
+  it('is not known where the row names nobody who stood', () => {
+    const unmarked = { winnerVotes: null, candidates: [line('ALMA REYES', 0)] };
+    expect(scoredContested(listedOf(0, 0, unmarked))).toBeNull();
+    expect(scoredContested(listedOf(0, null, unmarked))).toBeNull();
+    expect(scoredContested(listedOf(0, null, { candidates: null, winnerVotes: null }))).toBeNull();
+    expect(scoredContested(listedOf(0, 0, { candidates: [line('0', 0)] }))).toBeNull();
+    expect(scoredContested(listedOf(950, 1_000, { candidates: [] }))).toBeNull();
+    // Marked as the winner, with no votes on file.
+    expect(scoredContested(listedOf(0, null, { winnerVotes: null }))).toBe(false);
   });
 
   it('leaves a contested race and one not known as they are', () => {
@@ -268,6 +278,13 @@ describe('lastRacesBearOut', () => {
     const primary = race('2016-03-01', 940, { kind: 'primary', party: 'democratic' });
     expect(lastRacesBearOut([race('2024-11-05', 900), primary])).toBe(false);
     expect(lastRacesBearOut([fought])).toBe(false);
+    // On file as uncontested, with no votes and nobody marked as the winner: nothing is borne out.
+    const unknown = race('2020-11-03', 0, {
+      winnerVotes: null,
+      candidates: [line('ALMA REYES', 0)],
+    });
+    expect(lastRacesBearOut([race('2024-11-05', 900), unknown])).toBe(false);
+    expect(lastRacesBearOut([unknown])).toBe(false);
     // The day a full list ends on may have more races, and an older day may be missing.
     const seats = (day: string, count: number) =>
       Array.from({ length: count }, () => race(day, 900));

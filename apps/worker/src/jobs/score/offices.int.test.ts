@@ -194,6 +194,10 @@ async function insertScoredOffice(
       winnerVotes: result.winnerVotes ?? null,
       totalVotes: result.totalVotes ?? null,
       marginVotes: result.marginVotes ?? null,
+      // An uncontested race names the one who won it.
+      ...(result.contested === false && (result.totalVotes ?? null) === null
+        ? { candidates: [{ name: 'Fixture One', party: null, votes: 0, winner: true }] }
+        : {}),
       certified: true,
       sourceUrl: `https://example.test/fixture-result-${result.date}`,
       checkedAt: new Date(CHECKED_AT),
