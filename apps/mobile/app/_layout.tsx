@@ -23,6 +23,7 @@ import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
   AgreementsHost,
+  FollowNotices,
   RootLayoutScreenView,
   SystemErrorScreenView,
   SignUpHost,
@@ -162,6 +163,7 @@ export default function RootLayout() {
                         />
                       ) : null}
                       <SignUpHost onPost={openPost} />
+                      <FollowNotices />
                       <ShareHost />
                       <FinishedActionSlot />
                     </RootLayoutScreenView>

@@ -523,6 +523,21 @@ export const common = {
       share: 'Share',
     },
     post: { more: 'more' },
+    // What a press on Follow or Following came to, and what it means for the discussion.
+    followed: {
+      joined: 'Following. Discussion added to Chats.',
+      pending: 'Following. Adding chat …',
+      full: 'Following. This discussion is full.',
+      paused: 'Following. Joining discussions is paused right now.',
+      left: 'Following. You left this discussion.',
+      noChat: "Following. The discussion can't be added right now.",
+      openChat: 'Open chat',
+    },
+    unfollowed: {
+      plain: 'Unfollowed.',
+      chatStays: 'Unfollowed. Your chat is still in Chats.',
+      undo: 'Undo',
+    },
     optimistic: {
       follow: 'Follow did not go through. Try again.',
       unfollow: 'Unfollow did not go through. Try again.',
