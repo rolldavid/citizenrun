@@ -1,15 +1,13 @@
-// The session the live updates run in. What was noted in one (a limit, a gap, a timer) says nothing in
-// the next, which may be another person's on this device.
+import type { QueryClient } from '@tanstack/react-query';
 
-let session = 0;
+import { liveKeys } from './query-keys';
 
-/** Holds on to the session as it is now; the answer says whether it is still that one. */
-export function holdLive(): () => boolean {
-  const own = session;
-  return () => own === session;
-}
-
-/** The session is over: a sign-out, or another person in its place. */
-export function endLive(): void {
-  session += 1;
+/**
+ * The session a read or a pause belongs to: true until it ends. E-ME-01's query stands for it, since
+ * a sign-out takes it out of the cache and the next session puts in another, also in the same turn.
+ */
+export function holdLive(client: QueryClient): () => boolean {
+  const me = (): unknown => client.getQueryCache().find({ queryKey: liveKeys.me() });
+  const held = me();
+  return () => me() === held;
 }

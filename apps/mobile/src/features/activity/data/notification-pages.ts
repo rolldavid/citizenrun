@@ -2,7 +2,8 @@ import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
 import { listNotifications, useListNotificationsInfinite } from '@citizenrun/shared/api';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 
-import { listPageFn } from '@/lib/realtime/list-pages';
+import type { ListRules } from '@/lib/realtime/list-pages';
+import { pagesFn } from '@/lib/realtime/page-reads-loader';
 
 export const ACTIVITY_PAGE_SIZE = 20; // E-NOTIF-01's default
 
@@ -55,7 +56,7 @@ export function notificationKey(row: NotificationView): string {
   return `${row.type}:${group}:${String(day)}`;
 }
 
-const notificationPageFn = listPageFn<NotificationView, NotificationsPage>({
+const rules: ListRules<NotificationView, NotificationsPage> = {
   read: async (cursor, signal) => {
     const page = await listNotifications(
       { limit: ACTIVITY_PAGE_SIZE, ...(cursor === undefined ? {} : { cursor }) },
@@ -65,7 +66,8 @@ const notificationPageFn = listPageFn<NotificationView, NotificationsPage>({
   },
   keyOf: notificationKey,
   rankOf: (row) => row.id,
-});
+};
+const notificationPageFn = pagesFn(rules.read, (parts) => parts.listPageFn(rules));
 
 /**
  * E-NOTIF-01, page by page. Typed as the shared schema's page: the generated model marks every

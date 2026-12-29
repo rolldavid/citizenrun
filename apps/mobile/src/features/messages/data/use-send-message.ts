@@ -13,10 +13,9 @@ import { useCallback, useMemo } from 'react';
 
 import { isAppOnline } from '@/lib/app-activity';
 import { liveSocket } from '@/lib/realtime/live-thread';
+import { oweWhole, pageReads } from '@/lib/realtime/page-reads-holder';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
-import { pageAt } from '@/lib/realtime/thread-history';
-import { noteInserted } from '@/lib/realtime/thread-pages';
 import { storage } from '@/platform/storage';
 
 import { releaseLocalPhoto } from './use-message-photo';
@@ -142,8 +141,14 @@ function putMessage(client: QueryClient, conversationId: string, message: Messag
     if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
       return cached;
     }
-    const at = pageAt(cached, message.id);
-    if (at === 0 && query !== undefined) noteInserted(query);
+    // Before that code has loaded: at the top, until every page is read again.
+    const parts = pageReads();
+    const at = parts === null ? 0 : parts.pageAt(cached, message.id);
+    if (at === 0 && query !== undefined) {
+      // What came before it may not have been read yet.
+      if (parts === null) oweWhole(query);
+      else parts.noteInserted(query);
+    }
     const pages = cached.pages.map((page, index) => {
       if (index !== at) return page;
       const items = [...page.items, message].sort((a, b) => (a.id < b.id ? 1 : -1));

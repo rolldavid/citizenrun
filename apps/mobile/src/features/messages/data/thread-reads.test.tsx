@@ -5,17 +5,20 @@ import {
   getListMessagesInfiniteQueryKey,
 } from '@citizenrun/shared/api';
 import { act } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { liveThread } from '@/lib/realtime';
 import { createDispatcher } from '@/lib/realtime/dispatch';
 import type { Dispatcher } from '@/lib/realtime/dispatch';
-import { endLive } from '@/lib/realtime/live-session';
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { liveSocket } from '@/lib/realtime/live-thread';
+import { showMessages } from '@/lib/realtime/page-events';
+import { holdPageReads } from '@/lib/realtime/page-reads-holder';
+import { loadPageReads } from '@/lib/realtime/page-reads-loader';
 import { createPoller } from '@/lib/realtime/polling';
 import type { Poller } from '@/lib/realtime/polling';
-import { showMessages } from '@/lib/realtime/refresh';
 import { systemTimers } from '@/lib/realtime/timers';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -291,6 +294,10 @@ async function openInbox(): Promise<Hook> {
 }
 const rowIds = (hook: Hook): string[] =>
   (hook.result.current.list.data?.pages ?? []).flatMap((page) => page.items.map(({ id }) => id));
+
+beforeAll(async () => {
+  await loadPageReads();
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ now: START + 86_400_000 });
@@ -1053,14 +1060,16 @@ describe('access and limits', () => {
   });
 
   it('the limit of one session does not hold in the next', async () => {
+    queryClient.get().setQueryData(liveKeys.me(), fixtureMe());
     fill(3);
     const before = await open(1);
     instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 50 });
     store(message(90_000));
     await event(idAt(90_000));
     before.unmount();
-    endLive();
+    // A sign-out clears the cache, and another person signs in.
     queryClient.get().clear();
+    queryClient.get().setQueryData(liveKeys.me(), fixtureMe());
     instead = null;
     const next = await open(1);
     store(message(90_001));
@@ -1231,5 +1240,113 @@ describe('a block and the lists', () => {
     await advance(5_000);
     expect(hook.result.current.list.data?.pages[0]?.items[0]?.unread).toBe(false);
     expect(hook.result.current.conversation.data?.unread).toBe(false);
+  });
+});
+
+describe('before the code that saves pages has loaded', () => {
+  afterEach(async () => {
+    holdPageReads(await loadPageReads());
+  });
+
+  it('an event, a poll and a reconnect read all that is loaded, and miss nothing', async () => {
+    holdPageReads(null);
+    fill(5 * PAGE);
+    const hook = await open(3);
+    change(idAt(5 * PAGE - 70), REMOVED);
+    await event(idAt(5 * PAGE - 70));
+    expect(counted()).toEqual({ pages: 3, conversation: 1 });
+    expectComplete(hook);
+    for (let at = 0; at < 40; at += 1) store(message(90_000 + at));
+    poller.start();
+    await advance(5_000);
+    expect(counted()).toEqual({ pages: 3, conversation: 1 });
+    expectComplete(hook);
+    change(idAt(90_000), REMOVED);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expectComplete(hook);
+  });
+
+  it.each(['cancelled', 'failed'])(
+    'a read of all that is loaded, %s as the code arrives, stays asked for',
+    async (how) => {
+      holdPageReads(null);
+      fill(10 * PAGE);
+      const hook = await open(4);
+      const victim = idAt(10 * PAGE - 100);
+      change(victim, REMOVED);
+      const { ready } = gate();
+      let older = 0;
+      instead = (request) => {
+        if (request.path !== MESSAGES_PATH || request.query['cursor'] === undefined) return null;
+        older += 1;
+        if (older !== 2) return null;
+        return how === 'cancelled' ? heldPage(request, ready) : apiError(400, 'invalid_cursor');
+      };
+      await event(victim);
+      expect(bodyShown(hook, victim)).not.toBeNull();
+      holdPageReads(await loadPageReads());
+      store(message(90_000));
+      await event(idAt(90_000));
+      expectComplete(hook);
+      expect(bodyShown(hook, victim)).toBeNull();
+      counted();
+      store(message(90_001));
+      await event(idAt(90_001));
+      expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    },
+  );
+
+  it('a read of all that is loaded, failed after the code arrived, stays asked for until one lands', async () => {
+    const parts = await loadPageReads();
+    holdPageReads(null);
+    fill(10 * PAGE);
+    const hook = await open(4);
+    const victim = idAt(10 * PAGE - 100);
+    change(victim, REMOVED);
+    let older = 0;
+    instead = (request) => {
+      if (request.path !== MESSAGES_PATH || request.query['cursor'] === undefined) return null;
+      older += 1;
+      // The second page is read, the third fails; and so it goes with the read in its place.
+      holdPageReads(parts);
+      return older === 2 || older === 4 ? apiError(400, 'invalid_cursor') : null;
+    };
+    await event(victim);
+    for (const at of [90_000, 90_001]) {
+      expect(bodyShown(hook, victim)).not.toBeNull();
+      store(message(at));
+      await event(idAt(at));
+    }
+    expectComplete(hook);
+    expect(bodyShown(hook, victim)).toBeNull();
+  });
+
+  it('counts that come alone ask whether the open thread is still there', async () => {
+    holdPageReads(null);
+    fill(PAGE);
+    await open(1);
+    act(() => {
+      dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    });
+    await advance(0);
+    expect(counted().conversation).toBe(1);
+  });
+
+  it("a gap under one's own message sent before it is filled after it", async () => {
+    holdPageReads(null);
+    fill(3 * PAGE);
+    const hook = await open(2);
+    for (let at = 0; at < 70; at += 1) store(message(90_000 + at));
+    const own = message(90_100, { isOwn: true });
+    store(own);
+    act(() => {
+      insertConfirmedMessage(queryClient.get(), ID, own);
+    });
+    holdPageReads(await loadPageReads());
+    await event(own.id);
+    expectComplete(hook);
   });
 });

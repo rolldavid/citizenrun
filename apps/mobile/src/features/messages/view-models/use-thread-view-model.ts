@@ -15,8 +15,8 @@ import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { liveThread } from '@/lib/realtime';
+import { pageReads } from '@/lib/realtime/page-reads-holder';
 import { liveKeys } from '@/lib/realtime/query-keys';
-import { showMessages } from '@/lib/realtime/refresh';
 import { assertRouterPath } from '@/lib/router-path';
 import { recipientFor, takePendingShare } from '@/lib/share-handoff';
 import {
@@ -343,7 +343,8 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const onVisibleChange = useCallback(
     (visibleMessageIds: readonly string[]) => {
       visibleIds.current = new Set(visibleMessageIds);
-      if (conversationId !== null) showMessages(client, conversationId, visibleMessageIds);
+      if (conversationId !== null)
+        pageReads()?.showMessages(client, conversationId, visibleMessageIds);
       maybeMarkRead();
     },
     [client, conversationId, maybeMarkRead],

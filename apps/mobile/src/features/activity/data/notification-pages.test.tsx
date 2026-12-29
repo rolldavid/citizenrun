@@ -1,10 +1,13 @@
 import type { NotificationView } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { liveThread } from '@/lib/realtime';
-import { WHOLE_LISTS_MS, createDispatcher } from '@/lib/realtime/dispatch';
-import { endLive } from '@/lib/realtime/live-session';
+import { createDispatcher } from '@/lib/realtime/dispatch';
+import { liveKeys } from '@/lib/realtime/query-keys';
+import { WHOLE_LISTS_MS } from '@/lib/realtime/page-events';
+import { loadPageReads } from '@/lib/realtime/page-reads-loader';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -68,6 +71,10 @@ async function open(pages: number) {
   stub.requests.length = 0;
   return () => hook.result.current.data?.pages.flatMap((page) => page.items) ?? [];
 }
+
+beforeAll(async () => {
+  await loadPageReads();
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -137,6 +144,32 @@ describe('the reads of Activity', () => {
     expect(shown().every((row) => row.read)).toBe(true);
   });
 
+  it('a read of every page that fails on a later one, moved by a new row, stays asked for', async () => {
+    const shown = await open(3);
+    rows = [...rows.map((row) => ({ ...row, read: true })), like(100, 400)];
+    const { fetch: answered } = globalThis;
+    let reads = 0;
+    vi.stubGlobal('fetch', (...args: Parameters<typeof fetch>) => {
+      reads += 1;
+      return reads === 2 ? Promise.reject(new TypeError('network')) : answered(...args);
+    });
+    act(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    await advance(5_000);
+    expect(reads).toBe(2);
+
+    act(() => {
+      createDispatcher(queryClient.get(), liveThread).dispatch({
+        type: 'notification',
+        unreadNotifications: 71,
+      });
+    });
+    await advance(0);
+    expect(reads).toBe(5);
+    expect(shown().every((row) => row.read || row.id === like(100, 400).id)).toBe(true);
+  });
+
   it('what one session put off is not read in the next', async () => {
     await open(3);
     const dispatcher = createDispatcher(queryClient.get(), liveThread);
@@ -149,7 +182,9 @@ describe('the reads of Activity', () => {
     });
     await advance(0);
     stub.requests.length = 0;
-    endLive();
+    // Another person signs in.
+    queryClient.get().removeQueries({ queryKey: liveKeys.me() });
+    queryClient.get().setQueryData(liveKeys.me(), fixtureMe());
     await advance(WHOLE_LISTS_MS);
     expect(stub.requests).toHaveLength(0);
     // The next session's first reconnect is whole at once.

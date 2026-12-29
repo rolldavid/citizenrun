@@ -344,7 +344,7 @@ describe('useLiveUpdates', () => {
 
   it('the live session ends with Me, also when another person comes in the same turn', async () => {
     await renderConnected();
-    const first = holdLive();
+    const first = holdLive(client);
     act(() => {
       client.setQueryData<Me>(liveKeys.me(), (me) => (me === undefined ? me : { ...me }));
     });

@@ -11,7 +11,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { markStale } from '@/lib/realtime/live-reads';
 import { liveSocket } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import {
@@ -36,6 +35,10 @@ export type ConversationActions = {
 
 function invalidate(client: QueryClient, queryKey: QueryKey): void {
   void client.invalidateQueries({ queryKey, refetchType: 'active' });
+}
+
+function markStale(client: QueryClient, queryKey: QueryKey): void {
+  void client.invalidateQueries({ queryKey, refetchType: 'none' });
 }
 
 type Pages<Item> = Partial<InfiniteData<{ items: Item[] }>>;

@@ -65,7 +65,7 @@ export function noteLimit(client: QueryClient, error: unknown): void {
   const named = error.retryAfterSeconds === null ? LIMIT_PAUSE_MS : error.retryAfterSeconds * 1_000;
   const wait = Math.min(LIMIT_MAX_MS, Math.max(LIMIT_MIN_MS, named));
   const left = limitedFor(client);
-  const isLive = holdLive();
+  const isLive = holdLive(client);
   limits.set(client, { until: Date.now() + Math.max(left, wait), isLive });
   if (left === 0) setTimeout(resume, wait, client, isLive);
 }

@@ -1,7 +1,7 @@
 import type { Query } from '@tanstack/react-query';
 
 // L-realtime-dispatch, "List heads": which part of a list its next read asks for. list-pages.ts
-// reads it; this part is loaded with the app, so it stays small.
+// reads it.
 
 export type Head = {
   want: 'head' | 'full' | null;

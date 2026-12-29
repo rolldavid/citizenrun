@@ -9,8 +9,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { listPageFn } from '@/lib/realtime/list-pages';
-import { limitedFor, noteLimit } from '@/lib/realtime/live-reads';
+import type { ListRules } from '@/lib/realtime/list-pages';
+import { isLimited, noteLimit, pagesFn } from '@/lib/realtime/page-reads-loader';
 
 export type ConversationBox = 'inbox' | 'requests';
 
@@ -33,7 +33,7 @@ async function limited<T>(client: QueryClient, read: Promise<T>): Promise<T> {
 }
 
 function conversationPageFn(client: QueryClient, box: ConversationBox) {
-  return listPageFn<ConversationView, ConversationPage>({
+  const rules: ListRules<ConversationView, ConversationPage> = {
     read: (cursor, signal) =>
       limited(
         client,
@@ -50,7 +50,8 @@ function conversationPageFn(client: QueryClient, box: ConversationBox) {
         throw error;
       }
     },
-  });
+  };
+  return pagesFn(rules.read, (parts) => parts.listPageFn(rules));
 }
 
 /**
@@ -64,7 +65,7 @@ export function useConversations(
 ): UseInfiniteQueryResult<InfiniteData<ConversationPage, string | undefined>, ApiError> {
   const client = useQueryClient();
   const queryFn = useMemo(() => conversationPageFn(client, box), [client, box]);
-  const allowed = (): boolean => limitedFor(client) === 0;
+  const allowed = (): boolean => !isLimited(client);
   return useListConversationsInfinite<InfiniteData<ConversationPage, string | undefined>>(
     { box },
     {
