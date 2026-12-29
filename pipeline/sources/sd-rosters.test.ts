@@ -12,6 +12,7 @@ import {
   dolaDistricts,
   hasDistrictKindConflict,
   holderName,
+  joinColoradoDolaByLgId,
   linkSdHolders,
   parseSpdpidEntryDate,
   readDolaCounties,
@@ -26,6 +27,7 @@ import {
   sdSiteCandidates,
   siteUrl,
   spdpidRoster,
+  stopBeforeCommunityAuthorityHeading,
   termDate,
   texasCountyGeoid,
 } from './sd-rosters.ts';
@@ -1579,5 +1581,56 @@ describe('Texas alias pairs, county-suffix pass, kind guard, multi-source select
     expect(resolveTxDistrictTermEnd('2027-05')).toBeNull(); // Odd year not uniform general-law water cycle
     expect(resolveTxDistrictTermEnd('2028-03')).toBeNull(); // Non-May/Nov month
     expect(resolveTxDistrictTermEnd('2028-05-06')).toBe('2028-05-06');
+  });
+
+  it('includes the 10 verified Texas state-number/renamed aliases and joins Colorado Legacy 5,6,8,9,10,11 by LG_ID', () => {
+    const names = new Set(TX_DISTRICT_NAME_ALIASES.map((a) => a.stateName));
+    for (const expected of [
+      'NORTHLAKE WCID 1 OF DENTON COUNTY',
+      'REDBIRD RANCH WCID 2',
+      'REDBIRD RANCH WCID 3',
+      'CLOVERCREEK MUD',
+      'HARRIS-WALLER COUNTIES MUD 7',
+      'MONTGOMERY-GRIMES COUNTIES MUD 146B',
+      'TUSCOLA-TAYLOR COUNTY WCID 1',
+      'DENTON COUNTY MUD 12',
+      'COLTON MUD 2',
+      'CENTURY FARMS MUD OF COLLIN COUNTY',
+    ]) {
+      expect(names.has(expected), expected).toBe(true);
+    }
+
+    const existingCo: SdUnit[] = [
+      { key: 'census:220001', name: 'Legacy Metropolitan District No. 1', countyGeoid: '08059' },
+      { key: 'census:220007', name: 'Legacy Metropolitan District No. 7', countyGeoid: '08059' },
+      { key: 'co_dola:68141', name: 'Legacy Metropolitan District No. 5', countyGeoid: '08059' },
+    ];
+    const joined = joinColoradoDolaByLgId(
+      [
+        { lgId: '68141', name: 'Legacy Metropolitan District No. 5', countyGeoid: '08059' },
+        { lgId: '68142', name: 'Legacy Metropolitan District No. 6', countyGeoid: '08059' },
+        { lgId: '68143', name: 'Legacy Metropolitan District No. 7', countyGeoid: '08059' },
+        { lgId: '68144', name: 'Legacy Metropolitan District No. 8', countyGeoid: '08059' },
+      ],
+      existingCo,
+    );
+    expect(joined.matched.map((m) => [m.row.lgId, m.unitKey])).toEqual([
+      ['68141', 'co_dola:68141'],
+      ['68143', 'census:220007'],
+    ]);
+    expect(joined.missing.map((m) => m.lgId)).toEqual(['68142', '68144']);
+
+    const boardLines = stopBeforeCommunityAuthorityHeading([
+      'Board of Directors',
+      'Jordan Alvarez — President',
+      'Morgan Reid — Treasurer',
+      'Legacy Community Authority',
+      'Separate Authority Member — Chair',
+    ]);
+    expect(boardLines).toEqual([
+      'Board of Directors',
+      'Jordan Alvarez — President',
+      'Morgan Reid — Treasurer',
+    ]);
   });
 });

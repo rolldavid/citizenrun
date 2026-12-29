@@ -78709,3 +78709,22 @@
   notes: 'Reads June 2024, 2025, and 2026 commission minutes elected-supervisor tables (adding 3 years to the printed expiring year for the new July 1 to June 30 term) and replays subsequent resignations and appointments to unexpired elected seats in chronological order. Strictly excludes commission-appointed supervisor seats under R.S. 3:1205.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: or-voting-districts
+  kind: dataset
+  name: 'Oregon Secretary of State Voting Districts Register'
+  publisher: 'Oregon Secretary of State'
+  url: https://data.oregon.gov/resource/r7vb-b9k4.json
+  terms_url: https://www.oregon.gov/pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public open-data register of Oregon voting districts published by the Oregon Secretary of State on data.oregon.gov; reads only district names, types, and county labels to identify independent voter-elected special districts absent from the Census listing.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  fetch_class: api
+  fields: [district_name, district_type, county]
+  notes: 'Reads distinct district names and types from r7vb-b9k4, strips county numbers and notes, excludes zones, subdistricts, county parts, and county-commissioner service districts, and outputs verified missing special districts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }

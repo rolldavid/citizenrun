@@ -1795,6 +1795,102 @@ export const TX_DISTRICT_NAME_ALIASES: readonly TxDistrictNameAlias[] = Object.f
     countyGeoid: '48157',
     unitKey: 'census:253158',
   },
+  // Verified Texas state-number, renamed-board, and same-board deduplication pairs
+  {
+    stateName: 'NORTHLAKE WCID 1 OF DENTON COUNTY',
+    countyGeoid: '48121',
+    unitKey: 'census:253214',
+  },
+  {
+    stateName: 'REDBIRD RANCH WCID 2',
+    countyGeoid: '48325',
+    unitKey: 'census:250910',
+  },
+  {
+    stateName: 'REDBIRD RANCH WCID 3',
+    countyGeoid: '48325',
+    unitKey: 'census:250911',
+  },
+  {
+    stateName: 'CLOVERCREEK MUD',
+    countyGeoid: '48339',
+    unitKey: 'census:140489',
+  },
+  {
+    stateName: 'HARRIS-WALLER COUNTIES MUD 7',
+    countyGeoid: '48201',
+    unitKey: 'census:252211',
+  },
+  {
+    stateName: 'MONTGOMERY-GRIMES COUNTIES MUD 146B',
+    countyGeoid: '48339',
+    unitKey: 'census:252243',
+  },
+  {
+    stateName: 'TUSCOLA-TAYLOR COUNTY WCID 1',
+    countyGeoid: '48441',
+    unitKey: 'census:158302',
+  },
+  {
+    stateName: 'DENTON COUNTY MUD 12',
+    countyGeoid: '48121',
+    unitKey: 'census:250880',
+  },
+  {
+    stateName: 'COLTON MUD 2',
+    countyGeoid: '48339',
+    unitKey: 'census:252224',
+  },
+  {
+    stateName: 'CENTURY FARMS MUD OF COLLIN COUNTY',
+    countyGeoid: '48085',
+    unitKey: 'census:253131',
+  },
+  {
+    stateName: 'DENTON COUNTY FWSD 4-A',
+    countyGeoid: '48121',
+    unitKey: 'census:200916',
+  },
+  {
+    stateName: 'HARRIS COUNTY FWSD 1-B',
+    countyGeoid: '48201',
+    unitKey: 'census:135463',
+  },
+  {
+    stateName: 'BAMMEL UD',
+    countyGeoid: '48201',
+    unitKey: 'census:157817',
+  },
+  {
+    stateName: 'CEDAR BAYOU PARK UTLITY DISTRICT',
+    countyGeoid: '48201',
+    unitKey: 'census:157820',
+  },
+  {
+    stateName: 'RIVER PLACE LIMITED DISTRICT',
+    countyGeoid: '48453',
+    unitKey: 'census:135729',
+  },
+  {
+    stateName: 'REAGAN COUNTY WSD',
+    countyGeoid: '48383',
+    unitKey: 'census:158222',
+  },
+  {
+    stateName: 'ATHENS MWA',
+    countyGeoid: '48213',
+    unitKey: 'census:157888',
+  },
+  {
+    stateName: 'WISE COUNTY WSD',
+    countyGeoid: '48497',
+    unitKey: 'census:135767',
+  },
+  {
+    stateName: 'LAKEHAVEN MUD OF COLLIN COUNTY',
+    countyGeoid: '48085',
+    unitKey: 'census:248089',
+  },
 ]);
 
 const TX_ALIAS_INDEX: ReadonlyMap<string, readonly TxDistrictNameAlias[]> = (() => {
@@ -2425,4 +2521,88 @@ export async function loadDolaDistricts(
     await newestFile(ctx, DOLA_DATASET, DOLA_BASE_URL, DOLA_FILES.counties),
   );
   return dolaDistricts({ governments, counties });
+}
+
+export type CoDolaLgBasicRow = {
+  readonly lgId: string;
+  readonly name: string;
+  readonly prevName?: string | null;
+  readonly status?: string | null;
+  readonly districtType?: string | null;
+  readonly countyGeoid?: string | null;
+};
+
+/**
+ * Joins Colorado DOLA `lgbasic.csv` rows to existing Colorado units by `LG_ID` (from `co_dola:<id>`
+ * keys), current name, and `PREV_NAME` before surfacing genuinely missing numbered sister districts
+ * (such as Legacy Metropolitan Districts 5, 6, 8, 9, 10, and 11). Never drops an inactive district
+ * because Colorado law keeps its elections under C.R.S. 32-1-104(4).
+ */
+export function joinColoradoDolaByLgId(
+  rows: readonly CoDolaLgBasicRow[],
+  existingUnits: readonly SdUnit[],
+): {
+  readonly matched: readonly { readonly row: CoDolaLgBasicRow; readonly unitKey: string }[];
+  readonly missing: readonly CoDolaLgBasicRow[];
+} {
+  const byLgId = new Map<string, SdUnit>();
+  const byName = new Map<string, SdUnit[]>();
+  for (const unit of existingUnits) {
+    if (unit.key.startsWith('co_dola:')) {
+      byLgId.set(unit.key.slice('co_dola:'.length), unit);
+    }
+    const nk = districtNameKey(unit.name);
+    if (nk !== '') {
+      byName.set(nk, [...(byName.get(nk) ?? []), unit]);
+    }
+  }
+
+  const matched: { readonly row: CoDolaLgBasicRow; readonly unitKey: string }[] = [];
+  const missing: CoDolaLgBasicRow[] = [];
+  const seenLgIds = new Set<string>();
+
+  for (const row of rows) {
+    const lgId = row.lgId.trim();
+    if (lgId === '' || seenLgIds.has(lgId)) continue;
+    seenLgIds.add(lgId);
+
+    const direct = byLgId.get(lgId);
+    if (direct !== undefined) {
+      matched.push({ row, unitKey: direct.key });
+      continue;
+    }
+
+    const nameCandidates = [
+      ...(byName.get(districtNameKey(row.name)) ?? []),
+      ...(row.prevName ? (byName.get(districtNameKey(row.prevName)) ?? []) : []),
+    ];
+    const compatible =
+      row.countyGeoid !== undefined && row.countyGeoid !== null
+        ? nameCandidates.filter((u) => u.countyGeoid === null || u.countyGeoid === row.countyGeoid)
+        : nameCandidates;
+    const uniqueMatches = [...new Map(compatible.map((u) => [u.key, u])).values()];
+    if (uniqueMatches.length === 1 && uniqueMatches[0] !== undefined) {
+      matched.push({ row, unitKey: uniqueMatches[0].key });
+    } else if (uniqueMatches.length === 0) {
+      missing.push(row);
+    }
+  }
+
+  return { matched, missing };
+}
+
+const COMMUNITY_AUTHORITY_HEADING_RE = /\bcommunity\s+authority\b/iu;
+
+/**
+ * Truncates shared Colorado metropolitan-district family board text before any
+ * `Community Authority` heading so member names belonging to a separate authority board are never
+ * mixed into numbered sister district boards (e.g. Legacy Metropolitan Districts 1-12).
+ */
+export function stopBeforeCommunityAuthorityHeading(lines: readonly string[]): readonly string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    if (COMMUNITY_AUTHORITY_HEADING_RE.test(line)) break;
+    out.push(line);
+  }
+  return out;
 }

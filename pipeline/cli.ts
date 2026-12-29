@@ -367,6 +367,12 @@ import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
+import {
+  WEEKLY_SWEEP_SHARD_COUNT,
+  parseKnownSweepAddressesCsv,
+  parseNewSweepAddressesCsv,
+  selectWeeklySweepShard,
+} from './ops/collection/weekly-sweep.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import {
   DEFAULT_LOOKAHEAD_DAYS,
@@ -6736,6 +6742,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
     promoteCommand(),
+    weeklySweepCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
@@ -7748,6 +7755,48 @@ function spikeFecSelftestCommand(): Command {
         );
       }
       return result.exitCode;
+    },
+  };
+}
+
+const WEEKLY_SWEEP_USAGE =
+  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>]';
+
+function weeklySweepCommand(): Command {
+  return {
+    name: 'weekly-sweep',
+    usage: WEEKLY_SWEEP_USAGE,
+    needsFetcher: () => false,
+    runWithoutEnv(args) {
+      const inputPath = args.flags.get('input');
+      const newInputPath = args.flags.get('new-input');
+      const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
+      const shardRaw = args.flags.get('shard');
+      const shard =
+        shardRaw === undefined
+          ? new Date(`${day}T00:00:00.000Z`).getUTCDay()
+          : Number.parseInt(shardRaw, 10);
+      if (
+        inputPath === undefined ||
+        !existsSync(inputPath) ||
+        !Number.isInteger(shard) ||
+        shard < 0 ||
+        shard >= WEEKLY_SWEEP_SHARD_COUNT
+      ) {
+        console.error(`usage: pnpm run pipeline ${WEEKLY_SWEEP_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const targets = [
+        ...parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8')),
+        ...(newInputPath !== undefined && existsSync(newInputPath)
+          ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'))
+          : []),
+      ].filter((t) => args.states === null || args.states.includes(t.state));
+      const plan = selectWeeklySweepShard({ day, shard, targets });
+      console.log(
+        `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} selected=${String(plan.selected.length)} total=${String(plan.totalInput)} excluded_static=${String(plan.excludedStatic)} deferred_turnover=${String(plan.deferredTurnover)}`,
+      );
+      return Promise.resolve(0);
     },
   };
 }
