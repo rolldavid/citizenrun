@@ -394,6 +394,8 @@ export const pushTokens = pgTable(
     sessionId: uuid('session_id').notNull(),
     platform: text('platform').notNull(),
     timezone: text('timezone'),
+    /** The app's version when it registered; null for one from before the column. */
+    clientVersion: text('client_version'),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'date' })
       .notNull()
       .defaultNow(),

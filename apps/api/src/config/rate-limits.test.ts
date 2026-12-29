@@ -277,6 +277,18 @@ describe('rate-limit policies', () => {
       'messages.write': [
         { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
       ],
+      'rooms.read': [
+        { subject: 'user', action: 'roomr', limit: 240, window: '1m', store: 'db' },
+        {
+          subject: 'ip',
+          action: 'room_door',
+          limit: 60,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+      ],
+      'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
       'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
@@ -295,6 +307,10 @@ describe('rate-limit policies', () => {
     expect(
       Object.keys(RATE_LIMIT_POLICIES).filter((name) => name.startsWith('recordAdmin.')),
     ).toEqual([]);
+  });
+
+  it("a member's reading of a chat takes nothing from the day's allowance of public pages", () => {
+    expect(dailyReadsOf('rooms.read')).toBeNull();
   });
 
   it('the reply policy is 20 an hour per user', () => {

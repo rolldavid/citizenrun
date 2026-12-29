@@ -140,6 +140,7 @@ export const ERROR_CODES = {
   not_a_request: { status: 409, message: 'The conversation is not a request.' },
   request_text_only: { status: 422, message: 'Requests carry text only.' },
   shared_item_unavailable: { status: 422, message: 'The shared item is not available.' },
+  membership_changed: { status: 409, message: 'The membership is not the one named.' },
   snapshot_expired: {
     status: 409,
     message: "The feed snapshot is gone, expired or not the caller's.",

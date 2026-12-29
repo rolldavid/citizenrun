@@ -256,6 +256,8 @@ describe('the queue registry', () => {
       'records.poll': ['singleton', 60, 900, 300, null],
       'records.load': ['singleton', 300, 3600, 14400, 60],
       'record-notices.send': ['singleton', 300, 3600, 3600, 60],
+      'rooms.sweep-joins': ['stately', 60, 600, 120, null],
+      'rooms.reconcile': ['stately', 300, 3600, 900, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -772,6 +774,8 @@ describe('the queue registry', () => {
         ['S-ai.ledger-sync', '20 * * * *', 'skip'],
         ['S-suggestions.build', '20 9 * * *', 'once'],
         ['S-affinity.decay', '25 10 * * *', 'once'],
+        ['S-rooms.sweep-joins', '* * * * *', 'skip'],
+        ['S-rooms.reconcile', '55 7 * * *', 'skip'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-ml.export', '30 10 * * 0', 'once'],
@@ -1096,6 +1100,8 @@ describe('the account job queues and schedules', () => {
         'record-reports.export',
         'record-reports.sla',
         'records.poll',
+        'rooms.reconcile',
+        'rooms.sweep-joins',
         'score.issues',
         'score.offices',
         'sitemap.build',

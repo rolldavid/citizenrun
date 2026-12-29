@@ -389,6 +389,7 @@ describe('ExportFile', () => {
     helpOffersMade: [],
     recordReportsFiled: [],
     repliesWritten: [],
+    rooms: [],
   };
 
   it('ExportFile holds its sections', () => {
@@ -418,6 +419,7 @@ describe('ExportFile', () => {
       'helpOffersMade',
       'recordReportsFiled',
       'repliesWritten',
+      'rooms',
     ]);
     expect(Object.keys(ExportFileSchema.shape.account.shape)).not.toContain('calendarTokenHash');
     const result = ExportFileSchema.safeParse(EMPTY_FILE);

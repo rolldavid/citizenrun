@@ -81,7 +81,7 @@ function mapError(deps: Deps, error: Error, c: Context<RouterEnv>): Mapped {
   return { code: isDatabaseBusy(error) ? 'unavailable' : 'internal', fields: {} };
 }
 
-// The wait of a 429: the error's own, else the one the chain put on the context.
+// How long to wait: the error's own word, else the one the chain put on the context for a 429.
 function retryAfterOf(error: Error, c: Context<RouterEnv>): number | null {
   if (error instanceof ApiError && error.retryAfterSeconds !== null) {
     return error.retryAfterSeconds;
@@ -103,7 +103,8 @@ function answer(
       'Content-Type': JSON_CONTENT_TYPE,
       'Cache-Control': NO_STORE,
     };
-    if (status === 429 && retryAfterSeconds !== null) {
+    // Of a 503 only when the service itself said how long: a busy room does.
+    if ((status === 429 || status === 503) && retryAfterSeconds !== null) {
       headers['Retry-After'] = String(retryAfterSeconds);
     }
     return c.json(envelope(code, fields), status, headers);

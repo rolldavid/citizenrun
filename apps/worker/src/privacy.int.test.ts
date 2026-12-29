@@ -2548,6 +2548,14 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     reason:
       'idle unless an admin starts a run; its own suite puts the marker in every address of the private list and scans the logs, the job table and record_notices',
   },
+  'rooms.sweep-joins': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; its one log line carries counts only, and its own suite looks for the ids of the accounts and offices in the logs`,
+  },
+  'rooms.reconcile': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it counts members, and its one log line carries a count only`,
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LIMITS } from '../policy/limits.ts';
 import { EmailAddressSchema } from './auth.ts';
+import { FollowChatSchema } from './discussions.ts';
 
 // The request schemas of the `people` area.
 
@@ -70,16 +71,16 @@ export const SetPersonPhotoParamsSchema = z
 
 export type SetPersonPhotoParams = z.infer<typeof SetPersonPhotoParamsSchema>;
 
-/** The answer of E-PPL-03. */
+/** The answer of E-PPL-03. `chat` is the viewer's own state in the person's discussion, if known. */
 export const FollowPersonResponseSchema = z
-  .object({ following: z.literal(true) })
+  .object({ following: z.literal(true), chat: FollowChatSchema.optional() })
   .meta({ id: 'FollowPersonResponse' });
 
 export type FollowPersonResponse = z.infer<typeof FollowPersonResponseSchema>;
 
-/** The answer of E-PPL-04. */
+/** The answer of E-PPL-04. `chat` as after a follow: an unfollow leaves the chat as it is. */
 export const UnfollowPersonResponseSchema = z
-  .object({ following: z.literal(false) })
+  .object({ following: z.literal(false), chat: FollowChatSchema.optional() })
   .meta({ id: 'UnfollowPersonResponse' });
 
 export type UnfollowPersonResponse = z.infer<typeof UnfollowPersonResponseSchema>;

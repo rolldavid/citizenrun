@@ -21,6 +21,9 @@ export const APP_FLAG_KEYS = [
   'disclosures_on',
   'lobbying_on',
   'shares_open',
+  'room_joins_open',
+  'room_sends_open',
+  'room_files_open',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -40,6 +43,9 @@ export const KILL_SWITCH_KEYS = [
   'disclosures_on',
   'lobbying_on',
   'shares_open',
+  'room_joins_open',
+  'room_sends_open',
+  'room_files_open',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 
