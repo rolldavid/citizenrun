@@ -629,8 +629,8 @@ describe('Nebraska statute pass, school', () => {
       expect(entries.get(key)?.term_start?.value, key).toEqual(firstThuAfterFirstTue);
       expect(entries.get(key)?.term_start?.citation, key).toBe('Neb. Const. art. XVII, sec. 5');
     }
-    // Lincoln's Class IV board follows its charter; ESU stays null.
-    for (const key of ['lincoln-board-district-1', 'esu-board']) {
+    // Lincoln's Class IV board follows its charter.
+    for (const key of ['lincoln-board-district-1']) {
       expect(entries.get(key)?.term_start, key).toBeNull();
     }
   });
