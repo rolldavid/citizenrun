@@ -103,6 +103,17 @@ it('a press whose code is gone with an older release stays kept, and the page lo
   expect(code.performed).toEqual([]);
 });
 
+it('while the page is about to load again, nothing starts the press a second time', async () => {
+  pressAndSignIn('/');
+  const client = new QueryClient();
+  await runPendingAction(fixtureMe(), client);
+  // The old page still stands, and the person's own record changes on it.
+  await runPendingAction(fixtureMe(), client);
+  expect(reloads()).toHaveLength(1);
+  expect(pendingActionResult()).toBeNull();
+  expect(keptPendingAction()).toMatchObject({ action: ACTION });
+});
+
 it('the page is not loaded again under a person who has gone on, who only hears of it', async () => {
   pressAndSignIn(PAGE);
   const run = runPendingAction(fixtureMe(), new QueryClient());

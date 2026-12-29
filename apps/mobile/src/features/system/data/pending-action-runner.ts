@@ -48,6 +48,12 @@ let running = false;
 // The kept press whose code is on its way, by the instant it was made.
 let loadingFor: string | null = null;
 
+function stopLoading(record: PendingActionRecord): void {
+  if (loadingFor === record.savedAt) {
+    loadingFor = null;
+  }
+}
+
 async function finish(
   record: PendingActionRecord,
   path: Href,
@@ -130,15 +136,14 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   if (!code.ok) {
     code = await loadCode();
   }
-  if (loadingFor === record.savedAt) {
-    loadingFor = null;
-  }
   // Another press is kept by now, or none.
   if (keptPendingAction()?.savedAt !== record.savedAt) {
+    stopLoading(record);
     return;
   }
   // Who pressed is not here any more.
   if (getSessionPresence() !== 'present') {
+    stopLoading(record);
     dropPendingAction();
     return;
   }
@@ -146,8 +151,10 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   const here = currentPath();
   const hasStayed = here === path || here === from;
   if (!code.ok && hasStayed && onlineManager.isOnline() && links.reloadOnce('chunk_error')) {
+    // This page runs on until the new one answers: the press stays marked, so it does not start again.
     return;
   }
+  stopLoading(record);
   dropPendingAction();
   if (code.ok) {
     await finish(record, path, client, from);
