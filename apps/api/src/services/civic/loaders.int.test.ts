@@ -43,6 +43,7 @@ import type { CandidacyStatus, OfficeWinLine } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { addNoVoteColumn } from '../../testing/no-vote-column.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { listMyBookmarks } from '../offices/list-my-bookmarks.ts';
 import { buildWinLineMoney } from '../offices/win-path-money.ts';
@@ -1535,8 +1536,12 @@ describe('loadResultViews', () => {
 
   it('a result says the law of a race without a vote once the column stands', async () => {
     const db = testApp.deps.db;
-    await db.execute(sql`alter table results add column if not exists no_vote jsonb`);
+    const putBack = await addNoVoteColumn(db);
     try {
+      // Where the column stands already, putting the table back leaves it: the rows below need it.
+      await (
+        await addNoVoteColumn(db)
+      )();
       const { id: districtId } = await insertDistrict(db);
       const office = await insertOffice(db, { districtId });
       const stored = async (electionDate: string, noVote: unknown) => {
@@ -1568,7 +1573,7 @@ describe('loadResultViews', () => {
       expect(lines.map(({ parsed }) => parsed['resultId'])).toEqual([bad]);
       expect(lines[0]?.raw).not.toContain('Fixture');
     } finally {
-      await db.execute(sql`alter table results drop column no_vote`);
+      await putBack();
     }
   });
 
