@@ -2,7 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { closingLineText, closingRowText } from './deadline-line';
+import { closingLineText, closingPartText, closingRowText } from './deadline-line';
 import type { ClosingInput } from './deadline-line';
 
 // The two functions are pure and live in the component's file. The parts that draw the line load
@@ -55,12 +55,12 @@ describe('the closing texts', () => {
       closingRowText(NONE, t),
     ];
     expect(texts).toEqual([
-      'closes Fri, Nov 27',
-      'closes Fri, Nov 27 at 5:00 pm Pacific',
-      'opens Mon, Nov 23',
-      'closed Fri, Nov 6',
-      'filing deadline not known yet',
-      'next election not known yet',
+      'Closes Fri, Nov 27',
+      'Closes Fri, Nov 27 at 5:00 pm Pacific',
+      'Opens Mon, Nov 23',
+      'Closed Fri, Nov 6',
+      'Filing deadline not known yet',
+      'Next election not known yet',
     ]);
     // A row never counts the days: it says the date.
     for (const text of texts) {
@@ -70,12 +70,21 @@ describe('the closing texts', () => {
     expect(closingRowText(OPEN, t)).not.toContain(' at ');
   });
 
+  it('the same words after others in one line begin with a small letter', () => {
+    for (const input of [OPEN, OPEN_AT, NOT_OPEN, CLOSED, UNKNOWN, NONE]) {
+      const alone = closingRowText(input, t);
+      expect(alone).toMatch(/^[A-Z]/u);
+      expect(closingPartText(input, t)).toBe(alone.charAt(0).toLowerCase() + alone.slice(1));
+    }
+  });
+
   it('a dated state needs its date', () => {
     for (const state of ['open', 'not_open', 'closed'] as const) {
       for (const time of [null, '5:00 pm Pacific']) {
         const input: ClosingInput = { state, date: null, time };
         expect(() => closingLineText(input, t), state).toThrow(RangeError);
         expect(() => closingRowText(input, t), state).toThrow(RangeError);
+        expect(() => closingPartText(input, t), state).toThrow(RangeError);
       }
     }
     // The two states with no date to say take none.

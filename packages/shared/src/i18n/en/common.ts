@@ -155,15 +155,10 @@ export const common = {
       webAlternative:
         'Push notifications come to the phone app. On the web, get deadline reminders by email.',
     },
+    // The words of what an add came to, and of the dates that stay, load with what says them
+    // (`on-demand/common.ts`).
     calendar: {
       add: 'Add to calendar',
-      added_one: 'Added {{count}} date to your calendar.',
-      added_other: 'Added {{count}} dates to your calendar.',
-      noUpdatesIos:
-        "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
-      blocked:
-        'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
-      failed: "We couldn't add the dates. Try again, or download the calendar file.",
       download: 'Download calendar file',
       subscribe: 'Subscribe to your deadlines',
       subscribeNote:
@@ -477,7 +472,21 @@ export const common = {
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
       none: 'Next election not known yet.',
     },
+    // A line of its own under a row's words.
     closingRow: {
+      closes: 'Closes {{date}}',
+      closesAt: 'Closes {{date}} at {{time}}',
+      opens: 'Opens {{date}}',
+      closed: 'Closed {{date}}',
+      unknown: 'Filing deadline not known yet',
+      none: 'Next election not known yet',
+      ended: 'Government ended {{date}}',
+      retired: 'No longer listed',
+      caucus: 'Filled at a party caucus',
+      partyMeeting: 'Filled at a party meeting',
+    },
+    // The same words after others in one line.
+    closingPart: {
       closes: 'closes {{date}}',
       closesAt: 'closes {{date}} at {{time}}',
       opens: 'opens {{date}}',
@@ -485,6 +494,9 @@ export const common = {
       unknown: 'filing deadline not known yet',
       none: 'next election not known yet',
       ended: 'government ended {{date}}',
+      retired: 'no longer listed',
+      caucus: 'filled at a party caucus',
+      partyMeeting: 'filled at a party meeting',
     },
     actions: {
       run: 'Run',

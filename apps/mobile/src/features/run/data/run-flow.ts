@@ -3,7 +3,6 @@ import type { DeclarationView } from '@citizenrun/shared';
 import {
   getDeclaration,
   getGetDeclarationQueryKey,
-  getGetMeQueryKey,
   getGetOfficeQueryKey,
   getListMyDeclarationsInfiniteQueryKey,
   getListMyDeclarationsQueryKey,
@@ -26,7 +25,9 @@ import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
 
-import { forgetDeclaration, forgetRunEvents } from './forget-declaration';
+import { forgetDeclaration } from './forget-declaration';
+import { removeRunDates } from './left-dates';
+import { personOf } from './same-person';
 
 // What happens between a yes and the plan. The one place in the app that sends E-RUN-01.
 
@@ -68,11 +69,6 @@ function planHref(ask: RunAsk): string {
   return `/office/${ask.office.slug}/run`;
 }
 
-/** The record of who is here: another one later is another person. */
-function personOf(client: QueryClient): Query | undefined {
-  return client.getQueryCache().find({ queryKey: getGetMeQueryKey() });
-}
-
 /** Runs the server was asked to drop and gave no answer about, each with the person who asked. */
 const unanswered = new Map<string, { run: DeclarationView; person: Query | undefined }>();
 /** Asks that sent a run and got no answer. */
@@ -82,13 +78,14 @@ const newAsks = new WeakSet<RunAsk>();
 /** Runs whose start was reported already, by the id of the declaration. */
 const reported = new Set<string>();
 
-function forgetRun(run: DeclarationView, client: QueryClient): Promise<void> {
+/** What the app shows of a dropped run. Its dates in the phone's calendar go by removeRunDates. */
+function forgetRun(run: DeclarationView, client: QueryClient): void {
   unanswered.delete(run.id);
-  return forgetDeclaration(
-    client,
-    { declarationId: run.id, officeId: run.office.id, officeSlug: run.office.slug },
-    holdSession(),
-  );
+  forgetDeclaration(client, {
+    declarationId: run.id,
+    officeId: run.office.id,
+    officeSlug: run.office.slug,
+  });
 }
 
 /** Clears what this device keeps of the runs that turn out to be dropped. */
@@ -97,12 +94,12 @@ function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient)
     if (person !== personOf(client)) {
       unanswered.delete(run.id);
     } else if (!left.some((other) => other.id === run.id)) {
+      void removeRunDates(run, holdSession());
       if (left.some((other) => other.office.id === run.office.id)) {
         // The person runs for the office again, so it stays as it is.
         unanswered.delete(run.id);
-        void forgetRunEvents(run.id);
       } else {
-        void forgetRun(run, client);
+        forgetRun(run, client);
       }
     }
   }
@@ -313,10 +310,12 @@ async function dropOne(
 
   const sent = await attempt(() => withdrawDeclaration(run.id, acrossSessionsInit({})));
   const code = sent.ok ? null : failureCode(sent.failure);
+  if (code === null || code === 'not_found') {
+    // The run is over whoever is here by now.
+    void removeRunDates(run, stillThem);
+  }
   if (!stillThem()) {
     endRun(ask);
-    // The run has ended: its dates leave the phone, whoever is here now.
-    if (code === null || code === 'not_found') await forgetRunEvents(run.id);
     return;
   }
   let after: readonly DeclarationView[] | null = null;
@@ -333,7 +332,7 @@ async function dropOne(
       ask,
       before.filter((other) => !isIt(other)),
     );
-    await forgetRun(run, client);
+    forgetRun(run, client);
     return;
   }
   if (after !== null && !after.some(isIt)) {
@@ -402,12 +401,12 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
       acrossSessionsInit({}),
     ),
   );
+  if (sent.ok && dropped !== undefined && apiResponseStatus(sent.value) === 201) {
+    // The dropped run is over whoever is here by now.
+    void removeRunDates(dropped, stillThem);
+  }
   if (!stillThem()) {
     endRun(ask);
-    // The run it took the place of has ended: its dates leave the phone, whoever is here now.
-    if (sent.ok && dropped !== undefined && apiResponseStatus(sent.value) === 201) {
-      await forgetRunEvents(dropped.id);
-    }
     return;
   }
   if (sent.ok) {
@@ -426,7 +425,7 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
       showPlanInstead(ask, declaration, client);
     }
     if (isNew && dropped !== undefined) {
-      await forgetRun(dropped, client);
+      forgetRun(dropped, client);
     } else if (unanswered.size > 0) {
       await readRuns(client);
     }

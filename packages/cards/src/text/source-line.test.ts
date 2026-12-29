@@ -53,6 +53,7 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     placeholder: false,
     completeness: null,
     partisan: null,
+    partySelection: null,
     seats: 1,
     seatsKnown: true,
     bodySize: null,

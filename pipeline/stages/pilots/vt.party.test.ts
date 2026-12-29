@@ -211,7 +211,7 @@ describe('Vermont party family', () => {
           'party-committee',
           1,
           2,
-          'caucus',
+          'party_meeting',
           `county_approx:${key ?? ''}`,
           true,
         ],
@@ -242,9 +242,11 @@ describe('Vermont party family', () => {
         const offices = officesOf(run, `party:VT:${geoid}:${key}`);
         expect(offices).toHaveLength(2);
         for (const office of offices) {
-          expect(office.party_selection).toBe('caucus');
+          // The caucus elects the town committee, whose first meeting elects the county's members.
+          const town = office.office_type_id === 'party-precinct-committee';
+          expect(office.party_selection).toBe(town ? 'caucus' : 'party_meeting');
           expect(office.field_meta['party_selection']?.rule_citation).toBe(
-            '17 V.S.A. § 2304(a)(1)',
+            town ? '17 V.S.A. § 2304(a)(1)' : '17 V.S.A. § 2305(a)(2)',
           );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
@@ -391,7 +393,12 @@ describe('Vermont statute pass, party', () => {
           offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]),
           jurisdiction,
         ).toEqual([
-          [`${county} ${label} Party County Committee Member`, 'party-committee', 2, 'caucus'],
+          [
+            `${county} ${label} Party County Committee Member`,
+            'party-committee',
+            2,
+            'party_meeting',
+          ],
           [
             `${county} ${label} Party Town Committee Member`,
             'party-precinct-committee',

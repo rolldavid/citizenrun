@@ -11753,6 +11753,9 @@
               "null"
             ]
           },
+          "partySelection": {
+            "$ref": "#/components/schemas/PartySelection"
+          },
           "seats": {
             "type": "integer"
           },
@@ -12292,9 +12295,6 @@
               "string",
               "null"
             ]
-          },
-          "partySelection": {
-            "$ref": "#/components/schemas/PartySelection"
           },
           "eligibility": {
             "type": [
@@ -13403,6 +13403,12 @@
               "electionDateMeta": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "otherDateMetas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldMeta"
+                }
+              },
               "people": {
                 "type": "array",
                 "items": {
@@ -13467,6 +13473,7 @@
             "required": [
               "electionDate",
               "electionDateMeta",
+              "otherDateMetas",
               "people",
               "peopleCount"
             ]
@@ -13638,6 +13645,7 @@
           "placeholder",
           "completeness",
           "partisan",
+          "partySelection",
           "seats",
           "seatsKnown",
           "bodySize",
@@ -13704,7 +13712,6 @@
           "contactPoints",
           "electionOffice",
           "voterInfoUrl",
-          "partySelection",
           "eligibility",
           "budget",
           "powers",
@@ -14122,6 +14129,9 @@
               "boolean",
               "null"
             ]
+          },
+          "partySelection": {
+            "$ref": "#/components/schemas/PartySelection"
           },
           "seats": {
             "type": "integer"
@@ -14546,6 +14556,7 @@
           "placeholder",
           "completeness",
           "partisan",
+          "partySelection",
           "seats",
           "seatsKnown",
           "bodySize",
@@ -19841,6 +19852,32 @@
           "credential"
         ]
       },
+      "ResultNoVote": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "law": {
+            "type": "string"
+          },
+          "lawUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "seats",
+          "law",
+          "lawUrl"
+        ]
+      },
       "ResultView": {
         "type": "object",
         "properties": {
@@ -19985,6 +20022,9 @@
               "yesPct",
               "retained"
             ]
+          },
+          "noVote": {
+            "$ref": "#/components/schemas/ResultNoVote"
           }
         },
         "required": [
@@ -20003,7 +20043,8 @@
           "certified",
           "sourceUrl",
           "checkedAt",
-          "retention"
+          "retention",
+          "noVote"
         ]
       },
       "RollCallKind": {

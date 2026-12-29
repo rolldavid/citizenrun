@@ -19994,6 +19994,9 @@ party_committee:
   offices:
     - key: county-executive-committee
       office_type: party-committee
+      # G.S. 163-99 gives parties the use of public buildings for their meetings; chapter 163 does not
+      # say how a county executive committee is chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} County Executive Committee'
       seats:

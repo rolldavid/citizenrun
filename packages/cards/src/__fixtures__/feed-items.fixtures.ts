@@ -111,7 +111,7 @@ export const FEED_ITEM_FIXTURES: Readonly<
     type: 'office_share',
     post: OFFICE_SHARE,
   },
-  // Nobody ran last time and filing is thirty days off: the one item here with a sticker to draw.
+  // Nobody else ran last time and filing is thirty days off: the one item here with a sticker to draw.
   run_against: {
     ...common(3, `office:${fixtureUuid(1)}`),
     type: 'run_against',

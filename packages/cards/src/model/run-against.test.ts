@@ -438,6 +438,28 @@ describe('altText', () => {
     expect(sentences({ filingDeadline: null, filingStatus: 'no_election' }).at(-1)).toBe(
       'Next election not known yet.',
     );
+    const seat = {
+      filingDeadline: null,
+      filingStatus: 'no_election',
+      nextElection: null,
+    } as const;
+    expect(sentences({ ...seat, retiredAt: '2026-10-01T00:00:00.000Z' }).at(-1)).toBe(
+      'This office is no longer listed.',
+    );
+    expect(sentences({ ...seat, partySelection: 'caucus' }).at(-1)).toBe(
+      'Filled at a party caucus, not by filing.',
+    );
+    expect(sentences({ ...seat, partySelection: 'party_meeting' }).at(-1)).toBe(
+      'Filled at a party meeting, not by filing.',
+    );
+    // With an election on file only the closing date is not known.
+    expect(
+      sentences({
+        filingDeadline: null,
+        filingStatus: 'dates_not_known',
+        partySelection: 'party_meeting',
+      }).at(-1),
+    ).toBe('Filing deadline not known yet.');
   });
 });
 

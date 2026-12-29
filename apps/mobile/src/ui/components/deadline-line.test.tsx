@@ -94,11 +94,11 @@ describe('DeadlineLine', () => {
       expect(ALL[state].testID, state).toBe(`gallery.deadline-line-${kebab(state)}`);
     }
     expect(STATES.card.text).toBe('Filing closes Fri, Nov 27. Confirm with your election office.');
-    expect(STATES.row.text).toBe('closes Fri, Nov 27');
-    expect(STATES.rowAt.text).toBe('closes Fri, Nov 27 at 5:00 pm Pacific');
+    expect(STATES.row.text).toBe('Closes Fri, Nov 27');
+    expect(STATES.rowAt.text).toBe('Closes Fri, Nov 27 at 5:00 pm Pacific');
     expect(STATES.rowFlag.flagLabel).toBe('5 days to file');
-    expect(STATES.rowFlag.text).toBe('closes Fri, Nov 20');
-    expect(STATES.rowNone.text).toBe('next election not known yet');
+    expect(STATES.rowFlag.text).toBe('Closes Fri, Nov 20');
+    expect(STATES.rowNone.text).toBe('Next election not known yet');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -130,9 +130,9 @@ describe('DeadlineLine', () => {
     }
     // The id is the caller's to give: a line without one draws none.
     cleanup();
-    renderWithProviders(<DeadlineLine variant="row" text="closes Fri, Nov 27" />);
+    renderWithProviders(<DeadlineLine variant="row" text="Closes Fri, Nov 27" />);
     expect(document.querySelectorAll('[data-testid]')).toHaveLength(0);
-    expect(screen.getByText('closes Fri, Nov 27')).toBeDefined();
+    expect(screen.getByText('Closes Fri, Nov 27')).toBeDefined();
   });
 
   it('respects reduced motion', () => {
@@ -178,7 +178,7 @@ describe('DeadlineLine', () => {
     for (const theme of ['light', 'dark'] as const) {
       const line = draw(STATES.rowFlag, { theme });
       const flag = screen.getByText('5 days to file');
-      const date = screen.getByText('closes Fri, Nov 20');
+      const date = screen.getByText('Closes Fri, Nov 20');
       // The flag, then the date, 8 points apart in a row that wraps.
       expect(
         flag.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -197,7 +197,7 @@ describe('DeadlineLine', () => {
     }
     // A row with no flag is its date alone.
     const plain = draw(STATES.row);
-    expect(plain.textContent).toBe('closes Fri, Nov 27');
+    expect(plain.textContent).toBe('Closes Fri, Nov 27');
     expect(plain.children).toHaveLength(0);
   });
 });

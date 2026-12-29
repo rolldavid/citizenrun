@@ -95,6 +95,12 @@ party_committee:
     # delegates present from that county): no per_precinct, so one office per county and party.
     - key: 'state-convention-delegate'
       office_type: 'party-precinct-committee'
+      # The block's sentence is about the committee; the Secretary of State says the same of the delegates.
+      selection:
+        value: 'primary_ballot'
+        source_url: 'https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026-offices-to-be-filled.aspx'
+        quote: 'Republican Party will elect their delegates/alternates at the Primary Election'
+        citation: 'South Dakota Secretary of State, Offices to be Filled in 2026'
       applies_to: null
       title: '{jurisdiction} Delegate to the State Convention'
       seats:

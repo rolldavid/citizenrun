@@ -135,10 +135,12 @@ describe('the office top', () => {
     };
     expect(layoutOfficeTop(ended, 590).holder).toEqual({ line1: null, line2: null });
     // A sticker stands in the first line's place: the second would mean nothing under it.
-    expect(layoutOfficeTop(ended, Infinity, { x: 66, y: 478, text: 'NOBODY RAN' }).holder).toEqual({
-      line1: null,
-      line2: null,
-    });
+    expect(layoutOfficeTop(ended, Infinity, { x: 66, y: 478, text: 'UNCONTESTED' }).holder).toEqual(
+      {
+        line1: null,
+        line2: null,
+      },
+    );
     expect(layoutOfficeTop(ended, Infinity).holder).toEqual({
       line1: { text: 'Term ended', baseline: 512 },
       line2: { text: 'successor not confirmed', baseline: 560 },

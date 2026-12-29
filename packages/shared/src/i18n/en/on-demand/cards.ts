@@ -53,8 +53,8 @@ export const cards = {
     resultWonBy_other: '{{office}}, {{place}}: won by {{count, number}} votes on {{date}}.',
     resultDecided_one: '{{office}}, {{place}}: decided by {{count, number}} vote on {{date}}.',
     resultDecided_other: '{{office}}, {{place}}: decided by {{count, number}} votes on {{date}}.',
-    resultUnopposed: '{{winner}} won {{office}}, {{place}}, with no opponent on {{date}}.',
-    resultUnopposedBy: '{{office}}, {{place}}: nobody else ran on {{date}}.',
+    resultUnopposed: '{{winner}} won {{office}}, {{place}}, on {{date}}. The race was uncontested.',
+    resultUnopposedBy: '{{office}}, {{place}}: the race on {{date}} was uncontested.',
     resultKept:
       '{{office}}, {{place}}: voters kept the holder in office on {{date}}, with {{share}} yes.',
     resultKeptNoShare: '{{office}}, {{place}}: voters kept the holder in office on {{date}}.',
@@ -146,7 +146,7 @@ export const cards = {
     kept: 'Kept in office.',
     notKept: 'Not kept in office.',
     yesShare: '{{share}} voted yes',
-    unopposed: 'Nobody else ran.',
+    unopposed: 'The race was uncontested.',
     changed: 'Corrected since this was shared.',
     // A fact that is held back while it is checked: the fact is named, never the person.
     checkingVote: 'We are checking this vote record.',

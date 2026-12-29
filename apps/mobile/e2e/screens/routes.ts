@@ -4221,6 +4221,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-no-vote-held',
+    path: '/dev/screens/office-slug/officeNoVoteHeld',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-result-seats',
     path: '/dev/screens/office-slug/officeResultSeats',
     auth: 'none',
@@ -4578,6 +4583,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-calendar-blocked',
     path: '/dev/screens/office-slug-run/runPlanCalendarBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-partial',
+    path: '/dev/screens/office-slug-run/runPlanCalendarPartial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-unchecked',
+    path: '/dev/screens/office-slug-run/runPlanCalendarUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-changed',
+    path: '/dev/screens/office-slug-run/runPlanCalendarChanged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-already',
+    path: '/dev/screens/office-slug-run/runPlanCalendarAlready',
     auth: 'none',
   },
   {
@@ -8558,6 +8583,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-president',
     path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president-next-vote',
+    path: '/dev/screens/office-slug/officePresidentNextVote',
     auth: 'none',
   },
   {

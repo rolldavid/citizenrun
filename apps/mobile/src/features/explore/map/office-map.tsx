@@ -113,6 +113,7 @@ import { mapKnowsNextVotes, mapKnowsOpenSeats, matchCountOf, matchLevelsOf } fro
 import {
   PLACE_KINDS,
   buildNeighbourRing,
+  districtNameOf,
   featureCentre,
   fillSelectionFrom,
   fillUnder,
@@ -321,7 +322,7 @@ function hoverTargetOf(
   if (named !== undefined) {
     return {
       kind: 'district',
-      name: stringOf(named, 'name'),
+      name: districtNameOf(named),
       count: null,
       level: LEVEL_ORDER.find((each) => each === named.properties.level) ?? null,
       own: false,
@@ -332,7 +333,7 @@ function hoverTargetOf(
     ? null
     : {
         kind: 'district',
-        name: stringOf(district, 'name'),
+        name: districtNameOf(district),
         count: context.matchOf(district.properties) ?? numberOf(district, 'n'),
         level: fillLevelOf(district.layerId),
         own: PLACE_KINDS.includes(stringOf(district, 'kind') ?? ''),

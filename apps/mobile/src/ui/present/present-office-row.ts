@@ -5,7 +5,7 @@ import type { CardContext } from '@citizenrun/cards';
 import type { OfficeRowProps } from '@/ui/components/office-row';
 
 import { officeRowClosing, officeRowLine } from './office-row-parts';
-import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
+import { officeRowWinLine } from './office-win-line';
 
 /**
  * An office as one row of a list: its tile, its title, the row line every office row shares, the
@@ -24,7 +24,7 @@ export function presentOfficeRow(
     illustration: illustrationFor(office.officeTypeId),
     title: office.title,
     line: officeRowLine(office, t, ctx),
-    win: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.row),
+    win: officeRowWinLine(office, t, ctx),
     deadline: closing.text,
     flag: closing.flagLabel,
     href: `/office/${office.slug}`,

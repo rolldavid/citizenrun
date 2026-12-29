@@ -183,7 +183,7 @@ describe('Maine party family', () => {
           'party-committee',
           1,
           null,
-          'caucus',
+          'party_meeting',
           `county_approx:${key ?? ''}`,
         ],
         [
@@ -191,7 +191,7 @@ describe('Maine party family', () => {
           'party-precinct-committee',
           1,
           null,
-          'caucus',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -204,14 +204,19 @@ describe('Maine party family', () => {
     expect(district?.jurisdiction_key).toBe('party:ME:23005:democratic');
   });
 
-  it('caucus parties get no election', () => {
+  it('party offices get no election, and only the convention is said to fill a seat', () => {
     for (const [geoid] of COUNTIES) {
       for (const [key] of PARTIES) {
         const offices = officesOf(run, `party:ME:${geoid}:${key}`);
         expect(offices).toHaveLength(2);
         for (const office of offices) {
-          expect(office.party_selection).toBe('caucus');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('21-A M.R.S. §311(5)');
+          // §321(2)(F): the state convention elects the county committee. The method of a municipal
+          // committee's election is its members' to determine (§315).
+          const elected = office.office_type_id === 'party-committee';
+          expect(office.party_selection).toBe(elected ? 'party_meeting' : null);
+          expect(office.field_meta['party_selection']?.rule_citation).toBe(
+            elected ? '21-A M.R.S. §321(2)(F)' : undefined,
+          );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
