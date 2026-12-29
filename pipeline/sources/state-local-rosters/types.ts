@@ -199,6 +199,224 @@ export function isExplicitVacancyText(raw: string): boolean {
   );
 }
 
+const NON_PERSON_EXACT_PHRASES: ReadonlySet<string> = new Set([
+  'about us',
+  'accessibility statement',
+  'agendas and minutes',
+  'all rights reserved',
+  'animal control',
+  'animal control officer',
+  'appointed officials',
+  'back to top',
+  'bill pay',
+  'board meetings',
+  'board members',
+  'budget information',
+  'building department',
+  'building inspector',
+  'business hours',
+  'business resources',
+  'calendar of events',
+  'campaign finance',
+  'candidate information',
+  'career opportunities',
+  'cemetery districts',
+  'charter and code',
+  'city clerk',
+  'city council',
+  'city directory',
+  'city government',
+  'city hall',
+  'city manager',
+  'city treasurer',
+  'click here',
+  'code enforcement',
+  'code of ordinances',
+  'coming soon',
+  'common council',
+  'community services',
+  'conservation districts',
+  'contact info',
+  'contact information',
+  'contact us',
+  'council meetings',
+  'council members',
+  'county clerk',
+  'county courthouse',
+  'county directory',
+  'county government',
+  'county treasurer',
+  'customer service',
+  'date updated',
+  'department directory',
+  'dog control',
+  'dog control officer',
+  'downloads and forms',
+  'economic development',
+  'effective date',
+  'elected officials',
+  'election information',
+  'election results',
+  'email address',
+  'employee directory',
+  'employment opportunities',
+  'even year law',
+  'fax number',
+  'financial reports',
+  'fire chief',
+  'fire department',
+  'fire districts',
+  'forms and applications',
+  'forms and documents',
+  'frequently asked',
+  'general election',
+  'general information',
+  'governing body',
+  'government transparency',
+  'health department',
+  'highway department',
+  'home page',
+  'hospital districts',
+  'how do i',
+  'human resources',
+  'human services',
+  'job openings',
+  'last updated',
+  'learn more',
+  'library districts',
+  'local officials',
+  'log in',
+  'mailing address',
+  'main content',
+  'main menu',
+  'meeting agendas',
+  'meeting minutes',
+  'minutes and agendas',
+  'more info',
+  'more information',
+  'municipal code',
+  'municipal directory',
+  'municipal hall',
+  'my account',
+  'news and events',
+  'next election',
+  'no data',
+  'none listed',
+  'not applicable',
+  'not available',
+  'office hours',
+  'official website',
+  'online payments',
+  'open government',
+  'open seat',
+  'page updated',
+  'parks and recreation',
+  'pay online',
+  'pending appointment',
+  'phone number',
+  'physical address',
+  'planning board',
+  'planning commission',
+  'police chief',
+  'police department',
+  'polling locations',
+  'polling place',
+  'primary election',
+  'print page',
+  'privacy policy',
+  'public meetings',
+  'public notices',
+  'public records',
+  'public safety',
+  'public works',
+  'quick links',
+  'read more',
+  'recreation department',
+  'report a problem',
+  'resident resources',
+  'same as above',
+  'sample ballot',
+  'sanitary districts',
+  'school districts',
+  'search site',
+  'see above',
+  'select board',
+  'sewer department',
+  'share page',
+  'sign in',
+  'sign up',
+  'site map',
+  'skip to content',
+  'skip to main',
+  'social services',
+  'special districts',
+  'special election',
+  'staff directory',
+  'street address',
+  'street department',
+  'submit a request',
+  'table of contents',
+  'tax assessor',
+  'tax collector',
+  'terms of service',
+  'terms of use',
+  'to be announced',
+  'to be determined',
+  'town clerk',
+  'town directory',
+  'town government',
+  'town hall',
+  'town manager',
+  'town treasurer',
+  'under construction',
+  'utility billing',
+  'vacant seat',
+  'view all',
+  'village clerk',
+  'village hall',
+  'village treasurer',
+  'visitor information',
+  'vital statistics',
+  'voter registration',
+  'water department',
+  'water districts',
+  'web site',
+  'zoning administrator',
+  'zoning board',
+]);
+
+const NON_PERSON_PHRASE_RE =
+  /\b(?:next\s+election|(?:general|primary|special|municipal|local|regular|upcoming|last)\s+election|election\s+(?:day|date|year|results?|board|commission|office|information|notice|schedule|cycle)|even\s+year\s+law|(?:general|local|state|municipal|town|village|city|county|election)\s+law|law\s+(?:office|firm|department|enforcement|director)|term\s+(?:ends?|expires?|exp\.?|length|limits?|starts?|begins?|of\s+office)|dog\s+(?:control|warden)(?:\s+officer)?|animal\s+(?:control|warden|shelter|services)(?:\s+officer)?|(?:weed|flood|vector|pest|mosquito|traffic|erosion|noise)\s+control|code\s+enforcement|building\s+(?:inspector|department)|zoning\s+(?:administrator|officer|board|commission|inspector)|planning\s+(?:board|commission|department|director)|(?:police|fire)\s+(?:chief|department)|chief\s+of\s+(?:police|fire)|public\s+(?:works|safety|records?|notices?|meetings?|hearings?|utilities|information)|emergency\s+(?:management|services)|highway\s+(?:department|garage|superintendent)|(?:street|water|sewer|health|parks?|recreation)\s+department|parks?\s+(?:and|&)\s+recreation|human\s+(?:resources|services)|economic\s+development|vital\s+statistics|(?:city|town|village|borough|township|county|municipal|community|fire)\s+hall|hall\s+of\s+(?:records|justice)|(?:city|town|village|borough|township|county|municipal|deputy|assistant)\s+(?:clerk|treasurer|attorney|engineer|manager|administrator|assessor|auditor|comptroller|controller|collector|historian|registrar|court|judge|justice|offices?|government|directory|officials?|officers?|board|council|commission|supervisors?|trustees?|staff|services|departments?|meetings?|records?)|tax\s+(?:collector|assessor|receiver)|receiver\s+of\s+taxes|board\s+of\s+(?:elections?|assessors?|assessment|review|appeals?|trustees?|directors?|supervisors?|commissioners?|education|health|aldermen|selectmen)|(?:common|city|town)\s+council|select\s+board|governing\s+body|(?:elected|appointed|local)\s+officials?|(?:board|council)\s+members?|polling\s+(?:place|location)|voting\s+location|sample\s+ballot|voter\s+registration|campaign\s+finance|candidate\s+information|agendas?\s+(?:&|and)\s+minutes|minutes?\s+(?:&|and)\s+agendas?|meeting\s+(?:schedule|dates?|times?|minutes?|agendas?|notices?)|(?:office|business)\s+hours|(?:mailing|physical|street|email)\s+address|(?:phone|fax)\s+number|contact\s+(?:us|info|information)|about\s+us|quick\s+links?|site\s+map|how\s+do\s+i|click\s+here|read\s+more|learn\s+more|view\s+all|skip\s+to|back\s+to\s+top|privacy\s+policy|terms\s+of\s+(?:use|service)|all\s+rights\s+reserved|frequently\s+asked|staff\s+directory|online\s+(?:payments?|services?|forms?)|pay\s+(?:online|bill|bills|taxes|utility)|report\s+a\s+(?:problem|issue|concern)|submit\s+a\s+request|code\s+of\s+ordinances|municipal\s+code|last\s+updated|table\s+of\s+contents|to\s+be\s+(?:determined|announced)|not\s+(?:available|applicable)|same\s+as\s+above|see\s+above|none\s+listed|under\s+construction|coming\s+soon|pending\s+appointment|open\s+seat|vacant\s+seat)\b/iu;
+
+// Leading page/title/address labels prepended onto a name (e.g. `Road Jane Doe`, `At Large Jane Doe`,
+// `Police Chief Jane Doe`, `Administrator Jane Doe`) without blocking real surnames like `John Street`.
+const NON_PERSON_LEADING_PREFIX_RE =
+  /^(?:at[- ]large|police\s+chief|fire\s+chief|building\s+inspector|code\s+enforcement|zoning\s+administrator|administrator|superintendent|supervisor|clerk|treasurer|mayor|trustee|commissioner|council(?:member|man|woman|person)?|alder(?:man|woman|person)|director|president|chairman|chairperson|chairwoman|secretary|attorney|engineer|assessor|auditor|coroner|sheriff|constable|justice|judge|senator|representative|congress(?:man|woman)|road|street|avenue|highway|route)\s+\S+/iu;
+
+// Trailing post-office-box artifact (`Jane Doe PO`, `Jane Doe P.O.`) without blocking surname `Po`.
+const TRAILING_PO_BOX_ARTIFACT_RE = /(?:\bP\.O\.?$|(?<=[\p{Ll}])\s+PO$|\bP\s+O$)/u;
+
+/**
+ * Shared whole-name guard rejecting page boilerplate, menu links, office/desk titles, and
+ * leading/trailing address artifacts across all directory readers and placement stages while
+ * preserving real family names such as Lake, Place, Law, Hall, Street, and Po.
+ */
+export function isNonPersonDirectoryPhrase(raw: string): boolean {
+  const cleaned = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+  if (cleaned === '') return false;
+  const lower = cleaned
+    .toLowerCase()
+    .replace(/[&/]+/gu, ' and ')
+    .replace(/['’.,:;!?()-]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (NON_PERSON_EXACT_PHRASES.has(lower)) return true;
+  if (NON_PERSON_PHRASE_RE.test(cleaned)) return true;
+  if (NON_PERSON_LEADING_PREFIX_RE.test(cleaned)) return true;
+  if (TRAILING_PO_BOX_ARTIFACT_RE.test(cleaned)) return true;
+  return false;
+}
+
 /** Comma in a directory name is allowed only for an unambiguous generational suffix. */
 export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {
   return (
@@ -215,7 +433,9 @@ export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>)
  */
 export function holderName(raw: string): HolderName | null {
   const full = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
-  if (full === '' || /\d/u.test(full) || looksPersonal(full)) return null;
+  if (full === '' || /\d/u.test(full) || looksPersonal(full) || isNonPersonDirectoryPhrase(full)) {
+    return null;
+  }
   const tokens = full.split(' ');
   if (tokens.length < 2 || tokens.length > 7) return null;
   if (!tokens.every((token) => NAME_WORD.test(token.replace(/,$/u, '')))) return null;
