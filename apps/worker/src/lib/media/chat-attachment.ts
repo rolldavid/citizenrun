@@ -20,7 +20,7 @@ import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../../jobs/types.ts';
 import { putObject } from '../bucket-ops.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
-import { refusalOfChatFile } from './chat-file.ts';
+import { checkChatFile } from './chat-file-check.ts';
 import { readChatOriginal } from './chat-original.ts';
 import { readPhotoOriginal, screenChatPhoto, showDirectMessage } from './message-photo.ts';
 import { noteOutsideMedia } from './outside-media.ts';
@@ -316,7 +316,7 @@ async function screenFile(
   const bytes = await readChatOriginal(
     ctx,
     originalOf(upload),
-    (read) => refusalOfChatFile(read, contentType) === null,
+    async (read) => (await checkChatFile(read, contentType, ctx.signal)) === null,
   );
   if (bytes === null) {
     return 'blocked';
