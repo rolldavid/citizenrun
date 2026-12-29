@@ -20,6 +20,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { z } from 'zod';
 import { extractPdfLines } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { pdfPageLines, type PdfLine } from './batch23-shared.ts';
 import { byteOrder } from './judicial-helpers-batch2.ts';
 import {
   normalizePaConstableCounty,
@@ -49,6 +50,9 @@ import type {
 } from './types.ts';
 
 export const SOURCE_IDS = ['pa-county-constable-results-2021', 'pa-erie-court-constables'] as const;
+
+export const PA_ERIE_COURT_CONSTABLES_LANDING_URL =
+  'https://courts.eriecountypa.gov/index.php/courts/constables/';
 
 export const PA_ERIE_COURT_CONSTABLES_URL =
   'https://courts.eriecountypa.gov/wp-content/uploads/2026/08/Constables-2026-8-27-26-update.pdf';
@@ -1772,6 +1776,411 @@ export function parsePaCountyConstableListText(
   };
 }
 
+// Unambiguous single-kind Erie County municipalities where the court table omits the legal type word.
+// Collision pairs (Girard, McKean, North East, Waterford) are intentionally omitted so bare names
+// without Borough/Township are never guessed.
+const ERIE_UNIQUE_MUNICIPALITY_KINDS: Readonly<Record<string, DirectoryUnitKind>> = {
+  albion: 'borough',
+  amity: 'township',
+  concord: 'township',
+  conneaut: 'township',
+  corry: 'city',
+  cranesville: 'borough',
+  edinboro: 'borough',
+  elgin: 'borough',
+  'elk creek': 'township',
+  erie: 'city',
+  fairview: 'township',
+  franklin: 'township',
+  greene: 'township',
+  greenfield: 'township',
+  harborcreek: 'township',
+  'lake city': 'borough',
+  'lawrence park': 'township',
+  leboeuf: 'township',
+  'mill village': 'borough',
+  millcreek: 'township',
+  platea: 'borough',
+  springfield: 'township',
+  summit: 'township',
+  union: 'township',
+  'union city': 'borough',
+  venango: 'township',
+  washington: 'township',
+  wattsburg: 'borough',
+  wayne: 'township',
+  wesleyville: 'borough',
+};
+
+function extractConstablePdfSortKey(url: string): { readonly year: number; readonly date: string } {
+  const mdy =
+    /(?:^|[^0-9])(0?[1-9]|1[0-2])[-_.](0?[1-9]|[12]\d|3[01])[-_.](20\d{2}|[2-3]\d)(?:[^0-9]|$)/u.exec(
+      url,
+    );
+  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
+    const year = mdy[3].length === 2 ? 2000 + Number(mdy[3]) : Number(mdy[3]);
+    const date = `${String(year)}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+    return { year, date };
+  }
+  const ym = /\/(20\d{2})\/(0[1-9]|1[0-2])\//u.exec(url);
+  if (ym?.[1] !== undefined && ym[2] !== undefined) {
+    return { year: Number(ym[1]), date: `${ym[1]}-${ym[2]}-00` };
+  }
+  const yr = /\b(20[2-3]\d)\b/u.exec(url);
+  return { year: yr?.[1] !== undefined ? Number(yr[1]) : 0, date: '' };
+}
+
+/**
+ * Finds the newest Erie County Court of Common Pleas approved constables PDF link on the court
+ * constables landing page, ignoring review-board procedures and complaint forms.
+ */
+export function discoverErieCourtConstablesPdfUrl(html: string, baseUrl: string): string | null {
+  const $ = load(html);
+  const candidates: { readonly url: string; readonly year: number; readonly date: string }[] = [];
+  const seen = new Set<string>();
+
+  $('a[href]').each((_idx, el) => {
+    const href = $(el).attr('href')?.trim();
+    if (!href) return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    if (!/^https:\/\/courts\.eriecountypa\.gov\/.*\.pdf(?:$|\?)/iu.test(resolved)) return;
+    if (/(?:reviewboard|complaint|procedure|form|application)/iu.test(resolved)) return;
+    if (!/constable/iu.test(resolved)) return;
+    if (seen.has(resolved)) return;
+    seen.add(resolved);
+    const sort = extractConstablePdfSortKey(resolved);
+    candidates.push({ url: resolved, year: sort.year, date: sort.date });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    if (b.date !== a.date) return b.date.localeCompare(a.date);
+    return b.url.localeCompare(a.url);
+  });
+  return candidates[0]?.url ?? null;
+}
+
+function parseErieCourtDistrict(
+  rawDistrict: string,
+):
+  | { readonly kind: 'ok'; readonly unit: ParsedPaMunicipalityUnit }
+  | { readonly kind: 'ambiguous'; readonly place: string }
+  | { readonly kind: 'skip' } {
+  const cleaned = words(rawDistrict);
+  if (cleaned === '' || /\bout\s+of\s+county\b/iu.test(cleaned)) {
+    return { kind: 'skip' };
+  }
+
+  // Reorder ward-first forms like `5th Ward Erie` -> `Erie City 5th Ward`.
+  const wardFirst =
+    /^(\d+(?:st|nd|rd|th)?\s+ward|ward\s*#?\s*\d+)\s+([A-Za-z][A-Za-z .'-]+)$/iu.exec(cleaned);
+  let normalizedDistrict = cleaned;
+  if (wardFirst?.[1] !== undefined && wardFirst[2] !== undefined) {
+    normalizedDistrict = `${wardFirst[2]} ${wardFirst[1]}`;
+  }
+
+  // Handle `Lake City` / `Lake City Borough` and `Union City` / `Union City Borough` first
+  // so the word `City` in the borough's proper name never misclassifies it as a city named `Lake`.
+  const cityBorough =
+    /^(lake\s+city|union\s+city)(?:\s+(?:borough|boro\.?))?(?:\s+(\d+(?:st|nd|rd|th)?\s+ward|ward\s*#?\s*\d+[A-Za-z]?|\d+(?:st|nd|rd|th)?\s+dist(?:rict)?\.?))?$/iu.exec(
+      normalizedDistrict,
+    );
+  if (cityBorough?.[1] !== undefined) {
+    const name = words(cityBorough[1]).toLowerCase() === 'lake city' ? 'Lake City' : 'Union City';
+    const seatParsed =
+      cityBorough[2] !== undefined
+        ? parsePaMunicipalityUnit(`Erie City ${cityBorough[2]}`, '', 'Erie')
+        : null;
+    return {
+      kind: 'ok',
+      unit: {
+        name,
+        kind: 'borough',
+        explicitTypeWord: true,
+        seat: seatParsed?.kind === 'ok' ? seatParsed.unit.seat : null,
+      },
+    };
+  }
+
+  // If the district is an unambiguous single-kind Erie County municipality without a legal suffix
+  // (e.g. `Greene`, `Millcreek`, `Venango`, `Erie 2nd Ward`), qualify its kind.
+  const wardSplit =
+    /^([A-Za-z][A-Za-z .'-]+?)(?:\s+(\d+(?:st|nd|rd|th)?\s+ward|ward\s*#?\s*\d+[A-Za-z]?))?$/iu.exec(
+      normalizedDistrict,
+    );
+  const basePlace = words(wardSplit?.[1] ?? normalizedDistrict);
+  const wardPart = wardSplit?.[2] !== undefined ? words(wardSplit[2]) : '';
+  const hasExplicitKind = /\b(?:city|borough|boro\.?|township|twp\.?|town)\b/iu.test(basePlace);
+
+  if (!hasExplicitKind) {
+    const baseLower = basePlace.toLowerCase();
+    if (requiresPaMunicipalityTypeWord(basePlace, 'Erie')) {
+      return { kind: 'ambiguous', place: basePlace };
+    }
+    const knownKind = ERIE_UNIQUE_MUNICIPALITY_KINDS[baseLower];
+    if (knownKind !== undefined) {
+      const seat =
+        wardPart !== '' ? parsePaMunicipalityUnit(`Erie City ${wardPart}`, '', 'Erie') : null;
+      const resolvedSeat = seat?.kind === 'ok' ? seat.unit.seat : null;
+      const canonicalName = basePlace
+        .split(/\s+/u)
+        .map((w) => (w.length > 0 ? `${w[0]?.toUpperCase() ?? ''}${w.slice(1).toLowerCase()}` : w))
+        .join(' ')
+        .replace(/\bLeboeuf\b/u, 'LeBoeuf');
+      return {
+        kind: 'ok',
+        unit: {
+          name: canonicalName,
+          kind: knownKind,
+          explicitTypeWord: true,
+          seat: resolvedSeat,
+        },
+      };
+    }
+  }
+
+  const parsed = parsePaMunicipalityUnit(normalizedDistrict, '', 'Erie');
+  if (parsed.kind === 'ok') return { kind: 'ok', unit: parsed.unit };
+  if (parsed.kind === 'ambiguous_missing_type_word') {
+    return { kind: 'ambiguous', place: parsed.place };
+  }
+  return { kind: 'skip' };
+}
+
+function cleanErieCourtNameCell(rawName: string): string {
+  // Drop any phone number that bled into the NAME column (e.g. `Byers, Christopher 814-555-0100`).
+  let cleaned = words(
+    rawName
+      .replace(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b.*$/u, '')
+      .replace(/\b\d{3}[-.]\d{4}\b.*$/u, ''),
+  );
+  // Normalize `Last, First [Suffix]` (including `Diehl, Daryl Jr.` -> `Daryl Diehl Jr.`).
+  const commaParts = cleaned.split(',').map((p) => words(p));
+  if (
+    commaParts.length === 2 &&
+    commaParts[0] !== undefined &&
+    commaParts[1] !== undefined &&
+    commaParts[0] !== '' &&
+    commaParts[1] !== '' &&
+    !/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(commaParts[1])
+  ) {
+    const suffixMatch = /\b(Jr\.?|Sr\.?|II|III|IV|V)$/iu.exec(commaParts[1]);
+    if (suffixMatch?.[1] !== undefined) {
+      const given = words(commaParts[1].slice(0, suffixMatch.index));
+      cleaned = words(`${given} ${commaParts[0]} ${suffixMatch[1]}`);
+    } else {
+      cleaned = words(`${commaParts[1]} ${commaParts[0]}`);
+    }
+  }
+  return cleaned;
+}
+
+/**
+ * Parses the real multi-column Erie County Court of Common Pleas approved constables PDF
+ * (`NAME | TELEPHONE | ADDRESS | DISTRICT | FIREARM CERTIFIED | ... | PCCD EXPIRATION | ... | E-MAIL`),
+ * dropping TELEPHONE, ADDRESS, and E-MAIL strictly at the column coordinate level before parsing
+ * names, districts, and certification dates.
+ */
+export function parsePaErieCourtConstablesPages(
+  pages: readonly (readonly PdfLine[])[],
+  config: PaCountyConstableListConfig,
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly unread: readonly string[];
+  readonly skippedDeputies: number;
+  readonly skippedVacancies: number;
+  readonly skippedOutOfCounty: number;
+} | null {
+  if (!IsoDateSchema.safeParse(config.readOn).success) return null;
+
+  // Locate header column x-coordinates (`NAME`, `TELEPHONE`, `ADDRESS`, `DISTRICT`, `FIREARM`, `PCCD`).
+  let phoneX: number | null = null;
+  let addressX: number | null = null;
+  let districtX: number | null = null;
+  let firearmX: number | null = null;
+  let pccdX: number | null = null;
+  let insuranceX: number | null = null;
+
+  for (const page of pages) {
+    for (const row of page) {
+      const joined = words(row.map((it) => it.str).join(' '));
+      if (!/\bNAME\b/iu.test(joined) || !/\bDISTRICT\b/iu.test(joined)) continue;
+      for (const it of row) {
+        const t = words(it.str).toUpperCase();
+        if (t.includes('TELEPHONE') || t === 'PHONE') phoneX = it.x;
+        else if (t.includes('ADDRESS')) addressX = it.x;
+        else if (t.includes('DISTRICT')) districtX = it.x;
+        else if (t.includes('FIREARM')) firearmX = it.x;
+        else if (t.includes('PCCD')) pccdX = it.x;
+        else if (t.includes('INSURANCE')) insuranceX = it.x;
+      }
+      if (districtX !== null) break;
+    }
+    if (districtX !== null) break;
+  }
+
+  if (districtX === null) return null;
+
+  const nameMaxX = phoneX !== null ? phoneX - 5 : 108;
+  const distMinX = addressX !== null ? Math.max(addressX + 60, districtX - 25) : districtX - 25;
+  const distMaxX = firearmX !== null ? firearmX - 5 : districtX + 60;
+  const certMinX = pccdX !== null ? pccdX - 10 : null;
+  const certMaxX = insuranceX !== null ? insuranceX - 5 : certMinX !== null ? certMinX + 55 : null;
+
+  const unread: string[] = [];
+  let skippedDeputies = 0;
+  let skippedVacancies = 0;
+  let skippedOutOfCounty = 0;
+
+  type Candidate = { readonly placeKey: string; readonly row: DirectoryRow };
+  const candidates: Candidate[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const page of pages) {
+    for (const row of page) {
+      const rawJoined = words(row.map((it) => it.str).join(' '));
+      if (rawJoined === '') continue;
+      if (
+        /^(?:approved\s+constable|any\s+individual|name\s+telephone|page\s+\d)/iu.test(rawJoined)
+      ) {
+        continue;
+      }
+
+      // Extract ONLY the NAME, DISTRICT, and PCCD EXPIRATION columns — TELEPHONE, ADDRESS, and E-MAIL
+      // are never read or retained.
+      const nameRaw = words(
+        row
+          .filter((it) => it.x < nameMaxX)
+          .map((it) => it.str)
+          .join(' '),
+      );
+      const districtRaw = words(
+        row
+          .filter((it) => it.x >= distMinX && it.x < distMaxX)
+          .map((it) => it.str)
+          .join(' '),
+      );
+      const certRaw =
+        certMinX !== null && certMaxX !== null
+          ? words(
+              row
+                .filter((it) => it.x >= certMinX && it.x < certMaxX)
+                .map((it) => it.str)
+                .join(' '),
+            )
+          : '';
+
+      // Skip wrapped address-only continuation lines that have no NAME or DISTRICT.
+      if (nameRaw === '' || districtRaw === '') continue;
+
+      if (DEPUTY_LINE_RE.test(nameRaw) || DEPUTY_LINE_RE.test(districtRaw)) {
+        skippedDeputies += 1;
+        continue;
+      }
+      if (VACANT_MARKER_RE.test(nameRaw)) {
+        skippedVacancies += 1;
+        continue;
+      }
+
+      const districtParsed = parseErieCourtDistrict(districtRaw);
+      if (districtParsed.kind === 'skip') {
+        if (/\bout\s+of\s+county\b/iu.test(districtRaw)) skippedOutOfCounty += 1;
+        continue;
+      }
+      if (districtParsed.kind === 'ambiguous') {
+        unread.push(
+          `ambiguous_municipality_missing_type_word:erie|${districtParsed.place.toLowerCase()}`,
+        );
+        continue;
+      }
+
+      const cleanedName = cleanErieCourtNameCell(nameRaw);
+      const { holder } = parsePaConstableName(cleanedName);
+      if (holder === null) continue;
+      const pKey = nameKey(holder.first, holder.last);
+      if (!pKey) continue;
+
+      const unit = districtParsed.unit;
+      const placeSeatKey = `erie|${unit.kind}|${unit.name.toLowerCase()}|${(unit.seat ?? '').toLowerCase()}`;
+      const dedupeKey = `${placeSeatKey}|${pKey}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+
+      const certEnd = extractDateFromText(certRaw);
+      const kindWord = unitKindWord(unit.kind);
+      const muniLabel = kindWord !== '' ? `${unit.name} ${kindWord}` : unit.name;
+      const quoteParts = [
+        'Erie County',
+        muniLabel,
+        ...(unit.seat ? [unit.seat] : []),
+        'Constable',
+        holder.full,
+        ...(certEnd ? [`cert_end=${certEnd}`] : []),
+      ];
+
+      candidates.push({
+        placeKey: placeSeatKey,
+        row: directoryRow({
+          directory: config.directory,
+          unit: {
+            state: 'PA',
+            name: unit.name,
+            kind: unit.kind,
+            county: 'Erie',
+          },
+          officeTitle: 'Constable',
+          seat: unit.seat,
+          holder,
+          selection: 'elected',
+          sourceUrl: config.sourceUrl,
+          quote: words(quoteParts.join(' | ')),
+          readOn: config.readOn,
+        }),
+      });
+    }
+  }
+
+  // Enforce 1-seat per municipality/ward cap.
+  const byPlaceSeat = new Map<string, Candidate[]>();
+  for (const entry of candidates) {
+    const bucket = byPlaceSeat.get(entry.placeKey);
+    if (bucket === undefined) byPlaceSeat.set(entry.placeKey, [entry]);
+    else bucket.push(entry);
+  }
+
+  const kept: DirectoryRow[] = [];
+  for (const [seatKey, group] of byPlaceSeat.entries()) {
+    if (group.length > 1) {
+      unread.push(`oversubscribed_constable_seat:${seatKey}:${String(group.length)}`);
+      continue;
+    }
+    const only = group[0];
+    if (only !== undefined) kept.push(only.row);
+  }
+
+  const clean = cleanRows(kept);
+  clean.rows.sort((a, b) =>
+    byteOrder(
+      `${a.unit.name.toLowerCase()}|${a.unit.kind ?? ''}|${(a.seat ?? '').toLowerCase()}|${(a.holder?.full ?? '').toLowerCase()}`,
+      `${b.unit.name.toLowerCase()}|${b.unit.kind ?? ''}|${(b.seat ?? '').toLowerCase()}|${(b.holder?.full ?? '').toLowerCase()}`,
+    ),
+  );
+
+  return {
+    rows: clean.rows,
+    unread: withoutContact(unread),
+    skippedDeputies,
+    skippedVacancies,
+    skippedOutOfCounty,
+  };
+}
+
 async function streamBytes(
   ctx: RunContext,
   url: string,
@@ -1808,41 +2217,77 @@ async function streamBytes(
 }
 
 /**
- * Streams the Erie County Court of Common Pleas certified constables PDF strictly in memory
- * (`transientStream: true`), extracts its text, drops all deputies and private contact details,
- * and returns clean `DirectoryRow` entries.
+ * Discovers the newest Erie County Court of Common Pleas certified constables PDF from the court
+ * constables page (falling back to the verified PDF URL), streams the PDF strictly in memory
+ * (`transientStream: true`), drops all deputies and private contact columns at the coordinate
+ * level, and returns clean `DirectoryRow` entries.
  */
 export async function readPaErieCourtConstables(ctx: RunContext): Promise<DirectoryRead> {
   const directory = PA_ERIE_COURT_CONSTABLES.key;
-  const streamed = await streamBytes(ctx, PA_ERIE_COURT_CONSTABLES_URL);
-  if (!('bytes' in streamed)) return readFailure(directory, streamed);
+  let targetUrl = PA_ERIE_COURT_CONSTABLES_URL;
+  let documents = 0;
 
-  let text: string;
-  try {
-    const extracted = await extractPdfLines(streamed.bytes);
-    text = extracted.text;
-  } catch {
-    return { kind: 'format', directory, url: streamed.finalUrl };
+  const landing = await streamBytes(ctx, PA_ERIE_COURT_CONSTABLES_LANDING_URL);
+  if ('bytes' in landing) {
+    documents += 1;
+    const html = Buffer.from(landing.bytes).toString('utf8');
+    const discovered = discoverErieCourtConstablesPdfUrl(html, landing.finalUrl);
+    if (discovered !== null) {
+      targetUrl = discovered;
+    }
+  } else if (landing.kind === 'refused') {
+    return readFailure(directory, landing);
   }
 
-  const parsed = parsePaCountyConstableListText(text, {
+  const streamed = await streamBytes(ctx, targetUrl);
+  if (!('bytes' in streamed)) return readFailure(directory, streamed);
+  documents += 1;
+
+  const config: PaCountyConstableListConfig = {
     directory,
     county: 'Erie',
     sourceUrl: streamed.finalUrl,
     readOn: ctx.today,
-  });
+  };
 
-  if (parsed === null || parsed.rows.length === 0) {
-    return { kind: 'format', directory, url: streamed.finalUrl };
+  let parsedRows: readonly DirectoryRow[] = [];
+  let parsedUnread: readonly string[] = [];
+
+  try {
+    const pages = await pdfPageLines(streamed.bytes);
+    const tableParsed = parsePaErieCourtConstablesPages(pages, config);
+    if (tableParsed !== null && tableParsed.rows.length > 0) {
+      parsedRows = tableParsed.rows;
+      parsedUnread = tableParsed.unread;
+    }
+  } catch {
+    // Fall through to line-text extraction below.
   }
 
-  const clean = cleanRows(parsed.rows);
-  const unreadLines = withoutContact(parsed.unread);
+  if (parsedRows.length === 0) {
+    let text: string;
+    try {
+      const extracted = await extractPdfLines(streamed.bytes);
+      text = extracted.text;
+    } catch {
+      return { kind: 'format', directory, url: streamed.finalUrl };
+    }
+
+    const parsed = parsePaCountyConstableListText(text, config);
+    if (parsed === null || parsed.rows.length === 0) {
+      return { kind: 'format', directory, url: streamed.finalUrl };
+    }
+    parsedRows = parsed.rows;
+    parsedUnread = parsed.unread;
+  }
+
+  const clean = cleanRows(parsedRows);
+  const unreadLines = withoutContact(parsedUnread);
   return {
     kind: 'ok',
     directory,
     rows: clean.rows,
-    counts: countsOf(clean.rows, 1, clean.droppedContact, unreadLines.length),
+    counts: countsOf(clean.rows, documents, clean.droppedContact, unreadLines.length),
     refused: [],
     failed: [],
     unreadLines,

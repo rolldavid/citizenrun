@@ -53,7 +53,7 @@ describe('presentMapSheetOffice', () => {
       issueId: 'water-land',
       issueName: 'Water and land',
       title: 'Water District Board',
-      line: 'Fixture Pike Landing, ZZ · pay not known yet',
+      line: 'Fixture Pike Landing, ZZ',
       win: null,
       deadline: { flagLabel: '5 days to file', text: 'Closes Fri, Nov 20' },
       href: '/office/fixture-water-district-board',
@@ -72,7 +72,7 @@ describe('presentMapSheetOffice', () => {
     expect(presentMapSheetOffice(OFFICE_FIXTURES.allUnknown, t, ctx)).toMatchObject({
       issueId: null,
       issueName: null,
-      line: 'Fixture Alder, ZZ · pay not known yet',
+      line: 'Fixture Alder, ZZ',
       deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
     });
     // An issue this build has no short name for keeps its tile and loses the label.

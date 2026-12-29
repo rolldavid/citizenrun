@@ -1,0 +1,11 @@
+{
+  "url": "https://data.wa.gov/resource/3h9x-7bvm.csv?%24select=id%2Ccandidacy_id%2Cfiler_type%2Cfiler_name%2Coffice%2Cjurisdiction%2Cjurisdiction_type%2Cjurisdiction_county%2Clegislative_district%2Cposition%2Cparty%2Cregistered%2Cdeclared%2Cwithdrew%2Cdiscontinued%2Celection_year%2Celection_date%2Ccandidate_committee_status%2Curl%2Cupdated_at&%24where=filer_type%3D%27CA%27+AND+election_year%3E%3D2026&%24order=id&%24limit=50000",
+  "fetchedAt": "2026-12-27T13:11:00.000Z",
+  "sha256": "4881ab950c177b1fad3ee6d6fe50eaf6e7c305c9a3ee8c77edac884bcff36a97",
+  "contentType": "text/csv",
+  "originalSha256": "8ad3047e57dfc2d9ec0d602549639a89cfb13a8b54b0b7cfba7cacfe3c46454c",
+  "transformations": [
+    "kept the header and 41 representative candidate rows of 1355 in file order",
+    "request selects only public campaign columns; no contact, address, phone, or email columns requested"
+  ]
+}

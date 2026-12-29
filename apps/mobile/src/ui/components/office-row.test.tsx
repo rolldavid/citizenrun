@@ -213,7 +213,7 @@ describe('OfficeRow', () => {
       flag: '5 days to file',
     });
     expect(STATES.unknown).toMatchObject({
-      line: 'Fixture Alder, ZZ · pay not known yet',
+      line: 'Fixture Alder, ZZ',
       deadline: 'Filing deadline not known yet',
     });
     expect(STATES.long.title).toHaveLength(70);
@@ -342,7 +342,7 @@ describe('OfficeRow', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = frameOf(draw(STATES.unknown, { theme }));
       // Said in words, at the line's and the date's own contrast: never a dash or a blank.
-      const line = within(frame).getByText('Fixture Alder, ZZ · pay not known yet');
+      const line = within(frame).getByText('Fixture Alder, ZZ');
       expect(line.style.opacity, theme).toBe('');
       const date = within(frame).getByText('Filing deadline not known yet');
       expect(date.style.color, theme).toBe(written(color[theme].text));
@@ -571,7 +571,7 @@ describe('OfficeRow', () => {
 
   it('unknown in words', () => {
     const frame = frameOf(draw(STATES.unknown));
-    expect(within(frame).getByText(/pay not known yet/)).toBeDefined();
+    expect(within(frame).queryByText(/pay/iu)).toBeNull();
     expect(within(frame).getByText('Filing deadline not known yet')).toBeDefined();
     // No blank line: every text in the row has words.
     for (const part of frame.querySelectorAll<HTMLElement>('[dir="auto"]')) {

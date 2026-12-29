@@ -1239,3 +1239,93 @@ it('cites the result for every winner it seats', () => {
     field_meta: { person: { source_url: RESULTS_URL } },
   });
 });
+
+describe('printed term end day protection', () => {
+  const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+  const vote2023 = vote(MAYOR, '2023-11-07', ['+Win Wood', 'Old Oak']);
+
+  it('protects a sitting single-seat holder who lost the last vote when the page prints a term end after the running term start, and writes a review row', () => {
+    const out = run({
+      today: '2026-12-28',
+      offices: [mayor()],
+      results: [vote2023],
+      rule: jan1,
+      lists: {
+        [MAYOR]: {
+          names: ['Old Oak'],
+          day: null,
+          readOn: '2026-12-27',
+          rows: {
+            'Old Oak': {
+              term_end: '2028-01-01',
+              field_meta: {
+                person: proof({ checked_at: '2026-12-27T08:00:00.000Z' }),
+                term_end: proof({ checked_at: '2026-12-27T08:00:00.000Z' }),
+              },
+            },
+          },
+        },
+      },
+    });
+    expect(out.after.held).toEqual([]);
+    expect(out.shown(MAYOR)).toEqual(['Old Oak']);
+    expect(out.derived.officeholders).toEqual([]);
+    expect(out.derived.conflicts).toHaveLength(1);
+    expect(out.derived.counts['holder_conflict']).toBe(1);
+  });
+
+  it('does not protect an outgoing holder when an old page prints a term end on or before the new term start', () => {
+    for (const oldEnd of ['2023-12-31', '2024-01-01']) {
+      const out = run({
+        today: '2026-12-28',
+        offices: [mayor()],
+        results: [vote2023],
+        rule: jan1,
+        lists: {
+          [MAYOR]: {
+            names: ['Old Oak'],
+            day: null,
+            readOn: '2026-12-27',
+            rows: {
+              'Old Oak': {
+                term_end: oldEnd,
+                field_meta: {
+                  person: proof({ checked_at: '2026-12-27T08:00:00.000Z' }),
+                  term_end: proof({ checked_at: '2026-12-27T08:00:00.000Z' }),
+                },
+              },
+            },
+          },
+        },
+      });
+      expect(out.after.held).toHaveLength(1);
+      expect(out.shown(MAYOR)).toEqual(['Win Wood']);
+      expect(out.derived.conflicts).toEqual([]);
+    }
+  });
+
+  it('protects a board member who lost the last vote when the page prints a term end after the running term start', () => {
+    const out = run({
+      today: '2026-12-28',
+      offices: [council({ seats: 4 })],
+      results: [vote(COUNCIL, '2023-11-07', ['+Gus Hazel', '+Ivy Larch', 'Ann Ash', 'Eve Fir'])],
+      rule: jan1,
+      lists: {
+        [COUNCIL]: {
+          names: ['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Ivy Larch'],
+          day: null,
+          readOn: '2026-12-27',
+          rows: {
+            'Ann Ash': { term_end: '2028-01-01' },
+            'Ben Birch': { term_end: '2028-01-01' },
+            'Cal Cedar': { term_end: '2028-01-01' },
+            'Ivy Larch': { term_end: '2028-01-01' },
+          },
+        },
+      },
+    });
+    expect(out.after.held).toEqual([]);
+    expect(out.shown(COUNCIL)).toEqual(['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Ivy Larch']);
+    expect(out.derived.conflicts).toHaveLength(1);
+  });
+});

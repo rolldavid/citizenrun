@@ -1,0 +1,39 @@
+# Cited 2027 municipal election dates for West Virginia municipalities published via official
+# election proclamations and legal notices.
+#
+# Under W. Va. Code § 8-5-5, each municipality sets its own regular election date by charter or
+# county-commission agreement (with charters required to conform to statewide primary/general dates
+# by July 1, 2032). Under W. Va. Code §§ 8-5-6 and 3-5-7(c), general-law candidate filing for May
+# and June municipal elections runs from the second Monday to the last Saturday in January
+# (January 11 to January 30, 2027).
+#
+# Expected election years from municipal directories or state handbooks are never fixed dates; add a
+# municipality here only once an official proclamation or election notice prints its date.
+
+# New Cumberland (Hancock County): council seats only (Ward I Seats A & B, Ward II Seat B);
+# mayor and clerk are not on the May 11, 2027 ballot, and council size/ward layout remain unverified.
+- state: WV
+  unit_key: 'census:136386'
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 3
+  election_date: '2027-05-11'
+  status: held
+  citation: 'City of New Cumberland Election Proclamation (Weirton Daily Times, Dec. 23, 2026); W. Va. Code §§ 8-5-5, 8-5-6, 3-5-7(c)'
+  source_url: 'https://wvlegals.com/public-notice-37269/'
+  quote: 'Notice is hereby given to the voters of the City of New Cumberland, Hancock County, West Virginia, that a regular city election will be held in the said city on Tuesday, May 11, 2027, for the following purposes: ... Ward I Seat “A” Councilman -Three-year term Seat “B” Councilman -Three-year term ... Ward II Seat “B” Councilman – Three-year term ... Under the West Virginia State Code Election Laws, all candidates must file with the City Clerk between January 11, 2027 and on or before midnight Saturday, January 30, 2027, Eastern Standard Time.'
+  read_on: '2026-12-28'
+
+# Verified municipal and local election cycles for WV.
+- state: WV
+  unit_key: census:225856
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-04-27
+  seats_up: 4
+  source_url: https://www.morgantownwv.gov/157/Election-Information
+  quote: The next Morgantown City Council Election takes place on April 27, 2027.
+  read_on: 2026-12-28

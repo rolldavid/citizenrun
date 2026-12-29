@@ -173,6 +173,18 @@ const CONSTITUTIONAL_FOUR_YEAR: ReadonlySet<string> = new Set([
   'county-assessor',
 ]);
 
+/**
+ * Independent cities that share a constitutional officer with a county follow the county election
+ * cycle under Va. Code § 24.2-217 (four-year officers in 2023, 2027, 2031; eight-year clerks in
+ * 2023, 2031).
+ */
+const SHARED_CITY_COUNTY_CYCLE_KEYS: ReadonlySet<string> = new Set([
+  'city-sheriff-shared',
+  'city-commonwealths-attorney-shared',
+  'city-treasurer-shared',
+]);
+const SHARED_CITY_CLERK_KEY = 'city-clerk-of-circuit-court-shared';
+
 // ---------------------------------------------------------------------------------------------
 // By-district offices, by template key (D-894). A `by_district` office carries no stagger group, so
 // its election years come from the Department of Elections' schedules of local elections, keyed by
@@ -350,8 +362,14 @@ function electedIn(office: OfficeRef, year: number): boolean {
   if (cycle !== undefined) {
     return year % cycle.every === cycle.at;
   }
+  if (office.templateKey === SHARED_CITY_CLERK_KEY) {
+    return mod(year - 2023, 8) === 0;
+  }
   if (CONSTITUTIONAL_FOUR_YEAR.has(office.officeTypeId)) {
-    if (office.jurisdictionKind === 'county') {
+    if (
+      office.jurisdictionKind === 'county' ||
+      SHARED_CITY_COUNTY_CYCLE_KEYS.has(office.templateKey)
+    ) {
       return year % 4 === 3;
     }
     if (office.jurisdictionKind === 'city') {
@@ -1426,6 +1444,7 @@ const SALARY_TABLES: ReadonlyMap<string, SalaryTable> = new Map([
   ['city-commissioner-of-revenue', COMMISSIONERS],
   ['county-clerk-of-circuit-court', CLERKS],
   ['city-clerk-of-circuit-court', CLERKS],
+  ['city-clerk-of-circuit-court-shared', CLERKS],
   ['county-treasurer', TREASURERS],
 ]);
 

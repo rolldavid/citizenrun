@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import type { ParseContext } from '../../filings/types.ts';
 import { NO_FETCHER } from '../../lib/runner.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
@@ -30,6 +32,7 @@ import {
   isIlEnrOfficialStatus,
   isPclPrinterPayload,
   parseEl45aPrinterReport,
+  parseGbsHtml,
   parseGbsManifest,
   parseGbsResults,
   parseIlCountyResultsExport,
@@ -46,9 +49,12 @@ import {
   parsePollresultsElectionData,
   platinumCountySummaryUrl,
   stripPclEscapeCodes,
+  stripPlatinumMarkup,
 } from './il-regional-enr.ts';
 import { ResultsFormatError } from './types.ts';
 import type { StoredExport } from './types.ts';
+
+const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__');
 
 const LIBERTY_HTML_FIXTURE = `<!doctype html>
 <html>
@@ -1232,7 +1238,7 @@ describe('80-county Illinois registry, graceful refusal handling, and contest re
     expect(trustees?.magnitude).toBe(2);
   });
 
-  it('registers all ten verified Platinum April 2023/2025 counties and excludes Adams 54 for 2023', async () => {
+  it('registers eleven verified Platinum April 2023/2025 counties and excludes Adams 54 for 2023 only', async () => {
     expect(PLATINUM_IL_COUNTIES.map((c) => [c.slug, c.platinumId])).toEqual([
       ['dekalb', 66],
       ['marion', 18],
@@ -1244,12 +1250,13 @@ describe('80-county Illinois registry, graceful refusal handling, and contest re
       ['fayette', 15],
       ['union', 16],
       ['williamson', 51],
+      ['adams', 54],
     ]);
-    expect(PLATINUM_IL_COUNTIES.some((c) => c.platinumId === 54)).toBe(false);
     expect(await ilPlatinumResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
 
     const urls2023 = ilPlatinumResults.expectedExportUrls?.('2023-04-04') ?? [];
     expect(urls2023).toHaveLength(10);
+    expect(urls2023).not.toContain(platinumConsolidatedSummaryUrl('2023-04-04', 54));
     expect(urls2023).toContain(
       'https://platinumelectionresults.com/history/reports/summary/2023_ce/66',
     );
@@ -1257,9 +1264,10 @@ describe('80-county Illinois registry, graceful refusal handling, and contest re
       'https://platinumelectionresults.com/history/reports/summary/2023_ce/51',
     );
 
-    // Clinton 2025 and Wayne 2025 are served by signed county abstracts in il-county-results, not Platinum.
+    // Clinton 2025 and Wayne 2025 are served by signed county abstracts in il-county-results; Adams 54 is included for 2025.
     const urls2025 = ilPlatinumResults.expectedExportUrls?.('2025-04-01') ?? [];
-    expect(urls2025).toHaveLength(8);
+    expect(urls2025).toHaveLength(9);
+    expect(urls2025).toContain(platinumConsolidatedSummaryUrl('2025-04-01', 54));
     expect(urls2025).not.toContain(platinumConsolidatedSummaryUrl('2025-04-01', 10));
     expect(urls2025).not.toContain(platinumConsolidatedSummaryUrl('2025-04-01', 14));
   });
@@ -1435,5 +1443,150 @@ describe('80-county Illinois registry, graceful refusal handling, and contest re
     expect(row?.certified).toBe(false);
     // Without a printed Vote-For count, no winners are guessed from full board size.
     expect((row?.candidates ?? []).filter((c) => c.winner)).toEqual([]);
+  });
+});
+
+describe('real saved fixtures: GBS legacy/modern & Platinum PDF summaries', () => {
+  it('parses real Cass County GBS manifest (modern 2026 JSON + legacy 2025/2023 HTML) while excluding unofficial 5910', async () => {
+    const manifestSample = await readSavedSample(join(FIXTURES_DIR, 'il-gbs-cass-manifest.json'));
+    const baseUrl = manifestSample.meta.url;
+
+    const e2026 = parseGbsManifest(manifestSample.bytes, {
+      baseUrl,
+      expectedElectionDate: '2026-11-03',
+      officialOnly: true,
+    });
+    expect(e2026).toHaveLength(1);
+    expect(e2026[0]?.resultsUrl).toBe(
+      'https://cass.results.gbsvote.com/results/cass/2026-general/current/results.json',
+    );
+    expect(e2026[0]?.jurisdiction).toBe('Cass County');
+
+    const e2025 = parseGbsManifest(manifestSample.bytes, {
+      baseUrl,
+      expectedElectionDate: '2025-04-01',
+      officialOnly: true,
+    });
+    expect(e2025).toHaveLength(1);
+    expect(e2025[0]?.resultsUrl).toContain(
+      '7035_april-1-2025-consolidated-election-official-results.html',
+    );
+
+    // Cass 2023 selects Final Results report 5957 and excludes unofficial zero report 5910.
+    const e2023 = parseGbsManifest(manifestSample.bytes, {
+      baseUrl,
+      expectedElectionDate: '2023-04-04',
+      officialOnly: true,
+    });
+    expect(e2023).toHaveLength(1);
+    expect(e2023[0]?.resultsUrl).toContain('5957_final-results-april-4-2023-consolidated.html');
+    expect(e2023[0]?.resultsUrl).not.toContain('5910');
+  });
+
+  it('parses real Cass County GBS 2025 ASP HTML, 2023 GEMS HTML, and 2026 JSON fixtures and refuses pre-election zero GEMS reports', async () => {
+    const html2025 = await readSavedSample(join(FIXTURES_DIR, 'il-gbs-cass-2025.html'));
+    const res2025 = parseGbsResults(html2025.bytes, {
+      expectedElectionDate: '2025-04-01',
+      requireOfficial: true,
+    });
+    expect(res2025.platform).toBe('gbs');
+    expect(res2025.isOfficial).toBe(true);
+    expect(res2025.jurisdiction).toBe('Cass County');
+    expect(res2025.tallies.length).toBeGreaterThanOrEqual(4);
+    expect(res2025.tallies.some((t) => (t.magnitude ?? 0) >= 2)).toBe(true);
+    // Trailing parenthetical party or county tags are stripped from candidate names, with party
+    // labels moved into `partyText` and repeated spaces collapsed.
+    for (const tally of res2025.tallies) {
+      for (const candidate of tally.candidates) {
+        expect(candidate.name).not.toMatch(/\([^)]+\)\s*$/u);
+        expect(candidate.name).not.toMatch(/\s{2,}/u);
+      }
+    }
+    const ashland = res2025.tallies.find((t) => /ASHLAND/iu.test(t.contestName));
+    expect(ashland?.candidates.every((c) => c.partyText === 'Independent')).toBe(true);
+    const regional = res2025.tallies.find((t) => /UNEXPIRED 4-YEAR/iu.test(t.contestName));
+    expect(regional?.candidates[0]?.partyText).toBeNull();
+
+    const gems2023 = await readSavedSample(join(FIXTURES_DIR, 'il-gbs-cass-2023-gems.html'));
+    const res2023 = parseGbsHtml(gems2023.bytes, {
+      expectedElectionDate: '2023-04-04',
+      requireOfficial: true,
+    });
+    expect(res2023.isOfficial).toBe(true);
+    expect(res2023.jurisdiction).toBe('Cass County');
+    expect(res2023.tallies.length).toBeGreaterThanOrEqual(5);
+    expect(res2023.tallies.some((t) => t.magnitude === 3)).toBe(true);
+
+    // Pre-election zero-ballot GEMS report (5910 layout) must be refused when requireOfficial=true.
+    const zeroGems = new TextDecoder()
+      .decode(gems2023.bytes)
+      .replace('FINAL RESULTS', 'UNOFFICIAL RESULTS')
+      .replace('04/18/23', '03/22/23')
+      .replace('Cards Cast 1348', 'Cards Cast 0')
+      .replace('Num. Reporting 21    100.00%', 'Num. Reporting 0    0.00%');
+    expect(() =>
+      parseGbsHtml(zeroGems, { expectedElectionDate: '2023-04-04', requireOfficial: true }),
+    ).toThrow(ResultsFormatError);
+
+    const json2026 = await readSavedSample(join(FIXTURES_DIR, 'il-gbs-cass-2026.json'));
+    const res2026 = parseGbsResults(json2026.bytes, {
+      expectedElectionDate: '2026-11-03',
+      requireOfficial: true,
+    });
+    expect(res2026.isOfficial).toBe(true);
+    expect(res2026.jurisdiction).toBe('Cass County');
+    expect(res2026.tallies.length).toBeGreaterThanOrEqual(4);
+    expect(await ilRegionalEnrResults.listDates({} as never)).toEqual([
+      '2023-04-04',
+      '2025-04-01',
+      '2026-11-03',
+    ]);
+  });
+
+  it('parses real Pike and Fayette Platinum PDF fixtures, strips embedded bold/layout markup, and preserves Vote For vs null magnitude', async () => {
+    expect(stripPlatinumMarkup('<div style="text-align: center;"><b>FOR MAYOR</b></div>')).toBe(
+      'FOR MAYOR',
+    );
+    expect(stripPlatinumMarkup('CITY OF BREESE&lt;NL&gt;WARD 1</b')).toBe('CITY OF BREESE WARD 1');
+
+    const pikeSample = await readSavedSample(join(FIXTURES_DIR, 'il-platinum-pike-2025.pdf'));
+    const pikeRes = await parsePlatinumSummaryExport(pikeSample.bytes, {
+      jurisdiction: 'Pike County',
+      electionDate: '2025-04-01',
+      requireOfficial: false,
+    });
+    expect(pikeRes.platform).toBe('platinum');
+    expect(pikeRes.isOfficial).toBe(false);
+    expect(pikeRes.tallies.length).toBeGreaterThanOrEqual(8);
+    // Pike 2025 omits Vote For counts: magnitude stays null (never guessed) and all HTML bold tags are stripped.
+    expect(pikeRes.tallies.every((t) => t.magnitude === null)).toBe(true);
+    expect(
+      pikeRes.tallies.every(
+        (t) =>
+          !/<[a-z/]/iu.test(t.contestName) && t.candidates.every((c) => !/<[a-z/]/iu.test(c.name)),
+      ),
+    ).toBe(true);
+    expect(pikeRes.tallies.some((t) => t.contestName === 'CITY OF BARRY FOR MAYOR')).toBe(true);
+
+    const fayetteSample = await readSavedSample(join(FIXTURES_DIR, 'il-platinum-fayette-2025.pdf'));
+    const fayetteRes = await parsePlatinumSummaryExport(fayetteSample.bytes, {
+      jurisdiction: 'Fayette County',
+      electionDate: '2025-04-01',
+      requireOfficial: false,
+    });
+    expect(fayetteRes.platform).toBe('platinum');
+    expect(fayetteRes.isOfficial).toBe(false);
+    expect(fayetteRes.tallies.length).toBeGreaterThanOrEqual(10);
+    // Fayette prints word-form Vote For counts (Vote for ONE, etc.) and <P>/</NL> tags that must be stripped cleanly.
+    expect(fayetteRes.tallies.every((t) => t.magnitude !== null && t.magnitude >= 1)).toBe(true);
+    expect(
+      fayetteRes.tallies.every(
+        (t) =>
+          !/<[a-z/]/iu.test(t.contestName) && t.candidates.every((c) => !/<[a-z/]/iu.test(c.name)),
+      ),
+    ).toBe(true);
+    expect(
+      fayetteRes.tallies.some((t) => t.contestName === 'CITY OF ST. ELMO WARD 1 FOR ALDERPERSON'),
+    ).toBe(true);
   });
 });

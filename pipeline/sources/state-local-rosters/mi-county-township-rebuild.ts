@@ -16,6 +16,7 @@ import {
   parseCountyLocalDirectory,
   readCountyLocalDirectory,
 } from './county-local-directories.ts';
+import { parseMiMenomineeBookPages } from './mi-wi-county-books.ts';
 import {
   byteOrder,
   groupPdfLines,
@@ -633,6 +634,31 @@ export function parseMiCountyDirectoryPdf(
 
   const profile = miCountyDirectoryProfile(config);
   const groupedPages = pages.map((page) => groupPdfLines(page, 2));
+  if (profile.shape === 'mi_wi_county_book' && profile.directory === 'mi-menominee-directory') {
+    const parsedBook = parseMiMenomineeBookPages(
+      groupedPages,
+      profile,
+      source.sourceUrl,
+      source.readOn,
+    );
+    if (parsedBook.rows.length === 0) {
+      return { kind: 'format', directory, url: source.sourceUrl };
+    }
+    const sortedBookRows = [...parsedBook.rows].sort(
+      (a, b) =>
+        byteOrder(a.unit.kind ?? '', b.unit.kind ?? '') ||
+        byteOrder(a.unit.name, b.unit.name) ||
+        byteOrder(a.officeTitle ?? '', b.officeTitle ?? '') ||
+        byteOrder(a.holder?.full ?? '', b.holder?.full ?? ''),
+    );
+    return finalizeDirectoryRead(
+      directory,
+      source.sourceUrl,
+      sortedBookRows,
+      1,
+      parsedBook.unreadLines,
+    );
+  }
   const lines = extractPdfTextLines(groupedPages, profile.column_split, profile.shape === 'table');
   const dropOverSeatBodiesOnly = config.key === 'mi-barry-directory';
   const parsed = parseCountyLocalDirectory({

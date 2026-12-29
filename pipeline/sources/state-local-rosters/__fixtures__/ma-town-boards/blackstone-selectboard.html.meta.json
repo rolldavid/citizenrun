@@ -1,0 +1,10 @@
+{
+  "url": "https://www.townofblackstone.org/511/Board-of-Selectmen",
+  "fetchedAt": "2026-12-27T12:36:00.635Z",
+  "sha256": "26e1af260dbb03ba6ea5cd273bfadadda4df320ada30867b2ec967a3ca5f1373",
+  "contentType": "text/html",
+  "originalSha256": "a47a1d172b4906a799093df2b21b793b4e6b99419b4aa4d32895bfc672ab174f",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

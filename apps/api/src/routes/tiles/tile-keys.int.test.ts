@@ -1,6 +1,7 @@
 import { refreshDistrictLabels, refreshDistrictOfficeCounts } from '@citizenrun/db';
 import {
   TILE_WORLD_TODAY,
+  insertElection,
   insertNextVote,
   insertOfficeholder,
   insertTileVersion,
@@ -8,6 +9,7 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { TILE_KEYS_READ, tileOf } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
   decodeTile,
@@ -35,15 +37,16 @@ describe('tile keys', () => {
     await resetStorage();
     const app = await createTestApp();
     const world = await insertTileWorld(app.deps.db);
-    // One seat known to be open, for its counts.
-    await insertOfficeholder(app.deps.db, {
-      officeId: world.offices.city.id,
-      termLimited: true,
-      termEnd: '2030-12-31',
-    });
+    // One seat fell empty in the term the last vote filled, for its counts.
+    const officeId = world.offices.city.id;
+    await app.deps.db.execute(
+      sql`update offices set vacant_seats_up_next = 1 where id = ${officeId}::uuid`,
+    );
+    await insertElection(app.deps.db, { officeId, electionDate: '2025-11-04' });
+    await insertOfficeholder(app.deps.db, { officeId, until: '2027-02-01' });
     // And its next vote.
     await insertNextVote(app.deps.db, {
-      officeId: world.offices.city.id,
+      officeId,
       voteOn: TILE_WORLD_TODAY,
     });
     await refreshDistrictLabels(app.deps.db);

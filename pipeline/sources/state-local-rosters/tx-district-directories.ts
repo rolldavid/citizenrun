@@ -25,6 +25,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -423,14 +424,11 @@ function isTermTooFarAhead(term: string | null, readOn: string): boolean {
 
 function isTermEnded(term: string | null, readOn: string): boolean {
   if (term === null) return false;
-  if (/^\d{4}-\d{2}-\d{2}$/u.test(term)) return term <= readOn;
   if (/^\d{4}-\d{2}$/u.test(term)) {
     const resolved = resolveTxDistrictTermEnd(term);
-    if (resolved !== null) return resolved <= readOn;
-    return term < readOn.slice(0, 7);
+    if (resolved !== null) return isTermEndBeyondReaderFloor(resolved, readOn);
   }
-  if (/^\d{4}$/u.test(term)) return term < readOn.slice(0, 4);
-  return false;
+  return isTermEndBeyondReaderFloor(term, readOn);
 }
 
 /**

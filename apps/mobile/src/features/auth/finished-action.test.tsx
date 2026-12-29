@@ -2,7 +2,7 @@ import { getGetOfficeQueryKey } from '@citizenrun/shared/api';
 import type { ErrorCode } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   pendingActionResult,
@@ -41,6 +41,11 @@ const DONE = 'auth.action-finished';
 const UNFINISHED = 'auth.action-unfinished';
 
 let stub: ApiStub;
+
+// The toast is loaded on demand: a slow computer must not spend a test's wait on it.
+beforeAll(async () => {
+  await import('./screens/finished-action-toast');
+});
 
 beforeEach(() => {
   stub = installApiStub([]);
@@ -94,6 +99,8 @@ describe('FinishedActionSlot', () => {
     await said(DONE, `You follow ${OFFICE.title}.`);
     end({ kind: 'bookmark_office', ...AT });
     await said(DONE, 'Saved to your bookmarks.');
+    end({ kind: 'like_issue', issueId: 'schools' });
+    await said(DONE, 'Issue saved. Its offices come first now.');
   });
 
   it('waits for a name that is still being read, and says it plainly where it cannot be read', async () => {

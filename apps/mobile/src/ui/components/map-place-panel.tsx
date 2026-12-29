@@ -103,8 +103,6 @@ export type MapPlaceProps = {
   emptyText: string;
   /** With 'empty', when what is missing could not be read: the button under `emptyText` that tries again. */
   retry?: Retry['retry'] | null;
-  /** "Confirm with your election office." */
-  caution: string;
   /** A sideways swipe of the header, and the header's two accessibility actions. */
   onSwipePlace?: (direction: 'next' | 'previous') => void;
   /** The office under the pointer or holding focus; null when it leaves. */
@@ -170,7 +168,6 @@ const MORE: ViewStyle = { alignItems: 'flex-start', paddingBottom: space.x2 };
 const MORE_SAID: ViewStyle = { paddingTop: space.x2 };
 // The button's words stand on the panel's own edge: its padding hangs outside.
 const MORE_BUTTON: ViewStyle = { marginLeft: -space.x2 };
-const CAUTION: ViewStyle = { paddingVertical: space.x3 };
 // As high as what it holds, and no higher than its box: the rows scroll from there.
 const PANEL: ViewStyle = {
   flexShrink: 1,
@@ -580,24 +577,11 @@ type ContentProps = Pick<
 > & {
   onHoverOffice: MapPlaceProps['onHoverOffice'];
   gutter: number;
-  /** The caution after the last row; not said where there is none. */
-  caution: string;
   /** The height of the first thing under the header, which the peek shows. */
   onFirstHeight?: (height: number) => void;
 };
 
-/** Who to confirm with, after the last of the place's offices. */
-function Caution({ text, gutter }: { text: string; gutter: number }): JSX.Element {
-  return (
-    <View style={[CAUTION, { paddingHorizontal: gutter }]}>
-      <Text role="caption" tone="secondary">
-        {text}
-      </Text>
-    </View>
-  );
-}
-
-/** What stands under the header: the rows, the loading rows or the empty line, then the caution. */
+/** What stands under the header: the rows, the loading rows or the empty line. */
 export function Content({
   offices,
   more = null,
@@ -605,7 +589,6 @@ export function Content({
   status,
   emptyText,
   retry = null,
-  caution,
   onHoverOffice,
   testID,
   gutter,
@@ -673,8 +656,6 @@ export function Content({
       {none || status === 'loading' || more === null || groups !== undefined ? null : (
         <MoreRow more={more} busy={more.busy} sides={sides} onAsk={onAsk} testID={testID} />
       )}
-      {/* Said of offices: with none there is nothing to confirm. */}
-      {status === 'loading' || none ? null : <Caution text={caution} gutter={gutter} />}
     </>
   );
 }
@@ -711,7 +692,6 @@ export function MapPlacePanel({
   status,
   emptyText,
   retry = null,
-  caution,
   onSwipePlace,
   onHoverOffice,
   closeLabel,
@@ -763,7 +743,6 @@ export function MapPlacePanel({
           status={status}
           emptyText={emptyText}
           retry={retry}
-          caution={caution}
           onHoverOffice={onHoverOffice}
           testID={testID}
           gutter={space.cardPadding}

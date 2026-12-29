@@ -1,0 +1,11 @@
+{
+  "url": "https://cass.results.gbsvote.com/results/cass/legacy/original/5957_final-results-april-4-2023-consolidated.html",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "cddba570853dd7662c75e5f8c381ac6a4834b53df3492c5d7934a51ea816d367",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "c5ecbdfd7b08a7dab04348df65a13abd05a3e065b379e334389ff66f4e91a6d7",
+  "transformations": [
+    "truncated GEMS Election Results HTML to header and first 6 contest tables",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

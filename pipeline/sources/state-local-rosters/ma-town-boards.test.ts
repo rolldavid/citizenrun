@@ -1,21 +1,29 @@
+import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import type { FetchRequest, Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { mergeRosterHolders } from '../../stages/s09-local.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { CivicDataLead, CivicDataPostSummary } from '../civic-data.ts';
 import {
   MA_TOWN_BOARDS,
   candidateTownPageUrls,
   compareCivicDataPostsWithMaTemplate,
+  extractInlinePrintedTermEnd,
   extractTownPageDocument,
+  isMaTermExpired,
   isOfficialMaTownUrl,
   loadMaMunicipalTemplate,
+  parseTermEndCell,
   readMaTownBoards,
   readMaTownBoardsDetailed,
   verifyLeadOnTownPage,
 } from './ma-town-boards.ts';
 import { rowCarriesContact } from './types.ts';
+
+const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'ma-town-boards');
 
 const DAY = '2026-12-27';
 
@@ -643,6 +651,22 @@ describe('Massachusetts municipal template comparison helper', () => {
         jurisdictionName: 'Town of Abington',
         municipalityName: 'Abington',
         unitKind: 'town',
+        organizationId: 'org-fence',
+        organizationName: 'Fence Viewer',
+        postId: 'abington-ma/fence-viewer',
+        postTitle: 'Fence Viewer',
+        seats: 2,
+        membershipCount: 2,
+        selectionMode: 'elected',
+        sourceUrls: ['https://www.abingtonma.gov/elected-officials'],
+      },
+      {
+        state: 'MA',
+        tier: 'municipal',
+        jurisdictionId: 'ocd-jurisdiction/country:us/state:ma/place:abington/government',
+        jurisdictionName: 'Town of Abington',
+        municipalityName: 'Abington',
+        unitKind: 'town',
         organizationId: 'org-assessors',
         organizationName: 'Board of Assessors',
         postId: 'abington-ma/assessor',
@@ -703,14 +727,14 @@ describe('Massachusetts municipal template comparison helper', () => {
     ];
 
     const report = compareCivicDataPostsWithMaTemplate(posts, templateSpecs);
-    expect(report.totalPosts).toBe(7);
-    expect(report.electedPosts).toBe(5);
+    expect(report.totalPosts).toBe(8);
+    expect(report.electedPosts).toBe(6);
     expect(report.unknownSelectionPosts).toBe(1);
     expect(report.appointedPosts).toBe(1);
     expect(report.matchesTemplate).toBe(2); // Abington Town Clerk (1) + Boston City Council (13)
-    expect(report.templateSeatCountUnset).toBe(2); // Abington Select Board + Assessor
+    expect(report.templateSeatCountUnset).toBe(2); // Abington Select Board + Abington Board of Assessors
     expect(report.seatCountDiffers).toBe(1); // Abington Moderator (template 1 vs 2)
-    expect(report.missingFromTemplate).toBe(0);
+    expect(report.missingFromTemplate).toBe(1); // Abington Fence Viewer
 
     expect(report.flaggedUnknownOrAppointed).toHaveLength(2);
     expect(report.flaggedUnknownOrAppointed.every((row) => !row.safeToAssumeElected)).toBe(true);
@@ -836,5 +860,450 @@ describe('Massachusetts municipal template comparison helper', () => {
       .map((row) => merged.people.find((p) => p.source_key === row.person_key)?.name)
       .sort();
     expect(sittingNames).toEqual(['Alice One', 'Bob Two', 'Cara Three', 'Dan Four', 'Eve Five']);
+  });
+
+  it('drops starred resigned library trustees and strips home addresses from elected-officer sheets', async () => {
+    const html = `<!doctype html><html><head><title>Elected Officers</title></head><body>
+      <h1>Town Elected Officers</h1>
+      <h2>Public Library Trustees</h2>
+      <p>Jordan Maple — 100 Synthetic Oak Lane — Term Expires 2028</p>
+      <p>Casey Birch * — 200 Synthetic Pine Road — Term Expires 2027</p>
+      <p>* Resigned May 2026</p>
+    </body></html>`;
+    const doc = await extractTownPageDocument(
+      Buffer.from(html, 'utf8'),
+      'text/html',
+      'https://www.miltonma.gov/elected-officers',
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const activeLead = makeLead({
+      municipalityName: 'Milton',
+      organizationName: 'Public Library Trustees',
+      postId: 'milton-ma/library-trustee',
+      postTitle: 'Public Library Trustee',
+      role: 'Public Library Trustee',
+      postSeats: 9,
+      personName: 'Jordan Maple',
+      termEnd: '2028',
+      termEndYear: 2028,
+    });
+    const resignedLead = makeLead({
+      municipalityName: 'Milton',
+      organizationName: 'Public Library Trustees',
+      postId: 'milton-ma/library-trustee',
+      postTitle: 'Public Library Trustee',
+      role: 'Public Library Trustee',
+      postSeats: 9,
+      personName: 'Casey Birch',
+      termEnd: '2027',
+      termEndYear: 2027,
+    });
+
+    const activeVerified = verifyLeadOnTownPage(activeLead, doc, {
+      verifiedUrl: 'https://www.miltonma.gov/elected-officers',
+      readOn: DAY,
+    });
+    expect(activeVerified.kind).toBe('verified');
+    if (activeVerified.kind === 'verified') {
+      expect(activeVerified.entry.row.holder?.full).toBe('Jordan Maple');
+      expect(activeVerified.entry.row.quote).not.toContain('Synthetic Oak Lane');
+    }
+
+    const resignedVerified = verifyLeadOnTownPage(resignedLead, doc, {
+      verifiedUrl: 'https://www.miltonma.gov/elected-officers',
+      readOn: DAY,
+    });
+    expect(resignedVerified).toEqual({ kind: 'rejected', reason: 'past_or_former' });
+  });
+});
+
+describe('printed term-end parsing, town-meeting rules, and real Massachusetts town page fixtures', () => {
+  it('parses full dates, month-year, annual-town-election cues, and rejects invented dates', () => {
+    expect(parseTermEndCell('05/31/2028')).toEqual({
+      value: '2028-05-31',
+      year: 2028,
+      townMeetingCycle: false,
+    });
+    expect(parseTermEndCell('May 2029')).toEqual({
+      value: '2029-05',
+      year: 2029,
+      townMeetingCycle: false,
+    });
+    expect(parseTermEndCell('2028')).toEqual({
+      value: '2028',
+      year: 2028,
+      townMeetingCycle: false,
+    });
+    expect(parseTermEndCell('Annual Town Election 2028')).toEqual({
+      value: '2028',
+      year: 2028,
+      townMeetingCycle: true,
+    });
+    expect(parseTermEndCell('Town Appointee')).toBeNull();
+
+    expect(
+      extractInlinePrintedTermEnd('Edward W. Castonguay, Clerk | Term: Annual Town Election 2028', {
+        singleMemberLine: true,
+      }),
+    ).toEqual({
+      value: '2028',
+      year: 2028,
+      townMeetingCycle: true,
+    });
+    expect(
+      extractInlinePrintedTermEnd('Marc Dionne, Clerk 2027', { singleMemberLine: true }),
+    ).toEqual({
+      value: '2027',
+      year: 2027,
+      townMeetingCycle: false,
+    });
+
+    // Massachusetts town annual-election terms end June 30 and city terms end Dec 31, and under the
+    // 1-year reader floor neither drops at parse time until a full year has elapsed.
+    expect(isMaTermExpired('2026', '2027-06-30', { unitKind: 'town' })).toBe(false);
+    expect(isMaTermExpired('2026', '2027-07-01', { unitKind: 'town' })).toBe(true);
+    expect(isMaTermExpired('2026', '2027-12-31', { unitKind: 'city' })).toBe(false);
+    expect(isMaTermExpired('2026', '2028-01-01', { unitKind: 'city' })).toBe(true);
+    expect(
+      isMaTermExpired('2026', '2027-07-01', { unitKind: 'city', townMeetingCycle: true }),
+    ).toBe(true);
+  });
+
+  it('excludes Representative Town Meeting members before fetching any town page', async () => {
+    const rtmLead = makeLead({
+      membershipId: 'reading-rtm-1',
+      municipalityName: 'Reading',
+      organizationName: 'Town Meeting',
+      postTitle: 'Representative Town Meeting Member',
+      role: 'Representative Town Meeting Member',
+      personName: 'Alex Sample',
+      jurisdictionWebsite: 'https://www.readingma.gov/',
+      sourceUrls: ['https://www.readingma.gov/rtm-never-fetched'],
+      officialsDirectoryUrl: null,
+    });
+    const { ctx, requests } = mockContext({});
+    const result = await readMaTownBoardsDetailed(ctx, { leads: [rtmLead] });
+    expect(requests).toHaveLength(0);
+    expect(result.diagnostics.verifiedCount).toBe(0);
+    expect(result.diagnostics.unverifiedByReason.excluded_town_meeting).toBe(1);
+  });
+
+  it('verifies members and printed term-end years on real Acushnet elected officials fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'acushnet-elected-officials.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const assessor = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Acushnet',
+        organizationName: 'Assessors',
+        postTitle: 'Assessor',
+        personName: 'Francis L. Mello',
+        role: 'Assessor',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.acushnet.ma.us/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(assessor.kind).toBe('verified');
+    if (assessor.kind === 'verified') {
+      expect(assessor.entry.row.termEnd).toBe('2027');
+      expect(assessor.entry.termEndProvenance).toBe('printed_on_page');
+      expect(rowCarriesContact(assessor.entry.row)).toBe(false);
+    }
+
+    // Governor's Appointee on the Housing Authority must be rejected as non-elected
+    const appointee = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Acushnet',
+        organizationName: 'Housing Authority',
+        postTitle: 'Housing Authority Member',
+        personName: 'Robert Brown',
+        role: 'Member',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.acushnet.ma.us/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(appointee).toEqual({ kind: 'rejected', reason: 'past_or_former' });
+  });
+
+  it('verifies table-column printed term-end years on real Weston elected officials fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'weston-elected-officials.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const assessor = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Weston',
+        organizationName: 'Board of Assessors',
+        postTitle: 'Assessor',
+        personName: 'John Hennessey',
+        role: 'Assessor',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.westonma.gov/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(assessor.kind).toBe('verified');
+    if (assessor.kind === 'verified') {
+      expect(assessor.entry.row.termEnd).toBe('2029');
+      expect(assessor.entry.termEndProvenance).toBe('printed_on_page');
+    }
+
+    const otherAssessor = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Weston',
+        organizationName: 'Board of Assessors',
+        postTitle: 'Assessor',
+        personName: 'M. Dana Gould',
+        role: 'Assessor',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.westonma.gov/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(otherAssessor.kind).toBe('verified');
+    if (otherAssessor.kind === 'verified') {
+      expect(otherAssessor.entry.row.termEnd).toBe('2027');
+      expect(otherAssessor.entry.termEndProvenance).toBe('printed_on_page');
+    }
+  });
+
+  it('verifies multi-board tables and rejects appointees on real Falmouth fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'falmouth-elected-officials.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const trustee = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Falmouth',
+        organizationName: 'Library Trustees',
+        postTitle: 'Library Trustee',
+        personName: 'Camille M Romano',
+        role: 'Library Trustee',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.falmouthma.gov/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(trustee.kind).toBe('verified');
+    if (trustee.kind === 'verified') {
+      expect(trustee.entry.row.termEnd).toBe('2029');
+      expect(trustee.entry.termEndProvenance).toBe('printed_on_page');
+    }
+
+    const townAppointee = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Falmouth',
+        organizationName: 'Housing Authority',
+        postTitle: 'Housing Authority Member',
+        personName: 'Kathleen Haynes',
+        role: 'Member',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.falmouthma.gov/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(townAppointee).toEqual({ kind: 'rejected', reason: 'past_or_former' });
+  });
+
+  it('verifies list-item trailing term-end years on real Somerset fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'somerset-elected-officials.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const assessor = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Somerset',
+        organizationName: 'Assessors',
+        postTitle: 'Board of Assessors Member',
+        personName: 'Donald Setters',
+        role: 'Assessor',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.townofsomerset.org/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(assessor.kind).toBe('verified');
+    if (assessor.kind === 'verified') {
+      expect(assessor.entry.row.termEnd).toBe('2028');
+      expect(assessor.entry.termEndProvenance).toBe('printed_on_page');
+    }
+
+    const stateAppointed = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Somerset',
+        organizationName: 'Somerset Housing Authority',
+        postTitle: 'Housing Authority Member',
+        personName: 'Barry Sullivan',
+        role: 'Member',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.townofsomerset.org/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(stateAppointed).toEqual({ kind: 'rejected', reason: 'past_or_former' });
+  });
+
+  it('extracts exact full ISO dates from real Sudbury officials fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'sudbury-officials.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const assessor = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Sudbury',
+        organizationName: 'Board of Assessors',
+        postTitle: 'Board of Assessors',
+        personName: 'Trevor Haydon',
+        role: 'Assessor',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://sudbury.ma.us/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(assessor.kind).toBe('verified');
+    if (assessor.kind === 'verified') {
+      expect(assessor.entry.row.termEnd).toBe('2028-05-31');
+      expect(assessor.entry.termEndYear).toBe(2028);
+      expect(assessor.entry.termEndProvenance).toBe('printed_on_page');
+      expect(rowCarriesContact(assessor.entry.row)).toBe(false);
+    }
+
+    const health = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Sudbury',
+        organizationName: 'Board of Health',
+        postTitle: 'Board of Health',
+        personName: 'Linda Huet-Clayton',
+        role: 'Member',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://sudbury.ma.us/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(health.kind).toBe('verified');
+    if (health.kind === 'verified') {
+      expect(health.entry.row.termEnd).toBe('2027-05-31');
+      expect(health.entry.termEndProvenance).toBe('printed_on_page');
+    }
+  });
+
+  it('applies Annual Town Election expiration rules on real Blackstone fixture', async () => {
+    const sample = await readSavedSample(join(FIXTURE_DIR, 'blackstone-selectboard.html'));
+    const doc = await extractTownPageDocument(
+      sample.bytes,
+      sample.meta.contentType,
+      sample.meta.url,
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    // Term: Annual Town Election 2028 -> current on 2026-12-27
+    const currentMember = verifyLeadOnTownPage(
+      makeLead({
+        municipalityName: 'Blackstone',
+        organizationName: 'Board of Selectmen',
+        postTitle: 'Board of Selectmen',
+        personName: 'Edward W. Castonguay',
+        role: 'Member',
+        termEnd: null,
+        termEndYear: null,
+        jurisdictionWebsite: 'https://www.townofblackstone.org/',
+        sourceUrls: [sample.meta.url],
+      }),
+      doc,
+      { verifiedUrl: sample.meta.url, readOn: DAY },
+    );
+    expect(currentMember.kind).toBe('verified');
+    if (currentMember.kind === 'verified') {
+      expect(currentMember.entry.row.termEnd).toBe('2028');
+      expect(currentMember.entry.termEndProvenance).toBe('printed_on_page');
+    }
+
+    // Term: Annual Town Election 2026 -> under the 1-year reader floor, kept on 2026-12-27 so
+    // stage 9 decides past-term hold, and rejected once more than 1 year has elapsed (2027-07-01).
+    const blackstone2026Lead = makeLead({
+      municipalityName: 'Blackstone',
+      organizationName: 'Board of Selectmen',
+      postTitle: 'Board of Selectmen',
+      personName: 'Daniel Keefe',
+      role: 'Member',
+      termEnd: null,
+      termEndYear: null,
+      jurisdictionWebsite: 'https://www.townofblackstone.org/',
+      sourceUrls: [sample.meta.url],
+    });
+    const heldMember = verifyLeadOnTownPage(blackstone2026Lead, doc, {
+      verifiedUrl: sample.meta.url,
+      readOn: DAY,
+    });
+    expect(heldMember.kind).toBe('verified');
+    if (heldMember.kind === 'verified') {
+      expect(heldMember.entry.row.termEnd).toBe('2026');
+    }
+    const expiredMember = verifyLeadOnTownPage(blackstone2026Lead, doc, {
+      verifiedUrl: sample.meta.url,
+      readOn: '2027-07-01',
+    });
+    expect(expiredMember).toEqual({ kind: 'rejected', reason: 'expired_term' });
   });
 });

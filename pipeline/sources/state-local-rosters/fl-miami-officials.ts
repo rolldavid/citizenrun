@@ -14,6 +14,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -83,6 +84,25 @@ export function parseMiamiOfficialsHtml(
     if (mayorMatch !== null) {
       if (seenSeats.has('mayor')) continue;
       const rawName = words(mayorMatch[1] ?? '');
+      if (isExplicitVacancyText(rawName)) {
+        seenSeats.add('mayor');
+        rows.push(
+          directoryRow({
+            directory: FL_MIAMI_OFFICIALS.key,
+            unit: { state: 'FL', name: 'Miami', kind: 'city', county: null },
+            officeTitle: 'Mayor',
+            bodyName: null,
+            seat: null,
+            holder: null,
+            vacant: true,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: text,
+            readOn: source.readOn,
+          }),
+        );
+        continue;
+      }
       if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) continue;
       const holder = holderName(rawName);
       if (holder === null || hasUnsafeComma(rawName, holder)) {
@@ -112,6 +132,25 @@ export function parseMiamiOfficialsHtml(
       const seatKey = `district-${distNum}`;
       if (seenSeats.has(seatKey)) continue;
       const rawName = words(commMatch[2] ?? '');
+      if (isExplicitVacancyText(rawName)) {
+        seenSeats.add(seatKey);
+        rows.push(
+          directoryRow({
+            directory: FL_MIAMI_OFFICIALS.key,
+            unit: { state: 'FL', name: 'Miami', kind: 'city', county: null },
+            officeTitle: 'City Commissioner',
+            bodyName: 'City Commission',
+            seat: `District ${distNum}`,
+            holder: null,
+            vacant: true,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: text,
+            readOn: source.readOn,
+          }),
+        );
+        continue;
+      }
       if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
         unread.push(text);
         continue;
@@ -139,7 +178,7 @@ export function parseMiamiOfficialsHtml(
     }
   }
 
-  if (expectedCount !== null && rows.length !== expectedCount) return null;
+  if (expectedCount !== null && seenSeats.size !== expectedCount) return null;
   rows.sort((a, b) =>
     byteOrder(
       `${a.officeTitle ?? ''}|${a.seat ?? ''}`.toLowerCase(),

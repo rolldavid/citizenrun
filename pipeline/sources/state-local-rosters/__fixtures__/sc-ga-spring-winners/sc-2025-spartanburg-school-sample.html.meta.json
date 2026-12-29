@@ -1,0 +1,10 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "89e337c8f4d747f90eedff13d24e18e729a35e0dff13441ff26e3a0af97f3a2a",
+  "contentType": "text/html",
+  "originalSha256": "ae39b3e3af7a8641860d38ef8e21c485182931b9dafa6fe727b645bf55a7c812",
+  "transformations": [
+    "kept 12 elected Spartanburg school trustee rows from 2025 SC CandidateSearch (ElectionId 22320) and replaced candidate names with synthetic placeholders"
+  ]
+}

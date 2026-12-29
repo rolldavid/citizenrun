@@ -390,4 +390,42 @@ describe('readVirginiaSchedules', () => {
       url: VA_SCHEDULES_PAGE,
     });
   });
+
+  it('keeps Roanoke County and Roanoke City separate in soil and water district schedule rows', () => {
+    const swcdKind = kind('Soil and Water Directors');
+    const rows = scheduleRows(
+      [
+        {
+          unit: 'Roanoke',
+          county: null,
+          seat: null,
+          district: 'Blue Ridge',
+          area: 'county',
+          year: 2027,
+          field: 'seats',
+          value: 2,
+          line: 'Roanoke 2 Blue Ridge',
+        },
+        {
+          unit: 'Roanoke',
+          county: null,
+          seat: null,
+          district: 'Blue Ridge',
+          area: 'city',
+          year: 2027,
+          field: 'seats',
+          value: 2,
+          line: 'Roanoke 2 Blue Ridge',
+        },
+      ],
+      swcdKind,
+      11,
+      SOURCE,
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => [r.unit.name, r.unit.county, r.seat, r.seatsByYear])).toEqual([
+      ['Blue Ridge', 'Roanoke', 'Roanoke County', { '2027': 2 }],
+      ['Blue Ridge', null, 'Roanoke City', { '2027': 2 }],
+    ]);
+  });
 });

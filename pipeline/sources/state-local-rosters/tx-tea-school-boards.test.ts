@@ -255,15 +255,15 @@ describe('Texas TEA AskTED statewide school board trustees reader', () => {
         first: 'Elena',
         last: 'Gomez',
       }),
-      // Expired trustee (term ended before 2026-12) -> held
+      // Expired trustee (term ended more than one year before 2026-12) -> dropped by reader floor
       personRow({
         districtName: 'ALPINE ISD',
         districtNum: '022901',
         countyName: 'BREWSTER COUNTY',
         countyNum: '022',
         role: 'BOARD MEMBER',
-        begin: '05/2023',
-        end: '11/2026',
+        begin: '05/2022',
+        end: '11/2025',
         first: 'Marcus',
         last: 'Hale',
       }),

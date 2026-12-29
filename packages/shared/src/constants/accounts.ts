@@ -114,6 +114,3 @@ export const DELETION_COMPLETES_MS = 24 * HOUR_MS;
 
 /** Sessions one user may hold; creating another ends the oldest (L-account-constants, D-461). */
 export const SESSIONS_PER_USER_MAX = 20;
-
-/** The highest unread notification count the API reports (L-account-constants, D-435). */
-export const UNREAD_NOTIFICATIONS_CAP = 1000;

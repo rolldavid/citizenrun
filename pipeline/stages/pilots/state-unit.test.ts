@@ -344,6 +344,7 @@ const PILOT_EXPECT: Readonly<
     statewideOfficeTypes: [
       'attorney-general',
       'governor',
+      'school-board',
       'secretary-of-state',
       'state-appellate-judge',
       'state-education-board',
@@ -367,6 +368,7 @@ const PILOT_EXPECT: Readonly<
       'ne_state_executive',
       'ne_running_mate',
       'ne_public_service_commission',
+      'ne_school_board',
     ],
   },
   MN: {

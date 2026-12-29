@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
+import { BJurisdictionSchema, BOfficeSchema, redact } from '@citizenrun/shared';
 import type { HolderRow } from '../../extract/stage6-files.ts';
 import { officeRef } from '../../bundle/testing/rows.ts';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../expand/board-sizes.ts';
 import { mergeRosterHolders, rosterPageHoldings } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
+import { overfullRosterHoldLogFields, splitLogOfficeSlug } from './overfull-hold.ts';
 import { schoolBoardOffice } from './school-boards.ts';
 
 function pageHolderRow(officeKey: string, name: string, url: string): HolderRow {
@@ -291,5 +292,31 @@ describe('overfull roster list holds', () => {
       expect(merged.counts['roster_over_seats'], tc.slug).toBe(0);
       expect(merged.overfullHolds, tc.slug).toEqual([]);
     }
+  });
+
+  it('splits long overfull office slugs into parts so structured log redaction never hides them as [opaque]', () => {
+    const longSlug =
+      'ct-fixture-regional-consolidated-school-district-governing-board-of-education-member';
+    expect(longSlug.length).toBeGreaterThan(40);
+    const parts = splitLogOfficeSlug(longSlug);
+    expect(parts.length).toBeGreaterThanOrEqual(2);
+    expect(parts.every((part) => part.length <= 36)).toBe(true);
+    expect(parts.join('')).toBe(longSlug);
+
+    const logPayload = overfullRosterHoldLogFields('CT', {
+      officeKey: longSlug,
+      seats: 5,
+      listedCount: 6,
+      heldCount: 6,
+      stage: 'roster_page',
+      sourceKinds: ['roster_page'],
+      line: `overfull_roster_hold office=${longSlug} seats=5 listed=6 held=6 stage=roster_page sources=roster_page`,
+    });
+    const redacted = redact(logPayload) as Record<string, unknown>;
+    expect(JSON.stringify(redacted)).not.toContain('[opaque]');
+    expect(redacted['office_parts']).toEqual(parts);
+    expect((redacted['office_parts'] as string[]).join('')).toBe(longSlug);
+    expect(String(redacted['line'])).toContain('ct-fixture-regional');
+    expect(String(redacted['line'])).toContain('-education-member');
   });
 });

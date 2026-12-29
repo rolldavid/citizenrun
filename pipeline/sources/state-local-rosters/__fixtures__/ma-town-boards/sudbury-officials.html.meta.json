@@ -1,0 +1,10 @@
+{
+  "url": "https://sudbury.ma.us/officials/",
+  "fetchedAt": "2026-12-27T12:36:00.165Z",
+  "sha256": "4e0089afd2c5d0dbb69239a37f9b22214dcaf5a0d6dd9cc0366a115f127d8b6e",
+  "contentType": "text/html",
+  "originalSha256": "cd6ac9178a8082ec1d0ae8506420cb97477f875e88e06e65c9f44a4bcb6b5872",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

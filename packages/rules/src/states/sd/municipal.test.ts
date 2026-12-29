@@ -20,6 +20,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  SD_EVEN_YEAR_ORDINANCE_CITATION,
   SD_MUNI_MEETING,
   SD_MUNI_MUNICIPAL,
   SD_MUNI_NONPARTISAN,
@@ -349,6 +350,14 @@ describe('South Dakota municipal family', () => {
       ['november', '2027-11-02', '2027-07-02', '2027-08-17', '17:00', '2027-08-19', true],
     ]);
     expect(options[0]?.choiceDeadlineNote).toContain('January 14');
+    expect(options[0]?.choiceDeadlineNote).toContain('SDCL 9-13-1.3');
+    expect(options[0]?.evenYearOptOutCitation).toEqual(SD_EVEN_YEAR_ORDINANCE_CITATION);
+    // Municipalities that adopted an even-year-only ordinance under SDCL 9-13-1.3 have no 2027 vote.
+    expect(municipalElectionOptions(BODY, 2027, { evenYearsOnly: true })).toEqual([]);
+    // Even-year options (e.g. 2028) remain available even under an even-year-only ordinance.
+    expect(
+      municipalElectionOptions(BODY, 2028, { evenYearsOnly: true }).map((o) => o.electionDate),
+    ).toEqual(['2028-06-06', '2028-11-07']);
     // Sioux Falls has its own schedule and is excluded from the general two-day option list.
     expect(municipalElectionOptions(SF_MAYOR, 2027)).toEqual([]);
     expect(municipalElectionOptions(TOWNSHIP_CLERK, 2027)).toEqual([]);

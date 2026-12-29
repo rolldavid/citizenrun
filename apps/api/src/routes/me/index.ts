@@ -2,6 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Deps } from '../../deps.ts';
 import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
+import { changeIssuesHandler, changeIssuesRoute } from './change-issues.ts';
 import { checkHandleHandler, checkHandleRoute } from './check-handle.ts';
 import { clearLocationHandler, clearLocationRoute } from './clear-location.ts';
 import { deleteMeHandler, deleteMeRoute } from './delete-me.ts';
@@ -35,6 +36,7 @@ export function registerMeRoutes(
   registerRoute(router, checkHandleRoute, checkHandleHandler(deps), ctx);
   registerRoute(router, setHandleRoute, setHandleHandler(deps), ctx);
   registerRoute(router, setIssuesRoute, setIssuesHandler(deps), ctx);
+  registerRoute(router, changeIssuesRoute, changeIssuesHandler(deps), ctx);
   registerRoute(router, skipOnboardingStepRoute, skipOnboardingStepHandler(deps), ctx);
   registerRoute(router, deleteMeRoute, deleteMeHandler(deps), ctx);
   registerRoute(router, requestExportRoute, requestExportHandler(deps), ctx);

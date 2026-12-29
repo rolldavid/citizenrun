@@ -16,8 +16,9 @@ import {
   sortTallies,
   stripBom,
 } from './read.ts';
+import { downloadExport, verifiedAtOf } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
-import type { ContestTally } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['il-liberty-txt'] as const;
 
@@ -25,6 +26,14 @@ const SOURCE_ID = 'il-liberty-txt';
 
 /** Illinois county canvass window (10 ILCS 5/22-1, 5/22-17): 21 days after election day. */
 export const IL_CANVASS_DAYS = 21;
+
+/**
+ * Minimum days after election day for an archived Liberty Past Elections export without an
+ * explicit Official banner to qualify for post-canvass certification once observed past the
+ * 21-day canvass deadline (Illinois counts postmarked mail ballots for 14 days after election
+ * day under 10 ILCS 5/19-8(c), so an unmarked file stamped earlier cannot be final).
+ */
+export const IL_LIBERTY_MIN_FINAL_DAYS = 15;
 
 /** Folder label inside Liberty Systems Past Elections pages holding CSV text exports. */
 export const LIBERTY_CSV_FOLDER_LABEL = 'Comma Separated Files';
@@ -36,7 +45,7 @@ export const LIBERTY_DEFAULT_FOLDER_CONTROL = 'ctl00$mainContent$ctl00$dgFile$ct
 export const LIBERTY_HOST_SUFFIX = '.accessliberty.com';
 
 const SKIP_MARKER =
-  /^(?:overvotes?|undervotes?|total\s*votes?|registered\s*voters?|times\s*counted|times\s*cast|ballots?\s*cast|blanks?|contest\s*totals?|cast\s*votes?)$/iu;
+  /^(?:overvotes?|undervotes?|total\s*votes?|registered\s*voters?|times\s*counted|times\s*cast|ballots?\s*cast|blanks?|contest\s*totals?|cast\s*votes?|no\s+candidate(?:\s+filed)?|no\s+cand\.?|none\s+filed)$/iu;
 const QUESTION_CHOICE =
   /^(?:yes|no|for|against|retain|do\s+not\s+retain|approve|reject|in\s+favor|opposed)$/iu;
 const UNNAMED_WRITE_IN =
@@ -44,7 +53,7 @@ const UNNAMED_WRITE_IN =
 const NAMED_WRITE_IN = /^(.+?)\s*\(write[\s-]*in\)$/iu;
 const DISQUALIFIED_WINNER_NAME = /(?:\d|#|\bprecinct\b|\bpct\.?\b)/iu;
 const SHARED_DISTRICT_CONTEST =
-  /\b(?:regional\s+board\s+of\s+school\s+trustees|educational\s+service\s+region|community\s+college|judicial\s+circuit|appellate\s+court|supreme\s+court|multi[\s-]?township|congressional|u\.?s\.?\s+(?:senator|representative)|state\s+(?:senator|representative)|general\s+assembly)\b/iu;
+  /\b(?:reg(?:ional)?\.?\s+board\s+(?:of\s+school\s+)?trustees|educational\s+service\s+region|comm(?:unity)?\.?\s+college|judicial\s+circuit|appellate\s+court|supreme\s+court|multi[\s-]?township|congressional|u\.?s\.?\s+(?:senator|representative)|state\s+(?:senator|representative)|general\s+assembly)\b/iu;
 const UNOFFICIAL_STATUS =
   /\b(?:unofficial|semi-?official|preliminary|partial|incomplete|test\s+deck|test\s+results?|sample|draft)\b/iu;
 const OFFICIAL_STATUS = /\b(?:official|certified|canvass(?:ed)?)\b/iu;
@@ -130,6 +139,8 @@ export type LibertyTxtParseOptions = {
   readonly jurisdiction?: string | null;
   readonly electionDate?: string | null;
   readonly electionLabel?: string | null;
+  /** Date the archived export was fetched or verified (`YYYY-MM-DD`) for post-canvass certification. */
+  readonly observedDate?: string | null;
   /** Override Illinois canvass completion date (`YYYY-MM-DD`); defaults to electionDate + 21 days. */
   readonly canvassDate?: string | null;
   /** When true, throws `ResultsFormatError` if certification rules do not mark the export certified. */
@@ -162,7 +173,10 @@ function validIsoDate(year: number, month: number, day: number): string | null {
   return date.toISOString().slice(0, 10);
 }
 
-/** Parses a Liberty export timestamp (`M/D/YYYY ...` or `YYYY-MM-DD ...`) into an ISO calendar date. */
+/**
+ * Parses a Liberty export timestamp (`Tue Apr 08 09:50:16 CDT 2025`, `Apr 8, 2025`, `M/D/YYYY`,
+ * or `YYYY-MM-DD`) into an ISO calendar date.
+ */
 export function parseLibertyStampDate(stamp: string | null | undefined): string | null {
   if (stamp === null || stamp === undefined) return null;
   const trimmed = cleanCell(stamp);
@@ -174,6 +188,40 @@ export function parseLibertyStampDate(stamp: string | null | undefined): string 
   const slash = /(?<!\d)(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/u.exec(trimmed);
   if (slash !== null) {
     return validIsoDate(Number(slash[3]), Number(slash[1]), Number(slash[2]));
+  }
+  // Java / POSIX Date.toString() format used by UniSyn/Liberty tabulators:
+  // e.g. "Tue Apr 08 09:50:16 CDT 2025" or "Mon Apr 24 11:00:11 CST 2023"
+  const posix =
+    /\b(?:(?:mon|tue|wed|thu|fri|sat|sun)\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s+[A-Z]{2,5})?\s+(20\d{2})\b/iu.exec(
+      trimmed,
+    );
+  if (posix !== null) {
+    const month = MONTHS[(posix[1] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      return validIsoDate(Number(posix[3]), month, Number(posix[2]));
+    }
+  }
+  // English Month Day, Year (e.g. "Apr 8, 2025" or "April 16, 2025")
+  const mdy =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
+      trimmed,
+    );
+  if (mdy !== null) {
+    const month = MONTHS[(mdy[1] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      return validIsoDate(Number(mdy[3]), month, Number(mdy[2]));
+    }
+  }
+  // Day Month Year (e.g. "8 Apr 2025")
+  const dmy =
+    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s+(20\d{2})\b/iu.exec(
+      trimmed,
+    );
+  if (dmy !== null) {
+    const month = MONTHS[(dmy[2] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      return validIsoDate(Number(dmy[3]), month, Number(dmy[1]));
+    }
   }
   return null;
 }
@@ -208,6 +256,7 @@ export function evaluateIlLibertyCertification(input: {
   readonly stamp: string | null;
   readonly headerNote: string | null;
   readonly electionDate?: string | null;
+  readonly observedDate?: string | null;
   readonly canvassDate?: string | null;
 }): IlLibertyCertification {
   const stampDate = parseLibertyStampDate(input.stamp);
@@ -256,6 +305,21 @@ export function evaluateIlLibertyCertification(input: {
         ? input.canvassDate
         : addDays(input.electionDate, IL_CANVASS_DAYS);
     if (stampDate >= cutoff) {
+      return {
+        accepted: true,
+        certified: true,
+        stampDate,
+        reason: 'certified_post_canvass',
+      };
+    }
+    const observedDate =
+      input.observedDate !== undefined &&
+      input.observedDate !== null &&
+      /^\d{4}-\d{2}-\d{2}$/u.test(input.observedDate)
+        ? input.observedDate
+        : null;
+    const minFinalDate = addDays(input.electionDate, IL_LIBERTY_MIN_FINAL_DAYS);
+    if (observedDate !== null && observedDate >= cutoff && stampDate >= minFinalDate) {
       return {
         accepted: true,
         certified: true,
@@ -435,34 +499,63 @@ export function parseLibertyTxt(
   }
 
   let header: string[] | null = null;
+  let sawAnyHashRow = false;
+  let turnoutHeader: string[] | null = null;
   let stamp: string | null = null;
   let headerNote: string | null = null;
   const dataRows: string[][] = [];
+  const turnoutRows: string[][] = [];
+
+  const isContestHeaderRow = (row: readonly string[]): boolean =>
+    findColumn(row, ['contestid', 'contest id']) >= 0 &&
+    findColumn(row, ['contesttitle', 'contest title']) >= 0 &&
+    findColumn(row, ['voteforvalue', 'vote for value', 'vote for']) >= 0 &&
+    findColumn(row, ['candidate name', 'candidatename', 'candidate']) >= 0 &&
+    findColumn(row, ['votes', 'vote count', 'votecount']) >= 0;
 
   for (const row of rows) {
     if (row.length === 0) continue;
     const first = cleanCell(row[0]);
     if (first.startsWith('#')) {
-      header = row;
+      sawAnyHashRow = true;
+      // Real Liberty UniSyn exports include up to three #-prefixed header rows:
+      // RecordType 0 (metadata), RecordType 1 (contest tallies), and RecordType 2 (ballot counts
+      // near the end of the file). Keep the first RecordType 1 contest header so the trailing
+      // RecordType 2 header never overwrites it.
+      if (isContestHeaderRow(row)) {
+        header ??= row;
+      } else if (findColumn(row, ['ballotcount', 'ballot count']) >= 0) {
+        turnoutHeader ??= row;
+      }
       continue;
     }
     if (first === '0') {
-      stamp = cleanCell(row[2]) || null;
+      stamp ??= cleanCell(row[2]) || null;
       const extraNote = row
         .slice(1)
         .map((cell) => cleanCell(cell))
         .filter((cell) => cell !== '')
         .join(' ');
-      headerNote = extraNote || null;
+      headerNote ??= extraNote || null;
       continue;
     }
     if (first === '1') {
       dataRows.push(row);
+      continue;
+    }
+    if (first === '2') {
+      turnoutRows.push(row);
     }
   }
 
-  if (header === null) {
+  if (!sawAnyHashRow) {
     throw new ResultsFormatError(SOURCE_ID, 'the Liberty export has no #-prefixed header row');
+  }
+  if (header === null) {
+    throw new ResultsFormatError(
+      SOURCE_ID,
+      'the Liberty header lacks required ContestID/ContestTitle/VoteForValue/Candidate Name/Votes columns',
+    );
   }
 
   const colContestId = findColumn(header, ['contestid', 'contest id']);
@@ -472,6 +565,7 @@ export function parseLibertyTxt(
   const colParty = findColumn(header, ['party name', 'partyname', 'party']);
   const colVotes = findColumn(header, ['votes', 'vote count', 'votecount']);
   const colPrecinctId = findColumn(header, ['precinctid', 'precinct id', 'precinct']);
+  const colPrecinctName = findColumn(header, ['precinctname', 'precinct name']);
 
   if (
     colContestId < 0 ||
@@ -490,6 +584,7 @@ export function parseLibertyTxt(
     stamp,
     headerNote,
     ...(options.electionDate === undefined ? {} : { electionDate: options.electionDate }),
+    ...(options.observedDate === undefined ? {} : { observedDate: options.observedDate }),
     ...(options.canvassDate === undefined ? {} : { canvassDate: options.canvassDate }),
   });
 
@@ -521,6 +616,10 @@ export function parseLibertyTxt(
     const partyRaw = colParty >= 0 ? cleanCell(row[colParty]) || null : null;
     const votes = countCell(SOURCE_ID, row[colVotes]) ?? 0;
     const precinctKey = colPrecinctId >= 0 ? cleanCell(row[colPrecinctId]) : '';
+    const precinctName = colPrecinctName >= 0 ? cleanCell(row[colPrecinctName]).toUpperCase() : '';
+    if (precinctKey === '0000' || precinctName === 'TOTAL') {
+      continue;
+    }
 
     if (votes < 0) {
       throw new ResultsFormatError(SOURCE_ID, 'a Liberty vote count is negative');
@@ -735,6 +834,23 @@ export function parseLibertyTxt(
     };
   });
 
+  if (precinctCounted.size === 0 && turnoutHeader !== null && turnoutRows.length > 0) {
+    const colT2PrecinctId = findColumn(turnoutHeader, ['precinctid', 'precinct id', 'precinct']);
+    const colT2PrecinctName = findColumn(turnoutHeader, ['precinctname', 'precinct name']);
+    const colT2Ballots = findColumn(turnoutHeader, ['ballotcount', 'ballot count']);
+    if (colT2PrecinctId >= 0 && colT2Ballots >= 0) {
+      for (const row of turnoutRows) {
+        const pctId = cleanCell(row[colT2PrecinctId]);
+        const pctName =
+          colT2PrecinctName >= 0 ? cleanCell(row[colT2PrecinctName]).toUpperCase() : '';
+        if (pctId === '' || pctId === '0000' || pctName === 'TOTAL') continue;
+        const ballots = countCell(SOURCE_ID, row[colT2Ballots]) ?? 0;
+        if (ballots < 0) continue;
+        precinctCounted.set(pctId, (precinctCounted.get(pctId) ?? 0) + ballots);
+      }
+    }
+  }
+
   const precinctIds = new Set([...precinctRegistered.keys(), ...precinctCounted.keys()]);
   const registeredVoters = [...precinctRegistered.values()].reduce((a, b) => a + b, 0);
   const timesCounted = [...precinctCounted.values()].reduce((a, b) => a + b, 0);
@@ -760,14 +876,20 @@ export function parseLibertyTxt(
 
 /**
  * Fetches a county's Liberty Systems `"Comma Separated Files"` folder listing via plain HTTPS
- * requests through `ctx.fetcher` (GET `pastelections.aspx`, then POST the hidden ASP.NET fields).
+ * requests through `ctx.fetcher` (GET `pastelections.aspx`, then POST the hidden ASP.NET fields
+ * using a per-run host-scoped anonymous session cookie jar).
  */
 export async function fetchLibertyCountyLinks(
   ctx: RunContext,
   countySlug: string,
 ): Promise<readonly LibertyDownloadLink[]> {
   const pageUrl = libertyPastElectionsUrl(countySlug);
-  const initial = await ctx.fetcher.fetch({ url: pageUrl, class: 'adapter', state: 'IL' });
+  const initial = await ctx.fetcher.fetch({
+    url: pageUrl,
+    class: 'adapter',
+    state: 'IL',
+    anonymousSession: true,
+  });
   if (initial.kind !== 'ok') {
     throw new ResultsFetchError(
       SOURCE_ID,
@@ -802,6 +924,7 @@ export async function fetchLibertyCountyLinks(
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     class: 'adapter',
     state: 'IL',
+    anonymousSession: true,
   });
   if (folder.kind !== 'ok') {
     throw new ResultsFetchError(
@@ -819,3 +942,209 @@ export async function fetchLibertyCountyLinks(
   }
   return parseLibertyDownloadLinks(decodeText(folderBytes), folder.finalUrl);
 }
+
+export type IlLibertyTxtCountyConfig = {
+  readonly slug: string;
+  readonly county: string;
+  readonly countyFips: string;
+  readonly dates: readonly string[];
+};
+
+/**
+ * Verified Illinois county portals on Liberty Systems (`accessliberty.com`) publishing
+ * April 2023 and April 2025 consolidated election Comma Separated Files text exports.
+ */
+export const IL_LIBERTY_TXT_COUNTIES: readonly IlLibertyTxtCountyConfig[] = Object.freeze([
+  {
+    slug: 'bureau',
+    county: 'Bureau County',
+    countyFips: '17011',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'christian',
+    county: 'Christian County',
+    countyFips: '17021',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'clark',
+    county: 'Clark County',
+    countyFips: '17023',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'dewitt',
+    county: 'De Witt County',
+    countyFips: '17039',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'edgar',
+    county: 'Edgar County',
+    countyFips: '17045',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'mason',
+    county: 'Mason County',
+    countyFips: '17125',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'moultrie',
+    county: 'Moultrie County',
+    countyFips: '17139',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
+    slug: 'putnam',
+    county: 'Putnam County',
+    countyFips: '17155',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+]);
+
+const LIBERTY_BY_SLUG: ReadonlyMap<string, IlLibertyTxtCountyConfig> = new Map(
+  IL_LIBERTY_TXT_COUNTIES.map((entry) => [entry.slug, entry]),
+);
+const LIBERTY_BY_FIPS: ReadonlyMap<string, IlLibertyTxtCountyConfig> = new Map(
+  IL_LIBERTY_TXT_COUNTIES.map((entry) => [entry.countyFips, entry]),
+);
+const LIBERTY_ALL_DATES: readonly string[] = Object.freeze(
+  [...new Set(IL_LIBERTY_TXT_COUNTIES.flatMap((entry) => entry.dates))].sort(),
+);
+
+/** Resolves an Illinois Liberty county entry from a stored export's URL or FIPS-prefixed key. */
+export function ilLibertyCountyFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+): IlLibertyTxtCountyConfig | null {
+  try {
+    const host = new URL(stored.url).hostname.toLowerCase();
+    const hostSlug = /^il-([a-z0-9-]+)\.accessliberty\.com$/u.exec(host)?.[1];
+    if (hostSlug !== undefined) {
+      const found = LIBERTY_BY_SLUG.get(hostSlug);
+      if (found !== undefined) return found;
+    }
+  } catch {
+    // Fall through to objectKey lookup.
+  }
+  const base = stored.objectKey.split('/').at(-1) ?? '';
+  const fips = /^(\d{5})-/u.exec(base)?.[1];
+  if (fips !== undefined) {
+    return LIBERTY_BY_FIPS.get(fips) ?? null;
+  }
+  return null;
+}
+
+function libertyCountiesForDate(date: string): readonly IlLibertyTxtCountyConfig[] {
+  return IL_LIBERTY_TXT_COUNTIES.filter((entry) => entry.dates.includes(date));
+}
+
+function electionLabelForDate(date: string): string | null {
+  const year = date.slice(0, 4);
+  if (!/^\d{4}$/u.test(year)) return null;
+  if (date.slice(5, 7) === '04') return `${year} Consolidated Election`;
+  if (date.slice(5, 7) === '11') return `${year} General Election`;
+  return `${year} Election`;
+}
+
+/**
+ * Illinois Liberty Systems Comma Separated Files county results source (`il-liberty-txt`):
+ * reads archived April 2023 and April 2025 consolidated election CSV text exports from
+ * verified Illinois county clerks' Past Elections portals.
+ */
+export const ilLibertyTxtResults: StateResultsSource = {
+  id: SOURCE_ID,
+  state: 'IL',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  severalPerDate: true,
+  countyScoped: true,
+  backfillListedDates: true,
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(LIBERTY_ALL_DATES);
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const entries = libertyCountiesForDate(date);
+    if (entries.length === 0) return null;
+    let first: StoredExport | null = null;
+    let lastError: ResultsFetchError | null = null;
+    for (const entry of entries) {
+      try {
+        const links = await fetchLibertyCountyLinks(ctx, entry.slug);
+        const target = links.find((link) => link.electionDate === date);
+        if (target === undefined) continue;
+        const stored = await downloadExport(ctx, ilLibertyTxtResults, {
+          date,
+          url: target.url,
+          fileName: `${entry.countyFips}-${entry.slug}-${date}.txt`,
+          previous: previous?.url === target.url ? previous : null,
+        });
+        first ??= stored;
+      } catch (error) {
+        if (error instanceof ResultsFetchError) {
+          lastError = error;
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (first === null && lastError !== null) {
+      throw lastError;
+    }
+    return first;
+  },
+
+  parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const county = ilLibertyCountyFromStored(stored);
+    const parsed = parseLibertyTxt(raw, {
+      jurisdiction: county?.county ?? null,
+      electionDate: stored.date,
+      electionLabel: electionLabelForDate(stored.date),
+      observedDate: verifiedAtOf(stored).slice(0, 10),
+      requireCertified: false,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    const parsed = parseLibertyTxt(raw, {
+      jurisdiction: null,
+      electionDate: date,
+      electionLabel: electionLabelForDate(date),
+      requireCertified: false,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const county = ilLibertyCountyFromStored(stored);
+      const parsed = parseLibertyTxt(raw, {
+        jurisdiction: county?.county ?? null,
+        electionDate: stored.date,
+        electionLabel: electionLabelForDate(stored.date),
+        observedDate: verifiedAtOf(stored).slice(0, 10),
+        requireCertified: false,
+      });
+      return Promise.resolve(
+        parsed.certification.accepted &&
+          parsed.certification.certified &&
+          parsed.tallies.length > 0,
+      );
+    } catch {
+      return Promise.resolve(false);
+    }
+  },
+};
+
+export const SOURCE: StateResultsSource = ilLibertyTxtResults;

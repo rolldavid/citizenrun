@@ -190,6 +190,7 @@ export function kentuckySeats(input: {
     string,
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
   >;
+  readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
   readonly certifiedWinners?: CertifiedWinnersByOffice;
   readonly editionChangedOn?: Readonly<Record<string, string>>;
 }) {
@@ -279,7 +280,19 @@ export function kentuckySeats(input: {
       !office ||
       office.placeholder ||
       office.title.toLowerCase() !== fact.county.replace(/County$/u, source.title).toLowerCase() ||
-      office.district_key !== boundary
+      office.district_key !== boundary ||
+      !kyKacoRowAcceptedAfterTurnover({
+        today: input.today,
+        officeSlug: ref.slug,
+        officeTitle: row.office_title,
+        holder: {
+          first: row.first,
+          middle: row.middle,
+          last: row.last,
+          suffix: row.suffix,
+        },
+        certifiedNov2026Winners: input.kyCertifiedNov2026Winners,
+      })
     )
       continue;
     const certMatch = matchCertifiedWinnerForTermEnd({

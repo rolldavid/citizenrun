@@ -65,13 +65,15 @@ export function listExploreHandler(deps: Deps): Handler<RouterEnv, string, ListE
       viewerId: c.get('viewer')?.userId ?? null,
       home: null,
       issue: query.issue ?? null,
+      allIssues: query.allIssues === 'true',
       scope: query.scope ?? null,
       state: query.state ?? null,
       cursor: query.cursor ?? null,
       limit: query.limit,
       now: deps.clock.now(),
     });
-    countReadUnits(c, page.items.length);
+    // A page given in place of the caller's own is one read: it is asked for again until that is there.
+    countReadUnits(c, page.standIn === true ? 1 : page.items.length);
     return respond(c, ExploreItemPageSchema, page);
   };
 }

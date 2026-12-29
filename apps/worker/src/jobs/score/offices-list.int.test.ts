@@ -160,6 +160,10 @@ async function haveOpeningOrder(): Promise<void> {
     sql`insert into office_opening_order (place, office_id)
         select 1, id from offices where slug = ${slugOf(20)} on conflict do nothing`,
   );
+  await getTestDb().execute(
+    sql`insert into office_bucket_order (bucket, place, office_id)
+        select 'complete', 1, id from offices where slug = ${slugOf(20)} on conflict do nothing`,
+  );
 }
 
 const score = (
@@ -673,7 +677,7 @@ describe('what the full pass alone makes', () => {
     },
   );
 
-  it.each(['office_opening_order', 'office_level_order'])(
+  it.each(['office_opening_order', 'office_level_order', 'office_bucket_order'])(
     'a load is scored by a full pass while %s alone is empty',
     { timeout: TIMEOUT },
     async (table) => {

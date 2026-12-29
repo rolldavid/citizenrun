@@ -15,6 +15,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -119,6 +120,24 @@ export function parseLongBeachOfficialsHtml(
     seen.add(dedupeKey);
 
     const cleanedName = rawName.replace(HONORIFIC_RE, '').trim();
+    if (isExplicitVacancyText(cleanedName)) {
+      rows.push(
+        directoryRow({
+          directory: CA_LONGBEACH_OFFICIALS.key,
+          unit: { state: 'CA', name: 'Long Beach', kind: 'city', county: null },
+          officeTitle,
+          bodyName,
+          seat,
+          holder: null,
+          vacant: true,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: `${rawRole} | ${rawName}`,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (cleanedName === '' || BLOCKED_NAME_RE.test(cleanedName)) {
       unread.push(`${rawRole} | ${rawName}`);
       continue;

@@ -24,6 +24,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -828,7 +829,7 @@ export function replayLaSoilDistrictEvents(
   const rows: DirectoryRow[] = [];
   for (const slots of byDistrict.values()) {
     const active = [...slots.values()]
-      .filter((slot) => slot.termEnd >= options.readOn)
+      .filter((slot) => !isTermEndBeyondReaderFloor(slot.termEnd, options.readOn))
       .sort((a, b) => (a.termEnd < b.termEnd ? -1 : a.termEnd > b.termEnd ? 1 : 0));
     // Never emit more than the 3 statutory elected seats for a district.
     if (active.length === 0 || active.length > 3) continue;

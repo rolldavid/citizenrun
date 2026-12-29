@@ -17,6 +17,7 @@ const label = z
 const ALLOWED_TITLES = [
   'Supervisor',
   'Township Supervisor',
+  'Super./Treas.',
   'Mayor',
   'City Mayor',
   'Village Mayor',
@@ -142,7 +143,8 @@ const roles = {
 export function illinoisTitle(kind: IllinoisOfficer['kind'], title: string) {
   const lower = title.toLowerCase();
   if (kind === 'Township') {
-    if (lower === 'supervisor' || lower === 'township supervisor') return 'Supervisor';
+    if (lower === 'supervisor' || lower === 'township supervisor' || lower === 'super./treas.')
+      return 'Supervisor';
     if (lower === 'clerk' || lower === 'township clerk') return 'Clerk';
     return title;
   }

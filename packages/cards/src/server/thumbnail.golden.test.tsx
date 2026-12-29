@@ -231,12 +231,9 @@ describe('thumbnail checks', () => {
 
   it('the pill of an open seat stands on the picture and covers none of it', () => {
     const PILL_TOP = 600;
-    for (const [name, words] of [
-      ['openDrawing', 'Likely open: not on the list'],
-      ['openDistrict', 'Open: seat is vacant'],
-    ] as const) {
+    for (const name of ['openDrawing', 'openDistrict'] as const) {
       const root = canvasOf(modelOf(THUMBNAIL_FIXTURES[name]));
-      expect(lineWith([root], words).props.x, name).toBe(54 + 39);
+      expect(lineWith([root], 'Open seat').props.x, name).toBe(54 + 39);
       const pill = elementsOf([root], Rect).find((rect) => rect.props.y === PILL_TOP);
       expect(pill?.props, name).toMatchObject({ x: 54, height: 130, fill: 'c-surface', rx: 65 });
       expect(54 + Number(pill?.props.width), name).toBeLessThanOrEqual(1080 - 54);

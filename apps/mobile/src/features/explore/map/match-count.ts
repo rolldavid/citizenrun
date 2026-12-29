@@ -23,7 +23,7 @@ import { LEVEL_ORDER } from './layer-ids';
 import type { MapLevel } from './layer-ids';
 import { PULSE_WITHIN_DAYS } from './map-constants';
 
-/** What narrows the map. `issueId` is the chosen issue chip; with none ("My issues") every office counts. */
+/** What narrows the map. `issueId` is the chosen issue chip; with none every office counts. */
 export type MapFilter = {
   issueId: string | null;
   /** Only offices of this level; null for all. */

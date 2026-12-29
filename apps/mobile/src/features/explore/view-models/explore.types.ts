@@ -2,6 +2,7 @@
 import type {
   CandidacyView,
   ErrorCode,
+  ExplorePhase,
   GeoSuggestion,
   Issue,
   Level,
@@ -62,10 +63,12 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   sort: 'opportunity',
 };
 
-export type ExploreCell =
+/** `phase`: the part of the list the cell stands in; left out where the answer does not say it. */
+export type ExploreCell = { phase?: ExplorePhase } & (
   | { kind: 'office'; office: OfficeEntry } // SCR-explore
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
-  | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
+  | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href } // SCR-explore: '/c/<slug>'
+);
 
 /** A person among the results, with the office they hold or run for; null where neither is known. */
 export type FoundPerson = PersonEntry & { office: PersonOffice | null };
@@ -200,9 +203,22 @@ export type ExploreVisitor = {
 export type ExploreReadyData = {
   visitor: ExploreVisitor | null; // null for a signed-in person
   mode: 'grid' | 'map';
-  issues: readonly Issue[];
+  issues: readonly Issue[]; // empty while `issuesFailed`
+  /** The issues could not be read: that says nothing of what the person likes. */
+  issuesFailed: boolean;
+  onRetryIssues: () => void;
+  /** What the person likes, with what they have pressed since. It orders the opening list and filters nothing. */
   viewerIssueIds: readonly string[];
-  selectedIssueId: string | null; // null: "My issues", or every issue for a person with none
+  hearts: {
+    /** Likes an issue or takes the like back; asks a visitor for an account. Never touches the filter. */
+    onToggle: (issueId: string) => void;
+    /** Until a heart has been pressed on this device. */
+    showsHint: boolean;
+    /** The issues whose last press was not saved. */
+    failedIssueIds: readonly string[];
+    onRetry: () => void;
+  };
+  selectedIssueId: string | null; // null: all issues
   filters: ExploreFilters;
   activeFilterCount: number; // the filters set; the sort is no filter
   onSelectSort: (sort: ExploreSort) => void;
@@ -212,6 +228,14 @@ export type ExploreReadyData = {
     run: number;
     /** Why the last read failed, while what was read before stays; null otherwise. */
     errorCode: ErrorCode | null;
+    onScrolled: (offset: number) => void;
+    /** The likes have changed since the list on screen was read, and the person has read on in it. */
+    updatesReady: boolean;
+    /** The list on screen begins with everyone's first page, given while the person's own could not be read. */
+    isStandIn: boolean;
+    /** The state whose offices the phase `state` holds; null where the answer names none. */
+    state: string | null;
+    onShowUpdated: () => void;
   };
   /** The offices the heading counts: the list's own total, or the districts' behind the mixed grid (D-518). */
   total: number | null;
@@ -225,6 +249,7 @@ export type ExploreReadyData = {
   hasLocation: boolean;
   setLocationHref: Href;
   onModeChange: (mode: 'grid' | 'map') => void;
+  /** Null for all issues; the chosen issue once more takes the filter off. */
   onSelectIssue: (issueId: string | null) => void;
   /** The one level of Explore (D-1142): the map's buttons and Filters both choose it; null for All. */
   onSelectLevel: (level: Level | null) => void;

@@ -342,7 +342,9 @@ describe('useExploreViewModel', () => {
   it('starts on the mixed grid', async () => {
     const hook = await loaded();
     const data = dataOf(hook);
-    expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([{}]);
+    expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([
+      { allIssues: 'true' },
+    ]);
     expect(requests('GET', '/v1/offices')).toEqual([]);
     expect(data.grid.source).toBe('mix');
     expect(data.total).toBeNull();
@@ -357,17 +359,17 @@ describe('useExploreViewModel', () => {
     expect(data.setLocationHref).toBe('/settings/location');
   });
 
-  it("tells the map when the list is narrowed to the viewer's issues, which the map is not", async () => {
+  it('narrows neither the list nor the map to what the viewer likes', async () => {
     const hook = await withMap();
-    // "My issues" is chosen and the viewer follows two issues.
-    expect(propsOf(hook).myIssuesSet).toBe(true);
+    expect(dataOf(hook).viewerIssueIds).toHaveLength(2);
+    expect(propsOf(hook).filter.issueId).toBeNull();
     expect(propsOf(hook).impactFilterSet).toBe(false);
     act(() => {
       dataOf(hook).onSelectIssue('climate');
     });
     await until(() => propsOf(hook).filter.issueId === 'climate');
-    // An issue chip narrows the list and the map alike.
-    expect(propsOf(hook).myIssuesSet).toBe(false);
+    // A topic narrows the list and the map alike.
+    expect(requests('GET', '/v1/explore').at(-1)?.query).toEqual({ issue: 'climate' });
   });
 
   it('a chip narrows the mixed grid', async () => {
@@ -436,7 +438,7 @@ describe('useExploreViewModel', () => {
     await until(() => dataOf(hook).grid.status === 'end');
     expect(dataOf(hook).grid.items.map(idOf)).toEqual([TREASURER.id, WARD_3.id, SCHOOL.id]);
     expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([
-      {},
+      { allIssues: 'true' },
       { issue: 'climate' },
       { issue: 'climate' },
     ]);
@@ -456,7 +458,7 @@ describe('useExploreViewModel', () => {
     );
     await until(() => dataOf(hook).total !== null);
     expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
-      { sort: 'ease', minPay: '4000000', issue: 'schools,transit', limit: '20' },
+      { sort: 'ease', minPay: '4000000', limit: '20' },
     ]);
     expect(dataOf(hook).total).toBe(38);
     // The order is no filter: one filter is in force.
@@ -542,7 +544,7 @@ describe('useExploreViewModel', () => {
     await until(() => dataOf(hook).total === 38);
     expect(dataOf(hook).grid.source).toBe('mix');
     expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
-      { sort: 'opportunity', scope: 'mine', issue: 'schools,transit', limit: '1' },
+      { sort: 'opportunity', scope: 'mine', limit: '1' },
     ]);
   });
 
@@ -644,7 +646,6 @@ describe('useExploreViewModel', () => {
     expect(counts()).toHaveLength(2);
     expect(counts()[1]?.query).toEqual({
       sort: 'impact',
-      issue: 'schools,transit',
       limit: '1',
     });
     expect(dataOf(hook).pendingTotal).toBeNull();

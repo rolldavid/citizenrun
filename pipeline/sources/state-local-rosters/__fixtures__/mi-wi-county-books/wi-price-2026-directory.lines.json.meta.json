@@ -1,0 +1,11 @@
+{
+  "url": "https://pricecounty.wi.gov/DocumentCenter/View/891/Price-County-Directory-PDF",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "37a0886f29fbf8eab2d08c597048233fa2cc6a19b6420f57accac11660953e51",
+  "contentType": "application/json",
+  "originalSha256": "185db7238c090217720bc56ee04f26f9c9afef5723753b86d32d55c2aa234453",
+  "transformations": [
+    "extracted PDF coordinate lines for county board, Catawba, Phillips, and school board pages",
+    "redacted all street addresses, mailing boxes, phone numbers, and email addresses"
+  ]
+}

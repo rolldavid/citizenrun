@@ -37,10 +37,28 @@ export const explore = {
   },
   tile: {
     // In the pill on a tile's picture, and in its row: why is said in the row and in the tile's name.
-    likelyOpen: 'Likely open seat',
-    openNotRunning: 'Likely open seat: the holder is not on the candidate list',
   },
-  chips: { label: 'Issues', mine: 'My issues', all: 'All issues', more: 'More' },
+  chips: { more: 'More' },
+  topics: {
+    label: 'Issues',
+    all: 'All issues',
+    open: 'All topics',
+    filterBy: 'Filter by {{issue}}',
+    like: 'Like {{issue}}',
+    unlike: 'Unlike {{issue}}',
+    // Until a topic was chosen or liked once.
+    hint: 'Tap a topic to filter. Use its heart to save it.',
+    panelBody:
+      'Liked topics come first. Choose any topic to filter, or tap its heart to change what you like.',
+    notSaved: 'The change to {{issue}} was not saved.',
+    notSavedMany: 'Your last changes were not saved.',
+    unavailable: 'The topics did not load.',
+    // Over a list that was read before the likes changed.
+    showUpdated: 'Show updated offices',
+    emptyTitle: 'No matching offices here',
+    emptyBody: 'Try a different issue or clear this filter.',
+    clear: 'Clear issue',
+  },
   mode: { label: 'View', grid: 'Grid', map: 'Map' },
   results: {
     mine: 'Offices in your districts',
@@ -48,6 +66,9 @@ export const explore = {
     nation: 'Offices across the country',
     place: 'Offices in {{place}}',
     zip: 'Offices near {{zip}}',
+    // Over the part of the list that comes after the reader's own districts.
+    moreState: 'More offices in {{state}}',
+    moreStateIssue: 'More offices in {{state}} that touch {{issue}}',
     mineIssue: 'Offices in your districts that touch {{issue}}',
     stateIssue: 'Offices in {{state}} that touch {{issue}}',
     nationIssue: 'Offices across the country that touch {{issue}}',
@@ -95,9 +116,8 @@ export const explore = {
     deadline: 'Filing closes within',
     voteWithin: 'Next vote within',
     voteNote: 'Offices with no known vote day are left out.',
-    openSeat: 'Open seat',
-    openSeatNote:
-      'The seat is vacant, its holder has reached the term limit by our count, or its holder is not on the list of candidates. Other seats may be open too.',
+    openSeat: 'Vacant seat',
+    openSeatNote: 'A source says that the seat is vacant. Other seats may be open too.',
     level: 'Level',
     levelOnMap: 'Level: {{level}}. The buttons on the map change it.',
     show: 'Show',
@@ -120,11 +140,11 @@ export const explore = {
     whereNation: 'Nationwide',
     any: 'Any',
     anyTime: 'Any time',
-    openSeatLikely: 'Likely open',
+    openSeatOnly: 'Vacant seats only',
   },
   empty: {
     title: 'No offices match.',
-    openSeat: 'No likely open seat found here.',
+    openSeat: 'No vacant seat found here.',
     body: 'Try fewer filters or a wider area.',
     clear: 'Clear filters',
   },
@@ -193,13 +213,12 @@ export const explore = {
     wideOff: 'Show the list',
     wideEscHint: 'Esc',
     impactNotOnMap: 'The map does not use the Impact filter. The list does.',
-    openSeatNotOnMap: 'The map does not use the Likely open filter yet. The list does.',
+    openSeatNotOnMap: 'The map does not use the Open seat filter yet. The list does.',
     voteNotOnMap: 'The map does not use the Next vote filter yet. The list does.',
     openSeatVoteNotOnMap:
-      'The map does not use the Likely open and Next vote filters yet. The list does.',
-    myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
-    myIssuesImpactNotOnMap:
-      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
+      'The map does not use the Open seat and Next vote filters yet. The list does.',
+    states: 'States',
+    openState: '{{state}}, open',
     promptPlace: 'Choose a place to see its offices.',
     promptState: 'Choose a state to see its offices.',
     promptCounty: 'Choose a county to see its offices.',
@@ -211,6 +230,7 @@ export const explore = {
     viewEmpty: 'We have no {{offices}} in this view yet.',
     viewEmptyFiltered: 'No {{offices}} in this view match your filters.',
     viewNoneShowing: 'No {{offices}} are showing here.',
+    noneShowing: 'No offices are showing here.',
     showAllLevels: 'Show all levels',
     zoomInNotice: 'Zoom in to see offices.',
     offline: 'No connection. The map loads when you are back online.',

@@ -152,6 +152,101 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: 'watershed-conservation-district'
+    enabling_statute:
+      value: 'S.C. Code Title 48, Chapter 11 (watershed conservation districts)'
+      source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+      quote: 'A watershed conservation district organized under this chapter constitutes a governmental subdivision of this State, and a public body corporate and politic, exercising public powers.'
+      citation: 'S.C. Code § 48-11-110'
+    elected:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+      quote: 'The governing body of each watershed conservation district consists of five directors selected as provided in this section. The first directors of the watershed conservation district after the district has been created must be elected in a nonpartisan election conducted by the county election commission when county officers are elected in the general election.'
+      citation: 'S.C. Code § 48-11-100(A), (B)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - 'watershed conservation district(?: \([a-z]+\))?$'
+    offices:
+      - key: 'watershed-conservation-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+            quote: 'The governing body of each watershed conservation district consists of five directors selected as provided in this section.'
+            citation: 'S.C. Code § 48-11-100(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+          quote: 'The governing body of each watershed conservation district consists of five directors selected as provided in this section.'
+          citation: 'S.C. Code § 48-11-100(A)'
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+          quote: 'Of the directors first elected, the three receiving the largest number of votes serve for terms of four years, and the two receiving the next largest number of votes serve for terms of two years. The term of office of each of their successors is four years'
+          citation: 'S.C. Code § 48-11-100(C)(1)-(2)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'sc_district_swcd'
+        track_set: 'sc_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+          quote: 'The first directors of the watershed conservation district after the district has been created must be elected in a nonpartisan election conducted by the county election commission when county officers are elected in the general election.'
+          citation: 'S.C. Code § 48-11-100(B)'
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+            quote: 'The district and its board of directors, to develop and execute plans and programs for the control or prevention of soil erosion or flooding, to conserve, protect, improve, develop, or utilize soil and water resources, to provide stormwater management, or to dispose of water, subject to the general supervision of the board of commissioners of the soil and water conservation district, have the following powers and duties'
+            citation: 'S.C. Code § 48-11-110'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+            quote: 'The board of directors, with the approval of the board of commissioners of the soil and water conservation district, may employ officers, agents, and other employees it requires and determine their qualifications, duties, and compensation.'
+            citation: 'S.C. Code § 48-11-100(E)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+          quote: 'The directors may receive no compensation for their services, but they may be reimbursed from the budget of the watershed conservation district or from another local source for expenses, including traveling expenses, necessarily incurred in the discharge of their powers and duties as approved by the board of commissioners.'
+          citation: 'S.C. Code § 48-11-100(F)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector residing in the district'
+            source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+            quote: 'No person may be a director who is not a qualified elector residing in the district.'
+            citation: 'S.C. Code § 48-11-100(A)'
+          - kind: 'residency'
+            value: 'residing in the district'
+            source_url: 'https://www.scstatehouse.gov/code/t48c011.php'
+            quote: 'No person may be a director who is not a qualified elector residing in the district.'
+            citation: 'S.C. Code § 48-11-100(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'housing-authority'
     enabling_statute:
       value: 'S.C. Code Title 31, Chapter 3 (housing authorities)'

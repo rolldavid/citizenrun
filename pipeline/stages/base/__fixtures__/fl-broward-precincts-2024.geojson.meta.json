@@ -1,0 +1,10 @@
+{
+  "url": "https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12/query?where=1%3D1&outFields=OBJECTID,NAME&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2000&returnGeometry=true&outSR=4326&f=geojson",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "27c2c98d58211208e733e543b6d261d1bb1c911c87b41d2596badf96602ab206",
+  "contentType": "application/geo+json; charset=UTF-8",
+  "originalSha256": "9b18186fa032f5d07937048e81e80878d53d3bc7f548d3588bbbf4a2a659bceb",
+  "transformations": [
+    "Retained three official Broward County 2024 voter precinct features (A001, A003, X018) sorted by NAME with full WGS84 polygon geometry."
+  ]
+}

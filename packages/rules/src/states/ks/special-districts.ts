@@ -32,6 +32,8 @@ export const KS_DISTRICT_WATER_ONE = 'ks_district_water_one';
 export const KS_DISTRICT_CONSERVATION_MEETING = 'ks_district_conservation_meeting';
 /** Cemetery district directors, elected at the annual meeting (no fixed day). */
 export const KS_DISTRICT_CEMETERY_MEETING = 'ks_district_cemetery_meeting';
+/** Clearwater Cemetery District at-large trustee: November general election in 2026 and every 4 years (L. 2026, ch. 23). */
+export const KS_DISTRICT_CLEARWATER_CEMETERY = 'ks_district_clearwater_cemetery';
 /** A board elected at a meeting of the electors present: no paper is filed. */
 export const KS_DISTRICT_MEETING = 'ks_district_meeting';
 
@@ -221,10 +223,34 @@ function districtRunPlan(
   return null;
 }
 
+const CLEARWATER_CEMETERY_ELECTIONS = cite(
+  'L. 2026, ch. 23, § 1(b)',
+  'https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html',
+  'The at-large member shall stand for election by voters of the district on a nonpartisan basis at the 2026 general election and every four years thereafter.',
+  '2026-01-01',
+);
+
+function clearwaterCemeteryContests(year: number): readonly ContestOut[] {
+  if (!Number.isInteger(year) || year < 2026 || (year - 2026) % 4 !== 0) {
+    return [];
+  }
+  return [
+    {
+      date: novemberElectionDay(year),
+      kind: 'general',
+      party: null,
+      dateCitation: CLEARWATER_CEMETERY_ELECTIONS,
+      electsOutright: false,
+    },
+  ];
+}
+
 function contestsOf(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case KS_DISTRICT_WATER_ONE:
       return waterOneContests(year);
+    case KS_DISTRICT_CLEARWATER_CEMETERY:
+      return clearwaterCemeteryContests(year);
     // The annual meeting's day is set by the supervisors (K.S.A. 2-1907) or by the electors at the
     // meeting before (K.S.A. 17-1333): no statute fixes it, so no contest is given (D-923).
     case KS_DISTRICT_CONSERVATION_MEETING:
@@ -257,6 +283,7 @@ export const ksSpecialDistrictsPart: StateRulesPart = {
     KS_DISTRICT_WATER_ONE,
     KS_DISTRICT_CONSERVATION_MEETING,
     KS_DISTRICT_CEMETERY_MEETING,
+    KS_DISTRICT_CLEARWATER_CEMETERY,
   ],
   trackSets: [KS_DISTRICT_WATER_ONE, KS_DISTRICT_MEETING],
   runPlanOfficeTypes: [WATER_DISTRICT_BOARD, SOIL_WATER_CONSERVATION_BOARD],

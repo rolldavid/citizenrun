@@ -1,0 +1,11 @@
+{
+  "url": "https://wexfordcounty.org/wp-content/uploads/2026/11/NOVEMBER-3-2026-OFFICIAL-RESULTS.pdf",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "65447be0f707de21468202e6ba4e6dda1626ed801909e772504783138a49576c",
+  "contentType": "application/pdf",
+  "originalSha256": "684d5aa095047e29e840233642959b68d507562b1cc59b82c426d19b9de0b8c9",
+  "transformations": [
+    "Subset to cover and sample local contest pages (1,94,95,98,99) from official county PDF.",
+    "Public ballot totals only; contains no personal contact details."
+  ]
+}

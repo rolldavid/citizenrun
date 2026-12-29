@@ -57,7 +57,12 @@ export type MapFeatureCollection = {
   type: 'FeatureCollection';
   features: readonly MapGeoJsonFeature[];
 };
-export type MapGeoJsonSource = { id: string; data: MapFeatureCollection };
+export type MapGeoJsonSource = {
+  id: string;
+  data: MapFeatureCollection;
+  /** Drawn under the tiles: a phone draws the layers of one source together, in the order of the sources. */
+  under?: boolean;
+};
 
 export type MapErrorCode = 'map.webgl_unavailable' | 'map.style_failed' | 'map.load_failed';
 
@@ -97,7 +102,7 @@ export type MapSurfaceProps = {
   initialPadding: MapPadding;
   /** The region's `max` box (MAP-regions); a new value is applied at once. */
   maxBounds: LngLatBounds | null;
-  minZoom: number; // 3 (D-201), passed by the caller
+  minZoom: number; // passed by the caller; a new value is applied at once
   maxZoom: number; // 16 (D-201), passed by the caller
   attributionPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   /** Web: the attribution control starts collapsed. Phones ignore it. */

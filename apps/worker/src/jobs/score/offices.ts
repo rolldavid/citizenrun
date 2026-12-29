@@ -190,12 +190,13 @@ async function takeFromList(tx: Tx, limit: number): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-/** Whether the full pass has made the orders the office list opens with, of all levels and of each. */
+/** Whether the full pass has made the orders the office list opens with, of all levels, of each and the buckets. */
 async function hasOpeningOrders(db: Db): Promise<boolean> {
-  // index: office_opening_order_pkey; office_level_order_pkey
+  // index: office_opening_order_pkey; office_level_order_pkey; office_bucket_order_pkey
   const [row] = await db.execute<{ made: boolean }>(
     sql`select exists (select 1 from office_opening_order)
-               and exists (select 1 from office_level_order) as made`,
+               and exists (select 1 from office_level_order)
+               and exists (select 1 from office_bucket_order) as made`,
     'objects',
   );
   return row?.made === true;

@@ -646,4 +646,61 @@ describe('buildElections with a cycle on a date the rules give (D-1016 A2)', () 
     expect(out.elections).toEqual([]);
     expect(out.derivedCycleDateUnknown).toBe(1);
   });
+
+  it('emits seats_up and second_date/second_kind from a dated cycle row without inflating yearsUnknown', () => {
+    const partialBoard = ref('zz-fixture-city-council-partial', {
+      origin: 's04-expand',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990003',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:9900003',
+      county_geoid: '99001',
+      partisan: false,
+      schedule: null,
+      track_set: null,
+      seats: 8,
+      body_size: 8,
+      term_years: 2,
+      derived_cycle: {
+        first: 2027,
+        every: 2,
+        citation: {
+          citation: 'Fixture municipal notice',
+          sourceUrl: 'https://example.test/zz/elections/2027',
+          quote:
+            'Fixture City general election May 1, 2027 for four council seats; runoff June 12, 2027.',
+          validFrom: '2026-12-28',
+          validTo: null,
+        },
+        result_key: null,
+        checked_at: '2026-12-28T12:00:00.000Z',
+        basis: 'page',
+        election_date: '2027-05-01',
+        seats_up: 4,
+        second_date: '2027-06-12',
+        second_kind: 'general_runoff',
+      },
+    });
+    const out = buildElections({
+      refs: [{ ref: partialBoard, statewide: false }],
+      rules: TX,
+      state: 'TX',
+      today: '2026-12-28',
+      now: new Date('2026-12-28T12:00:00.000Z'),
+      newestRetrievedOn: '2026-12-28',
+      heldCycles: new Map(),
+    });
+    expect(out.elections.map((e) => [e.election_date, e.kind, e.elects_outright])).toEqual([
+      ['2027-05-01', 'general', true],
+      ['2027-06-12', 'general_runoff', true],
+    ]);
+    expect(out.contestsBySlug.get(partialBoard.slug)?.map((c) => [c.date, c.seatsUp])).toEqual([
+      ['2027-05-01', 4],
+      ['2027-06-12', 4],
+    ]);
+    expect(out.pageCycleElections).toBe(2);
+    expect(out.yearsUnknown).toBe(0);
+    expect(out.derivedCycleDateUnknown).toBe(0);
+  });
 });

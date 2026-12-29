@@ -655,6 +655,7 @@ export const size = {
   // Explore's search field in its control row, and the map over the grid at medium.
   explore: { fieldMin: 200, fieldMax: 320, mapHeight: 400 },
   filterPanel: 360, // the Filters popover
+  topicsPanel: 744, // every topic of Explore in two columns, each name on one line
   mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
   threadMax: 720, // a thread's column inside the messages pane
@@ -834,6 +835,7 @@ export const mapStyle = {
   numberMaxWidthEms: 24,
   labelStateSize: 13,
   labelStateTracking: 0.08,
+  stateLettersSize: 11, // the postal letters of a state, where the whole country is in view
   labelSelectedSize: 14,
   // From this map width the words of the level control stand beside their glyphs; under it, below them.
   levelWordsFrom: 560,

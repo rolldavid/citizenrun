@@ -481,7 +481,7 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
         <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Elected</td></tr>
-        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2026</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2025</td><td>Way Chosen:</td><td>Elected</td></tr>
       </table>
     `;
     const parsed = parseTxTceqWaterReportHtml(fullBoardHtml, {
@@ -499,8 +499,9 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
       ['Morgan Reid', null],
     ]);
 
-    // Stale report guard: newest term is May 2026 -> refuse full-board fill!
-    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2026');
+    // Stale report guard: newest term is May 2026 -> refuse full-board fill (undated members stay
+    // excluded), while a >1-year-old dated term is dropped by the reader floor.
+    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2025');
     const staleParsed = parseTxTceqWaterReportHtml(staleMay2026Html, {
       districtNumber: '60102',
       sourceUrl: tceqDistrictReportUrl('60102'),
@@ -646,22 +647,22 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
         readOn: READ_ON,
       }),
     ).toBe(false);
-    // Refuses a report whose newest term is May 2026 (ended before READ_ON).
+    // Refuses a report whose newest term is past the 1-year reader floor.
     expect(
       isTxWaterReportDateAccepted({
-        reportDate: '2026-05-02',
-        termEnd: '2026-05-02',
+        reportDate: '2025-05-02',
+        termEnd: '2025-05-02',
         readOn: READ_ON,
       }),
     ).toBe(false);
-    // Refuses a report whose newest term ended in November 2026 (after May 2026 cutoff, but <= READ_ON).
+    // Passes a recent past-term report (within 1 year of READ_ON) so stage 9 decides holds.
     expect(
       isTxWaterReportDateAccepted({
         reportDate: '2026-11-03',
         termEnd: '2026-11-03',
         readOn: READ_ON,
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('resolves verified Texas state-number and renamed-board aliases without merging distinct boards', () => {

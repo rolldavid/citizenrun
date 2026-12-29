@@ -27,6 +27,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -134,7 +135,7 @@ export function isTxWaterReportDateAccepted(input: {
   if (!IsoDateSchema.safeParse(input.readOn).success) return false;
   if (input.termEnd === null || !IsoDateSchema.safeParse(input.termEnd).success) return false;
   if (input.reportDate !== null && !IsoDateSchema.safeParse(input.reportDate).success) return false;
-  return input.termEnd > input.readOn;
+  return !isTermEndBeyondReaderFloor(input.termEnd, input.readOn);
 }
 
 /**
@@ -600,8 +601,9 @@ export function parseTxTceqWaterReportHtml(
   let skippedUndated = 0;
 
   for (const official of directorOfficials) {
-    // Always leave out any director whose printed term has ended.
-    if (official.termEnd !== null && official.termEnd <= opts.readOn) {
+    // Drop directors whose printed term ended more than one year ago; stage 9 decides the
+    // 60-day past-term hold for recently ended terms.
+    if (isTermEndBeyondReaderFloor(official.termEnd, opts.readOn)) {
       skippedExpired += 1;
       continue;
     }

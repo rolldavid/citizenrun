@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LevelSchema } from '../bundle/common.ts';
-import { isIssueId } from '../design/issues.ts';
+import { ISSUE_IDS, isIssueId } from '../design/issues.ts';
 import { SEARCH_MAX_QUERY_CHARS } from '../search/normalize.ts';
 import type { IssueId } from '../design/issues.ts';
 import {
@@ -27,7 +27,8 @@ const StateCodeSchema = z.string().regex(/^[A-Z]{2}$/);
 const ListNameSchema = z.string().trim().min(1).max(100);
 const OfficeListCursorTextSchema = z.string().max(512);
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const ISSUES_MAX = 10;
+/** Every issue: a person may like them all, and an app may ask for the offices of what they like. */
+const ISSUES_MAX = ISSUE_IDS.length;
 const LEVELS_MAX = 5;
 const OFFICE_TYPES_MAX = 10;
 const JURISDICTION_KINDS_MAX = 8;
@@ -66,7 +67,11 @@ export const ListOfficesQuerySchema = z
     jurisdiction: z.uuid().optional(),
     issue: z
       .string()
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$/)
+      .regex(
+        new RegExp(
+          `^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,${String(ISSUES_MAX - 1)}}$`,
+        ),
+      )
       .refine((list) => list.split(',').every(isIssueId), {
         params: { code: 'invalid_value' },
         message: 'An issue is not known.',
@@ -87,7 +92,7 @@ export const ListOfficesQuerySchema = z
     deadlineWithin: z.coerce.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
     minImpact: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
     minEase: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
-    /** Only offices whose seat up next is known to be open (`OfficeSummary.openSeat` not null). */
+    /** Only offices whose seat up next a source says is vacant (`OfficeSummary.openSeat` 'vacant'). */
     openSeat: BooleanText.optional(),
     /** Only offices whose next vote (`OfficeSummary.nextVote`) is today or within this many days. */
     voteWithin: z.coerce.number().int().min(1).max(VOTE_WITHIN_MAX_DAYS).optional(),
@@ -339,6 +344,11 @@ const EXPLORE_CURSOR_MAX_CHARS = 1024; // E-EXP-03
 export const ListExploreQuerySchema = z
   .object({
     issue: IssueIdSchema.optional(),
+    /**
+     * `true`: no issue filters the grid, whatever the viewer likes; their likes only order its first
+     * offices. Not with `issue`. Left out, the grid holds the viewer's own issues, as older apps expect.
+     */
+    allIssues: BooleanText.optional(),
     scope: OfficeListScopeSchema.optional(),
     state: StateCodeSchema.optional(),
     cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
@@ -358,6 +368,8 @@ export const QueryExploreBodySchema = z
   .object({
     zip: ZipCodeSchema,
     issue: IssueIdSchema.optional(),
+    /** `true`: no issue filters the grid, as for `GET /v1/explore`. */
+    allIssues: z.boolean().optional(),
     cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
     limit: z
       .number()
@@ -401,16 +413,32 @@ export type RecordSearchClickBody = z.infer<typeof RecordSearchClickBodySchema>;
 // The Explore grid's items. They live here, not in `civic.ts`: the post member embeds PostView, and
 // `posts.ts` imports `civic.ts`, so `civic.ts` importing `posts.ts` would be a module cycle.
 
+/**
+ * The part of the grid an item stands in: the reader's own districts, the rest of their state, then the
+ * rest of the country. Left out by an answer that does not say it.
+ */
+export const ExplorePhaseSchema = z.enum(['mine', 'state', 'nation']).meta({ id: 'ExplorePhase' });
+
+export type ExplorePhase = z.infer<typeof ExplorePhaseSchema>;
+
 /** A cell of the Explore grid that is an office (ExploreItem). */
 export const OfficeExploreItemSchema = z
-  .object({ kind: z.literal('office'), office: OfficeSummarySchema })
+  .object({
+    kind: z.literal('office'),
+    office: OfficeSummarySchema,
+    phase: ExplorePhaseSchema.optional(),
+  })
   .meta({ id: 'OfficeExploreItem' });
 
 export type OfficeExploreItem = z.infer<typeof OfficeExploreItemSchema>;
 
 /** A cell of the Explore grid that is a post (ExploreItem). */
 export const PostExploreItemSchema = z
-  .object({ kind: z.literal('post'), post: PostViewSchema })
+  .object({
+    kind: z.literal('post'),
+    post: PostViewSchema,
+    phase: ExplorePhaseSchema.optional(),
+  })
   .meta({ id: 'PostExploreItem' });
 
 export type PostExploreItem = z.infer<typeof PostExploreItemSchema>;
@@ -421,6 +449,7 @@ export const CandidateExploreItemSchema = z
     kind: z.literal('candidate'),
     candidacy: CandidacyViewSchema,
     office: OfficeSummarySchema,
+    phase: ExplorePhaseSchema.optional(),
   })
   .meta({ id: 'CandidateExploreItem' });
 
@@ -442,7 +471,13 @@ export type ExploreItem = z.infer<typeof ExploreItemSchema>;
  * visitor's is the grid's own cursor inside a signed one (D-1088).
  */
 export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage')
-  .extend({ nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable() })
+  .extend({
+    nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable(),
+    /** The page is the same for everyone, given while the reader's own could not be read in time. */
+    standIn: z.literal(true).optional(),
+    /** The state whose offices the phase `state` holds; null for a grid without that phase. */
+    state: z.string().nullable().optional(),
+  })
   .meta({ id: 'ExploreItemPage' });
 
 export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;

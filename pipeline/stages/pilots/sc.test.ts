@@ -304,6 +304,7 @@ describe('South Carolina, the merged template', () => {
       ['joint-municipal-water-system', false],
       ['pioneer-rural-water-district', false],
       ['soil-and-water-conservation-district', true],
+      ['watershed-conservation-district', true],
       ['housing-authority', false],
       ['regional-transportation-authority', false],
       ['joint-municipal-electric-agency', false],

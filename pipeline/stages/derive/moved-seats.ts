@@ -33,7 +33,7 @@ export function bodyOf(office: OfficeOfBody): string | null {
  * Whether two offices are seats of one body. Two offices of one type are, when each states that it
  * is a part of a larger board of the same size: a town can also elect two boards of one type.
  */
-function sameBody(a: OfficeOfBody, b: OfficeOfBody): boolean {
+export function sameBody(a: OfficeOfBody, b: OfficeOfBody): boolean {
   if (a.slug === b.slug || bodyOf(a) === null || bodyOf(a) !== bodyOf(b)) return false;
   if (a.office_type_id !== b.office_type_id) return true;
   return a.body_size !== null && a.body_size === b.body_size && a.body_size > a.seats;

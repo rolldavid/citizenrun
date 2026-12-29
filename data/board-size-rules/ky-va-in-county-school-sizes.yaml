@@ -1,0 +1,107 @@
+schema_version: 1
+sources:
+- url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/
+  quote: Kentucky State Board of Elections 2026 General Election Recap Sheets by county
+    magisterial district.
+- url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+  quote: Virginia Department of Elections County School Board election schedules (2027,
+    2029, 2031).
+- url: https://iga.in.gov/laws/2026/ic/titles/36
+  quote: 'Ind. Code 36-2-3-4(b): a county with a population of more than 250,000 and
+    less than 400,000 (St. Joseph County) has nine county council single-member districts.'
+- url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  quote: Virginia Department of Elections City School Board election schedules and
+    list of cities that do not elect school board members.
+sizes:
+- state: KY
+  unit_key: census:105342
+  office_type_id: county-commission
+  seats: 3
+  basis: official_source
+  source: 0
+  derived_from: 3 magisterial districts on Kentucky State Board of Elections 2026
+    general recap sheet
+  arrangement: district
+  grade: A
+  replaces_default: true
+- state: KY
+  unit_key: census:165740
+  office_type_id: county-commission
+  seats: 4
+  basis: official_source
+  source: 0
+  derived_from: 4 magisterial districts on Kentucky State Board of Elections 2026
+    general recap sheet
+  arrangement: district
+  grade: A
+  replaces_default: true
+- state: KY
+  unit_key: census:165755
+  office_type_id: county-commission
+  seats: 5
+  basis: official_source
+  source: 0
+  derived_from: 5 magisterial districts on Kentucky State Board of Elections 2026
+    general recap sheet
+  arrangement: district
+  grade: A
+  replaces_default: true
+- state: VA
+  unit_key: census:160493
+  office_type_id: school-board
+  seats: 7
+  basis: official_source
+  source: 1
+  derived_from: 'Joint board with 4 Alleghany County seats (2027: 2, 2029: 2) and
+    3 City of Covington seats (2028: 2, 2030: 1) on state county and city school board
+    schedules'
+  arrangement: mixed
+  grade: A
+  replaces_default: true
+- state: IN
+  unit_key: census:103755
+  office_type_id: county-commission
+  seats: 9
+  basis: statute_fixed
+  source: 2
+  derived_from: 'Ind. Code 36-2-3-4(b): St. Joseph County Council has 9 single-member
+    districts (A through I); the 3-member body is the separate Board of Commissioners'
+  arrangement: district
+  grade: A
+  replaces_default: true
+- state: VA
+  unit_key: census:207486
+  office_type_id: school-board
+  seats: 5
+  basis: official_source
+  source: 1
+  derived_from: 'Virginia Department of Elections county school board schedule: 5
+    at-large seats staggered across 4-year cycle (2026: 1, 2027: 1, 2028: 2, 2029:
+    1)'
+  arrangement: at_large
+  grade: A
+  replaces_default: true
+- state: VA
+  unit_key: census:187874
+  office_type_id: school-board
+  seats: 7
+  basis: official_source
+  source: 3
+  derived_from: 'Virginia Department of Elections city school board schedule: 7 at-large
+    seats (2028: 4, 2030: 3)'
+  arrangement: at_large
+  grade: A
+  replaces_default: true
+- state: VA
+  unit_key: census:213851
+  office_type_id: school-board
+  seats: 5
+  basis: official_source
+  source: 1
+  derived_from: 'Joint division with James City County: 5 elected county seats (Berkeley,
+    Roberts, Stonehouse in 2027; Jamestown, Powhatan in 2029); city members are appointed
+    by city council'
+  arrangement: district
+  grade: A
+  replaces_default: true
+removals: []
