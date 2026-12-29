@@ -205,7 +205,7 @@ describe('presentCandidateRowCard', () => {
     expect(card.title).toBe('County Treasurer');
     expect(card.lines).toEqual([
       'Fixture Wren County, ZZ · pays $52,900 a year',
-      'closes Fri, Nov 27',
+      'Closes Fri, Nov 27',
     ]);
     expect(card.href).toBe(`/office/${OFFICE.slug}`);
   });

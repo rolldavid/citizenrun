@@ -23,6 +23,8 @@ import {
   DEADLINE,
   ELIGIBILITY,
   FIRST_SERVED_YEAR,
+  KS_PARTY_COUNTY_CHAIR,
+  KS_PARTY_NO_FILING,
   KS_PARTY_PRECINCT,
   KS_PARTY_PRECINCT_TRACKS,
   NOTARIZED,
@@ -122,8 +124,8 @@ describe('Kansas party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/ks/party.yaml names each id.
     expect(ksPartyPart.family).toBe('party');
-    expect(ksPartyPart.schedules).toEqual([KS_PARTY_PRECINCT]);
-    expect(ksPartyPart.trackSets).toEqual([KS_PARTY_PRECINCT_TRACKS]);
+    expect(ksPartyPart.schedules).toEqual([KS_PARTY_PRECINCT, KS_PARTY_COUNTY_CHAIR]);
+    expect(ksPartyPart.trackSets).toEqual([KS_PARTY_PRECINCT_TRACKS, KS_PARTY_NO_FILING]);
     for (const id of [...ksPartyPart.schedules, ...ksPartyPart.trackSets]) {
       expect(id).toMatch(/^ks_party_[a-z0-9_]+$/);
     }

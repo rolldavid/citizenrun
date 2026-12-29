@@ -54,6 +54,8 @@ const REGIONAL_SLUGS = [
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   ...REGIONAL_SLUGS.map((slug) => `regional-school-board-${slug}`),
+  'school-board-seven',
+  'school-board-eleven',
   'school-board',
 ]);
 
@@ -204,9 +206,9 @@ describe('AK school and education boards', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // Borough and city school districts of 5,000 or fewer in membership: five members
-    // (AS 14.12.030(a)).
-    expect(own(HAINES)).toEqual([['school-board', HAINES_BOARD, 5, false]]);
+    // Haines Borough School District elects a seven-member board by local ordinance under
+    // AS 14.12.030(a); Dillingham and Nome keep the five-member statutory default.
+    expect(own(HAINES)).toEqual([['school-board', HAINES_BOARD, 7, false]]);
     expect(own(DILLINGHAM)).toEqual([['school-board', DILLINGHAM_BOARD, 5, false]]);
     expect(own(NOME)).toEqual([['school-board', NOME_BOARD, 5, false]]);
     // The regional boards the Division of Elections publishes: nine seats in REAA 4, five in REAA 18.
@@ -220,7 +222,49 @@ describe('AK school and education boards', () => {
       null,
     ]);
     const haines = officeTitled(HAINES_BOARD);
-    expect([haines.body_size, haines.term_years, haines.partisan]).toEqual([5, 3, null]);
+    expect([haines.body_size, haines.term_years, haines.partisan]).toEqual([7, 3, null]);
+  });
+
+  it('the eight seven- and eleven-member borough and city boards match uniquely with official citations', () => {
+    const entries = new Map(
+      templateOfficeEntries(fragment.template).map(({ entry }) => [entry.key, entry]),
+    );
+    const seven = entries.get('school-board-seven');
+    const eleven = entries.get('school-board-eleven');
+    const five = entries.get('school-board');
+    expect(seven?.seats.count?.value).toBe(7);
+    expect(seven?.body_size?.value).toBe(7);
+    expect(seven?.seats.count?.source_url).toContain('akleg.gov');
+    expect(seven?.seats.count?.quote).toContain('seven members');
+    expect(eleven?.seats.count?.value).toBe(11);
+    expect(eleven?.body_size?.value).toBe(11);
+    expect(eleven?.seats.count?.source_url).toContain('akleg.gov');
+    expect(eleven?.seats.count?.quote).toContain('regional educational attendance area');
+
+    const patSeven = new RegExp(seven?.applies_to?.name_pattern ?? '');
+    const patEleven = new RegExp(eleven?.applies_to?.name_pattern ?? '');
+    const patFive = new RegExp(five?.applies_to?.name_pattern ?? '');
+    for (const name of [
+      'Aleutians East Borough School District',
+      'Denali Borough School District',
+      'Haines Borough School District',
+      'Ketchikan Gateway Borough School District',
+      'Lake and Peninsula Borough School District',
+      'Lake And Peninsula Borough School District',
+      'North Slope Borough School District',
+      'Valdez City School District',
+    ]) {
+      expect(patSeven.test(name), name).toBe(true);
+      expect(patEleven.test(name), name).toBe(false);
+      expect(patFive.test(name), name).toBe(false);
+    }
+    expect(patEleven.test('Northwest Arctic Borough School District')).toBe(true);
+    expect(patSeven.test('Northwest Arctic Borough School District')).toBe(false);
+    expect(patFive.test('Northwest Arctic Borough School District')).toBe(false);
+    expect(patFive.test('Dillingham City School District')).toBe(true);
+    expect(patFive.test('Kodiak Island Borough School District')).toBe(true);
+    // Yukon-Koyukuk stays on its nine-seat regional entry, never the stale 7-seat polygon value.
+    expect(entries.get('regional-school-board-yukon-koyukuk')?.seats.count?.value).toBe(9);
   });
 
   it('a unit no entry applies to gets its placeholder', () => {
@@ -393,6 +437,8 @@ describe('Alaska statute pass, school', () => {
       const key = `regional-school-board-${slug}`;
       expect(entryPowers(key), key).toEqual(REGIONAL_POWERS);
     }
+    expect(entryPowers('school-board-seven')).toEqual(MUNICIPAL_POWERS);
+    expect(entryPowers('school-board-eleven')).toEqual(MUNICIPAL_POWERS);
     expect(entryPowers('school-board')).toEqual(MUNICIPAL_POWERS);
     // The expanded offices carry the entry's rows, page and quote included.
     for (const title of [LK_BOARD, CHATHAM_BOARD]) {

@@ -2,6 +2,7 @@
 // rules (D-942 O-A): holders from certified results, "not running" from complete candidate lists,
 // "term-limited" from role histories, and stated vacancies. It reads stage outputs and the files
 // earlier stages stored; it makes no request and never reads the app database.
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
   BElectionSchema,
@@ -12,6 +13,8 @@ import {
   BPersonSchema,
   BResultSchema,
   RefIdSchema,
+  nameKeyReadings,
+  parseName,
 } from '@citizenrun/shared';
 import type {
   BElection,
@@ -20,17 +23,29 @@ import type {
   BOfficeholder,
   BPerson,
   BResult,
+  NameParts,
 } from '@citizenrun/shared';
 import { z } from 'zod';
-import { OfficialPartyRowSchema } from '../sources/state-local-rosters/party-table.ts';
+import {
+  OfficialPartyRowSchema,
+  samePersonByKnownNickname,
+} from '../sources/state-local-rosters/party-table.ts';
 import { readStateFilings } from '../bundle/filings-inputs.ts';
 import type { StateFilings } from '../bundle/filings-inputs.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { FILINGS_STAGE } from '../filings/state-files.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
-import { loadVerifiedHolderChanges, loadWinnerHolds } from '../lib/data-files.ts';
-import type { VerifiedHolderChangeEntry, WinnerHoldEntry } from '../lib/data-files.ts';
+import {
+  loadSpecialElections,
+  loadVerifiedHolderChanges,
+  loadWinnerHolds,
+} from '../lib/data-files.ts';
+import type {
+  SpecialElectionEntry,
+  VerifiedHolderChangeEntry,
+  WinnerHoldEntry,
+} from '../lib/data-files.ts';
 import { FactSchema, factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { dataDir } from '../lib/paths.ts';
@@ -39,9 +54,10 @@ import type { StageId, StageMeta, StageModule, StageResult } from '../lib/runner
 import { readYamlFile } from '../lib/yaml.ts';
 import { CONGRESS_DATASET } from '../sources/congress.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
+import { parseContestTerm } from '../sources/state-results/contest-term.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
-import type { HoldersInput } from './derive/holders.ts';
+import type { ContestTermOverride, HoldersInput } from './derive/holders.ts';
 import type { OfficeGeo } from './derive/promoted-vacancies.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
@@ -53,20 +69,33 @@ import {
   DerivedFactSchema,
   PromotedReviewRowSchema,
   S10_DERIVE_FILES,
+  SeatStateRowSchema,
+  TurnoverEvidenceRowSchema,
   byteOrder,
   bump,
   emptyCounts,
   isCurrentHolder,
 } from './derive/output.ts';
-import type { Counts, DerivedFact } from './derive/output.ts';
+import type { Counts, DerivedFact, TurnoverEvidenceRow } from './derive/output.ts';
 import { deriveHoldersWithOpenSeats } from './derive/open-seats.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
-import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import {
+  SeatStateInputSchema,
+  evaluateSeatStates,
+  vacancies,
+  vacancyClient,
+  vacancyQuote,
+} from './derive/vacancies.ts';
+import type { SeatStateInput, SpecialVacancyNotice } from './derive/vacancies.ts';
+import { KnownSeatVacancyRowSchema, S02_KNOWN_FILES } from './s02-known.ts';
+import { RI_NEW_TERM_WATCH_DATE, detectRiCrossOfficeMovers } from './derive/ri-movers.ts';
+import type { RiContinuingHolder, RiIncomingWinner } from './derive/ri-movers.ts';
 import {
   mergeVerifiedHolderPlacements,
   prepareVerifiedHolderChanges,
 } from './derive/holder-changes.ts';
 import { applyWinnerHolds } from './derive/winner-holds.ts';
+import { matchSpecialElectionRef } from './expand/special-elections.ts';
 import {
   buildJurisdictionMatchMap,
   loadUncontestedWinnersForState,
@@ -87,12 +116,26 @@ import {
   REPLACED,
   TERM_OVER,
 } from './local/later-vote-rows.ts';
+import {
+  StoredDirectoriesSchema,
+  StoredJudgesSchema,
+  readRosterSnapshot,
+  readRosterState,
+} from './local/state.ts';
+import type {
+  DirectoryHolder,
+  RosterRead,
+  StoredDirectories,
+  StoredJudges,
+} from './local/state.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
+import { loadContestTerms, toContestTermRow } from './shared/contest-terms.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadSeatVotes } from './shared/seat-votes.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import type { EvidenceDateInput } from './shared/turnover.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { RunContext } from '../lib/runner.ts';
 
@@ -101,6 +144,11 @@ export type DeriveFilingAdapter = {
   readonly id: string;
   readonly state: string;
   readonly coversLocalOffices: boolean;
+};
+
+export type TurnoverInputs = {
+  readonly baselineHolderNames?: ReadonlyMap<string, ReadonlySet<string>>;
+  readonly turnoverEvidence?: ReadonlyMap<string, EvidenceDateInput>;
 };
 
 export type S10Deps = {
@@ -115,6 +163,12 @@ export type S10Deps = {
   ) => Promise<readonly UnifiedWinnerInput[]>;
   /** Optional verified person-level winner holds (`data/winner-holds.yaml`) filtered out before `deriveHolders`. */
   readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
+  /** Optional explicit seat-state events (`empty_since`, `leaves_on`, `suspended`) for the state. */
+  readonly seatEvents?: (ctx: RunContext, state: string) => Promise<readonly SeatStateInput[]>;
+  /** Optional pre-turnover baseline names and freshness proof merged with stored roster snapshots. */
+  readonly turnoverInputs?: (ctx: RunContext, state: string) => Promise<TurnoverInputs>;
+  /** Optional verified special elections (`data/special-elections.yaml`) for vacancy propagation. */
+  readonly specialElections?: () => Promise<readonly SpecialElectionEntry[]>;
   /** Optional verified appointments, special winners, and vacancies (`data/verified-holder-changes.yaml`). */
   readonly verifiedHolderChanges?: () => Promise<readonly VerifiedHolderChangeEntry[]>;
 };
@@ -288,6 +342,380 @@ export function resolveFullRosterOffices(input: {
   return out;
 }
 
+type LoadedTurnover = {
+  readonly baselineHolderNames: ReadonlyMap<string, ReadonlySet<string>>;
+  readonly turnoverEvidence: ReadonlyMap<string, EvidenceDateInput>;
+  readonly rows: readonly TurnoverEvidenceRow[];
+};
+
+type SnapshotUrlSummary = {
+  readonly hash: string;
+  readonly names: ReadonlySet<string>;
+  readonly parts: readonly NameParts[];
+  readonly capturedOn: string;
+};
+
+type CurrentUrlSummary = {
+  readonly hash: string;
+  readonly readOn: string;
+  readonly printedDate: string | null;
+  readonly rows: readonly {
+    readonly parts: NameParts | null;
+    readonly printedDate: string | null;
+    readonly firstSeenOn: string | null;
+    readonly readOn: string;
+  }[];
+};
+
+function hashSortedLines(lines: readonly string[]): string {
+  const digest = createHash('sha256')
+    .update([...lines].sort(byteOrder).join('\n'))
+    .digest('hex');
+  return `sha256:${digest}`;
+}
+
+function directoryRowParts(row: DirectoryHolder): NameParts | null {
+  if (row.first !== null || row.last !== null) {
+    return {
+      first: row.first,
+      middle: row.middle,
+      last: row.last,
+      suffix: row.suffix,
+      nickname: row.name === null ? null : parseName(row.name, 'auto').nickname,
+    };
+  }
+  return row.name === null ? null : parseName(row.name, 'auto');
+}
+
+function summarizeDirectoryBaseline(
+  read: RosterRead<StoredDirectories>,
+  period: string,
+  out: Map<string, SnapshotUrlSummary>,
+): void {
+  const byUrl = new Map<string, DirectoryHolder[]>();
+  for (const row of read.payload.rows) {
+    const list = byUrl.get(row.source_url) ?? [];
+    list.push(row);
+    byUrl.set(row.source_url, list);
+  }
+  const capturedOn = period.length === 10 ? period : read.read_on;
+  for (const [url, list] of byUrl) {
+    const names = new Set<string>();
+    const parts: NameParts[] = [];
+    const lines: string[] = [];
+    for (const row of list) {
+      lines.push(
+        [
+          row.directory,
+          row.unit_name,
+          row.office_title ?? '',
+          row.seat ?? '',
+          row.name ?? '',
+          row.quote,
+        ].join('|'),
+      );
+      const parsed = directoryRowParts(row);
+      if (parsed !== null) {
+        parts.push(parsed);
+        for (const reading of nameKeyReadings(parsed)) names.add(reading);
+      }
+    }
+    if (!out.has(url)) {
+      out.set(url, { hash: hashSortedLines(lines), names, parts, capturedOn });
+    }
+  }
+}
+
+function summarizeDirectoryCurrent(
+  read: RosterRead<StoredDirectories>,
+  out: Map<string, CurrentUrlSummary>,
+): void {
+  const byUrl = new Map<string, DirectoryHolder[]>();
+  for (const row of read.payload.rows) {
+    const list = byUrl.get(row.source_url) ?? [];
+    list.push(row);
+    byUrl.set(row.source_url, list);
+  }
+  for (const [url, list] of byUrl) {
+    const lines: string[] = [];
+    const distinctAsOf = new Set<string>();
+    const rows: CurrentUrlSummary['rows'][number][] = [];
+    for (const row of list) {
+      lines.push(
+        [
+          row.directory,
+          row.unit_name,
+          row.office_title ?? '',
+          row.seat ?? '',
+          row.name ?? '',
+          row.quote,
+        ].join('|'),
+      );
+      if (row.as_of !== undefined) distinctAsOf.add(row.as_of);
+      rows.push({
+        parts: directoryRowParts(row),
+        printedDate: row.as_of ?? null,
+        firstSeenOn: row.first_seen_on ?? null,
+        readOn: row.read_on,
+      });
+    }
+    out.set(url, {
+      hash: hashSortedLines(lines),
+      readOn: read.read_on,
+      printedDate: distinctAsOf.size === 1 ? ([...distinctAsOf][0] ?? null) : null,
+      rows,
+    });
+  }
+}
+
+function summarizeJudgesBaseline(
+  read: RosterRead<StoredJudges>,
+  period: string,
+  out: Map<string, SnapshotUrlSummary>,
+): void {
+  const byUrl = new Map<string, StoredJudges['entries'][number]['judge'][]>();
+  for (const entry of read.payload.entries) {
+    const list = byUrl.get(entry.judge.sourceUrl) ?? [];
+    list.push(entry.judge);
+    byUrl.set(entry.judge.sourceUrl, list);
+  }
+  const capturedOn = period.length === 10 ? period : read.read_on;
+  for (const [url, list] of byUrl) {
+    const names = new Set<string>();
+    const parts: NameParts[] = [];
+    const lines: string[] = [];
+    for (const judge of list) {
+      lines.push([judge.court, judge.seatLabel ?? '', judge.name, judge.quote].join('|'));
+      const parsed =
+        judge.first !== null || judge.last !== null
+          ? {
+              first: judge.first,
+              middle: judge.middle,
+              last: judge.last,
+              suffix: parseName(`X ${judge.suffix ?? ''}`, 'auto').suffix,
+              nickname: parseName(judge.name, 'auto').nickname,
+            }
+          : parseName(judge.name, 'auto');
+      parts.push(parsed);
+      for (const reading of nameKeyReadings(parsed)) names.add(reading);
+    }
+    if (!out.has(url)) {
+      out.set(url, { hash: hashSortedLines(lines), names, parts, capturedOn });
+    }
+  }
+}
+
+function summarizeJudgesCurrent(
+  read: RosterRead<StoredJudges>,
+  out: Map<string, CurrentUrlSummary>,
+): void {
+  const byUrl = new Map<string, StoredJudges['entries'][number]['judge'][]>();
+  for (const entry of read.payload.entries) {
+    const list = byUrl.get(entry.judge.sourceUrl) ?? [];
+    list.push(entry.judge);
+    byUrl.set(entry.judge.sourceUrl, list);
+  }
+  for (const [url, list] of byUrl) {
+    const lines: string[] = [];
+    const rows: CurrentUrlSummary['rows'][number][] = [];
+    for (const judge of list) {
+      lines.push([judge.court, judge.seatLabel ?? '', judge.name, judge.quote].join('|'));
+      const parsed =
+        judge.first !== null || judge.last !== null
+          ? {
+              first: judge.first,
+              middle: judge.middle,
+              last: judge.last,
+              suffix: parseName(`X ${judge.suffix ?? ''}`, 'auto').suffix,
+              nickname: parseName(judge.name, 'auto').nickname,
+            }
+          : parseName(judge.name, 'auto');
+      rows.push({
+        parts: parsed,
+        printedDate: null,
+        firstSeenOn: null,
+        readOn: read.read_on,
+      });
+    }
+    out.set(url, {
+      hash: hashSortedLines(lines),
+      readOn: read.read_on,
+      printedDate: null,
+      rows,
+    });
+  }
+}
+
+function holderNameParts(person: BPerson | undefined): NameParts | null {
+  if (person === undefined) return null;
+  const trimmed = person.name.trim().replace(/\s+/gu, ' ').toLowerCase();
+  if (
+    person.first_name !== null &&
+    person.last_name !== null &&
+    trimmed.includes(person.last_name.trim().toLowerCase())
+  ) {
+    return {
+      first: person.first_name,
+      middle: person.middle_name,
+      last: person.last_name,
+      suffix: parseName(`X ${person.suffix ?? ''}`, 'auto').suffix,
+      nickname: parseName(person.name, 'auto').nickname,
+    };
+  }
+  return parseName(person.name, 'auto');
+}
+
+/**
+ * Loads pre-turnover baseline holder names and freshness evidence for a state from immutable
+ * year-end roster snapshots (`pipeline-state/local-rosters-snapshots/<YYYY-12-31|YYYY-12>/...`)
+ * and current stored roster reads, merged with any explicit `extra` turnover inputs.
+ */
+async function loadTurnoverEvidence(
+  ctx: RunContext,
+  state: string,
+  sourced: readonly BOfficeholder[],
+  people: ReadonlyMap<string, BPerson>,
+  extra?: TurnoverInputs,
+): Promise<LoadedTurnover> {
+  const baselineHolderNames = new Map<string, Set<string>>();
+  const turnoverEvidence = new Map<string, EvidenceDateInput>();
+  const evidenceOfficeByTarget = new Map<string, string>();
+
+  const year = Number(ctx.today.slice(0, 4));
+  const candidatePeriods = [`${String(year - 1)}-12-31`, `${String(year - 1)}-12`];
+  const baselineByUrl = new Map<string, SnapshotUrlSummary>();
+  const currentByUrl = new Map<string, CurrentUrlSummary>();
+
+  for (const period of candidatePeriods) {
+    const dirSnap = await readRosterSnapshot(
+      ctx,
+      period,
+      state,
+      'directories',
+      StoredDirectoriesSchema,
+    );
+    if (dirSnap !== null) {
+      summarizeDirectoryBaseline(dirSnap, period, baselineByUrl);
+      break;
+    }
+  }
+  for (const period of candidatePeriods) {
+    const judgeSnap = await readRosterSnapshot(ctx, period, state, 'judges', StoredJudgesSchema);
+    if (judgeSnap !== null) {
+      summarizeJudgesBaseline(judgeSnap, period, baselineByUrl);
+      break;
+    }
+  }
+  const dirCurrent = await readRosterState(ctx, state, 'directories', StoredDirectoriesSchema);
+  if (dirCurrent !== null) summarizeDirectoryCurrent(dirCurrent, currentByUrl);
+  const judgeCurrent = await readRosterState(ctx, state, 'judges', StoredJudgesSchema);
+  if (judgeCurrent !== null) summarizeJudgesCurrent(judgeCurrent, currentByUrl);
+
+  for (const holder of sourced) {
+    if (!isCurrentHolder(holder, ctx.today)) continue;
+    const url = holder.field_meta['person']?.source_url ?? null;
+    if (url === null) continue;
+    const base = baselineByUrl.get(url);
+    const cur = currentByUrl.get(url);
+    if (base === undefined && cur === undefined) continue;
+
+    const hParts = holderNameParts(people.get(holder.person_key));
+    const inBaseline =
+      base !== undefined &&
+      hParts !== null &&
+      (nameKeyReadings(hParts).some((k) => base.names.has(k)) ||
+        base.parts.some((p) => samePersonByKnownNickname(hParts, p)));
+
+    if (base !== undefined && base.names.size > 0) {
+      const set = baselineHolderNames.get(holder.office_key) ?? new Set<string>();
+      for (const name of base.names) set.add(name);
+      baselineHolderNames.set(holder.office_key, set);
+    }
+
+    const matchedCurrentRow =
+      cur !== undefined && hParts !== null
+        ? cur.rows.find((row) => row.parts !== null && samePersonByKnownNickname(hParts, row.parts))
+        : undefined;
+    const printedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
+    const unchanged = base !== undefined && cur !== undefined && base.hash === cur.hash;
+    const changedToNewPerson =
+      base !== undefined && cur !== undefined && base.hash !== cur.hash && !inBaseline;
+    const textChangedOn = unchanged
+      ? null
+      : changedToNewPerson
+        ? (matchedCurrentRow?.firstSeenOn ?? cur.readOn)
+        : null;
+
+    if (base !== undefined || printedDate !== null) {
+      turnoverEvidence.set(holder.source_key, {
+        printedDate,
+        textChangedOn,
+        baselineTextHash: base?.hash ?? null,
+        currentTextHash: cur?.hash ?? null,
+        baselineCapturedOn: base?.capturedOn ?? null,
+      });
+      evidenceOfficeByTarget.set(holder.source_key, holder.office_key);
+    }
+  }
+
+  if (extra?.baselineHolderNames !== undefined) {
+    for (const [slug, names] of extra.baselineHolderNames) {
+      const set = baselineHolderNames.get(slug) ?? new Set<string>();
+      for (const name of names) set.add(name);
+      baselineHolderNames.set(slug, set);
+    }
+  }
+  const holderOfficeByKey = new Map(sourced.map((h) => [h.source_key, h.office_key]));
+  if (extra?.turnoverEvidence !== undefined) {
+    for (const [targetKey, evidence] of extra.turnoverEvidence) {
+      turnoverEvidence.set(targetKey, evidence);
+      evidenceOfficeByTarget.set(targetKey, holderOfficeByKey.get(targetKey) ?? targetKey);
+    }
+  }
+
+  const rows: TurnoverEvidenceRow[] = [];
+  const emittedTargets = new Set<string>();
+  for (const targetKey of [...turnoverEvidence.keys()].sort(byteOrder)) {
+    const ev = turnoverEvidence.get(targetKey);
+    const officeKey = evidenceOfficeByTarget.get(targetKey);
+    if (ev === undefined || officeKey === undefined) continue;
+    const names = [...(baselineHolderNames.get(officeKey) ?? [])].sort(byteOrder).slice(0, 200);
+    rows.push(
+      TurnoverEvidenceRowSchema.parse({
+        target_key: targetKey,
+        office_key: officeKey,
+        printed_date: ev.printedDate ?? null,
+        text_changed_on: ev.textChangedOn ?? null,
+        baseline_text_hash: ev.baselineTextHash ?? null,
+        current_text_hash: ev.currentTextHash ?? null,
+        baseline_captured_on: ev.baselineCapturedOn ?? null,
+        baseline_holder_names: names,
+      }),
+    );
+    emittedTargets.add(targetKey);
+  }
+  for (const slug of [...baselineHolderNames.keys()].sort(byteOrder)) {
+    const names = [...(baselineHolderNames.get(slug) ?? [])].sort(byteOrder).slice(0, 200);
+    if (names.length === 0) continue;
+    const alreadyCovered = rows.some((row) => row.office_key === slug);
+    if (alreadyCovered || emittedTargets.has(slug)) continue;
+    rows.push(
+      TurnoverEvidenceRowSchema.parse({
+        target_key: slug,
+        office_key: slug,
+        printed_date: null,
+        text_changed_on: null,
+        baseline_text_hash: null,
+        current_text_hash: null,
+        baseline_captured_on: null,
+        baseline_holder_names: names,
+      }),
+    );
+  }
+
+  return { baselineHolderNames, turnoverEvidence, rows };
+}
+
 /** Stage 10a with the filings sources and office levels `deps` gives. */
 export function makeS10Derive(deps: S10Deps): StageModule {
   return {
@@ -351,6 +779,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         BFilingTrackSchema,
       );
       const results = await rows('s07-results', 'results', BResultSchema);
+      const contestTermRows = await loadContestTerms(ctx, state);
+      const contestTerms = new Map<string, ContestTermOverride>(
+        contestTermRows.map((row) => [row.result_key, row] as const),
+      );
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
       const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
       const officialPartyRows =
@@ -411,6 +843,23 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       });
       if (mergedWinners.added.length > 0) {
         bump(counts, 'uncontested_winners_merged', mergedWinners.added.length);
+        for (const item of uncontestedInputs) {
+          const parsed = parseContestTerm(item.winner.officeTitle, {
+            electionDate: item.winner.electionDate,
+          });
+          if (parsed === null || item.winner.electionDate === null) continue;
+          const matching = mergedWinners.added.find(
+            (addedRow) =>
+              addedRow.election_date === item.winner.electionDate &&
+              (item.officeSlug === undefined ||
+                item.officeSlug === null ||
+                addedRow.office_key === item.officeSlug) &&
+              (addedRow.candidates ?? []).some((c) => c.name === item.winner.candidateName),
+          );
+          if (matching !== undefined && !contestTerms.has(matching.source_key)) {
+            contestTerms.set(matching.source_key, toContestTermRow(matching.source_key, parsed));
+          }
+        }
       }
       if (mergedWinners.skipped.length > 0) {
         bump(counts, 'uncontested_winners_skipped', mergedWinners.skipped.length);
@@ -421,6 +870,54 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         FactSchema,
       );
       const stated = await rows('s09-local', S09_LOCAL_FILES.vacancies, VacancyRowSchema);
+      const localSeatEvents =
+        (await loadStageRows(ctx, 's09-local', state, 'seat_events', SeatStateInputSchema)) ?? [];
+      const extraSeatEvents =
+        deps.seatEvents === undefined ? [] : await deps.seatEvents(ctx, state);
+      const seatEvents = [...localSeatEvents, ...extraSeatEvents];
+      const knownVacancies =
+        (await loadStageRows(
+          ctx,
+          's02-known',
+          state,
+          S02_KNOWN_FILES.vacancies,
+          KnownSeatVacancyRowSchema,
+        )) ?? [];
+      const clients = sourced
+        .map((holder) => legistarClientOf(holder.person_key))
+        .filter((client): client is string => client !== null);
+      const vacancyClients = stated
+        .map((row) => vacancyClient(row))
+        .filter((client): client is string => client !== null);
+      const histories = await loadHistories(ctx, state, [...clients, ...vacancyClients]);
+      for (const name of histories.absent) absent.add(name);
+      const legistarStated = stated.map((row) => ({
+        row,
+        quote: vacancyQuote(row, histories.sources.legistar, ctx.today),
+      }));
+      const seatVacancies = evaluateSeatStates({
+        today: ctx.today,
+        offices,
+        knownVacancies,
+        legistarVacancies: legistarStated,
+        stage6Vacancies: extractFacts,
+        seatEvents,
+        currentHolders: sourced,
+        people,
+      });
+      if (seatVacancies.reviewQuestions.length > 0) {
+        ctx.log.warn('derive.vacancy_review_due', {
+          state,
+          count: seatVacancies.reviewQuestions.length,
+          offices: seatVacancies.reviewQuestions.map((q) => ({
+            office_key: q.office_key,
+            vacant_until: q.vacant_until,
+          })),
+        });
+      }
+      const extraTurnover =
+        deps.turnoverInputs === undefined ? undefined : await deps.turnoverInputs(ctx, state);
+      const turnover = await loadTurnoverEvidence(ctx, state, sourced, people, extraTurnover);
       const fullRosterOffices = resolveFullRosterOffices({
         today: ctx.today,
         offices,
@@ -545,6 +1042,27 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         }
       }
 
+      // Merge year-end baseline names from both the holder baseline file and the roster snapshot,
+      // and merge turnover evidence from both roster snapshot comparison and stage 9b list_days.
+      const mergedBaselineHolderNames = new Map<string, Set<string>>();
+      for (const sourceMap of [baselineHolderNames, turnover.baselineHolderNames]) {
+        if (sourceMap === null) continue;
+        for (const [officeKey, names] of sourceMap) {
+          const set = mergedBaselineHolderNames.get(officeKey) ?? new Set<string>();
+          for (const name of names) set.add(name);
+          mergedBaselineHolderNames.set(officeKey, set);
+        }
+      }
+      const mergedTurnoverEvidence = new Map(turnover.turnoverEvidence);
+      for (const row of listDays) {
+        const existing = mergedTurnoverEvidence.get(row.holder_key);
+        if (existing === undefined) {
+          mergedTurnoverEvidence.set(row.holder_key, { printedDate: row.listed_on });
+        } else if (existing.printedDate === null || existing.printedDate === undefined) {
+          mergedTurnoverEvidence.set(row.holder_key, { ...existing, printedDate: row.listed_on });
+        }
+      }
+
       // Step 1: derived holders.
       const holdersInput: HoldersInput = {
         ...(idaho ? { idaho } : {}),
@@ -558,24 +1076,30 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         datasetOf: datasetOf(resultsMeta),
         holders: preparedChanges.sourced,
         people,
-        ...(preparedChanges.vacantOffices.size > 0
-          ? { vacantOffices: preparedChanges.vacantOffices }
+        ...(mergedBaselineHolderNames.size > 0
+          ? { baselineHolderNames: mergedBaselineHolderNames, baselinePeriod }
+          : {}),
+        ...(mergedTurnoverEvidence.size > 0 ? { turnoverEvidence: mergedTurnoverEvidence } : {}),
+        ...(seatVacancies.vacantOfficeSlugs.size > 0 || preparedChanges.vacantOffices.size > 0
+          ? {
+              vacantOffices: new Set([
+                ...seatVacancies.vacantOfficeSlugs,
+                ...preparedChanges.vacantOffices,
+              ]),
+            }
+          : {}),
+        ...(seatVacancies.emptySeatByOffice.size > 0
+          ? { emptySeatByOffice: seatVacancies.emptySeatByOffice }
+          : {}),
+        ...(seatVacancies.vacantSeatsByBoard.size > 0
+          ? { vacantSeatsByBoard: seatVacancies.vacantSeatsByBoard }
           : {}),
         fullRosterOffices,
         ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
         ...(endedNames.size > 0 ? { endedNames } : {}),
         officeGeo,
-        ...(baselineHolderNames !== null && baselineHolderNames.size > 0
-          ? { baselineHolderNames, baselinePeriod }
-          : {}),
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
-        ...(listDays.length > 0
-          ? {
-              turnoverEvidence: new Map(
-                listDays.map((row) => [row.holder_key, { printedDate: row.listed_on }]),
-              ),
-            }
-          : {}),
+        ...(contestTerms.size > 0 ? { contestTerms } : {}),
       };
       const holders = deriveHoldersWithOpenSeats(holdersInput, laterVotes);
       const mergedChanges = mergeVerifiedHolderPlacements({
@@ -623,14 +1147,6 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       });
 
       // Step 3: term-limited, from the histories the holders' keys name.
-      const clients = activeSourced
-        .map((holder) => legistarClientOf(holder.person_key))
-        .filter((client): client is string => client !== null);
-      const vacancyClients = stated
-        .map((row) => vacancyClient(row))
-        .filter((client): client is string => client !== null);
-      const histories = await loadHistories(ctx, state, [...clients, ...vacancyClients]);
-      for (const name of histories.absent) absent.add(name);
       const choiceDays = new Map<string, Set<string>>();
       for (const held of [...elections, ...results]) {
         if (held.kind !== 'general') continue;
@@ -663,17 +1179,96 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ctx.now,
       );
 
-      // Step 4: stated vacancies.
+      // Step 4: stated vacancies (Legistar, Stage 6 notices, and verified vacant special elections).
+      const specialEntries =
+        deps.specialElections === undefined ? [] : await deps.specialElections();
+      const specialVacancies: SpecialVacancyNotice[] = [];
+      const stateVacantSpecials = specialEntries.filter(
+        (entry) =>
+          entry.state === state &&
+          entry.vacant === true &&
+          entry.election_date !== null &&
+          entry.election_date >= ctx.today,
+      );
+      if (stateVacantSpecials.length > 0) {
+        const officesBySlug = new Map(offices.map((o) => [o.slug, o]));
+        const unitsByKey = new Map(
+          jurisdictions.map((j) => [
+            j.source_key,
+            { key: j.source_key, name: j.name, kind: j.kind },
+          ]),
+        );
+        for (const entry of stateVacantSpecials) {
+          const ref = matchSpecialElectionRef(entry, officeRefs, officesBySlug, unitsByKey);
+          if (ref !== null) {
+            specialVacancies.push({
+              office_key: ref.slug,
+              source_url: entry.source_url,
+              quote: entry.quote,
+              verified_on: entry.verified_on,
+              seats: entry.seats,
+            });
+          }
+        }
+      }
       const vacant = vacancies({
         offices,
-        legistar: stated.map((row) => ({
-          row,
-          quote: vacancyQuote(row, histories.sources.legistar, ctx.today),
-        })),
+        legistar: legistarStated,
         stage6: extractFacts,
+        ...(specialVacancies.length > 0 ? { specialVacancies } : {}),
       });
 
-      for (const step of [holders.counts, running.counts, limited.counts, vacant.counts]) {
+      // Observational Rhode Island cross-office mover watch (never vacates or closes any seat).
+      if (state === 'RI') {
+        const officeBySlug = new Map(offices.map((o) => [o.slug, o]));
+        const unitByKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
+        const continuing: RiContinuingHolder[] = [];
+        for (const holder of [...sourced, ...holders.officeholders]) {
+          if (!isCurrentHolder(holder, ctx.today)) continue;
+          const office = officeBySlug.get(holder.office_key);
+          const unit = office ? unitByKey.get(office.jurisdiction_key) : undefined;
+          const person = allPeople.get(holder.person_key);
+          if (!office || !unit || !person || unit.kind === 'state') continue;
+          continuing.push({
+            officeKey: office.slug,
+            officeTypeId: office.office_type_id,
+            seatLabel: holder.seat_label,
+            municipality: unit.name,
+            personKey: holder.person_key,
+            personName: person.name,
+            electedOn: holder.since,
+            termEnd: holder.term_end,
+          });
+        }
+        const incoming: RiIncomingWinner[] = [];
+        for (const elect of holders.elects) {
+          const office = officeBySlug.get(elect.office_key);
+          const unit = office ? unitByKey.get(office.jurisdiction_key) : undefined;
+          if (!office || !unit || unit.kind === 'state') continue;
+          incoming.push({
+            officeKey: office.slug,
+            officeTypeId: office.office_type_id,
+            seatLabel: null,
+            municipalities: [unit.name],
+            personKey: elect.person_key,
+            personName: elect.name,
+            electionDate: elect.election_date,
+            takesOfficeOn: elect.takes_office_on ?? RI_NEW_TERM_WATCH_DATE,
+          });
+        }
+        const watches = detectRiCrossOfficeMovers({ continuing, winners: incoming });
+        if (watches.length > 0) {
+          bump(counts, 'ri_mover_watches', watches.length);
+        }
+      }
+
+      for (const step of [
+        holders.counts,
+        running.counts,
+        limited.counts,
+        vacant.counts,
+        seatVacancies.counts,
+      ]) {
         for (const [name, value] of Object.entries(step)) bump(counts, name, value);
       }
       for (const name of [...absent].sort()) counts[`input_absent:${name}`] = 1;
@@ -697,6 +1292,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .join(' ')
         .slice(0, 2000);
       ctx.log.info('derive.state', { state, ...counts });
+      const seatStates = seatVacancies.seatStates.map((row) => SeatStateRowSchema.parse(row));
       const files = [
         await opts.out.writeRows(S10_DERIVE_FILES.people, mergedChanges.people),
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, mergedChanges.aliases),
@@ -707,6 +1303,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           S10_DERIVE_FILES.supersededSourced,
           preparedChanges.supersededSourcedKeys.map((holder_key) => ({ holder_key })),
         ),
+        await opts.out.writeRows(S10_DERIVE_FILES.seatStates, seatStates),
+        await opts.out.writeRows(S10_DERIVE_FILES.turnoverEvidence, turnover.rows),
         await opts.out.writeRows(
           S10_DERIVE_FILES.promotedReview,
           holders.promotedReview.map((item) =>
@@ -742,5 +1340,6 @@ export const s10Derive: StageModule = makeS10Derive({
   officeLevels: loadOfficeLevels,
   uncontestedWinners: loadUncontestedWinnersForState,
   winnerHolds: loadWinnerHolds,
+  specialElections: loadSpecialElections,
   verifiedHolderChanges: loadVerifiedHolderChanges,
 });

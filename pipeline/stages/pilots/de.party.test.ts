@@ -88,10 +88,10 @@ beforeAll(async () => {
   await writeFile(templatePath, fragment.text);
   units = await loadPilotUnits(UNITS);
   run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
-  const noneText = fragment.text.replace(
-    /(selection:\s*\n\s*value:\s*)['"]?party_meeting['"]?/,
-    "$1'none'",
-  );
+  // An entry's own selection has no place where the block makes no offices.
+  const noneText = fragment.text
+    .replace(/(selection:\s*\n\s*value:\s*)['"]?party_meeting['"]?/, "$1'none'")
+    .replace(/\n {6}selection: null\n/, '\n');
   expect(noneText).not.toBe(fragment.text);
   const nonePath = join(scratch, 'de-none.yaml');
   await writeFile(nonePath, noneText);
@@ -218,7 +218,7 @@ describe('Delaware party family', () => {
           'party-committee',
           1,
           null,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -241,8 +241,8 @@ describe('Delaware party family', () => {
         const offices = officesOf(run, `party:DE:${geoid}:${party}`);
         expect(offices).toHaveLength(1);
         for (const office of offices) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('15 Del. C. § 3113');
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -357,12 +357,7 @@ describe('Delaware statute pass, party', () => {
           offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]),
           key,
         ).toEqual([
-          [
-            `${county} ${label} Party County Committee Member`,
-            'party-committee',
-            null,
-            'party_meeting',
-          ],
+          [`${county} ${label} Party County Committee Member`, 'party-committee', null, null],
         ]);
         for (const office of offices) {
           expect(office.eligibility ?? [], office.title).toEqual(common);

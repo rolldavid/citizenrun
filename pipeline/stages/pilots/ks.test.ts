@@ -461,7 +461,8 @@ describe('Kansas, the merged template', () => {
     ]);
     expect(rows(courts, SEDGWICK, 'courts')).toEqual([]);
 
-    // Party: one precinct committee office per county and primary party (K.S.A. 25-3801(a)).
+    // Party: county chair plus one precinct committee office per county and primary party
+    // (K.S.A. 25-3801(a), (b); two seats per precinct via per_precinct).
     const party = capture('party');
     expect(
       officesOf(party, SALINE_REPUBLICANS).map((o) => [
@@ -473,10 +474,17 @@ describe('Kansas, the merged template', () => {
       ]),
     ).toEqual([
       [
+        'Saline County Republican Party County Chair',
+        'party-committee',
+        1,
+        false,
+        `county_approx:${SALINE_REPUBLICANS}`,
+      ],
+      [
         'Saline County Republican Party Precinct Committeeman or Committeewoman',
         'party-precinct-committee',
-        1,
-        true,
+        2,
+        false,
         `county_approx:${SALINE_REPUBLICANS}`,
       ],
     ]);
@@ -636,7 +644,9 @@ describe('Kansas, the merged template', () => {
     expect(datesOf(courts, WALLACE, 'Wallace County District Magistrate Judge')).toEqual(Y2028);
     // Precinct committees at each even year's primary, one contest for the committee's party.
     const party = capture('party');
-    const [committee] = officesOf(party, DOUGLAS_DEMOCRATS);
+    const committee = officesOf(party, DOUGLAS_DEMOCRATS).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
     expect(dates(party, committee?.slug ?? '')).toEqual([
       '2026-08-04 primary democratic',
       '2028-08-01 primary democratic',
@@ -716,7 +726,9 @@ describe('Kansas, the merged template', () => {
     expect(tracksOn(courts, retained.slug, '2026-11-03')).toEqual([]);
     // A precinct committee member's declaration, noon on June 1 (25-205(a)), no write-in filing.
     const party = capture('party');
-    const [committee] = officesOf(party, SALINE_REPUBLICANS);
+    const committee = officesOf(party, SALINE_REPUBLICANS).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
     expect(tracksOn(party, committee?.slug ?? '', '2026-08-04', 'republican')).toEqual([
       ['party_primary', null, '2026-06-01', '12:00'],
     ]);
@@ -919,7 +931,9 @@ describe('Kansas statute pass, merged', () => {
   it('party: a precinct seat goes to a man and a woman of the precinct', () => {
     // K.S.A. 25-3801(a)'s first sentence, the pass's `other` row; it replaces the common row of its
     // kind (25-202(c)), so the office carries the entry's four rows only.
-    const [precinct] = officesOf(capture('party'), SALINE_REPUBLICANS);
+    const precinct = officesOf(capture('party'), SALINE_REPUBLICANS).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
     expect(precinct?.eligibility?.map((row) => row.kind)).toEqual([
       'residency',
       'registered_voter',

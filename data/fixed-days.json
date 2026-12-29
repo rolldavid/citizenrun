@@ -2961,6 +2961,102 @@
       "state": "IA",
       "status": "law",
       "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "CA",
+      "target": "pipeline/sources/state-local-rosters/ca-civera-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for California Civera party committee readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "IA",
+      "target": "pipeline/sources/state-results/ia.ts",
+      "status": "expected",
+      "notes": "Verified live discovery date for Iowa historical Clarity election archives."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-lvt.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas LVT party committee readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-results-batch24.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas county party results readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-rosters.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas party roster readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "MO",
+      "target": "pipeline/sources/state-local-rosters/mo-st-charles-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for St. Charles County party committee readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "MT",
+      "target": "pipeline/sources/state-local-rosters/mt-silver-bow-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Silver Bow County party committee reader."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "state": "US",
+      "target": "pipeline/stages/s09-local.ts",
+      "status": "law",
+      "notes": "Year-end boundary after which certified November 2026 election winners supersede outgoing calendar-year terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "US",
+      "target": "pipeline/stages/expand/local-cycle-next-votes.ts",
+      "status": "expected",
+      "notes": "Statutory spring 2027 window lower bound (2027-01-01 through 2027-06-30) for non-spring local cycle guards."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
+      "status": "law",
+      "notes": "Wisconsin county sheriff outgoing term end on Sunday before first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
+      "status": "law",
+      "notes": "Wisconsin county sheriff new term start on first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/stages/derive/ri-movers.ts",
+      "status": "law",
+      "notes": "Rhode Island General Assembly and municipal new term watch date on first Tuesday in January 2027 (R.I. Const. art. IV, sec. 1)."
     }
   ]
 }

@@ -5,11 +5,12 @@ import { BResultSchema } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
+import { parseContestTerm } from './contest-term.ts';
 import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
-/** Arkansas county and township office types requiring a strict majority (>50%) in a November general election or a December runoff (Ark. Code § 7-5-106). */
+/** Arkansas county and township office types requiring a strict majority (>50%) in a November general election or advancing to a December runoff (Ark. Code § 7-5-106). */
 export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-executive',
   'sheriff',
@@ -21,7 +22,7 @@ export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'township-officer',
 ]);
 
-/** Arkansas municipal office types subject to the majority (>50%) or 40%-with-20-point-lead runoff rule (Ark. Code § 7-5-106). */
+/** Arkansas municipal office types subject to the strict majority (>50%) or 40%-with-20-point-lead rule in a November general election (Ark. Code § 7-5-106). */
 export const AR_MUNICIPAL_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'mayor',
   'city-council',
@@ -30,6 +31,9 @@ export const AR_MUNICIPAL_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
 
 /** Statutory runoff-avoidance threshold rule for a single-seat contest. */
 export type MajorityRule = 'strict_majority' | 'ar_municipal_40_20';
+
+/** Outright-winner vote threshold rule for a single-seat general election. */
+export type WinnerThresholdRule = 'majority' | 'ar_municipal';
 
 /**
  * Returns the statutory winner threshold rule when a contest requires more than a bare plurality
@@ -82,8 +86,58 @@ export function meetsRunoffThreshold(
 }
 
 /**
- * True when a contest requires meeting a statutory majority or runoff-avoidance threshold to name
- * an outright winner rather than advancing to a runoff (Ark. Code § 7-5-106).
+ * Returns the statutory outright-winner threshold rule for an Arkansas local November general
+ * election (Ark. Code § 7-5-106), or `null` when no Arkansas threshold rule applies:
+ * - `'majority'`: county and township offices require a strict majority (>50% of votes cast).
+ * - `'ar_municipal'`: municipal offices win outright with a strict majority (>50%) or at least
+ *   40% of votes cast and at least a 20 percentage-point lead over second place.
+ */
+export function arkansasWinnerThreshold(
+  state: string,
+  electionDate: string,
+  kind: ElectionKind,
+  officeTypeId: string | null | undefined,
+): WinnerThresholdRule | null {
+  if (
+    state !== 'AR' ||
+    kind !== 'general' ||
+    electionDate.slice(5, 7) !== '11' ||
+    officeTypeId === undefined ||
+    officeTypeId === null
+  ) {
+    return null;
+  }
+  if (AR_COUNTY_RUNOFF_OFFICE_TYPES.has(officeTypeId)) return 'majority';
+  if (AR_MUNICIPAL_RUNOFF_OFFICE_TYPES.has(officeTypeId)) return 'ar_municipal';
+  return null;
+}
+
+/**
+ * True when a leading candidate satisfies the statutory threshold to win outright without a runoff
+ * using exact integer arithmetic:
+ * - `'majority'`: `leaderVotes * 2 > totalVotes` (>50%).
+ * - `'ar_municipal'`: `leaderVotes * 2 > totalVotes` OR (`leaderVotes * 5 >= totalVotes * 2`
+ *   AND `(leaderVotes - runnerUpVotes) * 5 >= totalVotes`) (>=40% and >=20 percentage-point lead).
+ */
+export function meetsWinnerThreshold(input: {
+  readonly rule: WinnerThresholdRule;
+  readonly leaderVotes: number;
+  readonly runnerUpVotes: number;
+  readonly totalVotes: number;
+}): boolean {
+  return meetsRunoffThreshold(
+    input.rule === 'ar_municipal' ? 'ar_municipal_40_20' : 'strict_majority',
+    input.leaderVotes,
+    input.runnerUpVotes,
+    input.totalVotes,
+  );
+}
+
+/**
+ * True when a contest requires a strict majority (>50% of votes cast) to name an outright winner
+ * rather than advancing to a runoff. Covers Arkansas county and township November general
+ * elections (Ark. Code § 7-5-106); Arkansas municipal elections use the 40%-with-20-point-lead
+ * threshold returned by `arkansasWinnerThreshold`.
  */
 export function requiresMajorityWinner(
   state: ResultsState,
@@ -91,7 +145,7 @@ export function requiresMajorityWinner(
   kind: ElectionKind,
   officeTypeId: string | undefined,
 ): boolean {
-  return runoffThresholdRule(state, electionDate, kind, officeTypeId) !== null;
+  return arkansasWinnerThreshold(state, electionDate, kind, officeTypeId) === 'majority';
 }
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
@@ -257,77 +311,20 @@ export type ParsedContestTerm = {
   readonly end: string | null;
 };
 
-const TERM_NUMBER_WORDS: Readonly<Record<string, number>> = {
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  eight: 8,
-};
-
-const BALLOT_MEASURE_TITLE_RE =
-  /\b(?:tax|levy|bond|question|shall|referendum|amendment|proposition)\b/iu;
-const TERM_YEARS_RE =
-  /\b(\d{1,2}|one|two|three|four|five|six|eight)[- ]*(?:\(\d\)[- ]*)?(?:year|yr)s?\b/iu;
-const SHORT_TERM_RE =
-  /\b(?:unexp\w*|partial|short|remainder|to fill (?:a |the )?vacancy|balance of)\b|\bUTE\b/iu;
-const TERM_END_DATE_RE =
-  /(?:ending|expir\w*|ends|\bUTE)\s*(?:on\s*)?(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})/iu;
-const TERM_START_DATE_RE =
-  /(?:commencing|beginning|\bFTC)\s*(?:on\s*)?(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})/iu;
-const FULL_TERM_LABEL_RE = /\bfull\s+term\b/iu;
-
-function parseSlashIsoDate(match: RegExpExecArray | null): string | null {
-  if (!match?.[1] || !match[2] || !match[3]) return null;
-  const month = Number(match[1]);
-  const day = Number(match[2]);
-  const yearRaw = Number(match[3]);
-  const year = match[3].length === 2 ? 2000 + yearRaw : yearRaw;
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const check = new Date(Date.UTC(year, month - 1, day));
-  if (
-    check.getUTCFullYear() !== year ||
-    check.getUTCMonth() + 1 !== month ||
-    check.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
 /**
  * Extracts explicit term metadata printed in a contest title (e.g. `4-YEAR TERM`, `2-YEAR
- * UNEXPIRED TERM`, `Full Term Commencing 1/1/2026`, `Partial Term Ending 1/1/2027`). Returns
- * `null` for ballot measures or titles that state no term details; never guesses.
+ * UNEXPIRED TERM`, `Full Term Commencing 1/1/2026`, `Partial Term Ending 1/1/2027`, `Term Ending
+ * 12/31/2028`). Returns `null` for ballot measures or titles that state no term details; never
+ * guesses. Delegates to `parseContestTerm`.
  */
 export function parseContestTermFromTitle(title: string): ParsedContestTerm | null {
-  if (BALLOT_MEASURE_TITLE_RE.test(title)) return null;
-  const yearsMatch = TERM_YEARS_RE.exec(title);
-  let years: number | null = null;
-  if (yearsMatch?.[1]) {
-    const raw = yearsMatch[1].toLowerCase();
-    years = TERM_NUMBER_WORDS[raw] ?? Number(raw);
-    if (!Number.isInteger(years) || years < 1 || years > 15) return null;
-  }
-  const start = parseSlashIsoDate(TERM_START_DATE_RE.exec(title));
-  const end = parseSlashIsoDate(TERM_END_DATE_RE.exec(title));
-  const isShort = SHORT_TERM_RE.test(title);
-  if (
-    years === null &&
-    start === null &&
-    end === null &&
-    !isShort &&
-    !FULL_TERM_LABEL_RE.test(title)
-  ) {
-    return null;
-  }
+  const parsed = parseContestTerm(title);
+  if (parsed === null) return null;
   return {
-    kind: isShort ? 'short' : 'full',
-    years,
-    start,
-    end,
+    kind: parsed.kind,
+    years: parsed.years,
+    start: parsed.start,
+    end: parsed.end,
   };
 }
 
@@ -498,6 +495,8 @@ export function tallyToResult(input: {
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
+  /** Statutory winner threshold rule for a single-seat contest (`'majority'` or `'ar_municipal'`). */
+  readonly winnerThreshold?: WinnerThresholdRule | null;
   /**
    * Statutory winner threshold on a single-seat contest: `'strict_majority'` (>50%),
    * `'ar_municipal_40_20'` (>50% or >=40% with >=20-pt lead over second place), or `true`
@@ -916,28 +915,38 @@ export function tallyToResult(input: {
     return { skipped: 'tie' };
   }
 
-  const thresholdRule: MajorityRule | null =
+  const inferredArThreshold =
+    input.officeSlug.length >= 3 && input.officeSlug.slice(0, 3).toLowerCase() === 'ar-'
+      ? arkansasWinnerThreshold('AR', input.electionDate, input.kind, input.officeTypeId)
+      : null;
+  const thresholdRule: WinnerThresholdRule | null =
     magnitude !== 1
       ? null
-      : input.requireMajority === 'ar_municipal_40_20' ||
-          input.requireMajority === 'strict_majority'
-        ? input.requireMajority
-        : input.requireMajority === true
-          ? input.officeSlug.slice(0, 2).toUpperCase() === 'AR' &&
-            input.officeTypeId !== null &&
-            input.officeTypeId !== undefined &&
-            AR_MUNICIPAL_RUNOFF_OFFICE_TYPES.has(input.officeTypeId)
-            ? 'ar_municipal_40_20'
-            : 'strict_majority'
-          : null;
+      : input.winnerThreshold !== undefined
+        ? input.winnerThreshold
+        : input.requireMajority === 'ar_municipal_40_20'
+          ? 'ar_municipal'
+          : input.requireMajority === 'strict_majority'
+            ? 'majority'
+            : inferredArThreshold !== null
+              ? inferredArThreshold
+              : input.requireMajority === true
+                ? 'majority'
+                : null;
   const topEntry = topSlice[0];
-  const lacksMajority =
+  const runnerUpVotes = ranked[1]?.votes ?? 0;
+  const lacksThreshold =
     thresholdRule !== null &&
     (topEntry === undefined ||
-      !meetsRunoffThreshold(thresholdRule, topEntry.votes, next?.votes ?? 0, total));
+      !meetsWinnerThreshold({
+        rule: thresholdRule,
+        leaderVotes: topEntry.votes,
+        runnerUpVotes,
+        totalVotes: total,
+      }));
   const winningIndices = new Set<number>();
   let writeInHeldSeat = false;
-  if (!lacksMajority) {
+  if (!lacksThreshold) {
     let namedRank = 0;
     for (const entry of topSlice) {
       if (entry.kind === 'aggregate_writein') {
@@ -955,7 +964,7 @@ export function tallyToResult(input: {
       }
     }
   }
-  if (hasCutoffTie && !lacksMajority && winningIndices.size === 0) {
+  if (hasCutoffTie && !lacksThreshold && winningIndices.size === 0) {
     return { skipped: 'tie' };
   }
   const listed = order

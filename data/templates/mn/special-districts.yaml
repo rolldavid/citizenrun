@@ -248,6 +248,17 @@ special_districts:
           quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
           citation: 'Minn. Stat. 383B.68, subd. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: 'mn_district_three_rivers'
         track_set: 'mn_district_county_filing'
         partisan:
@@ -304,6 +315,17 @@ special_districts:
           quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
           citation: 'Minn. Stat. 383B.68, subd. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: 'mn_district_three_rivers'
         track_set: 'mn_district_county_filing'
         partisan:
@@ -360,6 +382,17 @@ special_districts:
           quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
           citation: 'Minn. Stat. 383B.68, subd. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: 'mn_district_three_rivers'
         track_set: 'mn_district_county_filing'
         partisan:
@@ -416,6 +449,17 @@ special_districts:
           quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
           citation: 'Minn. Stat. 383B.68, subd. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: 'mn_district_three_rivers'
         track_set: 'mn_district_county_filing'
         partisan:
@@ -472,6 +516,17 @@ special_districts:
           quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
           citation: 'Minn. Stat. 383B.68, subd. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: 'mn_district_three_rivers'
         track_set: 'mn_district_county_filing'
         partisan:
@@ -868,6 +923,17 @@ special_districts:
             town in the district and one member elected at large
           citation: Minn. Stat. 447.32
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/447.32'
+          quote: "A member's term of office is four years commencing on the first Monday in January and until a successor qualifies."
+          citation: 'Minn. Stat. 447.32, subd. 1'
         schedule: mn_district_swcd
         track_set: mn_district_county_filing
         partisan: null

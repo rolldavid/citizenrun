@@ -21,9 +21,9 @@ const HEAD: ViewStyle = {
 const PLACE: ViewStyle = { flexGrow: 1 };
 
 /**
- * How each state voted, two lines a state: its name with its electoral votes, and under them the winner
- * over the full width. It is C-Table's card and grounds for a page too narrow for columns, and for
- * larger text. Nothing in it is a stop for the keyboard.
+ * How each state votes, two lines a state: its name with its electoral votes, and under them the winner
+ * over the full width; before the vote the first line alone. It is C-Table's card and grounds for a page
+ * too narrow for columns, and for larger text. Nothing in it is a stop for the keyboard.
  */
 export function OfficeStateLines({
   caption,
@@ -58,7 +58,7 @@ export function OfficeStateLines({
               {line.votes}
             </Text>
           </View>
-          <Text role="body">{line.winner}</Text>
+          {line.winner === null ? null : <Text role="body">{line.winner}</Text>}
         </View>
       ))}
     </View>

@@ -1,8 +1,14 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import {
+  evaluateRosterTurnover,
+  isDirectoryListRefreshedAfter,
+  isRosterReadKept,
+  matchCertifiedWinnerForTermEnd,
+  type CertifiedWinnersByOffice,
+} from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
+  AR_COUNTY_TERM_END,
   arCounties,
-  arHoldPeriod,
   arOfficer,
   arPeriod,
   arQuote,
@@ -27,9 +33,11 @@ export function arkansasSeats(input: {
     string,
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
   >;
+  readonly certifiedWinners?: CertifiedWinnersByOffice;
+  readonly editionChangedOn?: Readonly<Record<string, string>>;
 }) {
   const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
-  if (!input.refs || !input.records || !arHoldPeriod(input.today)) return result;
+  if (!input.refs || !input.records || !arPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
     if (unit.state === 'AR' && unit.kind === 'county' && unit.census_active === true)
@@ -42,11 +50,27 @@ export function arkansasSeats(input: {
     refs.set(id, refs.has(id) ? null : ref);
   }
   const unique = new Map<string, DirectoryHolder | null>();
+  const arRows: DirectoryHolder[] = [];
   for (const r of input.rows) {
     if (!sources.has(r.directory) || !r.office_title) continue;
+    arRows.push(r);
     const id = r.directory + '|' + r.office_title;
     unique.set(id, unique.has(id) ? null : r);
   }
+  let latestEditionChanged: string | undefined;
+  if (input.editionChangedOn !== undefined) {
+    for (const [key, day] of Object.entries(input.editionChangedOn)) {
+      if (sources.has(key) && (latestEditionChanged === undefined || day > latestEditionChanged)) {
+        latestEditionChanged = day;
+      }
+    }
+  }
+  const listRefreshedAfterTermEnd = isDirectoryListRefreshedAfter({
+    termEnd: AR_COUNTY_TERM_END,
+    today: input.today,
+    rows: arRows,
+    editionChangedOn: latestEditionChanged,
+  });
   for (const row of unique.values()) {
     if (!row?.name || !row.office_title) continue;
     const source = sources.get(row.directory);
@@ -92,12 +116,31 @@ export function arkansasSeats(input: {
       continue;
     const office = input.records.get(ref.slug);
     if (
-      office &&
-      !office.placeholder &&
-      office.title === source.county + ' ' + role.suffix &&
-      office.district_key === boundary
+      !office ||
+      office.placeholder ||
+      office.title !== source.county + ' ' + role.suffix ||
+      office.district_key !== boundary
     )
-      result.set(row, { unit, slug: ref.slug });
+      continue;
+    const certMatch = matchCertifiedWinnerForTermEnd({
+      officeKey: ref.slug,
+      termEnd: AR_COUNTY_TERM_END,
+      holder: { first: row.first, middle: row.middle, last: row.last, suffix: row.suffix },
+      certifiedWinners: input.certifiedWinners,
+    });
+    if (
+      evaluateRosterTurnover({
+        termEnd: AR_COUNTY_TERM_END,
+        today: input.today,
+        firstSeenOn: row.first_seen_on ?? null,
+        readOn: row.read_on,
+        confirmedByResult: certMatch === 'confirmed',
+        contradictedByResult: certMatch === 'contradicted',
+        listRefreshedAfterTermEnd,
+      }).status === 'expired'
+    )
+      continue;
+    result.set(row, { unit, slug: ref.slug });
   }
   return result;
 }

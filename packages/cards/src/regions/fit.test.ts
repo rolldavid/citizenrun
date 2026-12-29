@@ -136,9 +136,9 @@ describe('fit problems', () => {
     });
     expect(runAgainstFitProblems(withSticker('Open seat'))).toEqual([]);
     expect(runAgainstFitProblems(withSticker('Likely open seat'))).toEqual([]);
-    expect(runAgainstFitProblems(withSticker('Nobody ran in 2022'))).toEqual([]);
-    expect(runAgainstFitProblems(withSticker('Nobody ran in 2022.'))).toEqual([
-      'sticker "NOBODY RAN IN 2022." is over 18 characters',
+    expect(runAgainstFitProblems(withSticker('Uncontested 2022'))).toEqual([]);
+    expect(runAgainstFitProblems(withSticker('Uncontested in 2022'))).toEqual([
+      'sticker "UNCONTESTED IN 2022" is over 18 characters',
     ]);
     expect(runAgainstFitProblems(withSticker('W'.repeat(18)))).toEqual([
       `sticker "${'W'.repeat(18)}" is wider than the holder column`,

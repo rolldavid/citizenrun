@@ -56,7 +56,7 @@ const FACT_TERMS = [
   'Signatures required',
   'Where to file',
   'Who holds it now',
-  'Filed candidates',
+  'Candidates',
 ];
 // Owner values of a deployed environment, all fixtures (never real).
 const DEPLOYED_FIXTURE_VALUES = {
@@ -420,6 +420,37 @@ describe('the office page', () => {
     expect(hero).toContain('aria-label="Facts about this office"');
   });
 
+  it('names every candidate without a script, and never anybody taken down', async () => {
+    const db = testApp.deps.db;
+    const { office, electionId, candidate } = await liveOffice();
+    const names = Array.from(
+      { length: 31 },
+      (_each, index) => `Zed Runner ${String(index + 1).padStart(2, '0')}`,
+    );
+    for (const name of names) {
+      const person = await insertPerson(db, { name });
+      await insertCandidacy(db, { personId: person.id, electionId, status: 'filed' });
+    }
+    const gone = await insertPerson(db, { name: 'Gone Runner', sourceKey: 'fixture:gone-runner' });
+    await insertCandidacy(db, { personId: gone.id, electionId, status: 'filed' });
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: 'fixture:gone-runner',
+      field: '*',
+    });
+    const { html } = await page(`/office/${office.slug}`);
+    const said = /<dt>Candidates<\/dt><dd>([\s\S]*?)<\/dd>/.exec(heroOf(html))?.[1] ?? '';
+    const [shown = '', rest = ''] = said.split('<details');
+    expect(shown.match(/<li>/gu)).toHaveLength(20);
+    expect(rest).toContain('<summary>The other 12 of 32</summary>');
+    const listed = [...said.matchAll(/<li>([^<]*), filed<\/li>/gu)].map((match) => match[1]);
+    expect(listed).toEqual([candidate.name, ...names].map(escapeHtml).sort());
+    expect(html).not.toContain('Gone Runner');
+    // The app reads the same count from the page's data.
+    const data = dataOf(html);
+    expect(data.route === 'office' ? data.data.candidatesCount : null).toBe(32);
+  });
+
   it('an unknown deadline says so', async () => {
     const db = testApp.deps.db;
     const unknown = await countyOffice();
@@ -439,6 +470,7 @@ describe('the office page', () => {
     const unknownDeadline =
       /<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(unknownHero)?.[1] ?? '';
     expect(unknownDeadline).toBe('Filing deadline not known yet');
+    expect(unknownHero).toContain('<dt>Candidates</dt><dd>Who has filed is not known yet.</dd>');
     const closedHero = heroOf((await page(`/office/${closed.slug}`)).html);
     expect(/<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(closedHero)?.[1]).toBe(
       'Filing closed',

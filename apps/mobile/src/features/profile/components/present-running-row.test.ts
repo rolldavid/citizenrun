@@ -85,14 +85,14 @@ describe('presentRunningRow', () => {
     expect(far.illustration).toBe('county-treasurer');
     // Who can see the run stands where a list writes the place and the pay.
     expect(far.line).toBe('Only you can see this');
-    expect(far.deadline).toBe('closes Fri, Mar 5');
+    expect(far.deadline).toBe('Closes Fri, Mar 5');
     expect(far.deadline).toMatch(WEEKDAY_AND_DATE);
     expect(far.flag).toBeNull();
 
     // Seven days or fewer: the flag, and the date still stands beside it.
     const near = presentRunningRow(entry, t, { locale: 'en', now: FIVE_DAYS_BEFORE });
     expect(near.flag).toBe('5 days to file');
-    expect(near.deadline).toBe('closes Fri, Mar 5');
+    expect(near.deadline).toBe('Closes Fri, Mar 5');
     for (const row of [far, near]) {
       // Never a bare day count in the place of the date.
       expect(row.deadline).not.toMatch(/\bdays?\b/);
@@ -104,7 +104,7 @@ describe('presentRunningRow', () => {
       t,
       { locale: 'en', now: new Date('2027-03-20T15:00:00Z') },
     );
-    expect(closed.deadline).toBe('closed Fri, Mar 5');
+    expect(closed.deadline).toBe('Closed Fri, Mar 5');
     expect(closed.flag).toBeNull();
     const unknown = presentRunningRow(
       runningEntry(
@@ -117,7 +117,7 @@ describe('presentRunningRow', () => {
       t,
       { locale: 'en', now: TWENTY_DAYS_BEFORE },
     );
-    expect(unknown.deadline).toBe('filing deadline not known yet');
+    expect(unknown.deadline).toBe('Filing deadline not known yet');
   });
 
   it('gives the filing deadline once, and keeps the rest of the way onto the ballot', () => {
@@ -131,14 +131,14 @@ describe('presentRunningRow', () => {
     const rowOf = (office: Partial<OfficeSummary>) =>
       presentRunningRow(runningEntry(declarationOf(PRIVATE, { ...TREASURER, ...office })), t, at);
     const row = rowOf({ winLine });
-    expect(row.deadline).toBe('closes Fri, Mar 5');
+    expect(row.deadline).toBe('Closes Fri, Mar 5');
     expect(row.win).toContain('$25 fee');
     expect(row.win).not.toContain('File by');
     // Where the closing line has no date, the win line keeps the one it was sent.
     expect(rowOf({ winLine, filingDeadline: null }).win).toContain('File by');
   });
 
-  it('opens the run plan', () => {
+  it('Opens the run plan', () => {
     const entry = runningEntry(
       declarationOf({ isPublic: true, publicListed: true, candidacyId: null }),
     );

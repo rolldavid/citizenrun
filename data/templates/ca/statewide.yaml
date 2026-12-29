@@ -149,6 +149,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
       quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
       citation: Cal. Const. art. V, § 11
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -214,6 +224,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
       quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
       citation: Cal. Const. art. V, § 11
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -279,6 +299,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
       quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
       citation: Cal. Const. art. V, § 11
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -344,6 +374,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
       quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
       citation: Cal. Const. art. V, § 11
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -414,6 +454,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
       quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
       citation: Cal. Const. art. V, § 11
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -479,6 +529,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=12900
       quote: (a)The commissioner shall be elected by the people in the same time, place, and manner as the Governor not to exceed two four-year terms.
       citation: Cal. Ins. Code § 12900(a)
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
     partisan:
@@ -540,6 +600,16 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=XIII
       quote: No member may serve more than 2 terms.
       citation: Cal. Const. art. XIII, § 17
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf'
+      quote: '4 years Jan. 4, 2027'
+      citation: 'Secretary of State, candidate guide 2026; Cal. Const. art. V, sec. 2 and 11'
     schedule: ca_equalization
     track_set: ca_voter_nominated
     partisan:

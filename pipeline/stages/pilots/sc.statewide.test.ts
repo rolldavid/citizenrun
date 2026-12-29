@@ -543,21 +543,21 @@ describe('South Carolina statute pass, statewide', () => {
         rule === undefined ? null : [termStartDate(rule, 2026), termStartDate(rule, 2028)],
       ).toEqual(['2026-11-09', '2028-11-13']);
     }
+    const wedAfterSecondTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 9,
+      weekday: 'wed',
+      year_offset: 1,
+    } as const;
     for (const entry of template.statewide) {
+      expect(entry.term_start?.value, entry.key).toEqual(wedAfterSecondTue);
+      expect(
+        entry.term_start === null ? null : termStartDate(entry.term_start.value, 2026),
+        entry.key,
+      ).toBe('2027-01-13');
       if (entry.key === 'governor') {
-        expect(entry.term_start?.value, entry.key).toEqual({
-          kind: 'on_or_after',
-          month: 1,
-          from_day: 9,
-          weekday: 'wed',
-          year_offset: 1,
-        });
-        expect(entry.term_start === null ? null : termStartDate(entry.term_start.value, 2026)).toBe(
-          '2027-01-13',
-        );
         expect(entry.roster_url).toBe('https://governor.sc.gov/');
-      } else {
-        expect(entry.term_start, entry.key).toBeNull();
       }
     }
   });

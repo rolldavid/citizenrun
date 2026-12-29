@@ -16,7 +16,7 @@ export function officeSubject(
   return {
     kind: 'office',
     title: office.title,
-    detail: [officeRowPlace(office, t), officeRowClosing(office, t, ctx).text].join(
+    detail: [officeRowPlace(office, t), officeRowClosing(office, t, ctx, true).text].join(
       t('office:winPath.line.separator'),
     ),
     illustration: illustrationFor(office.officeTypeId),

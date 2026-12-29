@@ -444,7 +444,18 @@ describe('Alabama statute pass, school', () => {
         year_offset: 1,
       });
     }
-    for (const key of [...STATE_BOARD_KEYS, ...CULLMAN_BOARD_KEYS]) {
+    // Ala. Code 16-3-1: State Board of Education members start on the first Monday after the second Tuesday in January.
+    for (const key of STATE_BOARD_KEYS) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 14,
+        weekday: 'mon',
+        year_offset: 1,
+      });
+      expect(mergedEntry(key).term_start?.citation, key).toBe('Ala. Code 16-3-1');
+    }
+    for (const key of CULLMAN_BOARD_KEYS) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
     expect(mergedEntry('county-board-of-education').term_start).toBeNull();

@@ -226,6 +226,19 @@ describe('preview frame model', () => {
     expect(build(officeInput(nothing)).caution).toHaveLength(1);
   });
 
+  it('says why no filing closes: a party fills the seat, or the office is no longer listed', () => {
+    const none = { filingDeadline: null, nextElection: null, filingStatus: 'no_election' } as const;
+    for (const [seat, said] of [
+      [{ partySelection: 'caucus' }, 'Filled at a party caucus, not by filing.'],
+      [{ partySelection: 'party_meeting' }, 'Filled at a party meeting, not by filing.'],
+      [{ retiredAt: '2026-10-01T00:00:00.000Z' }, 'This office is no longer listed.'],
+    ] as const) {
+      const model = build(officeInput(dataOf(officeWith({ ...none, ...seat }))));
+      expect(thirdOf(model)).toContain(said);
+      expect(model.alt).toContain(said);
+    }
+  });
+
   it('an unpaid office says so', () => {
     const unpaid = dataOf(officeWith({ ...PAY_UNKNOWN, payKind: 'none' }));
     expect(previewDealSentences(unpaid, t, ctx).pay).toBe('Unpaid.');

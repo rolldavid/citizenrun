@@ -1,0 +1,11 @@
+{
+  "url": "https://api.column.us/v1/column/default/search/public-notices",
+  "fetchedAt": "2026-12-27T09:00:00.000Z",
+  "sha256": "34a3aace02b1d9a8f2da667c0dfb99eadd2ab8e1a03e71113ad4f7befe201e35",
+  "contentType": "application/json",
+  "originalSha256": "d29bbfa60fb3608df277683c630d6116000d8186b60db2848975690a0e9bfae8",
+  "transformations": [
+    "Selected 8 representative notices (4 school, 3 municipal glued-table, 1 statewide judicial)",
+    "Removed street addresses, phone numbers, and contact strings"
+  ]
+}

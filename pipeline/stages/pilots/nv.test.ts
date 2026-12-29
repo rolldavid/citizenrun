@@ -508,7 +508,10 @@ describe('Nevada, the merged template', () => {
         ],
       ]);
       for (const office of officesOf(run, key)) {
-        expect(office.party_selection).toBe('party_meeting');
+        // NRS 293.168(2) has meetings elect the delegates; no section says it of the members.
+        expect(office.party_selection).toBe(
+          office.office_type_id === 'party-precinct-committee' ? 'party_meeting' : null,
+        );
         expect(electionsOf(run, office.slug)).toEqual([]);
       }
     }

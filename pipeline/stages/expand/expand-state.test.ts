@@ -18,11 +18,13 @@ import {
 } from '../../__fixtures__/s04/zz-units.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
-import { registrySlugAssigner } from '../s04-expand.ts';
+import { recomputeSeatsUpNext, registrySlugAssigner } from '../s04-expand.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
 import { fallbackRow, unionRow } from '../shared/geometry-rows.ts';
 import { loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { applyVerifiedBoardSizes, verifiedBoardSizesForState } from './board-sizes.ts';
+import { buildElections } from './elections.ts';
 import { expandState, precinctInputOf } from './expand-state.ts';
 import type { ExpandInput, ExpandOutput } from './expand-state.ts';
 import { countyBlockSums } from './population.ts';
@@ -1276,6 +1278,48 @@ describe('expandState', () => {
     expect(none.offices.some((o) => o.office_type_id === 'party-precinct-committee')).toBe(false);
   });
 
+  it("a party entry's own selection stands in place of the block's, and null for none stated", async () => {
+    const own = {
+      value: 'party_meeting' as const,
+      source_url: 'https://example.test/zz/code',
+      quote: 'The members of the committee shall be elected at the county convention of the party.',
+      citation: 'ZZ Fixture Code 25',
+    };
+    const chosenBy = async (
+      selection: typeof own | null,
+      block: 'primary_ballot' | 'caucus' = 'caucus',
+    ) => {
+      const out = await expandState(
+        await input({
+          templateEdit: (t) => {
+            t.party_committee.selection.value = block;
+            const [entry] = t.party_committee.offices;
+            if (entry === undefined) throw new Error('the ZZ party block has an entry');
+            delete entry.per_precinct;
+            entry.selection = selection;
+          },
+        }),
+      );
+      const offices = out.offices.filter((o) => o.office_type_id === 'party-precinct-committee');
+      expect(offices).toHaveLength(6);
+      const slugs = new Set(offices.map((o) => o.slug));
+      expect(out.elections.filter((e) => slugs.has(e.office_key))).toEqual([]);
+      const refs = out.officeRefs.filter((r) => slugs.has(r.slug));
+      expect(refs.map((r) => r.party_selection)).toEqual(offices.map((o) => o.party_selection));
+      return offices;
+    };
+    for (const o of [...(await chosenBy(own)), ...(await chosenBy(own, 'primary_ballot'))]) {
+      expect(o.party_selection).toBe('party_meeting');
+      expect(o.field_meta['party_selection']).toMatchObject({
+        rule_citation: 'ZZ Fixture Code 25',
+      });
+    }
+    for (const o of await chosenBy(null)) {
+      expect(o.party_selection).toBeNull();
+      expect(o.field_meta).not.toHaveProperty('party_selection');
+    }
+  });
+
   it("stage 2's offices get their elections", async () => {
     const out = await expandState(await input());
     const of = (slug: string) =>
@@ -1839,5 +1883,237 @@ describe('expandState: precinct seats', () => {
     expect(
       plain.offices.filter((o) => o.office_type_id === 'party-precinct-committee'),
     ).toHaveLength(6);
+  });
+});
+
+describe('verified board-size seat plans in expansion', () => {
+  it('expands groups, schedule, and term on board-size rows into staggered elections and seats_up_next', async () => {
+    const base = await expandState(await input());
+    const fireSlug = 'zz-fixture-fire-district-board-of-fire-commissioners';
+    const librarySlug = 'zz-fixture-library-district';
+
+    // Before board-size seat plans: the 3-seat 4-year fire board has unknown election years, and
+    // the library district placeholder has no schedule, no term, and no elections.
+    expect(base.elections.filter((e) => e.office_key === fireSlug)).toEqual([]);
+    expect(base.elections.filter((e) => e.office_key === librarySlug)).toEqual([]);
+    const baseUnknown = base.counts['election_years_unknown'] ?? 0;
+
+    // Step 1: size-only on the library board (with schedule + 4-year term, no groups) produces no date.
+    const sizeOnlyData = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.test/zz/boards' }],
+        sizes: [
+          {
+            state: ZZ_STATE,
+            unit_key: 'census:990004',
+            office_type_id: 'special-district-other',
+            seats: 3,
+            basis: 'official_source',
+            source: 0,
+            schedule: 'zz_local_odd',
+            term: 4,
+          },
+        ],
+        removals: [],
+      },
+      ZZ_STATE,
+    );
+    const sizeOnlyApplied = applyVerifiedBoardSizes({
+      data: sizeOnlyData,
+      offices: base.offices,
+      officeRefs: base.officeRefs,
+      officePowers: base.officePowers,
+      checkedAt: NOW.toISOString(),
+    });
+    const sizeOnlyBuilt = buildElections({
+      refs: [
+        ...sizeOnlyApplied.officeRefs.map((ref) => ({
+          ref,
+          statewide: ref.jurisdiction_key === `state:${ZZ_STATE}`,
+        })),
+        ...ZZ_KNOWN_REFS.map((ref) => ({ ref, statewide: false })),
+      ],
+      rules: ZZ_RULES,
+      state: ZZ_STATE,
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+      heldCycles: new Map(),
+    });
+    expect(sizeOnlyBuilt.contestsBySlug.get(librarySlug)).toEqual([]);
+    expect(sizeOnlyBuilt.yearsUnknown).toBe(baseUnknown + 1);
+
+    // Step 2: groups + schedule + term on both the already-sized fire board (1 + 2 split) and the
+    // unscheduled library placeholder (3 + 3 split, schedule without track_set, 4-year term).
+    const seatPlanData = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://example.test/zz/seat-plan',
+            quote: 'Fire board 1 in 2027 and 2 in 2029; Library board 3 in 2027 and 3 in 2029',
+          },
+        ],
+        sizes: [
+          {
+            state: ZZ_STATE,
+            unit_key: 'census:990003',
+            office_type_id: 'fire-district-board',
+            seats: 3,
+            basis: 'official_source',
+            source: 0,
+            groups: [
+              { seats: 1, every: 4, first: 2027 },
+              { seats: 2, every: 4, first: 2029 },
+            ],
+          },
+          {
+            state: ZZ_STATE,
+            unit_key: 'census:990004',
+            office_type_id: 'special-district-other',
+            seats: 6,
+            basis: 'official_source',
+            source: 0,
+            groups: [
+              { seats: 3, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            schedule: 'zz_local_odd',
+            term: 4,
+          },
+        ],
+        removals: [],
+      },
+      ZZ_STATE,
+    );
+
+    const applied = applyVerifiedBoardSizes({
+      data: seatPlanData,
+      offices: base.offices,
+      officeRefs: base.officeRefs,
+      officePowers: base.officePowers,
+      checkedAt: NOW.toISOString(),
+    });
+    expect(applied.sized).toBe(1);
+    expect(applied.planned).toBe(2);
+
+    const built = buildElections({
+      refs: [
+        ...applied.officeRefs.map((ref) => ({
+          ref,
+          statewide: ref.jurisdiction_key === `state:${ZZ_STATE}`,
+        })),
+        ...ZZ_KNOWN_REFS.map((ref) => ({ ref, statewide: false })),
+      ],
+      rules: ZZ_RULES,
+      state: ZZ_STATE,
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+      heldCycles: new Map(),
+    });
+    const recomputedOffices = recomputeSeatsUpNext(
+      applied.offices,
+      built.contestsBySlug,
+      applied.updatedSlugs,
+      TODAY,
+    );
+
+    expect(built.yearsUnknown).toBe(baseUnknown - 1);
+    expect(built.contestsBySlug.get(fireSlug)?.map((c) => [c.date, c.seatsUp])).toEqual([
+      ['2025-11-04', 2],
+      ['2027-11-02', 1],
+      ['2029-11-06', 2],
+    ]);
+    expect(built.contestsBySlug.get(librarySlug)?.map((c) => [c.date, c.seatsUp])).toEqual([
+      ['2025-11-04', 3],
+      ['2027-11-02', 3],
+      ['2029-11-06', 3],
+    ]);
+
+    const fireOffice = recomputedOffices.find((o) => o.slug === fireSlug);
+    const libraryOffice = recomputedOffices.find((o) => o.slug === librarySlug);
+    expect(fireOffice?.seats).toBe(3);
+    expect(fireOffice?.seats_up_next).toBe(1);
+    expect(libraryOffice?.placeholder).toBe(false);
+    expect(libraryOffice?.seats).toBe(6);
+    expect(libraryOffice?.body_size).toBe(6);
+    expect(libraryOffice?.term_years).toBe(4);
+    expect(libraryOffice?.seats_up_next).toBe(3);
+    expect(libraryOffice?.field_meta['term_years']?.source_url).toBe(
+      'https://example.test/zz/seat-plan',
+    );
+  });
+
+  it('replaces a default template board size and rebuilds staggered elections when replaces_default is true', async () => {
+    const base = await expandState(await input());
+    const fireSlug = 'zz-fixture-fire-district-board-of-fire-commissioners';
+
+    const overrideData = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.test/zz/fire-override' }],
+        sizes: [
+          {
+            state: ZZ_STATE,
+            unit_key: 'census:990003',
+            office_type_id: 'fire-district-board',
+            seats: 5,
+            basis: 'charter_or_official_record',
+            source: 0,
+            replaces_default: true,
+            groups: [
+              { seats: 2, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            term_years: 4,
+          },
+        ],
+        removals: [],
+      },
+      ZZ_STATE,
+    );
+
+    const applied = applyVerifiedBoardSizes({
+      data: overrideData,
+      offices: base.offices,
+      officeRefs: base.officeRefs,
+      officePowers: base.officePowers,
+      checkedAt: NOW.toISOString(),
+    });
+    expect(applied.sized).toBe(1);
+    expect(applied.planned).toBe(1);
+
+    const built = buildElections({
+      refs: [
+        ...applied.officeRefs.map((ref) => ({
+          ref,
+          statewide: ref.jurisdiction_key === `state:${ZZ_STATE}`,
+        })),
+        ...ZZ_KNOWN_REFS.map((ref) => ({ ref, statewide: false })),
+      ],
+      rules: ZZ_RULES,
+      state: ZZ_STATE,
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+      heldCycles: new Map(),
+    });
+    const recomputedOffices = recomputeSeatsUpNext(
+      applied.offices,
+      built.contestsBySlug,
+      applied.updatedSlugs,
+      TODAY,
+    );
+    const fireOffice = recomputedOffices.find((o) => o.slug === fireSlug);
+    expect(fireOffice?.seats).toBe(5);
+    expect(fireOffice?.body_size).toBe(5);
+    expect(fireOffice?.seats_up_next).toBe(2);
+    expect(built.contestsBySlug.get(fireSlug)?.map((c) => [c.date, c.seatsUp])).toEqual([
+      ['2025-11-04', 3],
+      ['2027-11-02', 2],
+      ['2029-11-06', 3],
+    ]);
   });
 });

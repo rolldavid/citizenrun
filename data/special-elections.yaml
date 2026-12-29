@@ -1720,7 +1720,7 @@
   verified_on: 2026-12-26
   notes: 'Passed November 24, 2026; dates from city attorney memo in official CivicClerk packet (closing hour not printed); incumbent serves until December 31, 2026.'
 
-# --- Florida (additional verified municipal special election) ---
+# --- Florida (additional verified municipal & special district special elections) ---
 
 - id: fl-2027-howey-in-the-hills-council-seat-4
   state: FL
@@ -1728,6 +1728,7 @@
   primary_date: null
   party: null
   elects_outright: true
+  vacant: true
   term_end: null
   seats: 1
   target:
@@ -1743,15 +1744,110 @@
       petition_opens: null
       petition_due: null
       fee_cents: null
-      signatures: null
+      signatures: 25
       where_to_file: 'Town of Howey-in-the-Hills Clerk'
       basis: scraped
       rule_citation: null
   source_url: https://howey.portal.civicclerk.com/event/20/files
-  quote: 'Town of Howey-in-the-Hills Town Council Seat 4 special election on February 16, 2027; qualifying opens January 4, 2027 at 12:00 p.m. and closes January 8, 2027 at 12:00 p.m.'
+  quote: 'Town of Howey-in-the-Hills Town Council Seat 4 special election on February 16, 2027; qualifying opens January 4, 2027 at 12:00 p.m. and closes January 8, 2027 at 12:00 p.m. (25 signatures).'
   rule_citation: null
-  verified_on: 2026-12-26
-  notes: 'Confirmed from December 14, 2026 official CivicClerk council packet (pages 44-45) and published election notice.'
+  verified_on: 2026-12-27
+  notes: 'Confirmed from December 14, 2026 official CivicClerk council packet (pages 44-45) and published election notice; seat is vacant.'
+
+- id: fl-2027-minneola-council-seat-4
+  state: FL
+  election_date: 2027-01-12
+  primary_date: null
+  party: null
+  elects_outright: true
+  vacant: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Minneola'
+    jurisdiction_kind: city
+    seat_label: 'Seat 4'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Minneola Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://floridapublicnotices.com/
+  quote: 'City of Minneola special general election on January 12, 2027 for City Council Seat 4 to fill an unexpired term running through November 2028.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Three nonpartisan candidates qualified for the January 12, 2027 special election to fill vacant Seat 4; unexpired term runs to November 2028.'
+
+- id: fl-2027-dundee-commission-seat-3
+  state: FL
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: false
+  vacant: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Dundee'
+    jurisdiction_kind: city
+    seat_label: 'Seat 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: 4800
+      signatures: null
+      where_to_file: 'Town of Dundee Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://townofdundee.com/departments/town-clerk/election/
+  quote: 'Town of Dundee 2027 Municipal Special Election for Commission Seat 3 on March 9, 2027, from 7:00 a.m. to 7:00 p.m.; run-off election if needed on April 6, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Published on official Town of Dundee Clerk elections page following Seat 3 resignation effective December 10, 2026; related Ordinance 26-01 second reading public hearing is scheduled for January 5, 2027.'
+
+- id: fl-2027-wilford-preserve-cdd-seat-1
+  state: FL
+  election_date: 2027-02-09
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: special-district-other
+    jurisdiction_name: 'Wilford Preserve Community Development District'
+    jurisdiction_kind: special_district
+    seat_label: 'Seat 1'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-28
+      closes_on: 2026-12-30
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Clay County Supervisor of Elections'
+      basis: scraped
+      rule_citation: 'Fla. Stat. § 99.061; Fla. Stat. § 190.003'
+  source_url: https://wilfordpreservecdd.com/
+  quote: 'Wilford Preserve Community Development District Special Election on February 9, 2027 for Board of Supervisors Seat 1 (four-year term); qualifying opens December 28, 2026 at noon and closes December 30, 2026 at noon with the Clay County Supervisor of Elections for resident qualified electors.'
+  rule_citation: 'Fla. Stat. § 99.061; Fla. Stat. § 190.003'
+  verified_on: 2026-12-27
+  notes: 'Seat 1 is elected by resident qualified electors of the district under Fla. Stat. § 190.003 (Clay County) for a four-year term.'
 
 # --- Minnesota (1 verified municipal special election) ---
 

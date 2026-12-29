@@ -146,26 +146,41 @@ describe('Kansas party family', () => {
         o.key,
         o.office_type,
         o.applies_to,
-        o.seats.count,
+        o.seats.count?.value ?? null,
         o.term_years,
         o.term_start,
         o.schedule,
         o.track_set,
         o.partisan?.value,
         o.placeholder ?? false,
+        o.per_precinct ?? false,
       ]),
     ).toEqual([
       [
         KEY,
         'party-precinct-committee',
         null,
-        null,
+        2,
         null,
         null,
         'ks_party_precinct',
         'ks_party_precinct',
         true,
+        false,
         true,
+      ],
+      [
+        'county-chair',
+        'party-committee',
+        null,
+        1,
+        null,
+        null,
+        'ks_party_county_chair',
+        'ks_party_no_filing',
+        true,
+        false,
+        false,
       ],
     ]);
     expect(
@@ -205,13 +220,22 @@ describe('Kansas party family', () => {
           jurisdiction,
         ).toEqual([
           [
-            `${county} ${label} Party Precinct Committeeman or Committeewoman`,
-            'party-precinct-committee',
+            `${county} ${label} Party County Chair`,
+            'party-committee',
             1,
             null,
             'primary_ballot',
             `county_approx:${jurisdiction}`,
-            true,
+            false,
+          ],
+          [
+            `${county} ${label} Party Precinct Committeeman or Committeewoman`,
+            'party-precinct-committee',
+            2,
+            null,
+            'primary_ballot',
+            `county_approx:${jurisdiction}`,
+            false,
           ],
         ]);
       }
@@ -228,9 +252,9 @@ describe('Kansas party family', () => {
     // Tuesdays of August (25-203), one for each committee with the committee's party.
     for (const [geoid] of COUNTIES) {
       for (const [party] of PARTIES) {
-        const view = officesOf(run, `party:KS:${geoid}:${party}`).map((o) =>
-          electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
-        );
+        const view = officesOf(run, `party:KS:${geoid}:${party}`)
+          .filter((o) => o.office_type_id === 'party-precinct-committee')
+          .map((o) => electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]));
         expect(view, `${geoid} ${party}`).toEqual([
           [
             ['2026-08-04', 'primary', party],
@@ -243,7 +267,9 @@ describe('Kansas party family', () => {
 
   it('each candidate files a declaration by noon on June 1, moved off a weekend', () => {
     const tracks = (jurisdiction: string, date: string) => {
-      const [office] = officesOf(run, jurisdiction);
+      const office = officesOf(run, jurisdiction).find(
+        (o) => o.office_type_id === 'party-precinct-committee',
+      );
       return electionsOf(run, office?.slug ?? '')
         .filter((e) => e.election_date === date)
         .flatMap((e) =>
@@ -328,19 +354,23 @@ describe('Kansas statute pass, party', () => {
 
     // Term start: members take up their duties "on the day after the primary election"
     // (25-3801(a)), a day no month-and-day or nth-weekday rule gives in every year, so none.
-    expect(merged.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([[KEY, null]]);
+    expect(merged.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([
+      [KEY, null],
+      ['county-chair', null],
+    ]);
     expect(mergedRun.template.template.party_committee.offices.map((o) => o.term_start)).toEqual([
+      null,
       null,
     ]);
 
     // Eligibility: the three conditions of 25-3801(a)'s second sentence and the pass's row from
-    // its first sentence.
+    // its first sentence (precinct seats); county chair has no statutory eligibility row.
     expect(
       merged.party_committee.offices.map((o) =>
         o.eligibility.map((row) => [row.kind, row.value, row.source_url, row.quote, row.citation]),
       ),
-    ).toEqual([ROWS]);
-    expect(merged.party_committee.offices.map((o) => o.job_restrictions)).toEqual([[]]);
+    ).toEqual([ROWS, []]);
+    expect(merged.party_committee.offices.map((o) => o.job_restrictions)).toEqual([[], []]);
 
     // The state's common rows name national, state, county or township offices and independent
     // candidates (25-202(c), 25-303(b)); the entry sets both of their kinds, so neither reaches a
@@ -363,7 +393,9 @@ describe('Kansas statute pass, party', () => {
     for (const [geoid, county] of COUNTIES) {
       for (const [party, label] of PARTIES) {
         const jurisdiction = `party:KS:${geoid}:${party}`;
-        const offices = officesOf(mergedRun, jurisdiction);
+        const offices = officesOf(mergedRun, jurisdiction).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        );
         expect(
           offices.map((o) => [o.title, o.office_type_id, o.term_years, o.placeholder]),
           jurisdiction,
@@ -372,7 +404,7 @@ describe('Kansas statute pass, party', () => {
             `${county} ${label} Party Precinct Committeeman or Committeewoman`,
             'party-precinct-committee',
             null,
-            true,
+            false,
           ],
         ]);
         for (const office of offices) {

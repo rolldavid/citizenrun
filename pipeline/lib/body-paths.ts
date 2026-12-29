@@ -1,11 +1,14 @@
-// Additional same-site navigation only. A path is not a source, an approved host or
-// evidence for a page role. The discovery walk still checks the current home and terms.
+// Additional same-site navigation and checked proof-word bindings for official body pages.
+// Every path is bound to its unit key and host, and optional checked proof words are re-verified
+// against the live page on each read. The discovery walk still screens terms and robots.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { load } from 'cheerio';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { z } from 'zod';
 import { forbiddenPlatformOf, personalMatch } from '../crawl/registry-schema.ts';
+import { isSuspiciousPage } from '../crawlers/domain-guard.ts';
 import { hostOf, isScreenedOfficialUrl, spelling } from './data-files-officers.ts';
 import { isForbiddenHost, isSharedStorageHost } from './fetch/hosts.ts';
 import { dataDir } from './paths.ts';
@@ -16,82 +19,153 @@ export type DirectoryUnit = Pick<
   'source_key' | 'state' | 'name' | 'kind' | 'census_active' | 'website'
 >;
 
-const DIRECTORY_EXCLUDED_TOKEN =
-  /^(?:contacts?|biographies|bios|staff|clerk|treasurer|minutes|agendas?|news|events?|calendars?|former|past|prior|previous|archive|archived|history|historical|candidates?|jobs?|careers?|employment|login|signin|search|policies|policy|bylaws?|forms?|bids?|auxiliary|ladies|inquiry|personnel|employees?|teacherpage|student|youth|planning|zoning|parks?|recreation|ethics|advisory|appeals?|adjustment|housing|cemetery|health|tax|assessor|assessors|police|budget|finance|payroll|permits?|licensing|elections?|voting|voter|ballot|polls?|precinct|profiles?|copy|appointed|civicalerts|cityclerk|townclerk|meeting|meetings|manager|management|chiefs?|company)$/u;
+export type DirectoryUnitKind =
+  'city' | 'township' | 'county' | 'school_district' | 'special_district';
+
+export type ActiveDirectoryEntry = {
+  readonly url: string;
+  readonly checkedOn?: string;
+  readonly proofWords?: string;
+};
+
+export type SkippedDirectoryRow = {
+  readonly index: number;
+  readonly reason: 'invalid_row' | 'duplicate_unit' | 'duplicate_site';
+};
+
+const DISALLOWED_HOST_SUFFIX =
+  /(?:^|\.)(?:local|localhost|facebook\.com|instagram\.com|twitter\.com|x\.com|linkedin\.com|youtube\.com|wordpress\.com|weebly\.com|wixsite\.com)$/u;
+
+const STALE_MUNICIPAL_YEAR_PATH = /(?:^|[/_.-])20[0-3]\d(?:$|[/_.-])/u;
+const STALE_SCHOOL_YEAR_PATH = /(?:^|[/_.-])(?:19\d{2}|20[0-3]\d)(?:$|[/_.-])/u;
+
+const DIRECTORY_DISALLOWED_TOKEN =
+  /^(?:contacts?|biographies|staff|clerk|treasurer|minutes|agendas?|login|signin|logout|former|past|candidates?|archive|archives|news|events?|calendar|athletics|sports|portal)$/u;
 
 const DIRECTORY_ROLE_TOKEN =
-  /^(?:aldermen|alderman|alderpersons|alderwomen|alderwoman|borough|boards?|boardoftrustees|boardmembers|boardofed|boardofeducation|boardofcommissioners|boardofdirectors|boardofselectmen|boardofsupervisors|boardofaldermen|boardtrustees|boe|bos|citycouncil|citycommission|citycommissioners|cityalderman|commissioners?|commission|committees?|commoncouncil|council|councilmember|councilmembers|councilors|councillors|directors|elected|electedofficials|firecommissioners|firedistrict|governance|governing|governingboard|leadership|localboard|mayors?|mayorcouncil|mayorandcouncil|meetourtrustees|meettheboard|members?|officers?|officials?|ourboard|publicofficials|representatives|schoolboard|schoolboardmembers|schoolcommittee|select|selectboard|selectmen|selectman|selectmens|selectpersons|selectwomen|supervisors|townboard|towncouncil|towncommission|townofficers|townofficials|townselectmen|townshipboard|trustees|villageboard|villagecouncil)$/u;
+  /^(?:alderman|aldermen|alderpersons|alderwoman|alderwomen|borough|boards?|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boardtrustees|boe|bos|bot|botmembers|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioners?|committees?|commoncouncil|council|councilmember|councilmembers|councillors|councilors|directors?|elected|electedofficials|firecommissioners|firedistrict|gb|governance|governing|governingboard|governors?|leadership|localboard|mayorandcouncil|mayorcouncil|mayors?|meetourtrustees|meettheboard|members?|officers?|officials?|ourboard|publicofficials|regents?|representatives|schoolboard|schoolboardmembers|schoolcommittee|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|supervisors?|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|townshipboard|trustees?|villageboard|villagecouncil)$/u;
 
 const DIRECTORY_ALLOWED_TOKEN =
-  /^(?:about|aboutus|administration|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|apps|are|area|asp|aspx|authorities|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofselectmen|boardofsupervisors|boardoftrustees|boardtrustees|boards|bodies|body|boe|borough|bos|cfm|city|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioner|commissioners|commissions|committee|committees|common|commoncouncil|community|content|council|councilmember|councilmembers|councillors|councilors|county|current|default|department|departments|dept|directories|directory|directors|dist|district|districtpage|division|ed|edu|education|elected|electedofficials|en|etc|fire|firecommissioners|firedistrict|gov|governance|governing|governingboard|government|govt|hall|home|homepage|htm|html|index|info|information|jsp|leadership|list|local|localboard|m|mayor|mayorandcouncil|mayorcouncil|mayors|meet|meetourtrustees|meettheboard|member|members|municipal|my|nav|node|of|office|officer|officers|offices|official|officials|our|ourboard|ourdistrict|overview|p|page|pages|php|president|public|publicofficials|representatives|residents|roster|school|schoolboard|schoolboardmembers|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|supervisor|supervisors|the|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|trustee|trustees|twp|us|village|villageboard|villagecouncil|visitors|we|who|your|\d{1,5}|[0-9a-f]{8})$/u;
+  /^(?:about|aboutus|additional|administration|affairs|airport|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|apps|are|areas?|asp|aspx|at|authorities|authority|bios?|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boardtrustees|boards|bodies|body|boe|borough|bos|bot|botmembers|bsf|campus|cemetery|cfm|chancellor|city|cityalderman|citycommission|citycommissioners|citycouncil|college|collegeleadership|commission|commissioner|commissioners|commissions|committee|committees|common|commoncouncil|community|content|council|councilmember|councilmembers|councillors|councilors|county|current|default|department|departments|dept|directories|directory|directors|discover|dist|district|districtpage|districts|division|ed|edu|education|elected|electedofficials|en|etc|fire|firecommissioners|firedistrict|gb|general|gov|governance|governing|governingboard|government|governors|govt|hall|health|healthcare|home|homepage|hospital|htm|html|index|info|information|irrigation|jsp|leadership|library|list|local|localboard|m|main|maps?|mayor|mayorandcouncil|mayorcouncil|mayors|meet|meetourtrustees|meettheboard|member|members|municipal|my|nav|node|of|office|officer|officers|offices|official|officials|operations|organization|our|ourboard|ourdistrict|overview|p|page|pages|parks?|people|php|policies|port|president|profiles?|prospective|public|publicofficials|regents?|representatives|residents|road|roster|sanitation|school|schoolboard|schoolboardmembers|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|sewer|shtml|special|students|supervisor|supervisors|the|to|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|transit|trustee|trustees|twp|us|utilities|utility|village|villageboard|villagecouncil|visitors|water|we|welcome|who|your|\d{1,5}|[0-9a-f]{8})$/u;
 
-// Exclude contacts, profiles, staff, historical pages and documents even if encountered as a majority source.
-export function directoryPath(raw: string) {
-  if (!isScreenedOfficialUrl(raw)) return false;
-  const pathname = new URL(raw).pathname;
-  if (pathname === '/' || /20[0-9][0-9]/u.test(pathname)) return false;
-  const parts = pathname
-    .toLowerCase()
-    .split(/[./_-]+/u)
-    .filter(Boolean);
-  if (parts.length === 0) return false;
-  if (parts.some((t) => DIRECTORY_EXCLUDED_TOKEN.test(t) || !DIRECTORY_ALLOWED_TOKEN.test(t))) {
+const ABOUT_SHORT_SEGMENT =
+  /^_?(?:about|discover|welcome-to)(?:-[a-z0-9]{1,20}){1,3}$|^about[a-z]{2,12}$/u;
+
+/** Strips explicit default HTTPS port `:443` so canonical `URL.href` comparison accepts it. */
+function stripDefaultHttpsPort(raw: string): string {
+  return raw.replace(/^(https:\/\/[^/?#]+):443(?=[/?#]|$)/iu, '$1');
+}
+
+function parseSafeDirectoryUrl(raw: string, allowGoogleSites: boolean): URL | null {
+  if (!SafeUrlSchema.safeParse(raw).success) return null;
+  const url = URL.parse(raw);
+  if (
+    !url ||
+    url.href !== stripDefaultHttpsPort(raw) ||
+    url.protocol !== 'https:' ||
+    url.hash !== '' ||
+    (url.port !== '' && !/^\d{2,5}$/u.test(url.port)) ||
+    url.username !== '' ||
+    url.password !== '' ||
+    personalMatch(raw) !== null
+  ) {
+    return null;
+  }
+  const host = spelling(url.hostname);
+  if (
+    !host.includes('.') ||
+    /^[\d.]+$/u.test(host) ||
+    DISALLOWED_HOST_SUFFIX.test(host) ||
+    (host.endsWith('google.com') && (!allowGoogleSites || host !== 'sites.google.com')) ||
+    forbiddenPlatformOf(host) !== null ||
+    isSharedStorageHost(host) ||
+    isForbiddenHost(host, { forbiddenHosts: [], resultsHosts: [], keyedApis: [] })
+  ) {
+    return null;
+  }
+  return url;
+}
+
+// Exclude contacts, profiles, staff, minutes, and individual names while permitting checked
+// institutional governance paths (including `bot`, `gb`, `regents`, `trustee-areas`,
+// `governance-operations`, `our-people`, `about-<short>`, `index.php`, and explicit HTTPS ports).
+export function directoryPath(raw: string): boolean {
+  const normalized = stripDefaultHttpsPort(raw);
+  if (!isScreenedOfficialUrl(normalized)) return false;
+  const url = parseSafeDirectoryUrl(raw, false);
+  if (
+    !url ||
+    url.port !== '' ||
+    url.search !== '' ||
+    url.pathname === '/' ||
+    STALE_MUNICIPAL_YEAR_PATH.test(url.pathname)
+  ) {
     return false;
   }
-  return (
-    parts.some((t) => DIRECTORY_ROLE_TOKEN.test(t)) ||
-    (parts.includes('fire') && parts.includes('district'))
-  );
+  const segments = url.pathname.split('/').filter(Boolean);
+  if (segments.length === 0) return false;
+  const decodedSegments: string[] = [];
+  for (const seg of segments) {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(seg).toLowerCase();
+    } catch {
+      return false;
+    }
+    if (STALE_MUNICIPAL_YEAR_PATH.test(decoded)) return false;
+    decodedSegments.push(decoded);
+  }
+  let hasRole = false;
+  let hasFire = false;
+  let hasDistrict = false;
+  for (let i = 0; i < decodedSegments.length; i += 1) {
+    const seg = decodedSegments[i] as string;
+    const isLast = i === decodedSegments.length - 1;
+    const tokens = seg.split(/[./_-]+/u).filter(Boolean);
+    if (tokens.some((tok) => DIRECTORY_DISALLOWED_TOKEN.test(tok))) return false;
+    if (tokens.some((tok) => DIRECTORY_ROLE_TOKEN.test(tok))) {
+      hasRole = true;
+    }
+    if (tokens.includes('fire')) hasFire = true;
+    if (tokens.includes('district')) hasDistrict = true;
+    if (!isLast && ABOUT_SHORT_SEGMENT.test(seg)) {
+      continue;
+    }
+    for (const tok of tokens) {
+      if (tok === 'admin' && !isLast) continue;
+      if (!DIRECTORY_ALLOWED_TOKEN.test(tok)) return false;
+    }
+  }
+  return hasRole || (hasFire && hasDistrict);
 }
 
 const SCHOOL_ALLOWED_QUERY_KEYS: ReadonlySet<string> = new Set([
+  'page',
   'page_id',
   'urec_id',
   'prec_id',
   'type',
 ]);
 const SCHOOL_DISALLOWED_SEGMENT =
-  /^(?:login|signin|sign-in|logout|admin|wp-admin|wp-login|search|calendar|events?|minutes|agendas?|archive|archives|candidates?|former|past|athletics|sports|employment|jobs|careers|lunch|menus?|bus|transportation|portal)$/iu;
+  /^(?:login|signin|sign-in|logout|wp-admin|wp-login|search|calendar|events?|minutes|agendas?|archive|archives|candidates?|former|past|athletics|sports|jobs|careers|lunch|menus?|bus|transportation|portal)$/iu;
+const SCHOOL_HUB_DISALLOWED_IF_LEAF = /^(?:admin|employment)$/iu;
 
 /**
- * Validates a checked public school-district board page URL. Allows school CMS paths
- * (Edlio `index.jsp?uREC_ID=...`, WordPress `?page_id=...`, numeric CMS page IDs, and
- * district-scoped `sites.google.com/<site>/...`) while rejecting non-https URLs, fragments,
- * personal data, social platforms, forbidden hosts, and stale-year or non-board paths.
+ * Validates a checked public school-district or community-college board page URL. Allows school
+ * CMS paths (Edlio `index.jsp?uREC_ID=...`, WordPress `?page_id=...`, pagination `?page=0`,
+ * numeric CMS page IDs, explicit HTTPS ports, and district-scoped `sites.google.com/<site>/...`)
+ * while rejecting non-https URLs, fragments, personal data, social platforms, forbidden hosts,
+ * and stale-year or non-board paths.
  */
 export function schoolDirectoryPath(raw: string): boolean {
-  if (!SafeUrlSchema.safeParse(raw).success) return false;
-  const url = URL.parse(raw);
-  if (
-    !url ||
-    url.href !== raw ||
-    url.protocol !== 'https:' ||
-    url.hash !== '' ||
-    url.port !== '' ||
-    url.username !== '' ||
-    url.password !== '' ||
-    personalMatch(raw) !== null
-  ) {
-    return false;
-  }
+  const url = parseSafeDirectoryUrl(raw, true);
+  if (!url) return false;
   const host = spelling(url.hostname);
-  if (
-    !host.includes('.') ||
-    /^[\d.]+$/u.test(host) ||
-    /(?:^|\.)(?:local|localhost|facebook\.com|instagram\.com|twitter\.com|x\.com|linkedin\.com|youtube\.com|wordpress\.com|weebly\.com|wixsite\.com)$/u.test(
-      host,
-    ) ||
-    (host.endsWith('google.com') && host !== 'sites.google.com') ||
-    forbiddenPlatformOf(host) !== null ||
-    isSharedStorageHost(host) ||
-    isForbiddenHost(host, { forbiddenHosts: [], resultsHosts: [], keyedApis: [] })
-  ) {
-    return false;
-  }
   const segments = url.pathname.split('/').filter(Boolean);
   if (host === 'sites.google.com' && segments.length < 2) return false;
   if (url.pathname === '/' && url.search === '') return false;
-  if (/(?:^|[/_.-])(?:19\d{2}|20[0-3]\d)(?:$|[/_.-])/u.test(url.pathname)) return false;
+  if (STALE_SCHOOL_YEAR_PATH.test(url.pathname)) return false;
+  const decodedSegments: string[] = [];
   for (const seg of segments) {
     let decoded: string;
     try {
@@ -99,7 +173,23 @@ export function schoolDirectoryPath(raw: string): boolean {
     } catch {
       return false;
     }
-    if (decoded.split(/[./_| -]+/u).some((tok) => SCHOOL_DISALLOWED_SEGMENT.test(tok))) {
+    if (STALE_SCHOOL_YEAR_PATH.test(decoded)) return false;
+    decodedSegments.push(decoded);
+  }
+  const hasLaterBoardSegment = (fromIndex: number): boolean =>
+    decodedSegments.slice(fromIndex + 1).some((seg) =>
+      seg
+        .toLowerCase()
+        .split(/[./_| -]+/u)
+        .some((tok) => DIRECTORY_ROLE_TOKEN.test(tok)),
+    );
+  for (let i = 0; i < decodedSegments.length; i += 1) {
+    const decoded = decodedSegments[i] as string;
+    const tokens = decoded.split(/[./_| -]+/u).filter(Boolean);
+    if (tokens.some((tok) => SCHOOL_DISALLOWED_SEGMENT.test(tok))) {
+      return false;
+    }
+    if (tokens.some((tok) => SCHOOL_HUB_DISALLOWED_IF_LEAF.test(tok)) && !hasLaterBoardSegment(i)) {
       return false;
     }
   }
@@ -111,10 +201,7 @@ export function schoolDirectoryPath(raw: string): boolean {
 }
 
 /** Validates a directory path according to its jurisdiction kind. */
-export function directoryPathForKind(
-  raw: string,
-  kind?: 'city' | 'township' | 'county' | 'school_district' | 'special_district',
-): boolean {
+export function directoryPathForKind(raw: string, kind?: DirectoryUnitKind): boolean {
   return kind === 'school_district' ? schoolDirectoryPath(raw) : directoryPath(raw);
 }
 
@@ -147,51 +234,204 @@ export function directorySiteRoot(raw: string): string {
   return `${url.origin}/`;
 }
 
-const municipalPath = z.tuple([
-  z.string().regex(/^[A-Z]{2}$/u),
-  z.string().regex(/^census:\d+$/u),
-  z.enum(['city', 'township', 'county', 'school_district', 'special_district']),
-  z
-    .string()
-    .min(2)
-    .max(100)
-    .regex(/^[\p{L}\d.'’(),/ -]+$/u)
-    .refine((s) => !personalMatch(s)),
+const HOST_NAME_RE = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/giu;
+
+function normaliseProofText(value: string): string {
+  const cleaned = value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .toLowerCase()
+    .replace(/&/gu, ' and ')
+    .replace(/\bsaint\b/gu, 'st')
+    .replace(/\bmount\b/gu, 'mt')
+    .replace(/\bfort\b/gu, 'ft')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  return cleaned === '' ? '' : ` ${cleaned} `;
+}
+
+function splitCamelCase(value: string): string {
+  return value.replace(/([a-z])([A-Z])/gu, '$1 $2');
+}
+
+/**
+ * Validates proof words attached to a checked page-table row. Requires at least two words and
+ * no personal data so one-word acronyms or short names cannot match unrelated sites.
+ */
+export function validProofWords(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (trimmed.length < 5 || trimmed.length > 160) return false;
+  if (personalMatch(trimmed) !== null) return false;
+  const normalized = normaliseProofText(trimmed).trim();
+  const words = normalized.split(' ').filter(Boolean);
+  return words.length >= 2 && normalized.length >= 5;
+}
+
+function visibleProofText(html: string): string {
+  const withoutNoise = html
+    .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/giu, ' ')
+    .replace(/<!--[\s\S]*?-->/gu, ' ');
+  const $ = load(withoutNoise);
+  const parts: string[] = [];
+  const add = (value: string | undefined) => {
+    if (value !== undefined && value.trim() !== '') parts.push(value);
+  };
+  add($('title').first().text());
+  $('meta[property="og:site_name"], meta[name="application-name"]').each((_, el) => {
+    add($(el).attr('content'));
+  });
+  $('img[alt]').each((_, el) => {
+    add($(el).attr('alt'));
+  });
+  add($.root().text());
+  return parts.join(' ').replace(HOST_NAME_RE, ' ');
+}
+
+/**
+ * True when `html` is not a suspicious/parked page and its visible text (title, site-name meta,
+ * image alt text, or body text excluding scripts/styles) contains `proofWords` as whole words.
+ */
+export function matchesProofWords(html: string, proofWords: string): boolean {
+  if (!validProofWords(proofWords) || isSuspiciousPage(html)) return false;
+  const visible = visibleProofText(html);
+  const target = normaliseProofText(proofWords);
+  if (target !== '' && normaliseProofText(visible).includes(target)) return true;
+  const camelTarget = normaliseProofText(splitCamelCase(proofWords));
+  return camelTarget !== '' && normaliseProofText(splitCamelCase(visible)).includes(camelTarget);
+}
+
+const stateSchema = z.string().regex(/^[A-Z]{2}$/u);
+const keySchema = z.string().regex(/^census:\d+$/u);
+const municipalNameSchema = z
+  .string()
+  .max(120)
+  .regex(/^[\p{L}\p{N}.'’&,/() -]+$/u)
+  .refine((s) => personalMatch(s) === null);
+const checkedOnSchema = z.iso.date();
+const proofWordsSchema = z.string().min(5).max(160).refine(validProofWords);
+
+const municipalPath5 = z.tuple([
+  stateSchema,
+  keySchema,
+  z.enum(['city', 'township', 'county']),
+  municipalNameSchema,
   z.string().max(320).refine(directoryPath),
 ]);
-const schoolPath = z.tuple([
-  z.string().regex(/^[A-Z]{2}$/u),
-  z.string().regex(/^census:\d+$/u),
+const municipalPath7 = z.tuple([
+  stateSchema,
+  keySchema,
+  z.enum(['city', 'township', 'county']),
+  municipalNameSchema,
+  z.string().max(320).refine(directoryPath),
+  checkedOnSchema,
+  proofWordsSchema,
+]);
+const schoolPath5 = z.tuple([
+  stateSchema,
+  keySchema,
   z.literal('school_district'),
-  z
-    .string()
-    .max(100)
-    .regex(/^[\p{L}\p{N}.'’ -]+$/u),
+  municipalNameSchema,
   z.string().max(320).refine(schoolDirectoryPath),
 ]);
-const path = z.union([municipalPath, schoolPath]);
+const schoolPath7 = z.tuple([
+  stateSchema,
+  keySchema,
+  z.literal('school_district'),
+  municipalNameSchema,
+  z.string().max(320).refine(schoolDirectoryPath),
+  checkedOnSchema,
+  proofWordsSchema,
+]);
+const specialPath5 = z.tuple([
+  stateSchema,
+  keySchema,
+  z.literal('special_district'),
+  municipalNameSchema,
+  z.string().max(320).refine(directoryPath),
+]);
+const specialPath7 = z.tuple([
+  stateSchema,
+  keySchema,
+  z.literal('special_district'),
+  municipalNameSchema,
+  z.string().max(320).refine(directoryPath),
+  checkedOnSchema,
+  proofWordsSchema,
+]);
+
+const path = z.union([
+  municipalPath5,
+  municipalPath7,
+  schoolPath5,
+  schoolPath7,
+  specialPath5,
+  specialPath7,
+]);
 export type DirectoryPath = z.infer<typeof path>;
 const file = 'official-body-paths.json';
 const invalid = () =>
   new DataFileError(['data/' + file + ': invalid official path or repeated unit or host']);
-const schema = z.strictObject({
+const envelopeSchema = z.strictObject({
   revision: z.string().regex(/^[a-f0-9]{40}$/u),
-  paths: z.array(path).max(50_000),
+  paths: z.array(z.unknown()).max(50_000),
 });
-export function directoryIndex(input: unknown) {
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) throw invalid();
-  const sites = new Set<string>();
+
+/**
+ * Parses the official body-paths table row by row. Invalid rows or rows colliding on a unit key
+ * or site key are skipped and reported rather than invalidating the entire table; when two
+ * distinct units claim the same site key, both claims are excluded.
+ */
+export function parseDirectoryIndex(input: unknown): {
+  readonly index: Map<string, DirectoryPath>;
+  readonly skipped: readonly SkippedDirectoryRow[];
+} {
+  const envelope = envelopeSchema.safeParse(input);
+  if (!envelope.success) throw invalid();
+  const seenIds = new Set<string>();
+  const siteOwners = new Map<string, string | null>();
   const result = new Map<string, DirectoryPath>();
-  for (const lead of parsed.data.paths) {
+  const skipped: SkippedDirectoryRow[] = [];
+  for (let i = 0; i < envelope.data.paths.length; i += 1) {
+    const parsedRow = path.safeParse(envelope.data.paths[i]);
+    if (!parsedRow.success) {
+      skipped.push({ index: i, reason: 'invalid_row' });
+      continue;
+    }
+    const lead = parsedRow.data;
     const [state, key, , , url] = lead;
     const site = directorySiteKey(url);
     const id = state + ':' + key;
-    if (!site || sites.has(site) || result.has(id)) throw invalid();
-    sites.add(site);
+    if (!site) {
+      skipped.push({ index: i, reason: 'invalid_row' });
+      continue;
+    }
+    if (seenIds.has(id)) {
+      skipped.push({ index: i, reason: 'duplicate_unit' });
+      continue;
+    }
+    if (siteOwners.has(site)) {
+      const priorOwner = siteOwners.get(site);
+      if (priorOwner && priorOwner !== id) {
+        result.delete(priorOwner);
+        siteOwners.set(site, null);
+      }
+      skipped.push({ index: i, reason: 'duplicate_site' });
+      continue;
+    }
+    seenIds.add(id);
+    siteOwners.set(site, id);
     result.set(id, lead);
   }
-  return result;
+  return { index: result, skipped };
+}
+
+export function directoryIndex(
+  input: unknown,
+  options?: { readonly strict?: boolean },
+): Map<string, DirectoryPath> {
+  const { index, skipped } = parseDirectoryIndex(input);
+  if (options?.strict && skipped.length > 0) throw invalid();
+  return index;
 }
 
 export function uniqueDirectoryHosts(units: readonly DirectoryUnit[]) {
@@ -216,32 +456,48 @@ function currentPaths() {
   return paths;
 }
 
-export function activeDirectoryPaths(
+export function activeDirectoryEntries(
   state: string,
   units: readonly DirectoryUnit[],
   index = currentPaths(),
-) {
-  const result = new Map<string, string>();
+): Map<string, ActiveDirectoryEntry> {
+  const result = new Map<string, ActiveDirectoryEntry>();
   const hosts = uniqueDirectoryHosts(units);
   for (const u of units) {
     if (state !== u.state || !u.census_active) continue;
     const row = index.get(state + ':' + u.source_key);
     if (!row) continue;
-    const [, , kind, name, url] = row;
+    const [, , kind, name, url, checkedOn, proofWords] = row;
     if (kind !== u.kind || name !== u.name) continue;
+    const entry: ActiveDirectoryEntry =
+      checkedOn !== undefined && proofWords !== undefined
+        ? { url, checkedOn, proofWords }
+        : { url };
     const urlHost = hostOf(url);
-    if (kind === 'school_district') {
-      // School districts frequently migrate domains away from the Census website; allow a
-      // checked school path unless another active unit in the state owns that host.
+    if (kind === 'school_district' || (checkedOn !== undefined && proofWords !== undefined)) {
+      // School districts and checked proof-word rows frequently migrate domains away from the
+      // Census website; allow the row unless another active unit owns the host.
       const owner = hosts.get(urlHost);
       if (owner === undefined || owner === u || urlHost === 'sites.google.com') {
-        result.set(u.source_key, url);
+        result.set(u.source_key, entry);
       }
       continue;
     }
     if (u.website && hosts.get(urlHost) === u) {
-      result.set(u.source_key, url);
+      result.set(u.source_key, entry);
     }
+  }
+  return result;
+}
+
+export function activeDirectoryPaths(
+  state: string,
+  units: readonly DirectoryUnit[],
+  index = currentPaths(),
+): Map<string, string> {
+  const result = new Map<string, string>();
+  for (const [key, entry] of activeDirectoryEntries(state, units, index)) {
+    result.set(key, entry.url);
   }
   return result;
 }

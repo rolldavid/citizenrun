@@ -4,9 +4,11 @@ import { BResultSchema } from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  arkansasWinnerThreshold,
   choiceRole,
   isCityMajorityRunoffOffice,
   meetsRunoffThreshold,
+  meetsWinnerThreshold,
   namesSingleSeatInTitle,
   parseContestTermFromTitle,
   requiresCityRunoffMajority,
@@ -1390,9 +1392,35 @@ describe('majority winner requirement (runoff hold)', () => {
     ).toEqual({ skipped: 'tie' });
   });
 
-  it('requires majority on Arkansas local November general offices and not statewide or non-AR offices', () => {
-    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'city-council')).toBe(true);
-    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'mayor')).toBe(true);
+  it('applies the Arkansas 40% + 20-point municipal runoff rule while keeping county >50% and non-AR majority states unchanged', () => {
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'mayor')).toBe('ar_municipal');
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'city-council')).toBe(
+      'ar_municipal',
+    );
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'city-officer')).toBe(
+      'ar_municipal',
+    );
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'county-commission')).toBe(
+      'majority',
+    );
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'county-executive')).toBe(
+      'majority',
+    );
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'sheriff')).toBe('majority');
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'township-officer')).toBe(
+      'majority',
+    );
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'state-house')).toBeNull();
+    expect(arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'us-senate')).toBeNull();
+    expect(
+      arkansasWinnerThreshold('AR', '2026-12-01', 'general_runoff', 'city-council'),
+    ).toBeNull();
+    expect(arkansasWinnerThreshold('ND', '2026-11-03', 'general', 'city-council')).toBeNull();
+
+    // Strict majority requirement applies only to county/township AR offices (not municipal).
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'city-council')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'mayor')).toBe(false);
+    expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'city-officer')).toBe(false);
     expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-commission')).toBe(true);
     expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'county-executive')).toBe(true);
     expect(requiresMajorityWinner('AR', '2026-11-03', 'general', 'sheriff')).toBe(true);
@@ -1488,6 +1516,144 @@ describe('majority winner requirement (runoff hold)', () => {
     // County office with 48% vs 22% (+26 pts) still requires strict >50% and stays held.
     expect(meetsRunoffThreshold('strict_majority', 480, 220, 1000)).toBe(false);
     expect(meetsRunoffThreshold('ar_municipal_40_20', 480, 220, 1000)).toBe(true);
+
+    // Direct helper checks for boundary arithmetic.
+    expect(
+      meetsWinnerThreshold({
+        rule: 'ar_municipal',
+        leaderVotes: 400,
+        runnerUpVotes: 200,
+        totalVotes: 1000,
+      }),
+    ).toBe(true);
+    expect(
+      meetsWinnerThreshold({
+        rule: 'ar_municipal',
+        leaderVotes: 400,
+        runnerUpVotes: 201,
+        totalVotes: 1000,
+      }),
+    ).toBe(false);
+
+    const arMayor = (candidates: readonly [string, number][]) =>
+      row(
+        build(tally(candidates), 1, {
+          officeSlug: 'ar-little-rock-city-mayor',
+          officeTypeId: 'mayor',
+          electionDate: '2026-11-03',
+          kind: 'general',
+          winnerThreshold: arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'mayor'),
+        }),
+      );
+
+    // 42% vs 20% (lead = 22pt >= 20pt, share >= 40%) -> WINNER!
+    const fortyTwoVsTwenty = arMayor([
+      ['Alpha Candidate', 420],
+      ['Beta Candidate', 200],
+      ['Gamma Candidate', 190],
+      ['Delta Candidate', 190],
+    ]);
+    expect(fortyTwoVsTwenty.winner_votes).toBe(420);
+    expect(fortyTwoVsTwenty.margin_votes).toBe(220);
+    expect(fortyTwoVsTwenty.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+    ]);
+
+    // 480 / 260 / 260 (48% vs 26%, lead = 22pt >= 20pt) -> WINNER!
+    const fortyEightVsTwentySix = arMayor([
+      ['Alpha Candidate', 480],
+      ['Beta Candidate', 260],
+      ['Gamma Candidate', 260],
+    ]);
+    expect(fortyEightVsTwentySix.winner_votes).toBe(480);
+    expect(fortyEightVsTwentySix.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+    ]);
+
+    // 45% vs 30% (lead = 15pt < 20pt, share < 50%) -> NO WINNER (runoff needed)!
+    const fortyFiveVsThirty = arMayor([
+      ['Alpha Candidate', 450],
+      ['Beta Candidate', 300],
+      ['Gamma Candidate', 250],
+    ]);
+    expect(fortyFiveVsThirty.winner_votes).toBeNull();
+    expect(fortyFiveVsThirty.margin_votes).toBeNull();
+    expect(fortyFiveVsThirty.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // 39% vs 15% (share < 40%, even with 24pt lead) -> NO WINNER!
+    const thirtyNineVsFifteen = arMayor([
+      ['Alpha Candidate', 390],
+      ['Beta Candidate', 150],
+      ['Gamma Candidate', 150],
+      ['Delta Candidate', 150],
+      ['Epsilon Candidate', 160],
+    ]);
+    expect(thirtyNineVsFifteen.winner_votes).toBeNull();
+    expect(thirtyNineVsFifteen.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Strict >50% still wins even with a small lead (51% vs 49%).
+    const fiftyOneVsFortyNine = arMayor([
+      ['Alpha Candidate', 510],
+      ['Beta Candidate', 490],
+    ]);
+    expect(fiftyOneVsFortyNine.winner_votes).toBe(510);
+    expect(fiftyOneVsFortyNine.margin_votes).toBe(20);
+    expect(fiftyOneVsFortyNine.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+    ]);
+
+    // Arkansas county office with 42% vs 20% STILL requires >50% -> NO WINNER!
+    const arCountyHeld = row(
+      build(
+        tally([
+          ['Alpha Candidate', 420],
+          ['Beta Candidate', 200],
+          ['Gamma Candidate', 190],
+          ['Delta Candidate', 190],
+        ]),
+        1,
+        {
+          officeSlug: 'ar-pulaski-county-sheriff',
+          officeTypeId: 'sheriff',
+          electionDate: '2026-11-03',
+          kind: 'general',
+          winnerThreshold: arkansasWinnerThreshold('AR', '2026-11-03', 'general', 'sheriff'),
+        },
+      ),
+    );
+    expect(arCountyHeld.winner_votes).toBeNull();
+    expect(arCountyHeld.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // Non-AR majority states (GA/LA/MS/TX) are NOT changed: 42% vs 20% STILL waits for a runoff!
+    for (const [slug, officeTypeId] of [
+      ['ga-atlanta-city-mayor', 'mayor'],
+      ['la-baton-rouge-city-council-district-1', 'city-council'],
+      ['ms-jackson-city-mayor', 'mayor'],
+      ['tx-el-paso-city-representative-district-6', 'city-council'],
+    ] as const) {
+      const heldNonAr = row(
+        build(
+          tally([
+            ['Alpha Candidate', 420],
+            ['Beta Candidate', 200],
+            ['Gamma Candidate', 190],
+            ['Delta Candidate', 190],
+          ]),
+          1,
+          {
+            officeSlug: slug,
+            officeTypeId,
+            electionDate: '2026-11-03',
+            kind: 'general',
+          },
+        ),
+      );
+      expect(heldNonAr.winner_votes, slug).toBeNull();
+      expect(
+        heldNonAr.candidates?.every((c) => !c.winner),
+        slug,
+      ).toBe(true);
+    }
   });
 
   it('honors official winner marks exclusively when fewer marks than seats exist and ignores ties among unmarked losers', () => {

@@ -691,13 +691,14 @@ describe('statuteApplies', () => {
  * families were added and its party primaries came to elect outright, and again once its counties
  * template named its criminal district attorneys, county attorneys and county surveyors. North
  * Carolina's was captured again after its district attorneys gained G.S. 163-1(a) term starts and
- * updated G.S. 7A-61 quotes.
+ * updated G.S. 7A-61 quotes. Virginia's, North Carolina's and Texas's were captured again when a
+ * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 126, '31bf00a78c9e1ae4e4b586878263cc80483ce08b5e73d4ac624d75652b3d66b1'],
-  va: [vaRules, 45, 'fe4605151073a06611d7a9f610c794cb4e62c271d43aa026de20994381bc3925'],
-  nc: [ncRules, 113, 'f216ca434dbd8efdb291fd1480d22210507792101bbf198368bce33232c36892'],
-  tx: [txRules, 333, '600887268549d06b466a1d1d661aea2bf61a8ea174f6e17d67cc52c86fb3bfc0'],
+  va: [vaRules, 45, '97948a761195e0ecd67fbdd675400fccebadc99db1f19b6b7ca948792f66189a'],
+  nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
+  tx: [txRules, 333, '48d34b85233ab3b9ff6379a784ac9ca9ffd5a5303ae72a7f0bf32f52e14aa25d'],
   wa: [waRules, 153, 'a9003581cc318f65b186ce8636d106576872c7b71748ff59039500901b815a5b'],
 };
 

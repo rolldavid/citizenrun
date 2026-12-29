@@ -200,6 +200,20 @@
   found_on_read: 2026-12-14
 - state: IA
   county_fips: '19001'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Adair/106280/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19001'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Adair/115642/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19001'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Adair/122323/
@@ -212,6 +226,20 @@
   site_url: https://electionresults.iowa.gov/IA/Adair/127078/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19003'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Adams/106281/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19003'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Adams/115643/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19003'
   election_date: 2024-11-05
@@ -228,6 +256,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19005'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Allamakee/106282/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19005'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Allamakee/115644/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19005'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Allamakee/122325/
@@ -240,6 +282,20 @@
   site_url: https://electionresults.iowa.gov/IA/Allamakee/127080/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19007'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Appanoose/106283/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19007'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Appanoose/115645/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19007'
   election_date: 2024-11-05
@@ -256,6 +312,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19009'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Audubon/106284/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19009'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Audubon/115646/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19009'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Audubon/122327/
@@ -268,6 +338,20 @@
   site_url: https://electionresults.iowa.gov/IA/Audubon/127082/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19011'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Benton/106285/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19011'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Benton/115647/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19011'
   election_date: 2024-11-05
@@ -284,6 +368,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19013'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Black_Hawk/106286/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19013'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Black_Hawk/115648/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19013'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Black_Hawk/122329/
@@ -296,6 +394,20 @@
   site_url: https://electionresults.iowa.gov/IA/Black_Hawk/127084/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19015'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Boone/106287/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19015'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Boone/115649/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19015'
   election_date: 2024-11-05
@@ -312,6 +424,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19017'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Bremer/106288/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19017'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Bremer/115650/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19017'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Bremer/122331/
@@ -324,6 +450,20 @@
   site_url: https://electionresults.iowa.gov/IA/Bremer/127086/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19019'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Buchanan/106289/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19019'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Buchanan/115651/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19019'
   election_date: 2024-11-05
@@ -340,6 +480,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19021'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Buena_Vista/106290/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19021'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Buena_Vista/115652/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19021'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Buena_Vista/122333/
@@ -352,6 +506,20 @@
   site_url: https://electionresults.iowa.gov/IA/Buena_Vista/127088/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19023'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Butler/106291/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19023'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Butler/115653/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19023'
   election_date: 2024-11-05
@@ -368,6 +536,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19025'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Calhoun/106292/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19025'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Calhoun/115654/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19025'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Calhoun/122335/
@@ -380,6 +562,20 @@
   site_url: https://electionresults.iowa.gov/IA/Calhoun/127090/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19027'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Carroll/106293/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19027'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Carroll/115655/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19027'
   election_date: 2024-11-05
@@ -396,6 +592,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19029'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Cass/106294/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19029'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Cass/115656/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19029'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Cass/122337/
@@ -408,6 +618,20 @@
   site_url: https://electionresults.iowa.gov/IA/Cass/127092/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19031'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Cedar/106295/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19031'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Cedar/115657/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19031'
   election_date: 2024-11-05
@@ -424,6 +648,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19033'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Cerro_Gordo/106296/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19033'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Cerro_Gordo/115658/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19033'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Cerro_Gordo/122339/
@@ -436,6 +674,20 @@
   site_url: https://electionresults.iowa.gov/IA/Cerro_Gordo/127094/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19035'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Cherokee/106297/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19035'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Cherokee/115659/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19035'
   election_date: 2024-11-05
@@ -452,6 +704,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19037'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Chickasaw/106298/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19037'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Chickasaw/115660/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19037'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Chickasaw/122341/
@@ -464,6 +730,20 @@
   site_url: https://electionresults.iowa.gov/IA/Chickasaw/127096/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19039'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Clarke/106299/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19039'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Clarke/115661/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19039'
   election_date: 2024-11-05
@@ -480,6 +760,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19041'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Clay/106300/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19041'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Clay/115662/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19041'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Clay/122343/
@@ -492,6 +786,20 @@
   site_url: https://electionresults.iowa.gov/IA/Clay/127098/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19043'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Clayton/106301/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19043'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Clayton/115663/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19043'
   election_date: 2024-11-05
@@ -508,6 +816,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19045'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Clinton/106302/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19045'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Clinton/115664/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19045'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Clinton/122345/
@@ -520,6 +842,20 @@
   site_url: https://electionresults.iowa.gov/IA/Clinton/127100/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19047'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Crawford/106303/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19047'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Crawford/115665/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19047'
   election_date: 2024-11-05
@@ -536,6 +872,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19049'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Dallas/106304/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19049'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Dallas/115666/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19049'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Dallas/122347/
@@ -548,6 +898,20 @@
   site_url: https://electionresults.iowa.gov/IA/Dallas/127102/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19051'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Davis/106305/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19051'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Davis/115667/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19051'
   election_date: 2024-11-05
@@ -564,6 +928,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19053'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Decatur/106306/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19053'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Decatur/115668/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19053'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Decatur/122349/
@@ -576,6 +954,20 @@
   site_url: https://electionresults.iowa.gov/IA/Decatur/127104/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19055'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Delaware/106307/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19055'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Delaware/115669/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19055'
   election_date: 2024-11-05
@@ -592,6 +984,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19057'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Des_Moines/106308/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19057'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Des_Moines/115670/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19057'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Des_Moines/122351/
@@ -604,6 +1010,20 @@
   site_url: https://electionresults.iowa.gov/IA/Des_Moines/127106/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19059'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Dickinson/106309/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19059'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Dickinson/115671/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19059'
   election_date: 2024-11-05
@@ -620,6 +1040,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19061'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Dubuque/106310/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19061'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Dubuque/115672/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19061'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Dubuque/122353/
@@ -632,6 +1066,20 @@
   site_url: https://electionresults.iowa.gov/IA/Dubuque/127108/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19063'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Emmet/106311/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19063'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Emmet/115673/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19063'
   election_date: 2024-11-05
@@ -648,6 +1096,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19065'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Fayette/106312/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19065'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Fayette/115674/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19065'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Fayette/122355/
@@ -660,6 +1122,20 @@
   site_url: https://electionresults.iowa.gov/IA/Fayette/127110/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19067'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Floyd/106313/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19067'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Floyd/115675/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19067'
   election_date: 2024-11-05
@@ -676,6 +1152,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19069'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Franklin/106314/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19069'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Franklin/115676/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19069'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Franklin/122357/
@@ -688,6 +1178,20 @@
   site_url: https://electionresults.iowa.gov/IA/Franklin/127112/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19071'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Fremont/106315/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19071'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Fremont/115677/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19071'
   election_date: 2024-11-05
@@ -704,6 +1208,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19073'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Greene/106316/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19073'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Greene/115678/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19073'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Greene/122359/
@@ -716,6 +1234,20 @@
   site_url: https://electionresults.iowa.gov/IA/Greene/127114/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19075'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Grundy/106317/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19075'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Grundy/115679/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19075'
   election_date: 2024-11-05
@@ -732,6 +1264,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19077'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Guthrie/106318/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19077'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Guthrie/115680/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19077'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Guthrie/122361/
@@ -744,6 +1290,20 @@
   site_url: https://electionresults.iowa.gov/IA/Guthrie/127116/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19079'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Hamilton/106319/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19079'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Hamilton/115681/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19079'
   election_date: 2024-11-05
@@ -760,6 +1320,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19081'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Hancock/106320/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19081'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Hancock/115682/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19081'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Hancock/122363/
@@ -772,6 +1346,20 @@
   site_url: https://electionresults.iowa.gov/IA/Hancock/127118/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19083'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Hardin/106321/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19083'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Hardin/115683/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19083'
   election_date: 2024-11-05
@@ -788,6 +1376,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19085'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Harrison/106322/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19085'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Harrison/115684/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19085'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Harrison/122365/
@@ -800,6 +1402,20 @@
   site_url: https://electionresults.iowa.gov/IA/Harrison/127120/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19087'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Henry/106323/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19087'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Henry/115685/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19087'
   election_date: 2024-11-05
@@ -816,6 +1432,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19089'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Howard/106324/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19089'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Howard/115686/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19089'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Howard/122367/
@@ -828,6 +1458,20 @@
   site_url: https://electionresults.iowa.gov/IA/Howard/127122/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19091'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Humboldt/106325/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19091'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Humboldt/115687/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19091'
   election_date: 2024-11-05
@@ -844,6 +1488,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19093'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Ida/106326/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19093'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Ida/115688/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19093'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Ida/122369/
@@ -856,6 +1514,20 @@
   site_url: https://electionresults.iowa.gov/IA/Ida/127124/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19095'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Iowa/106327/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19095'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Iowa/115689/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19095'
   election_date: 2024-11-05
@@ -872,6 +1544,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19097'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Jackson/106328/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19097'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Jackson/115690/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19097'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Jackson/122371/
@@ -884,6 +1570,20 @@
   site_url: https://electionresults.iowa.gov/IA/Jackson/127126/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19099'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Jasper/106329/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19099'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Jasper/115691/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19099'
   election_date: 2024-11-05
@@ -900,6 +1600,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19101'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Jefferson/106330/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19101'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Jefferson/115692/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19101'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Jefferson/122373/
@@ -912,6 +1626,20 @@
   site_url: https://electionresults.iowa.gov/IA/Jefferson/127128/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19103'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Johnson/106331/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19103'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Johnson/115693/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19103'
   election_date: 2024-11-05
@@ -928,6 +1656,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19105'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Jones/106332/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19105'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Jones/115694/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19105'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Jones/122375/
@@ -940,6 +1682,20 @@
   site_url: https://electionresults.iowa.gov/IA/Jones/127130/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19107'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Keokuk/106333/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19107'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Keokuk/115695/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19107'
   election_date: 2024-11-05
@@ -956,6 +1712,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19109'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Kossuth/106334/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19109'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Kossuth/115696/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19109'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Kossuth/122377/
@@ -968,6 +1738,20 @@
   site_url: https://electionresults.iowa.gov/IA/Kossuth/127132/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19111'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Lee/106335/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19111'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Lee/115697/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19111'
   election_date: 2024-11-05
@@ -984,6 +1768,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19113'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Linn/106336/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19113'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Linn/115698/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19113'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Linn/122379/
@@ -996,6 +1794,20 @@
   site_url: https://electionresults.iowa.gov/IA/Linn/127134/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19115'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Louisa/106337/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19115'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Louisa/115699/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19115'
   election_date: 2024-11-05
@@ -1012,6 +1824,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19117'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Lucas/106338/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19117'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Lucas/115700/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19117'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Lucas/122381/
@@ -1024,6 +1850,20 @@
   site_url: https://electionresults.iowa.gov/IA/Lucas/127136/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19119'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Lyon/106339/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19119'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Lyon/115701/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19119'
   election_date: 2024-11-05
@@ -1040,6 +1880,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19121'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Madison/106340/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19121'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Madison/115702/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19121'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Madison/122383/
@@ -1052,6 +1906,20 @@
   site_url: https://electionresults.iowa.gov/IA/Madison/127138/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19123'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Mahaska/106341/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19123'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Mahaska/115703/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19123'
   election_date: 2024-11-05
@@ -1068,6 +1936,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19125'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Marion/106342/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19125'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Marion/115704/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19125'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Marion/122385/
@@ -1080,6 +1962,20 @@
   site_url: https://electionresults.iowa.gov/IA/Marion/127140/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19127'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Marshall/106343/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19127'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Marshall/115705/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19127'
   election_date: 2024-11-05
@@ -1096,6 +1992,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19129'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Mills/106344/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19129'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Mills/115706/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19129'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Mills/122387/
@@ -1108,6 +2018,20 @@
   site_url: https://electionresults.iowa.gov/IA/Mills/127142/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19131'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Mitchell/106345/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19131'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Mitchell/115707/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19131'
   election_date: 2024-11-05
@@ -1124,6 +2048,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19133'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Monona/106346/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19133'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Monona/115708/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19133'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Monona/122389/
@@ -1136,6 +2074,20 @@
   site_url: https://electionresults.iowa.gov/IA/Monona/127144/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19135'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Monroe/106347/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19135'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Monroe/115709/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19135'
   election_date: 2024-11-05
@@ -1152,6 +2104,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19137'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Montgomery/106348/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19137'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Montgomery/115710/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19137'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Montgomery/122391/
@@ -1164,6 +2130,20 @@
   site_url: https://electionresults.iowa.gov/IA/Montgomery/127146/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19139'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Muscatine/106349/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19139'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Muscatine/115711/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19139'
   election_date: 2024-11-05
@@ -1180,6 +2160,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19141'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/O'Brien/106350/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19141'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/O'Brien/115712/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19141'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/O'Brien/122393/
@@ -1192,6 +2186,20 @@
   site_url: https://electionresults.iowa.gov/IA/O'Brien/127148/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19143'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Osceola/106351/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19143'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Osceola/115713/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19143'
   election_date: 2024-11-05
@@ -1208,6 +2216,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19145'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Page/106352/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19145'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Page/115714/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19145'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Page/122395/
@@ -1220,6 +2242,20 @@
   site_url: https://electionresults.iowa.gov/IA/Page/127150/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19147'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Palo_Alto/106353/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19147'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Palo_Alto/115715/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19147'
   election_date: 2024-11-05
@@ -1236,6 +2272,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19149'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Plymouth/106354/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19149'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Plymouth/115716/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19149'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Plymouth/122397/
@@ -1248,6 +2298,20 @@
   site_url: https://electionresults.iowa.gov/IA/Plymouth/127152/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19151'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Pocahontas/106355/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19151'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Pocahontas/115717/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19151'
   election_date: 2024-11-05
@@ -1264,6 +2328,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19153'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Polk/106356/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19153'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Polk/115718/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19153'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Polk/122399/
@@ -1276,6 +2354,20 @@
   site_url: https://electionresults.iowa.gov/IA/Polk/127154/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19155'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Pottawattamie/106357/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19155'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Pottawattamie/115719/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19155'
   election_date: 2024-11-05
@@ -1292,6 +2384,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19157'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Poweshiek/106358/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19157'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Poweshiek/115720/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19157'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Poweshiek/122401/
@@ -1304,6 +2410,20 @@
   site_url: https://electionresults.iowa.gov/IA/Poweshiek/127156/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19159'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Ringgold/106359/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19159'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Ringgold/115721/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19159'
   election_date: 2024-11-05
@@ -1320,6 +2440,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19161'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Sac/106360/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19161'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Sac/115722/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19161'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Sac/122403/
@@ -1332,6 +2466,20 @@
   site_url: https://electionresults.iowa.gov/IA/Sac/127158/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19163'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Scott/106361/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19163'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Scott/115723/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19163'
   election_date: 2024-11-05
@@ -1348,6 +2496,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19165'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Shelby/106362/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19165'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Shelby/115724/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19165'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Shelby/122405/
@@ -1360,6 +2522,20 @@
   site_url: https://electionresults.iowa.gov/IA/Shelby/127160/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19167'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Sioux/106363/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19167'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Sioux/115725/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19167'
   election_date: 2024-11-05
@@ -1376,6 +2552,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19169'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Story/106364/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19169'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Story/115726/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19169'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Story/122407/
@@ -1388,6 +2578,20 @@
   site_url: https://electionresults.iowa.gov/IA/Story/127162/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19171'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Tama/106365/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19171'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Tama/115727/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19171'
   election_date: 2024-11-05
@@ -1404,6 +2608,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19173'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Taylor/106366/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19173'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Taylor/115728/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19173'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Taylor/122409/
@@ -1416,6 +2634,20 @@
   site_url: https://electionresults.iowa.gov/IA/Taylor/127164/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19175'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Union/106367/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19175'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Union/115729/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19175'
   election_date: 2024-11-05
@@ -1432,6 +2664,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19177'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Van_Buren/106368/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19177'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Van_Buren/115730/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19177'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Van_Buren/122411/
@@ -1444,6 +2690,20 @@
   site_url: https://electionresults.iowa.gov/IA/Van_Buren/127166/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19179'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Wapello/106369/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19179'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Wapello/115731/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19179'
   election_date: 2024-11-05
@@ -1460,6 +2720,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19181'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Warren/106370/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19181'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Warren/115732/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19181'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Warren/122413/
@@ -1472,6 +2746,20 @@
   site_url: https://electionresults.iowa.gov/IA/Warren/127168/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19183'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Washington/106371/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19183'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Washington/115733/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19183'
   election_date: 2024-11-05
@@ -1488,6 +2776,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19185'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Wayne/106372/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19185'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Wayne/115734/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19185'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Wayne/122415/
@@ -1500,6 +2802,20 @@
   site_url: https://electionresults.iowa.gov/IA/Wayne/127170/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19187'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Webster/106373/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19187'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Webster/115735/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19187'
   election_date: 2024-11-05
@@ -1516,6 +2832,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19189'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Winnebago/106374/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19189'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Winnebago/115736/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19189'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Winnebago/122417/
@@ -1528,6 +2858,20 @@
   site_url: https://electionresults.iowa.gov/IA/Winnebago/127172/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19191'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Winneshiek/106375/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19191'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Winneshiek/115737/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19191'
   election_date: 2024-11-05
@@ -1544,6 +2888,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19193'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Woodbury/106376/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19193'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Woodbury/115738/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19193'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Woodbury/122419/
@@ -1558,6 +2916,20 @@
   found_on_read: 2026-12-26
 - state: IA
   county_fips: '19195'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Worth/106377/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19195'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Worth/115739/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19195'
   election_date: 2024-11-05
   kind: 'General Election'
   site_url: https://electionresults.iowa.gov/IA/Worth/122420/
@@ -1570,6 +2942,20 @@
   site_url: https://electionresults.iowa.gov/IA/Worth/127175/
   found_on: https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json
   found_on_read: 2026-12-26
+- state: IA
+  county_fips: '19197'
+  election_date: 2020-11-03
+  kind: 'General Election - 2020'
+  site_url: https://electionresults.iowa.gov/IA/Wright/106378/
+  found_on: https://electionresults.iowa.gov/IA/106279/272338/json/en/electionsettings.json
+  found_on_read: 2026-12-27
+- state: IA
+  county_fips: '19197'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://electionresults.iowa.gov/IA/Wright/115740/
+  found_on: https://electionresults.iowa.gov/IA/115641/316303/json/en/electionsettings.json
+  found_on_read: 2026-12-27
 - state: IA
   county_fips: '19197'
   election_date: 2024-11-05
@@ -2635,6 +4021,139 @@
   found_on: https://www.williamsoncountyil.gov/government/elections/
   found_on_read: 2026-12-14
 - state: MI
+  county_fips: '26021'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26021'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26023'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26023'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26023'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2026NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26035'
+  election_date: 2024-11-05
+  kind: '2024 General Election Clare County'
+  site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2024General
+  found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26041'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26041'
+  election_date: 2024-11-05
+  kind: '2024 General Election - Delta County'
+  site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/NovemberGeneral2024
+  found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26041'
+  election_date: 2026-11-03
+  kind: 'November General Election 2026'
+  site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/november2026election
+  found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26057'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26057'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26057'
+  election_date: 2024-11-05
+  kind: 'Gratiot County November 5, 2024 General'
+  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/gratiotcountynovember2024
+  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26057'
+  election_date: 2026-11-03
+  kind: 'Gratiot County November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/GratiotCountyNovemberElection
+  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26065'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26073'
+  election_date: 2020-11-03
+  kind: '2020 November General'
+  site_url: https://app.enhancedvoting.com/results/public/isabella-county-mi/elections/2020NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/isabella-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26073'
+  election_date: 2022-11-08
+  kind: '2022 November General'
+  site_url: https://app.enhancedvoting.com/results/public/isabella-county-mi/elections/2022NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/isabella-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26073'
+  election_date: 2024-11-05
+  kind: '2024 Isabella County General - Minde B. Lux Isabella County Clerk'
+  site_url: https://app.enhancedvoting.com/results/public/isabella-county-mi/elections/November2024
+  found_on: https://app.enhancedvoting.com/results/public/isabella-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26073'
+  election_date: 2026-11-03
+  kind: '2026 Isabella County November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/isabella-county-mi/elections/2026NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/isabella-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26077'
+  election_date: 2020-11-03
+  kind: 'November 3, 2020 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/November32020GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-27
+- state: MI
   county_fips: '26077'
   election_date: 2022-05-03
   kind: 'May 3, 2022 Special Election'
@@ -2746,6 +4265,13 @@
   site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/2026-General-Election
   found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
   found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2020-11-02
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-27
 - state: MI
   county_fips: '26081'
   election_date: 2022-03-01
@@ -2866,6 +4392,13 @@
   found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
   found_on_read: 2026-12-23
 - state: MI
+  county_fips: '26089'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026, General Election'
+  site_url: https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/20261103_LeelanauNovember2026General
+  found_on: https://app.enhancedvoting.com/results/public/leelanau-county-mi
+  found_on_read: 2026-12-27
+- state: MI
   county_fips: '26099'
   election_date: 2024-11-05
   kind: 'General Election'
@@ -2970,6 +4503,34 @@
   site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/November2026Election
   found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
   found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26123'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26123'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26123'
+  election_date: 2024-11-05
+  kind: 'November 5, 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2024GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26123'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/2026NovemberGeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
+  found_on_read: 2026-12-27
 - state: MI
   county_fips: '26125'
   election_date: 2022-03-01
@@ -3090,6 +4651,27 @@
   found_on: https://elections.oaklandcountymi.gov/
   found_on_read: 2026-12-06
 - state: MI
+  county_fips: '26133'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/osceola-county-mi/elections/2024NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/osceola-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26133'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/osceola-county-mi/elections/November2026
+  found_on: https://app.enhancedvoting.com/results/public/osceola-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26145'
+  election_date: 2020-11-02
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-27
+- state: MI
   county_fips: '26145'
   election_date: 2022-05-03
   kind: 'May 2022 Election'
@@ -3194,6 +4776,90 @@
   site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/_20261016111322
   found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
   found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26149'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26149'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26149'
+  election_date: 2024-11-05
+  kind: '2024 November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/11052024
+  found_on: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26149'
+  election_date: 2026-11-03
+  kind: '2026 State General'
+  site_url: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/2026_state_general_results
+  found_on: https://app.enhancedvoting.com/results/public/st.-joseph-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26155'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26155'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26155'
+  election_date: 2024-11-05
+  kind: '2024 November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/November2024General
+  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26155'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/11032026GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26159'
+  election_date: 2020-11-03
+  kind: 'November 2020'
+  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/November2020
+  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26159'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26159'
+  election_date: 2024-11-05
+  kind: 'Van Buren County November 2024'
+  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/2024NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
+  found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26159'
+  election_date: 2026-11-03
+  kind: 'Van Buren County November 2026'
+  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/November2026
+  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
+  found_on_read: 2026-12-27
 - state: NJ
   county_fips: '34013'
   election_date: 2018-06-12

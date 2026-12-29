@@ -242,6 +242,7 @@ describe('MA and CT municipal and ward party committee expansion', () => {
     );
     expect(abingtonChair?.title).toBe('Abington Democratic Town Committee Chair');
     expect(abingtonChair?.party_selection).toBe('party_meeting');
+    expect(abingtonChair?.field_meta['party_selection']?.rule_citation).toBe('M.G.L. c. 52, § 4');
 
     // No public city or town jurisdiction carries any party chair or party committee office.
     const publicKeys = new Set(units.map((u) => u.key));
@@ -426,6 +427,13 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       ['party-committee', 'East Haven Democratic Town Committee Chair'],
       ['party-precinct-committee', 'East Haven Democratic Town Committee Member'],
     ]);
+    // The rules of the party say how a chair is chosen, so nothing is said of it.
+    const ctChairs = result.offices.filter((o) => o.office_type_id === 'party-committee');
+    expect(ctChairs.length).toBeGreaterThan(0);
+    for (const chair of ctChairs) {
+      expect(chair.party_selection).toBeNull();
+      expect(chair.field_meta).not.toHaveProperty('party_selection');
+    }
   });
 
   it('expires reviewed 2024 MA ward seat counts after the April 2028 statutory handover', () => {

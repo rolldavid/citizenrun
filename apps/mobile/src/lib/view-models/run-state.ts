@@ -1,4 +1,4 @@
-import { sentOrNull } from '@citizenrun/shared';
+import { filledAt, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 
 import type { OfficeActions, RunUnavailableReason } from './common.types';
@@ -6,9 +6,10 @@ import type { OfficeActions, RunUnavailableReason } from './common.types';
 export type RunStateInput = Pick<
   OfficeSummary,
   'placeholder' | 'endedOn' | 'retiredAt' | 'filingStatus'
-> & {
-  viewer: Pick<OfficeSummary['viewer'], 'running'>;
-};
+> &
+  Partial<Pick<OfficeSummary, 'partySelection'>> & {
+    viewer: Pick<OfficeSummary['viewer'], 'running'>;
+  };
 
 export type RunStateAnswer = {
   runState: OfficeActions['runState'];
@@ -35,8 +36,17 @@ export function runStateFor(office: RunStateInput, milestoneHasRun: true): RunSt
     return { runState: 'running', runUnavailable: null };
   }
   switch (office.filingStatus) {
-    case 'no_election':
+    case 'no_election': {
+      const at = filledAt(office);
+      // A party seat that no one files for has no date to wait for.
+      if (at !== null) {
+        return {
+          runState: 'unavailable',
+          runUnavailable: at === 'caucus' ? 'caucus' : 'partyMeeting',
+        };
+      }
       return { runState: 'unavailable', runUnavailable: 'noElection' };
+    }
     case 'closed':
       return { runState: 'unavailable', runUnavailable: 'closed' };
     // Filing not open yet, or dates not known: the API accepts a run (PC6B-03).

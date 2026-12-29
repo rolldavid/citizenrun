@@ -509,6 +509,17 @@ government_types:
           quote: all elected through nonpartisan elections to serve four-year terms
           citation: City of New Hope, City Council
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: mn_muni_city_with_primary
         track_set: mn_muni_with_primary
         partisan:
@@ -612,6 +623,17 @@ government_types:
           quote: all elected through nonpartisan elections to serve four-year terms
           citation: City of New Hope, City Council
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/constitution/'
+          quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+          citation: 'Minn. Const. art. VII, sec. 7'
         schedule: mn_muni_city_with_primary
         track_set: mn_muni_with_primary
         partisan:

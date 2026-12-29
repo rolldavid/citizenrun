@@ -1,4 +1,9 @@
-import { formatNumber, holdersNotKnownText, sentOrNull } from '@citizenrun/shared';
+import {
+  formatNumber,
+  holdersNotKnownText,
+  saysSeatsNotKnown,
+  sentOrNull,
+} from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -26,7 +31,7 @@ import { presentHolderSources } from './present-holder-sources';
 import { presentHolders } from './present-office';
 import type { Fact } from './present-office';
 import { presentIncoming } from './present-office-incoming';
-import { presentCash, saysSeatsNotKnown } from './present-office-scores';
+import { presentCash } from './present-office-scores';
 import { presentUnnamedSeats } from './present-unnamed-seats';
 
 // What is said of the holders together stands under their rows as one group of captions.

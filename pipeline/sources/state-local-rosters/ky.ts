@@ -3,6 +3,7 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { evaluateRosterTurnover } from '../../stages/local/roster-retention.ts';
 import {
   countsOf,
   directoryRow,
@@ -20,14 +21,31 @@ import { pdfItems, type PdfItem } from './va.ts';
 /** Kentucky county attorneys, county clerks, and county judge/executives 2023-2026 term end (Ky. Const. § 99). */
 export const KY_COUNTY_TERM_END = '2027-01-03';
 export const kyPeriod = (day: string) => day >= '2026-12-20';
-/** Active term window plus the 60-day post-term-end hold window for undated or pre-turnover rows. */
-export function kyHoldPeriod(day: string, holdDays = 60): boolean {
-  if (day < '2026-12-20') return false;
-  if (day <= KY_COUNTY_TERM_END) return true;
-  const elapsed =
-    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${KY_COUNTY_TERM_END}T00:00:00.000Z`)) /
-    86_400_000;
-  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+/**
+ * Per-row active term window plus the 60-day post-term-end hold window for undated or pre-turnover rows.
+ * Post-term dated, newly observed, result-confirmed, or refreshed-list rows remain active past day 60.
+ */
+export function kyHoldPeriod(
+  day: string,
+  holdDays = 60,
+  row?: {
+    readonly asOf?: string | null;
+    readonly firstSeenOn?: string | null;
+    readonly readOn?: string | null;
+    readonly confirmedByResult?: boolean;
+    readonly contradictedByResult?: boolean;
+    readonly listRefreshedAfterTermEnd?: boolean;
+  },
+): boolean {
+  if (!kyPeriod(day)) return false;
+  return (
+    evaluateRosterTurnover({
+      termEnd: KY_COUNTY_TERM_END,
+      today: day,
+      holdDays,
+      ...(row !== undefined ? row : {}),
+    }).status !== 'expired'
+  );
 }
 export const KACO =
   'https://kaco.org/county-information/county-officials-directory/?coId=All&title=All';

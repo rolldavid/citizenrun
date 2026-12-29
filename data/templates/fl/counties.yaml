@@ -5326,6 +5326,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5423,6 +5433,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5520,6 +5540,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5617,6 +5647,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5714,6 +5754,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5811,6 +5861,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -5908,6 +5968,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6005,6 +6075,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6102,6 +6182,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6199,6 +6289,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6296,6 +6396,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6393,6 +6503,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6490,6 +6610,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6587,6 +6717,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6684,6 +6824,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6781,6 +6931,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6878,6 +7038,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -6975,6 +7145,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7072,6 +7252,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7169,6 +7359,16 @@ statewide:
       quote: There shall be a state attorney for each of the judicial circuits, who shall be elected at the general election by the qualified electors of their respective judicial circuits as other state officials are elected, and who shall serve for a term of 4 years.
       citation: s. 27.01, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7266,6 +7466,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7353,6 +7563,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7440,6 +7660,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7527,6 +7757,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7614,6 +7854,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7701,6 +7951,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7788,6 +8048,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7875,6 +8145,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -7962,6 +8242,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8049,6 +8339,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8136,6 +8436,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8223,6 +8533,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8310,6 +8630,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8397,6 +8727,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8484,6 +8824,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8571,6 +8921,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8658,6 +9018,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8745,6 +9115,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8832,6 +9212,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
@@ -8919,6 +9309,16 @@ statewide:
       quote: For each judicial circuit, there shall be a public defender who shall be, and shall have been for the preceding 5 years, a member in good standing of The Florida Bar. The public defender shall be elected at the general election, for a term of 4 years, by the qualified electors of the judicial circuit.
       citation: s. 27.50, F.S.
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/100.041'
+      quote: 'The terms of state offices other than the terms of members of the Legislature shall begin on the first Tuesday after the first Monday in January after said election.'
+      citation: 'Fla. Stat. 100.041(1)'
     schedule: fl_county_state_attorney
     track_set: fl_county_state_attorney
     partisan:
