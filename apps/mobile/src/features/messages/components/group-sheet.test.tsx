@@ -137,13 +137,29 @@ describe('GroupSheet', () => {
   it('says what follows, with the way back first', () => {
     const onConfirm = vi.fn();
     const onBack = vi.fn();
-    for (const [vm, asked, confirm] of [
-      [fixtures.groupRemove, 'Remove Carol Wynn?', 'Remove from group'],
-      [fixtures.groupNewOwner, 'Make Carol Wynn the owner?', 'Make owner'],
-      [fixtures.groupHandOver, 'Leave this group?', 'Leave chat'],
+    for (const [vm, asked, follows, confirm] of [
+      [
+        fixtures.groupRemove,
+        'Remove Carol Wynn?',
+        'They lose access to this group and its messages.',
+        'Remove from group',
+      ],
+      [
+        fixtures.groupNewOwner,
+        'Make Carol Wynn the owner?',
+        'You become an admin. Only the new owner can change this.',
+        'Make owner',
+      ],
+      [
+        fixtures.groupHandOver,
+        'Leave this group?',
+        'Carol Wynn becomes the owner, and you can no longer read this group.',
+        'Leave chat',
+      ],
     ] as const) {
       draw({ ...vm, onConfirm, onBack });
       expect(title()).toBe(asked);
+      expect(sheet().textContent).toContain(follows);
       expect(screen.getByTestId('messages.group-confirm').textContent).toBe(confirm);
       const [stay, go] = ['messages.group-stay', 'messages.group-confirm'].map((id) =>
         screen.getByTestId(id),
