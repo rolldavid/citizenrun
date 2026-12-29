@@ -88,6 +88,13 @@ function followRequests() {
 }
 
 describe('useUserFollowToggle', () => {
+  it('is the same at every drawing', () => {
+    const hook = renderHookWithClient(() => useUserFollowToggle());
+    const first = hook.result.current.toggle;
+    hook.rerender();
+    expect(hook.result.current.toggle).toBe(first);
+  });
+
   it('follows at once everywhere', async () => {
     stub.use([
       {

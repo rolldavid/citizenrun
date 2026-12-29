@@ -4,6 +4,7 @@ import {
   unbookmarkOffice,
   unfollowOffice,
 } from '@citizenrun/shared/api';
+import { useMemo } from 'react';
 
 import { requestNudge } from '@/features/nudges';
 import { endSeatLine, offerSeat } from '@/features/share';
@@ -32,10 +33,14 @@ type FollowVars = {
 };
 type BookmarkVars = { officeId: string; bookmarked: boolean };
 
-/** Follow and Bookmark of an office, optimistic: every cached copy of the office changes at once. */
+/**
+ * Follow and Bookmark of an office, optimistic: every cached copy of the office changes at once. The
+ * two are the same at every drawing: a grid builds its tiles with them, and tiles that were new each
+ * time would report the one under the pointer again, which draws the page again, without an end.
+ */
 export function useOfficeToggles(): OfficeToggles {
   // E-OFF-04 / E-OFF-05
-  const follow = useOptimisticToggle<FollowVars>({
+  const { toggle: follow } = useOptimisticToggle<FollowVars>({
     mutationFn: ({ id, following }) => (following ? followOffice(id) : unfollowOffice(id)),
     action: ({ following }) => (following ? 'follow' : 'unfollow'),
     places: ({ id, following }) => [
@@ -53,7 +58,7 @@ export function useOfficeToggles(): OfficeToggles {
         response,
         isStillHere,
         onUndo: () => {
-          setFollowing({ id, slug }, true);
+          follow({ id, slug, following: true, isStillHere: holdSession() });
         },
       });
       if (!following) {
@@ -64,11 +69,8 @@ export function useOfficeToggles(): OfficeToggles {
       offerSeat(id);
     },
   });
-  const setFollowing = (office: FollowTarget, following: boolean): void => {
-    follow.toggle({ id: office.id, slug: office.slug, following, isStillHere: holdSession() });
-  };
   // E-OFF-06 / E-OFF-07
-  const bookmark = useOptimisticToggle<BookmarkVars>({
+  const { toggle: bookmark } = useOptimisticToggle<BookmarkVars>({
     mutationFn: ({ officeId, bookmarked }) =>
       bookmarked ? bookmarkOffice(officeId) : unbookmarkOffice(officeId),
     action: ({ bookmarked }) => (bookmarked ? 'bookmark' : 'unbookmark'),
@@ -81,10 +83,15 @@ export function useOfficeToggles(): OfficeToggles {
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS],
   });
-  return {
-    setFollowing,
-    setBookmarked: (officeId, bookmarked) => {
-      bookmark.toggle({ officeId, bookmarked });
-    },
-  };
+  return useMemo(
+    () => ({
+      setFollowing: ({ id, slug }, following) => {
+        follow({ id, slug, following, isStillHere: holdSession() });
+      },
+      setBookmarked: (officeId, bookmarked) => {
+        bookmark({ officeId, bookmarked });
+      },
+    }),
+    [follow, bookmark],
+  );
 }
