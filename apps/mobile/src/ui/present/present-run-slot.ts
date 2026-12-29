@@ -12,6 +12,10 @@ function unavailableLabel(reason: RunUnavailableReason, t: TFunction): string {
       return t('office:run.unavailable.ended');
     case 'retired':
       return t('office:run.unavailable.retired');
+    case 'caucus':
+      return t('office:run.unavailable.caucus');
+    case 'partyMeeting':
+      return t('office:run.unavailable.partyMeeting');
     case 'noElection':
       return t('office:run.unavailable.noElection');
     case 'closed':

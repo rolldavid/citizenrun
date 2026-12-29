@@ -253,8 +253,8 @@ describe('North Carolina pilot expansion', () => {
   });
 
   it('party committees per county and party', () => {
-    // selection party_meeting (G.S. 163-99): one jurisdiction per county and party, each with the
-    // county executive committee office, its party_selection set, and no election.
+    // One jurisdiction per county and party, each with the county executive committee office and no
+    // election; chapter 163 does not say how the committee is chosen.
     const keys = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => j.source_key)
@@ -267,7 +267,7 @@ describe('North Carolina pilot expansion', () => {
       expect(
         offices.map((o) => [o.office_type_id, o.party_selection]),
         key,
-      ).toEqual([['party-committee', 'party_meeting']]);
+      ).toEqual([['party-committee', null]]);
       expect(electionsOf(run, offices[0]?.slug ?? ''), key).toEqual([]);
     }
   });

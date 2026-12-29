@@ -15,6 +15,7 @@ import type {
   MoneyPersonCycleRow,
   MoneyScopeRow,
 } from '../schema/money.ts';
+import { seatsKnownSql } from './seats-known.ts';
 import { personTakenDown } from './taken-down.ts';
 
 // The funding reads (E-FND-01 to E-FND-04, the person's Funding key and the office pointer). Each
@@ -1313,9 +1314,10 @@ export async function seatContestsOf(
 ): Promise<SeatContests> {
   const deciding = sql`('general', 'general_runoff', 'special')`;
   // index: offices_pkey, results_contest_key, elections_contest_key, money_seat_cycles_office,
-  // people_source_key_key
+  // people_source_key_key, officeholders_office
   const [row] = await db.execute<SeatContests>(
-    sql`select o.seats_known and o.seats = 1 as "oneSeat",
+    sql`select (${seatsKnownSql('o')} and o.seats = 1
+                 and (o.body_size is null or o.body_size = 1)) as "oneSeat",
                greatest(
                  (select max(r.election_date) from results r
                   where r.office_id = o.id and r.kind in ${deciding}),

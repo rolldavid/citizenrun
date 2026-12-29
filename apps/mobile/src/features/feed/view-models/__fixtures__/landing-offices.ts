@@ -55,6 +55,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   placeholder: false,
   completeness: 'complete',
   partisan: true,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,

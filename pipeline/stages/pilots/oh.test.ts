@@ -327,7 +327,8 @@ describe('Ohio pilot expansion', () => {
         key,
       ).toEqual([
         ['party-precinct-committee', 'primary_ballot'],
-        ['party-committee', 'primary_ballot'],
+        // R.C. 3517.04: the committee elects its chair when it organizes.
+        ['party-committee', 'party_meeting'],
       ]);
       const party = key.split(':')[3] ?? '';
       // R.C. 3517.03: elected at the primary of an even-numbered year; the first in the window.

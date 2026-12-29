@@ -193,7 +193,7 @@ describe('SharedItemCard', () => {
     expect(STATES.office).toMatchObject({
       kind: 'office',
       title: 'County Treasurer',
-      lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'closes Fri, Nov 27'],
+      lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'Closes Fri, Nov 27'],
     });
     expect(STATES.unavailable).toMatchObject({
       href: null,
@@ -268,7 +268,7 @@ describe('SharedItemCard', () => {
     const box = boxOf(card);
     expect(within(box).getByText('County Treasurer')).toBeDefined();
     const first = within(box).getByText('Fixture Wren County, ZZ · pays $52,900 a year');
-    const second = within(box).getByText('closes Fri, Nov 27');
+    const second = within(box).getByText('Closes Fri, Nov 27');
     expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(chevrons(box)).toHaveLength(1);
     // A third line is drawn and in the link's name, and never a fourth.

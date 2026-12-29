@@ -33,6 +33,8 @@ party_committee:
     # The number of members is the party's to set (§ 21-2-111(a)): no count is written.
     - key: county-executive-committee-member
       office_type: party-committee
+      # § 21-2-111(a) leaves the way of selection to the party's state executive committee.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Executive Committee Member'
       seats:

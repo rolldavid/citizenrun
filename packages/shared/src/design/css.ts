@@ -432,6 +432,13 @@ function publicHeroRules(): string[] {
     `.os-hero__facts dd{font-weight:${String(FONT_CSS.semibold.weight)};text-align:right}`,
     '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
     `.os-hero__confidence,.os-hero__source{display:block;font:${meta};color:var(--text-secondary);text-align:right}`,
+    `.os-hero__group{display:block;font:${meta};color:var(--text-secondary)}`,
+    '.os-hero__names{list-style:none;padding:0}',
+    `.os-hero__names li{padding-top:${px(space.x1)}}`,
+    `.os-hero__names+.os-hero__group,.os-hero__more>.os-hero__group{padding-top:${px(space.x2)}}`,
+    `.os-hero__more summary{display:flex;align-items:center;justify-content:flex-end;min-height:${px(size.target)};color:var(--brand-text);cursor:pointer}`,
+    '.os-hero__more summary::before{content:"+";padding-right:.35em}.os-hero__more[open] summary::before{content:"\\2212"}',
+    `.os-hero__more summary:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     `.os-hero__note{padding-top:${px(space.x3)};font:${label}}`,
     ...TAKE_OVER_RULES,
   ];

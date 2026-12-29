@@ -421,7 +421,13 @@ describe('the last races of a seat', () => {
 
   it('says no winner, votes or margin of an office with several seats', async () => {
     const top = await person('Top Of Three');
-    for (const seats of [{ seats: 3 }, { seats: 1, seatsKnown: false }]) {
+    // One seat of a larger body, and the one seat a placeholder is stored with, are no single seat.
+    for (const seats of [
+      { seats: 3 },
+      { seats: 1, seatsKnown: false },
+      { seats: 1, bodySize: 5 },
+      { seats: 1, placeholder: true },
+    ]) {
       office = await insertOffice(db, { officeTypeId: 'us-senate', ...seats });
       await campaign(top, '2024-11-05', 'winner');
       await result(top);

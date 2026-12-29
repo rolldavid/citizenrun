@@ -208,7 +208,7 @@ describe('Oklahoma party family', () => {
           1,
           null,
           true,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
         [
@@ -217,7 +217,7 @@ describe('Oklahoma party family', () => {
           1,
           null,
           false,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -250,8 +250,8 @@ describe('Oklahoma party family', () => {
     for (const [geoid] of COUNTIES) {
       for (const [party] of PARTIES) {
         for (const office of officesOf(run, `party:OK:${geoid}:${party}`)) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('26 O.S. § 2-111');
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -343,13 +343,8 @@ describe('Oklahoma statute pass, party', () => {
           offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]).sort(),
           key,
         ).toEqual([
-          [
-            `${county} ${label} Party Central Committee Member`,
-            'party-committee',
-            null,
-            'party_meeting',
-          ],
-          [`${county} ${label} Party Chair`, 'party-committee', null, 'party_meeting'],
+          [`${county} ${label} Party Central Committee Member`, 'party-committee', null, null],
+          [`${county} ${label} Party Chair`, 'party-committee', null, null],
         ]);
         for (const office of offices) {
           expect(office.eligibility ?? [], office.title).toEqual(common);

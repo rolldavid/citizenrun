@@ -289,7 +289,8 @@ describe('Illinois pilot expansion', () => {
       const party = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => [o.office_type_id, o.party_selection])).toEqual([
-        ['party-committee', 'primary_ballot'],
+        // 10 ILCS 5/7-9(a): the county central committee meets and elects its chair.
+        ['party-committee', 'party_meeting'],
         ['party-precinct-committee', 'primary_ballot'],
       ]);
       // 10 ILCS 5/7-8(b): every 2 years at the general primary, the third Tuesday in March.

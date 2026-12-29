@@ -123,6 +123,24 @@ describe('the deal', () => {
     expect(impact?.text).toBe(t('cards:deal.impactNone'));
     expect(impact?.onPress).toBeUndefined();
   });
+
+  it('with no issue on file of the office it says nothing of the viewer’s', () => {
+    const parts = presentDealParts(
+      officeWith({
+        headlineIssue: null,
+        headlineIssueId: null,
+        impact: 0,
+        issues: [],
+        issueRelevance: [],
+        powers: [],
+      }),
+      READY.issues,
+      t,
+      ctx,
+      opens(),
+    );
+    expect(parts.map((part) => part.id)).toEqual(['pay', 'hours', 'votes']);
+  });
 });
 
 describe('past results', () => {

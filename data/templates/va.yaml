@@ -5424,6 +5424,8 @@ party_committee:
   offices:
     - key: party-chair
       office_type: party-committee
+      # The page names the kinds of committees; no source says how a chair is chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Chair'
       seats:

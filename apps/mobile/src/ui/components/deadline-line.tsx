@@ -54,7 +54,7 @@ export function closingLineText(input: ClosingInput, t: TFunction): string {
   }
 }
 
-/** The short form a list row shows, from the same input. */
+/** The short form a list row shows on a line of its own, from the same input. */
 export function closingRowText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
@@ -70,6 +70,26 @@ export function closingRowText(input: ClosingInput, t: TFunction): string {
       return t('common:ui.closingRow.unknown');
     case 'none':
       return t('common:ui.closingRow.none');
+    default:
+      return assertNever(input.state);
+  }
+}
+
+/** The same words after others in one line: a place, or what an office pays. */
+export function closingPartText(input: ClosingInput, t: TFunction): string {
+  switch (input.state) {
+    case 'open':
+      return input.time === null
+        ? t('common:ui.closingPart.closes', { date: dateOf(input) })
+        : t('common:ui.closingPart.closesAt', { date: dateOf(input), time: input.time });
+    case 'not_open':
+      return t('common:ui.closingPart.opens', { date: dateOf(input) });
+    case 'closed':
+      return t('common:ui.closingPart.closed', { date: dateOf(input) });
+    case 'unknown':
+      return t('common:ui.closingPart.unknown');
+    case 'none':
+      return t('common:ui.closingPart.none');
     default:
       return assertNever(input.state);
   }

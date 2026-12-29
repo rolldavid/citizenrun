@@ -126,7 +126,7 @@ describe('Minnesota party family', () => {
     // 202A.14: a caucus for every precinct, which elects a chair, the officers party rules provide
     // and the delegates to the county or district conventions.
     expect(committee.selection.value).toBe('caucus');
-    expect(committee.selection.citation).toBe('Minn. Stat. 202A.14, subd. 1(a)');
+    expect(committee.selection.citation).toBe('Minn. Stat. 202A.14, subd. 2(g) to (k)');
     expect(committee.unit).toBe('precinct');
     expect(committee.seats_rule.citation).toBe('Minn. Stat. 202A.14, subd. 2(g)');
     expect(committee.term_years).toBeNull();
@@ -214,7 +214,7 @@ describe('Minnesota party family', () => {
         for (const office of officesOf(run, `party:MN:${geoid}:${party}`)) {
           expect(office.party_selection).toBe('caucus');
           expect(office.field_meta['party_selection']?.rule_citation).toBe(
-            'Minn. Stat. 202A.14, subd. 1(a)',
+            'Minn. Stat. 202A.14, subd. 2(g) to (k)',
           );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }

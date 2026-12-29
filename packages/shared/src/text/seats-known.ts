@@ -1,4 +1,5 @@
 import type { TFunction } from '../i18n/format/t-function.ts';
+import { sentOrNull } from './sent-or-null.ts';
 
 /**
  * Whether an office's number of seats is said not to be known (D-1111). Only `false` says so: an
@@ -6,6 +7,23 @@ import type { TFunction } from '../i18n/format/t-function.ts';
  */
 export function seatsNotKnown(office: { seatsKnown?: boolean }): boolean {
   return office.seatsKnown === false;
+}
+
+/**
+ * Whether the page of an office says that nobody knows how many hold it, the same in the app and on
+ * the public page. A placeholder's one notice says that of all its details, so its own sentence
+ * stands only beside a holder, or once the government has ended.
+ */
+export function saysSeatsNotKnown(office: {
+  seatsKnown?: boolean;
+  placeholder: boolean;
+  endedOn?: string | null;
+  officeholders: readonly unknown[];
+}): boolean {
+  if (!seatsNotKnown(office)) return false;
+  return (
+    !office.placeholder || sentOrNull(office.endedOn) !== null || office.officeholders.length > 0
+  );
 }
 
 /**
