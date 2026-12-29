@@ -282,7 +282,7 @@ describe('useThreadViewModel', () => {
     expect(ok.composer).toMatchObject({
       mode: 'open',
       closedReason: null,
-      canAttachPhoto: true,
+      canAttach: true,
       linksAllowed: true,
       attachment: null,
       sharing: null,
@@ -439,13 +439,13 @@ describe('useThreadViewModel', () => {
     });
     const hook = await render();
     await run(() => {
-      data(hook.result.current).composer.onPickPhoto();
+      data(hook.result.current).composer.onAttach('photo');
     });
-    expect(data(hook.result.current).composer.attachment).toEqual({
+    expect(data(hook.result.current).composer.attachment).toMatchObject({
+      kind: 'photo',
       previewUri: 'blob:fixture',
       status: 'ready',
       size: 2_000,
-      progress: null,
     });
     await run(() => {
       data(hook.result.current).composer.onSend('  hello  ');
@@ -503,7 +503,7 @@ describe('useThreadViewModel', () => {
     });
     const uploading = await render();
     await run(() => {
-      data(uploading.result.current).composer.onPickPhoto();
+      data(uploading.result.current).composer.onAttach('photo');
     });
     expect(data(uploading.result.current).composer.attachment?.status).toBe('uploading');
     await run(() => {
@@ -563,7 +563,7 @@ describe('useThreadViewModel', () => {
         expect(uploadFake.drop(), said).toEqual({ enabled: false, pastes: true, guards: true });
         await run(() => {
           uploadFake.emitDrop(DROPPED);
-          data(hook.result.current).composer.onPickPhoto();
+          data(hook.result.current).composer.onAttach('photo');
         });
         expect(data(hook.result.current).composer.attachment, said).toBeNull();
         expect(requestsTo('POST', '/v1/uploads'), said).toHaveLength(0);
@@ -580,6 +580,40 @@ describe('useThreadViewModel', () => {
       });
       expect(uploadFake.drop()).toEqual({ enabled: false, pastes: true, guards: false });
       hook.unmount();
+    });
+  });
+
+  it('a file goes by its upload and its name, once, and stands in the thread at once', async () => {
+    answer({ send: { kind: 'hang' } });
+    uploadFake.scriptPickFile({
+      kind: 'picked',
+      item: {
+        kind: 'file',
+        previewUri: 'blob:fixture-file',
+        name: 'Agenda.pdf',
+        mimeType: 'application/pdf',
+        fileSize: 184_000,
+      },
+    });
+    const hook = await render();
+    await run(() => {
+      data(hook.result.current).composer.onAttach('file');
+    });
+    await run(() => {
+      data(hook.result.current).composer.onSend('');
+      data(hook.result.current).composer.onSend('');
+    });
+    const sent = requestsTo('POST', MESSAGES_PATH);
+    expect(sent).toHaveLength(1);
+    const { id } = sent[0]?.body as { id: string };
+    expect(sent[0]?.body).toEqual({
+      id,
+      attachmentUploadId: TICKET.uploadId,
+      fileName: 'Agenda.pdf',
+    });
+    expect(data(hook.result.current).messages.items.at(-1)).toMatchObject({
+      local: 'pending',
+      message: { attachment: { kind: 'file', name: 'Agenda.pdf', sizeBytes: 184_000 } },
     });
   });
 
@@ -970,7 +1004,7 @@ describe('the lookup a new pair reads', () => {
     const hook = await render(`to-${OTHER_ID.toUpperCase()}`);
     const ok = data(hook.result.current);
     expect(ok.startMode).toBe('request');
-    expect(ok.composer).toMatchObject({ mode: 'open', canAttachPhoto: false, linksAllowed: false });
+    expect(ok.composer).toMatchObject({ mode: 'open', canAttach: false, linksAllowed: false });
     expect(liveThread.get()).toBeNull();
   });
 });

@@ -49,12 +49,31 @@ vi.mock('react-native', () => ({
   },
 }));
 vi.mock('expo-file-system', () => {
+  class Directory {
+    readonly uri: string;
+    constructor(...parts: string[]) {
+      this.uri = parts.join('/');
+    }
+    get exists(): boolean {
+      return [...lib.files].some((name) => name.startsWith(`${this.uri}/`));
+    }
+    create(): void {
+      // The files in it say that it is there.
+    }
+    delete(): void {
+      lib.deleted.push(this.uri);
+      for (const name of [...lib.files]) {
+        if (name.startsWith(`${this.uri}/`)) lib.files.delete(name);
+      }
+    }
+  }
   class File {
     readonly name: string;
     readonly uri: string;
-    constructor(directory: string, name: string) {
-      this.name = name;
-      this.uri = `${directory}/${name}`;
+    constructor(directory: string | Directory, name: string) {
+      const path = typeof directory === 'string' ? directory : directory.uri;
+      this.name = typeof directory === 'string' ? name : `${path}/${name}`;
+      this.uri = `${path}/${name}`;
     }
     get exists(): boolean {
       return lib.files.has(this.name);
@@ -71,7 +90,7 @@ vi.mock('expo-file-system', () => {
       });
     }
   }
-  return { File, Paths: { cache: 'fixture-cache' } };
+  return { Directory, File, Paths: { cache: 'fixture-cache' } };
 });
 vi.mock('expo-sharing', () => ({
   shareAsync: (uri: string, options: unknown) => {
@@ -135,6 +154,7 @@ describe('both files', () => {
       'nativeSheetSupported',
       'prepare',
       'release',
+      'saveFile',
       'shareImage',
       'shareLink',
     ]);
@@ -592,5 +612,60 @@ describe('the web and the office image', () => {
     rn.hasClipboard = false;
     await expect((await native('android')).copyText('A line')).resolves.toBe(false);
     rn.hasClipboard = true;
+  });
+});
+
+describe('a file from a chat', () => {
+  const URL_OF_FILE = 'https://media.example.test/chat/agenda?signature=fixture';
+  const FILE = { url: URL_OF_FILE, fileName: 'Agenda.pdf', mimeType: 'application/pdf' };
+
+  it('on an iPhone goes to the system sheet, and no copy stays', async () => {
+    const share = await native('ios');
+    await expect(share.saveFile(FILE)).resolves.toBe('saved');
+    expect(lib.downloads).toEqual([
+      { url: URL_OF_FILE, name: expect.stringMatching(/chat-files\/.*\/Agenda\.pdf$/) as string },
+    ]);
+    expect(lib.shares).toMatchObject([
+      {
+        uri: expect.stringMatching(/Agenda\.pdf$/) as string,
+        options: { mimeType: 'application/pdf' },
+      },
+    ]);
+    expect(lib.files.size).toBe(0);
+  });
+
+  it('on Android the other app may read it for a minute, and it goes with the session', async () => {
+    vi.useFakeTimers();
+    try {
+      const share = await native('android');
+      await share.saveFile(FILE);
+      expect(lib.files.size).toBe(1);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(lib.files.size).toBe(0);
+      await share.saveFile(FILE);
+      const { endSession } = await import('@/lib/session-generation');
+      endSession();
+      expect(lib.files.size).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a name cannot lead out of its folder', async () => {
+    const share = await native('ios');
+    await share.saveFile({ ...FILE, fileName: '../../secrets.pdf' });
+    expect(lib.downloads[0]?.name).toMatch(/chat-files\/[^/]+\/-..-secrets\.pdf$/);
+  });
+
+  it('says so where it did not work, and leaves nothing behind', async () => {
+    const share = await native('ios');
+    lib.share = () => Promise.reject(new Error('fixture'));
+    await expect(share.saveFile(FILE)).resolves.toBe('failed');
+    expect(lib.files.size).toBe(0);
+    lib.download = () => Promise.reject(new Error('fixture'));
+    await expect(share.saveFile(FILE)).resolves.toBe('failed');
+    lib.downloads = [];
+    await expect(share.saveFile({ ...FILE, url: 'javascript:alert(1)' })).resolves.toBe('failed');
+    expect(lib.downloads).toEqual([]);
   });
 });

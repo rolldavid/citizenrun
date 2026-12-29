@@ -4,10 +4,9 @@ import type { JSX } from 'react';
 
 import { useNow } from '@/lib/now';
 
-import type { ThreadReady } from '../view-models/thread.types';
+import type { ChatAttachmentKind, ThreadReady } from '../view-models/thread.types';
 
 import { SharedCard } from './attachment-card';
-import type { AttachKind } from './bar.types';
 import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { presentSharedItem } from './present-shared-item';
@@ -16,8 +15,8 @@ import { RequestFooter } from './request-footer';
 type Composer = ThreadReady['composer'];
 
 /** What a conversation of two takes besides words; a request takes nothing. */
-const PHOTOS: readonly AttachKind[] = ['photo'];
-const WORDS_ALONE: readonly AttachKind[] = [];
+const ANY_KIND: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
+const WORDS_ALONE: readonly ChatAttachmentKind[] = [];
 
 /** Why nothing can be written in a conversation of two. */
 function ClosedComposer({ composer }: { composer: Composer }): JSX.Element {
@@ -57,7 +56,7 @@ function OpenBar({
   const now = useNow();
   const [takesFocus] = useState(readyFor !== null);
   const [draft] = useState(composer.readDraft);
-  const { attachment, sharing } = composer;
+  const { sharing } = composer;
   return (
     <MessageBar
       draft={draft}
@@ -69,20 +68,9 @@ function OpenBar({
       }
       takesFocus={takesFocus}
       most={MESSAGE_BODY_MAX_CODE_POINTS}
-      attach={composer.canAttachPhoto ? PHOTOS : WORDS_ALONE}
-      onAttach={composer.onPickPhoto}
-      attachment={
-        attachment === null
-          ? null
-          : {
-              kind: 'photo',
-              previewUri: attachment.previewUri,
-              name: null,
-              size: attachment.size,
-              status: attachment.status,
-              progress: attachment.progress,
-            }
-      }
+      attach={composer.canAttach ? ANY_KIND : WORDS_ALONE}
+      onAttach={composer.onAttach}
+      attachment={composer.attachment}
       onRetryAttachment={composer.onRetryAttachment}
       onRemoveAttachment={composer.onRemoveAttachment}
       shared={

@@ -138,6 +138,7 @@ export const unseen = (reply: RoomReply): RoomReply => ({
   position: null,
   author: null,
   text: null,
+  attachment: null,
 });
 
 /** Answers name nothing of a message that is gone: neither its words nor who wrote them. */

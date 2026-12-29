@@ -1,12 +1,15 @@
-import { File, Paths } from 'expo-file-system';
+import { newId } from '@citizenrun/shared';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform, Share, TurboModuleRegistry } from 'react-native';
 import type { TurboModule } from 'react-native';
 
+import { holdSession, onSessionEnd } from '@/lib/session-generation';
+import { isIssuedUrlAllowed } from '@/platform/links/issued-url';
 import { session } from '@/platform/session';
 
 import { shareImageUrl } from './image-url';
-import type { PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
+import type { IssuedFile, PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
 
 // PM-share and PM-share-image on iOS and Android: a link through the system share sheet, and an
 // office's image downloaded to the cache when the menu opens and shared as a PNG file (D-184, D-541).
@@ -148,6 +151,74 @@ function release(prepared: PreparedShare): void {
   }
 }
 
+const FILES_FOLDER = 'chat-files';
+/** How long another app may read the file after Android's sheet has closed. */
+const READ_AFTER_MS = 60_000;
+
+type CacheFolder = {
+  readonly exists: boolean;
+  create(options?: { intermediates?: boolean }): void;
+  delete(): void;
+};
+
+function folder(...parts: string[]): { directory: Directory; members: CacheFolder } {
+  const directory = new Directory(Paths.cache, FILES_FOLDER, ...parts);
+  const members: unknown = directory; // the web type-check reads the library's web typing
+  return { directory, members: members as CacheFolder };
+}
+
+function removeFolder(...parts: string[]): void {
+  try {
+    const { members } = folder(...parts);
+    if (members.exists) members.delete();
+  } catch {
+    // Left to the next save, which clears the folder first.
+  }
+}
+
+/** The files being handed over; what else lies in the folder an ended process left. */
+const saving = new Set<string>();
+
+onSessionEnd(() => {
+  saving.clear();
+  removeFolder();
+});
+
+/** A name somebody else gave, as one name inside of the folder. */
+function nameIn(fileName: string): string {
+  return fileName.replace(/[/\\:]/g, '-').replace(/^\.+/, '') || 'file';
+}
+
+async function saveFile({ url, fileName, mimeType }: IssuedFile): Promise<'saved' | 'failed'> {
+  if (!isIssuedUrlAllowed(url)) return 'failed';
+  if (saving.size === 0) removeFolder();
+  const isSameSession = holdSession();
+  const id = newId();
+  saving.add(id);
+  const forget = (): void => {
+    saving.delete(id);
+    removeFolder(id);
+  };
+  try {
+    const { directory, members } = folder(id);
+    members.create({ intermediates: true });
+    const file = new File(directory, nameIn(fileName));
+    // No headers: the address alone opens it.
+    await File.downloadFileAsync(url, file);
+    if (!isSameSession()) {
+      forget();
+      return 'failed';
+    }
+    await Sharing.shareAsync(asCacheFile(file).uri, { mimeType, dialogTitle: fileName });
+  } catch {
+    forget();
+    return 'failed';
+  }
+  if (Platform.OS === 'ios') forget();
+  else setTimeout(forget, READ_AFTER_MS);
+  return 'saved';
+}
+
 export const share: ShareModule = {
   nativeSheetSupported: true,
   // The system sheet has its own Copy.
@@ -164,6 +235,7 @@ export const share: ShareModule = {
   },
   shareImage,
   downloadImage: () => Promise.resolve('unsupported'),
+  saveFile,
   release,
 };
 

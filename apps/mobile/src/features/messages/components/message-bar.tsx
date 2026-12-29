@@ -21,8 +21,9 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 import { useKeepsFocus } from '@/ui/use-keeps-focus';
 
+import type { ChatAttachmentKind, ChosenAttachment } from '../view-models/thread.types';
+
 import { AttachmentCard } from './attachment-card';
-import type { AttachKind, BarAttachment } from './bar.types';
 import { useEmojiPanel, useEmojiPanelAhead } from './emoji-panel-loader';
 import { useInboxT } from './inbox-t';
 import { charactersOver, hasMeaning, insertAt, sendsOnKey } from './message-text';
@@ -38,10 +39,10 @@ export type MessageBarProps = {
   /** The most characters of a message, as the server counts them. */
   most: number;
   /** What can be sent here besides words; empty where a thread takes words alone. */
-  attach: readonly AttachKind[];
+  attach: readonly ChatAttachmentKind[];
   /** Called inside the press: a browser opens its picker only then. */
-  onAttach: (kind: AttachKind) => void;
-  attachment: BarAttachment | null;
+  onAttach: (kind: ChatAttachmentKind) => void;
+  attachment: ChosenAttachment | null;
   onRetryAttachment: () => void;
   onRemoveAttachment: () => void;
   /** Something of the app that goes with the message, drawn with its own way to take it off. */
@@ -171,17 +172,17 @@ function AttachButton({
   kinds,
   onAttach,
 }: {
-  kinds: readonly AttachKind[];
-  onAttach: (kind: AttachKind) => void;
+  kinds: readonly ChatAttachmentKind[];
+  onAttach: (kind: ChatAttachmentKind) => void;
 }): JSX.Element {
   const { t } = useInboxT();
   const anchor = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
   const only = kinds.length === 1 ? kinds[0] : undefined;
   const items = [
-    { id: 'file', label: t('messages:composer.file'), icon: 'doc' },
     { id: 'photo', label: t('messages:composer.photo'), icon: 'image' },
     { id: 'video', label: t('messages:composer.video'), icon: 'play' },
+    { id: 'file', label: t('messages:composer.file'), icon: 'doc' },
   ] as const;
   return (
     <>

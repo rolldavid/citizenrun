@@ -1,5 +1,4 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ConversationView, ListConversationsResponse } from '@citizenrun/shared';
 import {
   getConversation,
   listConversations,
@@ -14,8 +13,8 @@ import { isLimited, noteLimit, pagesFn } from '@/lib/realtime/page-reads-loader'
 
 export type ConversationBox = 'inbox' | 'requests';
 
-/** One page of E-MSG-01, typed as the shared schema's page. */
-export type ConversationPage = ListConversationsResponse;
+/** One page of E-MSG-01, as the client answers it. */
+export type ConversationPage = Awaited<ReturnType<typeof listConversations>>;
 
 /** undefined, never null, at the end: TanStack reads only undefined as "no next page". */
 function nextCursorOf(page: ConversationPage): string | undefined {
@@ -33,7 +32,7 @@ async function limited<T>(client: QueryClient, read: Promise<T>): Promise<T> {
 }
 
 function conversationPageFn(client: QueryClient, box: ConversationBox) {
-  const rules: ListRules<ConversationView, ConversationPage> = {
+  const rules: ListRules<ConversationPage['items'][number], ConversationPage> = {
     read: (cursor, signal) =>
       limited(
         client,

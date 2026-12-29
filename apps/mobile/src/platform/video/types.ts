@@ -1,7 +1,11 @@
 import type { ComponentType } from 'react';
 
 /** A playable source: a Media video URL and its stable key, or a local file for the composer's preview. */
-export type VideoSource = { uri: string; cacheKey: string };
+export type VideoSource = {
+  uri: string;
+  /** Null: nothing of the clip is kept on the device. */
+  cacheKey: string | null;
+};
 
 export type VideoErrorCode = 'video.playback_failed';
 
@@ -17,6 +21,8 @@ export type VideoSurfaceProps = {
   /** The first frame is on screen (the caller may stop drawing the poster). */
   onFirstFrame?: () => void;
   onError?: (code: VideoErrorCode) => void;
+  /** Given, the clip plays once and says when it is over; without it the clip begins again. */
+  onEnd?: () => void;
   /** Web: the browser refused to start playback (an autoplay rule). The cell keeps its poster and C-VideoPlayer shows its play block. Never called on phones. */
   onAutoplayBlocked?: () => void;
   testID: string;

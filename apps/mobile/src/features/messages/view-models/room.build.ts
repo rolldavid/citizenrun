@@ -5,14 +5,17 @@ import type { Href } from '@/lib/view-models/common.types';
 import type {
   AttachmentLinkInput,
   ChatAttachment,
+  LocalAttachment,
   RoomMessageView,
   RoomReply,
 } from '../data/chat-types';
+import { localFileOf } from '../data/local-files';
 import { isGone, unseen } from '../data/room-window';
 import type { RoomWindow } from '../data/room-window';
 import type { RoomSendState } from '../data/use-room-sends';
 
 import type { RoomComposer, RoomEdge, RoomEntry } from './room.types';
+import { sentAttachment } from './thread.build';
 
 // The pure rules of a room on screen. No React, no clock, no wording, no router.
 
@@ -23,23 +26,6 @@ export function recordHrefOf({ kind, slug }: Pick<DiscussionSubject, 'kind' | 's
 /** One's own message keeps the key it was written with; the others go by their id. */
 export function keyOf(message: Pick<RoomMessageView, 'id' | 'sendKey'>): string {
   return message.sendKey ?? message.id;
-}
-
-function localAttachmentView(send: RoomSendState['send']): ChatAttachment | null {
-  const { attachment } = send.local;
-  if (attachment === null) return null;
-  return {
-    id: send.input.sendKey,
-    kind: attachment.kind,
-    state: 'ready',
-    name: attachment.name,
-    contentType: '',
-    sizeBytes: attachment.size,
-    width: attachment.width,
-    height: attachment.height,
-    durationMs: null,
-    blurhash: null,
-  };
 }
 
 function localEntry(
@@ -64,7 +50,8 @@ function localEntry(
       status: 'sent',
       body: input.body ?? null,
       replyTo: isLost ? unseen(replyTo) : replyTo,
-      attachment: localAttachmentView(send),
+      attachment:
+        local.attachment === null ? null : sentAttachment(input.sendKey, local.attachment),
       shared: local.shared,
       canRemove: false,
     },
@@ -95,7 +82,7 @@ export function roomEntries(input: {
       key,
       message,
       local: null,
-      localAttachment: null,
+      localAttachment: localFileOf(message.sendKey),
       enter: arrived.has(message.id) ? (message.own ? 'sent' : 'incoming') : null,
     };
   });
@@ -104,7 +91,13 @@ export function roomEntries(input: {
     const key = keyOf(message);
     if (known.has(key)) continue;
     known.add(key);
-    entries.push({ key, message, local: null, localAttachment: null, enter: null });
+    entries.push({
+      key,
+      message,
+      local: null,
+      localAttachment: localFileOf(message.sendKey),
+      enter: null,
+    });
   }
   for (const send of sends) {
     if (!known.has(send.send.input.sendKey)) entries.push(localEntry(send, window));
@@ -163,27 +156,34 @@ export function newestSeen(
   return null;
 }
 
-/** Photos this many messages over and under the screen are made ready too. */
-const PHOTOS_AHEAD = 8;
+/** Pictures this many messages over and under the screen are made ready too. */
+const PICTURES_AHEAD = 8;
 
-/** The photos on screen and close to it, whose addresses are needed. */
-export function photosOf(
-  entries: readonly RoomEntry[],
+/** What the device itself does not hold: a photo, or the still of a video, once the server has it. */
+export function pictureOf(
+  attachment: ChatAttachment | null,
+  local: LocalAttachment | null,
+): AttachmentLinkInput | null {
+  if (attachment === null || attachment.kind === 'file' || attachment.state !== 'ready')
+    return null;
+  if (attachment.kind === 'photo' && local !== null) return null;
+  return { attachmentId: attachment.id, variant: attachment.kind === 'photo' ? 'full' : 'poster' };
+}
+
+/** The pictures on screen and close to it, whose addresses are needed. */
+export function picturesOf<T extends { key: string; picture: AttachmentLinkInput | null }>(
+  entries: readonly T[],
   visible: ReadonlySet<string>,
 ): AttachmentLinkInput[] {
   const first = entries.findIndex(({ key }) => visible.has(key));
   if (first === -1) return [];
   return entries
-    .slice(Math.max(0, first - PHOTOS_AHEAD), first + visible.size + PHOTOS_AHEAD)
-    .flatMap(({ message: { attachment } }) =>
-      attachment?.kind === 'photo' && attachment.state === 'ready'
-        ? [{ attachmentId: attachment.id, variant: 'full' as const }]
-        : [],
-    );
+    .slice(Math.max(0, first - PICTURES_AHEAD), first + visible.size + PICTURES_AHEAD)
+    .flatMap(({ picture }) => (picture === null ? [] : [picture]));
 }
 
-/** The list as it was where it names the same photos. */
-export function samePhotos(
+/** The list as it was where it names the same pictures. */
+export function samePictures(
   held: readonly AttachmentLinkInput[],
   next: readonly AttachmentLinkInput[],
 ): readonly AttachmentLinkInput[] {

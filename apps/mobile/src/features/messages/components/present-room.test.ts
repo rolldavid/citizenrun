@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
+import { AGENDA } from '../view-models/attachments.fixtures';
 import type { RoomEntry, RoomMessageView } from '../view-models/room.types';
 
 import {
@@ -127,6 +128,9 @@ function context(more: Partial<RoomBubbleCtx> = {}): RoomBubbleCtx {
     onQuote: vi.fn(),
     onRetry: vi.fn(),
     onDiscard: vi.fn(),
+    onRemove: vi.fn(),
+    onBrokenLink: vi.fn(),
+    onSaveFile: vi.fn(() => Promise.resolve()),
     drawAttachment: vi.fn(),
     ...more,
   };
@@ -150,15 +154,22 @@ describe('one message of a room', () => {
 
   it('shows what it answers, and leads there only where it can be seen', () => {
     const onQuote = vi.fn();
-    const reply = { messageId: 'x', position: 4, author: LEE, text: 'Is it at seven?' };
+    const reply = {
+      messageId: 'x',
+      position: 4,
+      author: LEE,
+      text: 'Is it at seven?',
+      attachment: null,
+    };
     const seen = presentRoomMessage(entry(9, 0, { replyTo: reply }), true, context({ onQuote }));
     expect(seen.quote).toMatchObject({ author: 'Lee Fixture', text: 'Is it at seven?' });
     seen.quote?.onPress?.();
     expect(onQuote).toHaveBeenCalledWith(reply);
-    const gone = { messageId: 'x', position: null, author: null, text: null };
+    const gone = { messageId: 'x', position: null, author: null, text: null, attachment: null };
     const unseen = presentRoomMessage(entry(9, 0, { replyTo: gone }), true, context());
     expect(unseen.quote).toEqual({ author: null, text: 'quoteGone', onPress: null });
     expect(quoteText({ ...reply, text: null }, t)).toBe('quoteWordless');
+    expect(quoteText({ ...reply, text: null, attachment: 'video' }, t)).toBe('video');
   });
 
   it('says nothing of a message that is gone and offers nothing on it', () => {
@@ -218,15 +229,21 @@ describe('one message of a room', () => {
   });
 
   it('is read aloud with whom it answers, and with nobody where it is gone', () => {
-    const reply = { messageId: 'x', position: 4, author: MORGAN, text: 'Is it at seven?' };
+    const reply = {
+      messageId: 'x',
+      position: 4,
+      author: MORGAN,
+      text: 'Is it at seven?',
+      attachment: null,
+    };
     const label = (message: Partial<RoomMessageView>): string =>
       presentRoomMessage(entry(9, 0, message), true, context()).accessibilityLabel;
     expect(label({ replyTo: reply })).toBe(
       'labelTheirs|Lee Fixture|10:00 AM|answers|morgan.vale words',
     );
-    expect(label({ replyTo: { ...reply, position: null, author: null, text: null } })).toBe(
-      'labelTheirs|Lee Fixture|10:00 AM|answersGone words',
-    );
+    expect(
+      label({ replyTo: { ...reply, position: null, author: null, text: null, attachment: null } }),
+    ).toBe('labelTheirs|Lee Fixture|10:00 AM|answersGone words');
     expect(label({ status: 'removed', author: null, body: null })).toBe(
       'labelRemoved|10:00 AM|removed',
     );
@@ -235,7 +252,13 @@ describe('one message of a room', () => {
   it('hands a screen reader its author and what it answers, where they lead somewhere', () => {
     const onQuote = vi.fn();
     const onOpenAuthor = vi.fn();
-    const reply = { messageId: 'x', position: 4, author: MORGAN, text: 'Is it at seven?' };
+    const reply = {
+      messageId: 'x',
+      position: 4,
+      author: MORGAN,
+      text: 'Is it at seven?',
+      attachment: null,
+    };
     const inside = (message: Partial<RoomMessageView>, showsAuthor = true) =>
       presentRoomMessage(entry(9, 0, message), showsAuthor, context({ onQuote, onOpenAuthor }))
         .inside ?? [];
@@ -266,8 +289,44 @@ describe('one message of a room', () => {
     expect(
       presentRoomMessage(message, true, context({ links: { 'photo:full': 'https://a.test/1' } }))
         .photo,
-    ).toMatchObject({ key: 'photo', url: 'https://a.test/1', width: 4, height: 3 });
+    ).toMatchObject({
+      key: 'photo',
+      url: 'https://a.test/1',
+      width: 4,
+      height: 3,
+      // It belongs to the people of the room: nothing of it stays on the device.
+      isPrivate: true,
+    });
+    const onBrokenLink = vi.fn();
+    presentRoomMessage(message, true, context({ onBrokenLink })).photo?.onBroken?.();
+    expect(onBrokenLink).toHaveBeenCalledWith({ attachmentId: 'photo', variant: 'full' });
+    // The device that sent it draws its own.
+    const localAttachment = {
+      kind: 'photo',
+      name: null,
+      contentType: 'image/jpeg',
+      uri: 'blob:own',
+      size: 1,
+      width: 4,
+      height: 3,
+      durationMs: null,
+    } as const;
+    expect(presentRoomMessage({ ...message, localAttachment }, true, context()).photo?.url).toBe(
+      'blob:own',
+    );
     expect(messageWords(message.message, t)).toBe('photo');
+  });
+});
+
+describe("one's own that did not pass the check", () => {
+  it('says why and is taken away with one press', () => {
+    const onRemove = vi.fn();
+    const attachment = { ...AGENDA, state: 'blocked' } as const;
+    const message = entry(null, 0, { own: true, status: 'blocked', canRemove: true, attachment });
+    const blocked = presentRoomMessage(message, false, context({ onRemove }));
+    expect(blocked).toMatchObject({ state: 'blocked', statusText: 'fileBlocked', text: null });
+    blocked.onDiscard?.();
+    expect(onRemove).toHaveBeenCalledWith(message.message.id);
   });
 });
 

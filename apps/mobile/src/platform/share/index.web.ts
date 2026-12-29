@@ -1,5 +1,7 @@
 import { newId } from '@citizenrun/shared';
 
+import { links } from '@/platform/links';
+
 import { shareImageUrl } from './image-url';
 import type { PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
 
@@ -192,6 +194,8 @@ export const share: ShareModule = {
   copyText,
   shareImage,
   downloadImage,
+  // The store answers it as a download, so the page stays.
+  saveFile: async ({ url }) => ((await links.openIssuedUrl(url)) === 'opened' ? 'saved' : 'failed'),
   release,
 };
 

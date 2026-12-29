@@ -8,7 +8,9 @@ import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { color } from '@/ui/tokens';
 
-import type { BarAttachment } from './bar.types';
+import { fixtureChosen } from '../view-models/attachments.fixtures';
+import type { ChosenAttachment } from '../view-models/thread.types';
+
 import { cellAfterKey } from './emoji-panel';
 import { loadEmojiPanel } from './emoji-panel-loader';
 import { COUNT_FROM_END, MessageBar } from './message-bar';
@@ -30,22 +32,13 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('expo-image', () => ({ Image: (): ReactElement => createElement('div') }));
 
 const MOST = 2000;
-const PHOTO: BarAttachment = {
-  kind: 'photo',
-  previewUri: 'data:image/png;base64,fixture',
-  name: null,
-  size: 412_000,
-  status: 'ready',
-  progress: null,
-};
-const AGENDA: BarAttachment = {
+const PHOTO = fixtureChosen({ previewUri: 'data:image/png;base64,fixture' });
+const AGENDA = fixtureChosen({
   kind: 'file',
-  previewUri: null,
   name: 'Meeting agenda.pdf',
+  contentType: 'application/pdf',
   size: 1_250_000,
-  status: 'ready',
-  progress: null,
-};
+});
 const THUMB = '\u{1F44D}';
 
 function props(changed: Partial<MessageBarProps> = {}): MessageBarProps {
@@ -277,11 +270,11 @@ describe('the length', () => {
 });
 
 describe('"+"', () => {
-  it('offers a file, a photo and a video, and asks for the one that is chosen', async () => {
+  it('offers a photo, a video and a file, and asks for the one that is chosen', async () => {
     const { onAttach } = draw({ attach: ['file', 'photo', 'video'] });
     const plus = screen.getByTestId('messages.attach');
     expect(plus.getAttribute('aria-label')).toBe('Add a file, photo or video');
-    for (const kind of ['file', 'photo', 'video'] as const) {
+    for (const kind of ['photo', 'video', 'file'] as const) {
       fireEvent.click(plus);
       await settle();
       const menu = screen.getByRole('menu');
@@ -289,7 +282,7 @@ describe('"+"', () => {
         within(menu)
           .getAllByRole('menuitem')
           .map((row) => row.textContent),
-      ).toEqual(['File', 'Photo', 'Video']);
+      ).toEqual(['Photo', 'Video', 'File']);
       fireEvent.click(screen.getByTestId(`messages.attach-menu-${kind}`));
       // In the press itself: a browser opens its picker at no other time.
       expect(onAttach).toHaveBeenLastCalledWith(kind);
@@ -313,7 +306,7 @@ describe('what is sent with the words', () => {
   it('shows a name, a kind and a size, and goes by the arrow without a word written', () => {
     const { onSend, onRemoveAttachment } = draw({ attachment: AGENDA });
     expect(screen.getByTestId('messages.attachment-name').textContent).toBe('Meeting agenda.pdf');
-    expect(screen.getByTestId('messages.attachment-size').textContent).toBe('File · 1.3 MB');
+    expect(screen.getByTestId('messages.attachment-size').textContent).toBe('PDF · 1.3 MB');
     expect(screen.queryByText(/^Send/)).toBeNull();
     expect(arrow()?.getAttribute('aria-label')).toBe('Send');
     // Spaces are no words.
@@ -350,7 +343,7 @@ describe('what is sent with the words', () => {
   });
 
   it('nothing goes while it is on its way up or after that failed', () => {
-    const uploading: BarAttachment = { ...PHOTO, status: 'uploading', progress: 0.257 };
+    const uploading: ChosenAttachment = { ...PHOTO, status: 'uploading', progress: 0.257 };
     draw({ attachment: uploading, draft: 'The sheet.' });
     expect(arrow()).toBeNull();
     expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading, 26%');
@@ -373,6 +366,47 @@ describe('what is sent with the words', () => {
     expect(arrow()).toBeNull();
     fireEvent.click(screen.getByTestId('messages.attachment-retry'));
     expect(onRetryAttachment).toHaveBeenCalledTimes(1);
+  });
+
+  it('what is on its way can be stopped, and says how it stands', () => {
+    const status = (): string | null | undefined =>
+      screen.queryByTestId('messages.attachment-status')?.textContent;
+    const button = (): string | null =>
+      screen.getByTestId('messages.attachment-remove').getAttribute('aria-label');
+    const { onRemoveAttachment } = draw({
+      attachment: { ...AGENDA, status: 'preparing', progress: 0.3 },
+    });
+    expect(status()).toBe('Getting ready, 30%');
+    expect(button()).toBe('Stop uploading');
+    fireEvent.click(screen.getByTestId('messages.attachment-remove'));
+    expect(onRemoveAttachment).toHaveBeenCalledTimes(1);
+    draw({ attachment: { ...AGENDA, status: 'waiting' } });
+    expect(status()).toBe('Waiting for a connection. It goes on by itself.');
+    expect(button()).toBe('Stop uploading');
+    draw({ attachment: { ...AGENDA, status: 'stopped' } });
+    expect(status()).toBe('Stopped.');
+    expect(button()).toBe('Remove file');
+    expect(screen.getByTestId('messages.attachment-retry')).toBeTruthy();
+    expect(arrow()).toBeNull();
+  });
+
+  it.each([
+    [{ kind: 'file', problem: 'tooLarge' }, 'This file is too large. Files can be up to 25 MB.'],
+    [
+      { kind: 'file', problem: 'fileType' },
+      'This kind of file cannot be sent. Choose a PDF, text, CSV, Word, Excel or PowerPoint file.',
+    ],
+    [
+      { kind: 'video', problem: 'tooLong' },
+      'This video is too long. Videos can be up to 60 seconds.',
+    ],
+    [{ kind: 'video', problem: 'upload_invalid' }, 'This could not be opened. Choose another one.'],
+  ] as const)('what cannot be sent says why in one sentence, and only goes: %o', (more, text) => {
+    draw({ attachment: fixtureChosen({ ...more, status: 'refused' }), draft: 'With words.' });
+    expect(screen.getByTestId('messages.attachment-status').textContent).toBe(text);
+    expect(screen.queryByTestId('messages.attachment-retry')).toBeNull();
+    expect(screen.getByTestId('messages.attachment-remove')).toBeTruthy();
+    expect(arrow()).toBeNull();
   });
 });
 

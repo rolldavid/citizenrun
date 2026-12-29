@@ -9,9 +9,37 @@ import type {
 import type { ViewState } from '@/lib/view-state';
 import type { BlockFlow, Href, Paged, ReportFlow, UserEntry } from '@/lib/view-models/common.types';
 
+import type { AttachmentNotice, ChosenAttachment } from '../data/attachment-upload';
+import type {
+  AttachmentLinkInput,
+  ChatAttachment,
+  ChatAttachmentKind,
+  LocalAttachment,
+} from '../data/chat-types';
+
+export type {
+  AttachmentNotice,
+  AttachmentProblem,
+  ChosenAttachment,
+} from '../data/attachment-upload';
+export type { AttachmentLinkInput, ChatAttachment, ChatAttachmentKind, LocalAttachment };
+
+/** What the photos, videos and files of an open chat need besides their messages. */
+export type AttachmentAccess = {
+  /** The addresses of photos and stills on screen, by `<attachment id>:<variant>`. */
+  links: Readonly<Record<string, string>>;
+  /** A picture behind one of them did not load. */
+  onBrokenLink: (item: AttachmentLinkInput) => void;
+  /** The address of a video, asked for as it is played; null where it cannot be had. */
+  onAskVideo: (attachmentId: string) => Promise<string | null>;
+  /** Saves a file on the device; done when the device has it, or when it was said that it has not. */
+  onSaveFile: (attachment: ChatAttachment) => Promise<void>;
+};
+
 // SCR-messages-id
 export type ThreadMessage = {
   message: MessageView;
+  localAttachment: LocalAttachment | null; // the photo, video or file as the device that sent it still holds it
   local: 'pending' | 'failed' | null; // an optimistic bubble not yet confirmed, or one whose send failed (L-optimistic-send)
   failureCode: ErrorCode | null;
   revealed: boolean; // a collapsed message the viewer chose to show, this visit only
@@ -27,12 +55,8 @@ export type ThreadMessage = {
 
 // SCR-messages-id
 export type ThreadToast =
-  | { seq: number; kind: 'photoOnly' } // a message holds a photo alone
-  | {
-      seq: number;
-      kind: 'upload';
-      copy: 'failed' | 'prepareFailed' | 'photoTooLarge' | 'unsupportedFormat' | 'photosBlocked';
-    } // common:device.upload.<copy>, or common:device.photos.blocked
+  | { seq: number; kind: 'attachment'; notice: AttachmentNotice } // what could not be taken into the bar
+  | { seq: number; kind: 'notSaved' } // a file did not reach the device
   | { seq: number; kind: 'error'; code: ErrorCode }; // errors:<code>
 
 // SCR-messages-id
@@ -41,25 +65,21 @@ export type ThreadViewModel = ViewState<{
   other: UserEntry;
   startMode: ConversationLookup['startMode']; // for a new pair: what the first message will create (E-MSG-13); 'not_allowed' gives composer.mode 'closed' with closedReason 'not_allowed'
   messages: Paged<ThreadMessage>; // oldest first for drawing; older pages load at the top
+  attachments: AttachmentAccess;
   seenMessageId: string | null; // the newest of one's own messages at or before otherLastReadId; null when a delivered message from the other member is newer than it, and in a request or a declined conversation
   composer: {
     mode: 'open' | 'request' | 'closed'; // 'request': an incoming request, answered with Accept and Decline
     closedReason: 'awaiting_reply' | 'not_allowed' | 'dms_paused' | 'suspended' | null;
-    canAttachPhoto: boolean; // false in a request and when Me.flags.uploadsOpen is off
+    canAttach: boolean; // a photo, a video or a file; false in a request and when Me.flags.uploadsOpen is off
     linksAllowed: boolean; // conversation.linksClickable; a typed link in a request is refused by the API (links_not_allowed)
     readDraft: () => string; // what is typed and not sent, asked for as a bar is drawn; '' while conversation is null (no draft is stored for a pair with no conversation)
-    attachment: {
-      previewUri: string;
-      status: 'ready' | 'uploading' | 'failed';
-      size: number | null; // bytes of what is sent; null until the photo is made ready
-      progress: number | null; // 0 to 1 while it uploads; null before the first byte
-    } | null;
+    attachment: ChosenAttachment | null;
     dragging: boolean; // a file is held over the window and the thread would take it
     sharing: SharedItem | null; // an item handed over by the picker of SCR-messages
     onDraftChange: (text: string) => void;
-    onPickPhoto: () => void;
-    onRetryAttachment: () => void; // the same prepared photo once more, under a new ticket
-    onRemoveAttachment: () => void;
+    onAttach: (kind: ChatAttachmentKind) => void;
+    onRetryAttachment: () => void; // what was stopped or did not go up, once more
+    onRemoveAttachment: () => void; // stops what is on its way, takes off anything else
     onSend: (text: string) => void;
     onAccept: () => void; // E-MSG-07
     onDecline: () => void; // E-MSG-08

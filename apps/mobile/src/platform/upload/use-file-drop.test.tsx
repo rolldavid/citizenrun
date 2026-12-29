@@ -86,6 +86,40 @@ afterEach(() => {
 });
 
 describe('useWindowFileDrop', () => {
+  it('a document goes to the page that takes documents, by its name, and a photo as before', async () => {
+    const onDrop = vi.fn<(outcome: PickOutcome) => void>();
+    const onFile = vi.fn();
+    const remember = vi.fn();
+    const { rerender } = renderHook(
+      (opts: { onFile?: typeof onFile }) =>
+        useWindowFileDrop({ enabled: true, onDrop, ...opts }, remember),
+      { initialProps: { onFile } as { onFile?: typeof onFile } },
+    );
+    const agenda = new File(['fixture'], 'Agenda.pdf', { type: 'application/pdf' });
+    fire(dragEvent('drop', { types: ['Files'], files: [agenda] }));
+    expect(onFile).toHaveBeenCalledWith({
+      kind: 'file',
+      previewUri: made[0],
+      name: 'Agenda.pdf',
+      mimeType: 'application/pdf',
+      fileSize: 7,
+    });
+    expect(remember).toHaveBeenCalledWith(made[0], agenda);
+    fire(dragEvent('drop', { types: ['Files'], files: [image('a.jpg')] }));
+    await waitFor(() => {
+      expect(onDrop).toHaveBeenCalledTimes(1);
+    });
+    expect(onDrop.mock.calls[0]?.[0].kind).toBe('picked');
+    expect(onFile).toHaveBeenCalledTimes(1);
+    // Where no page takes documents, one is what it was: nothing that can be used.
+    rerender({});
+    fire(dragEvent('drop', { types: ['Files'], files: [agenda] }));
+    await waitFor(() => {
+      expect(onDrop).toHaveBeenCalledTimes(2);
+    });
+    expect(onDrop.mock.calls[1]?.[0].kind).not.toBe('picked');
+  });
+
   describe('pasting', () => {
     function pasteEvent(files: File[], text = ''): Event {
       const event = new Event('paste', { cancelable: true });

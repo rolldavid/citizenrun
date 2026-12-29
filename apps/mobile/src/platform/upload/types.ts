@@ -1,4 +1,4 @@
-import type { UploadTicket } from '@citizenrun/shared';
+import type { UploadContentType, UploadTicket } from '@citizenrun/shared';
 
 import type { PermissionState } from '../shared';
 export type { PermissionState } from '../shared';
@@ -21,6 +21,22 @@ export type PickedVideo = {
   fileSize: number | null;
 };
 export type PickedMedia = PickedPhoto | PickedVideo;
+
+/** A document, as the device names it. Its name, type and size are what the device says, unchecked. */
+export type PickedFile = {
+  kind: 'file';
+  previewUri: string; // where it lies, for `send` alone: nothing draws it
+  name: string;
+  mimeType: string | null;
+  fileSize: number | null;
+};
+export type PickFileOutcome =
+  | { kind: 'picked'; item: PickedFile }
+  | { kind: 'cancelled' }
+  | { kind: 'failed'; code: UploadErrorCode };
+
+/** What a send needs to know of a file. */
+export type SendableFile = { previewUri: string; size: number; contentType: UploadContentType };
 
 export type PickOutcome =
   | { kind: 'picked'; items: readonly PickedMedia[]; truncated: boolean } // truncated: more than 10 photos were chosen; the first 10 are kept (D-175)
@@ -73,6 +89,8 @@ export type FileDropOptions = {
   enabled: boolean;
   onDrop: (outcome: PickOutcome) => void;
   pastes?: boolean;
+  /** A document dropped or pasted comes here. Without it every file is taken for a picture. */
+  onFile?: (file: PickedFile) => void;
   guards?: boolean;
 };
 
@@ -86,14 +104,20 @@ export interface UploadModule {
     item: PickedPhoto,
     opts: { crop: CropRect | null; signal?: AbortSignal },
   ): Promise<PrepareOutcome>;
-  /** Sends a prepared file under a ticket from E-UPL-01, reporting progress. */
+  /** Sends a prepared file, or a document as it is, under a ticket from E-UPL-01, reporting progress. */
   send(
-    file: PreparedFile,
+    file: SendableFile,
     ticket: UploadTicket,
     opts: { onProgress: (p: SendProgress) => void; signal: AbortSignal },
   ): Promise<SendOutcome>;
   /** Frees what picking and preparing made (cache files, blob URLs). Safe to call twice. */
-  release(items: readonly (PickedMedia | PreparedFile)[]): void;
+  release(items: readonly { previewUri: string }[]): void;
+
+  // PM-upload-chat
+  /** One video from the library. Inside the press on the web. */
+  pickVideo(): Promise<PickOutcome>;
+  /** One document of the device, of the given content types. Inside the press on the web. */
+  pickFile(contentTypes: readonly string[]): Promise<PickFileOutcome>;
 
   // PM-upload-post-media
   readonly captureSupported: boolean; // phones true: camera capture is app-only

@@ -23,6 +23,7 @@ const NAMES = [
   'threadPhotoProcessing',
   'threadPhotoBlocked',
   'threadPhoto',
+  'threadFiles',
   'threadRemoved',
   'threadCollapsed',
   'threadRevealed',
@@ -76,6 +77,7 @@ const MESSAGE_KEYS = [
   'collapsed',
   'removed',
   'body',
+  'attachment',
   'photo',
   'shared',
   'createdAt',
@@ -129,7 +131,7 @@ describe('the thread fixtures', () => {
     expect(dataOf(threadFixtures.threadNew)).toMatchObject({
       conversation: null,
       startMode: 'request',
-      composer: { mode: 'open', canAttachPhoto: false, linksAllowed: false },
+      composer: { mode: 'open', canAttach: false, linksAllowed: false },
     });
     expect(dataOf(threadFixtures.threadRequestIncoming).composer.mode).toBe('request');
     expect(dataOf(threadFixtures.threadAwaitingReply).composer.closedReason).toBe('awaiting_reply');
@@ -151,8 +153,8 @@ describe('the thread fixtures', () => {
     });
     expect(dataOf(threadFixtures.threadAttachmentFailed).toast).toEqual({
       seq: 1,
-      kind: 'upload',
-      copy: 'failed',
+      kind: 'attachment',
+      notice: 'onlyOne',
     });
     const long = dataOf(threadFixtures.threadLongText);
     expect(Array.from(long.messages.items[0]?.message.body ?? '')).toHaveLength(2_000);

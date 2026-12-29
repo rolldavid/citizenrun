@@ -9,9 +9,16 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 
+import {
+  AGENDA,
+  CHOSEN_FILE,
+  CHOSEN_VIDEO,
+  HALL,
+  WALK,
+  fixtureAccess,
+} from './attachments.fixtures';
 import { edgeOf, replyOf } from './room.build';
 import type {
-  ChatAttachment,
   RoomComposer,
   RoomEntry,
   RoomMember,
@@ -20,6 +27,7 @@ import type {
   RoomReady,
   RoomViewModel,
 } from './room.types';
+import type { ChosenAttachment } from './thread.types';
 
 // Invented rooms: a school board and a ward of Cedar Bend in the state ZZ, a group of neighbors and
 // people of the example domain. No real person, office or place appears.
@@ -91,40 +99,9 @@ function entry(view: RoomMessageView, more: Partial<RoomEntry> = {}): RoomEntry 
   };
 }
 
-const AGENDA: ChatAttachment = {
-  id: fixtureId(60),
-  kind: 'file',
-  state: 'ready',
-  name: 'Meeting agenda.pdf',
-  contentType: 'application/pdf',
-  sizeBytes: 184_000,
-  width: null,
-  height: null,
-  durationMs: null,
-  blurhash: null,
-};
-const HALL: ChatAttachment = {
-  ...AGENDA,
-  id: fixtureId(61),
-  kind: 'photo',
-  name: null,
-  contentType: 'image/webp',
-  sizeBytes: 420_000,
-  width: 1200,
-  height: 900,
-};
-const WALK: ChatAttachment = {
-  ...AGENDA,
-  id: fixtureId(62),
-  kind: 'video',
-  name: null,
-  contentType: 'video/mp4',
-  sizeBytes: 8_400_000,
-  width: 720,
-  height: 1280,
-  durationMs: 32_000,
-};
-const LINKS = { [`${HALL.id}:full`]: PLACEHOLDER_URI };
+const ACCESS = fixtureAccess({
+  links: { [`${HALL.id}:full`]: PLACEHOLDER_URI, [`${WALK.id}:poster`]: PLACEHOLDER_URI },
+});
 
 const SHARED_WARD: SharedItem = {
   type: 'office',
@@ -228,7 +205,7 @@ const roomMember: RoomMember = {
   show: { seq: 0, key: null },
   toEnd: 0,
   atEnd: true,
-  links: LINKS,
+  attachments: ACCESS,
   onNewest: noop,
   onQuote: noop,
   onOpenAuthor: noop,
@@ -242,7 +219,6 @@ const roomMember: RoomMember = {
   onReportMessage: noop,
   onReportRoom: noop,
   onToggleMute: noop,
-  onOpenFile: noop,
   onLeave: noop,
   leaving: false,
   onOpenGroup: null,
@@ -296,7 +272,13 @@ export const roomMessages = member({
     entry(message(50, '15:50', null, 'I moved away, but good luck.')),
     entry(
       own(51, '15:51', 'Thank you both.', {
-        replyTo: { messageId: fixtureId(99), position: null, author: null, text: null },
+        replyTo: {
+          messageId: fixtureId(99),
+          position: null,
+          author: null,
+          text: null,
+          attachment: null,
+        },
       }),
     ),
     entry(own(null, '15:52', 'Here is a word that waits.', { status: 'held' })),
@@ -311,6 +293,44 @@ export const roomMessages = member({
     }),
     entry(own(null, '15:55', 'Can somebody bring chairs?'), {
       local: { status: 'failed', errorCode: null, isReplyRefused: false },
+    }),
+  ],
+});
+
+function chosen(attachment: ChosenAttachment): RoomViewModel {
+  return member({ composer: { ...COMPOSER, attachment } });
+}
+export const roomFile = chosen(CHOSEN_FILE);
+export const roomVideo = chosen(CHOSEN_VIDEO);
+export const roomPreparing = chosen({ ...CHOSEN_VIDEO, status: 'preparing', progress: 0.3 });
+export const roomUploading = chosen({ ...CHOSEN_FILE, status: 'uploading', progress: 0.6 });
+export const roomWaiting = chosen({ ...CHOSEN_FILE, status: 'waiting' });
+export const roomStopped = chosen({ ...CHOSEN_VIDEO, status: 'stopped' });
+export const roomNotUploaded = chosen({
+  ...CHOSEN_FILE,
+  status: 'failed',
+  problem: 'uploads_paused',
+});
+export const roomRefused = chosen({
+  ...CHOSEN_FILE,
+  name: `${LONG_TEXT.officeTitle}.pdf`,
+  size: 31_000_000,
+  status: 'refused',
+  problem: 'tooLarge',
+});
+
+/** One's own that did not pass the check, and a file on its way. */
+export const roomBlocked = member({
+  entries: [
+    ...TALK.slice(-2),
+    entry(
+      own(null, '15:56', 'The sign-up sheet.', {
+        status: 'blocked',
+        attachment: { ...HALL, state: 'blocked' },
+      }),
+    ),
+    entry(own(null, '15:57', null, { attachment: { ...AGENDA, state: 'processing' } }), {
+      local: { status: 'pending', errorCode: null, isReplyRefused: false },
     }),
   ],
 });

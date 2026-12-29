@@ -136,15 +136,7 @@ function OpenBar({
       most={MESSAGE_BODY_MAX_CODE_POINTS}
       attach={composer.attach}
       onAttach={composer.onAttach}
-      attachment={
-        composer.attachment === null
-          ? null
-          : {
-              kind: 'photo',
-              name: null,
-              ...composer.attachment,
-            }
-      }
+      attachment={composer.attachment}
       onRetryAttachment={composer.onRetryAttachment}
       onRemoveAttachment={composer.onRemoveAttachment}
       over={

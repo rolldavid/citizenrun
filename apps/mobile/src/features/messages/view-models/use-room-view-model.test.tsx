@@ -18,6 +18,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { shareFake } from '@/test/platform/share';
+import { uploadFake } from '@/test/platform/upload';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { setScreenFocused } from '@/test/router';
@@ -1227,8 +1228,143 @@ describe('what a person does in a room', () => {
       member().onVisible([roomMessage(18).id, roomMessage(19).id]);
     });
     expect(asked('POST', '/v1/chat-attachments/links')).toHaveLength(1);
-    expect(member().links[`${roomMessage(20).id}:full`]).toBe(
+    expect(member().attachments.links[`${roomMessage(20).id}:full`]).toBe(
       `https://media.example.test/${roomMessage(20).id}`,
     );
+  });
+});
+
+describe('a photo, a video or a file in a room', () => {
+  const FILE = {
+    kind: 'file',
+    previewUri: 'blob:agenda',
+    name: 'Agenda.pdf',
+    mimeType: 'application/pdf',
+    fileSize: 184_000,
+  } as const;
+  const UPLOAD_ID = '01890000-0000-7000-8000-0000000072b1';
+  const PHOTOS_ONLY = {
+    can: true,
+    attachments: ['photo'],
+    links: true,
+    slowModeSeconds: 0,
+    nextAt: null,
+  } as const;
+
+  function withUploads(room: Partial<RoomView> = {}): void {
+    server = roomServer(3, room);
+    stub.use([
+      ...server.routes(),
+      {
+        method: 'POST',
+        path: '/v1/uploads',
+        reply: json(201, {
+          uploadId: UPLOAD_ID,
+          key: 'incoming/fixture/agenda',
+          method: 'POST',
+          url: 'http://store.test/upload',
+          fields: {},
+          headers: {},
+          maxBytes: 30_000_000,
+          expiresAt: '2026-12-29T12:10:00.000Z',
+        }),
+      },
+    ]);
+  }
+
+  it('goes by its upload and its name, once, and stands in the room at once', async () => {
+    withUploads();
+    const { member } = await open();
+    uploadFake.scriptPickFile({ kind: 'picked', item: FILE });
+    await run(() => {
+      member().composer.onAttach('file');
+    });
+    expect(member().composer.attachment).toMatchObject({ status: 'ready', name: 'Agenda.pdf' });
+    server.instead[`POST ${PATH}/messages`] = { kind: 'hang' };
+    await run(() => {
+      member().composer.onSend('');
+      member().composer.onSend('');
+    });
+    const sent = asked('POST', `${PATH}/messages`);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toMatchObject({ uploadId: UPLOAD_ID, fileName: 'Agenda.pdf' });
+    expect(member().composer.attachment).toBeNull();
+    expect(member().entries.at(-1)).toMatchObject({
+      local: { status: 'pending' },
+      message: { attachment: { kind: 'file', name: 'Agenda.pdf', sizeBytes: 184_000 } },
+    });
+    // Nobody can be asked yet for what the server has not seen.
+    expect(asked('POST', '/v1/chat-attachments/links')).toEqual([]);
+  });
+
+  it('waits until it has gone up, and takes the place of a shared thing', async () => {
+    withUploads();
+    setPendingShare({ type: 'office', office: fixtureOfficeSummary() });
+    addressPendingShare({ conversationId: ROOM_ID });
+    const { member } = await open();
+    expect(member().composer.sharing).not.toBeNull();
+    queryClientFake.setOnline(false);
+    await run(() => {
+      uploadFake.emitFile(FILE);
+    });
+    expect(member().composer.sharing).toBeNull();
+    expect(member().composer.attachment?.status).toBe('waiting');
+    await run(() => {
+      member().composer.onSend('With words.');
+    });
+    expect(asked('POST', `${PATH}/messages`)).toEqual([]);
+  });
+
+  it('takes only what the room takes, also from a drop', async () => {
+    withUploads({ send: { ...PHOTOS_ONLY, attachments: ['photo'] } });
+    const { member, data } = await open();
+    expect(member().composer.attach).toEqual(['photo']);
+    await run(() => {
+      uploadFake.emitFile(FILE);
+    });
+    expect(member().composer.attachment).toBeNull();
+    expect(data().toast).toMatchObject({ kind: 'error', code: 'attachment_not_allowed' });
+    expect(asked('POST', '/v1/uploads')).toEqual([]);
+  });
+
+  it('is not taken where nothing can be written, nor by a room that another page covers', async () => {
+    withUploads({ send: { can: false, reason: 'paused', until: null } });
+    const closed = await open();
+    expect(uploadFake.drop()).toEqual({ enabled: false, pastes: true, guards: true });
+    closed.unmount();
+    withUploads();
+    await open();
+    expect(uploadFake.drop()?.enabled).toBe(true);
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(uploadFake.drop()).toEqual({ enabled: false, pastes: true, guards: false });
+  });
+
+  it('is saved at a press, and says so where that did not work', async () => {
+    withUploads();
+    const { member, data } = await open();
+    const file = {
+      id: UPLOAD_ID,
+      kind: 'file',
+      state: 'ready',
+      name: 'Agenda.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: 184_000,
+      width: null,
+      height: null,
+      durationMs: null,
+      blurhash: null,
+    } as const;
+    await run(() => {
+      void member().attachments.onSaveFile(file);
+    });
+    expect(shareFake.saved()).toMatchObject([{ fileName: 'Agenda.pdf' }]);
+    expect(data().toast).toBeNull();
+    shareFake.scriptSave(false);
+    await run(() => {
+      void member().attachments.onSaveFile(file);
+    });
+    expect(data().toast).toMatchObject({ kind: 'notSaved' });
   });
 });

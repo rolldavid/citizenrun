@@ -9,29 +9,14 @@ import { liveKeys } from '@/lib/realtime/query-keys';
 import { holdSession } from '@/lib/session-generation';
 import { busyFor } from '@/lib/when-free';
 
-import type {
-  ChatAttachmentKind,
-  RoomMessageInput,
-  RoomMessageView,
-  RoomReply,
-} from './chat-types';
+import type { LocalAttachment, RoomMessageInput, RoomMessageView, RoomReply } from './chat-types';
+import { noteSent, releaseLocalFile } from './local-files';
 import { roomRequests } from './room-requests';
 import { withSent } from './room-window';
-import { releaseLocalPhoto } from './use-message-photo';
 import { changeRoom, changeWindow, roomKeys } from './room-store';
 
 // What one writes into a room is drawn from its mutation until the server has answered. Its text
 // lives in the mutation's variables alone, and reaches no log and no error report.
-
-/** What goes with a message, as the device holds it. */
-export type LocalAttachment = {
-  kind: ChatAttachmentKind;
-  name: string | null;
-  uri: string | null;
-  size: number;
-  width: number | null;
-  height: number | null;
-};
 
 /** One message on its way. `input.sendKey` stays the same for every try, so it is stored once. */
 export type RoomSend = {
@@ -117,7 +102,7 @@ export function forgetArrived(client: QueryClient, messages: readonly RoomMessag
     const failed = failedSends(client, sendKey);
     if (failed.length === 0) continue;
     for (const mutation of failed) client.getMutationCache().remove(mutation);
-    releaseLocalPhoto(sendKey);
+    noteSent(sendKey);
   }
 }
 
@@ -158,13 +143,13 @@ export function useRoomSends(roomId: string): RoomSends {
     // One that failed stays until it is sent again or dropped.
     gcTime: Infinity,
     onSuccess: (message, { roomId: id, input }) => {
+      noteSent(input.sendKey);
       stored(client, id, message);
-      releaseLocalPhoto(input.sendKey);
     },
     onError: (error, { roomId: id, input }) => {
       if (error instanceof SessionOverError) {
-        // It went with its session, and the photo it held goes too.
-        releaseLocalPhoto(input.sendKey);
+        // It went with its session, and what it held goes too.
+        releaseLocalFile(input.sendKey);
         return;
       }
       // Whether one may write may have changed.
@@ -200,7 +185,7 @@ export function useRoomSends(roomId: string): RoomSends {
       },
       discard: (sendKey) => {
         drop(sendKey);
-        releaseLocalPhoto(sendKey);
+        releaseLocalFile(sendKey);
       },
     }),
     [begin, drop],

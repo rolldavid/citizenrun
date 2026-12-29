@@ -139,6 +139,7 @@ export type * from './schemas/messages.ts';
 // The rooms' shapes, as types only.
 export type * from './schemas/discussions.ts';
 export type * from './schemas/rooms.ts';
+export type * from './schemas/attachments.ts';
 export type * from './schemas/room-messages.ts';
 export type * from './schemas/chats.ts';
 export type * from './schemas/groups.ts';

@@ -17,6 +17,7 @@ import type { RoomEntry, RoomMember } from '../view-models/room.types';
 
 import { BubbleAnchor } from './bubble-anchor';
 import type { BubbleRefs } from './bubble-anchor';
+import { keepClips } from './clips';
 import { useInboxT } from './inbox-t';
 import type { RoomRow } from './present-room';
 import { THREAD_COLUMN } from './thread-column';
@@ -124,6 +125,7 @@ export function RoomList({
   );
   const onVisibleRows = useCallback(
     (keys: readonly string[]): void => {
+      keepClips(keys);
       onVisible(keys.filter((key) => bubbles.has(key)));
     },
     [onVisible, bubbles],

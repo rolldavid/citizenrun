@@ -32,13 +32,12 @@ import {
 import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 import { storage } from '@/platform/storage';
-import { upload } from '@/platform/upload';
-import type { PickOutcome } from '@/platform/upload';
 
+import { localFileOf } from '../data/local-files';
 import { useConversationActions } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
-import { useMessagePhoto } from '../data/use-message-photo';
-import type { PhotoToast } from '../data/use-message-photo';
+import type { ChosenAttachment } from '../data/attachment-upload';
+import type { ChatAttachmentKind } from '../data/chat-types';
 import {
   invalidateConversationLists,
   useLocalSends,
@@ -49,6 +48,7 @@ import { useStartConversation } from '../data/use-start-conversation';
 import { useConversation, useThreadMessages } from '../data/use-thread';
 
 import { pagedStatus, sharingRef, userEntryFor } from './inbox.build';
+import { pictureOf } from './room.build';
 import {
   composerState,
   confirmedMessages,
@@ -62,14 +62,16 @@ import {
 } from './thread.build';
 import type { ComposerState, ThreadBinders } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
+import { useChatFiles } from './use-chat-files';
+import type { FilesNotice } from './use-chat-files';
 
 /** An unsent text is written this long after typing stops (L-optimistic-send). */
 export const DRAFT_WRITE_DELAY_MS = 500;
 
-type ToastInput =
-  | { kind: 'photoOnly' }
-  | Omit<Extract<ThreadToast, { kind: 'upload' }>, 'seq'>
-  | Omit<Extract<ThreadToast, { kind: 'error' }>, 'seq'>;
+type ToastInput = FilesNotice;
+
+const ALL_KINDS: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
+const NO_KINDS: readonly ChatAttachmentKind[] = [];
 
 /** The state of one thread on screen; all of it starts again when the route's id changes. */
 type ThreadLocal = {
@@ -138,6 +140,7 @@ type Latest = {
   appFocused: boolean;
   composer: ComposerState;
   sharing: SharedItem | null;
+  chosen: ChosenAttachment | null;
   otherId: string | null;
 };
 
@@ -198,19 +201,12 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     },
     [updateThread],
   );
-  const showPhotoToast = useCallback(
-    (toast: PhotoToast) => {
-      showToast(toast);
-    },
-    [showToast],
-  );
   const showFailure = useCallback(
     (error: unknown) => {
       showToast({ kind: 'error', code: failureCode(readApiFailure(error)) });
     },
     [showToast],
   );
-  const photo = useMessagePhoto(showPhotoToast);
 
   // A block closes the thread once E-USR-07 has answered; the overlay shows its toast first.
   const blockStatus = block.status;
@@ -258,6 +254,20 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const thread = hasData && base.initialNewestId === null ? { ...base, initialNewestId } : base;
   if (thread !== stored) setStored(thread);
 
+  const dropSharing = useCallback(() => {
+    updateThread((current) => ({ ...current, sharing: null }));
+  }, [updateThread]);
+  // A thread under another one in the stack stays drawn: the one in front alone hears of files.
+  const inFront = useIsFocused();
+  const files = useChatFiles({
+    isRoom: false,
+    kinds: hasData && composer.canAttach ? ALL_KINDS : NO_KINDS,
+    inFront,
+    onChoose: dropSharing,
+    onNotice: showToast,
+  });
+  const { chosen, handOff, onSeen } = files;
+
   // The values the callbacks read; written after each render.
   const latest = useRef<Latest>({
     conversationId,
@@ -267,6 +277,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     appFocused,
     composer,
     sharing: thread.sharing,
+    chosen,
     otherId: other?.id ?? null,
   });
   useEffect(() => {
@@ -278,6 +289,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       appFocused,
       composer,
       sharing: thread.sharing,
+      chosen,
       otherId: other?.id ?? null,
     };
   });
@@ -340,9 +352,22 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     maybeMarkRead();
   }, [confirmed, conversation, appFocused, maybeMarkRead]);
 
+  // The stills of videos on screen, and of those that were made ready while nothing moved.
+  const showPictures = useCallback(() => {
+    const entries = latest.current.confirmed.map(({ id, isOwn, attachment = null }) => ({
+      key: id,
+      picture: pictureOf(attachment, isOwn ? localFileOf(id) : null),
+    }));
+    onSeen(entries, visibleIds.current);
+  }, [onSeen]);
+  useEffect(() => {
+    showPictures();
+  }, [confirmed, showPictures]);
+
   const onVisibleChange = useCallback(
     (visibleMessageIds: readonly string[]) => {
       visibleIds.current = new Set(visibleMessageIds);
+      showPictures();
       if (conversationId !== null) {
         const parts = pageReads();
         if (parts !== null) parts.showMessages(client, conversationId, visibleMessageIds);
@@ -357,7 +382,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       }
       maybeMarkRead();
     },
-    [client, conversationId, maybeMarkRead],
+    [client, conversationId, maybeMarkRead, showPictures],
   );
 
   // The open thread (L-realtime-dispatch): while this screen is the one in front, the poll and the
@@ -406,19 +431,10 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       : readDraft(conversationId);
   }, [conversationId]);
 
-  const handOff = photo.handOff;
-  const pick = photo.pick;
-  const removePhoto = photo.remove;
-  const attachment = photo.attachment;
-  const attachmentRef = useRef(attachment);
-  useEffect(() => {
-    attachmentRef.current = attachment;
-  });
-
   const onSend = useCallback(
     (text: string) => {
       const current = latest.current;
-      const held = attachmentRef.current;
+      const held = current.chosen;
       if (current.composer.mode !== 'open' || current.otherId === null) return;
       const body = text.trim();
       if (held !== null && held.status !== 'ready') return;
@@ -426,11 +442,18 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const id = newId(); // once per tap, kept for every retry
       const hand = held === null ? null : handOff(id);
+      // Sent by a press just before this one.
+      if (held !== null && hand === null) return;
       const shared = hand === null ? sharingRef(current.sharing) : null;
       const input: MessageInput = {
         id,
         ...(body === '' ? {} : { body }),
-        ...(hand === null ? {} : { uploadKey: hand.uploadKey }),
+        ...(hand === null
+          ? {}
+          : hand.kind === 'photo'
+            ? { uploadKey: hand.uploadKey }
+            : { attachmentUploadId: hand.uploadId }),
+        ...(hand?.name == null ? {} : { fileName: hand.name }),
         ...(shared === null ? {} : { shared }),
       };
       const variables: LocalSend = {
@@ -438,7 +461,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
         recipientId: current.otherId,
         input,
         local: {
-          photo: hand === null ? null : { uri: hand.uri, width: hand.width, height: hand.height },
+          attachment: hand,
           sharing: hand === null ? current.sharing : null,
         },
       };
@@ -448,41 +471,6 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     },
     [handOff, sender, starter, updateThread],
   );
-
-  const onPickPhoto = useCallback(() => {
-    if (!latest.current.composer.canAttachPhoto) return;
-    updateThread((current) => ({ ...current, sharing: null }));
-    // At once, inside the press: the web picker needs the person's gesture.
-    pick();
-  }, [pick, updateThread]);
-
-  // On a computer a photo can be dropped on the thread or pasted into it as well. A thread that takes
-  // words alone takes neither, and a file dropped there does not carry the page away.
-  const takePhoto = photo.take;
-  const onDrop = useCallback(
-    (outcome: PickOutcome) => {
-      if (!latest.current.composer.canAttachPhoto) return;
-      updateThread((current) => ({ ...current, sharing: null }));
-      takePhoto(outcome);
-    },
-    [takePhoto, updateThread],
-  );
-  // A thread under another one in the stack stays drawn: the one in front alone hears of files.
-  const inFront = useIsFocused();
-  const { dragging } = upload.useFileDrop({
-    enabled: inFront && hasData && composer.canAttachPhoto,
-    onDrop,
-    pastes: true,
-    guards: inFront,
-  });
-
-  const onRemoveAttachment = useCallback(() => {
-    if (attachmentRef.current !== null) {
-      removePhoto();
-      return;
-    }
-    updateThread((current) => ({ ...current, sharing: null }));
-  }, [removePhoto, updateThread]);
 
   const setAnswering = useCallback(
     (answering: ThreadLocal['answering']) => {
@@ -610,17 +598,18 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       onEndReached,
       onRetryMore,
     },
+    attachments: files.access,
     seenMessageId: seenMessageIdFor(conversation, confirmed),
     composer: {
       ...composer,
       readDraft: readUnsent,
-      attachment,
-      dragging,
+      attachment: chosen,
+      dragging: files.dragging,
       sharing: thread.sharing,
       onDraftChange,
-      onPickPhoto,
-      onRetryAttachment: photo.retry,
-      onRemoveAttachment,
+      onAttach: files.onAttach,
+      onRetryAttachment: files.onRetry,
+      onRemoveAttachment: chosen === null ? dropSharing : files.onTakeOff,
       onSend,
       onAccept,
       onDecline,

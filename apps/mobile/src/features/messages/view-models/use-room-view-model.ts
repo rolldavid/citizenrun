@@ -18,18 +18,10 @@ import {
   viewStateOf,
 } from '@/lib/view-models/query';
 import { userHref } from '@/lib/view-models/user-href';
-import { links as deviceLinks } from '@/platform/links';
 import { push } from '@/platform/push';
 import { share } from '@/platform/share';
 
-import type {
-  AttachmentLinkInput,
-  ChatAttachment,
-  ChatAttachmentKind,
-  RoomMessageView,
-  RoomReply,
-} from '../data/chat-types';
-import { linkOf, useAttachmentLinks } from '../data/use-attachment-links';
+import type { ChatAttachmentKind, RoomMessageView, RoomReply } from '../data/chat-types';
 import { dropDraft, useDraftWriter } from '../data/use-draft';
 import { isGone } from '../data/room-window';
 import { useRoomAccess, useRoomMessages } from '../data/use-room';
@@ -44,15 +36,22 @@ import {
   keyOf,
   newestSeen,
   nextAtOf,
-  photosOf,
+  pictureOf,
   recordHrefOf,
   replyOf,
   roomEntries,
-  samePhotos,
 } from './room.build';
 import type { GroupEntry } from './group.types';
-import type { RoomComposer, RoomMember, RoomOutside, RoomToast, RoomViewModel } from './room.types';
+import type {
+  RoomComposer,
+  RoomEntry,
+  RoomMember,
+  RoomOutside,
+  RoomToast,
+  RoomViewModel,
+} from './room.types';
 import { messageIdTime } from './thread.build';
+import { useChatFiles } from './use-chat-files';
 
 const NOTHING: ReadonlySet<string> = new Set();
 const NO_KINDS: readonly ChatAttachmentKind[] = [];
@@ -63,6 +62,13 @@ type ToastInput = RoomToast extends infer T
     ? Omit<T, 'seq'>
     : never
   : never;
+
+function pictureAt({ key, message, localAttachment }: RoomEntry): {
+  key: string;
+  picture: ReturnType<typeof pictureOf>;
+} {
+  return { key, picture: pictureOf(message.attachment, localAttachment) };
+}
 
 function nothing(): void {
   // Nothing to ask again: the address names no room.
@@ -115,8 +121,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const [sharing, setSharing] = useState<SharedItem | null>(null);
   const [show, setShow] = useState<RoomMember['show']>({ seq: 0, key: null });
   const [toEnd, setToEnd] = useState(0);
-  const [photos, setPhotos] = useState<readonly AttachmentLinkInput[]>([]);
-  const links = useAttachmentLinks(photos);
   const [busy, setBusy] = useState<'leaving' | 'joining' | null>(null);
   const [justLeft, setJustLeft] = useState(false);
   const [group, setGroup] = useState<{ seq: number; open: boolean; entry: GroupEntry } | null>(
@@ -147,10 +151,22 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
 
   const closed = room === null ? null : closedOf(room, me?.status === 'suspended');
 
+  const dropSharing = useCallback(() => {
+    setSharing(null);
+  }, []);
+  const files = useChatFiles({
+    isRoom: true,
+    kinds: room?.send.can === true && closed === null ? room.send.attachments : NO_KINDS,
+    inFront,
+    onChoose: dropSharing,
+    onNotice: showToast,
+  });
+  const { chosen, handOff, onSeen } = files;
+
   // The values the callbacks read, as of the last render.
-  const latest = useRef({ room, window, entries, replyTo, sharing, atEnd, closed });
+  const latest = useRef({ room, window, entries, replyTo, sharing, atEnd, closed, chosen });
   useEffect(() => {
-    latest.current = { room, window, entries, replyTo, sharing, atEnd, closed };
+    latest.current = { room, window, entries, replyTo, sharing, atEnd, closed, chosen };
   });
 
   // While the room is in front the push filter and the marks apply to it.
@@ -165,14 +181,18 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const onVisible = useCallback(
     (keys: readonly string[]) => {
       visible.current = new Set(keys);
-      setPhotos((held) => samePhotos(held, photosOf(latest.current.entries, visible.current)));
+      onSeen(latest.current.entries.map(pictureAt), visible.current);
       markSeen();
     },
-    [markSeen],
+    [markSeen, onSeen],
   );
   useEffect(() => {
     markSeen();
   }, [entries, atEnd, markSeen]);
+  // What came, or was made ready, may stand where nothing has moved.
+  useEffect(() => {
+    onSeen(entries.map(pictureAt), visible.current);
+  }, [entries, onSeen]);
   useFocusEffect(
     useCallback(() => {
       liveThread.set(roomId);
@@ -255,11 +275,15 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     (text: string) => {
       const now = latest.current;
       const body = text.trim();
-      const shared = sharedRef(now.sharing);
       if (now.room === null || now.closed !== null) return;
-      if (body === '' && shared === null) return;
+      if (now.chosen !== null && now.chosen.status !== 'ready') return;
+      const shared = now.chosen === null ? sharedRef(now.sharing) : null;
+      if (body === '' && shared === null && now.chosen === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const sendKey = newId(); // once for each message, and the same for every try
+      const taken = now.chosen === null ? null : handOff(sendKey);
+      // Sent by a press just before this one.
+      if (now.chosen !== null && taken === null) return;
       sender.send({
         roomId,
         input: {
@@ -267,13 +291,15 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
           epoch: now.room.epoch,
           ...(body === '' ? {} : { body }),
           ...(now.replyTo === null ? {} : { replyToId: now.replyTo.id }),
+          ...(taken === null ? {} : { uploadId: taken.uploadId }),
+          ...(taken?.name == null ? {} : { fileName: taken.name }),
           ...(shared === null ? {} : { shared }),
         },
         local: {
           sentAt: messageIdTime(sendKey),
           replyTo: now.replyTo === null ? null : replyOf(now.replyTo),
-          shared: now.sharing,
-          attachment: null,
+          shared: taken === null ? now.sharing : null,
+          attachment: taken,
         },
       });
       dropDraft(roomId);
@@ -282,7 +308,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       setSharing(null);
       goToNewest(true);
     },
-    [goToNewest, roomId, sender],
+    [goToNewest, handOff, roomId, sender],
   );
 
   const onReply = useCallback((messageId: string | null) => {
@@ -309,18 +335,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       });
     },
     [showToast],
-  );
-  const onOpenFile = useCallback(
-    ({ id }: ChatAttachment) => {
-      linkOf(id)
-        .then(async (url) => {
-          if (url === null || (await deviceLinks.openIssuedUrl(url)) !== 'opened') {
-            showToast({ kind: 'error', code: 'unavailable' });
-          }
-        })
-        .catch(showFailure);
-    },
-    [showFailure, showToast],
   );
   const onRemove = useCallback(
     (messageId: string) => {
@@ -449,21 +463,18 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       !sends.some(({ send, status }) => status === 'error' && send.input.sendKey === lastSent.key);
     const composer: RoomComposer = {
       closed,
-      // No upload serves a room yet, so the bar offers none, whatever the server would take.
-      attach: NO_KINDS,
+      attach: room.send.can ? room.send.attachments : NO_KINDS,
       nextAt: nextAtOf(room, wasSent ? lastSent.at : null),
       readDraft,
       onDraftChange,
       replyTo,
       onReply,
       sharing,
-      attachment: null,
-      dragging: false,
-      onAttach: nothing,
-      onRetryAttachment: nothing,
-      onRemoveAttachment: () => {
-        setSharing(null);
-      },
+      attachment: chosen,
+      dragging: files.dragging,
+      onAttach: files.onAttach,
+      onRetryAttachment: files.onRetry,
+      onRemoveAttachment: chosen === null ? dropSharing : files.onTakeOff,
       onSend,
     };
     const data: RoomMember = {
@@ -480,7 +491,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       show,
       toEnd,
       atEnd,
-      links,
+      attachments: files.access,
       onNewest,
       onQuote,
       onOpenAuthor,
@@ -494,7 +505,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       onReportMessage,
       onReportRoom,
       onToggleMute,
-      onOpenFile,
       onLeave,
       leaving: busy === 'leaving',
       onOpenGroup: room.kind === 'group' ? onOpenGroup : null,

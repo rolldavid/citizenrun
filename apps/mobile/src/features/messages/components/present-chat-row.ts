@@ -110,11 +110,17 @@ type LastMessage = NonNullable<ConversationView['lastMessage']>;
 
 function requestText(last: LastMessage, t: TFunction): string {
   if (last.hidden && !last.removed) return t('messages:preview.hidden');
-  const sent = last.kind === 'photo' ? 'photo' : last.kind === 'shared' ? last.sharedType : null;
+  const sent =
+    last.attachment ??
+    (last.kind === 'photo' ? 'photo' : last.kind === 'shared' ? last.sharedType : null);
   if (last.removed || (sent === null && last.preview === null)) {
     return t('common:ui.message.removed');
   }
-  return sent === null ? (last.preview ?? '') : sentWords(sent, t);
+  if (sent === null) return last.preview ?? '';
+  // The words that go with a video or a file say more than what it is.
+  return last.attachment !== undefined && last.preview !== null && last.preview !== ''
+    ? last.preview
+    : sentWords(sent, t);
 }
 
 /** A message request: the person who asks, with the handle, and the first words. */

@@ -801,15 +801,14 @@ describe('ThreadScreenView', () => {
     expect(onRetryAttachment).toHaveBeenCalledTimes(1);
   });
 
-  it('the photo button picks a photo, where photos can be sent', async () => {
-    const onPickPhoto = vi.fn();
-    await drawView(<ThreadScreenView vm={withComposer('threadActive', { onPickPhoto })} />);
+  it('"+" asks for what is chosen, where something can be sent', async () => {
+    const onAttach = vi.fn();
+    await drawView(<ThreadScreenView vm={withComposer('threadActive', { onAttach })} />);
     fireEvent.click(await screen.findByTestId('messages.attach'));
-    expect(onPickPhoto).toHaveBeenCalledTimes(1);
+    fireEvent.click(await screen.findByTestId('messages.attach-menu-file'));
+    expect(onAttach.mock.calls).toEqual([['file']]);
     await drawView(
-      <ThreadScreenView
-        vm={withComposer('threadActive', { onPickPhoto, canAttachPhoto: false })}
-      />,
+      <ThreadScreenView vm={withComposer('threadActive', { onAttach, canAttach: false })} />,
     );
     expect(await field()).toBeTruthy();
     expect(screen.queryByTestId('messages.attach')).toBeNull();
@@ -861,7 +860,9 @@ describe('ThreadScreenView', () => {
     await draw('threadPhotoProcessing');
     expect(screen.getByText('Processing')).toBeTruthy();
     await draw('threadPhotoBlocked');
-    expect(screen.getByText('This photo could not be sent.')).toBeTruthy();
+    expect(
+      screen.getByText('This photo did not pass our check, so your message was not sent.'),
+    ).toBeTruthy();
     await draw('threadRemoved');
     expect(screen.getAllByText('Message removed')).toHaveLength(2);
     await draw('threadSharedUnavailable');
@@ -1096,17 +1097,17 @@ describe('ThreadScreenView', () => {
   it('toasts once per seq', async () => {
     const view = await drawView(<ThreadScreenView vm={fixture('threadAttachmentFailed')} />);
     expect(toasts.show.mock.calls).toEqual([
-      [{ kind: 'error', text: "The upload didn't finish." }],
+      [{ kind: 'warning', text: 'A message holds one photo, video or file.' }],
     ]);
     // The same message drawn again is not said again.
     view.rerender(at(withData('threadAttachmentFailed', {})));
     expect(toasts.show).toHaveBeenCalledTimes(1);
     // A new one is.
-    view.rerender(at(withData('threadAttachmentFailed', { toast: { seq: 2, kind: 'photoOnly' } })));
+    view.rerender(at(withData('threadAttachmentFailed', { toast: { seq: 2, kind: 'notSaved' } })));
     expect(toasts.show).toHaveBeenCalledTimes(2);
     expect(toasts.show).toHaveBeenLastCalledWith({
-      kind: 'warning',
-      text: 'Messages can hold a photo, not a video.',
+      kind: 'error',
+      text: 'The file could not be saved. Try again.',
     });
     view.rerender(
       at(
@@ -1122,12 +1123,12 @@ describe('ThreadScreenView', () => {
     view.rerender(
       at(
         withData('threadAttachmentFailed', {
-          toast: { seq: 4, kind: 'upload', copy: 'photosBlocked' },
+          toast: { seq: 4, kind: 'attachment', notice: 'photosBlocked' },
         }),
       ),
     );
     expect(toasts.show).toHaveBeenLastCalledWith({
-      kind: 'error',
+      kind: 'warning',
       text: 'Photo access is off for this app. Allow it in Settings to choose photos.',
     });
     expect(toasts.show).toHaveBeenCalledTimes(4);

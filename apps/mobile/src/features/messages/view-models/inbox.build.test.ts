@@ -32,7 +32,7 @@ function conversation(
   n: number,
   other: UserSummary,
   state: ConversationView['state'] = 'active',
-): ConversationView {
+): ConversationPage['items'][number] {
   return {
     id: id(200 + n),
     other,
@@ -50,7 +50,10 @@ function conversation(
   };
 }
 
-function page(items: ConversationView[], nextCursor: string | null = null): ConversationPage {
+function page(
+  items: ConversationPage['items'],
+  nextCursor: string | null = null,
+): ConversationPage {
   return { items, nextCursor };
 }
 

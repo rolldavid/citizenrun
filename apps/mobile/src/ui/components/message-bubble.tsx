@@ -17,6 +17,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { motion, useOncePerItem, useReducedMotion, useRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
+import { mediaShape } from '@/ui/media-shape';
 import { gesture, radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -40,11 +41,16 @@ export type MessageBubbleProps = {
     height: number | null;
     blurhash: string | null;
     alt: string;
+    /** It is kept in memory alone, and nothing of it on the device. */
+    isPrivate?: boolean;
+    /** Its address opens nothing any more. */
+    onBroken?: () => void;
   } | null;
   /** A C-SharedItemCard. */
   shared: ReactElement | null;
-  /** A file or a video, drawn by the caller. */
+  /** A file or a video, drawn by the caller: a card of its own width, or a picture of a shape. */
   attachment?: ReactElement | null;
+  attachmentShape?: ReturnType<typeof mediaShape> | null;
   /**
    * Who wrote it, over the first of several messages by one person in a room of many; with an
    * address the name leads there.
@@ -127,7 +133,6 @@ const QUOTE: ViewStyle = {
   borderLeftWidth: rule.control,
   marginBottom: space.x1,
 };
-const PORTRAIT = 4 / 5;
 const SQUARE = 1;
 const QUOTED_LINES = 2;
 const AUTHOR: ViewStyle = { paddingHorizontal: space.x3, paddingTop: space.x1 };
@@ -152,8 +157,8 @@ type Action = { name: string; label: string; run: () => void };
 /**
  * C-MessageBubble: one message of a thread. A photo, a shared item's card and the text stand one
  * under the other at the sender's side: theirs at the start, a raised surface bubble; yours at the
- * end, on the brand color. A photo is a block of its own with square corners, 4 to 5 or square, and
- * is never inside a bubble, masked or covered. A message on its way says so under it; one that
+ * end, on the brand color. A photo is a block of its own with square corners, in its own shape from
+ * the start, and is never inside a bubble, masked or covered. A message on its way says so under it; one that
  * failed says why, with the buttons that send it again or drop it; a photo being made ready is a
  * skeleton of its shape; a message that could not be sent, one that was removed and one that is
  * hidden are each a sentence. Links in the text can be pressed only where the caller says so. A
@@ -168,6 +173,7 @@ export function MessageBubble({
   photo,
   shared,
   attachment = null,
+  attachmentShape = null,
   author = null,
   quote = null,
   inside = [],
@@ -334,7 +340,8 @@ export function MessageBubble({
     });
   }
   if (whole && photo !== null) {
-    const portrait = photo.width !== null && photo.height !== null && photo.height > photo.width;
+    const { aspectRatio, maxWidth } = mediaShape(photo.width, photo.height);
+    const { onBroken } = photo;
     parts.push({
       key: 'photo',
       part: held(
@@ -342,7 +349,7 @@ export function MessageBubble({
           style={[
             PHOTO,
             {
-              aspectRatio: portrait ? PORTRAIT : SQUARE,
+              aspectRatio,
               borderColor: theme.color.ruleSoft,
               backgroundColor: averageColor(photo.blurhash) ?? theme.color.well,
             },
@@ -359,16 +366,28 @@ export function MessageBubble({
               alt={photo.alt}
               accessibilityLabel={photo.alt}
               style={FILL}
+              {...(photo.isPrivate === true ? { cachePolicy: 'memory' as const } : {})}
+              {...(onBroken === undefined
+                ? {}
+                : {
+                    onError: () => {
+                      onBroken();
+                    },
+                  })}
             />
           </Suspense>
         </View>,
-        PHOTO_BLOCK,
+        { ...PHOTO_BLOCK, maxWidth },
         'photo-hold',
       ),
     });
   }
   if (whole && attachment !== null) {
-    parts.push({ key: 'attachment', part: held(attachment, CARD_BLOCK, 'attachment-hold') });
+    const room =
+      attachmentShape === null
+        ? CARD_BLOCK
+        : { ...PHOTO_BLOCK, maxWidth: attachmentShape.maxWidth };
+    parts.push({ key: 'attachment', part: held(attachment, room, 'attachment-hold') });
   }
   if (whole && shared !== null) {
     parts.push({
@@ -414,6 +433,17 @@ export function MessageBubble({
       part: (
         <View style={[BLOCKED, TEXT_BLOCK, { backgroundColor: theme.color.well }]}>
           <Text role="caption">{statusText ?? ''}</Text>
+          {onDiscard === undefined ? null : (
+            <View style={BUTTONS_IN_BUBBLE}>
+              <Button
+                variant="secondary"
+                size="sm"
+                label={t('ui.message.discard')}
+                testID={`${testID}-discard`}
+                onPress={onDiscard}
+              />
+            </View>
+          )}
         </View>
       ),
     });
@@ -560,7 +590,7 @@ export function MessageBubble({
     ...(state === 'failed' && onRetry !== undefined
       ? [{ name: 'retry', label: t('ui.message.retry'), run: onRetry }]
       : []),
-    ...(state === 'failed' && onDiscard !== undefined
+    ...((state === 'failed' || state === 'blocked') && onDiscard !== undefined
       ? [{ name: 'discard', label: t('ui.message.discard'), run: onDiscard }]
       : []),
     ...(state === 'collapsed' && onReveal !== undefined

@@ -1,4 +1,9 @@
-import type { ChatAttachment, ChatKind } from '@citizenrun/shared';
+import type {
+  AttachmentLinksBody,
+  AttachmentLinksResponse,
+  ChatAttachment,
+  ChatKind,
+} from '@citizenrun/shared';
 
 export type {
   ChatAttachment,
@@ -16,8 +21,19 @@ export type {
 export type ChatsFilter = 'all' | ChatKind;
 export type ChatAttachmentKind = ChatAttachment['kind'];
 
-// The addresses of what is attached, until the shared schemas carry them.
+/** What goes with a message, as the device that sent it holds it. */
+export type LocalAttachment = {
+  kind: ChatAttachmentKind;
+  /** Of a file alone. */
+  name: string | null;
+  contentType: string;
+  uri: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+};
 
 /** `full`: the thing itself. `thumb` a smaller photo, `poster` the still of a video. */
-export type AttachmentLinkInput = { attachmentId: string; variant: 'full' | 'thumb' | 'poster' };
-export type AttachmentLink = AttachmentLinkInput & { url: string; expiresAt: string };
+export type AttachmentLinkInput = AttachmentLinksBody['items'][number];
+export type AttachmentLink = AttachmentLinksResponse['links'][number];

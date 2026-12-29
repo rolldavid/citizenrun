@@ -38,6 +38,7 @@ function entry(serial: number, createdAt: string): ThreadMessage {
   };
   return {
     message,
+    localAttachment: null,
     local: null,
     failureCode: null,
     revealed: false,

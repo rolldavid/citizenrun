@@ -510,15 +510,23 @@ describe('MessageBubble', () => {
       }
       return style;
     };
-    // A portrait photo is 4 to 5; a square one and a landscape one are square, as is one whose
-    // size is not known.
+    // Every photo stands in its own shape; one whose size nobody says is square.
     expect(shapeOf(STATES.photoTheirs).aspectRatio).toBe(4 / 5);
     expect(shapeOf(STATES.photoYours).aspectRatio).toBe(1);
     const photo = STATES.photoTheirs.photo;
     expect(
       shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width: 1350, height: 1080 } })
         .aspectRatio,
-    ).toBe(1);
+    ).toBe(1350 / 1080);
+    // One nobody could recognize, being so narrow or so flat, is cut.
+    for (const [width, height, ratio] of [
+      [100, 2_000, 9 / 20],
+      [4_000, 100, 3],
+    ] as const) {
+      expect(
+        shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width, height } }).aspectRatio,
+      ).toBe(ratio);
+    }
     expect(
       shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width: null, height: null } })
         .aspectRatio,

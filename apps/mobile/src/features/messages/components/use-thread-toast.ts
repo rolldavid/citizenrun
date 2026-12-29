@@ -7,6 +7,7 @@ import { showToast } from '@/ui/components/toast';
 import type { RoomToast } from '../view-models/room.types';
 
 import { errorSentence, useInboxT } from './inbox-t';
+import { noticeText } from './present-attachment';
 import { wayOf } from './present-door';
 
 type Said = { kind: 'info' | 'warning' | 'error'; text: string };
@@ -18,25 +19,12 @@ function toastOf(toast: RoomToast, t: TFunction): Said {
       return { kind: 'info', text: wayOf(toast.state, false, t).sentence };
     case 'copied':
       return { kind: 'info', text: t('messages:room.copied') };
-    case 'photoOnly':
-      return { kind: 'warning', text: t('messages:photo.only') };
+    case 'attachment':
+      return { kind: 'warning', text: noticeText(toast.notice, t) };
+    case 'notSaved':
+      return { kind: 'error', text: t('messages:attachment.notSaved') };
     case 'error':
       return { kind: 'error', text: errorSentence(toast.code, t) };
-    case 'upload':
-      switch (toast.copy) {
-        case 'failed':
-          return { kind: 'error', text: t('common:device.upload.failed') };
-        case 'prepareFailed':
-          return { kind: 'error', text: t('common:device.upload.prepareFailed') };
-        case 'photoTooLarge':
-          return { kind: 'error', text: t('common:device.upload.photoTooLarge') };
-        case 'unsupportedFormat':
-          return { kind: 'error', text: t('common:device.upload.unsupportedFormat') };
-        case 'photosBlocked':
-          return { kind: 'error', text: t('common:device.photos.blocked') };
-        default:
-          return assertNever(toast.copy);
-      }
     default:
       return assertNever(toast);
   }

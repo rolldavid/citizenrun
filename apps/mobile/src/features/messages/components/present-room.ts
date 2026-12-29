@@ -8,11 +8,14 @@ import { userHref } from '@/lib/view-models/user-href';
 import type { ChatPicture } from '@/ui/components/chat-row';
 import type { MessageBubbleProps } from '@/ui/components/message-bubble';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
+import { mediaShape } from '@/ui/media-shape';
 
 import type { RoomEntry, RoomMember, RoomOutside, RoomReply } from '../view-models/room.types';
 import { sharedHrefFor } from '../view-models/thread.build';
+import type { AttachmentAccess } from '../view-models/thread.types';
 
 import { localDay } from './local-day';
+import { attachmentActions, blockedText, fileSaid, pictureName } from './present-attachment';
 import { failedText } from './present-message';
 import { STAMP_GAP_MS, stampText } from './present-message-rows';
 import type { StampCtx } from './present-message-rows';
@@ -87,7 +90,17 @@ export function messageWords(message: RoomEntry['message'], t: TFunction): strin
 /** The first words of what is answered, or what stands for them. */
 export function quoteText(reply: RoomReply, t: TFunction): string {
   if (reply.text !== null && reply.text !== '') return reply.text;
-  return reply.position === null ? t('messages:room.quoteGone') : t('messages:room.quoteWordless');
+  if (reply.position === null) return t('messages:room.quoteGone');
+  switch (reply.attachment) {
+    case 'photo':
+      return t('messages:preview.photo');
+    case 'video':
+      return t('messages:preview.video');
+    case 'file':
+      return t('messages:preview.file');
+    case null:
+      return t('messages:room.quoteWordless');
+  }
 }
 
 /** What a screen reader says of a message that answers another one: whom it answers. */
@@ -115,10 +128,14 @@ export type RoomBubbleCtx = {
   onOpenAuthor: (author: UserSummary) => void;
   onRetry: (key: string) => void;
   onDiscard: (key: string) => void;
-  drawAttachment: (entry: RoomEntry) => ReactElement;
+  /** Takes one's own message away that did not pass the check. */
+  onRemove: (messageId: string) => void;
+  onBrokenLink: AttachmentAccess['onBrokenLink'];
+  onSaveFile: AttachmentAccess['onSaveFile'];
+  drawAttachment: (entry: RoomEntry, name: string) => ReactElement;
 };
 
-function stateOf({ local, message }: RoomEntry): MessageBubbleProps['state'] {
+function stateOf({ local, message, localAttachment }: RoomEntry): MessageBubbleProps['state'] {
   if (local !== null) return local.status;
   switch (message.status) {
     case 'removed':
@@ -126,7 +143,10 @@ function stateOf({ local, message }: RoomEntry): MessageBubbleProps['state'] {
     case 'blocked':
       return 'blocked';
     case 'processing':
-      return message.attachment === null || message.attachment.kind === 'file'
+      // What the device itself still holds is drawn whole, and nothing moves as the server is done.
+      return message.attachment === null ||
+        message.attachment.kind === 'file' ||
+        localAttachment !== null
         ? 'pending'
         : 'processing';
     case 'held':
@@ -143,10 +163,10 @@ function sentenceOf(
   if (state === 'failed') {
     return entry.local?.isReplyRefused === true
       ? t('messages:room.replyRefused')
-      : failedText(entry.local?.errorCode ?? null, t);
+      : failedText(entry.local?.errorCode ?? null, entry.message.attachment?.kind ?? null, t);
   }
   if (state === 'removed') return t('common:ui.message.removed');
-  if (state === 'blocked') return t('messages:room.blocked');
+  if (state === 'blocked') return blockedText(entry.message.attachment?.kind ?? 'photo', t);
   return entry.message.status === 'held' ? t('messages:room.held') : null;
 }
 
@@ -179,18 +199,30 @@ export function presentRoomMessage(
   const statusText = sentenceOf(entry, state, t);
   const reply = whole ? message.replyTo : null;
 
-  const sent = attachment === null ? (card?.title ?? '') : attachmentWord(message, t);
+  const from = message.own ? null : name;
+  const drawnPicture =
+    message.attachment === null || message.attachment.kind === 'file'
+      ? null
+      : pictureName(message.attachment, from, t);
+  const picture = whole || state === 'processing' ? drawnPicture : null;
+  const sent =
+    attachment?.kind === 'file' ? fileSaid(attachment, ctx.locale, t) : (card?.title ?? '');
   const content =
     whole || state === 'processing'
       ? [answersText(reply, t), [text, sent].filter(isSaid).join('. ')].filter(isSaid).join(' ')
       : (statusText ?? '');
   const time = formatInstant(message.sentAt, ctx.zone, ctx.locale, 'time');
-  const said = message.own
-    ? t('messages:bubble.labelYours', { time, content })
-    : state === 'removed'
-      ? // Nobody stands over it, and nobody is told to have written it.
-        t('messages:bubble.labelRemoved', { time, content })
-      : t('messages:bubble.labelTheirs', { name, time, content });
+  const said =
+    picture !== null
+      ? [t('messages:bubble.labelPicture', { what: picture, time }), content]
+          .filter(isSaid)
+          .join('. ')
+      : message.own
+        ? t('messages:bubble.labelYours', { time, content })
+        : state === 'removed'
+          ? // Nobody stands over it, and nobody is told to have written it.
+            t('messages:bubble.labelRemoved', { time, content })
+          : t('messages:bubble.labelTheirs', { name, time, content });
   const standing =
     state === 'pending'
       ? t('common:ui.message.sending')
@@ -219,11 +251,20 @@ export function presentRoomMessage(
             width: attachment.width,
             height: attachment.height,
             blurhash: attachment.blurhash,
-            alt: message.own ? t('messages:photo.altYours') : t('messages:photo.alt', { name }),
+            alt: pictureName(attachment, from, t),
+            // It is for the people of the room: nothing of it stays on the device.
+            isPrivate: true,
+            onBroken: (): void => {
+              ctx.onBrokenLink({ attachmentId: attachment.id, variant: 'full' });
+            },
           },
     shared: card === null ? null : createElement(SharedItemCard, card),
     attachment:
-      attachment === null || attachment.kind === 'photo' ? null : ctx.drawAttachment(entry),
+      attachment === null || attachment.kind === 'photo'
+        ? null
+        : ctx.drawAttachment(entry, drawnPicture ?? ''),
+    attachmentShape:
+      attachment?.kind === 'video' ? mediaShape(attachment.width, attachment.height) : null,
     author:
       showsAuthor && !message.own
         ? { name, href: author === null ? null : userHref(author) }
@@ -251,6 +292,7 @@ export function presentRoomMessage(
             },
           ]
         : []),
+      ...attachmentActions(key, attachment, entry.local === null, ctx),
     ],
     linksClickable: ctx.linksAllowed,
     statusText,
@@ -261,6 +303,13 @@ export function presentRoomMessage(
           },
           onDiscard: (): void => {
             ctx.onDiscard(key);
+          },
+        }
+      : {}),
+    ...(state === 'blocked' && message.canRemove
+      ? {
+          onDiscard: (): void => {
+            ctx.onRemove(message.id);
           },
         }
       : {}),

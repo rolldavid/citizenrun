@@ -10,16 +10,17 @@ import type {
 import type { BlockFlow, Href, ReportFlow } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
+import type { ChosenAttachment } from '../data/attachment-upload';
 import type {
   ChatAttachment,
   ChatAttachmentKind,
+  LocalAttachment,
   RoomMessageView,
   RoomReply,
 } from '../data/chat-types';
-import type { LocalAttachment } from '../data/use-room-sends';
 
 import type { GroupEntry } from './group.types';
-import type { ThreadToast } from './thread.types';
+import type { AttachmentAccess, ThreadToast } from './thread.types';
 
 export type { ChatAttachment, ChatAttachmentKind, LocalAttachment, RoomMessageView, RoomReply };
 
@@ -35,7 +36,7 @@ export type RoomEntry = {
     /** It was refused because the message it answers is gone. */
     isReplyRefused: boolean;
   } | null;
-  /** The photo or the file as the device holds it, while it is on its way. */
+  /** The photo, video or file as the device that sent it still holds it. */
   localAttachment: LocalAttachment | null;
   /** It came while the room was open: it rises into place once. */
   enter: 'sent' | 'incoming' | null;
@@ -60,12 +61,7 @@ export type RoomComposer = {
   replyTo: RoomMessageView | null;
   onReply: (messageId: string | null) => void;
   sharing: SharedItem | null;
-  attachment: {
-    previewUri: string;
-    status: 'ready' | 'uploading' | 'failed';
-    size: number | null;
-    progress: number | null;
-  } | null;
+  attachment: ChosenAttachment | null;
   dragging: boolean;
   onAttach: (kind: ChatAttachmentKind) => void;
   onRetryAttachment: () => void;
@@ -109,8 +105,7 @@ export type RoomMember = {
   toEnd: number;
   /** The reader stands at the newest message. */
   atEnd: boolean;
-  /** The addresses of photos on screen, by `<attachment id>:<variant>`. */
-  links: Readonly<Record<string, string>>;
+  attachments: AttachmentAccess;
   onNewest: () => void;
   /** The profile of somebody who wrote here. */
   onOpenAuthor: (author: UserSummary) => void;
@@ -125,7 +120,6 @@ export type RoomMember = {
   onReportMessage: (messageId: string) => void;
   onReportRoom: () => void;
   onToggleMute: () => void;
-  onOpenFile: (attachment: ChatAttachment) => void;
   onLeave: () => void;
   leaving: boolean;
   /** Who is in the group; null for a discussion, which tells nobody. */

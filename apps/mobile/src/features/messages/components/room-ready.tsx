@@ -17,9 +17,9 @@ import type { RoomEntry, RoomMember, RoomReady } from '../view-models/room.types
 
 import type { BubbleRefs } from './bubble-anchor';
 import { useInboxT } from './inbox-t';
+import { MessageAttachment } from './message-attachment';
 import { authorName, presentRoomHead, presentRoomMessage, roomRows } from './present-room';
 import type { RoomBubbleCtx } from './present-room';
-import { RoomAttachment } from './room-attachment';
 import { AudienceStrip, roomAppBarProps } from './room-bar';
 import { RoomComposerBar } from './room-composer';
 import { RoomList } from './room-list';
@@ -27,6 +27,7 @@ import { RoomBubbleMenu, RoomMenu } from './room-menus';
 import { OutsideRoom } from './room-outside';
 import { THREAD_COLUMN } from './thread-column';
 import { LeaveChatDialog, RemoveMessageDialog } from './thread-dialogs';
+import { useClipsEnd } from './use-clips-end';
 import { useMessagePanes } from './use-message-panes';
 import { useThreadToast } from './use-thread-toast';
 import { useUnsentFelt } from './use-unsent-felt';
@@ -80,13 +81,13 @@ function MemberRoom({
     room,
     entries,
     composer,
-    links,
+    attachments,
     newFrom,
     onQuote,
     onOpenAuthor,
     onRetry,
     onDiscard,
-    onOpenFile,
+    onRemove,
   } = vm;
 
   const menuAnchor = useRef<HostInstance | null>(null);
@@ -102,6 +103,7 @@ function MemberRoom({
   const [focusRequest, setFocusRequest] = useState(0);
 
   useAnnouncement(entries);
+  useClipsEnd();
   const failed = useMemo(
     () => entries.flatMap(({ key, local }) => (local?.status === 'failed' ? [key] : [])),
     [entries],
@@ -124,17 +126,27 @@ function MemberRoom({
       now,
       zone,
       linksAllowed,
-      links,
+      links: attachments.links,
       onOpenMenu: openBubbleMenu,
       onQuote,
       onOpenAuthor,
       onRetry,
       onDiscard,
-      drawAttachment: ({ message: { attachment }, local }) =>
+      onRemove,
+      onBrokenLink: attachments.onBrokenLink,
+      onSaveFile: attachments.onSaveFile,
+      drawAttachment: ({ key, message: { attachment }, local, localAttachment }, name) =>
         attachment === null ? (
           <></>
         ) : (
-          <RoomAttachment attachment={attachment} onOpen={local === null ? onOpenFile : null} />
+          <MessageAttachment
+            messageKey={key}
+            attachment={attachment}
+            local={localAttachment}
+            isSent={local === null}
+            name={name}
+            access={attachments}
+          />
         ),
     }),
     [
@@ -143,13 +155,13 @@ function MemberRoom({
       now,
       zone,
       linksAllowed,
-      links,
+      attachments,
       openBubbleMenu,
       onQuote,
       onOpenAuthor,
       onRetry,
       onDiscard,
-      onOpenFile,
+      onRemove,
     ],
   );
   const renderBubble = useCallback(

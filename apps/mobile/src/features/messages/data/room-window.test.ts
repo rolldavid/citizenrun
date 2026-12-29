@@ -125,7 +125,7 @@ describe('what has changed in a room', () => {
 
   it('takes away what may not be seen, also where an answer quotes it', () => {
     const quoting = message(3, {
-      replyTo: { messageId: 'm1', position: 1, author: null, text: 'text 1' },
+      replyTo: { messageId: 'm1', position: 1, author: null, text: 'text 1', attachment: null },
     });
     const window = { ...windowOf(page(1, 3)), messages: [message(1), message(2), quoting] };
     const next = withChanges(window, changes([], { removedIds: ['m1'] }), AT_END);
@@ -135,6 +135,7 @@ describe('what has changed in a room', () => {
       position: null,
       author: null,
       text: null,
+      attachment: null,
     });
     const deleted = withChanges(
       window,

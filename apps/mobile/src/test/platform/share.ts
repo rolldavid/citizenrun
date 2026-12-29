@@ -1,4 +1,5 @@
 import type {
+  IssuedFile,
   PreparedShare,
   ShareModule,
   ShareOutcome,
@@ -42,6 +43,9 @@ const state: {
   copied: string[];
   /** Whether the clipboard takes them. */
   copies: boolean;
+  /** The files handed to the person. */
+  saved: IssuedFile[];
+  saves: boolean;
   /** Office prepares waiting for resolvePending, oldest first. */
   pending: ((hasImage: boolean) => void)[];
 } = {
@@ -51,6 +55,8 @@ const state: {
   nextPrepare: null,
   copied: [],
   copies: true,
+  saved: [],
+  saves: true,
   pending: [],
 };
 
@@ -99,6 +105,10 @@ export const share: ShareModule = {
     return Promise.resolve(state.copies);
   },
   downloadImage: (prepared) => act('downloadImage', prepared),
+  saveFile: (file) => {
+    state.saved.push(file);
+    return Promise.resolve(state.saves ? 'saved' : 'failed');
+  },
   release: (prepared) => {
     record('release', prepared.request);
   },
@@ -110,6 +120,11 @@ export const shareFake = {
   /** Whether the next words reach the clipboard. */
   scriptCopy: (copies: boolean): void => {
     state.copies = copies;
+  },
+  saved: (): readonly IssuedFile[] => state.saved,
+  /** Whether the next files reach the person. */
+  scriptSave: (saves: boolean): void => {
+    state.saves = saves;
   },
   scriptOutcome: (op: ScriptedOp, outcome: ShareOutcome): void => {
     state.outcomes[op] = outcome;
@@ -133,6 +148,8 @@ export const shareFake = {
     state.nextPrepare = null;
     state.copied = [];
     state.copies = true;
+    state.saved = [];
+    state.saves = true;
     state.pending = [];
   },
 };

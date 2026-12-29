@@ -14,6 +14,7 @@ import type { ThreadMessage } from '../view-models/thread.types';
 
 import { BubbleAnchor } from './bubble-anchor';
 import type { BubbleRefs } from './bubble-anchor';
+import { keepClips } from './clips';
 import { useInboxT } from './inbox-t';
 import type { ThreadRow } from './present-message-rows';
 import { THREAD_COLUMN } from './thread-column';
@@ -84,6 +85,7 @@ export function ThreadList({
   // The list reports every line on screen; the thread's reader counts messages only.
   const onVisibleRows = useCallback(
     (keys: readonly string[]): void => {
+      keepClips(keys);
       onVisibleChange(keys.filter((key) => messageIds.has(key)));
     },
     [onVisibleChange, messageIds],

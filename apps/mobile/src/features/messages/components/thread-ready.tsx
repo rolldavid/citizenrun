@@ -19,6 +19,7 @@ import { rule, space } from '@/ui/tokens';
 import type { ThreadMessage, ThreadViewModel } from '../view-models/thread.types';
 
 import { useInboxT } from './inbox-t';
+import { MessageAttachment } from './message-attachment';
 import { presentMessage } from './present-message';
 import type { BubbleCtx } from './present-message';
 import { threadRows } from './present-message-rows';
@@ -28,6 +29,7 @@ import { ThreadComposer } from './thread-composer';
 import { DeleteConversationDialog, RemoveMessageDialog } from './thread-dialogs';
 import { ThreadList } from './thread-list';
 import { BubbleMenu, ConversationMenu } from './thread-menus';
+import { useClipsEnd } from './use-clips-end';
 import { useMessagePanes } from './use-message-panes';
 import { useThreadToast } from './use-thread-toast';
 import { useUnsentFelt } from './use-unsent-felt';
@@ -57,7 +59,7 @@ export function ReadyThread({
   const layout = useBreakpoint();
   const now = useNow();
   const { data } = vm;
-  const { conversation, other, composer, messages, block, toast, zone } = data;
+  const { conversation, other, composer, messages, attachments, block, toast, zone } = data;
   const otherName = other.user.name ?? other.user.handle;
   const panes = useMessagePanes();
   const theme = useTheme();
@@ -81,6 +83,7 @@ export function ReadyThread({
   const [sent, setSent] = useState(0);
 
   useThreadToast(toast);
+  useClipsEnd();
 
   // A message that arrives while the thread is open is said once to a screen reader.
   const announced = useRef(new Set<string>());
@@ -140,6 +143,17 @@ export function ReadyThread({
       onBlock: () => {
         openBlock({ userId: otherId, handle: otherHandle });
       },
+      onSaveFile: attachments.onSaveFile,
+      drawAttachment: ({ message, local, localAttachment }, attachment, name) => (
+        <MessageAttachment
+          messageKey={message.id}
+          attachment={attachment}
+          local={localAttachment}
+          isSent={local === null}
+          name={name}
+          access={attachments}
+        />
+      ),
     }),
     [
       t,
@@ -153,6 +167,7 @@ export function ReadyThread({
       openBlock,
       otherId,
       otherHandle,
+      attachments,
     ],
   );
   const renderBubble = useCallback(

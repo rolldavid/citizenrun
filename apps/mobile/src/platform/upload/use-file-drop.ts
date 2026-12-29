@@ -2,10 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 
 import { VIDEO_METADATA_TIMEOUT_MS } from './constants';
 import { classifyPicked } from './selection';
-import type { FileDropOptions, PickOutcome, PickedMedia } from './types';
+import type { FileDropOptions, PickOutcome, PickedFile, PickedMedia } from './types';
 import { measureImage, readVideoMetadata } from './web-media';
 
 // PM-upload-post-media's drop, on the web: files dropped anywhere on the page, or pasted into it.
+
+/** A document as the device names it; `remember` keeps its bytes under the address it gets. */
+export function fileOf(
+  file: File,
+  previewUri: string,
+  remember: (uri: string, file: File) => void,
+): PickedFile {
+  remember(previewUri, file);
+  return {
+    kind: 'file',
+    previewUri,
+    name: file.name,
+    mimeType: file.type === '' ? null : file.type,
+    fileSize: file.size,
+  };
+}
+
+function isPicture({ type }: File): boolean {
+  return type.startsWith('image/') || type.startsWith('video/');
+}
 
 /** One dropped file as PickedMedia; rejects when a photo cannot be decoded. */
 async function toPicked(file: File, previewUri: string): Promise<PickedMedia> {
@@ -65,13 +85,13 @@ export function useWindowFileDrop(
   opts: FileDropOptions,
   remember: (uri: string, file: File) => void,
 ): { dragging: boolean } {
-  const { enabled, onDrop, pastes = false, guards = false } = opts;
+  const { enabled, onDrop, onFile, pastes = false, guards = false } = opts;
   const [dragging, setDragging] = useState(false);
   // A new callback does not subscribe again.
-  const latest = useRef({ onDrop, remember });
+  const latest = useRef({ onDrop, onFile, remember });
   useEffect(() => {
-    latest.current = { onDrop, remember };
-  }, [onDrop, remember]);
+    latest.current = { onDrop, onFile, remember };
+  }, [onDrop, onFile, remember]);
 
   useEffect(() => {
     if (!enabled && !guards) return undefined;
@@ -84,7 +104,13 @@ export function useWindowFileDrop(
       return files;
     };
     const take = (files: FileList | undefined): void => {
-      if (!enabled || files === undefined || files.length === 0) return;
+      const first = files?.[0];
+      if (!enabled || files === undefined || first === undefined) return;
+      const { onFile: takeFile, remember: keepBytes } = latest.current;
+      if (takeFile !== undefined && !isPicture(first)) {
+        takeFile(fileOf(first, URL.createObjectURL(first), keepBytes));
+        return;
+      }
       void classifyDrop(Array.from(files), latest.current.remember).then(({ outcome, made }) => {
         if (active) {
           latest.current.onDrop(outcome);

@@ -15,6 +15,9 @@ export type PreparedShare = {
 export type ShareOutcome =
   'shared' | 'copied' | 'downloaded' | 'cancelled' | 'unsupported' | 'failed';
 
+/** A file behind an address the API issued for this one use. */
+export type IssuedFile = { url: string; fileName: string; mimeType: string };
+
 export interface ShareModule {
   // PM-share
   /** Phones: always true. Web: whether navigator.share and navigator.canShare exist; a file share also needs
@@ -41,4 +44,10 @@ export interface ShareModule {
   shareImage(prepared: PreparedShare): Promise<ShareOutcome>;
   /** Web: downloads the image. Phones: 'unsupported'. */
   downloadImage(prepared: PreparedShare): Promise<ShareOutcome>;
+
+  // PM-share-file
+  /** Hands a file to the person: the browser's own download, or on phones the system sheet, which keeps
+   *  it where they choose. The app opens nothing of it and keeps no copy. The address is a secret:
+   *  never logged or kept. */
+  saveFile(file: IssuedFile): Promise<'saved' | 'failed'>;
 }

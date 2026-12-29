@@ -3,6 +3,7 @@ import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { video } from '@/platform/video';
 import { AttachmentPreview } from '@/ui/components/attachment-preview';
 import { Button } from '@/ui/components/button';
 import { Icon } from '@/ui/components/icon';
@@ -14,9 +15,11 @@ import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
-import type { AttachKind, BarAttachment } from './bar.types';
+import type { ChatAttachmentKind, ChosenAttachment } from '../view-models/thread.types';
+
 import { fileSizeText } from './file-size';
 import { useInboxT } from './inbox-t';
+import { clipLength, fileWord, kindWord, problemText } from './present-attachment';
 
 const CARD: ViewStyle = {
   flexDirection: 'row',
@@ -46,7 +49,7 @@ const NEWS: ViewStyle = {
 };
 const PROGRESS: ViewStyle = { marginTop: space.x1 };
 
-const SIGNS: Readonly<Record<AttachKind, IconName>> = {
+const SIGNS: Readonly<Record<ChatAttachmentKind, IconName>> = {
   file: 'doc',
   photo: 'image',
   video: 'play',
@@ -54,16 +57,33 @@ const SIGNS: Readonly<Record<AttachKind, IconName>> = {
 const PER_CENT = 100;
 const BETWEEN = ' · ';
 
-/** What an attachment is, and the name of the button that takes it off. */
-function wordsOf(kind: AttachKind, t: TFunction): { kind: string; remove: string } {
+/** The name of the button that takes an attachment off, or stops it while it is on its way. */
+function removeWord({ kind, status }: ChosenAttachment, t: TFunction): string {
+  if (status === 'preparing' || status === 'uploading' || status === 'waiting') {
+    return t('messages:attachment.stop');
+  }
   switch (kind) {
     case 'file':
-      return { kind: t('messages:attachment.file'), remove: t('messages:attachment.removeFile') };
+      return t('messages:attachment.removeFile');
     case 'photo':
-      return { kind: t('messages:attachment.photo'), remove: t('messages:attachment.remove') };
+      return t('messages:attachment.remove');
     case 'video':
-      return { kind: t('messages:attachment.video'), remove: t('messages:attachment.removeVideo') };
+      return t('messages:attachment.removeVideo');
   }
+}
+
+/** The still of a chosen video: its first picture, at rest and without a sound. */
+function ChosenVideo({ uri }: { uri: string }): JSX.Element {
+  return (
+    <video.Surface
+      itemId="messages.chosen"
+      source={{ uri, cacheKey: null }}
+      muted={true}
+      playing={false}
+      contentFit="cover"
+      testID="messages.attachment-video"
+    />
+  );
 }
 
 /** The card over the row a message is written in, with what takes it off at its end. */
@@ -125,53 +145,76 @@ export function SharedCard({
 }
 
 /**
- * What is about to be sent, over the row a message is written in: a photo or a sign of what it is,
- * its name or kind, its size, and a way to take it off. While it goes up the size gives its place to
- * how far it has come, and to a second try if that failed, so the card keeps its height. The arrow
- * of the bar sends it.
+ * What is about to be sent, over the row a message is written in: its picture or a sign of what it is,
+ * its name or kind, its size, and a way to take it off. While it is made ready and goes up, the size
+ * gives its place to how far it has come and the button at the end stops it. What was stopped or did
+ * not go up can be tried again; what cannot be sent at all says why and only goes. The arrow of the bar
+ * sends it.
  */
 export function AttachmentCard({
   attachment,
   onRetry,
   onRemove,
 }: {
-  attachment: BarAttachment;
+  attachment: ChosenAttachment;
   onRetry: () => void;
   onRemove: () => void;
 }): JSX.Element {
   const theme = useTheme();
   const { t, locale } = useInboxT();
-  const { kind, previewUri, name, status } = attachment;
-  const words = wordsOf(kind, t);
+  const { kind, previewUri, name, status, progress, problem } = attachment;
+  const word = kindWord(kind, t);
   const detail = [
-    name === null ? null : words.kind,
+    kind === 'file' && attachment.contentType !== null ? fileWord(attachment.contentType, t) : null,
+    kind === 'video' ? clipLength(attachment.durationMs) : null,
     attachment.size === null ? null : fileSizeText(attachment.size, locale, t),
   ].filter((part) => part !== null);
-  const share = Math.min(Math.max(attachment.progress ?? 0, 0), 1);
-  const uploading = t('messages:attachment.uploading');
+  const share = Math.min(Math.max(progress ?? 0, 0), 1);
+  const n = Math.round(share * PER_CENT);
 
+  /** How far it has come, over a bar that keeps the same height in every step. */
+  const step = (words: string, label: string): ReactElement => (
+    <>
+      <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-status">
+        {words}
+      </Text>
+      <View style={PROGRESS}>
+        <Progress kind="amount" value={share} max={1} label={label} />
+      </View>
+    </>
+  );
+  const sentence = (words: string, tone: 'danger' | 'secondary'): ReactElement => (
+    <Text role="caption" tone={tone} testID="messages.attachment-status">
+      {words}
+    </Text>
+  );
   let line: ReactElement | null;
   switch (status) {
-    case 'uploading':
-      line = (
-        <>
-          <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-status">
-            {attachment.progress === null
-              ? uploading
-              : t('messages:attachment.uploadingShare', { n: Math.round(share * PER_CENT) })}
-          </Text>
-          <View style={PROGRESS}>
-            <Progress kind="amount" value={share} max={1} label={uploading} />
-          </View>
-        </>
+    case 'preparing':
+      line = step(
+        progress === null
+          ? t('messages:attachment.preparing')
+          : t('messages:attachment.preparingShare', { n }),
+        t('messages:attachment.preparing'),
       );
       break;
-    case 'failed':
-      line = (
-        <Text role="caption" tone="danger" testID="messages.attachment-status">
-          {t('messages:attachment.failed')}
-        </Text>
+    case 'uploading':
+      line = step(
+        progress === null
+          ? t('messages:attachment.uploading')
+          : t('messages:attachment.uploadingShare', { n }),
+        t('messages:attachment.uploading'),
       );
+      break;
+    case 'waiting':
+      line = sentence(t('messages:attachment.waiting'), 'secondary');
+      break;
+    case 'stopped':
+      line = sentence(t('messages:attachment.stopped'), 'secondary');
+      break;
+    case 'failed':
+    case 'refused':
+      line = sentence(problemText(kind, problem, t), 'danger');
       break;
     case 'ready':
       line =
@@ -183,25 +226,29 @@ export function AttachmentCard({
   }
 
   return (
-    <Frame removeLabel={words.remove} onRemove={onRemove}>
+    <Frame removeLabel={removeWord(attachment, t)} onRemove={onRemove}>
       {previewUri === null ? (
         <View style={[SIGN, { backgroundColor: theme.color.tintBlue }]}>
           <Icon name={SIGNS[kind]} tone="onTintBlue" />
         </View>
       ) : (
         <AttachmentPreview
-          media={{ kind: 'photo', uri: previewUri }}
+          media={
+            kind === 'video'
+              ? { kind: 'video', surface: <ChosenVideo uri={previewUri} /> }
+              : { kind: 'photo', uri: previewUri }
+          }
           testID="messages.attachment-preview"
         />
       )}
       <View style={NEWS}>
         <View style={WORDS}>
           <Text role="label" numberOfLines={2} testID="messages.attachment-name">
-            {name ?? words.kind}
+            {name ?? word}
           </Text>
           {line}
         </View>
-        {status === 'failed' ? (
+        {status === 'failed' || status === 'stopped' ? (
           <Button
             variant="secondary"
             size="sm"
