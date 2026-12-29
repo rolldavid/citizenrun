@@ -419,3 +419,36 @@ it('normalizes Democratic and Republican roster_party labels in any letter case'
     DirectoryHolderSchema.safeParse({ ...base, roster_party: 'not a valid party!' }).success,
   ).toBe(false);
 });
+
+it('schedules Will County, NC registers, GA appellate judges, and VA soil websites for local recovery after cloud failure or empty response', () => {
+  const now = new Date('2026-12-21T08:00:00Z');
+  for (const [state, key] of [
+    ['IL', 'il-will-precinct-committeepersons'],
+    ['NC', 'nc-ncard-registers'],
+    ['GA', 'ga-appellate-judges'],
+    ['VA', 'va-vaswcd-websites'],
+  ] as const) {
+    expect(directoryCheck(state, key, false)).toEqual({ revision: 1, cloud: false });
+    const cloudEmpty = {
+      ...batch(
+        { [key]: 'format', other: 'ok' },
+        { reader_checks: { [key]: { revision: 1, cloud: true } } },
+      ),
+      state,
+    };
+    expect(directorySchedule(cloudEmpty, now, 7, true).due).toBe(false);
+    expect(directorySchedule(cloudEmpty, now, 7, false)).toEqual({
+      due: true,
+      retry: new Set([key]),
+      skip: new Set(['other']),
+    });
+    const localDone = {
+      ...batch(
+        { [key]: 'format', other: 'ok' },
+        { reader_checks: { [key]: { revision: 1, cloud: false } } },
+      ),
+      state,
+    };
+    expect(directorySchedule(localDone, now, 7, false).due).toBe(false);
+  }
+});

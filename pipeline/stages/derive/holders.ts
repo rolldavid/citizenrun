@@ -2448,9 +2448,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     }
   }
 
+  const promotedBaselineCutoff =
+    input.baselinePeriod ?? `${String(Number(input.today.slice(0, 4)) - 1).padStart(4, '0')}-12-31`;
   const promoted = detectPromotedVacancies({
     today: input.today,
     ...(input.state !== undefined ? { state: input.state } : {}),
+    baselinePeriod: promotedBaselineCutoff,
     offices,
     ...(input.officeGeo !== undefined ? { officeGeo: input.officeGeo } : {}),
     incumbents: incumbentSeats,

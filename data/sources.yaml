@@ -52742,6 +52742,38 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ut-uac-county-directory
+  kind: crawl_host
+  name: 'Utah Association of Counties County Directory'
+  publisher: 'Utah Association of Counties'
+  url: https://www.utahcounties.org/about-pages/county-directory-by-title
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public directory of elected Utah county commissioners, council members, and row officers across all 29 counties published by the Utah Association of Counties. No restrictive website terms of use found in the 2026-12-29 review. Streams in memory without caching, drops Email and Office Phone immediately at parse, skips staff entries, and defers until noon MST on January 4, 2027.'
+  licence_spdx: null
+  attribution: 'Utah Association of Counties'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: UT
+  hosts: [www.utahcounties.org, airtable.com]
+  robots_decisions:
+    - {
+        url: 'https://www.utahcounties.org/about-pages/county-directory-by-title',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://airtable.com/embed/',
+        decision: disallowed,
+        rule: 'Disallow: /embed/*',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.utahcounties.org/robots.txt returns 200 empty; airtable.com/robots.txt disallows /embed/*. The reader streams strictly through the fetcher and honors robots.txt on every host.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ga-cpcj-probate-judges
   kind: crawl_host
   name: 'Council of Probate Court Judges of Georgia Directory'

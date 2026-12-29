@@ -1235,6 +1235,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ut-usbe-school-websites',
     'ut-democratic-county-officers',
     'ut-usa-sheriffs',
+    'ut-uac-county-directory',
   ],
   VA: [
     'va-elect-local-schedules',

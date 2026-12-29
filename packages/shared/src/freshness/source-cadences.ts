@@ -2301,6 +2301,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.txcourts.gov/media/1462770/district-judges-by-judicial-district.pdf',
     'https://www.txcourts.gov/media/1462771/district-county-and-justice-court-judges-and-personnel-by-county.pdf',
     'https://www.txcourts.gov/supreme/about-the-court/justices/',
+    'https://www.utahcounties.org/about-pages/county-directory-by-title',
     'https://www.utahdemocrats.org/county-parties',
     'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/supreme-court.html',
     'https://www.vacourts.gov/static/directories/circ.pdf',

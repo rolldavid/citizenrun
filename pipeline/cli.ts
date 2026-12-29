@@ -65,6 +65,11 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
+import {
+  failedYearEndEntries,
+  loadYearEndSaves,
+  runYearEndSaves,
+} from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -6866,6 +6871,58 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         } finally {
           await browser.close();
         }
+      },
+    },
+    {
+      name: 'year-end-snapshots',
+      usage: 'year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        const entryRaw = args.flags.get('entry');
+        const forceFlag = args.flags.get('force');
+        const allowed = new Set(['entry', 'force']);
+        if (
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (forceFlag !== undefined && forceFlag !== SWITCH_ON)
+        ) {
+          console.error(
+            'usage: pnpm run pipeline year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+          );
+          return 2;
+        }
+        const onlyEntries =
+          entryRaw !== undefined && entryRaw !== ''
+            ? entryRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s !== '')
+            : null;
+        const entries = await loadYearEndSaves();
+        const outcomes = await runYearEndSaves(ctx, entries, {
+          states: args.states ?? 'all',
+          onlyEntries,
+          force: forceFlag === SWITCH_ON,
+        });
+        const saved = outcomes.filter((o) => o.result === 'saved').length;
+        const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
+        const refused = outcomes.filter(
+          (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
+        ).length;
+        const errors = outcomes.filter((o) => o.result === 'error').length;
+        const failedEntries = failedYearEndEntries(outcomes);
+        ctx.log.info('year_end_snapshots.done', {
+          parts: outcomes.length,
+          saved,
+          unchanged,
+          refused,
+          errors,
+          failedEntries,
+        });
+        if (failedEntries.length > 0) {
+          console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
+          return 1;
+        }
+        return 0;
       },
     },
     {

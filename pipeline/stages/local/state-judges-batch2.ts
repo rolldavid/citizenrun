@@ -362,11 +362,13 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
       const officeRecord = records.get(target.slug);
       for (const row of deduped.values()) {
         if (!row.name) continue;
+        const rowCarried = check.carried || row.saved_at !== undefined;
+        const rowCheckedAt = row.saved_at ?? at;
         const proof = {
           source_url: row.source_url,
           quote: row.quote,
           confidence: 'medium' as const,
-          checked_at: at,
+          checked_at: rowCheckedAt,
         };
         const since = fullIsoDate(row.term_start);
         const termEnd = fullIsoDate(row.term_end);
@@ -374,7 +376,7 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
         out.push({
           kind: 'directory',
           directory: row.directory,
-          ...(check.carried ? { carried: true as const } : {}),
+          ...(rowCarried ? { carried: true as const } : {}),
           officeKey: target.slug,
           name: row.name,
           first: row.first,
