@@ -83,9 +83,11 @@ const DELETION = {
 
 let stub: ApiStub;
 
-// What carries a kept press out loads with the press. Built here once, no wait below measures the build.
+// What carries a kept press out and what logs out load with the press. Built here once, no wait below
+// measures the build.
 beforeAll(async () => {
   await import('../data/pending-action-perform');
+  await import('../data/end-session');
 });
 
 beforeEach(() => {
