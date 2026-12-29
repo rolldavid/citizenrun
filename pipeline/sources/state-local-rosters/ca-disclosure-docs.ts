@@ -30,6 +30,7 @@ import type {
   DirectoryRow,
   DirectorySource,
   DirectoryUnit,
+  FetchFailure,
   HolderName,
 } from './types.ts';
 
@@ -120,12 +121,13 @@ export function extractWebFormsHiddenFields(html: string): Record<string, string
   const fields: Record<string, string> = {};
   $('input[type="hidden"]').each((_, el) => {
     const name = $(el).attr('name');
+    if (name === undefined) return;
     if (
       name === '__VIEWSTATE' ||
       name === '__VIEWSTATEGENERATOR' ||
       name === '__VIEWSTATEENCRYPTED' ||
       name === '__EVENTVALIDATION' ||
-      /^__VIEWSTATE\d+$/u.test(name ?? '')
+      /^__VIEWSTATE\d+$/u.test(name)
     ) {
       fields[name] = $(el).attr('value') ?? '';
     }
@@ -542,10 +544,7 @@ export function disclosureFilersToDirectoryRows(opts: {
 // --- Network transport via RunContext fetcher (with anonymousSession cookie jar) ----------------
 
 type StreamOutcome =
-  | { readonly kind: 'ok'; readonly url: string; readonly html: string }
-  | { readonly kind: 'deferred'; readonly url: string; readonly reason: string }
-  | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
-  | { readonly kind: 'fetch_error'; readonly url: string };
+  { readonly kind: 'ok'; readonly url: string; readonly html: string } | FetchFailure;
 
 async function streamDisclosureHtml(
   ctx: RunContext,

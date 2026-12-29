@@ -521,7 +521,7 @@ export function cleanCaPartyPerson(raw: string): HolderName | null {
   );
   if (!cleaned) return null;
   const holder = cleanPartyHolder(cleaned);
-  if (!holder) return null;
+  if (!holder || !holder.last) return null;
   // Never emit single-letter redacted surnames such as "Beth S.".
   const lastLetters = holder.last.replace(/[^\p{L}]/gu, '');
   if (lastLetters.length < 2) return null;
@@ -709,13 +709,13 @@ function extractLakeDemRegular(html: string): {
 } {
   const $ = load(html);
   const root = $('.entry-content, main, article').first();
-  const scope = root.length ? root : $.root();
+  const nodes = root.length ? root.find('p, li, h2, h3, h4') : $('p, li, h2, h3, h4');
   const records: { readonly seat: string; readonly holder: HolderName }[] = [];
   let vacant = 0;
   let currentSeat: string | null = null;
   let stopped = false;
 
-  scope.find('p, li, h2, h3, h4').each((_, el) => {
+  nodes.each((_, el) => {
     if (stopped) return;
     const text = words($(el).text());
     if (!text) return;
@@ -1273,7 +1273,7 @@ export function parseCaSanDiegoRepublicanHtml(
     if (!filedSurnames) continue;
     for (const raw of names) {
       const holder = cleanCaPartyPerson(raw);
-      if (!holder) continue;
+      if (!holder || !holder.last) continue;
       const surnameKey = holder.last.toUpperCase().replace(/[^A-Z]/gu, '');
       if (!surnameKey || !filedSurnames.has(surnameKey)) continue;
       records.push({ seat: `Supervisorial District ${dist}`, holder });

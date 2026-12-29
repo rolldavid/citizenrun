@@ -104,7 +104,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CLALLAM_PCOS.key, readClallam],
   [CLARK_PCOS.key, readClark],
   [CLARK_DEMOCRATIC_PCOS.key, readClarkDemocratic],
-  [WA_COURTS.key, readWaCourts],
+  [WA_COURTS.key, (ctx) => readWaCourts(ctx)],
   [WA_KING_LD37_DEM_PCOS.key, readKingLd37Pcos],
   [WA_WHATCOM_DEM_PCOS.key, readWhatcomPcos],
   [WA_WALLAWALLA_DEM_PCOS.key, readWallaWallaPcos],

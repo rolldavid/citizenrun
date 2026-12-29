@@ -2196,8 +2196,9 @@ export function directoryReadFromAttendanceRows(
     kind: 'ok',
     directory: MINUTES_ATTENDANCE_SOURCE_ID,
     rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, cleaned.droppedContact, 1),
+    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, 0),
     refused: [],
     failed: [],
+    unreadLines: [],
   };
 }

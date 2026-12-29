@@ -30,7 +30,15 @@ import {
   flOfficeText,
 } from '../../filings/adapters/fl-elections/adapter.ts';
 import { flParty } from '../../filings/adapters/fl-elections/status-map.ts';
-import { cleanRows, countsOf, directoryRow, holderName, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['fl-dos-elected'] as const;
@@ -596,10 +604,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
     // Hold the prior complete list on any partial election-year failure rather than emitting a
     // truncated roster that drops a cycle's judges or reverts seats to older winners.
     if (answer.kind !== 'read') {
-      if (answer.kind === 'refused' || answer.kind === 'challenge') {
-        return { kind: 'refused', directory, url: reqUrl };
-      }
-      return { kind: 'fetch_error', directory, url: reqUrl };
+      return readFailure(directory, failureOf(reqUrl, answer));
     }
     pagesRead += 1;
     try {

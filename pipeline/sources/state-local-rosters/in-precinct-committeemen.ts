@@ -1053,7 +1053,12 @@ export async function readInPrecinctCommitteemen(
 
   if (certifiedPrimaries.length === 0) {
     if (refused.length > 0 && failed.length === 0) {
-      return { kind: 'refused', directory, url: refused[0] ?? IN_2026_PRIMARY_SETTINGS_URL };
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? IN_2026_PRIMARY_SETTINGS_URL,
+        status: null,
+      };
     }
     return { kind: 'fetch_error', directory, url: failed[0] ?? IN_2026_PRIMARY_SETTINGS_URL };
   }

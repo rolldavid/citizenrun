@@ -210,9 +210,9 @@ describe('ca-disclosure-docs (Solano & Humboldt Form 700 registers)', () => {
       `</table><div>Page 2 of 2 (3 items)</div>'}})`;
 
     const seenReqs: {
-      readonly method?: string;
-      readonly anonymousSession?: boolean;
-      readonly body?: string;
+      readonly method?: string | undefined;
+      readonly anonymousSession?: boolean | undefined;
+      readonly body?: string | undefined;
     }[] = [];
     const makeCtx = (responses: readonly string[]): RunContext => {
       let idx = 0;

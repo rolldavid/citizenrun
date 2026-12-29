@@ -102,6 +102,8 @@ export type DirectoryRow = {
   readonly officePage: string | null;
   /** A single person's own verified non-social contact/profile page (https), when unique. */
   readonly personWebsite?: string | null;
+  /** True when the official source explicitly prints Vacant for this seat (never inferred from missing filers). */
+  readonly vacant?: boolean;
   /** The page or file the row was read from (https). */
   readonly sourceUrl: string;
   /** The exact text the row's values came from. */
@@ -267,7 +269,7 @@ export type DirectorySource = {
   /** The page or file each read starts from. */
   readonly url: string;
   readonly hosts: readonly string[];
-  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
+  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json' | 'xml';
   readonly cadence: 'weekly' | 'monthly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];

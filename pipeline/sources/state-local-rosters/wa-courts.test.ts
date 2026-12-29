@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { s09Context } from '../../__fixtures__/s09/zz-s09.ts';
+import { office, officeRef } from '../../bundle/testing/rows.ts';
 import { recordRawSnapshot } from '../../filings/raw-snapshot.ts';
-import type { Fetcher, FetchRequest, FetchResult } from '../../lib/fetch/fetcher.ts';
-import { captureLogger } from '../../testing/capture-log.ts';
-import type { RunContext } from '../../lib/runner.ts';
+import type { Fetcher, FetchRequest, FetchResult } from '../../lib/fetch/types.ts';
 import { stateJudgeSeatsBatch2 } from '../../stages/local/state-judges-batch2.ts';
-import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts';
+import type { DirectoryHolder, RosterRead, StoredDirectories } from '../../stages/local/state.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   WA_COUNTY_PAGES,
@@ -150,7 +150,6 @@ describe('wa-courts', () => {
     ]);
 
     const fetcher: Fetcher = {
-      userAgent: 'test',
       fetch: async (req: FetchRequest): Promise<FetchResult> => {
         const body = pagesByUrl.get(req.url);
         if (body === undefined) {
@@ -167,21 +166,14 @@ describe('wa-courts', () => {
           cacheKey,
           sha256: stored.sha256,
           bytes: stored.bytes,
-          notModified: false,
           etag: null,
           lastModified: null,
         };
       },
+      download: () => Promise.resolve({ kind: 'error', reason: 'http_status', status: 404 }),
+      stream: () => Promise.resolve({ kind: 'error', reason: 'http_status', status: 404 }),
     };
-    const ctx: RunContext = {
-      runId: 'test-wa-courts',
-      stage: 'local',
-      now: new Date('2026-12-27T21:00:00.000Z'),
-      today: '2026-12-27',
-      bucket,
-      fetcher,
-      log: captureLogger().log,
-    };
+    const ctx = s09Context(bucket, fetcher, { now: '2026-12-27T21:00:00.000Z' });
 
     const result = await readWaCourts(ctx);
     expect(result.kind).toBe('ok');
@@ -204,56 +196,61 @@ describe('wa-courts', () => {
     const storedRead: RosterRead<StoredDirectories> = {
       state: 'WA',
       source: 'directories',
+      read_on: '2026-12-27',
       read_at: '2026-12-27T21:00:00.000Z',
       payload: {
         outcomes: { [WA_COURTS.key]: 'ok' },
-        rows: result.rows.map((r) => ({
+        rows: result.rows.map((r): DirectoryHolder => ({
           directory: r.directory,
           unit_name: r.unit.name,
           unit_kind: r.unit.kind,
           office_title: r.officeTitle,
+          body_name: r.bodyName,
           seat: r.seat,
           name: r.holder?.full ?? null,
           first: r.holder?.first ?? null,
           middle: r.holder?.middle ?? null,
           last: r.holder?.last ?? null,
           suffix: r.holder?.suffix ?? null,
+          role: r.role,
+          term_start: r.termStart,
+          term_end: r.termEnd,
+          term_years: r.termYears,
+          body_size: r.bodySize,
+          meeting_schedule: r.meetingSchedule,
+          unit_site: r.unitSite,
+          body_page: r.bodyPage,
           source_url: r.sourceUrl,
           quote: r.quote,
           read_on: r.readOn,
         })),
       },
     };
-    const makeKingOffice = (pos: number) => ({
-      slug: `wa-superior-court-judge-king-county-position-${String(pos)}`,
-      source_key: `wa-superior-court-judge-king-county-position-${String(pos)}`,
-      jurisdiction_key: 'state:WA',
-      office_type_id: 'trial-judge',
-      title: `Superior Court Judge, King County, Position ${String(pos)}`,
-      district_key: `wa:superior-court-king:position-${String(pos)}`,
-      seats: 1,
-      placeholder: false,
-      partisan: false,
-      term_years: 4,
-      term_limit_terms: null,
-      schedule_id: null,
-      track_set_id: null,
-      field_meta: {},
-    });
+    const makeKingOffice = (pos: number) =>
+      office(`wa-superior-court-judge-king-county-position-${String(pos)}`, {
+        jurisdiction_key: 'state:WA',
+        office_type_id: 'trial-judge',
+        title: `Superior Court Judge, King County, Position ${String(pos)}`,
+        district_key: `wa:superior-court-king:position-${String(pos)}`,
+        seats: 1,
+        placeholder: false,
+        partisan: false,
+        term_years: 4,
+      });
     const offices = [1, 24, 56].map(makeKingOffice);
     const holdings = stateJudgeSeatsBatch2({
       read: storedRead,
       now: new Date('2026-12-27T21:00:00.000Z'),
-      refs: offices.map((o) => ({
-        slug: o.slug,
-        jurisdiction_key: o.jurisdiction_key,
-        jurisdiction_kind: 'state' as const,
-        office_type_id: o.office_type_id,
-        seats: o.seats,
-        district_key: o.district_key,
-        county_geoid: null,
-        state: 'WA',
-      })),
+      refs: offices.map((o) =>
+        officeRef(o.slug, {
+          jurisdiction_key: o.jurisdiction_key,
+          jurisdiction_kind: 'state',
+          office_type_id: o.office_type_id,
+          seats: o.seats,
+          district_key: o.district_key,
+          county_geoid: null,
+        }),
+      ),
       records: new Map(offices.map((o) => [o.slug, o])),
       units: [],
       blocked: new Set(),

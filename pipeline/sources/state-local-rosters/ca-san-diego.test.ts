@@ -36,7 +36,7 @@ describe('ca-san-diego-elections', () => {
 
     // Federal, county supervisor, and city council contests are excluded.
     expect(
-      parsed.rows.some((r) => /governor|city of san diego|supervisor/iu.test(r.officeTitle)),
+      parsed.rows.some((r) => /governor|city of san diego|supervisor/iu.test(r.officeTitle ?? '')),
     ).toBe(false);
 
     // Covers BOTH unopposed (Election = NO) and contested (Election = YES) school/college winners.
@@ -78,7 +78,7 @@ describe('ca-san-diego-elections', () => {
 
     // Community planning groups (including abbreviated `COMM PLAN GRP` / `COMMUNITY PLAN GRP`)
     // are marked explicitly as advisory bodies with Jan 4, 2027 Policy I-1 term start.
-    const planningRows = parsed.rows.filter((r) => r.officeTitle.includes('Advisory'));
+    const planningRows = parsed.rows.filter((r) => (r.officeTitle ?? '').includes('Advisory'));
     expect(planningRows.length).toBe(parsed.planningGroupWinners);
     expect(planningRows.some((r) => r.unit.name === 'Alpine Community Planning Group')).toBe(true);
     expect(

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher, FetchRequest, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
-import type { RunContext } from '../../lib/runner.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { mergeRosterHolders } from '../../stages/s09-local.ts';
 import { parseCivicPatchPeopleYaml } from '../civicpatch.ts';
 import type { CivicPatchLead } from '../civicpatch.ts';
@@ -318,20 +318,11 @@ describe('CivicPatch official-page verification and proof rules', () => {
         };
       },
     };
-    const ctx: RunContext = {
-      runId: 'test-run',
-      today: '2026-12-27',
-      now: new Date('2026-12-27T12:00:00.000Z'),
-      isCi: false,
+    const ctx = fixtureContext({
       bucket: createMemoryBucket(),
       fetcher,
-      log: {
-        info: () => {},
-        warn: () => {},
-        error: () => {},
-        debug: () => {},
-      } as RunContext['log'],
-    };
+      now: new Date('2026-12-27T12:00:00.000Z'),
+    });
 
     let capturedDiag: unknown = null;
     const read = await readCivicPatchVerifiedState(ctx, 'ID', {
@@ -427,7 +418,6 @@ describe('CivicPatch official-page verification and proof rules', () => {
 
     const merged = mergeRosterHolders({
       people: [existingPerson],
-      aliases: [],
       officeholders: [existingHolder],
       derived: [],
       seats: new Map([

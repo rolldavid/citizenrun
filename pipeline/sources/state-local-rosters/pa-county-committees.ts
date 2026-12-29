@@ -46,7 +46,7 @@ import {
   streamDocumentBytes,
 } from './ess-party-shared.ts';
 import { directoryRow, rowCarriesContact, words } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+import type { DirectoryField, DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import type { PdfItem, PdfItemsReader } from './va.ts';
 import { pdfItems } from './va.ts';
 
@@ -125,7 +125,7 @@ const GREENE_HTML_URL =
   'https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067';
 const CLEARFIELD_HTML_URL = 'https://www.clearfieldcountydemocrats.org/precinctchairs';
 
-const PRIMARY_FIELDS = [
+const PRIMARY_FIELDS: readonly DirectoryField[] = [
   'officeTitle',
   'bodyName',
   'seat',
@@ -134,9 +134,9 @@ const PRIMARY_FIELDS = [
   'selection',
   'asOf',
   'bodyPage',
-] as const;
+];
 
-const ROSTER_FIELDS = [
+const ROSTER_FIELDS: readonly DirectoryField[] = [
   'officeTitle',
   'bodyName',
   'seat',
@@ -144,7 +144,7 @@ const ROSTER_FIELDS = [
   'party',
   'selection',
   'bodyPage',
-] as const;
+];
 
 function makeSource(input: {
   readonly key: PaCountyCommitteeSourceId;
@@ -153,7 +153,7 @@ function makeSource(input: {
   readonly url: string;
   readonly hosts: readonly string[];
   readonly form: DirectorySource['form'];
-  readonly fields?: readonly string[];
+  readonly fields?: readonly DirectoryField[];
   readonly notes: string;
 }): DirectorySource {
   return {

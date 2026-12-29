@@ -1494,7 +1494,6 @@ describe('majority winner requirement (runoff hold)', () => {
     // 7-seat contest with only 3 officially marked winners and low-vote tied unmarked write-ins:
     // take ONLY the 3 marked winners, never promote unmarked losers, and never drop as a tie.
     const partialMarked: ContestTally = {
-      source: 'vt-sos-open-results',
       contestName: 'Justice of the Peace',
       districtText: 'Shoreham town',
       jurisdictionText: 'Shoreham town',
@@ -1539,7 +1538,6 @@ describe('majority winner requirement (runoff hold)', () => {
 
     // Same rule when winner marks are supplied via candidate `isWinner` flags alone (no certifiedWinners array).
     const flagOnlyMarked: ContestTally = {
-      source: 'vt-sos-open-results',
       contestName: 'Justice of the Peace',
       districtText: 'Wallingford town',
       jurisdictionText: 'Wallingford town',

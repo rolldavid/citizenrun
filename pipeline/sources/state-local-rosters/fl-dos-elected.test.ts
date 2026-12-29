@@ -414,7 +414,7 @@ describe('Florida Division of Elections extractCanList.asp elected list and circ
             return { kind: 'error', status: 500, reason: 'http_status' };
           }
           if (spec === 'refused') {
-            return { kind: 'refused', reason: 'robots' };
+            return { kind: 'disallowed', reason: 'blocked_host' };
           }
           const bytes = new TextEncoder().encode(spec.body);
           const outcome = await consumer(Readable.from([bytes]), {

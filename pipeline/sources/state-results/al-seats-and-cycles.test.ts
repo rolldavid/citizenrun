@@ -1,6 +1,8 @@
 import type { BOffice, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { office } from '../../bundle/testing/rows.ts';
 import { deriveHolders } from '../../stages/derive/holders.ts';
+import { result } from '../../stages/derive/zz-derive.fixtures.ts';
 import {
   AL_FOUR_YEAR_SCHOOL_BOARDS,
   AL_JUDICIAL_TERM_START_2026,
@@ -332,9 +334,7 @@ describe('Alabama seats-and-cycles rules and certified winner seating', () => {
       nextVote: 2030,
     });
 
-    const franklinOffice: BOffice = {
-      source_key: 'al-franklin-county-commission-district-1',
-      slug: 'al-franklin-county-commission-district-1',
+    const franklinOffice: BOffice = office('al-franklin-county-commission-district-1', {
       jurisdiction_key: 'county:01059',
       district_key: 'county:01059:district-1',
       office_type_id: 'county-commission',
@@ -344,20 +344,7 @@ describe('Alabama seats-and-cycles rules and certified winner seating', () => {
       term_years: 4,
       partisan: true,
       placeholder: false,
-      powers: [],
-      eligibility: [],
-      job_restrictions: [],
-      pay: null,
-      pay_range: null,
-      benefits: null,
-      term_limit_terms: null,
-      field_meta: {},
-      origin: {
-        created_by: 'bundle',
-        key: 'al-franklin-county-commission-district-1',
-        datasets: ['al'],
-      },
-    };
+    });
     const cherokeeOffice: BOffice = {
       ...franklinOffice,
       source_key: 'al-cherokee-county-board-of-education-district-1',
@@ -419,36 +406,16 @@ describe('Alabama seats-and-cycles rules and certified winner seating', () => {
       ),
     ).toBe('2030-11-05');
 
-    const franklinResult: BResult = {
+    const franklinResult: BResult = result(franklinOffice.slug, '2026-11-03', {
       source_key: 'al:2026-11-03:general:franklin-comm-1',
-      office_key: franklinOffice.slug,
-      election_date: '2026-11-03',
-      kind: 'general',
-      party: null,
-      certified: true,
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/2026.zip',
       candidates: [{ name: 'Alex Morgan', party: 'republican', votes: 3200, winner: true }],
-      origin: {
-        created_by: 'bundle',
-        key: 'al:2026-11-03:general:franklin-comm-1',
-        datasets: ['al-sos'],
-      },
-    };
-    const cherokeeResult: BResult = {
+    });
+    const cherokeeResult: BResult = result(cherokeeOffice.slug, '2024-11-05', {
       source_key: 'al:2024-11-05:general:cherokee-boe-1',
-      office_key: cherokeeOffice.slug,
-      election_date: '2024-11-05',
-      kind: 'general',
-      party: null,
-      certified: true,
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-11/2024.zip',
       candidates: [{ name: 'Jordan Lee', party: 'republican', votes: 2100, winner: true }],
-      origin: {
-        created_by: 'bundle',
-        key: 'al:2024-11-05:general:cherokee-boe-1',
-        datasets: ['al-sos'],
-      },
-    };
+    });
 
     const commissionRule = {
       kind: 'days_after_election' as const,

@@ -5,8 +5,9 @@ import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import type { BJurisdiction, BOfficeholder, BPerson } from '@citizenrun/shared/kinds';
+import type { BJurisdiction, BOfficeholder, BPerson } from '@citizenrun/shared';
 import { s09Context, scriptFetcher } from '../../__fixtures__/s09/zz-s09.ts';
+import { jurisdiction } from '../../bundle/testing/rows.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { runStage } from '../../lib/runner.ts';
 import { localFiles } from '../../records/__fixtures__/local/zz-local.ts';
@@ -37,7 +38,8 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../s09-local.ts';
-import type { BodyOffice, RosterHolding } from '../s09-local.ts';
+import type { RosterHolding } from '../s09-local.ts';
+import type { BodyOffice } from './bodies.ts';
 
 const NOW = '2026-12-27T12:00:00.000Z';
 const TODAY = '2026-12-27';
@@ -375,16 +377,13 @@ describe('minutes-attendance caller wiring end-to-end', () => {
 });
 
 describe('minutes-attendance fallback-only precedence in mergeRosterHolders', () => {
-  const unit: BJurisdiction = {
-    source_key: 'census:360001',
-    slug: 'cedarville-oh',
+  const unit: BJurisdiction = jurisdiction('census:360001', {
     name: 'Cedarville',
     kind: 'city',
     state: 'OH',
     population: 8500,
     website: SITE,
-    origin: { created_by: 'bundle', key: 'census:360001', datasets: ['census'] },
-  };
+  });
   const COUNCIL_OFFICE_SLUG = 'oh-cedarville-city-council';
   const councilOffice: BodyOffice = {
     slug: COUNCIL_OFFICE_SLUG,
@@ -395,7 +394,10 @@ describe('minutes-attendance fallback-only precedence in mergeRosterHolders', ()
     label: null,
   };
 
-  function placeAttendanceHoldings(names: readonly string[], readOn: string): RosterHolding[] {
+  function placeAttendanceHoldings(
+    names: readonly string[],
+    readOn: string,
+  ): readonly RosterHolding[] {
     const rows = names
       .map((full) =>
         directoryHolderOf({
@@ -569,11 +571,10 @@ describe('minutes-attendance fallback-only precedence in mergeRosterHolders', ()
       derived: [],
       vacancies: [
         {
-          source_key: `${COUNCIL_OFFICE_SLUG}|vacant|1`,
           office_key: COUNCIL_OFFICE_SLUG,
           seat_label: null,
-          vacant_since: '2026-11-15',
-          reason: 'resigned',
+          start: '2026-11-15',
+          end: null,
           source_url: `${SITE}/official-council`,
           checked_at: NOW,
         },

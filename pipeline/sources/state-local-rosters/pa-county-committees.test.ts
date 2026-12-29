@@ -248,9 +248,9 @@ describe('pa-county-committees', () => {
 
     const split = splitTwoColumnPdfPages([
       [
-        { str: 'HEADER', x: 200, y: 740 },
-        { str: 'RIGHT', x: 340, y: 600 },
-        { str: 'LEFT', x: 24, y: 600 },
+        { str: 'HEADER', x: 200, y: 740, width: 40 },
+        { str: 'RIGHT', x: 340, y: 600, width: 40 },
+        { str: 'LEFT', x: 24, y: 600, width: 40 },
       ],
     ]);
     expect(split).toEqual(['HEADER', 'LEFT', 'RIGHT']);

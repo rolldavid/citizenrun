@@ -358,7 +358,7 @@ export function parseWaSuperiorBenchWithPositions(
   for (const [rawJudgeName, pos] of options.positionByJudgeName) {
     const parsedName = parseName(rawJudgeName);
     const fl = nameKey(parsedName.first, parsedName.last);
-    if (fl === '') continue;
+    if (fl === null || fl === '') continue;
     const prev = positionByFirstLast.get(fl);
     if (prev === undefined) positionByFirstLast.set(fl, pos);
     else if (prev !== pos) positionByFirstLast.set(fl, null);
@@ -373,7 +373,7 @@ export function parseWaSuperiorBenchWithPositions(
     seenNames.add(normKey);
 
     const flKey = nameKey(holder.first, holder.last);
-    const fallbackPos = flKey !== '' ? positionByFirstLast.get(flKey) : undefined;
+    const fallbackPos = flKey !== null && flKey !== '' ? positionByFirstLast.get(flKey) : undefined;
     let position =
       options.positionByJudgeName.get(normKey) ??
       (fallbackPos !== null && fallbackPos !== undefined ? fallbackPos : undefined);
