@@ -44,6 +44,7 @@ export const notifications = {
     pushMany_other:
       "{{actor}} and {{count, number}} other people say they're running for offices you follow. Not verified.",
     generic: "Someone says they're running for an office you're running for. Not verified.",
+    genericAfterRun: "Someone says they're running for one of your offices. Not verified.",
   },
   newFiling: {
     grouped_one: '{{count}} person filed for {{office}}.',
@@ -51,12 +52,14 @@ export const notifications = {
     pushMany_one: '{{count}} new filing in offices you follow.',
     pushMany_other: '{{count}} new filings in offices you follow.',
     generic: "Someone filed for an office you're running for.",
+    genericAfterRun: 'Someone filed for one of your offices.',
   },
   newRegistration: {
     single: '{{person}} registered to run for {{office}}.',
     grouped_one: '{{count}} candidate registered to run for {{office}}.',
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
+    genericAfterRun: 'Someone registered to run for one of your offices.',
   },
   newVote: {
     grouped_one: 'New votes by {{count}} official you follow.',
@@ -87,6 +90,9 @@ export const notifications = {
     generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
     generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
     genericToday: "A filing deadline for an office you're running for is today.",
+    genericAfterRun_one: 'A filing deadline for one of your offices is in {{count}} day.',
+    genericAfterRun_other: 'A filing deadline for one of your offices is in {{count}} days.',
+    genericAfterRunToday: 'A filing deadline for one of your offices is today.',
   },
   deadlineChanged: {
     title: 'Filing details changed',

@@ -494,6 +494,8 @@ export * from './officeDetailLastBallotPeopleItem.ts';
 export * from './officeDetailLean.ts';
 export * from './officeDetailNextElection.ts';
 export * from './officeDetailNextVote.ts';
+export * from './officeDetailNoDate.ts';
+export * from './officeDetailNoDateReason.ts';
 export * from './officeDetailOfficeholdersItem.ts';
 export * from './officeDetailOfficeholdersItemFieldMeta.ts';
 export * from './officeDetailOfficeholdersItemFundingPointer.ts';

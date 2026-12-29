@@ -21,6 +21,7 @@ import {
   PAST_TERM_CHOSEN,
   PERSON_FACT_KINDS,
 } from '../constants/people-over-time.ts';
+import { NO_DATE_REASONS } from '../constants/no-date.ts';
 import { UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
@@ -1740,6 +1741,19 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .min(1)
     .nullable(),
   /**
+   * Why the office has no date for its next election (T-offices `no_date`), with the law or the source
+   * that proves it in `fieldMeta`; `from` and `to` ('MM-DD') are set for a window alone. Null where
+   * nothing proves a reason, and always beside an election that is ahead.
+   */
+  noDate: z
+    .object({
+      /** A later version may send a reason this list does not have. */
+      reason: z.enum(NO_DATE_REASONS),
+      from: nullableText,
+      to: nullableText,
+    })
+    .nullable(),
+  /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
    * D-1134), in the order of the result; null when there are none. `earlier` has the winners of the
    * same vote's days before that one, the newest first, each with its own page: the seats of a board
@@ -1844,6 +1858,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     partySelection: FieldMetaSchema.optional(),
     electorateCount: FieldMetaSchema.optional(),
     filingDeadline: FieldMetaSchema.optional(),
+    noDate: FieldMetaSchema.optional(),
   }),
 }).meta({ id: 'OfficeDetail' });
 

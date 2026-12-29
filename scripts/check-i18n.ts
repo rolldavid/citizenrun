@@ -56,6 +56,8 @@ const SERVER_FOLDER = 'server';
 const ON_DEMAND_FOLDER = 'on-demand';
 /** The code that loads with those words: any other of the app would draw the key itself. */
 const ON_DEMAND_READERS = [
+  'apps/mobile/src/features/run/components/calendar-block.tsx',
+  'apps/mobile/src/features/run/screens/left-dates-host.tsx',
   'apps/mobile/src/features/share/components/share-sheet.tsx',
   'apps/mobile/src/features/share/components/share-words.ts',
   'apps/mobile/src/features/share/components/shared-look.tsx',

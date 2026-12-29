@@ -363,7 +363,7 @@ export function presentCalendarTexts(
       continue;
     }
     const closing =
-      event.closesTime !== null && event.timezone !== null
+      event.closesTime !== null
         ? t('calendar:closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
         : t('calendar:closingTimeNotKnown');
     byKey[key] = { title, notes: `${closing}\n${caution}` };

@@ -497,6 +497,24 @@ describe('the run plan presenters', () => {
     );
     expect(untimed.byKey.deadline?.notes).toBe(`Closing time not known yet.\n${caution}`);
     expect(Object.keys(untimed.byKey)).toEqual(['deadline']);
+
+    // An hour the source states is told although the zone has no name, as the calendar file tells it.
+    const unzoned = presentCalendarTexts(
+      {
+        ...input,
+        events: [
+          {
+            kind: 'deadline',
+            date: '2026-11-27',
+            closesTime: '17:00',
+            timezone: null,
+            sourceUrl: null,
+          },
+        ],
+      },
+      t,
+    );
+    expect(unzoned.byKey.deadline?.notes).toBe(`Closes at 5:00 pm local time.\n${caution}`);
   });
 
   it('a report is named by its own name, and an unsure day says so', () => {

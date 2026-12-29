@@ -295,6 +295,26 @@ describe('the office facts', () => {
     ).toContain('Ada Fixture, Bo Fixture');
   });
 
+  it('says why the next vote has no date, with the law, as the app does', () => {
+    const url = 'https://legislature.example/statutes/33.30';
+    const window = { reason: 'window' as const, from: '05-22', to: '09-08' };
+    const proof = { ...fixtureProof('high'), sourceUrl: url };
+    expect(
+      fact('Next vote', {
+        filingStatus: 'no_election',
+        upcomingElections: [],
+        noDate: window,
+        fieldMeta: { noDate: proof },
+      }),
+    ).toBe(
+      'Yearly election, usually between May 22 and September 8 ' +
+        `<a class="os-hero__source" href="${url}" rel="nofollow noopener noreferrer">legislature.example</a>`,
+    );
+    expect(fact('Next vote', { upcomingElections: [], noDate: window, fieldMeta: {} })).toBe(
+      'Yearly election, usually between May 22 and September 8',
+    );
+  });
+
   it('says that the next vote is not known yet, whatever the status is', () => {
     expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('not known yet');
     expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');

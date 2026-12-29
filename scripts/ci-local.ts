@@ -79,6 +79,8 @@ const CI_DATABASE = 'citizenrun_ci';
 const CI_DATABASE_URL = `postgresql://citizenrun:citizenrun@postgres:5432/${CI_DATABASE}`;
 const API_CONTAINER = 'citizenrun-ci-api';
 const API_HOST_PORT = 18080;
+const HOSTED_API_CONTAINER = 'citizenrun-ci-api-hosted';
+const HOSTED_API_HOST_PORT = 18082;
 export const WORKER_CONTAINER = 'citizenrun-ci-worker';
 const BACKUP_BUCKET = 'ci-backups';
 const SERVICES = ['api', 'worker', 'backup'] as const;
@@ -276,6 +278,70 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const SMOKE_ENV = {
+  LOG_LEVEL: 'info',
+  PORT: '8080',
+  MEDIA_BUCKET: 'media',
+  MEDIA_ENDPOINT: 'http://seaweedfs:8333',
+  MEDIA_REGION: 'us-east-1',
+  MEDIA_ACCESS_KEY_ID: STORE_KEY_ID,
+  MEDIA_SECRET_ACCESS_KEY: STORE_SECRET,
+  S3_FORCE_PATH_STYLE: 'true',
+  APP_SECRET: LOCAL_APP_SECRET,
+};
+
+/**
+ * The environment of a start as staging makes it: a deployed service refuses damaged or missing
+ * copies of the web export, which `APP_ENV=ci` lets pass. The values are made up.
+ */
+export function hostedSmokeEnv(databaseUrl: string): Record<string, string> {
+  return {
+    ...SMOKE_ENV,
+    APP_ENV: 'staging',
+    DATABASE_URL: databaseUrl,
+    PUBLIC_URL: `https://${BRAND.variants.staging.host}`,
+    CLIENT_IP_HEADER: 'x-real-ip',
+    RESEND_API_KEY: 're_fixture_0000000000',
+    EMAIL_FROM: 'Test <test@example.test>',
+    ADMIN_EMAILS: 'admin@example.test',
+  };
+}
+
+/** Starts the API image and gives back what `/readyz` answers once it is 200. */
+async function startApiImage(
+  ctx: JobContext,
+  container: string,
+  hostPort: number,
+  env: Readonly<Record<string, string>>,
+): Promise<unknown> {
+  await step(ctx, 'docker', [
+    'run',
+    '-d',
+    '--name',
+    container,
+    '--network',
+    COMPOSE_NETWORK,
+    '-p',
+    `127.0.0.1:${String(hostPort)}:8080`,
+    ...Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
+    'citizenrun-api:local',
+  ]);
+  for (let second = 0; second < 60; second += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${String(hostPort)}/readyz`);
+      if (response.ok) {
+        return await response.json();
+      }
+    } catch {
+      // Not listening yet.
+    }
+    await sleep(1000);
+  }
+  throw new JobFailure(
+    `api smoke: with APP_ENV=${env.APP_ENV ?? ''} /readyz did not answer 200 within 60 seconds`,
+  );
+}
+
 async function apiSmoke(ctx: JobContext): Promise<void> {
   await step(ctx, 'docker', [
     'run',
@@ -288,51 +354,15 @@ async function apiSmoke(ctx: JobContext): Promise<void> {
     'node',
     'packages/db/dist/migrate.js',
   ]);
-  await attempt(ctx, 'docker', ['rm', '-f', API_CONTAINER]);
+  await attempt(ctx, 'docker', ['rm', '-f', API_CONTAINER, HOSTED_API_CONTAINER]);
   try {
-    const env = {
+    const ready = await startApiImage(ctx, API_CONTAINER, API_HOST_PORT, {
+      ...SMOKE_ENV,
       APP_ENV: 'ci',
-      LOG_LEVEL: 'info',
-      PORT: '8080',
       DATABASE_URL: CI_DATABASE_URL,
       PUBLIC_URL: `http://localhost:${String(API_HOST_PORT)}`,
-      MEDIA_BUCKET: 'media',
-      MEDIA_ENDPOINT: 'http://seaweedfs:8333',
-      MEDIA_REGION: 'us-east-1',
-      MEDIA_ACCESS_KEY_ID: STORE_KEY_ID,
-      MEDIA_SECRET_ACCESS_KEY: STORE_SECRET,
-      S3_FORCE_PATH_STYLE: 'true',
-      APP_SECRET: LOCAL_APP_SECRET,
-    };
-    await step(ctx, 'docker', [
-      'run',
-      '-d',
-      '--name',
-      API_CONTAINER,
-      '--network',
-      COMPOSE_NETWORK,
-      '-p',
-      `127.0.0.1:${String(API_HOST_PORT)}:8080`,
-      ...Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
-      'citizenrun-api:local',
-    ]);
+    });
     const origin = `http://127.0.0.1:${String(API_HOST_PORT)}`;
-    let ready: unknown = null;
-    for (let second = 0; second < 60 && ready === null; second += 1) {
-      try {
-        const response = await fetch(`${origin}/readyz`);
-        if (response.ok) {
-          ready = await response.json();
-          break;
-        }
-      } catch {
-        // Not listening yet.
-      }
-      await sleep(1000);
-    }
-    if (ready === null) {
-      throw new JobFailure('api smoke: /readyz did not answer 200 within 60 seconds');
-    }
     const db = z.object({ db: z.string() }).safeParse(ready);
     if (!db.success || db.data.db !== 'ok') {
       throw new JobFailure(`api smoke: /readyz answered ${JSON.stringify(ready)}`);
@@ -348,9 +378,24 @@ async function apiSmoke(ctx: JobContext): Promise<void> {
     if (!body.includes('<style id="os-shell">')) {
       throw new JobFailure('api smoke: / is not the web shell');
     }
-    console.log('api smoke: migrated, /readyz db ok, / serves the shell');
+    const chunk = /\/_expo\/static\/js\/web\/[^"]*\.js/.exec(body)?.[0] ?? '';
+    const script = await fetch(`${origin}${chunk}`, { headers: { 'Accept-Encoding': 'br' } });
+    await script.body?.cancel();
+    if (chunk === '' || script.headers.get('content-encoding') !== 'br') {
+      throw new JobFailure('api smoke: the first chunk of / is not served as Brotli');
+    }
+    await startApiImage(
+      ctx,
+      HOSTED_API_CONTAINER,
+      HOSTED_API_HOST_PORT,
+      hostedSmokeEnv(CI_DATABASE_URL),
+    );
+    console.log(
+      'api smoke: migrated, /readyz db ok, / and its first chunk are served, ready as staging too',
+    );
   } finally {
     await showLogsAndRemove(ctx, API_CONTAINER);
+    await showLogsAndRemove(ctx, HOSTED_API_CONTAINER);
   }
 }
 

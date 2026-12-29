@@ -26,6 +26,7 @@ import {
 import type { FieldMetaRow } from './common.ts';
 import { BHolderRoleSchema, HOLDER_ROLES_MAX } from './holder-roles.ts';
 import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX } from './unnamed-seats.ts';
+import { BNoDateSchema } from './no-date.ts';
 
 /** A value is proved by an entry with a source URL; no value, no entry. */
 function sourced(
@@ -327,6 +328,9 @@ export const BOfficeSchema = z
     // From UNNAMED_SEATS_REVISION: why seats have no name. Absent and null both mean that no answer is
     // held; an empty list says nothing and is refused.
     unnamed_seats: z.array(BUnnamedSeatSchema).min(1).max(UNNAMED_SEATS_MAX).nullable().optional(),
+    // From NO_DATE_REVISION: why the next election has no date, with the law or the source that proves
+    // it in field_meta. Absent and null both mean that nothing proves a reason.
+    no_date: BNoDateSchema.nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine(
@@ -413,6 +417,19 @@ export const BOfficeSchema = z
   .refine(
     (o) => quoted(o.pay_min_cents, o.field_meta.pay_min_cents),
     "a pay minimum needs the law's URL and words in field_meta, and a null one no proof",
+  )
+  .refine(
+    (o) => !o.placeholder || (o.no_date ?? null) === null,
+    'a placeholder office has no no_date',
+  )
+  .refine(
+    // The words of a result are the names of its winners, so a part of a board is proved without them.
+    (o) =>
+      o.no_date?.reason === 'part_unknown'
+        ? sourced(o.no_date.reason, o.field_meta['no_date']) &&
+          o.field_meta['no_date']?.quote === null
+        : quoted(o.no_date?.reason, o.field_meta['no_date']),
+    'a no_date needs its page, and a law its words, in field_meta, and a null one no proof',
   );
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
