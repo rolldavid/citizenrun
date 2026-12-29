@@ -260,12 +260,12 @@ describe('the words of a shared thing', () => {
     expect(rowOf('voteMotionLong').lines[2]).toMatch(/ · [A-Z][a-z]+ \d{1,2}, 2\d{3}$/u);
     // Without a period: a screen reader is given one after each of a row's lines.
     expect(rowOf('voteUnderReview')).toEqual({
-      title: 'We are checking this vote record',
+      title: 'This vote is not shown right now',
       lines: ['Fixture Holder'],
       picture: null,
     });
     expect(rowOf('voteGone')).toEqual({
-      title: 'No longer in the public record we hold',
+      title: 'No longer available',
       lines: [],
       picture: null,
     });
@@ -568,8 +568,8 @@ describe('shared card checks', () => {
     const none = buildSharedCard(sharedOf('personHolds'), tEn, SHARED_CTX, {
       photoHrefFor: () => null,
     });
-    expect(modelOf('personHolds').sources).toContain(credit);
-    expect(none.sources).not.toContain(credit);
+    expect(modelOf('personHolds').credits).toContain(credit);
+    expect(none.credits).not.toContain(credit);
     expect(renderToStaticMarkup(cardOf(none)(CARD_COLORS.light))).not.toContain('<image');
     const app = buildSharedCard(sharedOf('personHolds'), tEn, SHARED_CTX, APP_PICTURES);
     expect(renderToStaticMarkup(cardOf(app)(CARD_COLORS.light))).toContain(
@@ -577,15 +577,19 @@ describe('shared card checks', () => {
     );
   });
 
-  it('a filing deadline carries the caution line, and a held share carries nothing of the fact', () => {
-    for (const name of ['officeOpen', 'officeLong', 'officeSoon'] as const) {
-      expect(modelOf(name).sources, name).toContain(tEn('common:confirmBeforeFiling'));
+  it('no card says where a fact was read or when, and a held share carries nothing of the fact', () => {
+    for (const name of NAMES) {
+      const model = modelOf(name);
+      const words = `${wordsOf(renderToStaticMarkup(cardOf(model)(CARD_COLORS.light)))} ${sharedCardAlt(sharedOf(name), tEn, SHARED_CTX)}`;
+      expect(words, name).not.toMatch(
+        /source|checked|checking|public record|confirm|data we hold/iu,
+      );
     }
     const held = wordsOf(
       renderToStaticMarkup(cardOf(modelOf('voteUnderReview'))(CARD_COLORS.light)),
     );
     expect(held).not.toContain('SB 12');
-    expect(held).toContain('We are checking this vote record.');
+    expect(held).toContain('This vote is not shown right now.');
   });
 
   it('says that a race was uncontested only where the votes bear it out, on the card and in its text', () => {

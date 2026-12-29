@@ -9,22 +9,16 @@ import type {
   FamilyLinesProps,
   FundingFooterProps,
   FundingPeriodProps,
-  FundingPointerProps,
   FundingSectionProps,
   LabelChangeRowProps,
   LargerBillsProps,
   MethodSectionProps,
   MethodTableProps,
   MoneyGroupHeadingProps,
-  MoneyRowDetailProps,
   MoneyRowProps,
   OwnWordsProps,
   PartyTalliesProps,
-  ReceiptLinksProps,
   RecordCoverageProps,
-  RecordFootersProps,
-  RecordPointerProps,
-  RecordReportSheetProps,
   RecordSectionProps,
   RecordSummaryProps,
   RecordTopicProps,
@@ -61,17 +55,13 @@ describe('money rows and vote rows stay in their own families', () => {
     expectTypeOf<Mixed<FundingPeriodProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<MoneyGroupHeadingProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<MoneyRowProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<MoneyRowDetailProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<ReceiptLinksProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<FundingFooterProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<FundingPointerProps>>().toEqualTypeOf<false>();
     // Committee.
     expectTypeOf<Mixed<CommitteeHeaderProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<CommitteeFactsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<CommitteeTotalsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<BasisSheetProps>>().toEqualTypeOf<false>();
     // Disputes and method.
-    expectTypeOf<Mixed<RecordReportSheetProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<UnderReviewProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<LabelChangeRowProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<MethodSectionProps>>().toEqualTypeOf<false>();
@@ -86,9 +76,7 @@ describe('money rows and vote rows stay in their own families', () => {
     expectTypeOf<Mixed<PartyTalliesProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<LargerBillsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<CompositionLineProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<RecordFootersProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<RecordCoverageProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<RecordPointerProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<TopicMoneyLineProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<OwnWordsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<ReplyBlockProps>>().toEqualTypeOf<false>();

@@ -6,7 +6,7 @@ import {
   getPersonMoney,
 } from '@citizenrun/shared/api';
 import type { GetPersonMoneyParams, ListPersonMoneyRowsParams } from '@citizenrun/shared/api';
-import { line, parseFundingNoneKey } from '@citizenrun/shared/record';
+import { line } from '@citizenrun/shared/record';
 import { replaceEqualDeep, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   InfiniteData,
@@ -93,16 +93,6 @@ function holdPages(
   }
 }
 
-/** Apply a confirmed hold before any refresh, including to closed groups and topic filters. */
-export function holdMoneyRow(client: QueryClient, personId: string, targetKey: string): void {
-  holdMoneyRows(client, personId, rowScope(targetKey), new Set([targetKey]));
-}
-
-export function holdFundingNone(client: QueryClient, personId: string, targetKey: string): void {
-  const scope = parseFundingNoneKey(targetKey)?.scope ?? null;
-  holdSummaries(client, personId, scope, new Set([targetKey]));
-}
-
 // A held statement has no report target. Use a cache-only identity while the
 // default and explicit reads overlap, never a replacement report target.
 function statementKey(
@@ -184,7 +174,10 @@ function holdSummaries(
   }
 }
 
-/** Redact both summary keys and every other cached list in one pass per response. */
+/**
+ * Apply a confirmed hold before any refresh, including to closed groups and topic filters: both
+ * summary keys and every other cached list in one pass per response.
+ */
 export function holdMoneyRows(
   client: QueryClient,
   personId: string,

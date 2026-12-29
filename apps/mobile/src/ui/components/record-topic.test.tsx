@@ -120,31 +120,16 @@ function expectedWords(fixture: RecordTopicProps): string[] {
       ...(family.body === null ? [] : [family.body]),
       ...(family.figure === null ? [] : [family.figure.text]),
       ...family.lines,
-      ...control(family.report),
     ]),
     ...fixture.largerBills,
     ...control(fixture.votes),
     ...(ownWords === null
       ? []
-      : [
-          ...(ownWords.underReview === null ? [] : [ownWords.underReview]),
-          ...(ownWords.line === null ? [] : [ownWords.line]),
-          ...(ownWords.source === null ? [] : [ownWords.source.label]),
-          ...(ownWords.checked === null ? [] : [ownWords.checked]),
-          ...control(ownWords.history),
-          ...control(ownWords.report),
-        ]),
+      : [ownWords.line, ownWords.source.label, ...control(ownWords.history)]),
     ...(reply === null
       ? control(fixture.addReply)
       : [reply.label, reply.text, reply.updated, ...control(reply.edit)]),
-    ...(moneyLine === null
-      ? []
-      : [
-          moneyLine.line,
-          moneyLine.footer,
-          ...control(moneyLine.list),
-          ...control(moneyLine.report),
-        ]),
+    ...(moneyLine === null ? [] : [moneyLine.line, moneyLine.footer]),
   ];
 }
 

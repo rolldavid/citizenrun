@@ -44,9 +44,8 @@ export type OfficeCardProps = {
    */
   closingLine: string | null;
   /**
-   * What winning took and takes, as one line of clauses (D-943, D-948): the last result, the votes
-   * to win, the holder's money and record where they are sent, and the way onto the ballot. Null
-   * leaves the row out.
+   * What winning took and takes, as one line of clauses (D-943): the last result, the turnout, the
+   * votes to win and the way onto the ballot. Null leaves the row out.
    */
   winLine: string | null;
   /** What it costs, and the caution where no closing line says it. Null when nothing can be said. */

@@ -1,7 +1,7 @@
 import type { PersonDetail, PersonRecordCoverage } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { personOfficeholder, personPosts } from './person.fixtures';
+import { personOfficeholder } from './person.fixtures';
 import { openingTab, personTabsOf } from './person-tabs';
 import type { PersonReadyData, PersonViewModel } from './person.types';
 
@@ -11,27 +11,17 @@ function dataOf(vm: PersonViewModel): PersonReadyData {
 }
 
 const HOLDER = dataOf(personOfficeholder);
-const POSTS = dataOf(personPosts).posts;
-const NO_POSTS: PersonReadyData['posts'] = {
-  items: [],
-  status: 'end',
-  onEndReached: () => undefined,
-  onRetryMore: () => undefined,
-};
-
 type Change = {
-  posts?: PersonReadyData['posts'];
   person?: Partial<PersonDetail>;
   soliciting?: boolean;
 };
 
 /** The holder's data with votes and money as the person's own answer gives them. */
-function page({ posts = NO_POSTS, person = {}, soliciting = false }: Change): PersonReadyData {
+function page({ person = {}, soliciting = false }: Change): PersonReadyData {
   const detail: PersonDetail = { ...HOLDER.person, ...person };
   return {
     ...HOLDER,
     person: detail,
-    posts,
     record:
       detail.record === null
         ? null
@@ -66,18 +56,10 @@ const VOTES: PersonDetail['record'] = {
 const MONEY: PersonDetail['funding'] = { cycle: 2026 };
 
 describe('openingTab', () => {
-  it('is the posts wherever there are some', () => {
-    expect(openingTab(page({ posts: POSTS, person: { record: VOTES, funding: MONEY } }))).toBe(
-      'posts',
-    );
-  });
-
-  it('without posts is the first tab that has something', () => {
+  it('is the first tab that has something', () => {
     expect(openingTab(page({ person: { record: VOTES, funding: MONEY } }))).toBe('record');
     expect(openingTab(page({ person: { funding: MONEY } }))).toBe('funding');
     expect(openingTab(page({}))).toBe('filings');
-    // Posts that have not come, or did not load, are none that can be read.
-    expect(openingTab(page({ posts: null, person: { funding: MONEY } }))).toBe('funding');
   });
 
   it('passes over a record that only says why it has no votes', () => {
@@ -102,14 +84,15 @@ describe('openingTab', () => {
 
   it('never lands on a section that has a screen of its own', () => {
     const data = page({ person: { record: VOTES, funding: MONEY }, soliciting: true });
-    expect(personTabsOf(data)).toEqual(['posts', 'filings']);
+    expect(personTabsOf(data)).toEqual(['filings']);
     expect(openingTab(data)).toBe('filings');
   });
 
-  it('stays on the posts where nothing has anything', () => {
-    expect(openingTab(page({ person: { seats: [], candidacies: [] } }))).toBe('posts');
-    expect(
-      openingTab(page({ posts: null, person: { seats: [], candidacies: [], record: null } })),
-    ).toBe('posts');
+  it('is a section that only says why it is short where nothing else stands, and none on a bare page', () => {
+    const bare = { seats: [], candidacies: [] };
+    const short = page({ person: { ...bare, record: { ...VOTES, coverage: 'no_votes_yet' } } });
+    expect(openingTab(short)).toBe('record');
+    expect(personTabsOf(page({ person: bare }))).toEqual([]);
+    expect(openingTab(page({ person: bare }))).toBeNull();
   });
 });

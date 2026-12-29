@@ -69,6 +69,7 @@ describe('the office fixtures', () => {
         'officeNameChecked',
         'officeNameAged',
         'officeNameResult',
+        'officeComingVotes',
         'officeLastBallot',
         'officeCouncil',
         'officeCouncilDays',
@@ -99,7 +100,6 @@ describe('the office fixtures', () => {
         'officeCandidatesCommittee',
         'officeCandidateNoDate',
         'officeCandidatesShowAll',
-        'officeCandidateReport',
         'officeCandidatesSignedOut',
         'officeRunning',
         'officeDeclaredRunners',
@@ -110,10 +110,6 @@ describe('the office fixtures', () => {
         'officeLoggedOutPlaceholder',
         'officeLongName',
         'officeTextScale',
-        'officeReportSending',
-        'officeReportSent',
-        'officeReportError',
-        'officeReportLinkInvalid',
         'officePrimaryDecides',
         'officeEntrenched',
         'officeFundingPointers',
@@ -122,13 +118,7 @@ describe('the office fixtures', () => {
         'officeRecordPointerNoIssues',
         'officeTrackRecords',
         'officeRaceOutside',
-        'officeRaceOutsideMany',
-        'officeRaceOutsideNotKnown',
         'officeRaceMoney',
-        'officeRaceMoneyMixed',
-        'officeRaceMoneyNotKnown',
-        'officePosts',
-        'officeReportSheet',
         'officeShareDialog',
         'officeShareMenu',
         'officeDepthReady',
@@ -397,32 +387,8 @@ describe('the office fixtures', () => {
         ],
         name,
       ).toEqual([null, null, null, null, null, null]);
-      if (name !== 'officeReportSheet' && name !== 'officeCandidateReport') {
-        expect(data.report.target, name).toBeNull();
-      }
-      // The logged-out pages draw the posts grid, so its no-snippet wrapper is captured.
-      if (!['officePosts', 'officeLoggedOut', 'officeLoggedOutPlaceholder'].includes(name)) {
-        expect(data.posts, name).toBeNull();
-      }
+      expect(data.report.target, name).toBeNull();
     }
-  });
-
-  it('draws the posts block and the report sheet on a declared runner', () => {
-    const posts = dataOf(officeFixtures.officePosts).posts;
-    expect(posts?.items).toHaveLength(6);
-    // More to load: Show more is offered.
-    expect(posts?.status).toBe('ready');
-    for (const cell of posts?.items ?? []) {
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-      expect(cell.post.media.length).toBeGreaterThan(0);
-    }
-
-    const sheet = dataOf(officeFixtures.officeReportSheet);
-    const [runner] = sheet.declaredRunners.entries;
-    expect(sheet.report).toMatchObject({
-      target: { type: 'declaration', id: runner?.declaration.id },
-      status: 'idle',
-    });
   });
 
   it('lists filed candidates from public filings', () => {
@@ -479,15 +445,8 @@ describe('the office fixtures', () => {
     expect(showAll.candidates.total).toBe(27);
     expect(showAll.candidates.onShowAll).not.toBeNull();
 
-    const report = dataOf(officeFixtures.officeCandidateReport);
-    expect(report.report).toMatchObject({
-      target: { type: 'candidacy', id: four.candidates.entries[0]?.candidacy.id },
-      status: 'idle',
-    });
-
     const visitor = dataOf(officeFixtures.officeCandidatesSignedOut);
     expect(visitor.signedIn).toBe(false);
-    expect(visitor.fieldReport).toBeNull();
     expect(
       [...visitor.candidates.entries, ...visitor.officeholders].map(
         (each) => each.entry.onToggleFollow,
@@ -594,7 +553,6 @@ describe('the office depth fixtures', () => {
   it('the logged-out pages carry the public footer and leave nothing a visitor cannot use', () => {
     const loggedOut = dataOf(officeFixtures.officeLoggedOut);
     expect(loggedOut.signedIn).toBe(false);
-    expect(loggedOut.fieldReport).toBeNull();
     expect(loggedOut.repostFlow).toBeNull();
     expect(loggedOut.office.viewer).toEqual({
       following: false,
@@ -602,10 +560,8 @@ describe('the office depth fixtures', () => {
       running: false,
       declarationId: null,
     });
-    expect(loggedOut.singleIssue).not.toBeNull();
     expect(loggedOut.userContentPending).toBe(false);
     expect(loggedOut.declaredRunners.entries.length).toBeGreaterThan(0);
-    expect(loggedOut.posts?.items.length).toBeGreaterThan(0);
     const next = new URL(loggedOut.publicPage?.signUpHref ?? '', 'http://app.test').searchParams;
     expect(next.get('next')).toBe(`/office/${loggedOut.office.slug}`);
     expect(loggedOut.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
@@ -617,7 +573,6 @@ describe('the office depth fixtures', () => {
     expect(placeholder.declaredRunners).toEqual({ entries: [], total: 0, onShowAll: null });
     expect(placeholder.office.declaredRunners).toEqual([]);
     expect(placeholder.office.declaredRunnersCount).toBe(0);
-    expect(placeholder.posts).toEqual(loggedOut.posts);
     expect(placeholder.publicPage).not.toBeNull();
   });
 

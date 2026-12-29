@@ -50,7 +50,11 @@ function shared(
   return first !== undefined && rest.every((value) => value === first) ? first : null;
 }
 
-/** The words of a reason with the day of its proof, which its answers share. Null for a reason of a later version. */
+/**
+ * The words of a reason. A vacancy says since when, or the month it is of where nobody says since
+ * when; every other reason stands alone. That a list or a result names nobody is no more than a name
+ * that is not known. Null for a reason of a later version.
+ */
 function reasonWords(
   reason: UnnamedSeatReason,
   answers: readonly Answer[],
@@ -59,50 +63,27 @@ function reasonWords(
   t: TFunction,
   locale: string,
 ): string | null {
-  const dayOf = (read: (answer: Answer) => string | null): string | null => {
-    const day = shared(answers, read);
-    return day === null ? null : formatPartDay(day, locale);
-  };
-  const date = dayOf(({ asOf }) => asOf);
   const office = answers[0]?.otherOffice?.title ?? null;
   switch (reason) {
     case 'vacant': {
-      const since = dayOf((answer) => answer.since);
+      const since = shared(answers, (answer) => answer.since);
       if (since !== null) {
-        return date === null || date === since
-          ? t('office:unnamed.vacantSince', { date: since })
-          : t('office:unnamed.vacantSinceOn', { since, date });
+        return t('office:unnamed.vacantSince', { date: formatPartDay(since, locale) });
       }
-      return date === null ? t('office:unnamed.vacant') : t('office:unnamed.vacantOn', { date });
+      const of = shared(answers, ({ asOf }) => asOf?.slice(0, 7) ?? null);
+      return of === null
+        ? t('office:unnamed.vacant')
+        : t('office:unnamed.vacantIn', { month: formatPartDay(of, locale) });
     }
     case 'too_few_filed':
-      if (ofOneSeat) {
-        return date === null
-          ? t('office:unnamed.noneOnBallot')
-          : t('office:unnamed.noneOnBallotOn', { date });
-      }
-      return date === null
-        ? t('office:unnamed.fewOnBallot')
-        : t('office:unnamed.fewOnBallotOn', { date });
+      return ofOneSeat ? t('office:unnamed.noneOnBallot') : t('office:unnamed.fewOnBallot');
     case 'moved_to_other_office':
-      if (date === null) {
-        return office === null
-          ? t('office:unnamed.moved')
-          : t('office:unnamed.movedTo', { office });
-      }
-      return office === null
-        ? t('office:unnamed.movedOn', { date })
-        : t('office:unnamed.movedToOn', { office, date });
+      return office === null ? t('office:unnamed.moved') : t('office:unnamed.movedTo', { office });
     case 'list_names_nobody':
-      return date === null
-        ? t('office:unnamed.listEmpty')
-        : t('office:unnamed.listEmptyOn', { date });
     case 'elected_not_named':
-      return date === null
-        ? t('office:unnamed.notNamed')
-        : t('office:unnamed.notNamedOn', { date });
+      return t('office:unnamed.notListed');
     case 'tie':
-      return date === null ? t('office:unnamed.tie') : t('office:unnamed.tieOn', { date });
+      return t('office:unnamed.tie');
     case 'held_by_other_office':
       return office === null
         ? t('office:unnamed.heldBy')
@@ -124,9 +105,9 @@ function reasonWords(
 
 /**
  * Why seats of an office have no name, in the one wording of the app and the public pages: a line for
- * each reason and day of proof, with the seats before it where it is not of all of them: "Vacant since
- * Mar 2026, as of Jun 1, 2026", "2 seats: Vacant as of Jun 1, 2026". Empty without an answer, and for an answer from a server that
- * does not send the field yet.
+ * each reason, with the seats before it where it is not of all of them: "Vacant since Mar 2026",
+ * "2 seats: Vacant". Empty without an answer, and for an answer from a server that does not send the
+ * field yet.
  */
 export function unnamedSeatLines(
   office: {
@@ -141,7 +122,8 @@ export function unnamedSeatLines(
   for (const answer of office.unnamedSeats ?? []) {
     const key = JSON.stringify([
       answer.reason,
-      answer.asOf,
+      // Two vacancies are one line only where one month is said of both.
+      answer.reason === 'vacant' ? (answer.since ?? answer.asOf?.slice(0, 7) ?? null) : null,
       answer.otherOffice?.slug ?? null,
       answer.seatLabel === null,
     ]);

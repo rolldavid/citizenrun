@@ -4,6 +4,22 @@
   "entries": [
     {
       "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky DLG 2026 statutory salary period end date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky statutory new-officer handover date for DLG salary step assignment."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/az-precinct-committeemen.ts",
       "state": "AZ",

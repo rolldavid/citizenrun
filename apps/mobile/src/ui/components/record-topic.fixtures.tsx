@@ -13,7 +13,6 @@ const press = (): void => undefined;
 const NAME = 'Fixture topic A';
 const LONG_NAME =
   'Fixture topic of the longest name, on water, roads, transit and the public works of a county';
-const REPORT = { label: 'Report a problem', onPress: press };
 
 function family(testID: string): FamilyLinesProps {
   return {
@@ -30,21 +29,18 @@ function family(testID: string): FamilyLinesProps {
       text: 'A vote is on this side when it is for a measure that would expand fixture program A or against a measure that would end fixture program A.',
       label: 'How a vote is placed on this side',
     },
-    underReview: false,
-    report: REPORT,
     testID,
   };
 }
 
 function ownWords(testID: string): OwnWordsProps {
   return {
-    line: "Has said: 'We will keep fixture program A open.' (www.example.org, Monday, May 4, 2026).",
-    source: { label: 'www.example.org', url: 'https://www.example.org/statements/fixture' },
-    checked: 'Checked Friday, October 30, 2026',
+    line: "Has said: 'We will keep fixture program A open.' (Monday, May 4, 2026).",
+    source: {
+      label: 'Read the whole statement',
+      url: 'https://www.example.org/statements/fixture',
+    },
     history: { label: 'Earlier statements', onPress: press },
-    report: REPORT,
-    underReview: null,
-    onOpen: press,
     testID,
   };
 }
@@ -64,12 +60,7 @@ function moneyLine(testID: string): TopicMoneyLineProps {
     line: "Committees on this topic's list that gave to Dana Fixture's campaign, or passed on individuals' earmarked contributions to it, in 2025-26: Fixture Committee A PAC, Fixture Committee B Fund. Amounts and filings are in Funding.",
     footer:
       'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.',
-    onPress: null,
     href: '/c/dana-fixture/funding?cycle=2026&committees=fec%3AC00000001%2Cfec%3AC00000002',
-    list: { label: 'The list for this topic', href: '/how-we-count#topic-topic-a' },
-    unchecked: null,
-    report: REPORT,
-    underReview: false,
     testID,
   };
 }

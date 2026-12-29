@@ -4,6 +4,7 @@ import type { ColorToken } from '@/ui/tokens';
 
 import { FIXTURE_STRINGS } from './__fixtures__/feed-items';
 import { fixtureT } from './__fixtures__/fixture-canvas';
+import { discussStandIn } from './__fixtures__/discuss-stand-in';
 import type { ActionRowProps, RunSlot } from './action-row';
 import type { InteractionPreviewState } from './pressable';
 
@@ -133,6 +134,41 @@ export const STATES = {
     layout: 'sticky',
     run: { state: 'idle' },
     testID: 'gallery.action-row-sticky-tight',
+  },
+  // The office page's three: Run, Follow and Discuss, with Save beside Share on the hero.
+  stickyDiscuss: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: { state: 'idle' },
+    onToggleBookmark: null,
+    discuss: discussStandIn('gallery.action-row-sticky-discuss-entry'),
+    testID: 'gallery.action-row-sticky-discuss',
+  },
+  stickyDiscussRunning: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: { state: 'running' },
+    following: true,
+    onToggleBookmark: null,
+    discuss: discussStandIn('gallery.action-row-sticky-discuss-running-entry'),
+    testID: 'gallery.action-row-sticky-discuss-running',
+  },
+  // The longest words the bar holds beside the two.
+  stickyDiscussClosed: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: CLOSED,
+    onToggleBookmark: null,
+    discuss: discussStandIn('gallery.action-row-sticky-discuss-closed-entry'),
+    testID: 'gallery.action-row-sticky-discuss-closed',
+  },
+  stackedDiscuss: {
+    ...OFFICE,
+    layout: 'stacked',
+    run: { state: 'idle' },
+    onToggleBookmark: null,
+    discuss: discussStandIn('gallery.action-row-stacked-discuss-entry'),
+    testID: 'gallery.action-row-stacked-discuss',
   },
   // All three done.
   runningFollowingBookmarked: {

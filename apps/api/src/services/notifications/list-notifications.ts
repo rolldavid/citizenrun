@@ -30,6 +30,7 @@ export async function listNotifications(
     limit,
     ctx.now,
     ctx.flags,
+    ctx.reader,
   );
   const last = groups.at(-1);
   const nextCursor =

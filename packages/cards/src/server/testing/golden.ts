@@ -30,6 +30,8 @@ function missingGolden(name: string): Error {
 
 /** The golden text `name`: written from `actual` under UPDATE_GOLDEN=1, read otherwise. */
 export function goldenText(name: string, actual: string): string {
+  // A position nobody could work out is drawn at the canvas's edge, and a renewed file would keep it.
+  expect(actual, name).not.toMatch(/NaN|undefined/u);
   const path = join(GOLDEN_DIR, name);
   if (updateGolden) {
     mkdirSync(GOLDEN_DIR, { recursive: true });

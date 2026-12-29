@@ -4,8 +4,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { JSX } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
-import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
+import { publicPageVisitor } from '@/features/record/fixtures';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -135,7 +134,6 @@ const MONEY_PAGE = [...MONEY_SECTIONS, 'corrections'] as const;
 /** The issue of the fixtures' opened list, and the topic with no listed committee. */
 const TOPIC = 'climate';
 const EMPTY_TOPIC = 'healthcare';
-const REPORT_FORM = 'Report a problem with the correction form';
 
 type ReadyModel = Extract<HowWeCountViewModel, { status: 'ready' }>;
 type ReadyData = ReadyModel['data'];
@@ -209,11 +207,6 @@ function withList(vm: HowWeCountViewModel, over: Partial<TopicListState>): Ready
     throw new Error('the fixture has no opened list');
   }
   return withData(ready, { topicLists: { [TOPIC]: { ...state, ...over } } });
-}
-
-/** A report flow that records what it is asked to open. */
-function signedIn(onOpen: (target: ReportSheetTarget) => void): RecordReportFlow {
-  return { ...reportFlowStates.reportIdleSignedIn, onOpen };
 }
 
 /** The rows of the opened topic's list, in the order drawn. */
@@ -399,7 +392,6 @@ describe('HowWeCountScreenView', () => {
       'howWeCountRecordOnly',
       'howWeCountRecordPartError',
       'howWeCountRecordPartLoading',
-      'howWeCountReportOpen',
       'howWeCountStale',
       'howWeCountTextScale',
       'howWeCountTopicLoading',
@@ -480,7 +472,7 @@ describe('HowWeCountScreenView', () => {
     expect(onRetry).toHaveBeenCalledTimes(2);
 
     // Shown from the cache with no connection: the offline line stands under the bar.
-    const stale = 'No connection. This may be out of date.';
+    const stale = 'No connection.';
     expect(draw(fixtures.howWeCountStale).textContent).toContain(stale);
     expect(draw(fixtures.howWeCountMoney).textContent).not.toContain(stale);
   });
@@ -507,17 +499,15 @@ describe('HowWeCountScreenView', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
     }
-    // The corrections section leads to the log and, outside the app, to the correction form.
-    const { correctionsHref, supportHref } = fixtures.howWeCountMoney.data;
+    // The corrections section leads to the log, and to nothing that asks for a correction.
+    const { correctionsHref } = fixtures.howWeCountMoney.data;
     const log = screen.getByTestId('method.section-corrections-log');
     expect(log.textContent).toBe('Corrections');
     expect(log.getAttribute('href')).toBe(correctionsHref);
-    const form = screen.getByTestId('method.section-corrections-form');
-    expect(form.textContent).toBe('Report a problem with the correction form');
-    expect(form.getAttribute('href')).toBe(supportHref);
-    expect(form.getAttribute('target')).toBe('_blank');
+    expect(within(section('corrections')).getAllByRole('link')).toEqual([log]);
+    expect(section('corrections').textContent).not.toMatch(/report/iu);
     // Every row is the link's own, 44 high, so the whole of it answers a press.
-    for (const link of [...links, log, form]) {
+    for (const link of [...links, log]) {
       const row = link.querySelector<HTMLElement>('[style*="min-height"]');
       expect(row?.style.minHeight, link.textContent).toBe('44px');
     }
@@ -959,7 +949,8 @@ describe('HowWeCountScreenView', () => {
     const full = said(fixtures.howWeCountFull);
     expect(full).toContain('Campaign money is what campaigns and committees reported');
     expect(full).toContain('Votes are recorded floor votes.');
-    expect(full).toContain('It reads "not known yet".');
+    expect(full).toContain('It is left out.');
+    expect(full).not.toMatch(/not known yet|every row links/iu);
     expect(
       screen
         .getByTestId('method.summary')
@@ -1141,61 +1132,7 @@ describe('HowWeCountScreenView', () => {
     expect(sheet.textContent).toContain('Reviewed Wednesday, March 3, 2027');
     const page = within(sheet).getByTestId('method.basis-sheet-committee');
     expect(page.getAttribute('href')).toBe(`/committees/${item.fecId}`);
-    expect(within(sheet).getByTestId('method.basis-sheet-report').textContent).toBe(
-      'Report a problem',
-    );
-    // One sheet: the report sheet is closed while the basis is shown.
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
-  });
-
-  it('the report closes the basis first', () => {
-    setViewport(...COMPACT);
-    const calls: string[] = [];
-    const targets: ReportSheetTarget[] = [];
-    const { basis } = fixtures.howWeCountTopicOpen.data;
-    draw(
-      withData(fixtures.howWeCountTopicOpen, {
-        basis: {
-          ...basis,
-          onClose: () => {
-            calls.push('close');
-          },
-        },
-        report: signedIn((target) => {
-          calls.push('open');
-          targets.push(target);
-        }),
-      }),
-    );
-    fireEvent.click(screen.getByTestId('method.basis-sheet-report'));
-    // Never a sheet over a sheet: the basis goes first, then the report opens for the same item.
-    expect(calls).toEqual(['close', 'open']);
-    expect(targets).toEqual([
-      {
-        targetType: 'entity_topic_link',
-        targetKey: basis.item?.reportTarget.targetKey,
-        subject: basis.item?.name,
-      },
-    ]);
-  });
-
-  it('the report sheet is drawn once, for the placement reported', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.howWeCountReportOpen);
-    const sheets = screen.getAllByTestId('record.report-sheet');
-    expect(sheets).toHaveLength(1);
-    const sheet = sheets[0] ?? document.body;
-    expect(sheet.getAttribute('role')).toBe('dialog');
-    // It names the committee, says what a report on a placement is checked against, and offers
-    // no choice of reasons: a placement has one.
-    expect(sheet.textContent).toContain('Report a problem');
-    expect(sheet.textContent).toContain('Fixture Committee B Fund');
-    expect(sheet.textContent).toContain(
-      "Accepted: the committee's own published description, or its FEC registration.",
-    );
-    expect(within(sheet).queryByRole('radiogroup')).toBeNull();
-    expect(within(sheet).queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.queryByTestId('method.basis-sheet')).toBeNull();
+    expect(sheet.textContent).not.toMatch(/report a problem/iu);
   });
 
   it('held placement in the sheet', () => {
@@ -1521,26 +1458,6 @@ describe('HowWeCountScreenView', () => {
     expect(committeeRows()).toHaveLength(5);
   });
 
-  it('stale disables the report control', () => {
-    setViewport(...COMPACT);
-    const onClose = vi.fn<() => void>();
-    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
-    const { basis } = fixtures.howWeCountTopicOpen.data;
-    draw({
-      ...withData(fixtures.howWeCountTopicOpen, {
-        basis: { ...basis, onClose },
-        report: signedIn(onOpen),
-      }),
-      stale: true,
-    });
-    const control = screen.getByTestId('method.basis-sheet-report');
-    expect(control.getAttribute('aria-disabled')).toBe('true');
-    expect(control.textContent).toBe('Needs a connection');
-    fireEvent.click(control);
-    expect(onClose).not.toHaveBeenCalled();
-    expect(onOpen).not.toHaveBeenCalled();
-  });
-
   it('the money part loads, fails and is switched off by itself', () => {
     setViewport(...COMPACT);
     // Switched off: the corrections section alone, and the contents list names nothing else.
@@ -1590,23 +1507,5 @@ describe('HowWeCountScreenView', () => {
     const visitor = screen.getByTestId('method.screen').textContent;
     expect(document.querySelector('[data-testid^="nudge"]')).toBeNull();
     expect(draw(fixtures.howWeCountMoney).textContent).toBe(visitor);
-
-    // A visitor's report control in the basis sheet is the correction form's link, and following
-    // it opens no sheet and closes none.
-    const onClose = vi.fn<() => void>();
-    const { basis } = fixtures.howWeCountTopicOpen.data;
-    draw(
-      withData(fixtures.howWeCountTopicOpen, {
-        basis: { ...basis, onClose },
-        report: reportFlowStates.reportLoggedOut,
-        publicPage: publicPageVisitor,
-      }),
-    );
-    const form = screen.getByTestId('method.basis-sheet-report');
-    expect(form.getAttribute('role')).toBe('link');
-    expect(form.textContent).toBe(REPORT_FORM);
-    expect(form.getAttribute('href')).toBe(reportFlowStates.reportLoggedOut.supportHref);
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
-    expect(onClose).not.toHaveBeenCalled();
   });
 });

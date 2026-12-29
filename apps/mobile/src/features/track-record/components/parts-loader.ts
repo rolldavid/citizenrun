@@ -1,9 +1,9 @@
 import { loadRecordCatalogs } from '@citizenrun/shared';
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import type * as PartsModule from './parts';
 
-/** The track record and the race's outside spending, with the presenters they are worded by. */
+/** The track record, with the presenters it is worded by. */
 export type TrackRecordParts = typeof PartsModule;
 
 /** The parts, once loaded with the record and funding catalogs; null before. */
@@ -49,32 +49,17 @@ export function loadTrackRecordParts(): Promise<TrackRecordParts> {
 const partsNow = (): TrackRecordParts | null => loaded;
 const failedNow = (): boolean => failed;
 
-/** The parts when `wanted` and loaded, whether their load failed, and the way to ask for them again. */
+/** The parts when `wanted` and loaded, and whether their load failed; the caller draws again then. */
 export function useTrackRecordLoad(wanted: boolean): {
   parts: TrackRecordParts | null;
   failed: boolean;
-  retry: () => void;
 } {
   const parts = useSyncExternalStore(subscribe, partsNow, partsNow);
   const didFail = useSyncExternalStore(subscribe, failedNow, failedNow);
-  const load = useCallback((): void => {
-    loadTrackRecordParts().catch(() => undefined);
-  }, []);
   useEffect(() => {
-    if (wanted && loaded === null) load();
-  }, [wanted, load]);
-  return {
-    parts: wanted ? parts : null,
-    failed: didFail,
-    retry: () => {
-      failed = false;
-      settle();
-      load();
-    },
-  };
-}
-
-/** The parts when `wanted` and loaded, else null; the caller draws again once they have loaded. */
-export function useTrackRecordParts(wanted: boolean): TrackRecordParts | null {
-  return useTrackRecordLoad(wanted).parts;
+    if (wanted && loaded === null) {
+      loadTrackRecordParts().catch(() => undefined);
+    }
+  }, [wanted]);
+  return { parts: wanted ? parts : null, failed: didFail };
 }

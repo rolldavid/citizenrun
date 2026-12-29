@@ -5,6 +5,7 @@ import { SOURCE_IDS as CA_GCC_IDS, caGccRegister } from './ca-gcc.ts';
 import { SOURCE_IDS as FL_EDR_IDS, flEdrRegister } from './fl-edr.ts';
 import { GA_DCA_SURVEYS, gaDcaRegister } from './ga-dca.ts';
 import { SOURCE_IDS as AR_IDS, arkansasRegister } from './ar-aac.ts';
+import { SOURCE_IDS as KY_DLG_IDS, kyDlgRegister } from './ky-dlg.ts';
 import { nhSurveys } from '../../pay/new-hampshire-county.ts';
 import { nhRegister } from './nh-nhac.ts';
 import { iowaRegister } from './ia-isac.ts';
@@ -46,6 +47,7 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
     sourceIds: [survey.id],
   })),
   { register: arkansasRegister(), sourceIds: AR_IDS },
+  { register: kyDlgRegister(), sourceIds: KY_DLG_IDS },
   ...nhSurveys.map((issue) => ({ register: nhRegister(issue), sourceIds: [issue.id] })),
   { register: iowaRegister(), sourceIds: [IA_ISAC_REGISTER] },
   // The open-data payroll registers states publish for their local governments.

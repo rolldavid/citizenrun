@@ -41,12 +41,13 @@ describe('why a seat has no name', () => {
   it('has one plain line for every reason', () => {
     const said = UNNAMED_SEAT_REASONS.map((reason) => lines(1, [answer(reason)])[0]);
     expect(said).toEqual([
-      'Vacant as of Nov 5, 2024',
-      'No name was printed on the ballot, as of Nov 5, 2024',
-      'The last holder moved to another office, as of Nov 5, 2024',
-      'The official list of Nov 5, 2024 names no one',
-      'The result of Nov 5, 2024 does not name the winner',
-      'The election ended in a tie, as of Nov 5, 2024',
+      'Vacant in Nov 2024',
+      'No name was printed on the ballot',
+      'The last holder moved to another office',
+      // What a list or a result leaves out is no more than a name that is not known.
+      'Holder not listed',
+      'Holder not listed',
+      'The election ended in a tie',
       'Comes with another office',
       'Not elected by voters',
       'This body is not active',
@@ -59,7 +60,7 @@ describe('why a seat has no name', () => {
   it('says since when, and names the other office', () => {
     const since = '2026-03';
     expect(lines(1, [answer('vacant', { since, asOf: '2026-06-01' })])).toEqual([
-      'Vacant since Mar 2026, as of Jun 1, 2026',
+      'Vacant since Mar 2026',
     ]);
     expect(lines(1, [answer('vacant', { since, asOf: since })])).toEqual(['Vacant since Mar 2026']);
     const otherOffice = { slug: 'zz-mayor', title: 'Mayor, Wren' };
@@ -68,7 +69,7 @@ describe('why a seat has no name', () => {
     ]);
   });
 
-  it('says which seats it is about where that is not all of them, one line for each reason and day', () => {
+  it('says which seats it is about where that is not all of them, one line for each reason', () => {
     expect(
       lines(7, [
         answer('vacant', { seatLabel: 'Ward 2' }),
@@ -77,14 +78,14 @@ describe('why a seat has no name', () => {
         answer('too_few_filed', { seats: 2 }),
       ]),
     ).toEqual([
-      'Ward 2, Ward 5: Vacant as of Nov 5, 2024',
-      'Ward 6: Vacant as of 2025',
-      '2 seats: The ballot had fewer names than seats, as of Nov 5, 2024',
+      'Ward 2, Ward 5: Vacant in Nov 2024',
+      'Ward 6: Vacant in 2025',
+      '2 seats: The ballot had fewer names than seats',
     ]);
     expect(lines(5, [answer('chosen_by_landowners', { seats: 5 })])).toEqual([
       'Chosen by landowners, not by all voters',
     ]);
-    expect(lines(1, [answer('vacant')], false)).toEqual(['1 seat: Vacant as of Nov 5, 2024']);
+    expect(lines(1, [answer('vacant')], false)).toEqual(['1 seat: Vacant in Nov 2024']);
   });
 
   it('names three seats at the most, and says the number of more', () => {

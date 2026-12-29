@@ -183,25 +183,20 @@ export function TextLines(props: {
   );
 }
 
-/** The small lines at the foot: that the fact was corrected, its source, the picture's credit. */
-export function layoutFoot(model: { note: string | null; sources: readonly string[] }): {
+/** The small lines at the foot: that the fact was corrected, and the picture's credit. */
+export function layoutFoot(model: { note: string | null; credits: readonly string[] }): {
   lines: TextLine[];
   /** What stands above them ends here. */
   base: number;
 } {
   const size = CANVAS.type.shared.quiet;
-  const sources = model.sources.filter((text) => text !== '');
-  const joined = sources.join(' ');
-  // The source and the picture's credit share a line where both fit it whole.
-  const quiet =
-    sources.length > 1 && measureText(joined, { face: 'regular', size }) <= CANVAS.measure
-      ? [joined]
-      : sources;
   const said: { text: string; face: 'medium' | 'regular'; tone: TextLine['tone'] }[] = [
     ...(model.note === null
       ? []
       : [{ text: model.note, face: 'medium' as const, tone: 'strong' as const }]),
-    ...quiet.map((text) => ({ text, face: 'regular' as const, tone: 'quiet' as const })),
+    ...model.credits
+      .filter((text) => text !== '')
+      .map((text) => ({ text, face: 'regular' as const, tone: 'quiet' as const })),
   ];
   const first = FOOT.last - Math.max(0, said.length - 1) * FOOT.step;
   return {

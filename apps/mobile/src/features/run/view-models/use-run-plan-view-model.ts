@@ -32,7 +32,6 @@ import {
   formsStateOf,
   officeHrefOf,
   runPlanPhaseOf,
-  winSourceOf,
 } from './run-plan.build';
 import type { RunPlanPhase } from './run-plan.build';
 import type { RunPlanReady, RunPlanViewModel } from './run-plan.types';
@@ -199,7 +198,6 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
         formsState === 'loading' || formsState === 'error'
           ? formsState
           : formEntriesOf(formsState, openExternal),
-      winSource: winSourceOf(officeData?.easeInputs ?? null),
       saving: withdrawal.pending ? 'withdraw' : update.saving,
       errorCode: withdrawal.errorCode ?? update.errorCode,
       fill: fillFlow.fill,

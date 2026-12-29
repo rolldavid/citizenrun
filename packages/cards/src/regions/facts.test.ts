@@ -26,6 +26,7 @@ const known = modelOf(RUN_AGAINST_FIXTURES.known).facts;
 describe('the facts', () => {
   it('two tiles, each with its label over its figure', () => {
     const [votes, days] = layoutFacts(known);
+    if (votes === undefined || days === undefined) throw new Error('the office has two facts');
     // "about 2,100" steps down once to fit the tile beside its estimate word.
     expect(votes.figure).toMatchObject({ text: '2,100', size: 88, fits: true });
     expect(round1(votes.figure?.x ?? 0)).toBe(241.2);
@@ -45,8 +46,10 @@ describe('the facts', () => {
       '12',
       'closes Fri, Nov 27',
     ]);
+    // Nothing known: nothing drawn.
+    expect(draw(FactsRegion({ facts: [], colors: COLORS, ground: 'paper' })).length).toBe(0);
     // One fact alone: one tile over the width of both, its lines where the first tile has them.
-    const lone = draw(FactsRegion({ facts: [known[0]], colors: COLORS, ground: 'paper' }));
+    const lone = draw(FactsRegion({ facts: known.slice(0, 1), colors: COLORS, ground: 'paper' }));
     expect(lone.filter((node) => node.type === Rect).map((rect) => rect.props)).toEqual([
       { x: 66, y: 936, width: 948, height: 240, fill: 'c-tint-blue', rx: 40 },
     ]);
@@ -105,7 +108,7 @@ describe('the facts', () => {
     const drawn = draw(FactsRegion({ facts, colors: COLORS, ground: 'paper' }));
     const [, , flag] = drawn.filter((node) => node.type === Rect);
     const label = lineWith(drawn, 'Days to file');
-    const labelWidth = layoutFacts(facts)[1].label.width;
+    const labelWidth = layoutFacts(facts)[1]?.label.width ?? 0;
     // A coral pill with no outline, inside the tile.
     expect(flag?.props).toEqual({
       x: 574,
@@ -142,17 +145,22 @@ describe('the facts', () => {
     const never = layoutFact({ ...wide, value: '1,234,567,890' }, FACT_COLUMNS[1]);
     expect(never.figure).toMatchObject({ size: 64, fits: false });
 
-    const unknown = modelOf(RUN_AGAINST_FIXTURES.allUnknown).facts;
-    const drawn = draw(FactsRegion({ facts: unknown, colors: COLORS, ground: 'paper' }));
+    const closed: FactModel = {
+      kind: 'phrase',
+      phrase: 'closed',
+      label: 'Filing',
+      dateLine: null,
+    };
+    const drawn = draw(FactsRegion({ facts: [closed, closed], colors: COLORS, ground: 'paper' }));
     expect(linesOf(drawn).filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);
-    const phrases = linesOf(drawn).filter((line) => line.text === 'not known yet');
+    const phrases = linesOf(drawn).filter((line) => line.text === 'closed');
     expect(phrases.map((line) => line.props)).toEqual([
       { x: 100, y: 1088, ...MEDIUM, fontSize: 56, fill: 'c-text' },
       { x: 586, y: 1088, ...MEDIUM, fontSize: 56, fill: 'c-text' },
     ]);
   });
 
-  it('the longest unknown phrase steps down to the last size and still fits its tile', () => {
+  it('the longest phrase steps down to the last size and still fits its tile', () => {
     const fact: FactModel = {
       kind: 'phrase',
       phrase: 'todavía no se sabe',

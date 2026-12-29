@@ -4,6 +4,12 @@ import type { OfficeRef, StateRules } from '@citizenrun/rules';
 import { FL_1001_47_URL, FL_CHAPTER_145_URL } from '@citizenrun/rules/states/fl-county-pay';
 import { nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county.ts';
 import { AR_REGISTER, AR_URL, AR_YEAR } from './arkansas-county.ts';
+import {
+  KY_DLG_ARTICLE_URL,
+  KY_DLG_PERIOD,
+  KY_DLG_REGISTER,
+  KY_DLG_YEAR,
+} from '../sources/pay/ky-dlg.ts';
 import type { PayRegisterRow } from './schema.ts';
 
 export const IA_ISAC_REGISTER = 'ia-isac-elected-salaries';
@@ -27,6 +33,16 @@ export const countySurveys = new Map<
   [
     AR_REGISTER,
     { url: AR_URL, edition: '2026', year: 2026, ...AR_YEAR, fetchThrough: '2026-12-31' },
+  ],
+  [
+    KY_DLG_REGISTER,
+    {
+      url: KY_DLG_ARTICLE_URL,
+      edition: String(KY_DLG_YEAR),
+      year: KY_DLG_YEAR,
+      ...KY_DLG_PERIOD,
+      fetchThrough: '2027-02-28',
+    },
   ],
 ]);
 
@@ -102,6 +118,7 @@ export function registerPayInForce(row: PayRegisterRow, today: string): boolean 
   if (
     row.source_url === IA_ISAC_URL ||
     row.source_url === AR_URL ||
+    row.source_url === KY_DLG_ARTICLE_URL ||
     row.source_url === NH_CURRENT ||
     row.source_url === NH_NEXT
   )

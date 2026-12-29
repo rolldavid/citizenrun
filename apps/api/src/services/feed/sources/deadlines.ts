@@ -93,7 +93,7 @@ export async function deadlineCards(
   for (const f of facts.values()) {
     const election = f.nextElection;
     const window = nextFilingWindow(f, now);
-    if (election === null || window === null) {
+    if (election === null || window === null || election.closingDisputed) {
       continue;
     }
     const closing = window.state === 'open' && window.daysLeft <= CAPS.deadlineWithinDays;

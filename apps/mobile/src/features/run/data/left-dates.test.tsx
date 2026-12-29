@@ -159,7 +159,7 @@ describe("an ended run's dates in the phone's calendar", () => {
     const signs = remove.mock.calls[0]?.[1];
     const kinds = ['opens', 'deadline', 'petition', 'election'] as const;
     const date = { date: '2027-01-15', closesTime: null, timezone: null, sourceUrl: null };
-    const report = { key: 'a', name: 'Fixture report', disputed: true };
+    const report = { key: 'a', name: 'Fixture report' };
     const { ownCalendarName, byKey } = presentCalendarTexts(
       {
         events: [...kinds.map((kind) => ({ kind, ...date })), { kind: 'report', ...date, report }],
@@ -171,8 +171,13 @@ describe("an ended run's dates in the phone's calendar", () => {
     expect(signs?.ownCalendarName).toBe(ownCalendarName);
     expect(signs?.titles).toEqual(kinds.map((kind) => byKey[kind]?.title));
     expect(byKey['report-a']?.title).toBe(`Fixture report${signs?.reportTitleEnd ?? '?'}`);
+    // Every line they were added with is known; the first is of entries an earlier build made.
+    expect(signs?.ownLines[0]).toBe('Confirm with your election office.');
+    expect(signs?.closingStart).toBe('Closes at ');
     for (const text of Object.values(byKey)) {
-      expect(text?.notes.split('\n').at(-1)).toBe(signs?.lastLine);
+      const lines = text?.notes === '' ? [] : (text?.notes.split('\n') ?? []);
+      expect(lines).not.toContain(signs?.ownLines[0]);
+      for (const line of lines) expect(signs?.ownLines).toContain(line);
     }
   });
 

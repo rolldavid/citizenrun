@@ -176,6 +176,15 @@ describe('GA school and education boards', () => {
       ['gwinnett-county-board-of-education', '^Gwinnett County School District$'],
       ['dekalb-county-board-of-education', '^DeKalb County School District$'],
       ['fulton-county-board-of-education', '^Fulton County School District$'],
+      ['hancock-county-board-of-education', '^Hancock County School District$'],
+      ['hancock-county-board-of-education-chair', '^Hancock County School District$'],
+      ['sumter-county-board-of-education', '^Sumter County School District$'],
+      ['washington-county-board-of-education', '^Washington County School District$'],
+      ['washington-county-board-of-education-chair', '^Washington County School District$'],
+      ['emanuel-county-board-of-education', '^Emanuel County School District$'],
+      ['jasper-county-board-of-education', '^Jasper County School District$'],
+      ['liberty-county-board-of-education', '^Liberty County School District$'],
+      ['liberty-county-board-of-education-chair', '^Liberty County School District$'],
     ]);
   });
 

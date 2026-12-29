@@ -4,7 +4,7 @@ import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { round1 } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { BigNumberRegion, layoutBigNumber } from './big-number.tsx';
-import { BOLD, COLORS, MEDIUM, modelOf } from './testing/support.ts';
+import { BOLD, COLORS, MEDIUM, modelOf, bigOf } from './testing/support.ts';
 import { draw, elementsOf, lineWith, linesOf } from './testing/tree.ts';
 
 beforeAll(() => {
@@ -15,6 +15,7 @@ describe('the big number', () => {
   it('stands in a wash tile, whatever it shows', () => {
     for (const fixture of Object.values(RUN_AGAINST_FIXTURES)) {
       const { big } = modelOf(fixture);
+      if (big === null) continue;
       expect(layoutBigNumber(big)).toMatchObject({
         tile: { x: 66, y: 620, width: 948, height: 292 },
         capTop: 620,
@@ -42,7 +43,7 @@ describe('the big number', () => {
   });
 
   it('fitted figure', () => {
-    const known = modelOf(RUN_AGAINST_FIXTURES.known).big;
+    const known = bigOf(modelOf(RUN_AGAINST_FIXTURES.known));
     const layout = layoutBigNumber(known);
     expect(layout.figure?.size).toBe(184);
     // The figure moves left by its bearing, so its edge meets the tile's padding.
@@ -73,7 +74,7 @@ describe('the big number', () => {
   });
 
   it('the estimate word leads the figure', () => {
-    const low = modelOf(RUN_AGAINST_FIXTURES.lowConfidence).big;
+    const low = bigOf(modelOf(RUN_AGAINST_FIXTURES.lowConfidence));
     const layout = layoutBigNumber(low);
     expect(round1(layout.prefix)).toBe(205.1);
     expect(layout.figure?.size).toBe(154);
@@ -95,8 +96,8 @@ describe('the big number', () => {
     expect(lineWith(drawn, '$52,900').props).toMatchObject({ x: 315.1, y: 798, fontSize: 154 });
   });
 
-  it('the unknown phrase is never heavy', () => {
-    const unknown = modelOf(RUN_AGAINST_FIXTURES.allUnknown).big;
+  it('a phrase is never heavy, and a long day fits the tile', () => {
+    const unknown = bigOf(modelOf(RUN_AGAINST_FIXTURES.allUnknown));
     const layout = layoutBigNumber(unknown);
     expect(layout.figure).toBeNull();
     expect(layout.phrase?.size).toBe(112);
@@ -104,13 +105,13 @@ describe('the big number', () => {
 
     const drawn = draw(BigNumberRegion({ model: unknown, colors: COLORS, gradientId: 'w' }));
     expect(linesOf(drawn).filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);
-    expect(lineWith(drawn, 'not known yet').props).toEqual({
+    expect(lineWith(drawn, 'Apr 6, 2027').props).toEqual({
       x: 110,
       y: 798,
       ...MEDIUM,
       fontSize: 112,
       fill: 'c-text',
     });
-    expect(lineWith(drawn, 'pay').props).toMatchObject({ x: 110, y: 872, fontSize: 44 });
+    expect(lineWith(drawn, 'Next election').props).toMatchObject({ x: 110, y: 872, fontSize: 44 });
   });
 });

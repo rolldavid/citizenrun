@@ -386,6 +386,37 @@ describe('loadOfficeSummaries', () => {
     expect(summary).toMatchObject({ nextElection: null, filingStatus: 'closed' });
   });
 
+  it('a disputed filing is closed only after the later day, on lists as on the page', async () => {
+    const db = testApp.deps.db;
+    const said = async (scraped: string, track = 'nonpartisan') => {
+      const office = await chicagoOffice();
+      const election = await electionWithTrack(office.id, {
+        opensOn: null,
+        openingBasis: 'not_set_by_law',
+        closesOn: '2027-03-01',
+      });
+      await db.execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+              'track', ${track}::text, 'field', 'closes_on',
+              'computed', jsonb_build_object('value', '2027-03-01', 'rule_citation', null),
+              'scraped', jsonb_build_object('value', ${scraped}::text, 'source_url', null,
+                                            'quote', null, 'checked_at', null)))
+            where id = ${election.id}::uuid`,
+      );
+      const summary = await summaryOf(office.id);
+      const view = (await loadElectionViews(db, { ids: [election.id], now: NOW, ctx: ctx() })).get(
+        election.id,
+      );
+      expect(view?.filingStatus).toBe(summary.filingStatus);
+      return { day: summary.filingDeadline, status: summary.filingStatus };
+    };
+    // The stored day has passed; a source gives one that has not.
+    expect(await said('2027-03-20')).toEqual({ day: null, status: 'open' });
+    expect(await said('2027-02-20')).toEqual({ day: null, status: 'closed' });
+    // Sources that differ on another track leave the main day as it stands: it has passed.
+    expect((await said('2027-03-20', 'write_in')).status).toBe('closed');
+  });
+
   it('every non-null act-on value has its proof and every null one none', async () => {
     const office = await chicagoOffice({
       payAnnualCents: 1200000,

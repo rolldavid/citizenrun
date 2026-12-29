@@ -4,7 +4,6 @@ import { useCallback, useMemo } from 'react';
 import type { Paged } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
-import { links } from '@/platform/links';
 
 import { usePersonBySlugQuery } from '../data/person';
 import { usePersonVotesPages } from '../data/votes';
@@ -13,7 +12,6 @@ import { answeredNotFound, recordShownFor } from './person-record.build';
 import { toPagedStatus } from './record-issue.build';
 import { buildRecordVotes, voteItems } from './record-votes.build';
 import type { RecordVotesViewModel } from './record-votes.types';
-import { useRecordReportFlow } from './use-record-report-flow';
 
 /**
  * SCR-c-slug-record-votes: all of one person's votes (E-REC-16), newest first, 20 at a time, in the
@@ -52,20 +50,11 @@ export function useRecordVotes(input: { slug: string; vote: string | null }): Re
     [items, status, onEndReached, onRetryMore],
   );
 
-  const report = useRecordReportFlow({
-    personId,
-    refetch: () => {
-      void refetch({ cancelRefetch: false });
-    },
-  });
   const { refetch: refetchPerson } = personQuery;
   const onRefresh = useCallback(() => {
     void refetchPerson();
     if (shown) void refetch();
   }, [refetchPerson, shown, refetch]);
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
 
   let person: ViewState<PersonDetail> | { status: 'notFound' };
   if (personQuery.error !== null && answeredNotFound(personQuery.error)) {
@@ -92,6 +81,6 @@ export function useRecordVotes(input: { slug: string; vote: string | null }): Re
     person,
     list,
     vote: input.vote,
-    bind: { votes: paged, report, onOpenLink, onRefresh },
+    bind: { votes: paged, onRefresh },
   });
 }

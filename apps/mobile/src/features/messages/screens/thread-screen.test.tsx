@@ -811,7 +811,7 @@ describe('ThreadScreenView', () => {
     const onSend = vi.fn();
     const stale: Ready = { ...withComposer('threadActive', { onSend }), stale: true };
     await drawView(<ThreadScreenView vm={stale} />);
-    expect(screen.getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(screen.getByText('No connection.')).toBeTruthy();
     fireEvent.change(await field(), { target: { value: 'Sent from a tunnel.' } });
     fireEvent.click(await screen.findByTestId('messages.send'));
     expect(onSend.mock.calls).toEqual([['Sent from a tunnel.']]);

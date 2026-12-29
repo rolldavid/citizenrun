@@ -313,7 +313,8 @@ const SIGNS: CalendarRunSigns = {
   ownCalendarName: OWN_CALENDAR,
   titles: ['Fixture opens', 'Fixture deadline', 'Fixture petition', 'Fixture election'],
   reportTitleEnd: ' due: Fixture office',
-  lastLine: 'Confirm with your election office.',
+  ownLines: ['Confirm with your election office.'],
+  closingStart: 'Closes at ',
 };
 type DateKind = 'opens' | 'deadline' | 'petition' | 'election';
 const KINDS: readonly DateKind[] = ['opens', 'deadline', 'petition', 'election'];
@@ -1006,6 +1007,25 @@ describe('a correction on Android', () => {
     expect(String(onlyEvent().details.notes)).not.toContain('another day');
   });
 
+  it('takes the caution of an earlier build out, and keeps what the person wrote under it', async () => {
+    const link = 'https://example.test/sources/deadline';
+    const quiet = { ...deadline(), notes: '' };
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    const { id, details } = onlyEvent();
+    details.notes = `${String(details.notes)}\nBring two copies.`;
+    await expect(android.addEvents([quiet], OWN_CALENDAR)).resolves.toEqual(done(0, 1, 0));
+    expect(onlyEvent().id).toBe(id);
+    expect(onlyEvent().details.notes).toBe(`${link}\nBring two copies.`);
+    // An entry with nothing but its link is still the app's, and their line still theirs.
+    await expect(android.addEvents([quiet], OWN_CALENDAR)).resolves.toEqual(done(0, 0, 1));
+    const moved = { ...quiet, url: 'https://example.test/sources/new' };
+    await expect(android.addEvents([moved], OWN_CALENDAR)).resolves.toEqual(done(0, 1, 0));
+    expect(onlyEvent().details.notes).toBe(`${moved.url}\nBring two copies.`);
+    await expect(android.removeDeclarationEvents(DECLARATION_A, SIGNS)).resolves.toBe('removed');
+    expect(db.events.size).toBe(0);
+  });
+
   it('puts back what the person changed of the app’s own lines, and keeps what they added', async () => {
     const android = on('android');
     await android.addEvents([deadline()], OWN_CALENDAR);
@@ -1477,6 +1497,14 @@ describe('looking for events whose ids are lost', () => {
     title: 'Fixture report due',
     notes: 'Confirm with your election office.',
     url: null,
+  });
+
+  it('an entry with nothing but its link is found by its title and that link', async () => {
+    const android = on('android');
+    await android.addEvents([{ ...deadline(), notes: '' }], OWN_CALENDAR);
+    fs.files.clear();
+    await expect(android.removeDeclarationEvents(DECLARATION_A, SIGNS)).resolves.toBe('removed');
+    expect(db.events.size).toBe(0);
   });
 
   it('gives every date the event of its own day before any other', async () => {

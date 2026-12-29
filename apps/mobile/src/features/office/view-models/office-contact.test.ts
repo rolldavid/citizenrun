@@ -28,15 +28,13 @@ const PHONE: ContactPointView = {
   checkedOn: '2026-12-20',
 };
 
-const NOW = new Date('2027-01-15T17:00:00.000Z');
-
 const only = (point: Partial<ContactPointView>) =>
-  officeContactOf({ contactPoints: [{ ...PHONE, ...point }] }, NOW)?.groups[0]?.entries[0];
+  officeContactOf({ contactPoints: [{ ...PHONE, ...point }] })?.groups[0]?.entries[0];
 
 describe('the contact block of an office', () => {
   it('is none where the answer has none: an older server, a judge', () => {
-    expect(officeContactOf({}, NOW)).toBeNull();
-    expect(officeContactOf({ contactPoints: null }, NOW)).toBeNull();
+    expect(officeContactOf({})).toBeNull();
+    expect(officeContactOf({ contactPoints: null })).toBeNull();
     expect(contactOf(officeReady)).toBeNull();
   });
 
@@ -45,7 +43,7 @@ describe('the contact block of an office', () => {
     const older = Object.fromEntries(
       Object.entries(PHONE).filter(([key]) => key !== 'alsoElections'),
     ) as ContactPointView;
-    const contact = officeContactOf({ contactPoints: [older] }, NOW);
+    const contact = officeContactOf({ contactPoints: [older] });
     expect(contact?.groups[0]?.entries[0]?.alsoElections).toBe(false);
   });
 
@@ -88,7 +86,6 @@ describe('the contact block of an office', () => {
               sourceUrl: 'https://www.wrentown.example/contact',
               sourceHost: 'wrentown.example',
               checkedOn: '2026-11-10',
-              confirmed: true,
             },
           ],
         },
@@ -140,13 +137,6 @@ describe('the contact block of an office', () => {
     expect(only({ desk: 'mailing_address' })?.mainLine).toBe(true);
     expect(only({ desk: 'water' })?.mainLine).toBe(false);
     expect(only({ desk: 'desk_of_a_later_version' })?.mainLine).toBe(false);
-  });
-
-  it('counts a contact as confirmed for a year from the day its source was read', () => {
-    expect(only({ checkedOn: '2026-01-15' })?.confirmed).toBe(true);
-    expect(only({ checkedOn: '2026-01-14' })?.confirmed).toBe(false);
-    const phones = contactOf(officeContactPoints)?.groups[0]?.entries;
-    expect(phones?.map((entry) => entry.confirmed)).toEqual([true, false]);
   });
 
   it('leaves out what has no safe source or nothing to open', () => {

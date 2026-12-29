@@ -19,7 +19,7 @@ import { altText } from '../model/run-against.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
 import { buildShareModel } from '../model/share.ts';
 import type { ShareModel } from '../model/share.ts';
-import { COLORS, MEDIUM, REGULAR } from '../regions/testing/support.ts';
+import { COLORS, MEDIUM } from '../regions/testing/support.ts';
 import { draw, elementsOf, linesOf, lineWith, marginProblems } from '../regions/testing/tree.ts';
 import type { Drawn } from '../regions/testing/tree.ts';
 import { RunAgainstCanvas } from '../templates/run-against.tsx';
@@ -97,7 +97,6 @@ describe('Share image renders to PNG', () => {
 });
 
 const THEMES: readonly CardTheme[] = ['light', 'dark'];
-const CAUTION = 'Check filing details with your election office.';
 const RIGHT = CANVAS.width - CANVAS.margin;
 
 function markupOf(fixture: ShareFixture, theme: CardTheme): string {
@@ -137,13 +136,12 @@ describe('share image checks', () => {
     const markup = markupOf(SHARE_FIXTURES.shareShortLink, 'light');
     expect(markup).toContain('>x.test/office/abcdefgh</text>');
     expect(modelOf(SHARE_FIXTURES.share).link).toBeNull();
-    // Without its link the image still carries the caution line and the wordmark.
+    // Without its link the image still carries the wordmark.
     const root = canvasOf(modelOf(SHARE_FIXTURES.share));
-    expect(lineWith([root], CAUTION).props.y).toBe(1228);
     expect(elementsOf([wordmarkOf(root)], Path)).toHaveLength(1);
   });
 
-  it('the foot: the caution line, then the wordmark and the link on one baseline', () => {
+  it('the foot: the wordmark and the link on one baseline', () => {
     const root = canvasOf(modelOf(SHARE_FIXTURES.shareShortLink));
     expect(root.type).toBe(Svg);
     expect(root.props).toMatchObject({ width: 1080, height: 1350, viewBox: '0 0 1080 1350' });
@@ -151,17 +149,6 @@ describe('share image checks', () => {
       width: 540,
       height: 675,
     });
-
-    expect(lineWith([root], CAUTION).props).toMatchObject({
-      ...REGULAR,
-      x: 66,
-      y: 1228,
-      fontSize: CANVAS.type.share.caution,
-      fill: 'c-text-secondary',
-    });
-    expect(
-      measureText(CAUTION, { face: 'regular', size: CANVAS.type.share.caution }),
-    ).toBeLessThanOrEqual(CANVAS.measure);
 
     // The wordmark: one outline in the text color, its capitals 44 high over the baseline at 1302.
     const wordmark = wordmarkOf(root);
@@ -203,9 +190,8 @@ describe('share image checks', () => {
     expect(SHARE_LINK_ROOM).toBe(
       CANVAS.measure - SHARE_LOCKUP_WIDTH - CANVAS.type.share.wordmarkCap,
     );
-    // The foot is the last thing drawn: the caution line, the mark, the wordmark, the link.
-    expect(root.children.slice(-4).map((node) => node.text ?? node.tag)).toEqual([
-      CAUTION,
+    // The foot is the last thing drawn: the mark, the wordmark, the link.
+    expect(root.children.slice(-3).map((node) => node.text ?? node.tag)).toEqual([
       'g',
       'g',
       'x.test/office/abcdefgh',
@@ -225,10 +211,9 @@ describe('share image checks', () => {
     const model: ShareModel = { ...modelOf(SHARE_FIXTURES.shareShortLink), link: wide };
     const lines = linesOf([canvasOf(model)]).map((line) => line.text);
     expect(lines).not.toContain(wide);
-    expect(lines.at(-1)).toBe(CAUTION);
   });
 
-  it('the canvas above the foot is the office’s own, without its source lines', () => {
+  it('the canvas above the foot is the office’s own, and nothing on it says where a fact was read', () => {
     for (const fixture of Object.values(SHARE_FIXTURES)) {
       const model = modelOf(fixture);
       const share = canvasOf(model);
@@ -241,36 +226,27 @@ describe('share image checks', () => {
         line.props.fill,
       ]);
       expect(cardLines.length).toBeGreaterThan(5);
-      const foot = model.link === null ? 1 : 2;
+      const foot = model.link === null ? 0 : 1;
+      const above = linesOf([share]);
+      above.length -= foot;
       expect(
-        linesOf([share])
-          .slice(0, -foot)
-          .map((line) => [
-            line.text,
-            line.props.x,
-            line.props.y,
-            line.props.fontSize,
-            line.props.fill,
-          ]),
+        above.map((line) => [
+          line.text,
+          line.props.x,
+          line.props.y,
+          line.props.fontSize,
+          line.props.fill,
+        ]),
       ).toEqual(cardLines);
       expect(elementsOf([share], Rect).map((rect) => rect.props)).toEqual(
         elementsOf(card === undefined ? [] : [card], Rect).map((rect) => rect.props),
       );
       // Nothing of the canvas reaches under y 1200, where the foot stands.
-      for (const line of linesOf([share]).slice(0, -foot)) {
+      for (const line of above) {
         expect(Number(line.props.y), line.text ?? '').toBeLessThan(1200);
       }
-      // The office's card prints its sources there; the shared image prints none of them.
-      const sourced = renderToStaticMarkup(
-        <RunAgainstCanvas
-          model={{ ...model.canvas, sources: ['Pay: fixture.test, Nov 9.'] }}
-          colors={CARD_COLORS.light}
-          width={1080}
-        />,
-      );
-      expect(sourced).toContain('Pay: fixture.test, Nov 9.');
       expect(renderToStaticMarkup(renderOf(fixture)(CARD_COLORS.light))).not.toMatch(
-        />(Pay|Filing|Votes)[^<]*: /,
+        />(Pay|Filing|Votes)[^<]*: |election office|source/iu,
       );
     }
   });
@@ -329,7 +305,6 @@ describe('share image checks', () => {
     expect(model.canvas.top.sticker).toBe('Open seat');
     const lines = linesOf([canvasOf(model)]).map((line) => line.text);
     expect(lines).toContain('OPEN SEAT');
-    expect(lines).toContain(CAUTION);
   });
 
   it('a photo given as a JPEG data URI fills the slot, and the image still renders', async () => {
@@ -341,7 +316,6 @@ describe('share image checks', () => {
     const root = canvasOf(model);
     const [photo] = elementsOf([root], Image);
     expect(photo?.props.href).toBe(PHOTO_DATA_URI);
-    expect(lineWith([root], CAUTION).props.y).toBe(1228);
     const png = await renderCardPng(
       <ShareCanvas model={model} colors={CARD_COLORS.light} width={SIZE.width} />,
       { ...SIZE, fontDir: FONT_DIR },

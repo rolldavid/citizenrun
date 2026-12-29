@@ -1,7 +1,10 @@
 // E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
 import {
   candidacyTimeline,
+  currentRace,
+  electedAgain,
   formatDate,
+  incomingRace,
   licenseInCredit,
   personPageMeta,
   personStanding,
@@ -42,6 +45,30 @@ function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
   return detail.seats.some(
     (seat) => seat.current && seat.termEndedOn !== null && seat.office.id === office.id,
   );
+}
+
+/**
+ * The race a person who sits in an office has won, until its term begins, as their page in the app
+ * says it: the office, or that they were elected again, and the election day. '' for everyone else.
+ */
+function electedLine(detail: PersonDetail, now: Date, t: TFunction): string {
+  const won =
+    currentRace(detail, now) === null && detail.seats.some((seat) => seat.current)
+      ? incomingRace(detail, now)
+      : null;
+  if (won === null) {
+    return '';
+  }
+  const elected = electedAgain(detail, won)
+    ? t('profile:person.electedAgain')
+    : t('profile:publicPage.subtitleElected', {
+        office: personSubtitle(won.office, null, null, t),
+      });
+  const day = t('profile:timeline.election', {
+    date: formatDate(won.electionDate, 'en', 'medium'),
+  });
+  const said = t('common:overTime.joined', { head: elected, next: day });
+  return `<p class="os-hero__subtitle">${escapeHtml(said)}</p>`;
 }
 
 /** The office line of a person whose term has run out: the day it ran to, else that they are the last known. */
@@ -181,6 +208,7 @@ export async function personPage(
         : named;
     subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
+  subtitle += electedLine(detail, now, t);
   // The days of a race stand only under the office of that race.
   const days = race === null ? null : candidacyTimeline(race);
   const filed =

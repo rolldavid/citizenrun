@@ -171,10 +171,12 @@ describe('MD school and education boards', () => {
       expect(id.startsWith('md_school_'), id).toBe(true);
     }
     for (const id of mdSchoolsPart.schedules) {
-      expect(text.includes(`schedule: '${id}'`), id).toBe(true);
+      expect(text.includes(`schedule: '${id}'`) || text.includes(`schedule: ${id}`), id).toBe(true);
     }
     for (const id of mdSchoolsPart.trackSets) {
-      expect(text.includes(`track_set: '${id}'`), id).toBe(true);
+      expect(text.includes(`track_set: '${id}'`) || text.includes(`track_set: ${id}`), id).toBe(
+        true,
+      );
     }
     const named = new Set(
       templateOfficeEntries(fragment.template)

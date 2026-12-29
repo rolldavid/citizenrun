@@ -4,7 +4,6 @@ import type { ViewStyle } from 'react-native';
 
 import { Link } from '@/ui/components/link';
 import { PartyTallies } from '@/ui/components/party-tallies';
-import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import type { MeasureRollCallPresentation } from '@/ui/present/present-measure';
 import { size, space } from '@/ui/tokens';
@@ -28,11 +27,9 @@ export function MeasureRollCall({
   motion,
   plainWords,
   tally,
-  resultUnknown,
   partyTallies,
   markers,
   onVersion,
-  counted,
   link,
   testID,
 }: MeasureRollCallProps): JSX.Element {
@@ -51,15 +48,11 @@ export function MeasureRollCall({
           </Text>
         </View>
       )}
-      {tally !== null ? (
+      {tally === null ? null : (
         <View style={APART}>
           <Text role="caption">{tally}</Text>
         </View>
-      ) : resultUnknown !== null ? (
-        <View style={APART}>
-          <Tag variant="unknown" label={resultUnknown} />
-        </View>
-      ) : null}
+      )}
       {partyTallies === null ? null : (
         <View style={UNDER}>
           <PartyTallies {...partyTallies} />
@@ -76,13 +69,6 @@ export function MeasureRollCall({
         <View style={UNDER}>
           <Text role="caption" tone="secondary">
             {onVersion}
-          </Text>
-        </View>
-      )}
-      {counted === null ? null : (
-        <View style={UNDER}>
-          <Text role="caption" tone="secondary">
-            {counted}
           </Text>
         </View>
       )}

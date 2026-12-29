@@ -233,7 +233,7 @@ describe('New Jersey, the merged template', () => {
     expect(template.notes).toContain('nj_senate');
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
       ['county', 'county', 21],
-      ['city', 'city', 18],
+      ['city', 'city', 50],
       ['township', 'township', 3],
       ['type-i-appointed-school-district', 'school_district', 0],
       ['school-district', 'school_district', 2],

@@ -193,9 +193,31 @@ describe('Texas district judges live register and canvass reconciliation', () =>
       surname: 'sample',
     });
 
-    // Rejects invalid ordinals, non-District rows, criminal district courts, held review seats,
-    // and malformed tables.
-    expect(txDistrictId('48th District Court')).toBe(null);
+    // Accepts previously held districts (48, 67, 96, 236, 366, 401, 471), 1A, Second 25th, and
+    // county-qualified criminal district courts while rejecting invalid ordinals and unqualified criminal courts.
+    expect(txDistrictId('48th District Court')).toBe('48');
+    expect(txDistrictId('67th District Court')).toBe('67');
+    expect(txDistrictId('96th District Court')).toBe('96');
+    expect(txDistrictId('236th District Court')).toBe('236');
+    expect(txDistrictId('366th District Court')).toBe('366');
+    expect(txDistrictId('401st District Court')).toBe('401');
+    expect(txDistrictId('471st District Court')).toBe('471');
+    expect(txDistrictId('1A District Court')).toBe('1-a');
+    expect(txDistrictId('2nd 25th District Court')).toBe('second-25');
+    expect(txDistrictId('Criminal District Court', 'Dallas')).toBe('criminal-of-dallas-county');
+    expect(txDistrictId('Criminal District Court No. 2', 'Dallas')).toBe(
+      'dallas-county-criminal-no-2',
+    );
+    expect(txDistrictId('Criminal District Court No. 2', 'Tarrant')).toBe(
+      'tarrant-county-criminal-no-2',
+    );
+    expect(txDistrictId('Criminal District Court No. 1', 'El Paso')).toBe(
+      'el-paso-county-criminal-no-1',
+    );
+    expect(txDistrictId('Criminal District Court', 'Jefferson')).toBe(
+      'criminal-of-jefferson-county',
+    );
+    expect(txDistrictId('Criminal District Court No. 2')).toBe(null);
     expect(txDistrictId('111th District Court')).toBe('111');
     expect(txDistrictId('003rd District Court')).toBe(null);
     expect(txLiveDistrictJudges(table(single).replace('Name', 'Candidate'))).toBeNull();
@@ -699,7 +721,12 @@ describe('Texas district judges live register and canvass reconciliation', () =>
     const winners = parseTxDistrictCanvassText(realisticCanvassText, {
       sourceUrl: TX_SOS_CANVASS_2026_URL,
     });
-    expect([...winners.keys()].sort((a, b) => Number(a) - Number(b))).toEqual(['11', '21', '231']);
+    expect([...winners.keys()].sort((a, b) => Number(a) - Number(b))).toEqual([
+      '11',
+      '21',
+      '48',
+      '231',
+    ]);
     expect(winners.get('11')).toEqual({
       districtId: '11',
       electionDate: '2026-11-03',
@@ -1161,7 +1188,7 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
     // Invalid configs still fail closed.
     for (const input of [
       { rows: rows.concat(rows) },
-      { refs: [{ ...ref, seats: 1 }] },
+      { refs: [{ ...ref, seats: 0 }] },
       { refs: [{ ...ref, district_key: 'county_union:TX:dallas-county' }] },
       { refs: [{ ...ref, template_key: 'probate-court-harris' }] },
       { refs: [ref, ref] },
@@ -1204,5 +1231,252 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
     expect(day2?.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
       ['County Court at Law No. 1', 'Jordan Sample'],
     ]);
+  });
+
+  it('places county criminal, Brazoria combined, non-contiguous, bare-first, multicounty, and special district courts', () => {
+    const statHtml = table(
+      'County|County Crim. Court at Law No. 10|Harris|Alex Mercer|Judge|private|555-0101|1',
+      'County|County Criminal Court No. 1|Dallas|Casey Brooks|Judge|private|555-0102|2',
+      'County|County Crim. Court of Appeals|Dallas|Devon Lane|Judge|private|555-0103|3',
+      'County|County Criminal Court No. 1|Tarrant|Jamie Park|Judge|private|555-0104|4',
+      'County|County Criminal Court No. 1|Denton|Quinn Ellis|Judge|private|555-0105|5',
+      'County|County Criminal Court at Law No. 1|El Paso|Riley Vance|Judge|private|555-0106|6',
+      'County|CCL No. 1 & Probate Court|Brazoria|Taylor Cole|Judge|private|555-0107|7',
+      'County|County Court at Law No. 10|Hidalgo|Morgan Reed|Judge|private|555-0108|8',
+      'County|County Court at Law No. 6|Montgomery|Jordan Hale|Judge|private|555-0109|9',
+      'County|County Court at Law|Ector|Avery Shaw|Judge|private|555-0110|10',
+      'County|County Court at Law No. 2|Ector|Parker Bell|Judge|private|555-0111|11',
+      'County|County Court at Law No. 1|Calhoun|Skyler Gray|Judge|private|555-0112|12',
+      'County|1st Multicounty Court at Law|Fisher|Robin Ward|Judge|private|555-0113|13',
+      'County|1st Multicounty Court at Law|Mitchell|Robin Ward|Judge|private|555-0114|14',
+    );
+    const statDay1 = reconcileTexasStatutoryJudges({ html: statHtml, today: '2027-01-01' });
+    const statDay2 = reconcileTexasStatutoryJudges({
+      html: statHtml,
+      today: '2027-01-02',
+      pending: statDay1?.nextPending,
+    });
+    expect(statDay2?.seatErrors).toBe(0);
+    expect(statDay2?.rows).toHaveLength(13);
+
+    const distHtml = table(
+      'District|48th District Court|Tarrant|Blake Carter|Judge|private|555-0120|20',
+      'District|1A District Court|Jasper|Drew Foster|Judge|private|555-0121|21',
+      'District|2nd 25th District Court|Guadalupe|Emery Hayes|Judge|private|555-0122|22',
+      'District|Criminal District Court No. 2|Dallas|Finley Grant|Judge|private|555-0123|23',
+      'District|Criminal District Court No. 2|Tarrant|Harper Stone|Judge|private|555-0124|24',
+    );
+    const distDay1 = reconcileTexasDistrictJudges({ html: distHtml, today: '2027-01-01' });
+    const distDay2 = reconcileTexasDistrictJudges({
+      html: distHtml,
+      today: '2027-01-02',
+      pending: distDay1?.nextPending,
+    });
+    expect(distDay2?.courtErrors).toBe(0);
+    expect(distDay2?.rows).toHaveLength(5);
+
+    const specs: readonly {
+      slug: string;
+      template: string;
+      title: string;
+      seats: number;
+      district: string;
+    }[] = [
+      {
+        slug: 'tx-harris-crim',
+        template: 'county-criminal-court-harris',
+        title: 'Harris County Criminal Court at Law Judge',
+        seats: 16,
+        district: 'county_union:TX:harris-county',
+      },
+      {
+        slug: 'tx-dallas-crim',
+        template: 'county-criminal-court-dallas',
+        title: 'Dallas County Criminal Court at Law Judge',
+        seats: 11,
+        district: 'county_union:TX:dallas-county',
+      },
+      {
+        slug: 'tx-dallas-crim-app',
+        template: 'county-criminal-court-of-appeals-dallas',
+        title: 'Dallas County Criminal Court of Appeals Judge',
+        seats: 2,
+        district: 'county_union:TX:dallas-county',
+      },
+      {
+        slug: 'tx-tarrant-crim',
+        template: 'county-criminal-court-tarrant',
+        title: 'Tarrant County Criminal Court at Law Judge',
+        seats: 10,
+        district: 'county_union:TX:tarrant-county',
+      },
+      {
+        slug: 'tx-denton-ccl',
+        template: 'county-court-at-law-denton',
+        title: 'Denton County Court at Law Judge',
+        seats: 7,
+        district: 'county_union:TX:denton-county',
+      },
+      {
+        slug: 'tx-el-paso-ccl',
+        template: 'county-court-at-law-el-paso',
+        title: 'El Paso County Court at Law Judge',
+        seats: 11,
+        district: 'county_union:TX:el-paso-county',
+      },
+      {
+        slug: 'tx-brazoria-ccl',
+        template: 'county-court-at-law-brazoria',
+        title: 'Brazoria County Court at Law Judge',
+        seats: 4,
+        district: 'county_union:TX:brazoria-county',
+      },
+      {
+        slug: 'tx-hidalgo-ccl',
+        template: 'county-court-at-law-hidalgo',
+        title: 'Hidalgo County Court at Law Judge',
+        seats: 9,
+        district: 'county_union:TX:hidalgo-county',
+      },
+      {
+        slug: 'tx-montgomery-ccl',
+        template: 'county-court-at-law-montgomery',
+        title: 'Montgomery County Court at Law Judge',
+        seats: 5,
+        district: 'county_union:TX:montgomery-county',
+      },
+      {
+        slug: 'tx-ector-ccl',
+        template: 'county-court-at-law-ector',
+        title: 'Ector County Court at Law Judge',
+        seats: 2,
+        district: 'county_union:TX:ector-county',
+      },
+      {
+        slug: 'tx-calhoun-ccl',
+        template: 'county-court-at-law-calhoun',
+        title: 'Calhoun County Court at Law Judge',
+        seats: 1,
+        district: 'county_union:TX:calhoun-county',
+      },
+      {
+        slug: 'tx-multi-1',
+        template: 'multicounty-court-at-law-judge-1',
+        title: 'Judge, 1st Multicounty Court at Law',
+        seats: 1,
+        district: 'county_union:TX:judicial-district-32',
+      },
+      {
+        slug: 'tx-dist-48',
+        template: 'district-judge-48',
+        title: 'District Judge, 48th Judicial District',
+        seats: 1,
+        district: 'county_union:TX:tarrant-county',
+      },
+      {
+        slug: 'tx-dist-1a',
+        template: 'district-judge-1-a',
+        title: 'District Judge, Judicial District 1-A',
+        seats: 1,
+        district: 'county_union:TX:judicial-district-1-a',
+      },
+      {
+        slug: 'tx-dist-2nd25',
+        template: 'district-judge-second-25',
+        title: 'District Judge, Second 25th Judicial District',
+        seats: 1,
+        district: 'county_union:TX:judicial-district-25',
+      },
+      {
+        slug: 'tx-dist-dallas-crim-2',
+        template: 'district-judge-dallas-county-criminal-no-2',
+        title: 'District Judge, Dallas County Criminal Judicial District No. 2',
+        seats: 1,
+        district: 'county_union:TX:dallas-county',
+      },
+      {
+        slug: 'tx-dist-tarrant-crim-2',
+        template: 'district-judge-tarrant-county-criminal-no-2',
+        title: 'District Judge, Tarrant County Criminal Judicial District No. 2',
+        seats: 1,
+        district: 'county_union:TX:tarrant-county',
+      },
+    ];
+
+    const officesList = specs.map((s) =>
+      office(s.slug, {
+        jurisdiction_key: 'state:TX',
+        title: s.title,
+        office_type_id: 'trial-judge',
+        seats: s.seats,
+        district_key: s.district,
+      }),
+    );
+    const refs = specs.map((s) =>
+      officeRef(s.slug, {
+        jurisdiction_key: 'state:TX',
+        office_type_id: 'trial-judge',
+        district_key: s.district,
+        seats: s.seats,
+        template_key: s.template,
+      }),
+    );
+    const extraCounties = [
+      'Dallas',
+      'Tarrant',
+      'Denton',
+      'El Paso',
+      'Brazoria',
+      'Hidalgo',
+      'Montgomery',
+      'Ector',
+      'Calhoun',
+      'Fisher',
+      'Jasper',
+      'Guadalupe',
+    ].map((c, idx) =>
+      jurisdiction(`census:tx-${String(idx)}`, {
+        state: 'TX',
+        kind: 'county',
+        name: `${c} County`,
+        census_active: true,
+      }),
+    );
+    const baseModel = model([]);
+    const rows = [...(statDay2?.rows ?? []), ...(distDay2?.rows ?? [])]
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const placed = placeDirectoryRows({
+      ...baseModel,
+      units: [...baseModel.units, ...extraCounties],
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T12:00:00.000Z',
+      rows,
+      offices: officesList.map(bodyOfficeOf),
+      refs,
+      records: new Map(officesList.map((o) => [o.slug, o])),
+    });
+
+    expect(placed.holdings).toHaveLength(18);
+    expect(placed.holdings.find((h) => h.officeKey === 'tx-hidalgo-ccl')?.seatLabel).toBe(
+      'County Court at Law No. 10',
+    );
+    expect(placed.holdings.find((h) => h.officeKey === 'tx-montgomery-ccl')?.seatLabel).toBe(
+      'County Court at Law No. 6',
+    );
+    // Bare first court stays bare alongside numbered court.
+    expect(
+      placed.holdings
+        .filter((h) => h.officeKey === 'tx-ector-ccl')
+        .map((h) => h.seatLabel)
+        .sort(),
+    ).toEqual(['County Court at Law', 'County Court at Law No. 2']);
+    // Dallas and Tarrant Criminal District Court No. 2 land on distinct offices.
+    expect(placed.holdings.find((h) => h.officeKey === 'tx-dist-dallas-crim-2')?.name).toBe(
+      'Finley Grant',
+    );
+    expect(placed.holdings.find((h) => h.officeKey === 'tx-dist-tarrant-crim-2')?.name).toBe(
+      'Harper Stone',
+    );
   });
 });

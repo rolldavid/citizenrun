@@ -5,7 +5,6 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { ShareMenuViewModel } from '../data/share';
 
-import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
 import {
   FIXTURE_AGENCY,
   GOVERNOR,
@@ -53,7 +52,6 @@ import type {
   RecordSectionModel,
   ReplyEditorState,
 } from './record-section.types';
-import { reportIdleSignedIn, reportOpenClaim } from './report-flow-states';
 import { COUNCIL, COUNCIL_VOTES, SENATOR_VOTES } from './__fixtures__/vote-rows';
 import type { SectionState } from './shared.types';
 
@@ -94,16 +92,11 @@ function data(
     votes: null,
     personName: person.name,
     fundingHref: (input) => fundingTopicHref(person.slug, input),
-    topicListHref,
     quoteHistory: HISTORY_CLOSED,
     reply: null,
     focus: null,
-    report: reportIdleSignedIn,
     share: { onShare: noop },
     shareMenu: SHARE_MENU_CLOSED,
-    onOpenLink: noop,
-    methodHref: RECORD_METHOD_HREF,
-    coverageHref: RECORD_COVERAGE_HREF,
     ...rest,
   };
 }
@@ -612,9 +605,6 @@ export const recordQuoteHistoryOpen: RecordSectionModel = ready(
     },
   },
 );
-
-// "Report a problem" open on a family's lines.
-export const recordReportClaim: RecordSectionModel = ready(DIRECTED, { report: reportOpenClaim });
 
 export const recordError: RecordSectionModel = { status: 'error', code: 'internal', onRetry: noop };
 

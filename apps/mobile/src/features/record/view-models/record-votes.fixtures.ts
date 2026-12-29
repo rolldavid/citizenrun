@@ -14,7 +14,6 @@ import {
   WORKED_OUT_VOTES,
 } from './__fixtures__/vote-rows';
 import type { RecordVotesReadyData, RecordVotesViewModel } from './record-votes.types';
-import { reportIdleSignedIn, reportLoggedOut } from './report-flow-states';
 
 // SCR-c-slug-record-votes' states: all votes of an invented senator and of an invented town council
 // member, newest first as E-REC-16 sends them.
@@ -38,8 +37,6 @@ function ready(
       votes: { items, status, onEndReached: noop, onRetryMore: noop },
       fromVote: null,
       newestHref: allVotesHref(person.slug),
-      report: reportIdleSignedIn,
-      onOpenLink: noop,
       onRefresh: noop,
       ...rest,
     },
@@ -76,9 +73,7 @@ export const recordVotesMoreFailed: RecordVotesViewModel = ready(LEE, COUNCIL_VO
 
 export const recordVotesNewerLines: RecordVotesViewModel = ready(DANA, [NEWER_VOTE]);
 
-export const recordVotesLoggedOut: RecordVotesViewModel = ready(DANA, SENATOR_VOTES, 'end', {
-  report: reportLoggedOut,
-});
+export const recordVotesLoggedOut: RecordVotesViewModel = ready(DANA, SENATOR_VOTES, 'end', {});
 
 export const recordVotesStale: RecordVotesViewModel = ready(DANA, SENATOR_VOTES, 'end', {
   stale: true,

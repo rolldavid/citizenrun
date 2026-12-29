@@ -301,14 +301,14 @@ describe('presentExploreCell', () => {
     expect(cell.row.testID).toBe(EXPLORE_TEST_IDS.grid);
   });
 
-  it('an office with nothing known says so', () => {
+  it('an office with nothing known has no word of it in its name', () => {
     const entry = officeEntryOf(
       FIXTURE_UNKNOWN_OFFICE,
       { setFollowing: noop, setBookmarked: noop },
       noop,
     );
     const cell = presentExploreCell(entry, t, ctx, colors);
-    expect(cell.altText).toContain('Pay not known yet.');
+    expect(cell.altText).not.toMatch(/not known/iu);
   });
 
   it('shows the value of the order in both forms and in its name, and says "about" an hour', () => {

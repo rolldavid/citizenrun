@@ -71,15 +71,12 @@ describe('GiftFigures', () => {
     expect(none).not.toBe(partial);
   });
 
-  it('names each gift figure whole, and links the rule on naming donors', () => {
+  it('names each gift figure whole', () => {
     const root = draw(STATES.default);
     expect(
       within(root)
         .getAllByRole('img')
         .map((node) => node.getAttribute('aria-label')),
     ).toEqual(['Itemized gifts: 9,480.', 'Average gift: $194.32.', 'Median gift: $100.']);
-    const rule = within(root).getByRole('link');
-    expect(rule.getAttribute('href')).toBe('https://www.fec.gov/regulations/104-8/');
-    expect(rule.getAttribute('target')).toBe('_blank');
   });
 });

@@ -7,8 +7,6 @@ import { renderWithProviders, setViewport } from '@/test/render';
 
 import { DANA, TOPIC_A, quote } from '../view-models/record-fixture-builders';
 import type { RecordSectionData } from '../view-models/record-section.types';
-import * as reportFlowStates from '../view-models/report-flow-states';
-import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { QuoteHistorySheet } from './quote-history-sheet';
 
@@ -73,25 +71,10 @@ function history(over: Partial<History['quotes']> = {}, open = true): History {
   };
 }
 
-function frame(
-  state: History,
-  over: {
-    report?: RecordReportFlow;
-    offline?: boolean;
-    focusKey?: string | null;
-    onOpenLink?: (url: string) => void;
-  } = {},
-): JSX.Element {
+function frame(state: History, over: { focusKey?: string | null } = {}): JSX.Element {
   return (
     <NowOverrideContext.Provider value={NOW}>
-      <QuoteHistorySheet
-        history={state}
-        topicName={TOPIC_A.name}
-        report={over.report ?? reportFlowStates.reportIdleSignedIn}
-        offline={over.offline ?? false}
-        focusKey={over.focusKey ?? null}
-        onOpenLink={over.onOpenLink ?? ((): void => undefined)}
-      />
+      <QuoteHistorySheet history={state} focusKey={over.focusKey ?? null} />
     </NowOverrideContext.Provider>
   );
 }
@@ -149,41 +132,13 @@ describe('QuoteHistorySheet', () => {
     expect(new Set(said).size).toBe(1);
   });
 
-  it('a held statement is the notice in its place', () => {
-    draw(frame(history({ items: [CURRENT, HELD, EARLIER] })));
-    const held = screen.getByTestId(`${SHEET}-1`);
-    expect(within(held).getByRole('status').textContent).toBe('Under review');
-    expect(held.textContent).not.toContain('We will keep');
-    expect(screen.queryByTestId(`${SHEET}-1-source`)).toBeNull();
-    // The statements round it keep their places.
+  it('a held statement is not drawn, and the others keep their ids', () => {
+    const sheet = draw(frame(history({ items: [CURRENT, HELD, EARLIER] })));
+    expect(screen.queryByTestId(`${SHEET}-1`)).toBeNull();
+    expect(sheet.textContent).not.toMatch(/under review/i);
     expect(screen.getByTestId(`${SHEET}-2`).textContent).toContain('needs a second look');
-  });
-
-  it('reports one statement, after closing the history', () => {
-    const calls: string[] = [];
-    const state = history();
-    const onClose = vi.fn<() => void>(() => calls.push('close'));
-    const onOpen = vi.fn<RecordReportFlow['onOpen']>(() => calls.push('report'));
-    draw(
-      frame({ ...state, onClose }, { report: { ...reportFlowStates.reportIdleSignedIn, onOpen } }),
-    );
-    fireEvent.click(screen.getByTestId(`${SHEET}-1-report`));
-    // One overlay at a time: the history closes first, then the report sheet opens for the item.
-    expect(calls).toEqual(['close', 'report']);
-    expect(onOpen).toHaveBeenCalledWith({
-      targetType: 'person_quote',
-      targetKey: EARLIER_KEY,
-      subject: TOPIC_A.name,
-    });
-    // With no session the control is the correction form's link, and offline it cannot be used.
-    draw(frame(history(), { report: reportFlowStates.reportLoggedOut }));
-    const link = screen.getByTestId(`${SHEET}-0-report`);
-    expect(link.getAttribute('href')).toBe(reportFlowStates.reportLoggedOut.supportHref);
-    expect(link.textContent).toBe('Report a problem with the correction form');
-    draw(frame(history(), { offline: true }));
-    const off = screen.getByTestId(`${SHEET}-0-report`);
-    expect(off.getAttribute('aria-disabled')).toBe('true');
-    expect(off.textContent).toBe('Needs a connection');
+    // Nobody is asked to report a statement.
+    expect(sheet.textContent).not.toMatch(/report a/i);
   });
 
   it('loading, more on the way, and a page that failed', () => {

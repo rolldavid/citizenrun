@@ -135,9 +135,13 @@ describe('the rules of every state and the District of Columbia', () => {
     expect(typeof rules.runPlan).toBe('function');
   });
 
-  it('territories have no rules module', () => {
+  it('territories without rules modules return null while Puerto Rico resolves its module', () => {
     for (const code of TERRITORIES) {
-      expect(rulesFor(code), code).toBeNull();
+      if (code === 'PR') {
+        expect(rulesFor(code)?.state, code).toBe('PR');
+      } else {
+        expect(rulesFor(code), code).toBeNull();
+      }
     }
   });
 

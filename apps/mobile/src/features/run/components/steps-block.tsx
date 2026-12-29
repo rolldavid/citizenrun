@@ -11,49 +11,43 @@ import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { GroupCard } from '@/ui/components/group-card';
 import { Icon } from '@/ui/components/icon';
-import { useLineTarget } from '@/ui/components/line-target';
-import { Link } from '@/ui/components/link';
-import { Notice } from '@/ui/components/notice';
+import { OfficialLink } from '@/ui/components/official-link';
 import { Pressable } from '@/ui/components/pressable';
 import { Progress } from '@/ui/components/progress';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
-import { deadlineConflictText, sourceDomain } from '@/ui/present';
 import { radius, space } from '@/ui/tokens';
 
-import { FormRow } from './paperwork-block';
 import {
   planDeadline,
   planFilingOpen,
   planPhase,
   stepBody,
+  datesDisputed,
+  stepDateDisputed,
   stepDeadline,
+  stepRuleUrl,
   stepTestId,
   stepTitle,
 } from './present-run-plan';
 import { passFocusOn, SHEET_SCROLL_CONTENT, useSheetScroll } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
-import { SheetSource } from './source-row';
-import { stepForms } from './step-forms';
+import { StepResources } from './step-resources';
 
 const DETENTS = ['content', 'full'] as const;
 
-const PART: ViewStyle = { marginTop: space.x3 };
 const NEXT: ViewStyle = { marginTop: space.x4 };
 const NEXT_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const NEXT_WORDS: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
 const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
 const FILTER: ViewStyle = { alignSelf: 'flex-end', marginTop: space.x1 };
 const SUMMARY: ViewStyle = { gap: space.x2, marginBottom: space.x3 };
-const NOTE: ViewStyle = { marginTop: space.x4, gap: space.x1, alignItems: 'flex-start' };
-// The room of the note's link up to the words next to it: those under it would take a press first on a
-// phone, so its target reaches over the quote only where a citation follows.
-const OVER_CITATION = { bottom: space.x1 };
-const UNDER_QUOTE = { top: space.x1 };
-const FORMS: ViewStyle = { marginTop: space.x6 };
-const CAUTION: ViewStyle = { marginTop: space.x6 };
+const BODY: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start' };
+const BODY_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// The icon's middle stands beside the first line of the words, which keep their own height.
+const RULE: ViewStyle = { marginVertical: -space.x3 };
 
 /** The signatures step's amount, while both the count and the need are known. */
 function amountOf(
@@ -128,14 +122,20 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
     plan.filed ||
     data.saving === 'ballotLine' ||
     plan.election === null ||
-    plan.deadlineConflict !== null ||
+    datesDisputed(planDeadline(data)?.dispute) ||
     (phase !== 'open' && phase !== 'not_open_yet') ||
     !plan.ballotLineOptions.some((option) => option.line === plan.ballotLine && option.available)
   ) {
     return null;
   }
   const title = stepTitle(current.id, t, plan.ballotLine);
-  const deadline = stepDeadline(current, planFilingOpen(data, ctx.now), t, ctx);
+  const deadline = stepDeadline(
+    current,
+    planFilingOpen(data, ctx.now),
+    t,
+    ctx,
+    planDeadline(data)?.dispute,
+  );
   // The card under this one counts the days to the day filing closes: they are not counted twice.
   const closes = planDeadline(data)?.window.closesOn ?? null;
   const due =
@@ -183,8 +183,8 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
 }
 
 /**
- * Block 6: the checklist, each step with its date, and the sheet a step opens: what it asks, the
- * date's source, the cited note, its forms and the caution. A step is marked done when the server
+ * Block 6: the checklist, each step with its date, and the sheet a step opens: what it asks, the way
+ * to the official rule, and what the step needs: its fee, its forms and the office to ask. A step is marked done when the server
  * answers. The step has no disabled form, so while the plan cannot be changed its look stays and
  * its box does nothing; the notice at the top says why.
  */
@@ -199,20 +199,11 @@ export function StepsBlock(props: StepsProps): JSX.Element {
     .map((step, index) => ({ step, number: index + 1 }))
     .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
+  const dispute = planDeadline(data)?.dispute ?? null;
   const filingOpen = planFilingOpen(data, ctx.now);
-  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx);
+  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx, dispute);
   const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
-  const conflictFor = (step: RunPlanStep) =>
-    data.plan.deadlineConflict?.find((entry) => entry.field === step.deadlineSource?.field);
-  const disputed = shown === undefined ? undefined : conflictFor(shown);
-  const conflict =
-    disputed === undefined
-      ? null
-      : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
-        t('run:steps.conflicting'));
-  const forms = stepForms(data, shown);
-  const noteLine = useLineTarget('body');
-  const noteDomain = shown?.note == null ? null : sourceDomain(shown.note.sourceUrl);
+  const rule = shown === undefined ? null : stepRuleUrl(shown);
 
   return (
     <View>
@@ -260,14 +251,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 data.onToggleStep(step.id, !step.done);
               }
             }}
-            deadline={
-              conflictFor(step) === undefined
-                ? stepDeadline(step, filingOpen, t, ctx)
-                : {
-                    text: t('run:steps.conflicting'),
-                    flagLabel: null,
-                  }
-            }
+            deadline={stepDeadline(step, filingOpen, t, ctx, dispute)}
             amount={amountOf(step, props)}
             href={null}
             onOpen={() => {
@@ -294,11 +278,9 @@ export function StepsBlock(props: StepsProps): JSX.Element {
             onFocus={passFocusOn}
             showsVerticalScrollIndicator={false}
           >
-            {conflict === null && deadline === null && amount === null ? null : (
+            {deadline === null && amount === null ? null : (
               <View style={SUMMARY}>
-                {conflict !== null ? (
-                  <Notice kind="warning" text={conflict} testID="run.step-conflict" />
-                ) : deadline === null ? null : (
+                {deadline === null ? null : (
                   <DeadlineLine variant="row" {...deadline} testID="run.step-due" />
                 )}
                 {amount === null ? null : (
@@ -311,68 +293,31 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 )}
               </View>
             )}
-            <Text role="body">{stepBody(shown.id, t, data.plan.ballotLine)}</Text>
-            {shown.deadlineSource === null ? null : (
-              <View style={PART}>
-                {/* The link opens outside the app: no sources sheet is laid over this sheet. */}
-                <SheetSource
-                  proof={shown.deadlineSource.meta}
-                  t={t}
-                  ctx={ctx}
-                  onOpenSource={data.onOpenSource}
-                  testID="run.step-source"
-                />
+            <View style={BODY}>
+              <View style={BODY_WORDS}>
+                <Text role="body">{stepBody(shown.id, t, data.plan.ballotLine)}</Text>
               </View>
-            )}
-            {shown.note == null ? null : (
-              <View style={NOTE}>
-                <Text role="caption" selectable={true}>
-                  {t('common:ui.sources.quote', { quote: shown.note.quote })}
-                </Text>
-                {noteDomain === null ? null : (
-                  <Link
-                    href={shown.note.sourceUrl}
-                    external={true}
-                    label={noteDomain}
-                    drawn={noteLine}
-                    room={shown.note.ruleCitation === null ? UNDER_QUOTE : OVER_CITATION}
-                    testID="run.step-note-link"
-                  >
-                    {noteDomain}
-                  </Link>
-                )}
-                {shown.note.ruleCitation === null ? null : (
-                  <Text role="meta" tone="secondary" selectable={true}>
-                    {shown.note.ruleCitation}
-                  </Text>
-                )}
-              </View>
-            )}
-            {forms.length === 0 ? null : (
-              <View style={FORMS}>
-                <SectionHeader label={t('run:steps.formsHead')} level={3} />
-                {forms.map((entry) => (
-                  <FormRow
-                    key={entry.form.id}
-                    entry={entry}
-                    t={t}
-                    ctx={ctx}
-                    form="inCard"
-                    idPrefix="run.step-form"
-                    onFill={(formId) => {
-                      // One sheet at a time: this one closes before the form sheet opens.
-                      close();
-                      data.onOpenForm(formId);
-                    }}
-                  />
-                ))}
-              </View>
-            )}
-            {shown.deadlineSource === null ? null : (
-              <View style={CAUTION}>
-                <Text role="label">{t('common:confirmBeforeFiling')}</Text>
-              </View>
-            )}
+              {rule === null ? null : (
+                <View style={RULE}>
+                  <OfficialLink href={rule} label={t('run:rule.step')} testID="run.step-rule" />
+                </View>
+              )}
+            </View>
+            <StepResources
+              step={shown}
+              data={data}
+              t={t}
+              ctx={ctx}
+              dateUnsure={
+                shown.deadlineSource !== null &&
+                (shown.deadline === null || stepDateDisputed(shown, dispute))
+              }
+              onFill={(formId) => {
+                // One sheet at a time: this one closes before the form sheet opens.
+                close();
+                data.onOpenForm(formId);
+              }}
+            />
           </ScrollView>
         )}
       </Sheet>

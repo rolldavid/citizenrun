@@ -111,7 +111,7 @@ export const STATES = {
     done: false,
     current: false,
     onToggle: toggle,
-    deadline: { text: 'Filing deadline not known yet', flagLabel: null },
+    deadline: { text: 'Filing closes: date unavailable', flagLabel: null },
     href: null,
     onOpen: open,
     testID: 'gallery.checklist-step-deadline-unknown',

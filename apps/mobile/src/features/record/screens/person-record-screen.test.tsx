@@ -219,18 +219,6 @@ describe('PersonRecordScreenView', () => {
       fireEvent.click(retry);
       expect(onRetry, name).toHaveBeenCalledTimes(1);
     }
-    // Stale: the screen says the reader is offline, and every control that writes is off.
-    draw(fixtures.personRecordStale);
-    expect(screen.getByTestId('record.topic-0-family-0-report').textContent).toBe(
-      'Needs a connection',
-    );
-    expect(screen.getByTestId('record.topic-0-family-0-report').getAttribute('aria-disabled')).toBe(
-      'true',
-    );
-    draw(fixtures.personRecordReady);
-    expect(screen.getByTestId('record.topic-0-family-0-report').textContent).toBe(
-      'Report a problem',
-    );
   });
 
   it('every section state under the person row', () => {
@@ -289,7 +277,7 @@ describe('PersonRecordScreenView', () => {
         );
       }
       if (vm.status === 'ready') {
-        // Back, the person's page, the way to the method, the lines' own taps and what they open.
+        // Back, the person's page, the lines' own taps and what they open.
         for (const control of controls()) {
           const id = control.getAttribute('data-testid') ?? '';
           expect(id, name).toMatch(/^(?:shell\.app-bar-back|record\.[a-z0-9-]+)$/u);
@@ -313,17 +301,8 @@ describe('PersonRecordScreenView', () => {
     view.rerender(frame(withData(vm, { publicPage: { ...publicPageVisitor, onReady } })));
     expect(onReady).toHaveBeenCalledTimes(1);
 
-    // "Report a problem" is the correction form's link, and there is no sheet to open.
-    const reports = idsIn(screen.getByTestId('record.section')).filter((id) =>
-      id.endsWith('-report'),
-    );
-    expect(reports.length).toBeGreaterThanOrEqual(2);
-    for (const id of reports) {
-      const report = screen.getByTestId(id);
-      expect(nameOf(report), id).toBe('Report a problem with the correction form');
-      expect(report.getAttribute('href'), id).toMatch(/\/support$/u);
-    }
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
+    // Nobody is asked to report what the record says.
+    expect(screen.getByTestId('record.section').textContent).not.toMatch(/report a/i);
     // Nothing nudges the visitor: no control asks them to do anything for the person.
     for (const control of controls()) {
       expect(nameOf(control)).not.toMatch(
@@ -332,9 +311,7 @@ describe('PersonRecordScreenView', () => {
     }
     // What the page says is what a signed-in reader's page says.
     const said = (root: HTMLElement): string[] =>
-      [...root.querySelectorAll<HTMLElement>('[dir="auto"]')]
-        .filter((node) => node.closest('[data-testid$="-report"]') === null)
-        .map((node) => node.textContent);
+      [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].map((node) => node.textContent);
     const visitor = said(screen.getByTestId('record.section'));
     onReady.mockClear();
     draw(fixtures.personRecordReady);

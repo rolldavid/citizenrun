@@ -155,16 +155,6 @@ const BUDGETS: readonly BudgetRow[] = [
   { keys: ['cards:fact.closes'], budget: 20, values: { date: SHORT_DATE } },
   { keys: ['cards:fact.closesYear'], budget: 20, values: { date: 'Sep 30, 2027' } },
   { keys: ['cards:sharedKicker.*'], budget: 30, values: {} },
-  // With the publisher empty, a publisher of at least two characters always fits.
-  {
-    keys: [
-      'cards:sharedCard.source',
-      'cards:sharedCard.sourceNoDay',
-      'cards:sharedCard.sourceChecked',
-    ],
-    budget: 39,
-    values: { publisher: '', date: SOURCE_DATE },
-  },
   // The headline cards: their kicker labels, fact labels, the tag beside a filer and the label on the viewer's shape.
   {
     keys: [
@@ -245,7 +235,6 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:fact.filledAt',
     'cards:fact.office',
     'cards:sticker.openSeat',
-    'cards:sticker.likelyOpenSeat',
     'cards:sticker.uncontested',
     'cards:sticker.wonBy_one',
     'cards:sticker.wonBy_other',
@@ -276,7 +265,6 @@ const FACES: readonly FaceRow[] = [
       'cards:scope.nation',
       'cards:location.paragraph',
       'cards:confirm.paragraph',
-      'cards:caution.shared',
     ],
     faces: ['regular'],
     upper: false,
@@ -353,17 +341,15 @@ const FACES: readonly FaceRow[] = [
       'cards:preview.won',
       'cards:preview.holds',
       'cards:preview.held',
-      'cards:preview.publicRecords',
     ],
     faces: ['regular'],
     upper: false,
   },
   {
-    keys: ['cards:preview.termEnded', 'cards:preview.ended', 'cards:preview.governmentEnded'],
+    keys: ['cards:preview.ended', 'cards:preview.governmentEnded'],
     faces: ['regular'],
     upper: false,
   },
-  { keys: ['cards:preview.notConfirmed'], faces: ['medium'], upper: false },
   { keys: ['cards:preview.defaultTitle'], faces: ['title'], upper: false },
   { keys: ['cards:deadline.today'], faces: ['bold'], upper: false },
   {

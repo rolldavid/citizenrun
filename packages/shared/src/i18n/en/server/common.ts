@@ -58,8 +58,7 @@ export const common = {
     supportKindRecord: 'A vote, a tag, a count or a quote',
     fieldItemUrl: 'Link to the item',
     fieldSourceUrl: 'Link to the official page or filing',
-    fieldErrorItemUrl:
-      'Use the item\'s own link on this site, from "Report a problem" or the share menu.',
+    fieldErrorItemUrl: "Use the item's own link on this site. The share menu copies it.",
     fieldErrorSourceUrl: 'Use a link that starts with https:// to the official page or filing.',
   },
 } as const;

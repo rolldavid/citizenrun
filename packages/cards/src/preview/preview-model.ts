@@ -40,13 +40,10 @@ export const PREVIEW_LAYOUT = {
   thirdGap: 72,
   thirdStep: 48,
   thirdMaxLines: 3,
-  thirdLastBaseline: 464,
-  // The link in its pill, as round as it is high.
-  pill: { y: 478, height: 56, padding: 28 },
-  linkBaseline: 516,
-  cautionBaseline: 580,
-  cautionStep: 34,
-  cautionMaxLines: 2,
+  thirdLastBaseline: 500,
+  // The link in its pill, as round as it is high: its foot is on the card's.
+  pill: { y: 538, height: 56, padding: 28 },
+  linkBaseline: 576,
   // The empty chair, centred in the card.
   chairX: 59,
   chairY: 115,
@@ -71,7 +68,6 @@ export type PreviewFrameModel = {
   third: readonly PreviewTextLine[];
   /** The link, and the width of the pill it stands in. */
   link: PreviewTextLine & { pillWidth: number };
-  caution: readonly PreviewTextLine[];
   alt: string;
 };
 
@@ -159,10 +155,17 @@ function dealSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): re
   return [pay, votes, closes].filter((sentence) => sentence !== null);
 }
 
-/** A person's line by the status of the newest candidacy, around the office as given. */
-function statusLine(status: PersonInput['status'], office: string | null, t: TFunction): string {
+/**
+ * A person's line by the status of the newest candidacy, around the office as given; null where
+ * nothing is on file that they stand for or hold.
+ */
+function statusLine(
+  status: PersonInput['status'],
+  office: string | null,
+  t: TFunction,
+): string | null {
   if (office === null) {
-    return t('cards:preview.publicRecords');
+    return null;
   }
   switch (status) {
     case 'committee':
@@ -178,7 +181,7 @@ function statusLine(status: PersonInput['status'], office: string | null, t: TFu
     // Nobody is said to hold an office past the last day of their term.
     case 'term_ran':
     case 'none':
-      return t('cards:preview.publicRecords');
+      return null;
     default:
       return assertNever(status);
   }
@@ -211,7 +214,6 @@ type Parts = {
   second: { text: string; face: 'regular' | 'medium' } | null;
   /** The third block's sentences, each drawn whole or left out; one that stands alone may be cut. */
   third: readonly string[];
-  caution: boolean;
   alt: string;
 };
 
@@ -231,34 +233,38 @@ function partsOf(
         title: canvas.top.title,
         second: { text: canvas.top.place, face: 'regular' },
         third: dealSentences(input.data, t, ctx),
-        caution: input.data.office.endedOn === null,
         alt: altText(input.data, t, ctx),
       };
     }
     case 'person': {
-      // The mark is wider than a line of the frame, so it takes two, each drawn whole as on the office
-      // canvas; the office held comes after it.
+      // That the term ended comes first, and the office held after it.
       const ended = input.status === 'term_ended' && input.officeTitle !== null;
       const canvas =
         input.officeCard === null ? null : canvasOf(input.officeCard, input.photoDataUri, t, ctx);
       const line = statusLine(input.status, drawnOffice(input, canvas), t);
+      const said = statusLine(input.status, input.officeTitle, t);
+      const ending = ended ? t('cards:preview.ended') : null;
+      const second = ending ?? line;
       return {
         kind: 'candidate',
         left: canvas === null ? { kind: 'chair' } : { kind: 'canvas', canvas },
         title: foldForCanvas(input.name, TITLE_FACE),
-        second: { text: ended ? t('cards:preview.ended') : line, face: 'regular' },
+        second: second === null ? null : { text: second, face: 'regular' },
         third: [
-          ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
-          ...(input.officeCard === null ? [] : dealSentences(input.officeCard, t, ctx)),
+          ...(ended && line !== null ? [`${line}.`] : []),
+          // The office's deal belongs under a line that says what the person has to do with it.
+          ...(input.officeCard === null || second === null
+            ? []
+            : dealSentences(input.officeCard, t, ctx)),
         ],
-        caution: canvas !== null && input.officeCard?.office.endedOn === null,
         // The name and the office as written, never folded (D-271).
-        alt: t('cards:alt.previewPerson', {
-          name: input.name,
-          line: ended
-            ? `${statusLine(input.status, input.officeTitle, t)}. ${t('cards:preview.termEnded')}`
-            : statusLine(input.status, input.officeTitle, t),
-        }),
+        alt:
+          said === null
+            ? input.name
+            : t('cards:alt.previewPerson', {
+                name: input.name,
+                line: ending === null ? said : `${said}. ${ending}`,
+              }),
       };
     }
     case 'user':
@@ -268,7 +274,6 @@ function partsOf(
         title: userTitle(input.name, input.handle),
         second: { text: `@${input.handle}`, face: 'medium' },
         third: [],
-        caution: false,
         alt: t('cards:alt.previewUser', {
           name: userAltName(input.name, input.handle),
           appName: brand.displayName,
@@ -284,7 +289,6 @@ function partsOf(
         title: userTitle(input.name, input.handle),
         second: { text: `@${input.handle}`, face: 'medium' },
         third: input.caption === null ? [] : [foldForCanvas(input.caption, STRONG_FACE)],
-        caution: false,
         alt: t('cards:alt.previewPost', {
           name: userAltName(input.name, input.handle),
           appName: brand.displayName,
@@ -298,7 +302,6 @@ function partsOf(
         title,
         second: null,
         third: [],
-        caution: false,
         alt: title,
       };
     }
@@ -340,7 +343,7 @@ function placeSecond(
   const { secondGap, secondStep, secondMaxLines, measure } = PREVIEW_LAYOUT;
   const first = round1(titleBaseline + secondGap);
   if (second === null) {
-    return { second: null, lastBaseline: first };
+    return { second: null, lastBaseline: titleBaseline };
   }
   const { face, text } = second;
   const size = CANVAS.type.preview[face === 'medium' ? 'handle' : 'place'];
@@ -403,20 +406,9 @@ export function buildPreviewFrameModel(
   ctx: CardContext,
   brand: { displayName: string; slug: string },
 ): PreviewFrameModel {
-  const { measure, cautionBaseline, cautionStep, cautionMaxLines } = PREVIEW_LAYOUT;
-  const sizes = CANVAS.type.preview;
   const parts = partsOf(input, t, ctx, brand);
   const { title, lastBaseline } = placeTitle(parts.title);
   const under = placeSecond(parts.second, lastBaseline);
-
-  const cautionLines = parts.caution
-    ? layoutText(
-        t('cards:caution.shared'),
-        { face: 'regular', size: sizes.caution },
-        measure,
-        cautionMaxLines,
-      ).lines
-    : [];
 
   return {
     kind: parts.kind,
@@ -425,10 +417,6 @@ export function buildPreviewFrameModel(
     second: under.second,
     third: placeThird(parts.third, under.lastBaseline),
     link: placeLink(input.link, brand),
-    caution: cautionLines.map((line, index) => ({
-      text: line,
-      baseline: cautionBaseline + cautionStep * index,
-    })),
     alt: parts.alt,
   };
 }

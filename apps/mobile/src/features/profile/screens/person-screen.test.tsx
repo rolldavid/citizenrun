@@ -1,8 +1,8 @@
 import { personPageMeta } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { createElement, useImperativeHandle, useState } from 'react';
-import type { JSX, ReactElement, ReactNode, Ref } from 'react';
+import { createElement, useState } from 'react';
+import type { JSX, ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
@@ -31,54 +31,9 @@ import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
-import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
-
-/** The two methods of the library's list that the page's grid calls. */
-type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
-
-/** What a list hands the list library, as far as the stand-in reads it. */
-type Handed = {
-  ref?: Ref<Handle>;
-  data?: readonly unknown[] | null;
-  renderItem?:
-    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
-  keyExtractor?: (item: unknown, index: number) => string;
-  ListHeaderComponent?: ReactNode;
-  ListFooterComponent?: ReactNode;
-};
-
-// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
-// that draws every item takes its place.
-vi.mock('@shopify/flash-list', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  function StandIn(props: Handed): ReactElement {
-    const { ref, data, renderItem, keyExtractor } = props;
-    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
-    useImperativeHandle(
-      ref,
-      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
-      [],
-    );
-    const items = data ?? [];
-    return createElement(
-      'div',
-      { 'data-stand-in': 'list' },
-      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
-      items.map((item, index) =>
-        createElement(
-          'div',
-          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
-          renderItem?.({ item, index, target: 'Cell' }),
-        ),
-      ),
-      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
-    );
-  }
-  return { ...actual, FlashList: StandIn };
-});
 
 // The image library does not load in this environment. This stands in for its view: a picture
 // named by nothing but its address.
@@ -117,8 +72,6 @@ vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
-/** Five days after the names of the fixtures were read. */
-const NOVEMBER = '2026-11-15T17:00:00.000Z';
 /** The roles of everything a person can press, tick, choose or type in. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
@@ -162,46 +115,6 @@ function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
 }
 
-const POST_GRID = 'person.post-grid';
-/** A phone's grid: the screen less its gutters. */
-const PHONE_GRID = 328;
-
-function readsLayout(element: Element): boolean {
-  return typeof Reflect.get(element, '__reactLayoutHandler') === 'function';
-}
-
-/**
- * Tells an element its size, as the first layout does. jsdom lays nothing out, so the handler the
- * page keeps on the element is called directly:
- * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
- */
-function tell(element: Element, width: number): void {
-  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
-  if (typeof handler !== 'function') {
-    throw new Error('the element does not read its layout');
-  }
-  Reflect.apply(handler, element, [
-    { nativeEvent: { layout: { x: 0, y: 0, width, height: width } } },
-  ]);
-}
-
-/**
- * The grid of tagged posts, laid out at this width with the box round it, as a page lays both out
- * together: the grid draws nothing until it knows how wide it is.
- */
-function gridAt(width: number): HTMLElement {
-  const part = screen.getAllByTestId(POST_GRID).find(readsLayout);
-  if (part === undefined) {
-    throw new Error('the grid does not read its layout');
-  }
-  const box = part.parentElement;
-  act(() => {
-    if (box !== null && readsLayout(box)) tell(box, width);
-    tell(part, width);
-  });
-  return screen.getByTestId(POST_GRID);
-}
-
 /** Every control the page draws. */
 function controls(): HTMLElement[] {
   return [
@@ -211,27 +124,61 @@ function controls(): HTMLElement[] {
   ];
 }
 
-/** Opens one of the page's sections by its tab. */
-function openTab(tab: 'posts' | 'record' | 'funding' | 'filings'): void {
-  fireEvent.click(screen.getByTestId(`person.tab-${tab}`));
+const SECTION_WORD = { record: 'Record', funding: 'Funding', filings: 'Filings' } as const;
+
+/** Opens one of the page's sections by its tab. A page of one section has no tabs and shows it. */
+function openTab(tab: keyof typeof SECTION_WORD): void {
+  const drawn = screen.queryByTestId(`person.tab-${tab}`);
+  if (drawn === null) {
+    expect(nameOf(screen.getByRole('tabpanel'))).toBe(SECTION_WORD[tab]);
+  } else {
+    fireEvent.click(drawn);
+  }
+}
+
+/** The same, on a page that may hold no such section. */
+function openTabIfDrawn(tab: keyof typeof SECTION_WORD): void {
+  if (screen.queryByTestId(`person.tab-${tab}`) !== null) openTab(tab);
+}
+
+/** What the pages never say: how sure a fact is, when it was read, where it was found (D-1175). */
+const TALK =
+  /confidence|not known yet|sources? differ|last confirmed|checked (?:today|[A-Z][a-z]{2} \d)|from public (?:records|filings)|report a (?:mistake|problem|wrong)|out of date|not confirmed|\bSource:/iu;
+
+/** Every word of the page, with the ones only a screen reader is told, less the credit of a photo. */
+function said(): string {
+  const credit = screen.queryByTestId('person.photo');
+  return [
+    document.body.textContent.replace(credit?.textContent ?? '', ''),
+    ...[...document.body.querySelectorAll('[aria-label]')]
+      .filter((each) => credit?.contains(each) !== true)
+      .map((each) => each.getAttribute('aria-label')),
+  ].join(' | ');
 }
 
 /** The words of the tabs marked as open: one, and none before the page knows where it opens. */
 function openTabs(): string[] {
   return screen
-    .getAllByRole('tab')
+    .queryAllByRole('tab')
     .filter((each) => each.getAttribute('aria-selected') === 'true')
     .map(nameOf);
 }
 
 /** The words of the page's tabs, in order. */
 function tabWords(): string[] {
-  return screen.getAllByRole('tab').map(nameOf);
+  return screen.queryAllByRole('tab').map(nameOf);
 }
 
 /** The window over the page that says a press leaves the app, opened from the header. */
 function openLeave(kind: 'donate' | 'volunteer'): void {
   fireEvent.click(screen.getByTestId(`person.${kind}-open`));
+}
+
+/** The offices held, each as its row reads. */
+function seatRows(): string[] {
+  return screen
+    .queryAllByTestId(/^person\.seat-/u)
+    .map((row) => row.textContent.replace(/\u00a0/gu, ' ').trim());
 }
 
 /** The words of the headings under the page's own, in order. */
@@ -246,7 +193,14 @@ beforeAll(async () => {
 
 /** The links of a campaign, which stand beside the tabs or under them. */
 const SUPPORT: PersonReadyData['support'] = {
-  site: null,
+  site: {
+    url: 'https://campaign.example.test/',
+    host: 'campaign.example.test',
+    sourceKind: 'campaign_site',
+    sourceUrl: 'https://campaign.example.test/',
+    checkedAt: '2026-11-09T12:00:00.000Z',
+    reachable: true,
+  },
   donate: {
     url: 'https://campaign.example.test/give',
     host: 'campaign.example.test',
@@ -264,10 +218,6 @@ describe('PersonScreenView', () => {
     setViewport(viewport[0], viewport[1]);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
-      if (vm.status === 'ready') {
-        openTab('posts');
-        gridAt(viewport[0]);
-      }
       const root =
         vm.status === 'loading'
           ? screen.getByTestId('person.loading')
@@ -275,6 +225,7 @@ describe('PersonScreenView', () => {
       expect(root.textContent, name).not.toContain('{{');
       expect(root.textContent, name).not.toContain('profile:');
       expect(root.textContent, name).not.toContain('errors:');
+      expect(said(), name).not.toMatch(TALK);
       // Every control has a role, a name and an id a test can find it by.
       for (const control of controls()) {
         expect(nameOf(control), name).not.toBe('');
@@ -296,8 +247,9 @@ describe('PersonScreenView', () => {
         ).toBeTruthy();
         expect(screen.getByTestId('person.header'), name).toBeTruthy();
         // One row for each seat, in the order sent, with the other public records.
-        openTab('filings');
+        openTabIfDrawn('filings');
         expect(root.isConnected ? root.textContent : '', name).not.toContain('{{');
+        expect(said(), name).not.toMatch(TALK);
         expect(
           screen.queryAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
           name,
@@ -308,50 +260,49 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(66);
+    expect(Object.keys(FIXTURES)).toHaveLength(64);
     drawsEveryFixture(COMPACT, 'light');
   });
 
-  it('renders every fixture in the wide column', () => {
+  it('renders every fixture in the wide column', { timeout: 60_000 }, () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 
   it('minimal page only', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOfficeholder);
-    openTab('posts');
     const header = screen.getByTestId('person.header');
     expect(within(header).getByRole('heading', { level: 1, name: 'Carol Wynn' })).toBeTruthy();
-    // One tag, and one line: the office as a link, its place and the party as a word.
-    expect(screen.getByTestId('person.badge').textContent).toBe('In office');
+    // One line: the office as a link, its place and the party as a word, and the term under it.
     const office = within(header).getByTestId('person.office');
     expect(office.textContent).toBe('County Treasurer');
     expect(office.getAttribute('href')).toBe('/office/county-treasurer-wren');
     expect(header.textContent).toContain(
       'County Treasurer\u00a0· Fixture Wren County\u00a0· Democratic',
     );
+    expect(screen.getByTestId('person.under-office').textContent).toBe('In office since 2019');
     // No photo is the normal case: the initials stand in the header.
     expect(within(header).getByText('CW')).toBeTruthy();
     expect(within(header).queryByRole('img')).toBeNull();
-    // Nobody has claimed the page: it is a record of a person, with no handle and no followers.
+    // Nobody has claimed the page: it has no handle and no followers, and says nothing of it.
     expect(header.textContent).not.toMatch(/followers?|@/u);
-    expect(within(header).getByText('Created from public records')).toBeTruthy();
-    // The sections are tabs: the posts first, and what public records say after them.
-    expect(nameOf(screen.getByRole('tablist'))).toBe('Sections of this profile');
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    // One section alone is the page: no row of tabs, and nobody's posts.
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/\bposts?\b/iu);
     // The website is the header's one link, shown as its domain.
     const website = screen.getByTestId('person.website');
     expect(website.textContent).toBe('carolwynn.example');
     expect(nameOf(website)).toBe('carolwynn.example, opens in your browser');
     expect(website.getAttribute('href')).toBe('https://carolwynn.example');
-    // The back button, the menu, the office twice and the website: nothing else can be pressed. The
-    // office's row stands above the posts.
+    // The back button, the menu, the office, the website and the offices held: nothing else can be
+    // pressed.
     expect(controls().map((each) => each.getAttribute('data-testid'))).toEqual([
       'shell.app-bar-back',
       'person.more-bar',
       'person.office',
       'person.website',
-      'person.office-row',
+      'person.seat-county-treasurer-wren',
+      'person.seat-deputy-treasurer-wren',
     ]);
     expect(nameOf(screen.getByTestId('person.more-bar'))).toBe('More actions');
     for (const name of ['Follow', 'Claim this profile', 'Donate', 'Volunteer', "I'll help"]) {
@@ -361,12 +312,11 @@ describe('PersonScreenView', () => {
     }
     expect(screen.queryByTestId('person.notice-retired')).toBeNull();
     openTab('filings');
-    expect(sectionHeadings()).toEqual(['Facts', 'Offices held']);
-    expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer. Fixture Wren County',
-      'Deputy Treasurer. Until 2018',
+    expect(sectionHeadings()).toEqual(['Offices held']);
+    expect(seatRows()).toEqual([
+      'County Treasurer Fixture Wren County · Since 2019',
+      'Deputy Treasurer Fixture Wren County · Until 2018',
     ]);
-    expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
     expect(screen.queryByTestId('person.timeline')).toBeNull();
   });
 
@@ -375,7 +325,6 @@ describe('PersonScreenView', () => {
     const { messageHref } = dataOf(fixtures.personMessage);
     expect(messageHref).not.toBeNull();
     draw(fixtures.personMessage);
-    openTab('posts');
     const message = screen.getByTestId('profile.message-button');
     expect(screen.getByTestId('person.header').contains(message)).toBe(true);
     expect(message.getAttribute('role')).toBe('link');
@@ -390,7 +339,7 @@ describe('PersonScreenView', () => {
       'profile.message-button',
     ]);
     // The page is otherwise the officeholder's: the one control more is Message.
-    expect(controls()).toHaveLength(6);
+    expect(controls()).toHaveLength(7);
   });
 
   it('personOfficeholder and personFromFilings show no Message', () => {
@@ -500,58 +449,36 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
   });
 
-  it('the posts that tag the person are the first tab, as the grid of every profile', () => {
-    setViewport(...COMPACT);
-    draw(withData(fixtures.personPosts, { support: SUPPORT }));
-    const grid = gridAt(PHONE_GRID);
-    expect(screen.getByTestId('person.tab-posts').getAttribute('aria-selected')).toBe('true');
-    expect(nameOf(screen.getByRole('tabpanel'))).toBe('Posts');
-    const cells = [...grid.querySelectorAll('[data-cell] [role="link"]')];
-    expect(cells).toHaveLength(6);
-    for (const cell of cells) {
-      expect(cell.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
-      expect(cell.getAttribute('data-testid')).toMatch(/^person\.post-grid-/);
-    }
-    // The page is drawn once: the grid carries it as its first item, and what stands beside it at
-    // expanded as its last.
-    expect(screen.getAllByTestId('person.header')).toHaveLength(1);
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getAllByTestId('person.aside')).toHaveLength(1);
-    const isAfter =
-      grid.compareDocumentPosition(screen.getByTestId('person.aside')) &
-      (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY);
-    expect(isAfter).not.toBe(0);
-  });
-
   it('the tabs move with the arrow keys, and another person starts at their own first tab', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personPosts);
-    const posts = screen.getByTestId('person.tab-posts');
+    const both = sections.personFundingInline;
+    draw(both);
+    expect(nameOf(screen.getByRole('tablist'))).toBe('Sections of this profile');
+    const funding = screen.getByTestId('person.tab-funding');
     act(() => {
-      posts.focus();
+      funding.focus();
     });
-    fireEvent.keyDown(posts, { key: 'ArrowRight' });
+    fireEvent.keyDown(funding, { key: 'ArrowRight' });
     const filings = screen.getByTestId('person.tab-filings');
     expect(filings.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(filings);
-    expect(screen.queryByTestId(POST_GRID)).toBeNull();
+    expect(screen.queryByTestId('funding.section')).toBeNull();
 
     cleanup();
-    const view = renderWithProviders(<PersonScreenView vm={fixtures.personPosts} />);
+    const view = renderWithProviders(<PersonScreenView vm={both} />);
     openTab('filings');
     const other: PersonDetail = {
-      ...dataOf(fixtures.personPosts).person,
+      ...dataOf(both).person,
       id: '01890000-0000-7000-8000-000000000999',
     };
-    view.rerender(<PersonScreenView vm={withData(fixtures.personPosts, { person: other })} />);
-    expect(openTabs()).toEqual(['Posts, 6']);
+    view.rerender(<PersonScreenView vm={withData(both, { person: other })} />);
+    expect(openTabs()).toEqual(['Funding']);
   });
 
   describe('the tab the page opens on', () => {
-    const waiting = withData(fixtures.personOfficeholder, { posts: null });
     const none = fixtures.personOfficeholder;
-    const some = fixtures.personPosts;
-    const NO_POSTS_TAG = /No posts tag/u;
+    /** The page of one section, with the office of the seat still on its way. */
+    const pending = withData(none, { seatPending: true });
 
     beforeEach(() => {
       vi.useFakeTimers();
@@ -571,7 +498,7 @@ describe('PersonScreenView', () => {
       };
     }
 
-    /** A page with no posts whose first section with something is the Record or Funding. */
+    /** A page whose first section with something is the Record or Funding. */
     function withSection(tab: 'record' | 'funding'): PersonViewModel {
       const { person } = dataOf(none);
       const own = { personId: person.id, slug: person.slug, personName: person.name };
@@ -620,92 +547,54 @@ describe('PersonScreenView', () => {
       );
     }
 
-    it('is not marked until the posts answer, and nothing says that there are none', () => {
-      open(waiting);
-      expect(tabWords()).toEqual(['Posts', 'Filings']);
-      expect(openTabs()).toEqual([]);
-      expect(screen.getByTestId('person.header')).toBeTruthy();
-      expect(screen.getByTestId(POST_GRID)).toBeTruthy();
-      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
-    });
-
-    it('is the posts where there are some, and the first with something where there are none', () => {
-      open(waiting)(some);
-      expect(openTabs()).toEqual(['Posts, 6']);
-      open(waiting)(none);
-      expect(openTabs()).toEqual(['Filings']);
-      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
-      expect(screen.queryByText(NO_POSTS_TAG)).toBeNull();
-      // An answer that is there with the page needs no wait.
+    it('is the first with something, at once', () => {
       open(none);
-      expect(openTabs()).toEqual(['Filings']);
+      expect(seatRows()).toHaveLength(2);
+      open(sections.personFundingInline);
+      expect(openTabs()).toEqual(['Funding']);
     });
 
-    it('is chosen once: posts that come later move nobody', () => {
-      const next = open(none);
-      next(some);
-      expect(openTabs()).toEqual(['Filings']);
-      next(waiting);
-      expect(openTabs()).toEqual(['Filings']);
-      openTab('posts');
-      next(none);
-      expect(openTabs()).toEqual(['Posts']);
-    });
-
-    it('does not wait long for slow posts', () => {
-      const next = open(waiting);
+    it('waits a moment for the office of the seat where it is the filings, whose facts it completes', () => {
+      open(pending)(none);
+      expect(seatRows()).toHaveLength(2);
+      const next = open(pending);
+      expect(screen.getByTestId('person.header')).toBeTruthy();
+      expect(screen.getByTestId('person.section-loading')).toBeTruthy();
+      expect(seatRows()).toEqual([]);
       act(() => {
         vi.advanceTimersByTime(OPENING_WAIT_MS - 1);
       });
-      expect(openTabs()).toEqual([]);
+      expect(seatRows()).toEqual([]);
       act(() => {
         vi.advanceTimersByTime(1);
       });
-      expect(openTabs()).toEqual(['Filings']);
-      next(some);
-      expect(openTabs()).toEqual(['Filings']);
+      expect(seatRows()).toHaveLength(2);
+      expect(screen.queryByTestId('person.section-loading')).toBeNull();
+      next(none);
+      expect(seatRows()).toHaveLength(2);
     });
 
-    it('waits as long for the office of the seat where it is the filings, whose facts it completes', () => {
-      const pending = withData(none, { seatPending: true });
-      open(pending)(none);
-      expect(openTabs()).toEqual(['Filings']);
-      const next = open(pending);
-      expect(openTabs()).toEqual([]);
-      act(() => {
-        vi.advanceTimersByTime(OPENING_WAIT_MS);
-      });
-      expect(openTabs()).toEqual(['Filings']);
-      // Posts that are there wait for nothing, and neither does a reader.
-      next(none);
-      open(withData(some, { seatPending: true }));
-      expect(openTabs()).toEqual(['Posts, 6']);
-      open(pending);
+    it('waits for nothing on another section, and neither does a reader', () => {
+      const funded = withData(sections.personFundingInline, { seatPending: true });
+      open(funded);
+      expect(openTabs()).toEqual(['Funding']);
       openTab('filings');
       expect(openTabs()).toEqual(['Filings']);
     });
 
-    it('is the one the reader pressed before the posts answered', () => {
-      const next = open(waiting);
-      openTab('posts');
-      expect(openTabs()).toEqual(['Posts']);
-      next(none);
-      expect(openTabs()).toEqual(['Posts']);
+    it('does not wait for what cannot come with no connection', () => {
+      open({ status: 'ready', refreshing: false, stale: true, data: dataOf(pending) });
+      expect(seatRows()).toHaveLength(2);
     });
 
-    it('does not wait for posts that failed or cannot come', () => {
-      open(withData(waiting, { onRetryPosts: () => undefined }));
-      expect(openTabs()).toEqual(['Filings']);
-      open({ status: 'ready', refreshing: false, stale: true, data: dataOf(waiting) });
-      expect(openTabs()).toEqual(['Filings']);
-    });
-
-    it('is the posts, with what they say of none, where the page holds nothing at all', () => {
+    it('is none where the page holds no section, and nothing says so', () => {
       const { person } = dataOf(none);
       open(withData(none, { person: { ...person, seats: [], candidacies: [] }, seats: [] }));
-      expect(openTabs()).toEqual(['Posts']);
-      gridAt(PHONE_GRID);
-      expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
+      expect(screen.queryAllByRole('tab')).toEqual([]);
+      expect(screen.queryByRole('tabpanel')).toBeNull();
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      expect(screen.getByTestId('person.header')).toBeTruthy();
+      expect(said()).not.toMatch(/\b(?:no|nothing|yet)\b/iu);
     });
 
     it.each(['record', 'funding'] as const)(
@@ -762,7 +651,7 @@ describe('PersonScreenView', () => {
       await waitFor(() => {
         expect(openTabs()).toEqual(['Filings']);
       });
-      expect(screen.getByTestId('person.facts-since')).toBeTruthy();
+      expect(seatRows()).toHaveLength(2);
       expect(screen.getByTestId('person.aside')).toBeTruthy();
       // The reader who opens it is told what became of it, and stays.
       openTab(tab);
@@ -809,7 +698,7 @@ describe('PersonScreenView', () => {
           answer();
           await pass(100);
           expect(screen.queryByTestId('record.section-retry')).toBeNull();
-          expect(screen.getByTestId('record.footers')).toBeTruthy();
+          expect(screen.getByTestId('record.section')).toBeTruthy();
         }
         await pass(10_000);
         expect(openTabs()).toEqual(['Record']);
@@ -850,71 +739,13 @@ describe('PersonScreenView', () => {
       vi.unstubAllGlobals();
     });
 
-    it('says how many posts there are on their tab, and nothing where there are none', () => {
-      const next = open(waiting);
-      expect(tabWords()).toEqual(['Posts', 'Filings']);
-      next(none);
-      expect(tabWords()).toEqual(['Posts', 'Filings']);
-      expect(openTabs()).toEqual(['Filings']);
-      // Posts that come after the choice move nobody, and their tab says that they are there.
-      next(some);
-      expect(tabWords()).toEqual(['Posts, 6', 'Filings']);
-      expect(openTabs()).toEqual(['Filings']);
-      // With more to come, the ones at hand are no total.
-      const { posts } = dataOf(some);
-      if (posts === null) throw new Error('the fixture has posts');
-      for (const status of ['ready', 'loadingMore', 'moreFailed'] as const) {
-        next(withData(some, { posts: { ...posts, status } }));
-        expect(tabWords()).toEqual(['Posts, 6+', 'Filings']);
-      }
-    });
-
     it('gives way where the section it showed is gone', () => {
       const next = open(sections.personFundingInline);
       openTab('funding');
       next(withData(sections.personFundingInline, { funding: null }));
-      expect(openTabs()).toEqual(['Filings']);
+      expect(tabWords()).toEqual([]);
+      expect(nameOf(screen.getByRole('tabpanel'))).toBe('Filings');
     });
-  });
-
-  it('a person no post tags says so, by name', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.personNoPosts);
-    openTab('posts');
-    const grid = gridAt(PHONE_GRID);
-    expect(screen.getByRole('heading', { name: 'No posts tag Carol Wynn yet.' })).toBeTruthy();
-    expect(grid.querySelectorAll('[data-cell]')).toHaveLength(0);
-    expect(screen.getAllByTestId('person.header')).toHaveLength(1);
-  });
-
-  it('the posts never hold the page back', () => {
-    setViewport(...COMPACT);
-    // Until their first page answers, squares wait in their place and nothing says there are none.
-    draw(withData(fixtures.personOfficeholder, { posts: null }));
-    expect(screen.getByTestId('person.header')).toBeTruthy();
-    expect(screen.getByTestId(POST_GRID)).toBeTruthy();
-    expect(screen.queryByText(/No posts tag/u)).toBeNull();
-    // The same on their own tab, once the reader has opened it.
-    openTab('posts');
-    gridAt(PHONE_GRID);
-    expect(screen.queryByText(/No posts tag/u)).toBeNull();
-    expect(screen.queryByTestId('person.posts-retry')).toBeNull();
-    openTab('filings');
-    expect(screen.getAllByTestId(/^person\.seat-/u)).toHaveLength(2);
-  });
-
-  it('posts that did not load say so in their place and offer another try', () => {
-    setViewport(...COMPACT);
-    const onRetryPosts = vi.fn<() => void>();
-    draw(withData(fixtures.personOfficeholder, { posts: null, onRetryPosts }));
-    openTab('posts');
-    gridAt(PHONE_GRID);
-    expect(screen.getByRole('heading', { name: "This didn't load." })).toBeTruthy();
-    expect(screen.queryByText(/No posts tag/u)).toBeNull();
-    fireEvent.click(screen.getByTestId('person.posts-retry'));
-    expect(onRetryPosts).toHaveBeenCalledTimes(1);
-    // The rest of the page stands.
-    expect(screen.getByTestId('person.header')).toBeTruthy();
   });
 
   it('the party of a holder is a word in the line under the name', () => {
@@ -924,74 +755,22 @@ describe('PersonScreenView', () => {
     const header = screen.getByTestId('person.header');
     expect(within(header).getByText(/ · Democratic$/u)).toBeTruthy();
     // It is a word in a sentence: no tag of its own, and nothing to press.
-    expect(screen.getByTestId('person.badge').textContent).toBe('In office');
     expect(pressableIds(header)).toEqual(['person.office']);
   });
 
-  it('the party tile opens the proof sheet', () => {
+  it('a party its sources differ on is not said', () => {
     setViewport(...COMPACT);
-    vi.useFakeTimers();
-    draw(fixtures.personPartyKnown);
-    openTab('filings');
-    const tile = screen.getByTestId('person.facts-party');
-    expect(tile.getAttribute('role')).toBe('button');
-    expect(nameOf(tile)).toBe('Party: Democratic');
-    // The sheet waits for the press.
-    expect(screen.queryByTestId('common.field-proof-sheet')).toBeNull();
-    tile.focus();
-    fireEvent.click(tile);
-    const sheet = screen.getByTestId('common.field-proof-sheet');
-    expect(within(sheet).getByText('Party')).toBeTruthy();
-    expect(within(sheet).getByRole('heading', { name: 'Democratic' })).toBeTruthy();
-    const source = within(sheet).getByRole('link', { name: /wrencounty\.example/u });
-    expect(source.getAttribute('href')).toBe('https://wrencounty.example/officials/roster');
-    expect(sheet.textContent).toContain('Carol Wynn (Democratic), County Treasurer.');
-    expect(sheet.textContent).toContain('Checked Nov 9, 2026');
-    expect(sheet.textContent).toContain('High confidence');
-    // The page has one sheet, whatever opened it.
-    expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
-    fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
-    act(() => {
-      vi.advanceTimersByTime(motion.duration.sheet);
-    });
-    expect(screen.queryByTestId('common.field-proof-sheet')).toBeNull();
-    // Closed, focus is back on the tile that opened it.
-    expect(document.activeElement).toBe(tile);
-    vi.useRealTimers();
-  });
-
-  it('sources that differ: the line names every party, a note says so, and the sheet shows both', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
     draw(fixtures.personPartyConflict);
-    const header = screen.getByTestId('person.header');
-    expect(within(header).getByText(/ · Democratic and Independent$/u)).toBeTruthy();
-    const note = within(header).getByTestId('person.party-note');
-    expect(note.textContent).toBe('Sources differ on party.');
-    // A plain line: no notice says it, and neither party is called "not known yet".
-    expect(note.closest('[role="status"], [role="alert"]')).toBeNull();
-    expect(header.textContent).not.toMatch(/not known yet/iu);
+    expect(said()).not.toMatch(/Democratic|Independent|party/iu);
     openTab('filings');
-    fireEvent.click(screen.getByTestId('person.facts-party'));
-    const sheet = screen.getByTestId('common.field-proof-sheet');
-    expect(sheet.textContent).toContain(
-      'These sources disagree. We show both until one is corrected.',
-    );
-    expect(within(sheet).getAllByRole('link')).toHaveLength(2);
-    expect(within(sheet).getByTestId('common.field-proof-sheet-source-1').textContent).toContain(
-      'Democratic',
-    );
-    expect(within(sheet).getByTestId('common.field-proof-sheet-source-2').textContent).toContain(
-      'Independent',
-    );
-    vi.useRealTimers();
+    expect(said()).not.toMatch(/Democratic|Independent|party/iu);
+    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office since 2019/u);
   });
 
   it('a party word is never a color: the header is drawn the same whatever the party', () => {
     setViewport(...COMPACT);
     const looks = new Set<string>();
-    const lines: string[] = [];
+    const lines: (string | null)[] = [];
     for (const vm of [
       fixtures.personPartyKnown,
       fixtures.personPresident,
@@ -1003,15 +782,12 @@ describe('PersonScreenView', () => {
       const link = within(header).getByTestId('person.office');
       const line = link.closest<HTMLElement>('[dir="auto"]:not([role])') ?? link;
       lines.push(line.textContent);
-      const badge = screen.getByTestId('person.badge');
-      const pill = [...badge.querySelectorAll<HTMLElement>('*')].find(
-        (each) => each.style.backgroundColor !== '',
-      );
       const { color: ink, backgroundColor } = window.getComputedStyle(line);
-      looks.add([ink, backgroundColor, pill?.style.backgroundColor ?? 'none'].join('|'));
+      looks.add([ink, backgroundColor].join('|'));
     }
     expect([...looks]).toHaveLength(1);
-    expect(lines[2]).toMatch(/\u00a0· Nonpartisan$/u);
+    // An office that is on no party's ballot names none.
+    expect(lines[2]).not.toMatch(/partisan/iu);
     expect(lines[3]).toMatch(/\u00a0· Democratic, Working families$/u);
   });
 
@@ -1029,176 +805,65 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the facts group: tiles two to a row, each one tap from its footing', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
-    draw(fixtures.personTermEnds);
-    openTab('filings');
-    const facts = screen.getByTestId('person.facts');
-    expect(within(facts).getByRole('heading', { level: 2, name: 'Facts' })).toBeTruthy();
-    // After the header and before the offices held.
-    const position = (other: Element): number => facts.compareDocumentPosition(other);
-    expect(
-      position(screen.getByTestId('person.header')) & Node.DOCUMENT_POSITION_PRECEDING,
-    ).not.toBe(0);
-    expect(
-      position(screen.getByTestId('person.seat-county-treasurer-wren')) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).not.toBe(0);
-    expect(nameOf(screen.getByTestId('person.facts-party'))).toBe('Party: Democratic');
-    expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
-    expect(screen.getByTestId('person.facts-termEnds').textContent).toContain('Jan 4, 2027');
-    const next = screen.getByTestId('person.facts-nextElection');
-    expect(nameOf(next)).toBe('Next election for this seat: Apr 6, 2027');
-    // A tile with a footing is a button; one without is plain.
-    expect(next.getAttribute('role')).toBe('button');
-    expect(screen.getByTestId('person.facts-party').getAttribute('role')).toBe('button');
-    expect(screen.getByTestId('person.facts-since').getAttribute('role')).toBeNull();
-    expect(screen.getByTestId('person.facts-termEnds').getAttribute('role')).toBeNull();
-    fireEvent.click(next);
-    const sheet = screen.getByTestId('common.field-proof-sheet');
-    expect(within(sheet).getByRole('heading', { name: 'Apr 6, 2027' })).toBeTruthy();
-    expect(sheet.textContent).toContain('The general election is April 6, 2027.');
-    expect(
-      within(sheet)
-        .getByRole('link', { name: /wrencounty\.example/u })
-        .getAttribute('href'),
-    ).toBe('https://wrencounty.example/elections/calendar');
-    // Another tile takes the same sheet over.
-    fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
-    act(() => {
-      vi.advanceTimersByTime(motion.duration.sheet);
-    });
-    fireEvent.click(screen.getByTestId('person.facts-party'));
-    expect(
-      within(screen.getByTestId('common.field-proof-sheet')).getByRole('heading', {
-        name: 'Democratic',
-      }),
-    ).toBeTruthy();
-    expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
-    vi.useRealTimers();
-  });
-
-  it('what no source gives is the dashed tag in its tile', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.personOfficeholder);
-    openTab('filings');
-    expect(screen.getByTestId('person.facts-termEnds').textContent).toMatch(/not known yet/iu);
-    expect(screen.getByTestId('person.facts-nextElection').textContent).toMatch(/not known yet/iu);
-  });
-
-  it('the filings say the dates of a term once, in the facts, and the row of the office its place', () => {
-    for (const viewport of [COMPACT, MEDIUM]) {
-      setViewport(viewport[0], viewport[1]);
-      draw(fixtures.personTermEnds);
-      openTab('filings');
-      const page = screen.getByRole('tabpanel').textContent;
-      expect(page.match(/2019/gu)).toHaveLength(1);
-      expect(page.match(/Jan 4, 2027/gu)).toHaveLength(1);
-      expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
-      expect(screen.getByTestId('person.facts-termEnds').textContent).toContain('Jan 4, 2027');
-      expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-        'County Treasurer. Fixture Wren County',
-        'Deputy Treasurer. Until 2018',
-      ]);
-      // The office is not said twice in a row either.
-      expect(screen.queryByTestId('person.office-row')).toBeNull();
-    }
-    setViewport(...COMPACT);
-  });
-
-  it('beside the filings the office is not said again, and no date of its term is', () => {
-    setViewport(...EXPANDED);
-    for (const [vm, day] of [
-      [fixtures.personTermEnded, 'Oct 31, 2026'],
-      [fixtures.personTermEnds, 'Jan 4, 2027'],
-    ] as const) {
-      const { where } = dataOf(fixtures.personSeatMap);
-      draw(withData(vm, { where }));
-      openTab('posts');
-      expect(screen.getByTestId('person.office-row').textContent).toContain(day);
-      openTab('filings');
-      expect(document.body.textContent.split(day), day).toHaveLength(2);
-      expect(screen.queryByTestId('person.office-row')).toBeNull();
-      expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toContain(
-        'County Treasurer',
-      );
-    }
-    setViewport(...COMPACT);
-  });
-
-  it('the row of the office held says its term, and is never cut', () => {
+  it('the line of the office says the term, and is never cut', () => {
     setViewport(...COMPACT);
     drawThatYear(fixtures.personTermEnds);
-    openTab('posts');
-    const row = screen.getByTestId('person.office-row');
-    expect(within(row).getByText('County Treasurer')).toBeTruthy();
-    const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
-    // The term wraps on a phone: nothing cuts it at one line.
-    expect(term.style.whiteSpace).not.toBe('nowrap');
-    expect(term.style.textOverflow).toBe('');
+    const under = screen.getByTestId('person.under-office');
+    expect(under.textContent).toBe('In office since 2019 · Next election Tue, Apr 6, 2027');
+    expect(under.style.whiteSpace).not.toBe('nowrap');
+    expect(under.style.textOverflow).toBe('');
+    // The end of the term stands with the offices held.
+    openTab('filings');
+    expect(seatRows()).toEqual([
+      'County Treasurer Fixture Wren County · Since 2019 · term ends Jan 4, 2027',
+      'Deputy Treasurer Fixture Wren County · Until 2018',
+    ]);
   });
 
-  it('what it says of a term that ended is never cut', () => {
+  it('a term that ended says the day it ran to, under the name and with the offices held', () => {
     setViewport(...COMPACT);
-    const whole = (row: HTMLElement, words: string): void => {
-      const said = within(row).getByText(words);
-      expect(said.style.whiteSpace).not.toBe('nowrap');
-      expect(said.style.textOverflow).toBe('');
-    };
     draw(fixtures.personTermEnded);
-    openTab('posts');
-    const row = screen.getByTestId('person.office-row');
-    whole(row, 'Term ended, successor not confirmed');
-    whole(row, 'Term ran to Oct 31, 2026');
-    expect(nameOf(row)).toBe(
-      'County Treasurer. Term ended, successor not confirmed. Term ran to Oct 31, 2026',
-    );
+    // Nobody whose term ran out is said to be in office.
+    const under = screen.getByTestId('person.under-office');
+    expect(under.textContent).toBe('Term ran to Oct 31, 2026');
+    expect(under.style.whiteSpace).not.toBe('nowrap');
+    openTab('filings');
+    expect(seatRows()[0]).toBe('County Treasurer Fixture Wren County · Term ran to Oct 31, 2026');
 
+    // Once somebody else may hold it, the seat is one the person held.
     draw(fixtures.personSeatNotKnown);
-    openTab('posts');
-    expect(screen.queryByTestId('person.office-row')).toBeNull();
+    expect(screen.queryByTestId('person.office')).toBeNull();
     openTab('filings');
-    const seat = screen.getByTestId('person.seat-county-treasurer-wren');
-    whole(seat, 'Term ended Oct 31, 2026 · holder not known yet');
-    expect(nameOf(seat)).toBe('County Treasurer. Term ended Oct 31, 2026 · holder not known yet');
+    expect(seatRows()[0]).toBe('County Treasurer Fixture Wren County · Term ran to Oct 31, 2026');
   });
 
-  it.each([
-    ['the days the holder is named', fixtures.personTermEnded],
-    ['after them', fixtures.personSeatNotKnown],
-  ])('%s: the day a term ended stands with its source, one tap from the quote', (_name, vm) => {
+  it('no row of an office asks for a source to be opened', () => {
     setViewport(...COMPACT);
-    draw(vm);
-    openTab('filings');
-    // The day stands once: in the facts while the holder is named, else in the row of the seat.
-    expect(screen.getByRole('tabpanel').textContent.match(/Oct 31, 2026/gu)).toHaveLength(1);
-    const source = screen.getByTestId('person.term-source-county-treasurer-wren');
-    expect(nameOf(source)).toContain('wrencounty.example');
-    fireEvent.click(source);
-    const sheet = screen.getByTestId('common.field-proof-sheet');
-    expect(sheet.textContent).toContain('Term ran to');
-    expect(sheet.textContent).toContain('Oct 31, 2026');
-    expect(sheet.textContent).toContain('runs through October 31, 2026');
+    for (const vm of [
+      fixtures.personTermEnded,
+      fixtures.personSeatNotKnown,
+      fixtures.personNameChecked,
+      fixtures.personNameAged,
+      fixtures.personNameResult,
+      fixtures.personGovernmentEnded,
+    ]) {
+      draw(vm);
+      openTab('filings');
+      const panel = screen.getByRole('tabpanel');
+      expect(within(panel).queryAllByRole('button')).toEqual([]);
+      for (const link of within(panel).queryAllByRole('link')) {
+        expect(link.getAttribute('href')).toMatch(/^\/office\//u);
+      }
+    }
   });
 
-  it('a seat whose term has not ended has no source row of its own', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.personOfficeholder);
-    openTab('filings');
-    expect(screen.queryByTestId('person.term-source-county-treasurer-wren')).toBeNull();
-  });
-
-  it('no seat and no race: no tag, no line, no facts and no party', () => {
+  it('no seat and no race: no line and no party', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoCurrentSeat);
     expect(dataOf(fixtures.personNoCurrentSeat).person.party).toBe('democratic');
-    expect(screen.queryByTestId('person.badge')).toBeNull();
     expect(screen.queryByTestId('person.office')).toBeNull();
-    expect(screen.queryByTestId('person.office-row')).toBeNull();
+    expect(screen.queryByTestId('person.race')).toBeNull();
     openTab('filings');
-    expect(screen.queryByTestId('person.facts')).toBeNull();
     expect(document.body.textContent).not.toContain('Democratic');
     expect(sectionHeadings()).toEqual(['Offices held']);
   });
@@ -1235,10 +900,7 @@ describe('PersonScreenView', () => {
       await waitFor(() => {
         expect(block.innerHTML).toContain(address);
       });
-      for (const tab of ['filings', 'posts'] as const) {
-        openTab(tab);
-        expect(document.body.innerHTML.split(address), tab).toHaveLength(2);
-      }
+      expect(document.body.innerHTML.split(address)).toHaveLength(2);
       // Its own proportions, square corners.
       const cap = block.firstElementChild as HTMLElement;
       const frame = cap.firstElementChild as HTMLElement;
@@ -1253,86 +915,16 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
-  it.each([
-    ['read in time', fixtures.personNameChecked, 'wrencounty.example. Checked Nov 10.', null],
-    [
-      'read too long ago',
-      fixtures.personNameAged,
-      'wrencounty.example. Last confirmed Oct 12.',
-      'Last confirmed Oct 12, 2026, not confirmed since',
-    ],
-    [
-      'read on the current day of the office',
-      fixtures.personNameChecked,
-      'wrencounty.example. Checked today.',
-      null,
-      '2026-11-10T17:00:00.000Z',
-    ],
-  ])('the seat held says where the name was read, %s', (_name, vm, line, aged, now = NOVEMBER) => {
-    setViewport(...COMPACT);
-    cleanup();
-    renderWithProviders(
-      <NowOverrideContext.Provider value={new Date(now)}>
-        <PersonScreenView vm={vm} />
-      </NowOverrideContext.Provider>,
-    );
-    // Under the office on the page as it opens, and under the seat once the filings are open: once each.
-    for (const open of [false, true]) {
-      if (open) openTab('filings');
-      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
-      expect(nameOf(source)).toBe(line);
-      expect(screen.getAllByTestId(/^person\.term-source-/u)).toHaveLength(1);
-      fireEvent.click(source);
-      const sheet = screen.getByTestId('common.field-proof-sheet');
-      expect(sheet.textContent).toContain('Holds this office');
-      expect(sheet.textContent).toContain('High confidence');
-      if (aged !== null) expect(sheet.textContent).toContain(aged);
-    }
-  });
-
-  it('a name another source disputes says so under the office, before the sheet is opened', () => {
+  it('a name another source disputes is the last known holder, and no more', () => {
     setViewport(...COMPACT);
     drawThatYear(fixtures.personNameDisputed);
-    for (const open of [false, true]) {
-      if (open) openTab('filings');
-      const source = screen.getByTestId('person.term-source-county-treasurer-wren');
-      expect(nameOf(source)).toBe(
-        'Sources differ on who holds this office. wrencounty.example. Checked Nov 10.',
-      );
+    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^Last known holder/u);
+    expect(said()).not.toMatch(/in office/iu);
+    // One that is old and one read from a result are drawn as every other, with no words on it.
+    for (const vm of [fixtures.personNameAged, fixtures.personNameResult]) {
+      drawThatYear(vm);
+      expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office/u);
     }
-    draw(fixtures.personNameChecked);
-    expect(document.body.textContent).not.toContain('Sources differ');
-  });
-
-  it('a name worked out from a result is not said to be read from a page that names the holder', () => {
-    setViewport(...COMPACT);
-    drawThatYear(fixtures.personNameResult);
-    const source = screen.getByTestId('person.term-source-county-treasurer-wren');
-    expect(nameOf(source)).toBe('From the election result. Checked Nov 10.');
-    fireEvent.click(source);
-    const sheet = screen.getByTestId('common.field-proof-sheet').textContent;
-    expect(sheet).toContain('Worked out from an election result.');
-    expect(sheet).toContain('Named as the winner');
-    expect(sheet).not.toContain('Named as the holder');
-  });
-
-  it('a seat whose office has no zone on file never says that its name was read today', () => {
-    setViewport(...COMPACT);
-    const vm = fixtures.personNameChecked;
-    if (vm.status !== 'ready') throw new Error('the fixture is ready');
-    const seats = vm.data.seats.map((each) => ({
-      ...each,
-      seat: { ...each.seat, timezone: null },
-    }));
-    cleanup();
-    renderWithProviders(
-      <NowOverrideContext.Provider value={new Date('2026-11-10T17:00:00.000Z')}>
-        <PersonScreenView vm={{ ...vm, data: { ...vm.data, seats } }} />
-      </NowOverrideContext.Provider>,
-    );
-    expect(nameOf(screen.getByTestId('person.term-source-county-treasurer-wren'))).toBe(
-      'wrencounty.example. Checked Nov 10.',
-    );
   });
 
   it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
@@ -1370,7 +962,6 @@ describe('PersonScreenView', () => {
       Reflect.deleteProperty(seat, 'fieldMeta');
     }
     expect(read()).toBe(before);
-    expect(screen.queryByTestId('person.name-as-filed')).toBeNull();
     expect(before).not.toContain('Term ended');
   });
 
@@ -1395,26 +986,13 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
-  it('a seat whose government ended closes on that day, with its source', () => {
+  it('a seat whose government ended closes on that day', () => {
     setViewport(...COMPACT);
     draw(fixtures.personGovernmentEnded);
     // Nobody is in an office that is no more.
-    expect(screen.queryByTestId('person.badge')).toBeNull();
+    expect(said()).not.toMatch(/in office/iu);
     openTab('filings');
-    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
-      'Until Jun 30, 2026, when this government ended',
-    );
-    expect(screen.getByTestId('person.term-source-county-treasurer-wren').textContent).toContain(
-      'wrentown.example',
-    );
-  });
-
-  it('created from public filings', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.personFromFilings);
-    expect(
-      within(screen.getByTestId('person.header')).getByText('Created from public filings'),
-    ).toBeTruthy();
+    expect(seatRows()[0]).toContain('Until Jun 30, 2026, when this government ended');
   });
 
   it('retired', () => {
@@ -1425,9 +1003,9 @@ describe('PersonScreenView', () => {
     );
     // The seats are still listed, each with the year it ended.
     openTab('filings');
-    expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer. Until 2026',
-      'Deputy Treasurer. Until 2018',
+    expect(seatRows()).toEqual([
+      'County Treasurer Fixture Wren County · Until 2026',
+      'Deputy Treasurer Fixture Wren County · Until 2018',
     ]);
   });
 
@@ -1435,12 +1013,9 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     draw(fixtures.personAllUnknown);
     openTab('filings');
-    expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toBe(
-      'County Treasurer. Start year not known yet',
-    );
+    // What is not known has no words and no room.
+    expect(seatRows()).toEqual(['County Treasurer Fixture Wren County']);
     expect(screen.queryByTestId('person.website')).toBeNull();
-    // The start is said once, by the seat's row: no tile repeats it.
-    expect(screen.queryByTestId('person.facts-since')).toBeNull();
 
     const data = dataOf(fixtures.personAllUnknown);
     // With no party in any label and no reading of the ballot, no party is drawn or guessed.
@@ -1459,16 +1034,16 @@ describe('PersonScreenView', () => {
     expect(document.body.textContent).not.toContain('Democratic');
     openTab('filings');
     expect(document.body.textContent).not.toContain('Democratic');
-    expect(screen.queryByTestId('person.facts-party')).toBeNull();
     draw({
       status: 'ready',
       refreshing: false,
       stale: false,
       data: { ...data, person: { ...data.person, seats: [] }, seats: [] },
     });
-    openTab('filings');
-    expect(screen.getByText('Offices held are not known yet.')).toBeTruthy();
-    expect(screen.queryAllByTestId(/^person\.seat-/u)).toEqual([]);
+    // No office and no race on file: no section says that it is empty.
+    expect(screen.queryAllByRole('tab')).toEqual([]);
+    expect(screen.queryByText('Offices held')).toBeNull();
+    expect(seatRows()).toEqual([]);
   });
 
   it('rows link to offices', () => {
@@ -1481,50 +1056,20 @@ describe('PersonScreenView', () => {
       expect(screen.getAllByRole('link'), slug).toContain(row);
       expect(row.getAttribute('href'), slug).toBe(`/office/${slug}`);
     }
-  });
-
-  it('the office stands above the posts and its proof with it, and beside them at expanded', () => {
-    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      const { posts } = dataOf(fixtures.personPosts);
-      draw({
-        status: 'ready',
-        refreshing: false,
-        stale: false,
-        data: {
-          ...dataOf(fixtures.personNameChecked),
-          support: SUPPORT,
-          posts,
-        },
-      });
-      const rows = screen.getAllByTestId('person.office-row');
-      const sources = screen.getAllByTestId('person.term-source-county-treasurer-wren');
-      expect(rows).toHaveLength(1);
-      expect(sources).toHaveLength(1);
-      const [row] = rows;
-      const [source] = sources;
-      const tabs = screen.getByTestId('person.tab-posts');
-      if (row === undefined || source === undefined) throw new Error('the office is drawn');
-      const follows = (first: Element, next: Element): boolean =>
-        (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-      expect(row.closest('[data-testid="person.aside"]') !== null).toBe(viewport === EXPANDED);
-      expect(follows(row, source)).toBe(true);
-      if (viewport !== EXPANDED) {
-        expect(follows(tabs, row)).toBe(true);
-      }
-      if (viewport === COMPACT) {
-        const [cell] = gridAt(PHONE_GRID).querySelectorAll('[data-cell]');
-        if (cell === undefined) throw new Error('the grid has posts');
-        expect(follows(source, cell)).toBe(true);
-      }
-    }
-    setViewport(...COMPACT);
+    // Its name holds every word on it: the place and the term too.
+    expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toBe(
+      'County Treasurer. Fixture Wren County · Since 2019',
+    );
   });
 
   it('the map of the place stands beside every tab on a wide window, and among the filings elsewhere', () => {
+    const withFunding = withData(fixtures.personSeatMap, {
+      person: { ...dataOf(fixtures.personSeatMap).person, funding: { cycle: 2026 } },
+      funding: dataOf(sections.personFundingInline).funding,
+    });
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      draw(fixtures.personSeatMap);
+      draw(withFunding);
       openTab('filings');
       const panel = screen.getByRole('tabpanel');
       const place = screen.getByTestId('person.mini-map');
@@ -1533,21 +1078,14 @@ describe('PersonScreenView', () => {
       const last = screen.getAllByTestId(/^person\.seat-/u).at(-1);
       if (last === undefined) throw new Error('the fixture holds no office');
       expect(last.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-      expect(
-        screen.getByTestId('person.header').contains(screen.getByTestId('person.unclaimed-note')),
-      ).toBe(true);
-      // The filings name the office themselves.
-      expect(screen.queryByTestId('person.office-row')).toBeNull();
 
-      openTab('posts');
-      const row = screen.getByTestId('person.office-row');
+      openTab('funding');
       const map = screen.queryByTestId('person.mini-map');
       expect(map !== null).toBe(viewport === EXPANDED);
       if (map !== null) {
         // The same card as beside the filings: a live map in it does not start again.
         expect(map).toBe(place);
         expect(screen.getByTestId('person.aside').contains(map)).toBe(true);
-        expect(row.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       }
     }
     setViewport(...COMPACT);
@@ -1560,13 +1098,6 @@ describe('PersonScreenView', () => {
     const panel = screen.getByRole('tabpanel');
     const claim = screen.getByTestId('person.claim');
     expect(panel.compareDocumentPosition(claim) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    openTab('posts');
-    expect(
-      screen
-        .getByTestId('person.tab-posts')
-        .compareDocumentPosition(screen.getByTestId('person.office-row')) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).not.toBe(0);
     setViewport(...COMPACT);
   });
 
@@ -1602,31 +1133,13 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the name as its source prints it stands with the filings, where the page writes it another way', () => {
-    setViewport(...COMPACT);
-    const base = dataOf(fixtures.personOfficeholder);
-    draw(
-      withData(fixtures.personOfficeholder, {
-        person: { ...base.person, nameAsFiled: 'WYNN, CAROL' },
-      }),
-    );
-    openTab('posts');
-    expect(document.body.textContent).not.toContain('WYNN');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Carol Wynn');
-    openTab('filings');
-    expect(screen.getByTestId('person.name-as-filed').textContent).toBe('Name as filedWYNN, CAROL');
-    draw(fixtures.personOfficeholder);
-    openTab('filings');
-    expect(screen.queryByTestId('person.name-as-filed')).toBeNull();
-  });
-
   it('stale shows the offline line over the page', () => {
     setViewport(...COMPACT);
     draw(fixtures.personStale);
-    expect(screen.getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(screen.getByText('No connection.')).toBeTruthy();
     expect(screen.getByTestId('person.header')).toBeTruthy();
     draw(fixtures.personOfficeholder);
-    expect(screen.queryByText('No connection. This may be out of date.')).toBeNull();
+    expect(screen.queryByText('No connection.')).toBeNull();
   });
 
   it('not found', () => {
@@ -1672,7 +1185,7 @@ describe('PersonScreenView', () => {
     expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
   });
 
-  it('loading keeps the place of the office over the posts where no column stands beside them', () => {
+  it('loading keeps the place of the actions over the first section where no column stands beside them', () => {
     for (const [viewport, held] of [
       [COMPACT, true],
       [MEDIUM, true],
@@ -1681,12 +1194,12 @@ describe('PersonScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       cleanup();
       draw(fixtures.personLoading);
-      const place = screen.queryByTestId('person.loading-over-posts');
+      const place = screen.queryByTestId('person.loading-actions');
       expect(place !== null, String(viewport[0])).toBe(held);
       if (place === null) continue;
       expect(place.getAttribute('aria-hidden')).toBe('true');
-      const grid = screen.getByTestId('person.post-grid');
-      expect(place.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      const section = screen.getByTestId('person.section-loading');
+      expect(place.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     }
   });
 });
@@ -1731,7 +1244,7 @@ describe('Funding on the person page', () => {
             '',
           );
         }
-        // The section the page opens on is drawn, and under the posts neither is.
+        // The section the page opens on is drawn, and under the filings neither is.
         const opened = openTabs().join();
         expect(
           screen
@@ -1741,7 +1254,7 @@ describe('Funding on the person page', () => {
         ).toEqual(
           opened === 'Record' || opened === 'Funding' ? [`${opened.toLowerCase()}.section`] : [],
         );
-        openTab('posts');
+        openTabIfDrawn('filings');
         expect(screen.queryAllByTestId(/^(funding|record)\.section$/u), name).toEqual([]);
         // The tab and the link to the section's own screen never stand together.
         const inline = screen.queryAllByTestId('person.tab-funding');
@@ -1768,17 +1281,17 @@ describe('Funding on the person page', () => {
   it('Funding is a tab of the page, and the whole section stands in it', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingInline);
-    expect(tabWords()).toEqual(['Posts', 'Funding', 'Filings']);
-    // With no post and no votes the page opens on it.
+    expect(tabWords()).toEqual(['Funding', 'Filings']);
+    // With no votes the page opens on it.
     expect(openTabs()).toEqual(['Funding']);
     const section = screen.getByTestId('funding.section');
     const panel = screen.getByRole('tabpanel');
     expect(nameOf(panel)).toBe('Funding');
     expect(panel.contains(section)).toBe(true);
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
-    // The whole section: its rows, the way to the method and the fixed footer.
+    // The whole section: its rows and the fixed footer, with no way to a method.
     expect(screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u).length).toBeGreaterThan(0);
-    expect(screen.getByTestId('funding.method-link')).toBeTruthy();
+    expect(screen.queryByTestId('funding.method-link')).toBeNull();
     expect(screen.getByTestId('funding.footer')).toBeTruthy();
     setViewport(...EXPANDED);
     draw(sections.personFundingInline);
@@ -1791,7 +1304,7 @@ describe('Funding on the person page', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingEntry);
     expect(dataOf(sections.personFundingEntry).soliciting).toBe(true);
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(tabWords()).toEqual(['Filings']);
     const entry = screen.getByTestId('person.funding-entry');
     // After the tabs and none of them: it opens another screen, by the word that is drawn.
     expect(screen.getByRole('tablist').contains(entry)).toBe(false);
@@ -1802,12 +1315,9 @@ describe('Funding on the person page', () => {
     expect(nameOf(entry)).toBe(ENTRY_TITLE);
     expect(screen.getAllByRole('link')).toContain(entry);
     expect(entry.getAttribute('href')).toBe('/c/carol-wynn/funding');
-    // No section, and no amount anywhere on the page, whichever tab is open.
-    for (const tab of ['posts', 'filings'] as const) {
-      openTab(tab);
-      expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
-      expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\$\s?\d/u);
-    }
+    // No section, and no amount anywhere on the page.
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\$\s?\d/u);
   });
 
   it('the votes and money stand over the tabs, and never on a page that asks for help', () => {
@@ -1817,10 +1327,9 @@ describe('Funding on the person page', () => {
     expect(strip.getAttribute('aria-label')).toBe('Track record of Carol Wynn');
     expect(strip.textContent).toContain('3,812');
     expect(strip.textContent).toContain('$4,123,456');
+    // With neither known there is nothing to draw, and nothing says so.
     draw(sections.personTrackRecordNotKnown);
-    expect(
-      screen.getByTestId('person.track-record').textContent.match(/not known yet/gu),
-    ).toHaveLength(2);
+    expect(screen.queryByTestId('person.track-record')).toBeNull();
     const known = dataOf(sections.personTrackRecord).person.trackRecord;
     for (const vm of [sections.personFundingEntry, sections.personSectionsOff]) {
       const data = dataOf(vm);
@@ -1853,7 +1362,7 @@ describe('Funding on the person page', () => {
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
     expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
     // Nothing is kept for it: no tab and no link.
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     // A page whose Funding is on with no section to draw keeps no room for one either.
     const data = dataOf(sections.personFundingInline);
     draw({
@@ -1862,19 +1371,19 @@ describe('Funding on the person page', () => {
       stale: false,
       data: { ...data, funding: { href: '/c/carol-wynn/funding', section: null } },
     });
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
   });
 
-  it('an office that is not covered says so and shows no row', () => {
+  it('with no money on file there is no Funding, and nothing says so', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingNotCovered);
-    openTab('funding');
-    const section = screen.getByTestId('funding.section');
-    expect(within(section).getByText('Funding for this office is not covered yet.')).toBeTruthy();
-    expect(within(section).getByTestId('funding.footer')).toBeTruthy();
-    expect(screen.queryAllByTestId(/^funding\.group-/u)).toEqual([]);
-    expect(section.textContent).not.toMatch(/\$\s?\d/u);
+    expect(tabWords()).not.toContain('Funding');
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    expect(screen.getByTestId('person.screen').textContent).not.toMatch(
+      /not covered|not known yet/u,
+    );
   });
 
   it('the link is the same for everyone', () => {
@@ -1909,16 +1418,27 @@ describe('Funding on the person page', () => {
   });
 
   it("nothing of the app's own asks the reader to act beside Record or Funding", () => {
-    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Neither
-    // answer says there are votes or money, so both pages open on the filings.
+    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Money
+    // of an earlier period alone gives the page its Funding and leaves it open on the filings.
     const { funding, record } = dataOf(sections.personSectionsInline);
+    const { trackRecord } = dataOf(sections.personTrackRecord).person;
+    const withMoney = (vm: PersonViewModel): PersonReadyData['person'] => ({
+      ...dataOf(vm).person,
+      funding: { cycle: null },
+      trackRecord,
+    });
     const claimed = withData(fixtures.personClaimed, {
       help: null,
       soliciting: false,
+      person: withMoney(fixtures.personClaimed),
       funding,
       record,
     });
-    const unclaimed = withData(fixtures.personUnclaimed, { funding, record });
+    const unclaimed = withData(fixtures.personUnclaimed, {
+      person: withMoney(fixtures.personUnclaimed),
+      funding,
+      record,
+    });
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       draw(claimed);
@@ -1941,8 +1461,7 @@ describe('Funding on the person page', () => {
         openTab(tab);
         expect(screen.queryByTestId('person.claim'), tab).toBeNull();
       }
-      openTab('posts');
-      gridAt(viewport[0]);
+      openTab('filings');
       expect(screen.getByTestId('person.claim')).toBeTruthy();
     }
     setViewport(...COMPACT);
@@ -1966,19 +1485,19 @@ describe('The Record on the person page', () => {
   it('the Record is a tab before Funding, and the whole section stands in it', () => {
     setViewport(...COMPACT);
     draw(sections.personSectionsInline);
-    expect(tabWords()).toEqual(['Posts', 'Record', 'Funding', 'Filings']);
+    expect(tabWords()).toEqual(['Record', 'Funding', 'Filings']);
     expect(screen.queryByTestId('person.record-entry')).toBeNull();
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
     openTab('record');
     const panel = screen.getByRole('tabpanel');
     expect(nameOf(panel)).toBe('Record');
     expect(panel.contains(screen.getByTestId('record.section'))).toBe(true);
-    // One section at a time, each with its evidence, its method and its footers.
+    // One section at a time: its topics and its votes, with no method and no footer.
     expect(screen.queryByTestId('funding.section')).toBeNull();
-    expect(screen.getByTestId('record.method-link')).toBeTruthy();
+    expect(screen.queryByTestId('record.method-link')).toBeNull();
     expect(screen.getByTestId('record.topic-0-family-0')).toBeTruthy();
     expect(screen.getByTestId('record.topic-0-votes')).toBeTruthy();
-    expect(screen.getByTestId('record.footers')).toBeTruthy();
+    expect(screen.queryByTestId('record.footers')).toBeNull();
     openTab('funding');
     expect(screen.queryByTestId('record.section')).toBeNull();
     expect(screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u).length).toBeGreaterThan(0);
@@ -1990,7 +1509,7 @@ describe('The Record on the person page', () => {
     expect(dataOf(sections.personSectionsEntry).soliciting).toBe(true);
     const record = screen.getByTestId('person.record-entry');
     const funding = screen.getByTestId('person.funding-entry');
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(tabWords()).toEqual(['Filings']);
     expect(follows(screen.getByRole('tablist'), record)).toBe(true);
     expect(follows(record, funding)).toBe(true);
     // The Record's link, with its fixed words, leads to the Record's own screen.
@@ -2014,7 +1533,7 @@ describe('The Record on the person page', () => {
     setViewport(...COMPACT);
     draw(sections.personRecordOnly);
     expect(dataOf(sections.personRecordOnly).funding).toBeNull();
-    expect(tabWords()).toEqual(['Posts', 'Record', 'Filings']);
+    expect(tabWords()).toEqual(['Record', 'Filings']);
     openTab('record');
     expect(screen.getByTestId('record.section')).toBeTruthy();
     expect(screen.queryByTestId('funding.section')).toBeNull();
@@ -2029,7 +1548,7 @@ describe('The Record on the person page', () => {
     expect(screen.queryByTestId('record.section')).toBeNull();
     expect(screen.queryByTestId('person.record-entry')).toBeNull();
     expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     // A page whose Record is on with no section to draw keeps no room for one either.
     const data = dataOf(sections.personRecordOnly);
     draw({
@@ -2038,7 +1557,7 @@ describe('The Record on the person page', () => {
       stale: false,
       data: { ...data, record: { href: '/c/carol-wynn/record', section: null } },
     });
-    expect(tabWords()).toEqual(['Posts', 'Filings']);
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
     expect(screen.queryByTestId('person.record-entry')).toBeNull();
   });
@@ -2178,15 +1697,10 @@ function ClaimPage({
 }
 
 describe('The candidate profile', () => {
-  it('unclaimed: a public record with Follow, and the claim as one quiet button', () => {
+  it('unclaimed: the page with Follow, and the claim as one quiet button', () => {
     setViewport(...COMPACT);
     draw(fixtures.personUnclaimed);
     const header = screen.getByTestId('person.header');
-    const note = screen.getByTestId('person.unclaimed-note');
-    expect(note.textContent).toBe('Created from public filings');
-    expect(header.contains(note)).toBe(true);
-    // A plain line under the name: no notice and no tag says it.
-    expect(note.closest('[role="status"], [role="alert"]')).toBeNull();
     expect(nameOf(screen.getByTestId('person.follow'))).toBe('Follow Carol Wynn');
     expect(screen.getByTestId('person.claim').textContent).toBe('Claim this profile');
     // The claim is no button of the header: it stands after the page, with the person's office.
@@ -2199,56 +1713,18 @@ describe('The candidate profile', () => {
     for (const id of ['person.donate-open', 'person.volunteer-open', 'person.help-button']) {
       expect(screen.queryByTestId(id), id).toBeNull();
     }
-    // The status of the filing stands beside the name; the page says nothing of being verified.
-    expect(screen.getByTestId('person.badge').textContent).toBe('Filed');
+    // How far the race is stands under it; the page says nothing of being verified.
+    expect(screen.getByTestId('person.under-race').textContent).toMatch(/^Filed/u);
     expect(document.body.textContent).not.toMatch(/verified/iu);
     // The dialog waits for the press.
     expect(screen.queryByTestId('person.claim-dialog')).toBeNull();
-  });
-
-  it('unclaimed: the note is drawn once while the grid of posts is laid out', () => {
-    setViewport(...COMPACT);
-    const note = 'person.unclaimed-note';
-    // A browser tells the grid and the box round it their sizes one after the other, in either
-    // order, and the page may be drawn between the two.
-    const order = [
-      ['the grid', 'the box'],
-      ['the box', 'the grid'],
-    ] as const;
-    for (const posts of [
-      dataOf(fixtures.personNoPosts).posts,
-      dataOf(fixtures.personPosts).posts,
-    ]) {
-      for (const told of order) {
-        draw(withData(fixtures.personUnclaimed, { posts }));
-        openTab('posts');
-        // Before either is laid out the page stands over the grid.
-        expect(screen.getAllByTestId(note)).toHaveLength(1);
-        const grid = screen.getAllByTestId(POST_GRID).find(readsLayout);
-        const box = grid?.parentElement;
-        if (grid === undefined || box === null || box === undefined || !readsLayout(box)) {
-          throw new Error('the grid and the box round it read their layouts');
-        }
-        for (const each of told) {
-          act(() => {
-            tell(each === 'the grid' ? grid : box, PHONE_GRID);
-          });
-          expect(screen.queryAllByTestId(note).length, told.join(', then ')).toBeLessThanOrEqual(1);
-        }
-        // Once both are laid out the grid carries the page, header and note, as its first item.
-        const list = screen.getByTestId(`${POST_GRID}-list`);
-        expect(screen.getAllByTestId(note)).toHaveLength(1);
-        expect(list.contains(screen.getByTestId(note))).toBe(true);
-        expect(screen.getAllByTestId('person.header')).toHaveLength(1);
-      }
-    }
   });
 
   it('claimed: the tools with their domains', () => {
     setViewport(...COMPACT);
     draw(fixtures.personClaimed);
     const header = screen.getByTestId('person.header');
-    expect(screen.getByTestId('person.badge').textContent).toBe('Qualified');
+    expect(screen.getByTestId('person.under-race').textContent).toMatch(/^Qualified/u);
     expect(screen.getByTestId('person.help-button').textContent).toBe("I'll help");
     // Donate and Volunteer say where they lead before anything leaves the app.
     for (const kind of ['donate', 'volunteer'] as const) {
@@ -2269,6 +1745,7 @@ describe('The candidate profile', () => {
     // The office and the website, then the solid buttons, then the quiet ones.
     expect(pressableIds(header)).toEqual([
       'person.office',
+      'person.race',
       'person.website',
       'person.follow',
       'person.help-button',
@@ -2277,8 +1754,6 @@ describe('The candidate profile', () => {
       'person.volunteer-open',
     ]);
     expect(screen.queryByTestId('person.claim')).toBeNull();
-    expect(screen.queryByTestId('person.unclaimed-note')).toBeNull();
-    expect(screen.queryByText('Created from public filings')).toBeNull();
     // The owner's handle, bio and follower count stand in the header.
     expect(within(header).getByText('@test_dana · 31 followers')).toBeTruthy();
     expect(within(header).getByText('Fixture bio for a claimed candidate.')).toBeTruthy();
@@ -2404,6 +1879,7 @@ describe('The candidate profile', () => {
     expect(screen.getByTestId('person.change-photo').textContent).toBe('Change photo');
     expect(pressableIds(screen.getByTestId('person.header'))).toEqual([
       'person.office',
+      'person.race',
       'person.website',
       'person.edit-profile',
       'person.edit-links',
@@ -2658,11 +2134,11 @@ describe('The candidate profile', () => {
     draw(
       withData(fixtures.personCommitteeOnly, { seats: [], person: { ...base.person, seats: [] } }),
     );
-    expect(screen.getByTestId('person.badge').textContent).toBe('Committee registered');
+    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^Committee registered/u);
     expect(screen.getByTestId('person.header').textContent).not.toContain('Running for');
     // Whoever holds an office is in office: the committee is a step of the timeline.
     draw(fixtures.personCommitteeOnly);
-    expect(screen.getByTestId('person.badge').textContent).toBe('In office');
+    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office/u);
     expect(document.body.textContent).not.toMatch(/Filed/u);
     openTab('filings');
     const timeline = screen.getByTestId('person.timeline');
@@ -2699,16 +2175,9 @@ describe('The candidate profile', () => {
       'FiledMonday, March 14, 2022',
       'LostTuesday, November 8, 2022',
     ]);
-    // The list itself, by its site, where the candidacy has one.
-    const sources = within(timeline).getAllByTestId('person.timeline-source');
-    expect(sources).toHaveLength(1);
-    expect(sources[0]?.textContent).toBe('Source: example.test');
-    expect(sources[0]?.getAttribute('href')).toBe('https://example.test/filings/okafor-2027');
-    expect(sources[0]?.getAttribute('target')).toBe('_blank');
-    // The whole row answers a press.
-    expect(sources[0]?.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
-      '44px',
-    );
+    // No list stands as a proof beside it, and nothing asks the reader to check it.
+    expect(within(timeline).queryAllByRole('link', { name: /example\.test/u })).toEqual([]);
+    expect(within(timeline).queryAllByRole('button')).toEqual([]);
     // The race whose result the office lists leads there; the other says no more than its day.
     const results = within(timeline).getAllByTestId('person.candidacy-results');
     expect(results.map((each) => each.getAttribute('href'))).toEqual([
@@ -2882,41 +2351,29 @@ describe('The candidate profile', () => {
     const notice = screen.getByTestId('person.help-notice');
     expect(notice.getAttribute('role')).toBe('alert');
     expect(notice.textContent).toContain("You've reached today's limit for this. Try again later.");
-    // Under the header, over the tabs.
+    // Under the header, over the section.
     expect(
       screen.getByTestId('person.header').compareDocumentPosition(notice) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
     expect(
-      notice.compareDocumentPosition(screen.getByRole('tablist')) &
+      notice.compareDocumentPosition(screen.getByRole('tabpanel')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
     draw(fixtures.personClaimed);
     expect(screen.queryByTestId('person.help-notice')).toBeNull();
   });
 
-  it('reports a wrong match from the timeline', () => {
+  it('nothing in the timeline asks the reader to correct it', () => {
     setViewport(...COMPACT);
-    const onOpen = vi.fn<PersonReadyData['report']['onOpen']>();
-    const base = dataOf(fixtures.personClaimed);
-    draw(withData(fixtures.personClaimed, { report: { ...base.report, onOpen } }));
+    draw(fixtures.personClaimed);
     openTab('filings');
-    const [newest] = base.person.candidacies;
-    const menus = screen.getAllByTestId('person.candidacy-menu');
-    expect(menus).toHaveLength(base.person.candidacies.length);
-    expect(nameOf(menus[0] as HTMLElement)).toBe('More about this filing');
-    fireEvent.click(menus[0] as HTMLElement);
-    const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
-    expect(items.map(nameOf)).toEqual(['Report a wrong match']);
-    expect(items[0]?.getAttribute('data-testid')).toBe('person.match-menu-report');
-    fireEvent.click(items[0] as HTMLElement);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenCalledWith({ type: 'candidacy', id: newest?.id });
-    // A viewer who cannot report is offered no menu.
-    draw(withData(fixtures.personClaimed, { menu: { ...base.menu, onReport: null } }));
-    openTab('filings');
-    expect(screen.getAllByTestId('person.candidacy-office').length).toBeGreaterThan(0);
-    expect(screen.queryByTestId('person.candidacy-menu')).toBeNull();
+    const timeline = screen.getByTestId('person.timeline');
+    expect(within(timeline).getAllByTestId('person.candidacy-office').length).toBeGreaterThan(0);
+    expect(within(timeline).queryAllByRole('button')).toEqual([]);
+    // A report of the profile itself stays in the page's own menu.
+    fireEvent.click(screen.getByTestId('person.more-bar'));
+    expect(within(screen.getByRole('menu')).getByTestId('person.menu-report')).toBeTruthy();
   });
 
   it('with no connection the actions that write wait and the ones that open a page stay', () => {
@@ -3010,13 +2467,12 @@ describe('On your issues and the campaign links', () => {
 
   it('a summary opens its quotes', () => {
     setViewport(...COMPACT);
-    draw(withData(fixtures.personPositions, { posts: null }));
-    openTab('posts');
+    draw(fixtures.personPositions);
+    openTabIfDrawn('filings');
     // The group stands with the person's office, under its own heading, whichever tab is open.
-    expect(sectionHeadings()).toEqual(['On your issues']);
+    expect(sectionHeadings()).toEqual(['Offices held', 'On your issues']);
     const group = screen.getByTestId('person.positions');
     expect(screen.getByTestId('person.aside').contains(group)).toBe(true);
-    expect(follows(screen.getByTestId('person.office-row'), group)).toBe(true);
     // One summary to an issue, the starred one first.
     const ids = ['property-taxes', 'rent-housing', 'corporate-subsidies'].map(
       (issue) => `person.position-${issue}`,
@@ -3031,23 +2487,20 @@ describe('On your issues and the campaign links', () => {
     expect(
       within(housing).getByText('Voted for each of the 3 fixture resolutions on this issue.'),
     ).toBeTruthy();
-    expect(within(housing).getByText('Based on 3 votes and 1 statement.')).toBeTruthy();
-    expect(
-      within(housing).getByText('Summarized by an AI model from the record. Medium confidence.'),
-    ).toBeTruthy();
-    expect(within(taxes).getByText('Written from the record by a fixed rule.')).toBeTruthy();
+    // The words alone: nothing counts what they rest on, or says who wrote them.
+    expect(group.textContent).not.toMatch(/based on|model|rule|confidence/iu);
     // The words a summary rests on are closed at first, behind one quiet button.
     expect(screen.queryByText(new RegExp(QUOTE, 'u'))).toBeNull();
     const button = screen.getByTestId('person.position-rent-housing-quotes');
-    expect(nameOf(button)).toBe('What it is based on');
+    expect(nameOf(button)).toBe('In their own words');
     expect(button.getAttribute('role') ?? button.tagName.toLowerCase()).toBe('button');
     fireEvent.click(button);
     expect(within(housing).getByText(`“${QUOTE}”`)).toBeTruthy();
-    expect(within(housing).getByText('Statement, Oct 1, 2026')).toBeTruthy();
+    expect(within(housing).getByText('Thu, Oct 1, 2026')).toBeTruthy();
     const page = screen.getByTestId('person.position-rent-housing-quote-1');
     expect(page.getAttribute('href')).toBe('https://example.test/fixture-words/carol-wynn');
     expect(page.getAttribute('target')).toBe('_blank');
-    expect(nameOf(page)).toBe('example.test, opens in your browser');
+    expect(nameOf(page)).toBe('Read the whole statement, opens in your browser');
     // Pressed again, they close. A summary that quotes nothing has no button to press.
     fireEvent.click(screen.getByTestId('person.position-rent-housing-quotes'));
     expect(screen.queryByText(`“${QUOTE}”`)).toBeNull();
@@ -3055,7 +2508,7 @@ describe('On your issues and the campaign links', () => {
     expect(screen.queryByTestId('person.position-corporate-subsidies-quotes')).toBeNull();
   });
 
-  it('a summary is the same card whoever wrote it, and never a verdict', () => {
+  it('a summary is the same card whoever wrote it, but for the mark under a model’s, and never a verdict', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPositions);
     const model = screen.getByTestId('person.position-corporate-subsidies');
@@ -3063,7 +2516,9 @@ describe('On your issues and the campaign links', () => {
     // The same lines in the same type, on the same card: only the words differ.
     const typeOf = (root: Element): string[] =>
       [...root.querySelectorAll('[dir="auto"]')].map((each) => (each as HTMLElement).style.cssText);
-    expect(typeOf(model)).toEqual(typeOf(rule));
+    const mark = within(model).getByText('Written by AI');
+    expect(within(rule).queryByText('Written by AI')).toBeNull();
+    expect(typeOf(model).filter((each) => each !== mark.style.cssText)).toEqual(typeOf(rule));
     expect(model.parentElement?.style.cssText).toBe(rule.parentElement?.style.cssText);
     // Nothing in the group judges: no tag, and no word of support or opposition.
     const group = screen.getByTestId('person.positions');
@@ -3071,15 +2526,11 @@ describe('On your issues and the campaign links', () => {
     expect(group.querySelectorAll('[role="img"]')).toHaveLength(0);
   });
 
-  it('with nothing to summarize the group says so once, and switched off it is not drawn', () => {
+  it('with nothing to summarize the group is not drawn', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPositionsNone);
-    const group = screen.getByTestId('person.positions');
-    expect(within(group).getByRole('heading', { level: 2, name: 'On your issues' })).toBeTruthy();
-    expect(screen.getByTestId('person.positions-none').textContent).toBe(
-      'No summary yet: there are no votes, bills or statements on your issues to summarize.',
-    );
-    expect(screen.queryAllByTestId(/^person\.position-/u)).toEqual([]);
+    expect(dataOf(fixtures.personPositionsNone).positions).toEqual([]);
+    expect(screen.queryByTestId('person.positions')).toBeNull();
     // No summaries sent: no heading and no room kept.
     draw(fixtures.personOfficeholder);
     expect(dataOf(fixtures.personOfficeholder).positions).toBeNull();
@@ -3087,7 +2538,7 @@ describe('On your issues and the campaign links', () => {
     expect(screen.queryByText('On your issues')).toBeNull();
   });
 
-  it("the campaign's own pages from public records: its site beside the page, the rest in the header", () => {
+  it("the campaign's own pages: its site beside the page, the rest in the header", () => {
     setViewport(...COMPACT);
     draw(fixtures.personSupportLinks);
     const header = screen.getByTestId('person.header');
@@ -3115,24 +2566,16 @@ describe('On your issues and the campaign links', () => {
       expect(link.getAttribute('target'), href).toBe('_blank');
       expect(link.getAttribute('rel'), href).toContain('noopener');
     }
-    // The site by its domain, then where the links were read and when, with that page.
+    // The site by its domain, which is where it leads, and no more of where the links were read.
     expect(within(block).getAllByText('example.test')).toHaveLength(1);
-    expect(within(block).getByText('Links from public records, checked Nov 9, 2026.')).toBeTruthy();
-    const source = within(block).getByTestId('person.support-source-1');
-    expect(source.textContent).toBe('Source: example.test');
-    expect(source.getAttribute('href')).toBe(
-      'https://example.test/fixture-state-finance/carol-wynn',
-    );
-    // Each is 44 to press: the site over its name, which lets a press through, and the one page.
+    expect(within(block).getAllByRole('link')).toEqual([site]);
+    // It is 44 to press, over its name, which lets a press through.
     const reach = site.firstElementChild as HTMLElement;
     expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-20px']);
     const host = within(block).getByText('example.test').parentElement as HTMLElement;
     expect(window.getComputedStyle(host).pointerEvents).toBe('none');
-    const page = source.firstElementChild as HTMLElement;
-    expect([page.style.top, page.style.bottom]).toEqual(['-13px', '-13px']);
     // The block reads as words apart, not run together.
     expect(block.textContent).toContain('Campaign site example.test');
-    expect(block.textContent).toContain('2026. Source: example.test');
     // A person whose campaign publishes none has no block and no buttons.
     draw(fixtures.personUnclaimed);
     expect(screen.queryByTestId('person.support')).toBeNull();
@@ -3208,7 +2651,6 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(Object.keys(FIXTURES)).toContain('personLoggedOut');
     setViewport(...COMPACT);
     draw(fixtures.personLoggedOut);
-    gridAt(PHONE_GRID);
     expect(screen.getByTestId('person.screen').textContent).not.toContain('{{');
   });
 
@@ -3216,7 +2658,6 @@ describe('the person page of a visitor with no session on the web', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.personLoggedOut);
-      gridAt(PHONE_GRID);
       expect(screen.queryByTestId('public.footer')).toBeNull();
       expect(screen.queryByTestId('public.sign-up')).toBeNull();
       // Following is offered all the same, and asks for an account when pressed.
@@ -3235,32 +2676,15 @@ describe('the person page of a visitor with no session on the web', () => {
     draw(loggedOutWith({ onToggleFollow }));
     fireEvent.click(screen.getByTestId('person.follow'));
     expect(onToggleFollow).toHaveBeenCalledTimes(1);
-    // An unclaimed person reads "Created from public filings" by what the person says of itself.
-    expect(dataOf(fixtures.personLoggedOut).person.claimed).toBe(false);
-    expect(screen.getByTestId('person.unclaimed-note')).toBeTruthy();
   });
 
-  it('posts carry data-nosnippet', () => {
+  it('nobody but the record speaks on the page, so nothing of it is kept from a search engine', () => {
     setViewport(...COMPACT);
     draw(fixtures.personLoggedOut);
-    const grid = gridAt(PHONE_GRID);
-    const posts = screen.getByTestId('person.posts');
-    expect(posts.getAttribute('data-nosnippet')).toBe('');
-    // Every cell of their grid is in the one view.
-    expect(posts.contains(grid)).toBe(true);
-    const cells = grid.querySelectorAll('[data-cell] [role="link"]');
-    expect(cells).toHaveLength(6);
-
-    // Until they answer nothing on the page is anyone's post, and nothing is marked.
-    draw(withData(fixtures.personOfficeholder, { posts: null }));
     expect(document.querySelector('[data-nosnippet]')).toBeNull();
-    openTab('posts');
-    expect(document.querySelector('[data-nosnippet]')).toBeNull();
-    // Nor is what public records say of the person.
-    draw(fixtures.personLoggedOut);
-    openTab('filings');
-    expect(screen.queryByTestId('person.posts')).toBeNull();
-    expect(document.querySelector('[data-nosnippet]')).toBeNull();
+    expect(
+      screen.queryAllByRole('link').filter((each) => each.getAttribute('href')?.startsWith('/p/')),
+    ).toEqual([]);
   });
 
   it('onReady runs once', () => {

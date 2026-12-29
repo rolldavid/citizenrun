@@ -1302,6 +1302,9 @@ describe('a results source that serves several states', () => {
   it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
     const nySource = enhancedVotingSource('NY');
     expect(nySource.backfillListedDates).toBe(true);
+    const clarityIa = claritySource('IA', 'county');
+    expect(clarityIa.backfillListedDates).toBe(true);
+    expect(clarityIa.backfillLimit).toBe(1);
     const list = await loadClarityElections();
     const ny2026 = new Set(
       list

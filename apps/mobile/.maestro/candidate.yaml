@@ -28,7 +28,7 @@ onFlowComplete:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'person.badge'
+      id: 'person.follow'
     timeout: 15000
 - scrollUntilVisible:
     element:
@@ -46,7 +46,7 @@ onFlowComplete:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'person.badge'
+      id: 'person.follow'
     timeout: 15000
 - scrollUntilVisible:
     element:

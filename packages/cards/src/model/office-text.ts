@@ -6,7 +6,6 @@ import {
   partyLabel,
   sentOrNull,
   termRunOut,
-  openSeatCertainty,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
@@ -92,11 +91,10 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
 }
 
 /**
- * The election line: the next election by its kind with its date. With no election it says why
- * only where the office does: the next one is not known yet (D-1168), or filing has closed. Every
- * other office with no election gets '', and the canvas draws no line. An office whose government
- * ended has the day it ended in this line's place (D-1111), and a party seat that no election fills
- * says where it is filled.
+ * The election line: the next election by its kind with its date. With no election it says only that
+ * filing has closed, where it has. Every other office with no election gets '', and the canvas draws
+ * no line. An office whose government ended has the day it ended in this line's place (D-1111), and a
+ * party seat that no election fills says where it is filled.
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const endedOn = sentOrNull(office.endedOn);
@@ -114,10 +112,9 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
       return filled === 'caucus' ? t('cards:election.caucus') : t('cards:election.partyMeeting');
     }
     switch (office.filingStatus) {
-      case 'no_election':
-        return t('cards:election.none');
       case 'closed':
         return t('cards:election.filingClosed');
+      case 'no_election':
       case 'dates_not_known':
       case 'not_open_yet':
       case 'open':
@@ -146,36 +143,12 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   }
 }
 
-/** That a seat is open, or likely so, and why; the hero of a page has room for the whole reason. */
-export function openSeatLines(
-  openSeat: NonNullable<OfficeSummary['openSeat']>,
-  t: TFunction,
-  room: 'card' | 'hero',
-): { line1: string; line2: string } {
-  return {
-    line1:
-      openSeatCertainty(openSeat) === 'likely'
-        ? t('cards:holder.likelyOpenSeat')
-        : t('cards:holder.openSeat'),
-    line2: openSeatReason(openSeat, t, room === 'hero'),
-  };
-}
-
-function openSeatReason(
-  openSeat: NonNullable<OfficeSummary['openSeat']>,
-  t: TFunction,
-  full: boolean,
-): string {
-  switch (openSeat) {
-    case 'not_running':
-      return full ? t('cards:holder.notRunningFull') : t('cards:holder.notRunning');
-    case 'term_limited':
-      return full ? t('cards:holder.termLimitedFull') : t('cards:holder.termLimited');
-    case 'vacant':
-      return t('cards:holder.vacant');
-    default:
-      return assertNever(openSeat);
-  }
+/**
+ * That a seat is open: only where it is vacant. What the lists and the terms make likely is not said
+ * as a fact, and the holder stands there (D-1175).
+ */
+export function openSeatLines(t: TFunction): { line1: string; line2: string } {
+  return { line1: t('cards:holder.openSeat'), line2: t('cards:holder.vacant') };
 }
 
 /** The second holder line as the top zone sets it: its face and size, and the holder column it is cut to. */
@@ -280,8 +253,8 @@ function partyHolderText(party: string, year: string | null, over: boolean, t: T
  * after the party where it has room. A seat on a nonpartisan ballot says so, whatever the holder's
  * party. A line with a party that cannot be drawn whole gives way to the line without it: the year
  * is never dropped. Of a term whose last day has passed it says the year the holder took office. A
- * holder whose term ended by law with no successor on file has the words for that
- * and nothing else (D-1111). Null with no person featured.
+ * holder whose term ended by law with no successor on file has the words for that and no party or year
+ * (D-1111). Null with no person featured.
  */
 export function holderLine(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
@@ -294,7 +267,7 @@ export function holderLine(
   }
   const { office } = data;
   if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
-    return { text: t('cards:holder.notConfirmed'), party: null };
+    return { text: t('cards:holder.ended'), party: null };
   }
   const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
   const over = featuredTermIsOver(office, ctx);
@@ -312,11 +285,9 @@ export function holderLine(
 }
 
 /**
- * The holder block: an open seat and why it is open, else the holder's folded name over the holder
- * line; null when there is no holder, or nothing of the name can be drawn. For a holder whose term
- * ended by law with no successor on file, the two lines that say so: the column has no room for the
- * name beside them, so the alt text alone names the person (D-1111). The same two lines for
- * every person: never initials, never a disc.
+ * The holder block: an open seat, else the holder's folded name over the holder line; null when there
+ * is no holder, or nothing of the name can be drawn. The same two lines for every person: never
+ * initials, never a disc.
  */
 export function holderModel(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
@@ -324,18 +295,11 @@ export function holderModel(
   ctx: Pick<CardContext, 'now'>,
 ): OfficeTopModel['holder'] {
   const { office, featuredPerson } = data;
-  if (office.openSeat !== null) {
-    return openSeatLines(office.openSeat, t, 'card');
+  if (office.openSeat === 'vacant') {
+    return openSeatLines(t);
   }
   if (featuredPerson === null) {
     return null;
-  }
-  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
-    return {
-      line1: t('cards:holder.ended'),
-      line2: t('cards:holder.notConfirmed'),
-      together: true,
-    };
   }
   const name = foldForCanvas(featuredPerson.name, 'medium');
   if (name === '') {

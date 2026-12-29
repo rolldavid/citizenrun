@@ -220,7 +220,7 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
       <SectionHeader label={t('run:section.calendar')} />
       <GroupCard>
         <CalendarList
-          months={presentCalendarMonths(calendar.events, t, ctx)}
+          months={presentCalendarMonths(calendar.events, t)}
           footer={footer}
           testID="run.calendar"
         />

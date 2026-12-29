@@ -3,7 +3,6 @@ import { winLineText } from '@citizenrun/shared/win-path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   FIXTURE_CTX,
-  FIXTURE_OFFICE,
   RUN_AGAINST_FIXTURES,
   runAgainstHolderNonpartisan,
   runAgainstHolderParty,
@@ -15,23 +14,13 @@ import { CANVAS } from '../canvas.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { runAgainstFitProblems } from '../regions/fit.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
-import { officeSourceLines } from '../text/source-line.ts';
-import {
-  altText,
-  altTextSentences,
-  buildRunAgainstModel,
-  drawsMoneyOrRecord,
-  WIN_LINE_STYLE,
-} from './run-against.ts';
+import { altText, altTextSentences, buildRunAgainstModel, WIN_LINE_STYLE } from './run-against.ts';
 import type { RunAgainstData } from './run-against.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
 });
 
-const PAY_LINE = 'Pay: wrencounty.example, Nov 9.';
-const FILING_LINE = 'Filing: wrencounty.example, Nov 9.';
-const VOTES_LINE = 'Votes: estimate from population.';
 const KNOWN_ALT =
   'County Treasurer, Fixture Wren County, ZZ. Held by Carol Wynn since 2019. Pays $52,900 a year. ' +
   'About 2,100 votes to win. Filing closes in 12 days, on Friday, November 27, 2026.';
@@ -73,7 +62,6 @@ describe('buildRunAgainstModel', () => {
           dateLine: 'closes Fri, Nov 27',
         },
       ],
-      sources: [PAY_LINE, FILING_LINE],
       winLine: null,
     });
   });
@@ -83,20 +71,21 @@ describe('buildRunAgainstModel', () => {
     // No lead issue: the kicker says the level, with no tile.
     expect(unknown.top.kicker).toEqual({ issueId: null, label: 'County office' });
     expect(unknown.top.holder).toBeNull();
-    expect(unknown.top.electionLine).toBe('Election Apr 6, 2027');
-    expect(unknown.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
-    expect(unknown.sources).toEqual([]);
+    // Its next election stands in the big slot, and is said once.
+    expect(unknown.top.electionLine).toBe('');
+    expect(unknown.big).toEqual({
+      kind: 'unknown',
+      phrase: 'Apr 6, 2027',
+      caption: 'Next election',
+    });
+    expect(unknown.facts).toEqual([]);
 
-    // No election and no dates: no election line, and the unknown is said in the figures alone.
+    // No election and no dates: no line and no tile for either.
     const noDates = modelOf(RUN_AGAINST_FIXTURES.datesNotKnown);
     expect(noDates.top.electionLine).toBe('');
-    expect(noDates.facts[1]).toMatchObject({
-      kind: 'phrase',
-      phrase: 'not known yet',
-      label: 'Days to file',
-    });
-    expect(altText(RUN_AGAINST_FIXTURES.datesNotKnown, t, FIXTURE_CTX)).toContain(
-      'Filing deadline not known yet.',
+    expect(noDates.facts.map((fact) => fact.label)).toEqual(['Votes to win']);
+    expect(altText(RUN_AGAINST_FIXTURES.datesNotKnown, t, FIXTURE_CTX)).not.toMatch(
+      /not known|Filing|election/iu,
     );
 
     const low = modelOf(RUN_AGAINST_FIXTURES.lowConfidence);
@@ -117,7 +106,6 @@ describe('buildRunAgainstModel', () => {
     expect(model.top).toEqual({ ...held.top, holder: null });
     expect(model.big).toEqual(held.big);
     expect(model.facts).toEqual(held.facts);
-    expect(model.sources).toEqual(held.sources);
     expect(modelOf(RUN_AGAINST_FIXTURES.noHolderNoIssue).top.kicker).toEqual({
       issueId: null,
       label: 'County office',
@@ -139,6 +127,28 @@ describe('buildRunAgainstModel', () => {
     );
   });
 
+  it('an election of another kind says its kind over its day in the big slot', () => {
+    const { allUnknown } = RUN_AGAINST_FIXTURES;
+    const election = allUnknown.office.nextElection;
+    if (election === null) throw new Error('the fixture has an election');
+    const primary = {
+      ...allUnknown,
+      office: { ...allUnknown.office, nextElection: { ...election, kind: 'primary' as const } },
+    };
+    expect(modelOf(primary).big).toMatchObject({ phrase: 'Apr 6, 2027' });
+    expect(modelOf(primary).top.electionLine).toBe('Primary Apr 6, 2027');
+    expect(altTextSentences(primary, t, FIXTURE_CTX).at(-1)).toBe('Primary Apr 6, 2027.');
+  });
+
+  it('nothing on a card says that a fact is missing, where it was read or how sure it is', () => {
+    for (const [name, data] of Object.entries(RUN_AGAINST_FIXTURES)) {
+      const said = `${JSON.stringify(modelOf(data))} ${altText(data, t, FIXTURE_CTX)}`;
+      expect(said, name).not.toMatch(
+        /not known yet|source|checked|public record|likely|by our count|confirm/iu,
+      );
+    }
+  });
+
   it('a holder or an open seat keeps the issue kicker', () => {
     expect(modelOf(RUN_AGAINST_FIXTURES.known).top.kicker).toEqual({
       issueId: 'property-taxes',
@@ -146,33 +156,16 @@ describe('buildRunAgainstModel', () => {
     });
     const open = modelOf(RUN_AGAINST_FIXTURES.openSeatNoHolder).top;
     expect(open.kicker).toEqual({ issueId: 'property-taxes', label: 'Property taxes' });
-    expect(open.holder).toEqual({ line1: 'Likely open seat', line2: 'term limit, by our count' });
+    expect(open.holder).toEqual({ line1: 'Open seat', line2: 'seat is vacant' });
+    // What the lists and the terms make likely is not said: the holder stands there.
+    for (const openSeat of ['term_limited', 'not_running'] as const) {
+      expect(modelOf(dataOf(officeWith({ openSeat }))).top.holder?.line1).toBe('Carol Wynn');
+    }
     // An open seat with no lead issue keeps the level label.
     expect(
       modelOf(dataOf(officeWith({ openSeat: 'vacant', headlineIssueId: null, issues: [] }))).top
         .kicker,
     ).toEqual({ issueId: null, label: 'County office' });
-  });
-
-  it('sources choose two', () => {
-    expect(modelOf(RUN_AGAINST_FIXTURES.known).sources).toEqual([PAY_LINE, FILING_LINE]);
-
-    // The votes line is there too, and has no row while pay and filing take both.
-    expect(officeSourceLines(FIXTURE_OFFICE, t, FIXTURE_CTX).map((entry) => entry.field)).toEqual([
-      'pay',
-      'filing',
-      'votes',
-    ]);
-
-    const { payAnnualCents: _pay, ...withoutPay } = FIXTURE_OFFICE.fieldMeta;
-    expect(modelOf(dataOf(officeWith({ fieldMeta: withoutPay }))).sources).toEqual([
-      FILING_LINE,
-      VOTES_LINE,
-    ]);
-    expect(modelOf(dataOf(officeWith({ fieldMeta: {} }))).sources).toEqual([VOTES_LINE]);
-    expect(modelOf(dataOf(officeWith({ fieldMeta: {}, votesEstimated: false }))).sources).toEqual([
-      'Votes: past election results.',
-    ]);
   });
 
   it('photo through the options', () => {
@@ -255,7 +248,7 @@ describe('the win line', () => {
     const short = winLineOf({ ...CIVIC_LINE, turnout: null, ballot: null });
     expect(short).toBe('Unopposed in 2024 · About 2,100 votes to win');
     expect(short).toBe(
-      winLineText({ ...CIVIC_LINE, turnout: null, ballot: null }, 1, t, FIXTURE_CTX.locale),
+      winLineText({ ...CIVIC_LINE, turnout: null, ballot: null }, t, FIXTURE_CTX.locale),
     );
     // Nothing else of the model changes with it.
     const { winLine: _line, ...withLine } = modelOf(
@@ -263,23 +256,14 @@ describe('the win line', () => {
     );
     const { winLine: _none, ...without } = modelOf(RUN_AGAINST_FIXTURES.known);
     expect(withLine).toEqual(without);
-    // The money clause is drawn as it is sent, where the line has room for it.
-    const { money } = MONEY_RECORD_LINE;
+    // A holder's money and record are of the person: an office that has nothing else has no line.
     expect(
-      winLineOf({
-        ...MONEY_RECORD_LINE,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-        money: money === null ? null : { ...money, benchmarkCents: null },
-      }),
-    ).toBe('Dana Okafor raised $152,000');
+      winLineOf({ ...MONEY_RECORD_LINE, result: null, turnout: null, votes: null, ballot: null }),
+    ).toBeNull();
   });
 
   it('a long line leaves out whole clauses from the end', () => {
-    const whole = winLineText(MONEY_RECORD_LINE, 1, t, FIXTURE_CTX.locale) ?? '';
+    const whole = winLineText(MONEY_RECORD_LINE, t, FIXTURE_CTX.locale) ?? '';
     const clauses = whole.split(SEPARATOR);
     const drawn = winLineOf(MONEY_RECORD_LINE) ?? '';
     const kept = drawn.split(SEPARATOR);
@@ -288,45 +272,10 @@ describe('the win line', () => {
     // What is drawn is the line's first clauses, each whole: nothing is cut and nothing reordered.
     expect(kept.length).toBeGreaterThan(0);
     expect(kept).toEqual(clauses.slice(0, kept.length));
-    expect(drawn).not.toMatch(/…|\.\.\./u);
+    expect(drawn).not.toMatch(/…|\.\.\.|raised|Voted/u);
     // One more clause would leave the measure.
     const next = clauses.slice(0, kept.length + 1).join(SEPARATOR);
     expect(measureText(next, WIN_LINE_STYLE)).toBeGreaterThan(CANVAS.measure);
-    // A clause too wide to stand alone leaves the canvas without a line: it is never cut to fit.
-    const wide = winLineOf({
-      ...MONEY_RECORD_LINE,
-      result: null,
-      turnout: null,
-      votes: null,
-      ballot: null,
-      money: null,
-      record:
-        MONEY_RECORD_LINE.record === null
-          ? null
-          : {
-              ...MONEY_RECORD_LINE.record,
-              topicName: 'Property taxes, fair assessment and the county appraisal district',
-            },
-    });
-    expect(wide).toBeNull();
-  });
-
-  it('says whether the drawn line states money or a record', () => {
-    const drawn = (winLine: OfficeSummary['winLine'], over: Partial<OfficeSummary> = {}): boolean =>
-      drawsMoneyOrRecord(officeWith({ winLine, ...over }), t, FIXTURE_CTX);
-    const { money, record } = MONEY_RECORD_LINE;
-    const none = { ...CIVIC_LINE, result: null, turnout: null, votes: null, ballot: null };
-    const raised = {
-      ...none,
-      money: money === null ? null : { ...money, benchmarkCents: null },
-    };
-    expect(drawn(raised)).toBe(true);
-    expect(drawn({ ...none, record })).toBe(true);
-    expect(drawn(CIVIC_LINE)).toBe(false);
-    // Both clauses are left out of a line that is too wide with them, and of an ended office.
-    expect(winLineOf(MONEY_RECORD_LINE)).not.toMatch(/raised|Voted/u);
-    expect(drawn(MONEY_RECORD_LINE)).toBe(false);
-    expect(drawn(raised, { endedOn: '2026-01-01' })).toBe(false);
   });
 
   it('no win line draws nothing', () => {
@@ -357,23 +306,18 @@ describe('altText', () => {
       'Filing closes in 12 days, on Friday, November 27, 2026.',
     ]);
     expect(altText(RUN_AGAINST_FIXTURES.allUnknown, t, FIXTURE_CTX)).toBe(
-      'County Treasurer, Fixture Wren County, ZZ. Pay not known yet. Votes to win not known yet. ' +
-        'Filing deadline not known yet.',
+      'County Treasurer, Fixture Wren County, ZZ. Election Apr 6, 2027.',
     );
     // The alt text has the title as written, though the canvas draws the office type's name.
     expect(altTextSentences(RUN_AGAINST_FIXTURES.titleNotDrawable, t, FIXTURE_CTX)[0]).toBe(
       'Fixture Treasurer of Kaʻū, Fixture Wren County, ZZ.',
     );
-    // An open seat always says which of the three it is.
-    const openSentence = (openSeat: OfficeSummary['openSeat']): string | undefined =>
+    // A seat is said to be open only where it is vacant.
+    const secondSentence = (openSeat: OfficeSummary['openSeat']): string | undefined =>
       altTextSentences(dataOf(officeWith({ openSeat })), t, FIXTURE_CTX)[1];
-    expect(openSentence('vacant')).toBe('Open seat: it is vacant.');
-    expect(openSentence('term_limited')).toBe(
-      'Likely open seat: by our count, the holder has reached the term limit.',
-    );
-    expect(openSentence('not_running')).toBe(
-      'Likely open seat: the holder is not on the list of candidates.',
-    );
+    expect(secondSentence('vacant')).toBe('Open seat: it is vacant.');
+    expect(secondSentence('term_limited')).toBe('Held by Carol Wynn since 2019.');
+    expect(secondSentence('not_running')).toBe('Held by Carol Wynn since 2019.');
     expect(
       altTextSentences(
         dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-15') })),
@@ -443,7 +387,7 @@ describe('altText', () => {
       sentences({ filingDeadline: deadlineOn('2026-11-15'), filingStatus: 'closed' }).at(-1),
     ).toBe('Filing is closed.');
     expect(sentences({ filingDeadline: null, filingStatus: 'no_election' }).at(-1)).toBe(
-      'Next election not known yet.',
+      'About 2,100 votes to win.',
     );
     const seat = {
       filingDeadline: null,
@@ -459,14 +403,14 @@ describe('altText', () => {
     expect(sentences({ ...seat, partySelection: 'party_meeting' }).at(-1)).toBe(
       'Filled at a party meeting, not by filing.',
     );
-    // With an election on file only the closing date is not known.
+    // With an election on file nothing is said of a closing date nobody knows.
     expect(
       sentences({
         filingDeadline: null,
         filingStatus: 'dates_not_known',
         partySelection: 'party_meeting',
       }).at(-1),
-    ).toBe('Filing deadline not known yet.');
+    ).toBe('About 2,100 votes to win.');
   });
 });
 
@@ -503,7 +447,7 @@ describe('the depth cases', () => {
     expect(sentencesOf(runAgainstHolderParty)[1]).toBe('Held by Carol Wynn since 2019.');
     expect(modelOf(runAgainstHolderNonpartisan).top.holder?.line2).toBe('holder since 2019');
     expect(sentencesOf(runAgainstHolderNonpartisan)[1]).toBe('Held by Carol Wynn since 2019.');
-    // A party that sources differ on is said on the page only.
+    // A party that sources differ on is not said.
     const disputed = withOffice(noYear, { featuredHolderParty: { ...green, conflict: true } });
     expect(sentencesOf(disputed)[1]).toBe('Held by Carol Wynn.');
   });
@@ -546,7 +490,6 @@ describe('the depth cases', () => {
       dateLine: 'a year',
     });
     expect(model.facts[1]).toMatchObject({ label: 'Days to file' });
-    expect(model.sources[0]).toMatch(/^Pay law: /);
     expect(runAgainstFitProblems(model)).toEqual([]);
     expect(sentencesOf(runAgainstPayAtLeast)).toContain(
       'By law, the pay is at least $30,000 a year.',
@@ -566,16 +509,16 @@ describe('the depth cases', () => {
     }
   });
 
-  it('with no other number the pay is not known in the big slot, over the minimum as a fact', () => {
+  it('with no other number the next election leads, over the minimum as a fact', () => {
     const bare = withOffice(runAgainstPayAtLeast, {
       votesToWin: null,
       filingDeadline: null,
       filingStatus: 'dates_not_known',
     });
     const model = modelOf(bare);
-    expect(model.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
+    expect(model.big).toMatchObject({ kind: 'unknown', caption: 'Next election' });
+    expect(model.facts).toHaveLength(1);
     expect(model.facts[0]).toMatchObject({ value: '$30,000', label: 'Least pay by law' });
-    expect(model.facts[1]).toMatchObject({ kind: 'phrase', label: 'Days to file' });
     expect(runAgainstFitProblems(model)).toEqual([]);
   });
 
@@ -589,8 +532,8 @@ describe('the depth cases', () => {
     } = runAgainstPayAtLeast.office;
     const data = { ...runAgainstPayAtLeast, office: older as OfficeSummary };
     const model = modelOf(data);
-    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
-    expect(JSON.stringify(model)).not.toMatch(/by law|Pay law|undefined|NaN/);
+    expect(model.facts.map((fact) => fact.label)).toEqual(['Days to file']);
+    expect(JSON.stringify(model)).not.toMatch(/by law|undefined|NaN/);
     expect(sentencesOf(data).join(' ')).not.toMatch(/by law|undefined|NaN/i);
   });
 
@@ -604,7 +547,6 @@ describe('the depth cases', () => {
     expect(modelOf(capped).big).toMatchObject({ value: '$60,000', aboutWord: 'up to' });
     for (const data of [paid, capped]) {
       expect(sentencesOf(data).join(' ')).not.toContain('at least');
-      expect(modelOf(data).sources.join(' ')).not.toContain('Pay law');
     }
   });
 
@@ -624,24 +566,19 @@ describe('the depth cases', () => {
       aboutWord: null,
       caption: 'electoral votes win it',
     });
-    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
+    expect(model.facts.some((fact) => fact.label === 'Pay')).toBe(false);
+    expect(model.top.electionLine).toBe(modelOf(runAgainstPresident).top.electionLine);
     expect(runAgainstFitProblems(model)).toEqual([]);
     expect(sentencesOf(noPay)).toContain('270 electoral votes win it.');
-    expect(sentencesOf(noPay)).not.toContain('Votes to win not known yet.');
 
-    // The President's pay is known, so the pay is the figure and the votes are a fact. A fact
-    // tile's label has no room for the catalog's words, so the tile keeps the votes to win: the
-    // canvas never draws a line cut, and the alt text says what the canvas shows.
+    // The President's pay is known, so the pay is the figure. A fact tile's label has no room for
+    // the catalog's words, so there is no tile of votes: the canvas never draws a line cut, and the
+    // alt text says what the canvas shows.
     const president = modelOf(runAgainstPresident);
     expect(president.big).toMatchObject({ value: '$400,000', caption: 'a year · full time' });
-    expect(president.facts[0]).toEqual({
-      kind: 'phrase',
-      phrase: 'not known yet',
-      label: 'Votes to win',
-      dateLine: null,
-    });
+    expect(president.facts.some((fact) => fact.label === 'Votes to win')).toBe(false);
     expect(runAgainstFitProblems(president)).toEqual([]);
-    expect(sentencesOf(runAgainstPresident)).toContain('Votes to win not known yet.');
+    expect(sentencesOf(runAgainstPresident).join(' ')).not.toContain('otes');
   });
 
   it('an answer without the last day of the government draws the card of an office that stands', () => {
@@ -667,7 +604,6 @@ describe('the depth cases', () => {
     });
     expect(model.facts.map((fact) => fact.kind)).toEqual(['phrase', 'phrase']);
     expect(model.facts.map((fact) => fact.label)).toEqual(['Filing', 'Next election']);
-    expect(model.sources).toEqual([]);
     expect(model.winLine).toBeNull();
     expect(runAgainstFitProblems(model)).toEqual([]);
     expect(altTextSentences(ended, t, FIXTURE_CTX)).toEqual([

@@ -1,4 +1,4 @@
-import { sentOrNull } from '@citizenrun/shared';
+import { electionWindow, sentOrNull, sureWindow, trackDispute } from '@citizenrun/shared';
 import type { FieldMeta, RunPlan } from '@citizenrun/shared';
 
 import type { CalendarEventKind } from '@/platform/calendar';
@@ -12,7 +12,7 @@ export type RunCalendarEvent = {
   /** The election day was worked out and no source states it yet. */
   expected?: boolean;
   /** Of a `report` alone: its key and name, and whether the agency's calendar gives another day. */
-  report?: { key: string; name: string; disputed: boolean };
+  report?: { key: string; name: string };
 };
 
 /** The name of an event within its plan, the same while its date moves: its kind, or the report's key. */
@@ -25,7 +25,11 @@ function isExpected(proof: FieldMeta | null): boolean {
   return proof !== null && (proof.confidence === 'low' || sentOrNull(proof.derived) !== null);
 }
 
-/** The plan's four all-day dates in the order opens, deadline, petition, election, then its reports by due date; a null date is left out; no election gives []. */
+/**
+ * The plan's four all-day dates in the order opens, deadline, petition, election, then its reports by
+ * due date. A null date is left out, and so is a day or an hour two sources give two values for
+ * (D-1175). No election gives [].
+ */
 export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   // L-ics: the same dates the calendar file carries. No clock is read and no Date is built.
   const election = plan.election;
@@ -45,17 +49,19 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   const track = plan.track;
   if (track !== null) {
     const timezone = track.timezone;
-    push('opens', track.opensOn, {
+    const dispute = trackDispute(track, plan.deadlineConflict);
+    const sure = sureWindow(track, dispute);
+    push('opens', sure.opensOn, {
       closesTime: null,
       timezone,
       sourceUrl: track.fieldMeta.opensOn?.sourceUrl ?? null,
     });
-    push('deadline', track.closesOn, {
-      closesTime: track.closesTime,
+    push('deadline', sure.closesOn, {
+      closesTime: sure.closesTime,
       timezone,
       sourceUrl: track.fieldMeta.closesOn?.sourceUrl ?? track.sourceUrl,
     });
-    push('petition', track.petitionDue, {
+    push('petition', dispute.petition ? null : track.petitionDue, {
       closesTime: null,
       timezone,
       sourceUrl: track.fieldMeta.petitionDue?.sourceUrl ?? null,
@@ -63,13 +69,18 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   } else {
     const deadline = election.filingDeadline;
     const timezone = deadline?.timezone ?? null;
-    push('opens', election.filingOpens, { closesTime: null, timezone, sourceUrl: null });
-    push('deadline', deadline?.date, {
-      closesTime: deadline?.time ?? null,
+    const { dispute, ...main } = electionWindow({
+      ...election,
+      deadlineConflict: plan.deadlineConflict,
+    });
+    const sure = sureWindow(main, dispute);
+    push('opens', sure.opensOn, { closesTime: null, timezone, sourceUrl: null });
+    push('deadline', sure.closesOn, { closesTime: sure.closesTime, timezone, sourceUrl: null });
+    push('petition', dispute.petition ? null : election.petitionDue, {
+      closesTime: null,
       timezone,
       sourceUrl: null,
     });
-    push('petition', election.petitionDue, { closesTime: null, timezone, sourceUrl: null });
   }
   push('election', election.electionDate, {
     closesTime: null,
@@ -80,12 +91,13 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   for (const report of plan.financeReports) {
     // A plan kept from before reports had keys has none, and one with no key could be added twice.
     const key = sentOrNull<string>(report.key);
-    if (key !== null) {
+    // A due day the agency's own calendar gives differently is no entry.
+    if (key !== null && report.calendarAgrees !== false) {
       push('report', report.dueOn, {
         closesTime: null,
         timezone: null,
         sourceUrl: report.sourceUrl,
-        report: { key, name: report.name, disputed: report.calendarAgrees === false },
+        report: { key, name: report.name },
       });
     }
   }

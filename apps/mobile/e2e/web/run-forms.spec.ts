@@ -298,6 +298,25 @@ test.beforeEach(async ({ page }) => {
   await freezeClock(page);
 });
 
+/** Opens the steps one after another until one offers to fill the form, and presses that. */
+async function openFormOfStep(page: Page, formId: string): Promise<void> {
+  const fill = page.getByTestId(run.formFill.id(formId));
+  // The rows alone: the box that marks a step as done has an id with the same start.
+  const steps = page.getByRole('button').and(page.locator(`[data-testid^="${run.step.id('')}"]`));
+  for (let index = 0; index < (await steps.count()); index += 1) {
+    await steps.nth(index).click();
+    const sheet = page.getByTestId(run.stepSheet);
+    await expect(sheet).toBeVisible();
+    if ((await fill.count()) > 0) {
+      await fill.click();
+      return;
+    }
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  }
+  throw new Error(`No step of the plan offers the form ${formId}`);
+}
+
 test('no request body during form filling contains the typed marker', async ({ page }) => {
   // Recorded from before the first navigation, so nothing the page sends is missed.
   const requests: Recorded[] = [];
@@ -385,7 +404,7 @@ test('no request body during form filling contains the typed marker', async ({ p
     }
 
     // The marker reaches the fields only by typing.
-    await page.getByTestId(run.formFill.id(formId)).click();
+    await openFormOfStep(page, formId);
     const sheet = page.getByTestId(run.fillSheet);
     await expect(sheet).toBeVisible();
     await page.getByTestId(run.fillField.id('name')).pressSequentially(marker);
