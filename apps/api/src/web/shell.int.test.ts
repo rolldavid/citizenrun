@@ -15,16 +15,15 @@ import {
 } from '@citizenrun/db/testing';
 import type { OfficeRow } from '@citizenrun/db';
 import {
+  ExploreItemPageSchema,
   DOCUMENT_PAGE_CSS,
-  LANDING_HERO_CSS,
   LandingHighlightsSchema,
   PUBLIC_HERO_CSS,
-  PublicPageDataSchema,
   STATE_CODES,
   brandVariant,
   routeClassOf,
 } from '@citizenrun/shared';
-import type { PublicPageData } from '@citizenrun/shared';
+import type { OfficeSummary } from '@citizenrun/shared';
 import { signToken } from '@citizenrun/shared/crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.ts';
@@ -37,7 +36,7 @@ import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
 import { HERO_FIRST_JS } from './hero-first.ts';
 import { LANDING_FIRST_RETRY_MS, landingOfficeIds } from '../services/explore/landing.ts';
-import { LANDING_RETRY_MS } from './public-pages/landing.ts';
+import { LANDING_RETRY_MS, landingSource } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -254,18 +253,17 @@ function errorCodes(testApp: TestApp): unknown[] {
 }
 
 describe('the web shell and static files', () => {
-  it('serves the shell for / and an app route', async () => {
+  it('serves the shell for an app route', async () => {
     const testApp = await createTestApp();
-    // A logged-out `/` is the landing page; the signed-in home is the plain shell.
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
-    await expectShell(await send(testApp, 'GET', '/', cookieHeader(auth.token)), 'account');
+    await expectShell(await send(testApp, 'GET', '/chats', cookieHeader(auth.token)), 'account');
     await expectShell(await send(testApp, 'GET', '/welcome?x=1'));
   });
 
   it('the shell policy is enforced with the template hashes', async () => {
     const testApp = await createTestApp();
-    const response = await send(testApp, 'GET', '/');
+    const response = await send(testApp, 'GET', '/welcome');
     expect(response.headers.get('content-security-policy-report-only')).toBeNull();
     const policy = response.headers.get('content-security-policy');
     expect(policy).not.toBeNull();
@@ -281,7 +279,7 @@ describe('the web shell and static files', () => {
 
   it('the shell carries the headers of the security header table', async () => {
     const testApp = await createTestApp();
-    const response = await send(testApp, 'GET', '/');
+    const response = await send(testApp, 'GET', '/welcome');
     expect(response.headers.get('permissions-policy')).toBe(PERMISSIONS_POLICY);
     expect(response.headers.get('x-frame-options')).toBe('DENY');
     expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
@@ -396,7 +394,7 @@ describe('the web shell and static files', () => {
 
   it('HEAD answers with headers and no body', async () => {
     const testApp = await createTestApp();
-    for (const path of ['/', CHUNK]) {
+    for (const path of ['/explore', CHUNK]) {
       const get = await send(testApp, 'GET', path);
       const head = await send(testApp, 'HEAD', path);
       expect(head.status, path).toBe(get.status);
@@ -427,10 +425,10 @@ describe('the web shell and static files', () => {
     const testApp = await createTestApp();
     const shellIp = { 'x-real-ip': '203.0.113.120' };
     for (let n = 1; n <= SHELL_PER_REPLICA; n += 1) {
-      const response = await send(testApp, 'GET', '/', shellIp);
+      const response = await send(testApp, 'GET', '/explore', shellIp);
       expect(response.status, `shell request ${String(n)}`).toBe(200);
     }
-    const shellRefused = await send(testApp, 'GET', '/', shellIp);
+    const shellRefused = await send(testApp, 'GET', '/explore', shellIp);
     expect(shellRefused.status).toBe(429);
     expect(shellRefused.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(Number(shellRefused.headers.get('retry-after'))).toBeGreaterThan(0);
@@ -457,7 +455,7 @@ describe('the web shell and static files', () => {
     // A cold load with granular chunking asks for the shell and 40 to 60 static files (D-935).
     const CHUNKS_PER_LOAD = 60;
     for (let load = 1; load <= 30; load += 1) {
-      const shell = await send(testApp, 'GET', '/', ip);
+      const shell = await send(testApp, 'GET', '/explore', ip);
       expect(shell.status, `shell of load ${String(load)}`).toBe(200);
       for (let n = 1; n <= CHUNKS_PER_LOAD; n += 1) {
         const chunk = await send(testApp, 'GET', CHUNK, ip);
@@ -523,11 +521,11 @@ describe('the web shell and static files', () => {
 
   it('the shell is gzip-compressed when accepted', async () => {
     const testApp = await createTestApp();
-    const plain = await send(testApp, 'GET', '/');
+    const plain = await send(testApp, 'GET', '/explore');
     expect(plain.headers.get('content-encoding')).toBeNull();
     const plainBody = await plain.text();
     expect(Buffer.byteLength(plainBody)).toBeGreaterThan(1024);
-    const gzipped = await send(testApp, 'GET', '/', { 'Accept-Encoding': 'gzip' });
+    const gzipped = await send(testApp, 'GET', '/explore', { 'Accept-Encoding': 'gzip' });
     expect(gzipped.headers.get('content-encoding')).toBe('gzip');
     const body = gunzipSync(Buffer.from(await gzipped.arrayBuffer())).toString('utf8');
     expect(body).toBe(plainBody);
@@ -556,7 +554,7 @@ describe('the web shell and static files', () => {
   it('the export is read once per app', async () => {
     const testApp = await createTestApp();
     const first = await webAssetsFor(testApp.deps);
-    await send(testApp, 'GET', '/');
+    await send(testApp, 'GET', '/explore');
     await send(testApp, 'GET', CHUNK, { 'Accept-Encoding': 'br' });
     expect(await webAssetsFor(testApp.deps)).toBe(first);
     // The start reads it, and the app has an object of its own with the same settings.
@@ -569,7 +567,7 @@ describe('the web shell and static files', () => {
 });
 
 describe('logged-out redirects and route classes', () => {
-  it('/explore answers the same page to everyone, never indexed and never kept', async () => {
+  it('/explore answers every visitor the same and every account the same, at one indexed address', async () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
@@ -586,16 +584,25 @@ describe('logged-out redirects and route classes', () => {
       expect(response.status, path).toBe(200);
       expect(response.headers.get('cache-control'), path).toBe('no-cache');
       expect(response.headers.get('vary'), path).toContain('Cookie');
-      expect(response.headers.get('x-robots-tag'), path).toContain('noindex');
+      expect(await response.clone().text(), path).toContain(
+        '<link rel="canonical" href="https://app.example.test/explore">',
+      );
       bodies.push(await response.text());
     }
     // One word tells two answers apart: whether the request came with a session (`withViewer`).
     const said = bodies.map((body) => /<meta id="os-viewer"[^>]* content="(\w+)">/.exec(body)?.[1]);
     expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor']);
-    const alike = bodies.map((body) => body.replace(/<meta id="os-viewer"[^>]*>/, ''));
-    expect(new Set(alike).size).toBe(1);
-    expect(bodies[0]).toContain('<meta name="robots" content="noindex');
-    expect(bodies[0]).not.toContain('id="os-page-data"');
+    // An address that opens the map has no first view, so nothing is drawn that the app takes away.
+    const [visitor, map, slash, account, unknown] = bodies;
+    expect(slash).toBe(visitor);
+    expect(unknown).toBe(visitor);
+    expect(map).not.toContain('id="os-hero"');
+    expect(visitor).toContain('<meta name="robots" content="index">');
+    // Two accounts get the same page: nothing in it is anybody's.
+    const other = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
+    expect(await (await send(testApp, 'GET', '/explore', cookieHeader(other.token))).text()).toBe(
+      account,
+    );
     await expectNotFoundShell(await send(testApp, 'GET', '/explore/offices'));
   });
 
@@ -613,7 +620,7 @@ describe('logged-out redirects and route classes', () => {
         (match) => match[1] ?? '',
       );
     };
-    for (const path of ['/', `/office/${office.slug}`, '/explore']) {
+    for (const path of ['/create', `/office/${office.slug}`, '/explore']) {
       expect(await viewerIn(path, {}), path).toEqual(['visitor']);
       expect(await viewerIn(path, cookieHeader('A'.repeat(43))), path).toEqual(['visitor']);
       expect(await viewerIn(path, cookieHeader(auth.token)), path).toEqual(['account']);
@@ -623,10 +630,37 @@ describe('logged-out redirects and route classes', () => {
     expect(await viewerIn('/no-such-page', cookieHeader(auth.token))).toEqual([]);
   });
 
-  it('/activity logged out redirects to /?next=%2Factivity with no-store', async () => {
+  it("/explore holds a visitor's first offices, and an account's frame alone", async () => {
+    const testApp = await createTestApp();
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    const read = async (headers: Record<string, string>): Promise<string> =>
+      (await send(testApp, 'GET', '/explore', headers)).text();
+    const dataOf = (html: string): unknown => {
+      const block = /<script type="application\/json" id="os-page-data">(.*?)<\/script>/.exec(html);
+      return block?.[1] === undefined ? null : JSON.parse(block[1]);
+    };
+
+    const visitor = await read({});
+    expect(visitor).toContain(`href="/office/${office.slug}"`);
+    // The app starts from the very list it would ask for.
+    const asked = await testApp.request.get('/v1/explore', { auth: null });
+    const { items } = ExploreItemPageSchema.parse(await asked.json());
+    expect(items).toHaveLength(1);
+    expect(dataOf(visitor)).toMatchObject({ v: 1, route: 'explore', data: { items } });
+
+    const account = await read(cookieHeader(auth.token));
+    expect(account).toContain('id="os-hero"');
+    expect(account).not.toContain(office.slug);
+    expect(dataOf(account)).toBeNull();
+    expect(account).not.toContain(user.id);
+  });
+
+  it('/activity logged out redirects to /sign-in?next=%2Factivity with no-store', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/activity');
-    expectRedirect(response, '/?next=%2Factivity');
+    expectRedirect(response, '/sign-in?next=%2Factivity');
     expect(await response.text()).toBe('');
   });
 
@@ -634,16 +668,23 @@ describe('logged-out redirects and route classes', () => {
     const testApp = await createTestApp();
     expectRedirect(
       await send(testApp, 'GET', '/settings/delete-account'),
-      '/?next=%2Fsettings%2Fdelete-account',
+      '/sign-in?next=%2Fsettings%2Fdelete-account',
     );
-    expectRedirect(await send(testApp, 'GET', '/messages/m1'), '/?next=%2Fmessages%2Fm1');
-    expectRedirect(await send(testApp, 'GET', '/office/x/run'), '/?next=%2Foffice%2Fx%2Frun');
+    expectRedirect(await send(testApp, 'GET', '/campaigns'), '/sign-in?next=%2Fcampaigns');
+    expectRedirect(await send(testApp, 'GET', '/chats/dm/m1'), '/sign-in?next=%2Fchats%2Fdm%2Fm1');
+    expectRedirect(
+      await send(testApp, 'GET', '/office/x/run'),
+      '/sign-in?next=%2Foffice%2Fx%2Frun',
+    );
   });
 
   it('the query string never reaches next', async () => {
     const testApp = await createTestApp();
-    expectRedirect(await send(testApp, 'GET', '/activity?tab=1'), '/?next=%2Factivity');
-    expectRedirect(await send(testApp, 'HEAD', '/activity?next=//evil'), '/?next=%2Factivity');
+    expectRedirect(await send(testApp, 'GET', '/activity?tab=1'), '/sign-in?next=%2Factivity');
+    expectRedirect(
+      await send(testApp, 'HEAD', '/activity?next=//evil'),
+      '/sign-in?next=%2Factivity',
+    );
   });
 
   it('/activity with a valid session cookie answers the shell', async () => {
@@ -665,7 +706,7 @@ describe('logged-out redirects and route classes', () => {
     });
     expectRedirect(
       await send(testApp, 'GET', '/activity', cookieHeader(auth.token)),
-      '/?next=%2Factivity',
+      '/sign-in?next=%2Factivity',
     );
   });
 
@@ -675,7 +716,7 @@ describe('logged-out redirects and route classes', () => {
     const auth = await signIn(testApp.deps.db, user, 'cookie');
     expectRedirect(
       await send(testApp, 'GET', '/activity', { Cookie: `os_session=${auth.token}` }),
-      '/?next=%2Factivity',
+      '/sign-in?next=%2Factivity',
     );
   });
 
@@ -691,17 +732,57 @@ describe('logged-out redirects and route classes', () => {
     await expectShell(await send(testApp, 'GET', '/sign-in'));
   });
 
-  it('/ logged out answers the landing page', async () => {
+  it('/ leads everyone to /explore, and an old link through it to its page', async () => {
     const testApp = await createTestApp();
-    const response = await send(testApp, 'GET', '/');
-    expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe('no-cache');
-    const body = await response.text();
-    expect(body).toContain('id="os-page-data"');
-    expect(body).not.toContain(HEAD_MARKER);
-    expect(body).not.toContain(BODY_MARKER);
-    // A public path other than / is its page: no such office is the not-found shell.
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    for (const headers of [{}, cookieHeader(auth.token)]) {
+      for (const [from, to] of [
+        ['/', '/explore'],
+        ['/?utm_source=mail', '/explore'],
+        ['/?next=%2Factivity', '/activity'],
+        ['/?next=%2Fmessages%2Fm1', '/chats/dm/m1'],
+        ['/?next=%2Fwelcome', '/explore'],
+        ['/?next=%2F%2Fevil.example', '/explore'],
+        ['/?next=https%3A%2F%2Fevil.example', '/explore'],
+        ['/?next=%2F%3Fnext%3D%2F', '/explore'],
+      ] as const) {
+        expectRedirect(await send(testApp, 'GET', from, headers), to);
+      }
+    }
+    // A public path other than those is its page: no such office is the not-found shell.
     await expectNotFoundShell(await send(testApp, 'GET', '/office/fixture-office'));
+  });
+
+  it('the old addresses of the chats and of the followed list lead to the new ones', async () => {
+    const testApp = await createTestApp();
+    for (const [from, to] of [
+      ['/messages', '/chats'],
+      ['/messages/', '/chats'],
+      ['/messages/requests', '/chats/requests'],
+      ['/messages/m1', '/chats/dm/m1'],
+      ['/messages/new?user=u1', '/chats/dm/new?user=u1'],
+      ['/profile?list=following', '/campaigns'],
+    ] as const) {
+      expectRedirect(await send(testApp, 'GET', from), to);
+      expectRedirect(await send(testApp, 'HEAD', from), to);
+    }
+    // Any other list is the profile's own, which asks for an account.
+    expectRedirect(await send(testApp, 'GET', '/profile?list=saved'), '/sign-in?next=%2Fprofile');
+  });
+
+  it('/create is the plain app for everyone, never indexed', async () => {
+    const testApp = await createTestApp();
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    for (const headers of [{}, cookieHeader(auth.token)]) {
+      const response = await send(testApp, 'GET', '/create', headers);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      const body = await response.text();
+      expect(body).toContain(NOINDEX_META);
+      expect(body).not.toContain('id="os-page-data"');
+    }
   });
 
   it('/nope answers 404 with noindex and the not-found title', async () => {
@@ -729,7 +810,7 @@ describe('logged-out redirects and route classes', () => {
     const auth = await signIn(testApp.deps.db, user, 'bearer');
     expectRedirect(
       await send(testApp, 'GET', '/activity', { Authorization: `Bearer ${auth.token}` }),
-      '/?next=%2Factivity',
+      '/sign-in?next=%2Factivity',
     );
   });
 
@@ -738,7 +819,7 @@ describe('logged-out redirects and route classes', () => {
     for (const value of ['garbage', 'A'.repeat(42), `${'A'.repeat(43)}!`, 'A'.repeat(43)]) {
       expectRedirect(
         await send(testApp, 'GET', '/activity', cookieHeader(value)),
-        '/?next=%2Factivity',
+        '/sign-in?next=%2Factivity',
       );
     }
     const errors = testApp.logs.filter((line) => line.parsed['level'] === 'error');
@@ -751,6 +832,7 @@ describe('logged-out redirects and route classes', () => {
     const auth = await signIn(testApp.deps.db, user, 'cookie');
     const responses = [
       await send(testApp, 'GET', '/'),
+      await send(testApp, 'GET', '/create'),
       await send(testApp, 'GET', '/explore'),
       await send(testApp, 'GET', '/explore', cookieHeader(auth.token)),
       await send(testApp, 'GET', '/explore', cookieHeader('A'.repeat(43))),
@@ -819,24 +901,15 @@ describe('the shell template', () => {
   });
 });
 
-// E-WEB-05's landing data and the dispatch to the public pages.
+// The kept sample of offices, the head of the first page and the dispatch to the public pages.
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
 const HOUR_MS = 60 * MINUTE_MS;
 
-function pageDataOf(html: string): PublicPageData {
-  const block = DATA_BLOCK.exec(html)?.[1];
-  if (block === undefined) {
-    throw new Error('The page holds no data block.');
-  }
-  return PublicPageDataSchema.parse(JSON.parse(block));
-}
-
-function landingOffices(html: string): { id: string; viewer: Record<string, unknown> }[] {
-  const data = pageDataOf(html);
-  if (data.route !== 'landing') {
-    throw new Error(`Not the landing data: ${data.route}`);
-  }
-  return data.data.offices;
+/** The offices of the sample the server keeps, the featured one first. */
+async function landingOffices(testApp: TestApp): Promise<OfficeSummary[]> {
+  const { deps } = testApp;
+  const { offices } = await landingSource(deps, deps.env).get(deps.clock.now());
+  return offices;
 }
 
 /** A scored office of a fixture jurisdiction in the given state. */
@@ -914,8 +987,8 @@ async function closingSoon(testApp: TestApp): Promise<OfficeRow[]> {
   return made;
 }
 
-describe('the landing page and the public pages', () => {
-  it('landing data has the offices of GET /v1/landing, the featured one first, and no post', async () => {
+describe('the first page, the kept sample and the public pages', () => {
+  it('the first page has the words of the site, and the sample the offices of GET /v1/landing, the featured one first', async () => {
     const testApp = await createTestApp();
     const made = await closingSoon(testApp);
     const first = STATE_CODES[0];
@@ -937,14 +1010,14 @@ describe('the landing page and the public pages', () => {
       public: true,
     });
 
-    const response = await send(testApp, 'GET', '/');
+    const response = await send(testApp, 'GET', '/explore');
     expect(response.status).toBe(200);
     const html = await response.text();
     const appName = displayName();
     expect(html).toContain(
       `<title>${escapeHtml(`${appName}: find an office you could run for`)}</title>`,
     );
-    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/explore">');
     expect(html).toContain('<meta name="robots" content="index">');
     expect(html).toMatch(
       /<meta property="og:image" content="https:\/\/app\.example\.test\/og\/default\/site\.png\?v=[0-9a-f]{16}">/,
@@ -952,15 +1025,9 @@ describe('the landing page and the public pages', () => {
     expect(html).toContain(
       '<meta property="og:image:alt" content="See the offices you could run for.">',
     );
-    // The first view is written into the page, with its own stylesheet and no picture.
-    expect(html).toContain('<div id="os-hero" data-app-bar class="os-landing">');
-    expect(html).toContain('<h1 class="os-landing__title">See the offices you could run for.</h1>');
-    expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`);
-    expect(html).not.toContain(PUBLIC_HERO_CSS);
-    expect(html).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(html).not.toContain('test_marker_handle');
 
-    const sample = landingOffices(html);
+    const sample = await landingOffices(testApp);
     // The one with the most of its sentence known is featured; the others stand as their filing closes.
     const shown = [made[4], made[6], made[5], made[3]].map((it) => it?.id);
     expect(sample.map((office) => office.id)).toEqual(shown);
@@ -987,8 +1054,7 @@ describe('the landing page and the public pages', () => {
     await closingOffice(testApp, 'OH', 150, { officeTypeId: 'district-attorney' });
     await closingOffice(testApp, 'WA', 3, { officeTypeId: 'mayor' });
     const later = await closingOffice(testApp, 'CA', 300, { officeTypeId: 'mayor' });
-    const html = await (await send(testApp, 'GET', '/')).text();
-    expect(landingOffices(html).map((office) => office.id)).toEqual([later.id]);
+    expect((await landingOffices(testApp)).map((office) => office.id)).toEqual([later.id]);
     const asked = await testApp.request.get('/v1/landing', { auth: null });
     const { offices: listed } = LandingHighlightsSchema.parse(await asked.json());
     expect(listed.map((office) => office.id)).toEqual([later.id]);
@@ -997,15 +1063,13 @@ describe('the landing page and the public pages', () => {
   it('with only kinds of office few run for by choice, the first of those is shown', async () => {
     const testApp = await createTestApp();
     const sheriff = await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff' });
-    const html = await (await send(testApp, 'GET', '/')).text();
-    expect(landingOffices(html).map((office) => office.id)).toEqual([sheriff.id]);
+    expect((await landingOffices(testApp)).map((office) => office.id)).toEqual([sheriff.id]);
   });
 
   it('the sample is cached for one hour', async () => {
     const testApp = await createTestApp();
     const made = await closingSoon(testApp);
-    const read = async () =>
-      landingOffices(await (await send(testApp, 'GET', '/')).text()).map((office) => office.id);
+    const read = async () => (await landingOffices(testApp)).map((office) => office.id);
     const firstIds = await read();
     expect(firstIds).toHaveLength(4);
     expect(firstIds).not.toContain(made[0]?.id);
@@ -1027,8 +1091,7 @@ describe('the landing page and the public pages', () => {
       const answer = await (await testApp.request.get('/v1/landing', { auth: null })).json();
       return LandingHighlightsSchema.parse(answer).offices.map((office) => office.id);
     };
-    const page = async () =>
-      landingOffices(await (await send(testApp, 'GET', '/')).text()).map((office) => office.id);
+    const page = async () => (await landingOffices(testApp)).map((office) => office.id);
     const first = await asked();
     // The page is first read half an hour after the endpoint; an hour after that one, both are new.
     testApp.fakes.clock.advance(HOUR_MS / 2);
@@ -1044,9 +1107,9 @@ describe('the landing page and the public pages', () => {
     const testApp = await createTestApp();
     const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
     const read = async () => {
-      const response = await send(testApp, 'GET', '/');
-      expect(response.status).toBe(200);
-      return landingOffices(await response.text()).map((entry) => entry.id);
+      // The first page opens whatever the sample came to.
+      expect((await send(testApp, 'GET', '/explore')).status).toBe(200);
+      return (await landingOffices(testApp)).map((entry) => entry.id);
     };
     expect(await read()).toEqual([office.id]);
 
@@ -1074,23 +1137,22 @@ describe('the landing page and the public pages', () => {
     const execute = vi
       .spyOn(testApp.deps.db, 'execute')
       .mockRejectedValue(new Error('canceling statement due to statement timeout'));
-    const response = await send(testApp, 'GET', '/');
+    const response = await send(testApp, 'GET', '/explore');
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(landingOffices(html)).toEqual([]);
-    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+    expect(await landingOffices(testApp)).toEqual([]);
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/explore">');
 
     execute.mockRestore();
     testApp.fakes.clock.advance(LANDING_RETRY_MS);
-    const again = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    const again = await landingOffices(testApp);
     expect(again.map((entry) => entry.id)).toEqual([office.id]);
   });
 
   it('after a failed first read the page has its offices a few seconds later', async () => {
     const testApp = await createTestApp();
     const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
-    const ids = async () =>
-      landingOffices(await (await send(testApp, 'GET', '/')).text()).map((entry) => entry.id);
+    const ids = async () => (await landingOffices(testApp)).map((entry) => entry.id);
     const busy = () =>
       vi
         .spyOn(testApp.deps.db, 'execute')
@@ -1111,18 +1173,8 @@ describe('the landing page and the public pages', () => {
   it('with no office that has its pay and a deadline ahead, the page opens with none', async () => {
     const testApp = await createTestApp();
     await scoredOffice(testApp, 'CA', '30');
-    const response = await send(testApp, 'GET', '/');
-    expect(response.status).toBe(200);
-    expect(landingOffices(await response.text())).toEqual([]);
-  });
-
-  it('the signed-in home is the plain shell', async () => {
-    const testApp = await createTestApp();
-    await scoredOffice(testApp, 'CA', '30');
-    const user = await insertUser(testApp.deps.db);
-    const auth = await signIn(testApp.deps.db, user, 'cookie');
-    const response = await send(testApp, 'GET', '/', cookieHeader(auth.token));
-    await expectShell(response, 'account');
+    expect((await send(testApp, 'GET', '/explore')).status).toBe(200);
+    expect(await landingOffices(testApp)).toEqual([]);
   });
 
   it('public paths reach their pages', async () => {
@@ -1160,7 +1212,7 @@ describe('the landing page and the public pages', () => {
       expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
-    expectRedirect(await send(testApp, 'GET', '/activity'), '/?next=%2Factivity');
+    expectRedirect(await send(testApp, 'GET', '/activity'), '/sign-in?next=%2Factivity');
   });
 
   it('the app starts after the image of a hero, and at once without one', async () => {
@@ -1184,7 +1236,7 @@ describe('the landing page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
@@ -1218,7 +1270,7 @@ describe('the landing page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
@@ -1290,8 +1342,9 @@ describe('the enforced content security policy', () => {
     const testApp = await createTestApp();
     const pages = await enforcedPages(testApp);
     const requests: [string, Record<string, string>][] = [
-      ['/', {}],
+      ['/explore', {}],
       ['/explore', pages.cookie],
+      ['/create', {}],
       [pages.officePath, {}],
       ['/privacy', {}],
       ['/support', {}],
@@ -1315,7 +1368,7 @@ describe('the enforced content security policy', () => {
     const pages = await enforcedPages(testApp);
     const cases: { name: string; path: string; headers: Record<string, string>; holds: string }[] =
       [
-        { name: 'shell', path: '/', headers: pages.cookie, holds: 'body{margin:0}' },
+        { name: 'shell', path: '/explore', headers: pages.cookie, holds: 'body{margin:0}' },
         { name: 'public page', path: pages.officePath, headers: {}, holds: PUBLIC_HERO_CSS },
         { name: 'document page', path: '/privacy', headers: {}, holds: DOCUMENT_PAGE_CSS },
         {

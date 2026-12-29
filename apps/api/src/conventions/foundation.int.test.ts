@@ -155,7 +155,14 @@ describe('TEST-api-foundation', () => {
     const testApp = await createTestApp();
     await insertWorkerHeartbeat(getTestDb(), { beatAt: testApp.deps.clock.now() });
     const ids = new Set<string>();
-    const paths = ['/healthz', '/readyz', '/robots.txt', '/', STATIC_FILE, '/v1/openapi.json'];
+    const paths = [
+      '/healthz',
+      '/readyz',
+      '/robots.txt',
+      '/explore',
+      STATIC_FILE,
+      '/v1/openapi.json',
+    ];
     for (const path of paths) {
       const response = await plainGet(testApp, path);
       expect(response.status, path).toBe(200);
@@ -210,7 +217,7 @@ describe('TEST-api-foundation', () => {
 
   it('security headers on every route class', async () => {
     const testApp = await createTestApp();
-    for (const path of ['/v1/openapi.json', '/', '/healthz', '/robots.txt', STATIC_FILE]) {
+    for (const path of ['/v1/openapi.json', '/explore', '/healthz', '/robots.txt', STATIC_FILE]) {
       const response = await plainGet(testApp, path);
       expect(response.status, path).toBe(200);
       expect(response.headers.get('strict-transport-security'), path).toBe(HSTS);
@@ -218,7 +225,7 @@ describe('TEST-api-foundation', () => {
       expect(response.headers.get('referrer-policy'), path).toBe('strict-origin-when-cross-origin');
       expect(response.headers.get('cross-origin-resource-policy'), path).toBe('same-origin');
       const isV1 = path.startsWith('/v1/');
-      const isShell = path === '/';
+      const isShell = path === '/explore';
       const policy = response.headers.get('content-security-policy');
       if (isV1) {
         expect(policy, path).toBe(V1_CSP);

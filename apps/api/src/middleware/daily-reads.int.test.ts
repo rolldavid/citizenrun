@@ -488,7 +488,7 @@ describe('the public pages', () => {
       expect(html).toContain('<html');
       expect(html).not.toContain('a-public-office');
     }
-    for (const path of ['/', '/explore', '/robots.txt']) {
+    for (const path of ['/create', '/explore', '/robots.txt']) {
       const res = await later.request(path, { headers: { 'x-real-ip': IP } });
       expect(res.status, path).toBe(200);
     }

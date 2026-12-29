@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks';
 import type { Deps } from '../../deps.ts';
 import { warmRead } from '../../lib/warm-read.ts';
 import type { WarmReadEnd, WarmUp } from '../../lib/warm-read.ts';
+import { exploreFirstSource } from '../../web/public-pages/explore-first.ts';
 import { landingSource } from '../../web/public-pages/landing.ts';
 import { fillLanding } from './landing.ts';
 
@@ -42,6 +43,7 @@ export function startLandingWarmUp(deps: Deps, limitMs: number = LANDING_WARM_UP
     const now = deps.clock.now();
     await fillLanding(deps, own, now);
     await landingSource(deps, deps.env).fill(own, now);
+    await exploreFirstSource(deps, deps.env).fill(own, now);
   }).then((ended) => {
     deps.logger.info('explore.landing_warm_up', {
       outcome: ended === 'lost' ? 'failed' : ended,

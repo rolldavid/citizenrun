@@ -115,6 +115,8 @@ describe('the go host', () => {
       ['/welcome', `${PUBLIC_URL}/welcome`], // auth
       ['/sign-in', `${PUBLIC_URL}/sign-in`], // auth
       ['/explore', `${PUBLIC_URL}/explore`], // public
+      ['/campaigns', `${PUBLIC_URL}/campaigns`], // session
+      ['/chats/requests', `${PUBLIC_URL}/chats/requests`], // session
       ['/messages/requests', `${PUBLIC_URL}/messages/requests`], // session
       ['/settings/notifications', `${PUBLIC_URL}/settings/notifications`], // session
       ['/onboarding/handle', `${PUBLIC_URL}/`], // onboarding
