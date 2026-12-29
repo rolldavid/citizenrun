@@ -37,6 +37,10 @@ import {
   WY_CONSERVATION_WEBSITES,
   readWyConservationWebsites,
 } from '../../../sources/state-local-rosters/wy-conservation-websites.ts';
+import {
+  WY_WATER_REGISTER,
+  readWaterRegisterState,
+} from '../../../sources/state-local-rosters/water-register.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
@@ -63,6 +67,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readWyTetonRepublicanPrecinctCommittee(ctx),
   ],
   [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
+  [WY_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'WY')],
   ...countyLocalDirectoryReaders('WY'),
 ];
 

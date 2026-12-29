@@ -78680,3 +78680,206 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-housing-plans
+  kind: crawl_host
+  name: 'Massachusetts Executive Office of Housing and Livable Communities — Local Housing Authority Annual Plans'
+  publisher: 'Massachusetts Executive Office of Housing and Livable Communities'
+  url: https://publichousingfacilityreview.mass.gov/Public
+  terms_url: https://www.mass.gov/privacypolicy
+  terms_read_on: 2026-12-29
+  basis: 'Public Massachusetts Local Housing Authority Annual Plans published by the Executive Office of Housing and Livable Communities. Streams the index and new Annual Plan PDFs strictly in memory (`transientStream: true`), holds expired terms, and leaves selection null until corroborated by a second source under M.G.L. c. 121B, § 5.'
+  licence_spdx: null
+  attribution: 'Massachusetts Executive Office of Housing and Livable Communities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [publichousingfacilityreview.mass.gov]
+  robots_decisions:
+    - {
+        url: 'https://publichousingfacilityreview.mass.gov/Public',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Checks the public Annual Plan index weekly and fetches only unseen plan PDFs (`GridGetAPFile?Recno=N`) strictly in memory. Scans the first 20 pages for Board of Commissioners through Plan History, folds -borough/-boro town names, holds expired terms, and never marks a member elected on the plan alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-dpi-school-presidents
+  kind: crawl_host
+  name: 'North Dakota Department of Public Instruction — School Board Presidents'
+  publisher: 'North Dakota Department of Public Instruction'
+  url: https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx
+  terms_url: https://www.nd.gov/privacy-policy
+  terms_read_on: 2026-12-29
+  basis: 'Public North Dakota school directory published by the Department of Public Instruction. Streams `FallDirectory.xlsx` strictly in memory (`transientStream: true`), reads only the `Board Presidents` sheet, strips all private email addresses, phone numbers, and mailing addresses while reading, and emits strictly 1 partial President row per school board.'
+  licence_spdx: null
+  attribution: 'North Dakota Department of Public Instruction'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Board Presidents sheet monthly strictly in memory while discarding all email, phone, and mailing address columns. Marks every row partial (`partial: true`, `bodySize: null`) so 1 name never closes an unsized North Dakota school board.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-water-register
+  kind: crawl_host
+  name: 'Oklahoma Department of Environmental Quality — Drinking Water Watch Contacts'
+  publisher: 'Oklahoma Department of Environmental Quality'
+  url: https://sdwis.deq.state.ok.us/DWW/
+  terms_url: https://oklahoma.gov/deq.html
+  terms_read_on: 2026-12-29
+  basis: 'Public Oklahoma Drinking Water Watch register published by the Department of Environmental Quality. Reads matched system detail pages at 1 page per 3 seconds strictly in memory, strips all addresses, phones, and emails while reading, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06 until refreshed.'
+  licence_spdx: null
+  attribution: 'Oklahoma Department of Environmental Quality'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OK
+  hosts: [sdwis.deq.state.ok.us]
+  robots_decisions:
+    - {
+        url: 'https://sdwis.deq.state.ok.us/DWW/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Oklahoma municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor (including The Honorable NAME, Mayor address lines) while discarding all contact fields, ignores town Chairman entries, holds multi-mayor pages, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-water-register
+  kind: crawl_host
+  name: 'Illinois Environmental Protection Agency — Drinking Water Watch Contacts'
+  publisher: 'Illinois Environmental Protection Agency'
+  url: https://water.epa.state.il.us/dww/
+  terms_url: https://epa.illinois.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Illinois Drinking Water Watch register published by the Illinois Environmental Protection Agency. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Illinois Environmental Protection Agency'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [water.epa.state.il.us]
+  robots_decisions:
+    - {
+        url: 'https://water.epa.state.il.us/dww/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Illinois municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor and Village President only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ms-water-register
+  kind: crawl_host
+  name: 'Mississippi State Department of Health — Drinking Water Watch Contacts'
+  publisher: 'Mississippi State Department of Health'
+  url: https://apps.msdh.ms.gov/DWW/
+  terms_url: https://msdh.ms.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Mississippi Drinking Water Watch register published by the State Department of Health. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Mississippi State Department of Health'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MS
+  hosts: [apps.msdh.ms.gov]
+  robots_decisions:
+    - { url: 'https://apps.msdh.ms.gov/DWW/', decision: absent, rule: null, checked_on: 2026-12-29 }
+  fetch_class: adapter
+  notes: 'Reads matched Mississippi municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-water-register
+  kind: crawl_host
+  name: 'Georgia Environmental Protection Division — Drinking Water Watch Contacts'
+  publisher: 'Georgia Environmental Protection Division'
+  url: https://gadrinkingwater.net/DWWPUB/
+  terms_url: https://epd.georgia.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Georgia Drinking Water Watch register published by the Environmental Protection Division. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Georgia Environmental Protection Division'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts: [gadrinkingwater.net]
+  robots_decisions:
+    - {
+        url: 'https://gadrinkingwater.net/DWWPUB/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Georgia municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, excludes acting/pro-tem contacts, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-water-register
+  kind: crawl_host
+  name: 'U.S. EPA Region 8 — Wyoming Drinking Water Watch Contacts'
+  publisher: 'U.S. Environmental Protection Agency Region 8'
+  url: https://sdwisdww.epa.gov/DWWR8WY/
+  terms_url: https://www.epa.gov/privacy
+  terms_read_on: 2026-12-29
+  basis: 'Public federal EPA Region 8 Drinking Water Watch register for Wyoming water systems. Opens the start page and submits the search form first to establish a run-scoped session, reads matched municipal and water-district pages at 1 page per 3 seconds strictly in memory, strips all contact fields, stops after 5 consecutive empty-contact pages, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'U.S. Environmental Protection Agency Region 8'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WY
+  hosts: [sdwisdww.epa.gov]
+  robots_decisions:
+    - {
+        url: 'https://sdwisdww.epa.gov/DWWR8WY/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Wyoming municipal and water/sewer/improvement district systems monthly at 1 page per 3 seconds in memory after warming up the start form. Aborts after 5 consecutive pages with no contacts and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-aspen-library-boards
+  kind: crawl_host
+  name: 'Montana State Library — ASPeN Public Library District Trustees'
+  publisher: 'Montana State Library'
+  url: https://mslservices.mt.gov/ASPeN/Positions/
+  terms_url: https://msl.mt.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Montana State Library ASPeN directory listing public library board trustees. Streams the plain HTML table strictly in memory (`transientStream: true`) and retains only Board Chair and Board Member (Public Library) rows for Montana’s three elected public library districts.'
+  licence_spdx: null
+  attribution: 'Montana State Library'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  hosts: [mslservices.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://mslservices.mt.gov/ASPeN/Positions/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Montana State Library ASPeN Positions table monthly in memory, keeping only North Lake County Public Library (Lake County), North Valley Public Library (Ravalli County), and Plains Public Library District (Sanders County) with role Board Chair or Board Member (Public Library). Page prints no date or term end.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

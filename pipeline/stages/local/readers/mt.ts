@@ -38,6 +38,10 @@ import {
   MT_SILVER_BOW_PRECINCT_COMMITTEE,
   readMtSilverBowPrecinctCommittee,
 } from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
+import {
+  MT_ASPEN_LIBRARY_BOARDS,
+  readMtAspenLibraryBoards,
+} from '../../../sources/state-local-rosters/mt-aspen-library-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
@@ -50,6 +54,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
   [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
   [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
+  [MT_ASPEN_LIBRARY_BOARDS.key, (ctx) => readMtAspenLibraryBoards(ctx)],
   ...countyLocalDirectoryReaders('MT'),
 ];
 

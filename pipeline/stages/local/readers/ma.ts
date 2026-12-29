@@ -17,6 +17,10 @@ import {
   readMaDlsOfficials,
 } from '../../../sources/state-local-rosters/ma-dls-officials.ts';
 import {
+  MA_HOUSING_PLANS,
+  readMaHousingPlans,
+} from '../../../sources/state-local-rosters/ma-housing-plans.ts';
+import {
   MA_TOWN_BOARDS,
   readMaTownBoards,
 } from '../../../sources/state-local-rosters/ma-town-boards.ts';
@@ -59,6 +63,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readMaCambridgeDemocraticWardCommittees(ctx),
   ],
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
+  [MA_HOUSING_PLANS.key, (ctx) => readMaHousingPlans(ctx)],
   [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
   civicPatchVerifiedReader('MA'),
 ];

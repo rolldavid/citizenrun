@@ -105,6 +105,10 @@ export type DirectoryRow = {
   readonly personWebsite?: string | null;
   /** True when the official source explicitly prints Vacant for this seat (never inferred from missing filers). */
   readonly vacant?: boolean;
+  /** True when the directory intentionally lists only a subset of a multi-seat board (e.g. president only), so it must never close or size an unsized board. */
+  readonly partial?: boolean;
+  /** True when the source prints no date/term and acts strictly as corroborating evidence that must never publish a holder alone without a second source. */
+  readonly requiresSecondProof?: boolean;
   /** The page or file the row was read from (https). */
   readonly sourceUrl: string;
   /** The exact text the row's values came from. */

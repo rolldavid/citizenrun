@@ -4425,6 +4425,7 @@ export function placeDirectoryRows(input: {
     }
 
     if (row.name === null) continue;
+    if (row.requires_second_proof === true) continue;
     bump('holders');
     telemetry.noteHolder(row.directory, row.roster_party !== undefined);
     const fallbackTitleFor =
@@ -5476,6 +5477,8 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     unit_site: row.unitSite,
     body_page: row.bodyPage,
     ...(row.personWebsite ? { person_website: row.personWebsite } : {}),
+    ...(row.partial === true ? { partial: true } : {}),
+    ...(row.requiresSecondProof === true ? { requires_second_proof: true } : {}),
     source_url: row.sourceUrl,
     quote: row.quote,
     read_on: row.readOn,
@@ -6753,6 +6756,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     AR_COUNTY_UNOPPOSED_NOTICES.key,
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
+    'nd-dpi-school-presidents',
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
