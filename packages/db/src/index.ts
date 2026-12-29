@@ -173,6 +173,7 @@ export {
   alertMoneyRefOf,
   alertVoteKey,
   alertVoteRefOf,
+  alertTypesOn,
   hiddenAlertIds,
   readAlertMoney,
   readAlertVotes,
