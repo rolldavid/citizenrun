@@ -182,7 +182,7 @@ function explicitParameters(
     ],
     // What is written in them and who is in the group; B is in neither.
     ...Object.fromEntries(
-      ['listRoomMessages'].map((operation) => [
+      ['listRoomMessages', 'listGroupMembers', 'listSentInvitations'].map((operation) => [
         operation,
         [target.discussionId, target.groupId].map((id) => ({ path: { id }, query: {} })),
       ]),
@@ -191,6 +191,8 @@ function explicitParameters(
       path: { id },
       query: { after: '0' },
     })),
+    // B's own chats and invitations.
+    listInvitations: [{ query: {} }],
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
     // B's own suggestions, the right column's three and the longest list.
