@@ -1,4 +1,4 @@
-import { hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
+import { hiddenAlertIds, listedNotificationSql, listedTypeSql } from '@citizenrun/db';
 import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
 import { uuidFloor } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -157,7 +157,7 @@ async function nextWindow(
           and id >= ${uuidFloor(new Date(range.firstMs))}::uuid
           and id < ${uuidFloor(new Date(range.lastMs + DAY_MS))}::uuid
           ${cursorHead === null ? sql`` : sql`and id < ${cursorHead}::uuid`}
-          and type <> 'admin_alert' and not (pinned and read_at is null)
+          and ${listedTypeSql(sql`type`)} and not (pinned and read_at is null)
         order by id desc
         limit ${WINDOW_ROWS}`,
     'objects',
@@ -172,7 +172,8 @@ async function nextWindow(
     rows.length < WINDOW_ROWS
       ? range.firstMs
       : Math.min(
-          midnightOf(utcDayOfId(oldest.id)),
+          // The day the read stopped in may hold any number more: it is left to the next window.
+          midnightOf(utcDayOfId(oldest.id)) + DAY_MS,
           lastMs - (NOTIFICATIONS_WINDOW_DAYS - 1) * DAY_MS,
         );
   return { firstMs: Math.max(firstMs, range.firstMs), lastMs };

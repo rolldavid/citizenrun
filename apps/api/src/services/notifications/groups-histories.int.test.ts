@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { recordedDb } from '../../testing/recorded-db.ts';
 import type { RecordedDb } from '../../testing/recorded-db.ts';
 
-import { selectGroupPage } from './groups.ts';
+import { dayFloors, selectGroupPage } from './groups.ts';
 import type { GroupDescriptor } from './groups.ts';
 
 // L-notification-groups over whole histories: the pages hold the groups a plain reading of the rows
@@ -331,5 +331,22 @@ describe('the statements of a page', () => {
       Array.from({ length: 10 }, (_, hour) => shown(daysAgo(day, hour))),
     ).flat();
     expect(await statementsOf(crowded)).toBeLessThanOrEqual(3);
+  });
+
+  it('a very busy old day is left to the page that reaches it', async () => {
+    const quiet = Array.from({ length: 25 }, (_, day) => shown(daysAgo(day)));
+    const busy = Array.from({ length: 1000 }, (_, index) => ({
+      ...shown(Date.parse('2027-05-31T01:00:00.000Z') + index * 1000),
+      groupKey: 'like:busy',
+    }));
+    const on = await viewerWith(recorded.db, first.held);
+    const rows = await store(recorded.db, on, [...quiet, ...busy, shown(daysAgo(100))]);
+    recorded.clear();
+    const page = await selectGroupPage(recorded.db, on.viewerId, null, 20, NOW, ON);
+    expect(page).toEqual(pageOf(rows, null, 20));
+    const read = recorded.statements().filter(({ query }) => query.includes('width_bucket'));
+    const from = read.map(({ params }) => (params[0] as string[])[0]);
+    expect(from).toEqual([dayFloors('2027-06-01').lo]);
+    await expectPages(on, rows, 20);
   });
 });
