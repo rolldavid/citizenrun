@@ -1577,7 +1577,24 @@ describe('J-notify.event post_live', () => {
 });
 
 describe('J-notify.event and blocks', () => {
-  itWithFeedOpen('no notification reaches a user about a blocked actor', async () => {
+  it('no notification reaches a user about a blocked actor', async () => {
+    const db = getTestDb();
+    const [a, b, c] = [await insertUser(db), await insertUser(db), await insertUser(db)];
+    await insertBlock(db, { blockerId: a.id, blockedId: b.id });
+    const follow = async (followerId: string, targetId: string) => {
+      await insertFollow(db, { followerId, targetType: 'user', targetId });
+      await run({ event: 'follow', followerId, targetType: 'user', targetId });
+    };
+    await follow(b.id, a.id);
+    await follow(a.id, b.id);
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+    // Somebody whom A did not block is told of.
+    await follow(c.id, a.id);
+    expect((await rows()).map(({ userId, actorId }) => [userId, actorId])).toEqual([[a.id, c.id]]);
+  });
+
+  itWithFeedOpen('nothing of a blocked actor in the feed reaches a user', async () => {
     const db = getTestDb();
     const a = await insertUser(db);
     const b = await insertUser(db);
