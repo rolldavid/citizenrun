@@ -4,7 +4,7 @@
 // on every new title heading, MM/YYYY and pre-election freshness checks, missing-Census-place and
 // over-seat fail-closed guards, and body-by-body edition retention.
 import { Readable } from 'node:stream';
-import type { BJurisdiction } from '@citizenrun/shared';
+import { nameKey, type BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import {
   loadCountyDirectoryUnitAliasesSync,
@@ -59,6 +59,7 @@ import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
   directoryRow,
   holderName,
+  isNonPersonDirectoryPhrase,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -912,7 +913,7 @@ export function isExcludedCensusUnit(name: string): boolean {
 }
 
 const NON_PERSON_PLACE_WORD_RE =
-  /\b(?:district|township|twp\.?|borough|village|city|town|county|school|unified|elementary|water|irrigation|fire|hospital|sanitary|sewer|cemetery|recreation|reclamation|drainage|levee|community\s+services|authority|commission|board|council|hall|municipal|pension|retirement|complex|courthouse|department|office|precinct|ward|division|region|zone|area)\b/iu;
+  /\b(?:district|township|twp\.?|borough|village|city|town|county|school|unified|elementary|water|irrigation|fire|hospital|sanitary|sewer|cemetery|recreation|reclamation|drainage|levee|community\s+services|authority|commission|board|council|(?:city|town|village|borough|municipal|community|fire)\s+hall|municipal|pension|retirement|complex|courthouse|department|office|precinct|ward|division|region|zone|area)\b/iu;
 
 const HIRED_FIRM_RE =
   /\b(?:llc|l\.l\.c\.?|llp|l\.l\.p\.?|p\.c\.?|p\.a\.?|cpa|c\.p\.a\.?|inc\.?|corp\.?|corporation|company|co\.|associates?|assoc\.?|partners?|group|services|solutions|consulting|consultants?|agency|bureau|collections?|berkheimer|keystone\s+collections|hab-?eit|jordan\s+tax|maher\s+duessel|turnley|auditing|accounting|tax\s+service|law\s+office|attorneys?\s+at\s+law|firm|management|advisors?)\b|&\s*(?:co\.?|associates?|sons?|partners?)\b/iu;
@@ -1347,7 +1348,7 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|zoning\s+(?:administrator|officer)|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|dog\s+control(?:\s+officer)?|animal\s+control(?:\s+officer)?|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee|u\.?\s?s\.?\s+(?:senat(?:or|e)|rep(?:resentative)?|house|congress|president)|united\s+states\s+(?:senat(?:or|e)|rep(?:resentative)?|congress|president)|congress(?:man|woman|person)|member\s+of\s+congress|state\s+(?:senat(?:or|e)|rep(?:resentative)?|assembly(?:member|man|woman)?)|(?:lieutenant\s+)?governor)\b/iu;
 
 const SEAT_LABEL_RE =
   /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
@@ -1373,9 +1374,14 @@ export function classifyOfficeHeading(
   const text = words(raw)
     .replace(/^for\s+/iu, '')
     .replace(/\s+vote\s+for\s+\d+\b.*$/iu, '')
-    .replace(/[:\-–—•*]+$/u, '')
+    .replace(/[\s.…·_:\-–—•*]+$/u, '')
     .trim();
   if (text === '' || text.length > 140) return null;
+
+  // County board supervisors printed inside a municipal section never belong to a city council.
+  if (unitKind === 'city' && /\bcounty\s+(?:board\s+)?supervisors?\b/iu.test(text)) {
+    return { kind: 'closed', reason: text };
+  }
 
   // Never misclassify a holder line carrying inline contact data (e.g. `Jane Doe 400 State Route 16`)
   // as a standalone or skip-word office heading.
@@ -1825,7 +1831,8 @@ export function extractHolderLineFields(
       '',
     )
     .replace(/\s*[-–—|,•*([\s]+\s*$/u, '')
-    .replace(/^\s*[-–—|,•*]+\s*/u, '');
+    .replace(/^\s*[-–—|,•*]+\s*/u, '')
+    .replace(/(?:\s+P\.O\.?$|(?<=[\p{Ll}])\s+PO$|\s+P\s+O$)/u, '');
 
   cleaned = words(cleaned);
 
@@ -1856,7 +1863,7 @@ function parseGuardedHolder(
     diagnostics.rejectedFirms.push(nameText);
     return null;
   }
-  if (isPlaceOrJurisdictionName(nameText, placeNames)) {
+  if (isNonPersonDirectoryPhrase(nameText) || isPlaceOrJurisdictionName(nameText, placeNames)) {
     diagnostics.refusedPlaceNames.push(nameText);
     return null;
   }
@@ -1866,7 +1873,10 @@ function parseGuardedHolder(
     diagnostics.rejectedFirms.push(holder.full);
     return null;
   }
-  if (isPlaceOrJurisdictionName(holder.full, placeNames)) {
+  if (
+    isNonPersonDirectoryPhrase(holder.full) ||
+    isPlaceOrJurisdictionName(holder.full, placeNames)
+  ) {
     diagnostics.refusedPlaceNames.push(holder.full);
     return null;
   }
@@ -2503,6 +2513,66 @@ function resolveEditionDate(configured: string | null, extracted: string | null)
   const confIso = normalizeTermEndIso(configured) ?? configured;
   const extIso = normalizeTermEndIso(extracted) ?? extracted;
   return extIso > confIso ? extracted : configured;
+}
+
+const ALWAYS_SINGLE_SEAT_TITLES: ReadonlySet<string> = new Set([
+  'mayor',
+  'village president',
+  'clerk',
+  'treasurer',
+  'clerk-treasurer',
+  'town board chair',
+  'highway superintendent',
+  'highway commissioner',
+  'tax collector',
+  'coroner',
+  'sheriff',
+  'district attorney',
+  'assessor',
+]);
+
+function isSingleSeatCountyDirectoryOffice(
+  officeTitle: string,
+  unitKind: DirectoryUnitKind | null,
+  state: string,
+): boolean {
+  const lower = officeTitle.toLowerCase();
+  if (ALWAYS_SINGLE_SEAT_TITLES.has(lower)) return true;
+  if (
+    lower === 'supervisor' &&
+    (unitKind === 'town' || unitKind === 'township') &&
+    (state === 'NY' || state === 'MI' || state === 'IL')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function dropConflictingSingleSeatRows(
+  rows: readonly DirectoryRow[],
+  state: string,
+): readonly DirectoryRow[] {
+  const peopleByOffice = new Map<string, Set<string>>();
+  for (const row of rows) {
+    if (row.holder === null || row.officeTitle === null) continue;
+    if (!isSingleSeatCountyDirectoryOffice(row.officeTitle, row.unit.kind, state)) continue;
+    const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
+    const base = nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase();
+    const personKey = row.holder.suffix ? `${base}|${row.holder.suffix}` : base;
+    const set = peopleByOffice.get(key) ?? new Set<string>();
+    set.add(personKey);
+    peopleByOffice.set(key, set);
+  }
+  const conflicted = new Set<string>();
+  for (const [key, people] of peopleByOffice) {
+    if (people.size >= 2) conflicted.add(key);
+  }
+  if (conflicted.size === 0) return rows;
+  return rows.filter((row) => {
+    if (row.holder === null || row.officeTitle === null) return true;
+    const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
+    return !conflicted.has(key);
+  });
 }
 
 /**
@@ -3168,8 +3238,10 @@ export function parseCountyLocalDirectory(
       continue;
     }
 
-    // Inline `Office ..... Name` (dotted leader lines, e.g. St. Lawrence, Schoharie, Sullivan).
-    const inlineDots = /^([^.]{2,70}?)\s*\.{3,}\s*(.+)$/u.exec(line);
+    // Inline `Office ..... Name`, `Office . . . . Name`, or `Office --- Name` leader lines.
+    const inlineDots = /^(.{2,70}?)\s*(?:[-–—]{2,}|(?:\s*[.…·_]){3,})\s*[:\-–—]?\s*(.+)$/u.exec(
+      line,
+    );
     if (inlineDots?.[1] !== undefined && inlineDots[2] !== undefined) {
       const left = words(inlineDots[1]);
       const right = words(inlineDots[2]);
@@ -3405,7 +3477,7 @@ export function parseCountyLocalDirectory(
   }
 
   const dropOverSeatOnly = options.dropOverSeatBodiesOnly === true;
-  let finalRows = rows;
+  let finalRows: readonly DirectoryRow[] = dropConflictingSingleSeatRows(rows, entry.state);
   if (dropOverSeatOnly && overSeatBodies.length > 0 && missingPlacesInText.length === 0) {
     const blockedBodies = new Set(
       overSeatBodies.map(
@@ -3413,7 +3485,7 @@ export function parseCountyLocalDirectory(
           `${normalizePlaceKey(alarm.unitName)}|${alarm.unitKind ?? ''}|${alarm.officeTitle.toLowerCase()}`,
       ),
     );
-    finalRows = rows.filter((row) => {
+    finalRows = finalRows.filter((row) => {
       if (row.holder === null || row.officeTitle === null) return true;
       const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
       return !blockedBodies.has(key);

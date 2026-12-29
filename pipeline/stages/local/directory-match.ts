@@ -1704,10 +1704,44 @@ const NATIONAL_PRESIDENT_TITLE =
 const EXPLICIT_US_PRESIDENT_TITLE =
   /^(?:u\.?\s?s\.?\s+|united\s+states?\s+)president\b|\bpresident\s+of\s+(?:the\s+)?united\s+states\b/iu;
 
+const FEDERAL_OFFICE_TITLE =
+  /\b(?:u\.?\s?s\.?\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|united\s+states\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|congress(?:man|woman|person)|member\s+of\s+congress|president\s+of\s+(?:the\s+)?united\s+states|vice\s+president\s+of\s+(?:the\s+)?united\s+states)\b/iu;
+
+const EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE =
+  /\bcity\s+(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer)\b/iu;
+
+const MUNICIPAL_CLERK_OR_TREASURER_TITLE =
+  /^\s*(?:(?:city|town|village|borough|township|municipal)\s+)?(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer(?:\s*(?:[-/&]|and)\s*collector)?|clerk\s*[-/]\s*(?:tax\s+)?collector)\s*$/iu;
+
 const COUNTY_BOARD_CHAIR_TITLE =
   /^(?:county\s+board\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?\s+of\s+the\s+(?:county\s+board|board\s+of\s+(?:county\s+)?(?:commissioners|supervisors)))$/iu;
 
 const COUNTY_MAGISTRATE_TITLE = /^\s*(?:county\s+)?magistrate\s*$/iu;
+
+/**
+ * True when a row's title or body names a federal office (U.S. Senator, U.S. Representative,
+ * Congressman/Congresswoman, U.S. President/Vice President) so it never fills a county or local seat.
+ */
+export function isFederalOfficeTitle(title: string | null | undefined): boolean {
+  const trimmed = title?.trim() ?? '';
+  return trimmed !== '' && FEDERAL_OFFICE_TITLE.test(trimmed);
+}
+
+/**
+ * True when a non-district row names a municipal City Clerk or City Treasurer (which may only match
+ * an office whose own title contains Clerk or Treasurer, never a city council seat). Special-district
+ * and school-district board treasurers stay eligible as board members.
+ */
+export function isCityClerkOrTreasurerTitle(
+  title: string | null | undefined,
+  unitKind?: BJurisdiction['kind'],
+): boolean {
+  if (unitKind === 'special_district' || unitKind === 'school_district') return false;
+  const trimmed = title?.trim() ?? '';
+  if (trimmed === '') return false;
+  if (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(trimmed)) return true;
+  return unitKind === 'city' && MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(trimmed);
+}
 
 /**
  * True when a row names the President of the United States (e.g. a county roster listing
@@ -1721,7 +1755,7 @@ export function isNationalPresidentRow(
 ): boolean {
   const title = (row.office_title ?? '').trim();
   if (title === '') return false;
-  if (EXPLICIT_US_PRESIDENT_TITLE.test(title)) return true;
+  if (EXPLICIT_US_PRESIDENT_TITLE.test(title) || isFederalOfficeTitle(title)) return true;
   return row.unit_kind === 'county' && NATIONAL_PRESIDENT_TITLE.test(title);
 }
 
@@ -1753,7 +1787,24 @@ export function classifyDirectoryRole(
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
-  if (isNationalPresidentRow(row)) return null;
+  if (isNationalPresidentRow(row) || isFederalOfficeTitle(title) || isFederalOfficeTitle(body)) {
+    return null;
+  }
+  // Municipal Clerk and Treasurer rows (outside special/school districts, where a board treasurer
+  // is a governing-body member) must never classify as governing-body members even when body_name
+  // names a council or town board.
+  if (
+    unitKind !== 'special_district' &&
+    unitKind !== 'school_district' &&
+    (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(title) ||
+      MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(title))
+  ) {
+    return null;
+  }
+  // County board supervisors never fill a city council seat.
+  if (unitKind === 'city' && /\bcounty\s+(?:board\s+)?supervisors?\b/iu.test(title)) {
+    return null;
+  }
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
   if (COUNCIL_PRESIDENT_TITLE.test(title)) return 'member';
   // County Judge is an executive office in states such as TX and AR, but a judicial office in NY.
@@ -2463,7 +2514,7 @@ export function canonicalRowOfficerFamily(
   rawTitle: string,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (hasNonPrincipalOfficerQualifier(rawTitle)) return null;
+  if (isFederalOfficeTitle(rawTitle) || hasNonPrincipalOfficerQualifier(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
   // State-specific short titles that are unambiguous only when paired with their office type.

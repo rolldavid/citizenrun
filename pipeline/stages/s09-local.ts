@@ -644,7 +644,7 @@ import {
   readRegistryRosters,
   SC_SPD_DIRECTORY,
 } from '../sources/state-local-rosters/registries.ts';
-import { holderName } from '../sources/state-local-rosters/types.ts';
+import { holderName, isNonPersonDirectoryPhrase } from '../sources/state-local-rosters/types.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import {
   TN_COMPTROLLER,
@@ -1610,6 +1610,8 @@ import {
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isCityClerkOrTreasurerTitle,
+  isFederalOfficeTitle,
   matchCanonicalRowOfficers,
   isNumberedPrecinctBatch,
   learnPrecinctPlaceAliases,
@@ -4425,6 +4427,14 @@ export function placeDirectoryRows(input: {
     }
 
     if (row.name === null) continue;
+    if (isNonPersonDirectoryPhrase(row.name)) {
+      noteDrop(row, 'non_person_name');
+      continue;
+    }
+    if (isFederalOfficeTitle(row.office_title) || isFederalOfficeTitle(row.body_name)) {
+      noteDrop(row, 'office_not_body');
+      continue;
+    }
     bump('holders');
     telemetry.noteHolder(row.directory, row.roster_party !== undefined);
     const fallbackTitleFor =
@@ -5242,10 +5252,32 @@ export function placeDirectoryRows(input: {
       }
     }
     if (rosterParty) telemetry.notePartyKept(row.directory);
-    const resolvedTargets: readonly { readonly slug: string; readonly seat: string | null }[] =
+    const rawResolvedTargets: readonly { readonly slug: string; readonly seat: string | null }[] =
       !countySeat && !fallbackExactMatched && canonicalRowTargets !== null
         ? canonicalRowTargets
         : [placement];
+    const resolvedTargets = isCityClerkOrTreasurerTitle(row.office_title, kind)
+      ? rawResolvedTargets.filter((target) => {
+          const officeTitle =
+            input.records?.get(target.slug)?.title ??
+            unitOffices.find((o) => o.slug === target.slug)?.title ??
+            '';
+          return /\b(?:clerk|treasurer)\b/iu.test(officeTitle);
+        })
+      : rawResolvedTargets;
+    if (resolvedTargets.length === 0) {
+      noteDrop(row, 'no_office');
+      listed.push({
+        source: 'directory',
+        unit_key: unitKey,
+        office_key: null,
+        name: row.name,
+        seat_label: row.seat,
+        reason: 'no_office',
+        source_url: row.source_url,
+      });
+      continue;
+    }
     const sharedPersonOfficeKey = resolvedTargets.length > 1 ? resolvedTargets[0]?.slug : undefined;
     for (const target of resolvedTargets) {
       placedOffices.add(target.slug);
@@ -5294,6 +5326,75 @@ export function placeDirectoryRows(input: {
       });
     }
   }
+  // A known single-seat office with two or more conflicting names from the same directory shows
+  // none (holds) until one is proved. Unsized placeholder governing bodies and party co-chairs keep
+  // their multi-member behavior.
+  const officeBySlug = new Map(input.offices.map((o) => [o.slug, o]));
+  const singleSeatBuckets = new Map<
+    string,
+    { readonly people: Set<string>; readonly indices: number[] }
+  >();
+  for (let i = 0; i < holdings.length; i += 1) {
+    const h = holdings[i];
+    if (h === undefined || h.directory === undefined || h.coChair === true) continue;
+    const office = officeBySlug.get(h.officeKey);
+    if (
+      office === undefined ||
+      office.seats !== 1 ||
+      office.officeTypeId === 'party-committee' ||
+      office.officeTypeId === 'party-precinct-committee'
+    ) {
+      continue;
+    }
+    const rec = input.records?.get(h.officeKey);
+    const officeUnitName = unitByKey.get(office.jurisdictionKey)?.name;
+    if (
+      isUnsizedBody(rec) &&
+      (PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
+        unsizedMultiSeatOfficerLimit(
+          office.officeTypeId,
+          rec?.title ?? office.title ?? '',
+          officeUnitName,
+        ) !== null)
+    ) {
+      continue;
+    }
+    const baseKey = holderNameKey(h.first, h.last, h.name) ?? h.name.trim().toLowerCase();
+    const personKey = h.suffix ? `${baseKey}|${h.suffix}` : baseKey;
+    const bucketKey = `${h.officeKey}|${h.directory}`;
+    const bucket = singleSeatBuckets.get(bucketKey) ?? {
+      people: new Set<string>(),
+      indices: [],
+    };
+    bucket.people.add(personKey);
+    bucket.indices.push(i);
+    singleSeatBuckets.set(bucketKey, bucket);
+  }
+  const heldSingleSeatIndices = new Set<number>();
+  for (const bucket of singleSeatBuckets.values()) {
+    if (bucket.people.size < 2) continue;
+    for (const idx of bucket.indices) {
+      heldSingleSeatIndices.add(idx);
+      const h = holdings[idx];
+      if (h !== undefined) {
+        bump('directory_single_seat_conflict_held');
+        listed.push({
+          source: 'directory',
+          unit_key: null,
+          office_key: h.officeKey,
+          name: h.name,
+          seat_label: h.seatLabel,
+          reason: 'over_seats',
+          source_url: h.proof.source_url ?? '',
+        });
+      }
+    }
+  }
+  const finalHoldings =
+    heldSingleSeatIndices.size === 0
+      ? holdings
+      : holdings.filter((_, idx) => !heldSingleSeatIndices.has(idx));
+
   const zeroYields: RosterZeroYield[] = [];
   for (const [office, entry] of [...zeroYieldCandidates.entries()].sort(([a], [b]) =>
     byteOrder(a, b),
@@ -5311,7 +5412,7 @@ export function placeDirectoryRows(input: {
     (a, b) => byteOrder(a.directory, b.directory) || byteOrder(a.reason, b.reason),
   );
   return {
-    holdings,
+    holdings: finalHoldings,
     facts,
     meetingRules,
     attempts,
@@ -5343,6 +5444,9 @@ function normalizeDirectoryAsOf(row: DirectoryRow): string | undefined {
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
+  if (row.holder !== null && isNonPersonDirectoryPhrase(row.holder.full)) {
+    return null;
+  }
   const party =
     row.directory === NYC_COUNCIL.key ||
     idRegister(row.directory) ||
