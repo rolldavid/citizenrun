@@ -3,8 +3,6 @@ import type { GeoSuggestionsPage, LocationResult, Me } from '@citizenrun/shared'
 import {
   getGetMeQueryKey,
   getGetMyDistrictsQueryKey,
-  getListOfficesInfiniteQueryKey,
-  getListOfficesQueryKey,
   useRecordAgeSignal,
   useSetLocation as useSetLocationMutation,
   useSuggestPlaces,
@@ -15,6 +13,7 @@ import { useCallback } from 'react';
 import { attempt } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { restartFeed } from '@/lib/feed-restart';
+import { VIEWER_LISTS } from '@/lib/viewer-lists';
 
 // INV-04: a point or a typed address travels in the request body only. Each mutation is reset once it
 // settles and has gcTime 0, so the mutation cache drops its variables at once; no query key holds them.
@@ -70,7 +69,7 @@ export function useRecordAdultSignal(): (
 }
 
 /**
- * After a location change: refetch Me, every cached office list (E-EXP-01, query and infinite) and
+ * After a location change: refetch Me, every cached list of Explore and of offices and
  * the viewer's districts (E-ME-18), which the map keeps with no stale time. The feed made from the
  * old districts starts over.
  */
@@ -79,7 +78,6 @@ export async function invalidateAfterLocationChange(client: QueryClient): Promis
   await Promise.all([
     client.invalidateQueries({ queryKey: getGetMeQueryKey() }),
     client.invalidateQueries({ queryKey: getGetMyDistrictsQueryKey() }),
-    client.invalidateQueries({ queryKey: getListOfficesInfiniteQueryKey() }),
-    client.invalidateQueries({ queryKey: getListOfficesQueryKey() }),
+    ...VIEWER_LISTS.map((filters) => client.invalidateQueries(filters)),
   ]);
 }
