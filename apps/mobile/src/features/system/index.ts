@@ -34,6 +34,7 @@ export { NotFoundScreen, NotFoundScreenView } from './screens/not-found-screen';
 export { SystemUpdateScreen, SystemUpdateScreenView } from './screens/system-update-screen';
 export { SystemErrorScreenView } from './screens/system-error-screen';
 export { AdultsOnlyScreen, AdultsOnlyScreenView } from './screens/adults-only-screen';
+export { AgreementsHost } from './screens/agreements-host';
 export { AgreementsScreen, AgreementsScreenView } from './screens/agreements-screen';
 export { UnavailableInStateScreenView } from './screens/unavailable-in-state-screen';
 export { SuspendedScreenView } from './screens/suspended-screen';

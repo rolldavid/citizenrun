@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -8,14 +8,15 @@ import type { ThemeChoice } from '@/ui/theme';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { menuCode } from './account-menu-loader';
 import { Avatar, avatarInitials, avatarSide } from './avatar';
 import type { AvatarProps } from './avatar';
 import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { OverTarget } from './list-row';
-import { Menu } from './menu';
 import { Pressable } from './pressable';
 import { Text } from './text';
+import { showToast } from './toast';
 import { Tooltip } from './tooltip';
 
 /** The signed-in person, as the foot of the rail shows them. */
@@ -74,9 +75,26 @@ export function AccountMenu({
   testID = 'shell.account',
 }: AccountMenuProps): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation(['common', 'settings']);
-  const [open, setOpen] = useState(false);
+  const { t } = useTranslation(['common', 'settings', 'errors']);
+  const [wanted, setWanted] = useState(false);
   const button = useRef<ViewInstance>(null);
+  menuCode.useAhead(true);
+  const { parts, failed, retry } = menuCode.useParts(wanted);
+  // Where the code did not come the button is as before the press, and a toast offers it again.
+  const open = wanted && !failed;
+  const onOpen = (): void => {
+    setWanted(true);
+    if (failed) retry();
+  };
+  useEffect(() => {
+    if (!failed) return;
+    showToast({
+      kind: 'error',
+      text: t('errors:generic'),
+      action: { label: t('common:ui.retry'), onPress: retry, testID: `${testID}-retry` },
+      testID: `${testID}-failed`,
+    });
+  }, [failed, retry, t, testID]);
   // The @ is part of a handle as it is written, not a word of the catalog.
   const handle = account.handle === null ? null : `@${account.handle}`;
   const shown = account.name ?? handle;
@@ -116,9 +134,7 @@ export function AccountMenu({
       feedback="fill"
       hover="fill"
       radius={radius.control}
-      onPress={() => {
-        setOpen(true);
-      }}
+      onPress={onOpen}
     >
       {labeled ? (
         <View style={[ROW, held]}>
@@ -162,35 +178,37 @@ export function AccountMenu({
           </View>
         </Tooltip>
       )}
-      <Menu
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-        anchor={button}
-        placement="above-start"
-        width={size.accountMenu}
-        form="panel"
-        label={t('common:ui.account.menu')}
-        items={[
-          {
-            id: 'profile',
-            label: t('common:ui.nav.profile'),
-            icon: 'profile',
-            onSelect: onProfile,
-          },
-          { id: 'settings', label: t('settings:title'), icon: 'settings', onSelect: onSettings },
-          {
-            id: 'appearance',
-            label: t('settings:row.appearance'),
-            icon: 'moon',
-            value: themeWord,
-            onSelect: onAppearance,
-          },
-          { id: 'log-out', label: t('settings:logout'), icon: 'logOut', onSelect: onLogOut },
-        ]}
-        testID={`${testID}-menu`}
-      />
+      {parts === null ? null : (
+        <parts.Menu
+          open={open}
+          onClose={() => {
+            setWanted(false);
+          }}
+          anchor={button}
+          placement="above-start"
+          width={size.accountMenu}
+          form="panel"
+          label={t('common:ui.account.menu')}
+          items={[
+            {
+              id: 'profile',
+              label: t('common:ui.nav.profile'),
+              icon: 'profile',
+              onSelect: onProfile,
+            },
+            { id: 'settings', label: t('settings:title'), icon: 'settings', onSelect: onSettings },
+            {
+              id: 'appearance',
+              label: t('settings:row.appearance'),
+              icon: 'moon',
+              value: themeWord,
+              onSelect: onAppearance,
+            },
+            { id: 'log-out', label: t('settings:logout'), icon: 'logOut', onSelect: onLogOut },
+          ]}
+          testID={`${testID}-menu`}
+        />
+      )}
     </>
   );
 }
