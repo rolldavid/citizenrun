@@ -91,6 +91,9 @@ type GridItem =
   | { type: 'photo'; cell: PhotoCell }
   | { type: 'heading'; cell: HeadingCell };
 
+/** The lines a row keeps room for, so that one with a line less stands as high as the next. */
+const ROW_LINES = 2;
+
 function isHead(item: GridItem): boolean {
   return item.type === 'heading';
 }
@@ -485,6 +488,7 @@ export function MediaGrid({
                 ) : item.type === 'row' ? (
                   <SharedItemCard
                     {...item.cell.row}
+                    roomFor={ROW_LINES}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 ) : (

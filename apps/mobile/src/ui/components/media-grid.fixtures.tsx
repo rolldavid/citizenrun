@@ -62,7 +62,7 @@ type CanvasCell = Extract<Cell, { kind: 'canvas' }>;
 type PhotoCell = Extract<Cell, { kind: 'photo' }>;
 
 /** What a cell's office is, written out: its alt text and the row card presentRowCard gives it. */
-type Written = { altText: string; title: string; lines: readonly [string, string] };
+type Written = { altText: string; title: string; lines: readonly string[] };
 
 const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown', Written>> = {
   known: {
@@ -75,7 +75,7 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
     altText:
       'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing deadline not known yet.',
     title: 'City Council, Ward 3',
-    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'Filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ · pays $18,400 a year'],
   },
   estimate: {
     altText:
@@ -87,7 +87,7 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
     altText:
       'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
     title: 'School Board',
-    lines: ['Fixture Alder, ZZ', 'Filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ'],
   },
 };
 

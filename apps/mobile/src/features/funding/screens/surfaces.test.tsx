@@ -103,6 +103,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'leading',
     'title',
     'lines',
+    'roomFor',
     'href',
     'unavailableText',
     'testID',

@@ -535,7 +535,7 @@ describe('MediaGrid', () => {
   });
 
   it('shows not known yet', () => {
-    // An office that knows nothing: its alt text and its row card say so in words.
+    // An office that knows nothing: its alt text says so in words, its row card has a line less.
     const canvas = draw(STATES.allUnknown, 360);
     for (const cell of cellsOf(canvas, STATES.allUnknown)) {
       expect(cell.getAttribute('aria-label')).toContain(UNKNOWN);
@@ -544,7 +544,11 @@ describe('MediaGrid', () => {
     const narrow = draw(STATES.allUnknown, 359);
     for (const cell of cellsOf(narrow, STATES.allUnknown)) {
       expect(within(cell).getByText('Fixture Alder, ZZ')).toBeDefined();
-      expect(within(cell).getByText('Filing deadline not known yet')).toBeDefined();
+      expect(cell.textContent).not.toMatch(/not known yet/iu);
+      // It keeps the line's room, so it stands as high as a row with a deadline.
+      expect(
+        within(cell).getByText('\u00a0', { trim: false, collapseWhitespace: false }),
+      ).toBeDefined();
     }
   });
 
