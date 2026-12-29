@@ -1,13 +1,17 @@
+import { acrossSessionsInit } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { withdrawDeclaration } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { dismissTo } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 
 import { forgetDeclaration } from './forget-declaration';
+import { removeRunDates } from './left-dates';
+import type { DatedRun } from './left-dates';
 
 export type WithdrawDeclaration = {
   withdraw: () => void;
@@ -20,9 +24,11 @@ export function useWithdrawDeclaration(input: {
   declarationId: string;
   officeId: string;
   officeSlug: string;
+  /** The office as the plan names it; null until the plan is read. */
+  office: DatedRun['office'] | null;
   officeHref: Href;
 }): WithdrawDeclaration {
-  const { declarationId, officeId, officeSlug, officeHref } = input;
+  const { declarationId, officeId, officeSlug, office, officeHref } = input;
   const client = useQueryClient();
   const online = useIsOnline();
   const [pending, setPending] = useState(false);
@@ -38,15 +44,17 @@ export function useWithdrawDeclaration(input: {
   }, []);
 
   const withdraw = useCallback(() => {
-    if (!online || inFlight.current) {
+    if (!online || inFlight.current || office === null) {
       return;
     }
     inFlight.current = true;
     setPending(true);
     setErrorCode(null);
+    const isStillHere = holdSession();
     const run = async (): Promise<void> => {
       try {
-        await withdrawDeclaration(declarationId);
+        // Heard after a logout too: the dates of a run that has ended leave the phone all the same.
+        await withdrawDeclaration(declarationId, acrossSessionsInit({}));
       } catch (error) {
         inFlight.current = false;
         if (mounted.current) {
@@ -55,15 +63,23 @@ export function useWithdrawDeclaration(input: {
         }
         return;
       }
-      await forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      // The run is over whoever is here now, and its dates go. Nothing waits for the calendar.
+      void removeRunDates({ id: declarationId, office }, isStillHere);
+      const isSame = isStillHere();
+      if (isSame) {
+        forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      }
       inFlight.current = false;
       if (mounted.current) {
         setPending(false);
       }
+      if (!isSame) {
+        return;
+      }
       dismissTo(officeHref);
     };
     void run();
-  }, [online, client, declarationId, officeId, officeSlug, officeHref]);
+  }, [online, client, declarationId, officeId, officeSlug, office, officeHref]);
 
   return useMemo(() => ({ withdraw, pending, errorCode }), [withdraw, pending, errorCode]);
 }

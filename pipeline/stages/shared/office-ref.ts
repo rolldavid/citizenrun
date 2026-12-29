@@ -172,6 +172,7 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
   const passPlaceKeys = PLACE_KEYED_RULES_STATES.has(state);
   const passJurisdictionKey =
     passPlaceKeys ||
+    (state === 'VT' && row.schedule === 'vt_muni_village') ||
     (state === 'NY' && row.schedule === 'ny_muni_town' && row.jurisdiction_kind === 'township');
   return {
     state,

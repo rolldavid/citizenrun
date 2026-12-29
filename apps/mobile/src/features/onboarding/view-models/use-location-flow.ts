@@ -3,6 +3,7 @@ import type { LocationResult } from '@citizenrun/shared';
 import { useEffect, useReducer, useRef } from 'react';
 
 import { writeMeToCache } from '@/features/system';
+import { holdSession } from '@/lib/session-generation';
 import { useIsOnline } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
@@ -162,11 +163,12 @@ export function useLocationFlow(options: LocationFlowOptions): LocationFlow {
 
   // D-569 item 5: ask the store, record an adult signal, and repeat the same request once.
   const retryAfterSignal = async (body: SetLocationBody): Promise<LocationAnswer> => {
+    const isSameSession = holdSession();
     if (!ageAssurance.storeSignalSupported) {
       return AGE_SIGNAL_REQUIRED;
     }
     const signal = await ageAssurance.requestStoreSignal().catch(() => NO_SIGNAL);
-    if (signal.kind !== 'adult') {
+    if (signal.kind !== 'adult' || !isSameSession()) {
       return AGE_SIGNAL_REQUIRED;
     }
     const recorded = await recordAdultSignal(signal.tier);
@@ -254,6 +256,8 @@ export function useLocationFlow(options: LocationFlowOptions): LocationFlow {
 
   const locate = async (): Promise<void> => {
     let sending = false;
+    // Where one person stands is never sent as where the next one lives.
+    const isSameSession = holdSession();
     try {
       dispatch({ device: { status: 'asking', failure: null } });
       let permission = await location.getPermission();
@@ -272,6 +276,10 @@ export function useLocationFlow(options: LocationFlowOptions): LocationFlow {
       }
       dispatch({ device: { status: 'locating' } });
       const outcome = await location.getCurrentPosition();
+      if (!isSameSession()) {
+        dispatch({ device: { status: 'idle' } });
+        return;
+      }
       if (outcome.kind !== 'position') {
         dispatch({ device: { status: 'idle', failure: deviceFailureOf(outcome) } });
         return;

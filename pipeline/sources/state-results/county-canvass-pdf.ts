@@ -875,7 +875,9 @@ export function evaluateCanvassCertification(
   const hasPreliminary = PRELIMINARY_BANNER.test(sample);
   const hasElectionNight = ELECTION_NIGHT_BANNER.test(sample);
   const hasExplicitCertified = EXPLICIT_CERTIFIED_BANNER.test(sample);
-  const hasPostCanvassOverride = POST_CANVASS_OVERRIDE.test(sample);
+  const hasPostCanvassOverride =
+    POST_CANVASS_OVERRIDE.test(sample) ||
+    (/\bofficial\s+results\b/iu.test(sample) && /\bcumulative\s+results\s+report\b/iu.test(sample));
 
   if (hasUnofficial) {
     return { accepted: false, certified: false, reason: 'rejected_unofficial' };
@@ -1248,7 +1250,7 @@ function parseIntCount(token: string): number {
 }
 
 const REPORT_BOILERPLATE_RE =
-  /^(?:Summary\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Precinct\s+Summary\b|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+Results)|Certified\s+(?:Official|Final|Canvass|Results)(?:\s+\d{1,2}\/\d{1,2}\/\d{2,4})?|Final\s+Official|Page:?\s+\d+(?:\s+of\s+\d+)?|\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?|Run\s+Time|Run\s+Date|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voters\s+Cast\b|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Precincts\s+Complete|Precincts\s+Partially\s+Reported|Precincts\s+Voters\s+Counted|Election\s+Day\s+Precincts\s+Reporting|Absentee\s*\/\s*Early\s+Precincts\s+Reporting|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b)/iu;
+  /^(?:Summary\s+Results\s+Report|Cumulative\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Precinct\s+Summary\b|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+Results)|Certified\s+(?:Official|Final|Canvass|Results)(?:\s+\d{1,2}\/\d{1,2}\/\d{2,4})?|Final\s+Official|Page:?\s+\d+(?:\s+of\s+\d+)?|\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?|Run\s+Time|Run\s+Date|Last\s+Updated:|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voters\s+Cast\b|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Precincts\s+Complete|Precincts\s+Partially\s+Reported|Precincts\s+Voters\s+Counted|Election\s+Day\s+Precincts\s+Reporting|Absentee\s*\/\s*Early\s+Precincts\s+Reporting|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b|[A-Z]{2}\s+[A-Za-z .'-]+\s+\d{6}\s+(?:General|Primary|Special)\s+Election\S*|(?:20\d{2}\s+)?(?:General|Primary|Special)\s+Election\s+\d+\s+Last\s+Updated:.*|[A-Za-z .'-]+\s+County\s+20\d{2}\s+(?:General|Primary|Special)\s+Election.*Summary\s+Results\s+Report)/iu;
 
 const PAGE_FOOTER_RE =
   /^(?:.*\b\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}\b.*\b(?:Page:?\s+)?\d+\s+of\s+\d+|Page:?\s*\d+\s+of\s+\d+\s+\d{1,2}\/\d{1,2}\/\d{2,4}.*|.*-\s*(?:Page:?\s+)?\d+\s+of\s+\d+|\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?(?:\s+[A-Z]{2,4})?|\d+\s+of\s+\d+\s*=\s*[\d.]+%\s*\d{1,2}\/\d{1,2}\/\d{2,4})$/iu;
@@ -1268,7 +1270,7 @@ const DATE_LINE_RE =
   /^(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/iu;
 
 const ELECTION_HEADER_LINE_RE =
-  /^(?:(?:(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4}\s+)?(?:20\d{2}\s+)?(?:General|Primary|Special|Regular|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Regular|Municipal|Consolidated)\s+Election.*)$/iu;
+  /^(?:(?:(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s*\d{4}\s+)?(?:20\d{2}\s+)?(?:General|Primary|Special|Regular|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d{2}\s+(?:General|Primary|Special|Regular|Municipal|Consolidated|Runoff)\s+Election.*|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Regular|Municipal|Consolidated)\s+Election.*)$/iu;
 
 const COLUMN_HEADER_RE =
   /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total(?:\s+Votes)?|VOTE\s*%|Vote\s*%|Pct\.?|%|Votes?|Election(?:\s+Day(?:\s+Voting)?)?|Day|Early(?:\s+Voting)?|Voting|Absentee(?:\s+Voting)?|Pre-?Process(?:\s+[A-Z])?|AVCB|Mail(?:-In)?|Provision(?:al)?|al|Question(?:ed)?|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
@@ -2989,7 +2991,7 @@ export function parseCountyCanvassLines(
       PAGE_FOOTER_RE.test(line) ||
       DATE_LINE_RE.test(line) ||
       ELECTION_HEADER_LINE_RE.test(line) ||
-      (state.open === null && pendingHeading.length === 0 && COUNTY_LOCATION_HEADER_RE.test(line))
+      COUNTY_LOCATION_HEADER_RE.test(line)
     ) {
       continue;
     }

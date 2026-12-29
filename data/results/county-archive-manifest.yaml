@@ -3896,7 +3896,7 @@
   format: pdf
   archive_path: '2026/general/Adair MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Andrew County'
   unit_key: census:208591
@@ -3907,7 +3907,7 @@
   format: pdf
   archive_path: '2026/general/Andrew MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Atchison County'
   unit_key: census:107549
@@ -3918,7 +3918,7 @@
   format: pdf
   archive_path: '2026/general/Atchison MO Certified Results Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Audrain County'
   unit_key: census:129423
@@ -3929,7 +3929,7 @@
   format: pdf
   archive_path: '2026/general/Audrain MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Barry County'
   unit_key: census:168724
@@ -3940,7 +3940,7 @@
   format: pdf
   archive_path: '2026/general/Barry MO Official General Election Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Bates County'
   unit_key: census:107551
@@ -3951,7 +3951,7 @@
   format: pdf
   archive_path: '2026/general/Bates MO November 3 2026 General Election Official Results.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Benton County'
   unit_key: census:208592
@@ -3962,7 +3962,7 @@
   format: pdf
   archive_path: '2026/general/Benton MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Boone County'
   unit_key: census:129424
@@ -3973,7 +3973,7 @@
   format: csv
   archive_path: '2026/general/Boone MO 20261103PGN.csv'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Buchanan County'
   unit_key: census:168726
@@ -3982,9 +3982,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: csv
-  archive_path: '2026/general/Buchanan MO Contest Turnout 11.03.26.csv'
-  name_hint: needs_header_check
-  commit_sha: null
+  archive_path: '2026/general/Buchanan MO Official Results 11.03.26.csv'
+  name_hint: official
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Butler County'
   unit_key: census:168727
@@ -3995,7 +3995,7 @@
   format: pdf
   archive_path: '2026/general/Butler MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Callaway County'
   unit_key: census:107552
@@ -4006,7 +4006,7 @@
   format: pdf
   archive_path: '2026/general/Callaway MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Camden County'
   unit_key: census:208593
@@ -4017,7 +4017,7 @@
   format: pdf
   archive_path: '2026/general/Camden MO Election Summary Final Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Cape Girardeau County'
   unit_key: census:168728
@@ -4026,9 +4026,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: csv
-  archive_path: '2026/general/Cape Girardeau MO Contest Turnout 11.03.26.csv'
-  name_hint: needs_header_check
-  commit_sha: null
+  archive_path: '2026/general/Cape Girardeau MO Official Results 11.03.26.csv'
+  name_hint: official
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Carroll County'
   unit_key: census:129426
@@ -4039,7 +4039,7 @@
   format: pdf
   archive_path: '2026/general/Carroll MO Official Results by Precinct 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Cass County'
   unit_key: census:168729
@@ -4050,7 +4050,7 @@
   format: pdf
   archive_path: '2026/general/Cass MO Election Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Cedar County'
   unit_key: census:204813
@@ -4061,7 +4061,7 @@
   format: pdf
   archive_path: '2026/general/Cedar MO Official Election Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Chariton County'
   unit_key: census:202054
@@ -4072,7 +4072,7 @@
   format: pdf
   archive_path: '2026/general/Chariton MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Christian County'
   unit_key: census:193623
@@ -4083,7 +4083,7 @@
   format: pdf
   archive_path: '2026/general/Christian MO Election Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Clay County'
   unit_key: census:190659
@@ -4091,10 +4091,10 @@
   election_date: 2026-11-03
   election_dir: 2026/general
   entry_kind: file
-  format: xlsx
-  archive_path: '2026/general/Clay MO Contest Precinct Results Official 11.03.26.xlsx'
+  format: pdf
+  archive_path: '2026/general/Clay MO Summary Results Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Clinton County'
   unit_key: census:225525
@@ -4105,7 +4105,7 @@
   format: pdf
   archive_path: '2026/general/Clinton MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Cole County'
   unit_key: census:168731
@@ -4116,7 +4116,7 @@
   format: pdf
   archive_path: '2026/general/Cole MO November 3 2026 Cumulative.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Daviess County'
   unit_key: census:129428
@@ -4127,7 +4127,7 @@
   format: pdf
   archive_path: '2026/general/Daviess MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Dent County'
   unit_key: census:129429
@@ -4138,7 +4138,7 @@
   format: pdf
   archive_path: '2026/general/Dent MO Final Results 11.03.26.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Dunklin County'
   unit_key: census:129430
@@ -4149,7 +4149,7 @@
   format: csv
   archive_path: '2026/general/Dunklin MO Certified Results 11.03.26.csv'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Greene County'
   unit_key: census:168735
@@ -4160,7 +4160,7 @@
   format: pdf
   archive_path: '2026/general/Greene MO Election Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Hickory County'
   unit_key: census:202055
@@ -4171,7 +4171,7 @@
   format: pdf
   archive_path: '2026/general/Hickory MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Holt County'
   unit_key: census:168738
@@ -4182,7 +4182,7 @@
   format: pdf
   archive_path: '2026/general/Holt MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Howard County'
   unit_key: census:168739
@@ -4191,9 +4191,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Howard MO Precinct Official Results 11.03.26.pdf'
+  archive_path: '2026/general/Howard MO Total Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Iron County'
   unit_key: census:168740
@@ -4204,7 +4204,7 @@
   format: pdf
   archive_path: '2026/general/Iron MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Jackson County'
   unit_key: census:168741
@@ -4215,7 +4215,7 @@
   format: pdf
   archive_path: '2026/general/Jackson MO SOVC Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Jasper County'
   unit_key: census:168742
@@ -4226,7 +4226,7 @@
   format: pdf
   archive_path: '2026/general/Jasper MO official results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Jefferson County'
   unit_key: census:107559
@@ -4235,9 +4235,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Jefferson MO Certification of Election Results Official 11.03.26.pdf'
+  archive_path: '2026/general/Jefferson MO General Election Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Johnson County'
   unit_key: census:129434
@@ -4246,9 +4246,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Johnson MO Certified Totals by Precinct Official 11.03.26.pdf'
+  archive_path: '2026/general/Johnson MO County Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Knox County'
   unit_key: census:168743
@@ -4257,9 +4257,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Knox MO ABSENTEE Official Summary 11.03.26.pdf'
+  archive_path: '2026/general/Knox MO ALL Official Summary 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Laclede County'
   unit_key: census:168744
@@ -4270,7 +4270,7 @@
   format: pdf
   archive_path: '2026/general/Laclede MO Accumulative Results 11.03.26.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Lafayette County'
   unit_key: census:107562
@@ -4279,9 +4279,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Lafayette MO Absentee Official 11.03.26.pdf'
+  archive_path: '2026/general/Lafayette MO Countywide Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Lawrence County'
   unit_key: census:129435
@@ -4290,9 +4290,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Lawrence MO November 2026 Precincts 11.03.26.pdf'
+  archive_path: '2026/general/Lawrence MO November 2026 Summary 11.03.26.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Lincoln County'
   unit_key: census:168746
@@ -4303,7 +4303,7 @@
   format: json
   archive_path: '2026/general/Lincoln MO Election Summary 11.03.26.json'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Marion County'
   unit_key: census:190661
@@ -4314,7 +4314,7 @@
   format: pdf
   archive_path: '2026/general/Marion MO November 3 2026 General Election Results 11.03.26.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'McDonald County'
   unit_key: census:168748
@@ -4325,7 +4325,7 @@
   format: pdf
   archive_path: '2026/general/McDonald MO Official Results 11-03-2026 General Election.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Morgan County'
   unit_key: census:129438
@@ -4334,9 +4334,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Morgan MO Absentee Official Results 11.03.26.pdf'
+  archive_path: '2026/general/Morgan MO Overall Election Summary Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Nodaway County'
   unit_key: census:129439
@@ -4345,9 +4345,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Nodaway MO Absentee Official Results 11.03.26.pdf'
+  archive_path: '2026/general/Nodaway MO All Precincts Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Osage County'
   unit_key: census:168757
@@ -4356,9 +4356,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Osage MO Absentee 11.03.26.pdf'
-  name_hint: needs_header_check
-  commit_sha: null
+  archive_path: '2026/general/Osage MO Countywide Official 11.03.26.pdf'
+  name_hint: official
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Pemiscot County'
   unit_key: census:129440
@@ -4369,7 +4369,7 @@
   format: pdf
   archive_path: '2026/general/Pemiscot MO November 3 2026 General Election Official Results.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Perry County'
   unit_key: census:186216
@@ -4380,7 +4380,7 @@
   format: pdf
   archive_path: '2026/general/Perry MO Official Statement of Votes Cast General Election 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Phelps County'
   unit_key: census:168760
@@ -4389,9 +4389,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Phelps MO Absentee Official 11.03.26.pdf'
+  archive_path: '2026/general/Phelps MO Cumulative Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Pike County'
   unit_key: census:168761
@@ -4400,9 +4400,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Pike MO Official Results Absentee 11.03.26.pdf'
+  archive_path: '2026/general/Pike MO Official Results Countywide Summary 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Platte County'
   unit_key: census:129441
@@ -4413,7 +4413,7 @@
   format: pdf
   archive_path: '2026/general/Platte MO 11032026 Official.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Polk County'
   unit_key: census:168762
@@ -4424,7 +4424,7 @@
   format: pdf
   archive_path: '2026/general/Polk MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Pulaski County'
   unit_key: census:168763
@@ -4433,9 +4433,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Pulaski MO Absentee 11.03.26.pdf'
+  archive_path: '2026/general/Pulaski MO Countywide 11.03.26.pdf'
   name_hint: needs_header_check
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Ralls County'
   unit_key: census:129442
@@ -4446,7 +4446,7 @@
   format: pdf
   archive_path: '2026/general/Ralls MO Official Results per Precinct 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Randolph County'
   unit_key: census:168764
@@ -4457,7 +4457,7 @@
   format: pdf
   archive_path: '2026/general/Randolph MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Ray County'
   unit_key: census:168765
@@ -4468,7 +4468,7 @@
   format: pdf
   archive_path: '2026/general/Ray MO Election Summary Report Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Saline County'
   unit_key: census:186218
@@ -4479,7 +4479,7 @@
   format: pdf
   archive_path: '2026/general/Saline MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Scotland County'
   unit_key: census:168770
@@ -4490,7 +4490,7 @@
   format: pdf
   archive_path: '2026/general/Scotland MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Scott County'
   unit_key: census:129444
@@ -4501,7 +4501,7 @@
   format: pdf
   archive_path: '2026/general/Scott MO Election Summary and SOVC Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'St. Charles County'
   unit_key: census:194522
@@ -4512,7 +4512,7 @@
   format: pdf
   archive_path: '2026/general/St Charles MO Statement of Votes Cast Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'St. Francois County'
   unit_key: census:129443
@@ -4523,7 +4523,7 @@
   format: pdf
   archive_path: '2026/general/St Francois MO Official Election Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'St. Louis County'
   unit_key: census:168767
@@ -4532,9 +4532,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/St Louis County MO Canvass Results Precinct Official 11.03.26.pdf'
+  archive_path: '2026/general/St Louis County MO Cumulative Results Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Ste. Genevieve County'
   unit_key: census:168768
@@ -4545,7 +4545,7 @@
   format: pdf
   archive_path: '2026/general/Ste Genevieve MO Statement of Votes Cast Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Stoddard County'
   unit_key: census:129445
@@ -4556,7 +4556,7 @@
   format: pdf
   archive_path: '2026/general/Stoddard MO Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Stone County'
   unit_key: census:168771
@@ -4565,9 +4565,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Stone MO Official Results SOVC Report 11.03.26.pdf'
+  archive_path: '2026/general/Stone MO Official Results Summary Report 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Vernon County'
   unit_key: census:107575
@@ -4578,7 +4578,7 @@
   format: pdf
   archive_path: '2026/general/Vernon MO Official Canvass 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Warren County'
   unit_key: census:168774
@@ -4587,9 +4587,9 @@
   election_dir: 2026/general
   entry_kind: file
   format: pdf
-  archive_path: '2026/general/Warren MO Absentee Official 11.03.26.pdf'
+  archive_path: '2026/general/Warren MO Final Summary Official 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Washington County'
   unit_key: census:168775
@@ -4600,7 +4600,7 @@
   format: pdf
   archive_path: '2026/general/Washington MO Certified Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: MO
   county: 'Webster County'
   unit_key: census:193626
@@ -4611,7 +4611,7 @@
   format: pdf
   archive_path: '2026/general/Webster MO Final Official Results 11.03.26.pdf'
   name_hint: official
-  commit_sha: null
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
 - state: NE
   county: 'Adams County'
   unit_key: census:108352

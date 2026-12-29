@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { readMeFromCache } from '@/features/system';
+import { adoptMe, readMeFromCache } from '@/features/system';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { PlatformError } from '@/platform/shared';
@@ -44,6 +44,35 @@ describe('startSession', () => {
     expect(sessionFake.calls).toEqual([{ op: 'adopt', hasToken: true }]);
     expect(readMeFromCache(client)).toEqual(info.me);
     expect(getSessionPresence()).toBe('present');
+  });
+
+  it('clears what somebody else left before the next person is taken up', async () => {
+    const client = queryClient.get();
+    adoptMe(client, fixtureMe({ id: '01890000-0000-7000-8000-000000009902', handle: 'test_gone' }));
+    setSessionPresence('present');
+    const info = fixtureSessionInfo();
+    await expect(startSession(info, client)).resolves.toBe('started');
+    expect(sessionFake.calls).toEqual([
+      { op: 'endLocal', reason: 'replaced' },
+      { op: 'adopt', hasToken: true },
+    ]);
+    expect(readMeFromCache(client)).toEqual(info.me);
+    expect(getSessionPresence()).toBe('present');
+  });
+
+  it('loads everything anew where it was never known who was here', async () => {
+    const client = queryClient.get();
+    client.setQueryData(['fixture'], 'somebody else may have asked for it');
+    const info = fixtureSessionInfo();
+    await expect(startSession(info, client)).resolves.toBe('started');
+    expect(client.getQueryData(['fixture'])).toBeUndefined();
+    expect(readMeFromCache(client)).toEqual(info.me);
+
+    // The same person proving again who they are loses nothing.
+    client.setQueryData(['fixture'], 'theirs');
+    await expect(startSession(info, client)).resolves.toBe('started');
+    expect(client.getQueryData(['fixture'])).toBe('theirs');
+    expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
   });
 
   it('changes nothing when the token cannot be stored', async () => {

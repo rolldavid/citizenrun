@@ -1,4 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
+import { loadOfficePageWords } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -21,13 +22,13 @@ let loaded: OfficePageParts | null = null;
 let loading: Promise<OfficePageParts> | null = null;
 
 /**
- * Loads what draws a loaded office, once. The screen asks for it as it mounts, beside the office's
- * own request, so the office's route carries its frame and its loading blocks on its first load
- * and none of the page's parts (D-1058). A try that fails is forgotten, so the next one asks again.
+ * Loads what draws a loaded office and the words its parts say, once. The screen asks for it as it
+ * mounts, beside the office's own request, so the office's route carries its frame and its loading
+ * blocks on its first load and none of the page's parts (D-1058). A try that fails is forgotten, so the next one asks again.
  */
 export function loadOfficePage(): Promise<OfficePageParts> {
-  loading ??= import('./office-page')
-    .then((parts) => {
+  loading ??= Promise.all([import('./office-page'), loadOfficePageWords()])
+    .then(([parts]) => {
       loaded = parts;
       return parts;
     })

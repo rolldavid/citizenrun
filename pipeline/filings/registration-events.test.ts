@@ -90,6 +90,7 @@ function makePointer(overrides: {
     kind,
     previous_change_sha256: kind === 'new' ? null : HASH_A,
     change_sha256: kind === 'gone' ? null : (overrides.change_sha256 ?? HASH_B),
+    previous_text_sha256: null,
     text_sha256: kind === 'gone' ? null : (overrides.text_sha256 ?? HASH_C),
     observed_at: overrides.observed_at ?? '2027-01-10T08:00:00.000Z',
     previous_checked_at: kind === 'new' ? null : '2027-01-09T08:00:00.000Z',

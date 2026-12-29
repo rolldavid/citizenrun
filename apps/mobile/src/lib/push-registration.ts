@@ -5,6 +5,8 @@ import { AppState } from 'react-native';
 import { push } from '@/platform/push';
 import type { PushErrorCode } from '@/platform/push';
 
+import { holdSession } from './session-generation';
+
 export type PushRegistrationResult =
   | { kind: 'sent' }
   | { kind: 'not_sent'; reason: 'denied' | 'unsupported' | PushErrorCode }
@@ -33,7 +35,10 @@ function subscribeLastResult(listener: () => void): () => void {
 // D-173, D-195. The token lives only in this call's local variable and goes only into E-ME-15's body
 // (D-401); a failure is never logged or shown, and the next foreground tries again.
 async function attempt(): Promise<PushRegistrationResult> {
+  const isSameSession = holdSession();
   const registration = await push.register();
+  // Whoever has signed in since makes a call of their own.
+  if (!isSameSession()) return { kind: 'send_failed' };
   switch (registration.kind) {
     case 'registered':
       try {

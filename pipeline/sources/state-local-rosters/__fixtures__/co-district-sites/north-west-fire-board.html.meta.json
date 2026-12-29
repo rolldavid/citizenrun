@@ -1,0 +1,11 @@
+{
+  "url": "https://www.nwfpd.org/board-members",
+  "fetchedAt": "2026-12-27T11:54:00.758Z",
+  "sha256": "de1745a84bc7526bfc2617c47a659ef2217980c1c125e052cdc00d29d0827363",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "55016e4b47ec6e0db5f11ceaa5810b6851de3177c635f4e8c88b3f43e1ae4ce8",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

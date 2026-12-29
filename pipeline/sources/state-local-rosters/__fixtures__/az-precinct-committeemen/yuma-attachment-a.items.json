@@ -1,0 +1,2087 @@
+{
+  "pages": [
+    [
+      {
+        "x": 48,
+        "y": 741,
+        "str": "DEMOCRATIC PRECINCT COMMITTEEMEN",
+        "width": 228
+      },
+      {
+        "x": 103,
+        "y": 719,
+        "str": "2026 Primary Election",
+        "width": 118
+      },
+      {
+        "x": 68,
+        "y": 694,
+        "str": "Term expires on October 1, 2028",
+        "width": 188
+      },
+      {
+        "x": 49,
+        "y": 670,
+        "str": "PRECINCT",
+        "width": 55
+      },
+      {
+        "x": 186,
+        "y": 670,
+        "str": "NAME",
+        "width": 32
+      },
+      {
+        "x": 49,
+        "y": 651,
+        "str": "Precinct 3",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 637,
+        "str": "9 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 651,
+        "str": "Michele Watts",
+        "width": 73
+      },
+      {
+        "x": 122,
+        "y": 636,
+        "str": "Florence Ezell",
+        "width": 72
+      },
+      {
+        "x": 49,
+        "y": 621,
+        "str": "Precinct 4",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 607,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 614,
+        "str": "Emilia Cortez",
+        "width": 69
+      },
+      {
+        "x": 49,
+        "y": 591,
+        "str": "Precinct 6",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 577,
+        "str": "4 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 591,
+        "str": "Tymmi Woods",
+        "width": 73
+      },
+      {
+        "x": 122,
+        "y": 576,
+        "str": "Rina Wojcik",
+        "width": 60
+      },
+      {
+        "x": 49,
+        "y": 561,
+        "str": "Precinct 8",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 546,
+        "str": "7 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 554,
+        "str": "Pamela Walsma",
+        "width": 84
+      },
+      {
+        "x": 49,
+        "y": 516,
+        "str": "Precinct 9",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 501,
+        "str": "7 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 531,
+        "str": "Jeanne Glover",
+        "width": 72
+      },
+      {
+        "x": 122,
+        "y": 516,
+        "str": "Sherwood Glover",
+        "width": 89
+      },
+      {
+        "x": 122,
+        "y": 501,
+        "str": "Elva Irene Juarez",
+        "width": 85
+      },
+      {
+        "x": 122,
+        "y": 486,
+        "str": "George Cordova",
+        "width": 84
+      },
+      {
+        "x": 46,
+        "y": 471,
+        "str": "Precinct 10",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 456,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 471,
+        "str": "Jhanitzel Bogarin Acevedo",
+        "width": 134
+      },
+      {
+        "x": 122,
+        "y": 456,
+        "str": "Sandra Villarruel",
+        "width": 86
+      },
+      {
+        "x": 46,
+        "y": 440,
+        "str": "Precinct 11",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 426,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 440,
+        "str": "Veronica Agramont",
+        "width": 98
+      },
+      {
+        "x": 122,
+        "y": 425,
+        "str": "Jaime Cuevas",
+        "width": 71
+      },
+      {
+        "x": 46,
+        "y": 380,
+        "str": "Precinct 12",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 365,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 410,
+        "str": "Isaac Navarrete",
+        "width": 81
+      },
+      {
+        "x": 122,
+        "y": 395,
+        "str": "Mary Barkley",
+        "width": 66
+      },
+      {
+        "x": 122,
+        "y": 380,
+        "str": "Yolonda Lynn Daily",
+        "width": 97
+      },
+      {
+        "x": 122,
+        "y": 365,
+        "str": "Lisa Lott",
+        "width": 44
+      },
+      {
+        "x": 122,
+        "y": 350,
+        "str": "Scott Israels",
+        "width": 64
+      },
+      {
+        "x": 122,
+        "y": 334,
+        "str": "Susan Israels",
+        "width": 69
+      },
+      {
+        "x": 46,
+        "y": 281,
+        "str": "Precinct 13",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 267,
+        "str": "7 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 319,
+        "str": "Charlene Fernandez",
+        "width": 104
+      },
+      {
+        "x": 122,
+        "y": 304,
+        "str": "Nancy Meister",
+        "width": 74
+      },
+      {
+        "x": 122,
+        "y": 289,
+        "str": "Moses Moreno",
+        "width": 76
+      },
+      {
+        "x": 122,
+        "y": 274,
+        "str": "Michael J. Pancrazi",
+        "width": 97
+      },
+      {
+        "x": 122,
+        "y": 259,
+        "str": "Lynne Pancrazi",
+        "width": 77
+      },
+      {
+        "x": 122,
+        "y": 243,
+        "str": "Angela Moreno",
+        "width": 77
+      },
+      {
+        "x": 122,
+        "y": 228,
+        "str": "Carol Smith",
+        "width": 61
+      },
+      {
+        "x": 46,
+        "y": 213,
+        "str": "Precinct 16",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 199,
+        "str": "4 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 213,
+        "str": "Mark Newton",
+        "width": 69
+      },
+      {
+        "x": 122,
+        "y": 198,
+        "str": "Alejandro Bejarano",
+        "width": 98
+      },
+      {
+        "x": 46,
+        "y": 183,
+        "str": "Precinct 17",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 168,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 176,
+        "str": "Amanda Aguirre",
+        "width": 83
+      },
+      {
+        "x": 46,
+        "y": 138,
+        "str": "Precinct 19",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 123,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 153,
+        "str": "Nicolas Toledo",
+        "width": 76
+      },
+      {
+        "x": 122,
+        "y": 138,
+        "str": "Rachael Barkley",
+        "width": 83
+      },
+      {
+        "x": 122,
+        "y": 123,
+        "str": "Victor Calderon",
+        "width": 81
+      },
+      {
+        "x": 122,
+        "y": 108,
+        "str": "Jon Smith",
+        "width": 50
+      },
+      {
+        "x": 46,
+        "y": 92,
+        "str": "Precinct 21",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 78,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 93,
+        "str": "Michael Lundy",
+        "width": 75
+      },
+      {
+        "x": 122,
+        "y": 77,
+        "str": "Thelma Lundy",
+        "width": 72
+      },
+      {
+        "x": 46,
+        "y": 62,
+        "str": "Precinct 23",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 48,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 62,
+        "str": "Gary Jones",
+        "width": 56
+      },
+      {
+        "x": 122,
+        "y": 47,
+        "str": "Marisela Peynado",
+        "width": 91
+      },
+      {
+        "x": 334,
+        "y": 736,
+        "str": "Precinct 24",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 722,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 744,
+        "str": "Karla Gommel",
+        "width": 74
+      },
+      {
+        "x": 410,
+        "y": 729,
+        "str": "Beth Masse",
+        "width": 60
+      },
+      {
+        "x": 410,
+        "y": 714,
+        "str": "Yailin Munoz",
+        "width": 64
+      },
+      {
+        "x": 334,
+        "y": 699,
+        "str": "Precinct 26",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 684,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 699,
+        "str": "Teri Koenig",
+        "width": 55
+      },
+      {
+        "x": 410,
+        "y": 684,
+        "str": "Karl Koenig",
+        "width": 57
+      },
+      {
+        "x": 334,
+        "y": 669,
+        "str": "Precinct 27",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 654,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 661,
+        "str": "Xanthe Bullard",
+        "width": 76
+      },
+      {
+        "x": 334,
+        "y": 631,
+        "str": "Precinct 29",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 616,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 639,
+        "str": "Heather I. Price",
+        "width": 80
+      },
+      {
+        "x": 410,
+        "y": 624,
+        "str": "Araceli Aquino-Valdez",
+        "width": 113
+      },
+      {
+        "x": 410,
+        "y": 608,
+        "str": "Barbara Khatoun",
+        "width": 86
+      },
+      {
+        "x": 334,
+        "y": 585,
+        "str": "Precinct 32",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 571,
+        "str": "4 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 593,
+        "str": "Blenda Dale",
+        "width": 63
+      },
+      {
+        "x": 410,
+        "y": 578,
+        "str": "Karen Watts",
+        "width": 62
+      },
+      {
+        "x": 410,
+        "y": 563,
+        "str": "Scott Kleinhesselink",
+        "width": 105
+      },
+      {
+        "x": 334,
+        "y": 548,
+        "str": "Precinct 34",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 533,
+        "str": "2 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 540,
+        "str": "Fernando (Fernie) Quiroz",
+        "width": 128
+      },
+      {
+        "x": 334,
+        "y": 472,
+        "str": "Precinct 35",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 458,
+        "str": "9 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 518,
+        "str": "Linnette Corrales",
+        "width": 89
+      },
+      {
+        "x": 410,
+        "y": 503,
+        "str": "Zahid Plantillas",
+        "width": 79
+      },
+      {
+        "x": 410,
+        "y": 488,
+        "str": "Maria Arreola",
+        "width": 69
+      },
+      {
+        "x": 410,
+        "y": 473,
+        "str": "Luisa \" La Maestra\" Arreola",
+        "width": 138
+      },
+      {
+        "x": 410,
+        "y": 457,
+        "str": "Nancy Ceballos",
+        "width": 82
+      },
+      {
+        "x": 410,
+        "y": 442,
+        "str": "Luis E. Cabrera",
+        "width": 78
+      },
+      {
+        "x": 410,
+        "y": 427,
+        "str": "Lizeth Servin",
+        "width": 66
+      },
+      {
+        "x": 410,
+        "y": 412,
+        "str": "Rosa I. Toledo",
+        "width": 72
+      },
+      {
+        "x": 334,
+        "y": 397,
+        "str": "Precinct 36",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 382,
+        "str": "4 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 397,
+        "str": "Wynnie Ortega",
+        "width": 76
+      },
+      {
+        "x": 410,
+        "y": 382,
+        "str": "Ermila Vera",
+        "width": 59
+      },
+      {
+        "x": 334,
+        "y": 321,
+        "str": "Precinct 37",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 306,
+        "str": "12 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 366,
+        "str": "Gerardo Anaya",
+        "width": 76
+      },
+      {
+        "x": 410,
+        "y": 351,
+        "str": "Gladys Anaya",
+        "width": 70
+      },
+      {
+        "x": 410,
+        "y": 336,
+        "str": "Antonio Porchas",
+        "width": 85
+      },
+      {
+        "x": 410,
+        "y": 321,
+        "str": "Rosa Elva Heredia",
+        "width": 93
+      },
+      {
+        "x": 410,
+        "y": 306,
+        "str": "Ines Gonzalez",
+        "width": 72
+      },
+      {
+        "x": 410,
+        "y": 291,
+        "str": "Vicky Anaya",
+        "width": 62
+      },
+      {
+        "x": 410,
+        "y": 276,
+        "str": "Gema Felix",
+        "width": 58
+      },
+      {
+        "x": 410,
+        "y": 261,
+        "str": "Martin Porchas",
+        "width": 78
+      },
+      {
+        "x": 334,
+        "y": 237,
+        "str": "Precinct 38",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 223,
+        "str": "11 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 245,
+        "str": "Roxanne Barley",
+        "width": 80
+      },
+      {
+        "x": 410,
+        "y": 230,
+        "str": "Maria de Jesus Porchas",
+        "width": 120
+      },
+      {
+        "x": 410,
+        "y": 215,
+        "str": "Jorge Lozano",
+        "width": 66
+      },
+      {
+        "x": 256,
+        "y": 773,
+        "str": "ATTACHMENT A",
+        "width": 105
+      }
+    ],
+    [
+      {
+        "x": 46,
+        "y": 661,
+        "str": "Precinct 39",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 646,
+        "str": "13 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 744,
+        "str": "Mark Concha",
+        "width": 69
+      },
+      {
+        "x": 122,
+        "y": 729,
+        "str": "Nieves Riedel",
+        "width": 70
+      },
+      {
+        "x": 122,
+        "y": 714,
+        "str": "Lizbeth Vasquez",
+        "width": 83
+      },
+      {
+        "x": 122,
+        "y": 699,
+        "str": "Maria \"La Consejera\" Guzman",
+        "width": 154
+      },
+      {
+        "x": 122,
+        "y": 684,
+        "str": "Juana Toledo",
+        "width": 67
+      },
+      {
+        "x": 122,
+        "y": 669,
+        "str": "Florentino R Toledo",
+        "width": 99
+      },
+      {
+        "x": 122,
+        "y": 653,
+        "str": "Maria del Rosario Laguna",
+        "width": 130
+      },
+      {
+        "x": 122,
+        "y": 638,
+        "str": "Glenn Gimbut",
+        "width": 73
+      },
+      {
+        "x": 122,
+        "y": 623,
+        "str": "Marco Reyes",
+        "width": 66
+      },
+      {
+        "x": 122,
+        "y": 608,
+        "str": "Matias Rosales",
+        "width": 78
+      },
+      {
+        "x": 122,
+        "y": 593,
+        "str": "Carolina Serrano Rosales",
+        "width": 131
+      },
+      {
+        "x": 122,
+        "y": 578,
+        "str": "Patricia Toledo",
+        "width": 76
+      },
+      {
+        "x": 122,
+        "y": 562,
+        "str": "Rocio Bustamante R",
+        "width": 105
+      },
+      {
+        "x": 46,
+        "y": 532,
+        "str": "Precinct 40",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 517,
+        "str": "13 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 547,
+        "str": "Dafne Moreno",
+        "width": 73
+      },
+      {
+        "x": 122,
+        "y": 532,
+        "str": "Jafet Munoz",
+        "width": 61
+      },
+      {
+        "x": 122,
+        "y": 517,
+        "str": "Nicole Quezada",
+        "width": 82
+      },
+      {
+        "x": 122,
+        "y": 502,
+        "str": "Liban Arce",
+        "width": 55
+      },
+      {
+        "x": 46,
+        "y": 411,
+        "str": "Precinct 41",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 396,
+        "str": "14 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 487,
+        "str": "Jonathan Valencia",
+        "width": 94
+      },
+      {
+        "x": 122,
+        "y": 472,
+        "str": "Maria Torres",
+        "width": 63
+      },
+      {
+        "x": 122,
+        "y": 456,
+        "str": "Rafael Torres",
+        "width": 67
+      },
+      {
+        "x": 122,
+        "y": 441,
+        "str": "Brenda Gonzalez",
+        "width": 87
+      },
+      {
+        "x": 122,
+        "y": 426,
+        "str": "Maria Cruz Porchas",
+        "width": 100
+      },
+      {
+        "x": 122,
+        "y": 411,
+        "str": "Javier Vargas",
+        "width": 66
+      },
+      {
+        "x": 122,
+        "y": 396,
+        "str": "Briseida Morales Gonzales",
+        "width": 137
+      },
+      {
+        "x": 122,
+        "y": 381,
+        "str": "Cecilia Torres",
+        "width": 70
+      },
+      {
+        "x": 122,
+        "y": 366,
+        "str": "Luz I Ortega",
+        "width": 61
+      },
+      {
+        "x": 122,
+        "y": 350,
+        "str": "Martina M. Lopez",
+        "width": 88
+      },
+      {
+        "x": 122,
+        "y": 335,
+        "str": "Juana Avila",
+        "width": 57
+      },
+      {
+        "x": 122,
+        "y": 320,
+        "str": "Alfonso Avila",
+        "width": 66
+      },
+      {
+        "x": 46,
+        "y": 282,
+        "str": "Precinct 42",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 267,
+        "str": "11 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 305,
+        "str": "Alondra Minerva Moreno",
+        "width": 126
+      },
+      {
+        "x": 122,
+        "y": 290,
+        "str": "Berenice Buenrostro",
+        "width": 106
+      },
+      {
+        "x": 122,
+        "y": 275,
+        "str": "Eva Garcia",
+        "width": 55
+      },
+      {
+        "x": 122,
+        "y": 259,
+        "str": "Joshua D Melgoza",
+        "width": 92
+      },
+      {
+        "x": 122,
+        "y": 244,
+        "str": "Jose A Ponce",
+        "width": 67
+      }
+    ],
+    [
+      {
+        "x": 50,
+        "y": 741,
+        "str": "LIBERTARIAN PRECINCT COMMITTEEMEN",
+        "width": 225
+      },
+      {
+        "x": 103,
+        "y": 719,
+        "str": "2026 Primary Election",
+        "width": 118
+      },
+      {
+        "x": 68,
+        "y": 694,
+        "str": "Term expires on October 1, 2028",
+        "width": 188
+      },
+      {
+        "x": 49,
+        "y": 670,
+        "str": "PRECINCT",
+        "width": 55
+      },
+      {
+        "x": 186,
+        "y": 670,
+        "str": "NAME",
+        "width": 32
+      },
+      {
+        "x": 49,
+        "y": 651,
+        "str": "Precinct 8",
+        "width": 55
+      },
+      {
+        "x": 60,
+        "y": 637,
+        "str": "1 Seat",
+        "width": 34
+      },
+      {
+        "x": 122,
+        "y": 644,
+        "str": "John Manning",
+        "width": 71
+      },
+      {
+        "x": 46,
+        "y": 622,
+        "str": "Precinct 19",
+        "width": 61
+      },
+      {
+        "x": 60,
+        "y": 607,
+        "str": "1 Seat",
+        "width": 34
+      },
+      {
+        "x": 122,
+        "y": 614,
+        "str": "Howard Blitz",
+        "width": 65
+      },
+      {
+        "x": 46,
+        "y": 592,
+        "str": "Precinct 25",
+        "width": 61
+      },
+      {
+        "x": 60,
+        "y": 577,
+        "str": "1 Seat",
+        "width": 34
+      },
+      {
+        "x": 122,
+        "y": 585,
+        "str": "Samuel Hampton",
+        "width": 91
+      },
+      {
+        "x": 46,
+        "y": 562,
+        "str": "Precinct 36",
+        "width": 61
+      },
+      {
+        "x": 60,
+        "y": 547,
+        "str": "1 Seat",
+        "width": 34
+      },
+      {
+        "x": 122,
+        "y": 555,
+        "str": "Layton Pace",
+        "width": 63
+      },
+      {
+        "x": 256,
+        "y": 773,
+        "str": "ATTACHMENT A",
+        "width": 105
+      }
+    ],
+    [
+      {
+        "x": 50,
+        "y": 738,
+        "str": "REPUBLICAN PRECINCT COMMITTEEMEN",
+        "width": 225
+      },
+      {
+        "x": 103,
+        "y": 711,
+        "str": "2026 Primary Election",
+        "width": 118
+      },
+      {
+        "x": 68,
+        "y": 684,
+        "str": "Term expires on October 1, 2028",
+        "width": 188
+      },
+      {
+        "x": 49,
+        "y": 657,
+        "str": "PRECINCT",
+        "width": 55
+      },
+      {
+        "x": 186,
+        "y": 657,
+        "str": "NAME",
+        "width": 32
+      },
+      {
+        "x": 49,
+        "y": 621,
+        "str": "Precinct 6",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 606,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 636,
+        "str": "Jonathan Lines",
+        "width": 77
+      },
+      {
+        "x": 122,
+        "y": 621,
+        "str": "Rosalie P Lines",
+        "width": 78
+      },
+      {
+        "x": 122,
+        "y": 606,
+        "str": "Eileen Dunn",
+        "width": 63
+      },
+      {
+        "x": 122,
+        "y": 591,
+        "str": "Timothy Dunn",
+        "width": 72
+      },
+      {
+        "x": 49,
+        "y": 576,
+        "str": "Precinct 7",
+        "width": 55
+      },
+      {
+        "x": 57,
+        "y": 561,
+        "str": "7 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 568,
+        "str": "Jo Russell",
+        "width": 51
+      },
+      {
+        "x": 46,
+        "y": 546,
+        "str": "Precinct 10",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 531,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 546,
+        "str": "Orlando Vazquez",
+        "width": 87
+      },
+      {
+        "x": 122,
+        "y": 531,
+        "str": "Lizeth Vazquez",
+        "width": 76
+      },
+      {
+        "x": 46,
+        "y": 500,
+        "str": "Precinct 11",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 486,
+        "str": "9 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 516,
+        "str": "Jerry Wallace",
+        "width": 68
+      },
+      {
+        "x": 122,
+        "y": 500,
+        "str": "Melissa Wallace",
+        "width": 84
+      },
+      {
+        "x": 122,
+        "y": 485,
+        "str": "Andrew T Scott",
+        "width": 77
+      },
+      {
+        "x": 122,
+        "y": 470,
+        "str": "Yendi Parker",
+        "width": 63
+      },
+      {
+        "x": 46,
+        "y": 455,
+        "str": "Precinct 12",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 440,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 455,
+        "str": "Maryanna Kizer",
+        "width": 79
+      },
+      {
+        "x": 122,
+        "y": 440,
+        "str": "Carl Kizer",
+        "width": 49
+      },
+      {
+        "x": 46,
+        "y": 394,
+        "str": "Precinct 13",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 379,
+        "str": "7 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 425,
+        "str": "Mary Lou Slater Slater",
+        "width": 113
+      },
+      {
+        "x": 122,
+        "y": 409,
+        "str": "Jimmy Slater",
+        "width": 65
+      },
+      {
+        "x": 122,
+        "y": 394,
+        "str": "Mariah Lemme",
+        "width": 77
+      },
+      {
+        "x": 122,
+        "y": 379,
+        "str": "Robert Greig Ward",
+        "width": 94
+      },
+      {
+        "x": 122,
+        "y": 364,
+        "str": "Connie Uribe",
+        "width": 68
+      },
+      {
+        "x": 122,
+        "y": 349,
+        "str": "Jody Ward",
+        "width": 52
+      },
+      {
+        "x": 46,
+        "y": 326,
+        "str": "Precinct 17",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 311,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 334,
+        "str": "Terre Munk",
+        "width": 56
+      },
+      {
+        "x": 122,
+        "y": 319,
+        "str": "Mark Munk",
+        "width": 57
+      },
+      {
+        "x": 122,
+        "y": 303,
+        "str": "Andrew Rivera",
+        "width": 74
+      },
+      {
+        "x": 46,
+        "y": 288,
+        "str": "Precinct 18",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 274,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 281,
+        "str": "Joshua Pembleton",
+        "width": 95
+      },
+      {
+        "x": 46,
+        "y": 258,
+        "str": "Precinct 19",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 244,
+        "str": "12 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 258,
+        "str": "Eric Jones",
+        "width": 51
+      },
+      {
+        "x": 122,
+        "y": 243,
+        "str": "Kimberly Davis",
+        "width": 77
+      },
+      {
+        "x": 46,
+        "y": 228,
+        "str": "Precinct 20",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 214,
+        "str": "8 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 221,
+        "str": "Cora Lee Schingnitz",
+        "width": 102
+      },
+      {
+        "x": 46,
+        "y": 160,
+        "str": "Precinct 21",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 146,
+        "str": "9 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 198,
+        "str": "Cecil Boelts",
+        "width": 62
+      },
+      {
+        "x": 122,
+        "y": 183,
+        "str": "Diana Crites",
+        "width": 64
+      },
+      {
+        "x": 122,
+        "y": 168,
+        "str": "Shanna Bowman",
+        "width": 87
+      },
+      {
+        "x": 122,
+        "y": 153,
+        "str": "Beth Bowman",
+        "width": 72
+      },
+      {
+        "x": 122,
+        "y": 138,
+        "str": "Neil Bowman",
+        "width": 69
+      },
+      {
+        "x": 122,
+        "y": 123,
+        "str": "Patricia Tennant",
+        "width": 83
+      },
+      {
+        "x": 122,
+        "y": 108,
+        "str": "Lorraine Arney",
+        "width": 74
+      },
+      {
+        "x": 46,
+        "y": 92,
+        "str": "Precinct 23",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 78,
+        "str": "15 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 85,
+        "str": "Rosa Bevington",
+        "width": 80
+      },
+      {
+        "x": 334,
+        "y": 729,
+        "str": "Precinct 25",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 714,
+        "str": "18 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 744,
+        "str": "Chris Tennant",
+        "width": 71
+      },
+      {
+        "x": 410,
+        "y": 729,
+        "str": "Connie Quartuccio",
+        "width": 98
+      },
+      {
+        "x": 410,
+        "y": 714,
+        "str": "Danielle Fletcher",
+        "width": 88
+      },
+      {
+        "x": 410,
+        "y": 699,
+        "str": "Jacob Fletcher",
+        "width": 75
+      },
+      {
+        "x": 334,
+        "y": 592,
+        "str": "Precinct 26",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 578,
+        "str": "15 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 684,
+        "str": "Joseph Corby",
+        "width": 69
+      },
+      {
+        "x": 410,
+        "y": 669,
+        "str": "Aaron Salyi",
+        "width": 57
+      },
+      {
+        "x": 410,
+        "y": 653,
+        "str": "Nicole Baggerly",
+        "width": 80
+      },
+      {
+        "x": 410,
+        "y": 638,
+        "str": "Carla Schmidt",
+        "width": 74
+      },
+      {
+        "x": 410,
+        "y": 623,
+        "str": "Danielle Whitten",
+        "width": 86
+      },
+      {
+        "x": 410,
+        "y": 608,
+        "str": "Gilbert Hernandez",
+        "width": 94
+      },
+      {
+        "x": 410,
+        "y": 593,
+        "str": "John Dornan",
+        "width": 65
+      },
+      {
+        "x": 410,
+        "y": 578,
+        "str": "David Hansen",
+        "width": 72
+      },
+      {
+        "x": 410,
+        "y": 562,
+        "str": "Mildred Hansen",
+        "width": 82
+      },
+      {
+        "x": 410,
+        "y": 547,
+        "str": "Michael Harris",
+        "width": 75
+      },
+      {
+        "x": 410,
+        "y": 532,
+        "str": "Eleanor Burney",
+        "width": 78
+      },
+      {
+        "x": 410,
+        "y": 517,
+        "str": "Jerry Burney",
+        "width": 63
+      },
+      {
+        "x": 410,
+        "y": 502,
+        "str": "Wayne Fagin",
+        "width": 65
+      },
+      {
+        "x": 410,
+        "y": 487,
+        "str": "Donna Fagin",
+        "width": 65
+      },
+      {
+        "x": 334,
+        "y": 449,
+        "str": "Precinct 27",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 434,
+        "str": "15 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 472,
+        "str": "Christi Birmingham",
+        "width": 100
+      },
+      {
+        "x": 410,
+        "y": 456,
+        "str": "Steven Birmingham",
+        "width": 100
+      },
+      {
+        "x": 410,
+        "y": 441,
+        "str": "Ute Edge",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 426,
+        "str": "William Edge",
+        "width": 67
+      },
+      {
+        "x": 410,
+        "y": 411,
+        "str": "Norma Christiansen",
+        "width": 104
+      },
+      {
+        "x": 334,
+        "y": 380,
+        "str": "Precinct 28",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 365,
+        "str": "14 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 395,
+        "str": "Patricia Chalmers",
+        "width": 92
+      },
+      {
+        "x": 410,
+        "y": 380,
+        "str": "Patricia Bunker",
+        "width": 78
+      },
+      {
+        "x": 410,
+        "y": 365,
+        "str": "Neil Rowe",
+        "width": 52
+      },
+      {
+        "x": 410,
+        "y": 350,
+        "str": "Donald Bunker",
+        "width": 76
+      },
+      {
+        "x": 334,
+        "y": 326,
+        "str": "Precinct 29",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 312,
+        "str": "14 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 334,
+        "str": "Austin Rudolph",
+        "width": 79
+      },
+      {
+        "x": 410,
+        "y": 319,
+        "str": "Mary Hewitt",
+        "width": 62
+      },
+      {
+        "x": 410,
+        "y": 304,
+        "str": "Ronald Hewitt",
+        "width": 73
+      },
+      {
+        "x": 334,
+        "y": 289,
+        "str": "Precinct 30",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 274,
+        "str": "11 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 281,
+        "str": "Chris Larson",
+        "width": 65
+      },
+      {
+        "x": 334,
+        "y": 259,
+        "str": "Precinct 31",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 244,
+        "str": "10 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 252,
+        "str": "Bonnie Victoria Knight",
+        "width": 113
+      },
+      {
+        "x": 334,
+        "y": 160,
+        "str": "Precinct 32",
+        "width": 61
+      },
+      {
+        "x": 342,
+        "y": 146,
+        "str": "12 Seats",
+        "width": 46
+      },
+      {
+        "x": 410,
+        "y": 229,
+        "str": "Alisa Taylor",
+        "width": 58
+      },
+      {
+        "x": 410,
+        "y": 213,
+        "str": "Joshua Wright",
+        "width": 72
+      },
+      {
+        "x": 410,
+        "y": 198,
+        "str": "Tanya Wright",
+        "width": 66
+      },
+      {
+        "x": 410,
+        "y": 183,
+        "str": "Lynsey Okamura",
+        "width": 85
+      },
+      {
+        "x": 410,
+        "y": 168,
+        "str": "Greg Wilkinson",
+        "width": 78
+      },
+      {
+        "x": 410,
+        "y": 153,
+        "str": "Nicolle Wilkinson",
+        "width": 90
+      },
+      {
+        "x": 410,
+        "y": 138,
+        "str": "Rylee Riesland",
+        "width": 76
+      },
+      {
+        "x": 410,
+        "y": 123,
+        "str": "Chelsea Riesland",
+        "width": 90
+      },
+      {
+        "x": 410,
+        "y": 108,
+        "str": "Joseph Riesland",
+        "width": 83
+      },
+      {
+        "x": 410,
+        "y": 92,
+        "str": "Barry Todd",
+        "width": 54
+      },
+      {
+        "x": 410,
+        "y": 77,
+        "str": "Virginia Todd",
+        "width": 65
+      },
+      {
+        "x": 334,
+        "y": 62,
+        "str": "Precinct 33",
+        "width": 61
+      },
+      {
+        "x": 345,
+        "y": 47,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 410,
+        "y": 62,
+        "str": "Cynthia Wenberg",
+        "width": 88
+      },
+      {
+        "x": 410,
+        "y": 47,
+        "str": "Greg Wenberg",
+        "width": 73
+      },
+      {
+        "x": 256,
+        "y": 773,
+        "str": "ATTACHMENT A",
+        "width": 105
+      }
+    ],
+    [
+      {
+        "x": 46,
+        "y": 744,
+        "str": "Precinct 35",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 730,
+        "str": "6 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 737,
+        "str": "Jesus Corona",
+        "width": 69
+      },
+      {
+        "x": 46,
+        "y": 714,
+        "str": "Precinct 37",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 700,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 707,
+        "str": "Edwin Moffatt",
+        "width": 71
+      },
+      {
+        "x": 46,
+        "y": 669,
+        "str": "Precinct 43",
+        "width": 61
+      },
+      {
+        "x": 57,
+        "y": 654,
+        "str": "5 Seats",
+        "width": 40
+      },
+      {
+        "x": 122,
+        "y": 684,
+        "str": "Susan M. Bryant",
+        "width": 84
+      },
+      {
+        "x": 122,
+        "y": 669,
+        "str": "Danny L. Bryant",
+        "width": 81
+      },
+      {
+        "x": 122,
+        "y": 654,
+        "str": "Keith A. Ware",
+        "width": 69
+      },
+      {
+        "x": 122,
+        "y": 639,
+        "str": "Melanie J. Ware",
+        "width": 80
+      },
+      {
+        "x": 46,
+        "y": 624,
+        "str": "Precinct 44",
+        "width": 61
+      },
+      {
+        "x": 54,
+        "y": 609,
+        "str": "14 Seats",
+        "width": 46
+      },
+      {
+        "x": 122,
+        "y": 616,
+        "str": "Rosalie Stafford",
+        "width": 82
+      }
+    ]
+  ],
+  "borders": [
+    {
+      "leftYs": [
+        755.76,
+        733.2,
+        712.08,
+        685.08,
+        663.12,
+        632.76,
+        603,
+        572.64,
+        542.88,
+        482.28,
+        452.04,
+        421.68,
+        330.84,
+        224.76,
+        194.4,
+        164.64,
+        104.04,
+        73.8,
+        43.44
+      ],
+      "rightYs": [
+        755.76,
+        710.28,
+        680.04,
+        650.28,
+        604.8,
+        559.32,
+        529.56,
+        408.36,
+        378,
+        256.92,
+        211.44
+      ]
+    },
+    {
+      "leftYs": [
+        755.76,
+        558.84,
+        498.24,
+        316.44,
+        240.72
+      ],
+      "rightYs": []
+    },
+    {
+      "leftYs": [
+        755.76,
+        733.2,
+        712.08,
+        685.08,
+        663.12,
+        633.24,
+        603.48,
+        573.72,
+        543.84
+      ],
+      "rightYs": []
+    },
+    {
+      "leftYs": [
+        755.76,
+        728.76,
+        701.76,
+        674.76,
+        647.76,
+        587.16,
+        557.4,
+        527.04,
+        466.44,
+        436.2,
+        345.24,
+        299.88,
+        270,
+        239.76,
+        210,
+        103.92,
+        74.16
+      ],
+      "rightYs": [
+        755.76,
+        695.16,
+        483.12,
+        407.4,
+        346.2,
+        300.36,
+        270.48,
+        240.72,
+        73.56,
+        43.32
+      ]
+    },
+    {
+      "leftYs": [
+        755.76,
+        726,
+        696.12,
+        635.04,
+        605.28
+      ],
+      "rightYs": []
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { ndTownships, readNdTownships } from '../../../sources/state-local-rosters/nd-townships.ts';
 import {
@@ -47,6 +48,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...ND_BATCH23_READERS,
   ...countyLocalDirectoryReaders('ND'),
+  civicPatchVerifiedReader('ND'),
 ];
 
 export const GATED_READERS: readonly string[] = [

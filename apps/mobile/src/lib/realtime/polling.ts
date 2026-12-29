@@ -2,6 +2,7 @@ import { THREAD_POLL_MS, UNREAD_POLL_MS } from '@citizenrun/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import type { LiveThread } from './live-thread';
+import { pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import type { Timers } from './timers';
 
@@ -31,6 +32,11 @@ export function createPoller(deps: {
   const pollThread = (): void => {
     const open = liveThread.get();
     if (open === null) return;
+    const parts = pageReads();
+    if (parts !== null) {
+      parts.pollThread(queryClient, open);
+      return;
+    }
     refetch(liveKeys.conversation(open));
     for (const key of liveKeys.messages(open)) refetch(key);
   };

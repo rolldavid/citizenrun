@@ -1,5 +1,6 @@
 import type { OfficeSummaryRow } from '@citizenrun/db';
 import {
+  BNoDateSchema,
   EaseInputsSchema,
   effectiveHourlyCents,
   EffortSchema,
@@ -33,9 +34,11 @@ import type {
   PersonPosition,
   PublicDeclarationView,
   ResultView,
+  SeatCampaigns,
   TrackRecord,
 } from '@citizenrun/shared';
 import { isOwnPage } from '../civic/own-site.ts';
+import type { RaceMoney } from '../funding/race-outside.ts';
 import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
@@ -64,6 +67,8 @@ export type OfficeDetailRow = {
   whereToFile: string | null;
   bodyPageUrl: string | null;
   contactUrl: string | null;
+  /** `offices.no_date` as stored (BNoDateSchema). */
+  noDate: unknown;
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
   decidedIn: OfficeDetail['decidedIn'];
@@ -173,8 +178,10 @@ export type OfficeDetailInput = {
   positions: ReadonlyMap<string, PersonPosition[] | null>;
   /** Each listed person's track record by person id (loadTrackRecords); a person absent from it reads not known. */
   trackRecords: ReadonlyMap<string, TrackRecord>;
-  /** Outside spending in the race of the candidates listed (officeRaceOutside). */
-  raceOutside: OfficeDetail['raceOutside'];
+  /** The money of everyone in the race, their own and what others spent (officeRaceMoney). */
+  raceMoney: RaceMoney;
+  /** The money of the last races of the seat (loadSeatCampaigns). */
+  seatCampaigns: SeatCampaigns;
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -510,6 +517,36 @@ export function seatsWithHolderNotKnown(
   return Math.max(0, office.seats - input.holders - vacant - answered.other);
 }
 
+/**
+ * Why the next election has no date (T-offices `no_date`). Never beside an election that is ahead, nor
+ * for an office that has none to look for: a placeholder, one no longer listed, one of a government
+ * that has ended, or a seat filled at a caucus or a meeting of the party.
+ */
+function noDateOf(
+  { summary, row, nextElectionDetail, upcomingElections }: OfficeDetailInput,
+  onInvalid: (column: string) => void,
+): OfficeDetail['noDate'] {
+  if (
+    row.noDate === null ||
+    summary.nextElection !== null ||
+    nextElectionDetail !== null ||
+    upcomingElections.length > 0 ||
+    summary.placeholder ||
+    summary.retiredAt !== null ||
+    summary.endedOn !== null ||
+    summary.partySelection === 'caucus' ||
+    summary.partySelection === 'party_meeting'
+  ) {
+    return null;
+  }
+  const parsed = BNoDateSchema.safeParse(row.noDate);
+  if (!parsed.success) {
+    onInvalid('no_date');
+    return null;
+  }
+  return parsed.data;
+}
+
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
 export function buildOfficeDetail(
   input: OfficeDetailInput,
@@ -517,6 +554,7 @@ export function buildOfficeDetail(
 ): OfficeDetail {
   const { summary, row } = input;
   const read = { now: input.now, windowOpen: summary.filingStatus === 'open' };
+  const noDate = noDateOf(input, onInvalidProof);
   // Withheld before its proof is read, so neither is sent for a judge or a prosecutor.
   const contactUrl = mayLinkContact({
     officeTypeId: summary.officeTypeId,
@@ -555,6 +593,7 @@ export function buildOfficeDetail(
       ['partisan', 'partisan', summary.partisan],
       ['partySelection', 'party_selection', summary.partySelection],
       ['electorateCount', 'electorate', row.electorate],
+      ['noDate', 'no_date', noDate],
     ],
     { table: 'offices', ...read },
   );
@@ -647,6 +686,7 @@ export function buildOfficeDetail(
     pastHolders: input.pastHolders,
     holdersNotKnown: input.holdersNotKnown,
     unnamedSeats: input.unnamedSeats,
+    noDate: fieldMeta.noDate === undefined ? null : noDate,
     incomingWinners: input.incomingWinners,
     // Of an ended government its results stay, not a ballot still waiting for one (D-1111).
     lastBallot: summary.endedOn === null ? input.lastBallot : null,
@@ -661,7 +701,9 @@ export function buildOfficeDetail(
       trackRecord: input.trackRecords.get(candidacy.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     candidatesCount: input.candidatesCount,
-    raceOutside: input.raceOutside,
+    raceOutside: input.raceMoney.outside,
+    raceCampaigns: input.raceMoney.campaigns,
+    seatCampaigns: input.seatCampaigns,
     // No declaration exists yet, so no one is a declared runner.
     // Nobody runs for the office of an ended government, and no report of one is due (D-1111).
     declaredRunners: summary.endedOn === null ? input.declaredRunners : [],

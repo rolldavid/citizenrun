@@ -1,0 +1,11 @@
+{
+  "url": "https://cochise.az.gov/DocumentCenter/View/27764",
+  "fetchedAt": "2026-12-27T12:08:40.498Z",
+  "sha256": "25db387a32a15e27192a1cf3774ac36f81a34b783b7308801b925354be0d4d80",
+  "contentType": "application/json",
+  "originalSha256": "271086c2f703bcc9a5e574c9637df039020c651ea6a80f159957690e8b4d6a50",
+  "transformations": [
+    "Extracted unpdf positioned text items from pages 1, 4, 7, 8, 9, 10, 13, 16 showing Democratic->Libertarian->Republican transitions despite Democratic running header",
+    "Stripped all City, State, ZIP, and Appointment Date data cells from every row before saving"
+  ]
+}

@@ -35,7 +35,7 @@ export const VerifiedBoardStaggerGroupSchema = z.strictObject({
     .string()
     .regex(/^[A-Z]$/)
     .optional(),
-  seats: z.int().min(1).max(100),
+  seats: z.int().min(1).max(200),
   every: z.int().min(1).max(12),
   first: z.int().min(1990).max(2100),
 });
@@ -49,8 +49,8 @@ export const VerifiedBoardSizeRowSchema = z
       .string()
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
       .optional(),
-    seats: z.int().min(1).max(100),
-    body_size: z.int().min(1).max(100).optional(),
+    seats: z.int().min(1).max(200),
+    body_size: z.int().min(1).max(200).optional(),
     basis: z.enum([
       'statute_fixed',
       'statute_strong_default',

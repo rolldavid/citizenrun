@@ -1,7 +1,7 @@
-import { jurisdictions, offices, officeTypes } from '@citizenrun/db';
+import { jurisdictions, offices, officeTypes, officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { localDateTimeIn } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 /** An office as the office routes resolve it, with its office type's level: a retired one resolves too. */
@@ -25,7 +25,7 @@ async function readOffice(db: Db | Tx, where: SQL): Promise<ResolvedOffice | nul
     .select({
       id: offices.id,
       retiredAt: offices.retiredAt,
-      timezone: jurisdictions.timezone,
+      timezone: sql<string | null>`${officeZoneSql('jurisdictions')}`,
       level: officeTypes.level,
       state: offices.state,
       governmentEndsOn: jurisdictions.endedOn,

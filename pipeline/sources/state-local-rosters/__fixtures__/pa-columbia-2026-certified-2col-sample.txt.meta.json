@@ -1,0 +1,10 @@
+{
+  "url": "https://www.columbiapa.org/voter/2026/2026GeneralPrimaryCertifiedResults.pdf",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "6bbe2f14bdeaee4fa65aed3c21ed3d42562244fc5461f414b39bcd87e1a4cb78",
+  "contentType": "text/plain",
+  "originalSha256": "d63d1809f1895bddf91d1605a977e98acb4becd30a0994aeea1c07f4a1ab0987",
+  "transformations": [
+    "split two-column official 2026GeneralPrimaryCertifiedResults.pdf into text lines and excerpted header, write-in-only, and ballot-winner contests"
+  ]
+}

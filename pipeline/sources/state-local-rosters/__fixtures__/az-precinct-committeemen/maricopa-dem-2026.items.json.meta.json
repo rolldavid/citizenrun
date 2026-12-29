@@ -1,0 +1,10 @@
+{
+  "url": "https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20DEM%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152165&isSection=False&isAttachment=True",
+  "fetchedAt": "2026-12-27T12:08:33.214Z",
+  "sha256": "2f37132c613407605c11cf3f9f297d37d543f44470d2fbf73b6f281232076903",
+  "contentType": "application/json",
+  "originalSha256": "569db837455ada6e9d93bdb8ca751ff26455c5744b0054f1e097e79268d13cb2",
+  "transformations": [
+    "Extracted unpdf positioned text items from Maricopa DEM PC cancellation PDF page 1 and representative edge-case rows (CARRIAGE LANE, ST FRANCIS, PORTOBELLO, MORNING GLORY)"
+  ]
+}

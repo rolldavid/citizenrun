@@ -1,0 +1,10 @@
+{
+  "url": "https://mtnviews.org/school-board-members",
+  "fetchedAt": "2026-12-27T12:11:30.000Z",
+  "sha256": "b9e0397620004c89d1ce241651538fce98be9e54f30369d61435bac9a045840f",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "4415599492642d6fcb9b71602a6f520dedd7268b165b12cdf2dd966b1b33fd9f",
+  "transformations": [
+    "redacted emails, mailto/tel links, phone numbers, and street addresses; removed script, style, svg, and non-board chrome"
+  ]
+}

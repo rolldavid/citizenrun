@@ -256,7 +256,7 @@ describe('CommitteeScreenView', () => {
     draw(fixtures.committeeOwnCampaign);
     const block = screen.getByTestId('committee.campaign');
     expect(block.textContent).toBe(
-      "Where money comes fromThis is a campaign committee of Dana Fixture. The whole campaign's money is shown together on their page.Dana Fixture's funding",
+      "Where money comes fromThis is a campaign committee of Dana Fixture. Campaign money is shown on their page.Dana Fixture's funding",
     );
     const link = within(block).getByRole('link', { name: "Dana Fixture's funding" });
     expect(link.getAttribute('href')).toBe('/c/dana-fixture/funding');

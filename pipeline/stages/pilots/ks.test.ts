@@ -426,44 +426,36 @@ describe('Kansas, the merged template', () => {
     ]);
     expect(officesOf(districts, JOHNSON_RURAL_WATER)).toEqual([]);
 
-    // Courts: the appellate courts and the captured counties' district courts on the state, each
-    // on its county union; a district magistrate judge on Wallace County (K.S.A. 20-338).
+    // Courts: the appellate courts and the captured counties' numbered judicial seats on the state,
+    // each on its county union; a district magistrate judge on Wallace County (K.S.A. 20-338).
     const courts = capture('courts/four');
+    const stateCourtOffices = officesOf(courts, STATE).filter((o) =>
+      FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id),
+    );
+    const countOnUnion = (union: string, prefix: string) =>
+      stateCourtOffices.filter((o) => o.district_key === union && o.title.startsWith(prefix))
+        .length;
     expect(
-      officesOf(courts, STATE)
-        .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+      stateCourtOffices
+        .filter((o) => o.office_type_id === 'state-appellate-judge')
         .map((o) => [o.title, o.office_type_id, o.seats, o.district_key])
         .sort(byFirst),
-    ).toEqual(
-      [
-        [
-          'District Judge, 10th Judicial District',
-          'trial-judge',
-          16,
-          'county_union:KS:court-district-10',
-        ],
-        [
-          'District Judge, 15th Judicial District',
-          'trial-judge',
-          2,
-          'county_union:KS:court-district-15',
-        ],
-        [
-          'District Judge, 18th Judicial District',
-          'trial-judge',
-          24,
-          'county_union:KS:court-district-18',
-        ],
-        [
-          'District Judge, 21st Judicial District',
-          'trial-judge',
-          3,
-          'county_union:KS:court-district-21',
-        ],
-        ['Judge, Kansas Court of Appeals', 'state-appellate-judge', 14, STATE_DISTRICT],
-        ['Justice, Kansas Supreme Court', 'state-appellate-judge', 7, STATE_DISTRICT],
-      ].sort(byFirst),
-    );
+    ).toEqual([
+      ['Judge, Kansas Court of Appeals', 'state-appellate-judge', 14, STATE_DISTRICT],
+      ['Justice, Kansas Supreme Court', 'state-appellate-judge', 7, STATE_DISTRICT],
+    ]);
+    expect(countOnUnion('county_union:KS:court-district-10', 'District Judge,')).toBe(20);
+    expect(countOnUnion('county_union:KS:court-district-10', 'District Magistrate Judge,')).toBe(4);
+    expect(countOnUnion('county_union:KS:court-district-15', 'District Judge,')).toBe(2);
+    expect(countOnUnion('county_union:KS:court-district-18', 'District Judge,')).toBe(30);
+    expect(countOnUnion('county_union:KS:court-district-18', 'District Magistrate Judge,')).toBe(1);
+    expect(countOnUnion('county_union:KS:court-district-21', 'District Judge,')).toBe(3);
+    expect(countOnUnion('county_union:KS:court-district-21', 'District Magistrate Judge,')).toBe(1);
+    expect(
+      stateCourtOffices
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .every((o) => o.seats === 1),
+    ).toBe(true);
     expect(rows(courts, WALLACE, 'courts')).toEqual([
       ['Wallace County District Magistrate Judge', 'trial-judge', 1, false],
     ]);
@@ -637,16 +629,19 @@ describe('Kansas, the merged template', () => {
     expect(
       datesOf(districts, JOHNSON_CONSERVATION, 'Johnson County Conservation District Supervisor'),
     ).toEqual([]);
-    // Courts: the 18th elected in part on the party ballot each even year (D-993), the 10th and
-    // the appellate courts retained; a one-seat magistrate's years are not known (D-923).
+    // Courts: each numbered judicial division or magistrate position follows its four-year cycle
+    // from the 2024 or 2026 ballot; appellate courts stand for retention each even year.
     const courts = capture('courts/four');
-    expect(datesOf(courts, STATE, 'District Judge, 18th Judicial District')).toEqual([
+    expect(datesOf(courts, STATE, 'District Judge, 18th Judicial District, Division 4')).toEqual([
       ...Y2026,
-      ...Y2028,
+      ...y2030,
     ]);
-    expect(datesOf(courts, STATE, 'District Judge, 10th Judicial District')).toEqual(RETAINED);
+    expect(datesOf(courts, STATE, 'District Judge, 10th Judicial District, Division 1')).toEqual([
+      '2026-11-03 retention null',
+      '2030-11-05 retention null',
+    ]);
     expect(datesOf(courts, STATE, 'Justice, Kansas Supreme Court')).toEqual(RETAINED);
-    expect(datesOf(courts, WALLACE, 'Wallace County District Magistrate Judge')).toEqual([]);
+    expect(datesOf(courts, WALLACE, 'Wallace County District Magistrate Judge')).toEqual(Y2028);
     // Precinct committees at each even year's primary, one contest for the committee's party.
     const party = capture('party');
     const committee = officesOf(party, DOUGLAS_DEMOCRATS).find(
@@ -714,12 +709,20 @@ describe('Kansas, the merged template', () => {
     // An elected district judge files with the Secretary of State by noon on June 1; a retained
     // judge files nothing.
     const courts = capture('courts/four');
-    const judge = officeByTitle(courts, STATE, 'District Judge, 18th Judicial District');
+    const judge = officeByTitle(
+      courts,
+      STATE,
+      'District Judge, 18th Judicial District, Division 4',
+    );
     expect(tracksOn(courts, judge.slug, '2026-08-04', 'republican')).toEqual([
       ['party_primary', null, '2026-06-01', '12:00'],
       ['write_in', null, '2026-07-13', '12:00'],
     ]);
-    const retained = officeByTitle(courts, STATE, 'District Judge, 10th Judicial District');
+    const retained = officeByTitle(
+      courts,
+      STATE,
+      'District Judge, 10th Judicial District, Division 1',
+    );
     expect(tracksOn(courts, retained.slug, '2026-11-03')).toEqual([]);
     // A precinct committee member's declaration, noon on June 1 (25-205(a)), no write-in filing.
     const party = capture('party');
@@ -892,7 +895,11 @@ describe('Kansas statute pass, merged', () => {
 
   it('courts: a district court tries felonies and hears tax appeals, its elected judges start in January', () => {
     // 20-301 at 3, 58-2542 and 74-2426(c)(4)(B) at 2.
-    const district = powersOf('courts/four', STATE, 'District Judge, 18th Judicial District');
+    const district = powersOf(
+      'courts/four',
+      STATE,
+      'District Judge, 18th Judicial District, Division 4',
+    );
     expect(district.map((r) => [r[0], r[1], r[3]])).toEqual([
       ['assessment-appeals', 2, KSA('ch74/074_024_0026')],
       ['bail-and-sentencing', 3, KSA('ch20/020_003_0001')],
@@ -904,7 +911,7 @@ describe('Kansas statute pass, merged', () => {
     // The 18th elects its judges on the party ballot; 25-313(a) starts their terms on the second
     // Monday of January after the election.
     const entry = capture('courts/four').template.template.statewide.find(
-      (e) => e.key === 'district-judge-district-18',
+      (e) => e.key === 'district-judge-district-18-division-4',
     );
     expect(entry?.term_start).toEqual({
       value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },

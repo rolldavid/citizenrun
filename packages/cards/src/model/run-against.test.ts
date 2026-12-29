@@ -196,7 +196,7 @@ describe('buildRunAgainstModel', () => {
 
 /** An invented card line: an unopposed win, the turnout, the votes to win and the way onto the ballot. */
 const CIVIC_LINE: OfficeSummary['winLine'] = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: { rateBp: 3100, baseKind: 'registered' },
   votes: { votesToWin: 2100, estimated: true },
   ballot: {
@@ -380,7 +380,7 @@ describe('altText', () => {
         t,
         FIXTURE_CTX,
       ).at(-1),
-    ).toBe('Filing closes today.');
+    ).toBe('Filing closes today, hour not known.');
   });
 
   it('alt text unchanged', () => {
@@ -430,6 +430,13 @@ describe('altText', () => {
     expect(sentences({ votesEstimated: false })[3]).toBe('2,100 votes to win.');
     expect(sentences({ filingDeadline: deadlineOn('2026-11-14') }).at(-1)).toBe(
       'Filing is closed.',
+    );
+    const near = { filingDeadline: deadlineOn('2026-11-19') };
+    expect(
+      sentences({ ...near, filingStatus: 'not_open_yet', filingOpens: '2026-11-17' }).at(-1),
+    ).toBe('Filing opens Tuesday, November 17, 2026 and closes Thursday, November 19, 2026.');
+    expect(sentences({ ...near, filingStatus: 'opens_not_known' }).at(-1)).toBe(
+      'Filing closes Thursday, November 19, 2026.',
     );
     // The last day after the closing hour: the status is closed while the date is still today.
     expect(

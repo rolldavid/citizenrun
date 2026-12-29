@@ -41,9 +41,10 @@ const CARDS = join(repoRoot(), 'packages/cards/src');
 const RULES = join(repoRoot(), 'packages/rules/src');
 const FEATURES = join(APP, 'src/features');
 const WEB_BUILD = join(APP, 'web-build');
-const { LEFT_OUT, REPLACED } = fromApp('./web-build/left-out.cjs') as {
+const { LEFT_OUT, REPLACED, REPLACED_FOR } = fromApp('./web-build/left-out.cjs') as {
   LEFT_OUT: string[];
   REPLACED: Record<string, string>;
+  REPLACED_FOR: Record<string, Record<string, string>>;
 };
 
 /** The names a feature's index exports as values, read from its text. */
@@ -95,6 +96,17 @@ function importedNames(sources: readonly string[], entry: string): string[] {
     ),
   );
   return [...new Set(names)];
+}
+
+/** The names imported from the module of this name, wherever the importing file stands. */
+function importedNamesFrom(sources: readonly string[], module: string): string[] {
+  const from = new RegExp(`^import \\{([^}]*)\\} from ['"][^'"]*/${module}['"]`, 'gm');
+  const names = sources.flatMap((source) =>
+    [...source.matchAll(from)].flatMap((match) =>
+      (match[1] ?? '').split(',').map((name) => name.trim()),
+    ),
+  );
+  return [...new Set(names)].filter((name) => name !== '');
 }
 
 /** The declaration of `name`, or the renaming that makes it, at the start of a line. */
@@ -338,6 +350,31 @@ function installed(module: string): string {
   return join(packageFolder(name), ...rest);
 }
 
+/**
+ * The names a package's entry passes on from the modules in `gone`, also through another index of its
+ * own, as `animation/index.js` passes on what its folders hold.
+ */
+function passedOnFrom(index: string, gone: ReadonlySet<string>): string[] {
+  const text = readFileSync(index, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...text.matchAll(/^(?:import|export) \{([^}]*)\} from ['"](\.[^'"]+)['"]/gm)].flatMap(
+    ([, clause = '', request = '']) => {
+      const names = clause
+        .replace(/\/\/.*$/gm, '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter((name) => name !== '');
+      const file = [request, `${request}.js`, `${request}/index.js`]
+        .map((path) => join(dirname(index), path))
+        .find((path) => path.endsWith('.js') && existsSync(path));
+      if (file === undefined) return [];
+      if (gone.has(file)) return names;
+      if (!file.endsWith('/index.js')) return [];
+      const deeper = passedOnFrom(file, gone);
+      return names.filter((name) => deeper.includes(name));
+    },
+  );
+}
+
 describe('what the web build leaves out', () => {
   const REANIMATED = packageFolder('react-native-reanimated');
   const ROUTER_BUILD = join(packageFolder('expo-router'), 'build');
@@ -396,17 +433,7 @@ describe('what the web build leaves out', () => {
       ],
     ];
     for (const [entry, index] of entries) {
-      const text = readFileSync(index, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-      const passedOn = [
-        ...text.matchAll(/^(?:import|export) \{([^}]*)\} from ['"](\.[^'"]+)['"]/gm),
-      ];
-      const names = passedOn
-        .filter(([, , request = '']) =>
-          [request, `${request}.js`].some((file) => gone.has(join(dirname(index), file))),
-        )
-        .flatMap(([, clause = '']) => clause.replace(/\/\/.*$/gm, '').split(','))
-        .map((name) => name.trim())
-        .filter((name) => name !== '');
+      const names = passedOnFrom(index, gone);
       // The lint row that refuses these names, and a namespace that holds them, reads this list.
       expect(names.sort(), entry).toEqual([...LEFT_OUT_NAMES[entry]].sort());
       const imported = importedNames(sources, entry);
@@ -471,12 +498,137 @@ describe('what the web build leaves out', () => {
         .map((match) => match[1] ?? ''),
     );
     const namesOf = (file: string): string[] =>
-      [...readFileSync(file, 'utf8').matchAll(/^export \{ default as (\w+) \} from/gm)].map(
+      [...readFileSync(file, 'utf8').matchAll(/^export \{ (?:default as )?(\w+) \} from/gm)].map(
         (match) => match[1] ?? '',
       );
     const onTheWeb = namesOf(WEB_ENTRY).filter((name) => read.has(name));
     expect(onTheWeb.length).toBeGreaterThan(10);
     expect(namesOf(ours).sort()).toEqual(onTheWeb.sort());
+  });
+
+  it('stands aside for one package alone', () => {
+    for (const [asking, replaced] of Object.entries(REPLACED_FOR)) {
+      const origin = join(packageFolder(asking), 'lib/module/index.js');
+      for (const [module, ours] of Object.entries(replaced)) {
+        const filePath = installed(module);
+        expect(existsSync(filePath), module).toBe(true);
+        expect(answer(filePath, 'web', origin)).toEqual({
+          type: 'sourceFile',
+          filePath: join(WEB_BUILD, ours),
+        });
+        expect(answer(filePath, 'ios', origin)).toEqual({ type: 'sourceFile', filePath });
+        // The list package animates with the real one.
+        for (const other of ['app/_layout.tsx', 'node_modules/@shopify/flash-list/dist/index.js']) {
+          expect(answer(filePath, 'web', join(APP, other))).toEqual({
+            type: 'sourceFile',
+            filePath,
+          });
+        }
+      }
+    }
+  });
+
+  it('gives the navigators of the web every part of Animated they read', async () => {
+    const SCREENS = join(packageFolder('react-native-screens'), 'lib/module');
+    // The app draws neither the stack drawn in JavaScript nor a header (the case below the lists).
+    const undrawn = /\/react-navigation\/stack\/|\/elements\/Header\/|\.native\.js$/;
+    const files = [
+      ...readdirSync(ROUTER_BUILD, { recursive: true, encoding: 'utf8' })
+        .map((file) => join(ROUTER_BUILD, file))
+        .filter((file) => file.endsWith('.js') && !undrawn.test(file)),
+      join(SCREENS, 'components/Screen.web.js'),
+    ];
+    const read = new Set(
+      files.flatMap((file) =>
+        [
+          ...readFileSync(file, 'utf8')
+            .replace(/\/\/.*$/gm, '')
+            .matchAll(/\bAnimated\.([A-Za-z]+)/g),
+        ].map((match) => match[1] ?? ''),
+      ),
+    );
+    expect([...read].sort()).toEqual(
+      expect.arrayContaining(['Value', 'View', 'createAnimatedComponent', 'parallel', 'timing']),
+    );
+    const { Animated: ours } = (await import(join(WEB_BUILD, 'router-animated.js'))) as {
+      Animated: Record<string, unknown>;
+    };
+    expect([...read].filter((name) => ours[name] === undefined)).toEqual([]);
+  });
+
+  it('ends an animation of the router as it starts, and lets the value it moved be drawn', async () => {
+    type Moving = { start: (done?: (end: { finished: boolean }) => void) => void };
+    const { Animated: ours } = (await import(join(WEB_BUILD, 'router-animated.js'))) as {
+      Animated: {
+        Value: new (value: number) => { __getValue: () => number };
+        timing: (value: object, to: { toValue: number }) => Moving;
+        spring: (value: object, to: { toValue: number }) => Moving;
+        parallel: (animations: Moving[]) => Moving;
+        createAnimatedComponent: (component: unknown) => (props: object) => {
+          type: unknown;
+          props: object;
+        };
+      };
+    };
+    const [first, second] = [new ours.Value(0), new ours.Value(0)];
+    const done = vi.fn();
+    ours
+      .parallel([ours.timing(first, { toValue: 1 }), ours.spring(second, { toValue: 4 })])
+      .start(done);
+    expect(done).toHaveBeenCalledExactlyOnceWith({ finished: true });
+    expect([first.__getValue(), second.__getValue()]).toEqual([1, 4]);
+    const Drawn = ours.createAnimatedComponent('view');
+    expect(
+      Drawn({ id: 'a', style: [{ opacity: first }, { transform: [{ translateY: second }] }] }),
+    ).toMatchObject({
+      type: 'view',
+      props: { id: 'a', style: [{ opacity: 1 }, { transform: [{ translateY: 4 }] }] },
+    });
+  });
+
+  it('writes a transform as the drawing package does, and holds all the web reads of its module', async () => {
+    const SVG = join(packageFolder('react-native-svg'), 'lib/module');
+    type Write = { stringifyTransformArrayProps: (steps: unknown) => string };
+    const theirs = (await import(join(SVG, 'lib/extract/extractTransform.js'))) as Write;
+    const ours = (await import(join(WEB_BUILD, 'svg-transform.js'))) as Write;
+    const steps = [
+      [{ translateX: 4 }, { translateY: -2.5 }, { scale: 2 }],
+      [{ rotate: '45deg' }, { rotate: '1.5rad' }, { skewX: '10deg' }, { skewY: '0.2rad' }],
+      [{ scaleX: 2 }, { scaleY: 0.5 }, { matrix: [1, 0, 0, 1, 5, 6] }, { perspective: 100 }],
+      [],
+      undefined,
+    ];
+    for (const step of steps) {
+      expect(ours.stringifyTransformArrayProps(step)).toBe(
+        theirs.stringifyTransformArrayProps(step),
+      );
+    }
+    const web = readdirSync(join(SVG, 'web'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(join(SVG, 'web', file), 'utf8'));
+    expect(importedNamesFrom(web, 'extractTransform')).toEqual(['stringifyTransformArrayProps']);
+  });
+
+  it('starts the web app with the first catalogs, and finds the file of each other one', () => {
+    const I18N = join(SHARED, 'i18n');
+    const origin = join(I18N, 'index.app.ts');
+    const catalogs = join(I18N, 'app-catalogs.ts');
+    expect(answer(catalogs, 'web', origin)).toEqual({
+      type: 'sourceFile',
+      filePath: join(I18N, 'first-catalogs.ts'),
+    });
+    for (const platform of ['ios', 'android']) {
+      expect(answer(catalogs, platform, origin)).toEqual({
+        type: 'sourceFile',
+        filePath: catalogs,
+      });
+    }
+    const context = contextFrom(join(APP, 'src/lib/i18n.ts'));
+    vi.mocked(context.resolveRequest).mockReturnValue(ROOT_INDEX);
+    expect(resolveRequest()(context, '@citizenrun/shared/words/office', 'web')).toEqual({
+      type: 'sourceFile',
+      filePath: join(I18N, 'words/office.ts'),
+    });
   });
 
   it('resolves every value the app imports from react-i18next to a file of its own', () => {

@@ -1,0 +1,406 @@
+[
+  [
+    {
+      "x": 211,
+      "y": 717,
+      "str": "Maricopa County Elections Department",
+      "width": 190
+    },
+    {
+      "x": 168,
+      "y": 703,
+      "str": "Primary Election, July 21, 2026 - ELECTIONS TO BE CANCELLED",
+      "width": 315
+    },
+    {
+      "x": 149,
+      "y": 689,
+      "str": "Libertarian Precinct Committeemen Candidates by Legislative District",
+      "width": 342
+    },
+    {
+      "x": 31,
+      "y": 638,
+      "str": "Party",
+      "width": 24
+    },
+    {
+      "x": 88,
+      "y": 638,
+      "str": "LD",
+      "width": 12
+    },
+    {
+      "x": 134,
+      "y": 638,
+      "str": "Prec #",
+      "width": 29
+    },
+    {
+      "x": 175,
+      "y": 638,
+      "str": "Precinct Name",
+      "width": 66
+    },
+    {
+      "x": 353,
+      "y": 638,
+      "str": "Candidate Name",
+      "width": 74
+    },
+    {
+      "x": 34,
+      "y": 624,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 624,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 624,
+      "str": "0716",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 624,
+      "str": "SAGUARO",
+      "width": 45
+    },
+    {
+      "x": 353,
+      "y": 624,
+      "str": "MUELLER, GABRIEL M",
+      "width": 98
+    },
+    {
+      "x": 34,
+      "y": 610,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 610,
+      "str": "4",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 610,
+      "str": "0158",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 610,
+      "str": "COPPER",
+      "width": 37
+    },
+    {
+      "x": 353,
+      "y": 610,
+      "str": "BASILE, ANTONIO \"TONY\" M",
+      "width": 126
+    },
+    {
+      "x": 34,
+      "y": 596,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 596,
+      "str": "4",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 596,
+      "str": "0812",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 596,
+      "str": "SUNNYSIDE",
+      "width": 53
+    },
+    {
+      "x": 353,
+      "y": 596,
+      "str": "SIMON, RYAN J",
+      "width": 69
+    },
+    {
+      "x": 34,
+      "y": 582,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 582,
+      "str": "13",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 582,
+      "str": "0108",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 582,
+      "str": "CARLA VISTA",
+      "width": 61
+    },
+    {
+      "x": 353,
+      "y": 582,
+      "str": "FOWLER, ERIC",
+      "width": 64
+    },
+    {
+      "x": 34,
+      "y": 568,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 568,
+      "str": "13",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 568,
+      "str": "0545",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 568,
+      "str": "MYSTIC",
+      "width": 36
+    },
+    {
+      "x": 353,
+      "y": 568,
+      "str": "WILSON, BROCK",
+      "width": 73
+    },
+    {
+      "x": 34,
+      "y": 554,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 554,
+      "str": "22",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 554,
+      "str": "0793",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 554,
+      "str": "STUMP",
+      "width": 33
+    },
+    {
+      "x": 353,
+      "y": 554,
+      "str": "DEVRIES, JENNIFER",
+      "width": 89
+    },
+    {
+      "x": 34,
+      "y": 540,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 540,
+      "str": "24",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 540,
+      "str": "0416",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 540,
+      "str": "KALER",
+      "width": 30
+    },
+    {
+      "x": 353,
+      "y": 540,
+      "str": "GOLDBERG, EMILY S",
+      "width": 92
+    },
+    {
+      "x": 34,
+      "y": 526,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 526,
+      "str": "25",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 526,
+      "str": "0169",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 526,
+      "str": "CORTESSA",
+      "width": 49
+    },
+    {
+      "x": 353,
+      "y": 526,
+      "str": "REID-SHAVER, SHEILA ANN",
+      "width": 122
+    },
+    {
+      "x": 34,
+      "y": 512,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 512,
+      "str": "25",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 512,
+      "str": "0862",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 512,
+      "str": "VALENCIA",
+      "width": 47
+    },
+    {
+      "x": 353,
+      "y": 512,
+      "str": "MADDEN, NATHAN GAGE",
+      "width": 114
+    },
+    {
+      "x": 34,
+      "y": 498,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 498,
+      "str": "28",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 498,
+      "str": "0620",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 498,
+      "str": "PARKRIDGE",
+      "width": 53
+    },
+    {
+      "x": 353,
+      "y": 498,
+      "str": "MASSIE, REBEKAH",
+      "width": 83
+    },
+    {
+      "x": 34,
+      "y": 485,
+      "str": "LBT",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 485,
+      "str": "30",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 485,
+      "str": "0908",
+      "width": 23
+    },
+    {
+      "x": 175,
+      "y": 485,
+      "str": "WICKENBURG",
+      "width": 63
+    },
+    {
+      "x": 353,
+      "y": 485,
+      "str": "BURSHEIM, MARK A.",
+      "width": 92
+    },
+    {
+      "x": 26,
+      "y": 668,
+      "str": "Pursuant to A.R.S. §§ 16-410, 16-822(B), the election for the following Precinct Committeemen offices may be canceled and all",
+      "width": 559
+    },
+    {
+      "x": 72,
+      "y": 655,
+      "str": "candidates listed shall be appointed to their elected office for a two-year term starting on October 1, 2026.",
+      "width": 467
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "str": "1 of 1",
+      "width": 23
+    },
+    {
+      "x": 508,
+      "y": 22,
+      "str": "4/14/2026 10:13 AM",
+      "width": 85
+    }
+  ]
+]

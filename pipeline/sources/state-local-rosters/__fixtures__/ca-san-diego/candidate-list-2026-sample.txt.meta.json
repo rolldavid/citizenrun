@@ -1,0 +1,12 @@
+{
+  "url": "https://www.sdvote.com/content/dam/rov/en/election/nov-3-2026-gubernatorial-general-election/candidate-list.pdf",
+  "fetchedAt": "2026-12-27T11:22:00.000Z",
+  "sha256": "ebcd3405a23dce3b0a307be5d272ecac0ca5d6064e11304b9070dc326f57d7f9",
+  "contentType": "text/plain",
+  "originalSha256": "d569f317f56fb86536f7ca2e159af777570c90677cfb9c0d1fef07cfa7d006ec",
+  "transformations": [
+    "extracted positioned tab-delimited text lines from official San Diego County ROV Nov 3 2026 candidate-list.pdf",
+    "selected 33 representative contests across federal, county, city, school, college, special district, and planning group categories",
+    "removed optional candidate phone numbers and email addresses"
+  ]
+}

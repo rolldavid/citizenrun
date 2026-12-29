@@ -8,6 +8,7 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type { PickedPhoto, PickedVideo, PickOutcome } from '@/platform/upload';
@@ -325,6 +326,18 @@ describe('useCreateViewModel', () => {
       text: 'A fixture caption',
       savedAt: new Date(NOW.getTime() + 500).toISOString(),
     });
+  });
+
+  it('a caption that waits is not saved in the next session', async () => {
+    const hook = mount();
+    act(() => {
+      hook.result.current.onCaptionChange('private words');
+    });
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    await advance(500);
+    hook.unmount();
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
   });
 
   it('reads the draft once on mount', () => {

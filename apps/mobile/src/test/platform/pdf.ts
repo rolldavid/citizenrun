@@ -36,6 +36,8 @@ const state: {
   output: PdfOutputOutcome;
   remembered: FormFillValues | null;
   forgetThrows: boolean;
+  forgetPending: boolean;
+  discardedAll: number;
 } = {
   rememberSupported: true,
   outputs: PHONE_OUTPUTS,
@@ -43,6 +45,8 @@ const state: {
   output: 'done',
   remembered: null,
   forgetThrows: false,
+  forgetPending: false,
+  discardedAll: 0,
 };
 
 function sourcesOf(values: FormFillValues): FormSource[] {
@@ -67,6 +71,11 @@ export const pdf: PdfModule = {
   discard: () => {
     calls.push({ op: 'discard' });
   },
+  discardAll: () => {
+    state.discardedAll += 1;
+  },
+  isForgetPending: () => state.forgetPending,
+  tidy: () => Promise.resolve(),
   remember: (values) => {
     calls.push({ op: 'remember', sources: sourcesOf(values) });
     if (state.rememberSupported) {
@@ -107,6 +116,12 @@ export const pdfFake = {
   scriptForgetThrows: (value: boolean): void => {
     state.forgetThrows = value;
   },
+  /** What isForgetPending() answers: the details could not all be removed. */
+  scriptForgetPending: (value: boolean): void => {
+    state.forgetPending = value;
+  },
+  /** How often discardAll() was called. */
+  discardedAll: (): number => state.discardedAll,
   reset: (): void => {
     calls.length = 0;
     state.rememberSupported = true;
@@ -115,5 +130,7 @@ export const pdfFake = {
     state.output = 'done';
     state.remembered = null;
     state.forgetThrows = false;
+    state.forgetPending = false;
+    state.discardedAll = 0;
   },
 };

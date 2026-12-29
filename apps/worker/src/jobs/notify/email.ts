@@ -1,4 +1,4 @@
-import { AdminAlertTargetSchema, notifications, users } from '@citizenrun/db';
+import { AdminAlertTargetSchema, notifications, reminderClosed, users } from '@citizenrun/db';
 import {
   BRAND,
   LIMITS,
@@ -220,8 +220,11 @@ function checkDeadlineEmail(
   if (facts.reminder === null) {
     return { skip: 'deadline_unknown' };
   }
+  if (reminderClosed(facts.reminder, facts.office.timezone, now)) {
+    return { skip: 'deadline_passed' };
+  }
   const days = daysUntil(facts.reminder.closesOn, facts.office.timezone, now);
-  return days < 0 ? { skip: 'deadline_passed' } : { skip: null, to: user.email, days };
+  return { skip: null, to: user.email, days };
 }
 
 // The email of the template, generic for a private declaration whose alerts do not name the

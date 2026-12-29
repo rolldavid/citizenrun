@@ -1,0 +1,10 @@
+{
+  "url": "https://www.mnpera.org/board-trustees/board-members",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "f0832a837f5292c63f03a8d764a4afcd66c93e54dac6695c763b191b40de3639",
+  "contentType": "text/html",
+  "originalSha256": "7e9774b5300ee48906c093226dae70ad2831fdf9957359d559740b79c51acbe8",
+  "transformations": [
+    "Extracted main content from live PERA board members page and stripped scripts, styles, emails, and phones"
+  ]
+}

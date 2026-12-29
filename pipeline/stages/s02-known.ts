@@ -52,7 +52,7 @@ import type { PartiesFile, TermLimitsFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
-import { PIPELINE_STATES } from '../lib/states.ts';
+import { PIPELINE_STATES, isTerritoryCode } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
 import {
   hasSalarySeries,
@@ -171,6 +171,7 @@ import {
   CONGRESS_PAY_AS_OF,
   CONGRESS_TERM_START,
   HOUSE_TERM,
+  PR_RESIDENT_COMMISSIONER_TERM,
   SENATE_CLASS_FIRST,
   SENATE_TERM,
   senateClassesOfState,
@@ -1817,6 +1818,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   };
   const houseFields = federalEntryFields(template, 'us_house');
   const housePay = congressPay(CONGRESS_PAY['us-house'], input.federalMarks.house_pay);
+  const houseTermNode = state === 'PR' ? PR_RESIDENT_COMMISSIONER_TERM : HOUSE_TERM;
   for (const district of houseDistricts) {
     drafts.push({
       identity: officeIdentity(jurisdictionKey, 'us-house', district.source_key),
@@ -1825,7 +1827,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       title: `U.S. Representative, ${district.name}`,
       seats: 1,
       partisan: houseFields.partisan,
-      termYears: HOUSE_TERM.value,
+      termYears: houseTermNode.value,
       termLimitTerms: null,
       pay: housePay.columns,
       schedule: houseFields.schedule,
@@ -1835,7 +1837,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       fieldMeta: {
         ...houseFields.fieldMeta,
         ...housePay.fieldMeta,
-        term_years: federalTermMeta(HOUSE_TERM, input.federalMarks.house, input.now),
+        term_years: federalTermMeta(houseTermNode, input.federalMarks.house, input.now),
       },
       powers: defaultPowers(input.relevanceDefaults, 'us-house'),
       templateSeats: null,
@@ -2659,10 +2661,18 @@ export function makeS02Known(deps: {
       const payInputs = await payStamps(ctx.bucket, state, true);
       const template = await readTemplateOutput(ctx, state);
 
-      let openStatesFile: { key: string; text: string; lastModified: string | null };
+      let openStatesFile: { key: string; text: string; lastModified: string | null } | null = null;
       let legislators: ParsedLegislators;
       try {
-        openStatesFile = await loadOpenStates(ctx, state);
+        try {
+          openStatesFile = await loadOpenStates(ctx, state);
+        } catch (error) {
+          // Territories without an Open States CSV still load their U.S. House delegate from
+          // `congress-legislators` without failing the run.
+          if (!(isTerritoryCode(state) && error instanceof DatasetUnavailableError)) {
+            throw error;
+          }
+        }
         legislators = await legislatorsOf(ctx);
       } catch (error) {
         if (error instanceof DatasetUnavailableError) {
@@ -2670,7 +2680,10 @@ export function makeS02Known(deps: {
         }
         throw error;
       }
-      const openStates = await parseOpenStatesCsv(openStatesFile.text);
+      const openStates =
+        openStatesFile === null
+          ? ({ ok: true, rows: [], dropped: 0 } as const)
+          : await parseOpenStatesCsv(openStatesFile.text);
       if (!openStates.ok) {
         return failed('openstates_header', `missing=${openStates.missing.join(',')}`);
       }
@@ -2788,7 +2801,7 @@ export function makeS02Known(deps: {
         await replaceConflicts(ctx, 's02-known', state, output.conflicts);
       }
       const extraChecks: StageResult['checks'][number][] = [...holderFiles.checks];
-      if (holderFiles.legislature !== null) {
+      if (holderFiles.legislature !== null && openStatesFile !== null) {
         const archiveCommitDate = (await loadExecutives(ctx).catch(() => null))?.commitDate ?? null;
         const staleness = evaluateOpenStatesStaleness({
           csvLastModified: openStatesFile.lastModified,
@@ -2844,7 +2857,9 @@ export function makeS02Known(deps: {
       }
       ctx.log.info('known.counts', { state, ...output.counts });
       const datasets: Record<string, StageResult['datasets'][string]> = {
-        openstates: datasetEntry(ctx, 'openstates', ctx.today),
+        ...(openStatesFile === null
+          ? {}
+          : { openstates: datasetEntry(ctx, 'openstates', ctx.today) }),
         'congress-legislators': datasetEntry(ctx, 'congress-legislators', ctx.today),
       };
       if (holderFiles.congress !== null) {

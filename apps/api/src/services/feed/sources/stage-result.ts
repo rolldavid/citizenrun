@@ -1,5 +1,7 @@
 import { closestContestSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
+import { soleRunOf } from '@citizenrun/shared';
+import type { ResultView } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
 // The newest stage result of an office: the one row the sleeper test of the office cards and the
@@ -11,6 +13,7 @@ import { sql } from 'drizzle-orm';
 export type StageResult = {
   officeId: string;
   resultId: string;
+  /** Null as well where the row says uncontested and names nobody who stood (soleRunOf). */
   contested: boolean | null;
   marginVotes: number | null;
   totalVotes: number | null;
@@ -31,10 +34,13 @@ export async function newestStageResults(
     office_id: string;
     id: string;
     contested: boolean | null;
+    candidates: ResultView['candidates'];
+    winner_votes: number | null;
     margin_votes: number | null;
     total_votes: number | null;
   }>(
-    sql`select distinct on (r.office_id) r.office_id, r.id, r.contested, r.margin_votes, r.total_votes
+    sql`select distinct on (r.office_id) r.office_id, r.id, r.contested, r.margin_votes, r.total_votes,
+               r.winner_votes, case when r.contested = false then r.candidates end as candidates
         from results r
         join offices o on o.id = r.office_id
         join districts d on d.id = o.district_id
@@ -48,10 +54,18 @@ export async function newestStageResults(
     'objects',
   );
   for (const row of rows) {
+    // A law on file changes the words alone: whoever it declared stands in the list as the winner.
+    const sole = soleRunOf({
+      contested: row.contested,
+      candidates: row.candidates,
+      totalVotes: row.total_votes,
+      winnerVotes: row.winner_votes,
+      noVote: null,
+    });
     found.set(row.office_id, {
       officeId: row.office_id,
       resultId: row.id,
-      contested: row.contested,
+      contested: row.contested === false && sole === null ? null : row.contested,
       marginVotes: row.margin_votes,
       totalVotes: row.total_votes,
     });

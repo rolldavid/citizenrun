@@ -155,6 +155,11 @@ import {
   PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS,
   readAlleghenyRepublicanLocalChairs,
 } from '../../../sources/state-local-rosters/pa-party-batch4.ts';
+import {
+  PA_COUNTY_COMMITTEES_SOURCES,
+  readPaCountyCommittee,
+} from '../../../sources/state-local-rosters/pa-county-committees.ts';
+import type { PaCountyCommitteeSourceId } from '../../../sources/state-local-rosters/pa-county-committees.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [PA_PLEAS.key, readPaPleas],
@@ -222,6 +227,10 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_SNYDER_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaSnyderDemocraticCommittee(ctx)],
   [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
   [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
+  ...PA_COUNTY_COMMITTEES_SOURCES.map((s): DirectoryReader => [
+    s.key,
+    (ctx) => readPaCountyCommittee(ctx, s.key as PaCountyCommitteeSourceId),
+  ]),
   [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
   [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
   [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
@@ -265,4 +274,5 @@ export const GATED_READERS: readonly string[] = [
   PA_SNYDER_DEMOCRATIC_COMMITTEE.key,
   PA_ELK_DEMOCRATIC_COMMITTEE.key,
   PA_SUSQUEHANNA_COUNTY_COMMITTEE.key,
+  ...PA_COUNTY_COMMITTEES_SOURCES.map((s) => s.key),
 ];

@@ -348,6 +348,7 @@ export function finalizeDirectoryRead(
   rows: readonly DirectoryRow[],
   documents: number,
   unread: readonly string[] = [],
+  issues?: { readonly failed?: readonly string[]; readonly refused?: readonly string[] },
 ): DirectoryRead {
   const seen = new Set<string>();
   const unique: DirectoryRow[] = [];
@@ -374,8 +375,8 @@ export function finalizeDirectoryRead(
     directory,
     rows: clean.rows,
     counts: countsOf(clean.rows, documents, clean.droppedContact, unreadLines.length),
-    refused: [],
-    failed: [],
+    refused: [...(issues?.refused ?? [])],
+    failed: [...(issues?.failed ?? [])],
     unreadLines,
   };
 }

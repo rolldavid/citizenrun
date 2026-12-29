@@ -101,6 +101,10 @@ export type DirectoryRow = {
   readonly bodyPage: string | null;
   /** The office's own page (https), such as a county auditor's page. */
   readonly officePage: string | null;
+  /** A single person's own verified non-social contact/profile page (https), when unique. */
+  readonly personWebsite?: string | null;
+  /** True when the official source explicitly prints Vacant for this seat (never inferred from missing filers). */
+  readonly vacant?: boolean;
   /** The page or file the row was read from (https). */
   readonly sourceUrl: string;
   /** The exact text the row's values came from. */
@@ -265,6 +269,7 @@ export function rowCarriesContact(row: DirectoryRow): boolean {
     return true;
   }
   if (row.holder !== null && looksPersonal(row.holder.full)) return true;
+  if (row.personWebsite != null && looksPersonal(row.personWebsite)) return true;
   return [row.unit.name, row.unit.county].some((v) => v !== null && looksPersonal(v));
 }
 
@@ -307,7 +312,7 @@ export type DirectorySource = {
   /** The page or file each read starts from. */
   readonly url: string;
   readonly hosts: readonly string[];
-  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
+  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json' | 'xml';
   readonly cadence: 'daily' | 'weekly' | 'monthly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];

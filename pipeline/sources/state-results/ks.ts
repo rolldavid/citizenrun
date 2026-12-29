@@ -141,8 +141,8 @@ const VOTES = /^\d{1,3}(?:,\d{3})*$/u;
 const PERCENT = /^\d{1,3}(?:\.\d+)?%$/u;
 /** `R-Tracey Mann`: a party letter or abbreviation, a hyphen, the name. */
 const PARTY_PREFIX = /^([A-Za-z]{1,3})-(\S.*)$/u;
-/** `Norbert C. Marek - "YES"`: a retention line. */
-const RETENTION = /^(.+) - "(YES|NO)"$/u;
+/** `Norbert C. Marek - "YES"`: a retention line (straight or typographic quotes). */
+const RETENTION = /^(.+?)\s+-\s+["\u201c](YES|NO)["\u201d]$/iu;
 
 /**
  * True when two retention lines name one judge: the same first and last name, so a middle name
@@ -183,10 +183,10 @@ function lineOf(line: readonly Item[]): Line {
     if (retention !== null) {
       return {
         kind: 'choice',
-        choice: retention[2] ?? '',
+        choice: (retention[2] ?? '').toUpperCase(),
         party: null,
         votes: count,
-        retained: retention[1] ?? null,
+        retained: retention[1]?.trim() ?? null,
       };
     }
     const prefixed = PARTY_PREFIX.exec(label);
@@ -294,6 +294,24 @@ async function totalsFiles(ctx: RunContext): Promise<ReadonlyMap<string, string>
   return ksTotalsFiles(decodeText(page.bytes), page.finalUrl);
 }
 
+/** True when the PDF's first page carries the official canvass label (`Official Vote Totals`, never `Unofficial`). */
+export async function isKsOfficialPdf(raw: Uint8Array): Promise<boolean> {
+  let doc: Awaited<ReturnType<typeof getDocumentProxy>>;
+  try {
+    doc = await getDocumentProxy(new Uint8Array(raw), { verbosity: 0 });
+  } catch {
+    return false;
+  }
+  if (doc.numPages < 1) return false;
+  const content = await (await doc.getPage(1)).getTextContent();
+  const text = content.items
+    .map((item) => ('str' in item ? item.str : ''))
+    .join(' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return /\bOfficial Vote Totals\b/u.test(text) && !/\bUnofficial\b/iu.test(text);
+}
+
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'KS',
@@ -301,7 +319,11 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // The title every file carries (data/sources.yaml `certified_label`).
   certifiedLabel: 'Official Vote Totals',
-  parserVersion: 3,
+  parserVersion: 4,
+
+  async certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    return isKsOfficialPdf(raw);
+  },
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     // One request; a refused or failed listing leaves the state's own dates to serve this run.

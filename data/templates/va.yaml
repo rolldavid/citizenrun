@@ -893,7 +893,7 @@ government_types:
       - key: town-mayor
         office_type: mayor
         applies_to:
-          name_pattern: ^(?!(Abingdon|Appalachia|Ashland|Bedford|Big Stone Gap|Clifton Forge|Coeburn|Craigsville|Duffield|Fries|Montross|Orange|Port Royal|Smithfield|Warsaw|Waverly|Wise) town$).* town$
+          name_pattern: ^(?!(Abingdon|Appalachia|Ashland|Bedford|Big Stone Gap|Clifton Forge|Coeburn|Craigsville|Duffield|Fries|Montross|Orange|Port Royal|Smithfield|Warsaw|Wise) town$).* town$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'

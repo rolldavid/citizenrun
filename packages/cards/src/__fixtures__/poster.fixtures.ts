@@ -33,7 +33,7 @@ const POSTER_OFFICE: OfficeSummary = {
   outline: FIXTURE_OUTLINE,
 };
 
-const CANDIDATE = { name: 'Fixture Candidate', party: null, votes: 1108, winner: false };
+const CANDIDATE = { name: 'Fixture Runner', party: null, votes: 1108, winner: false };
 
 /** The fixture office's November 2026 result: contested, certified, three candidates. */
 const RESULTS_RESULT: ResultView = {

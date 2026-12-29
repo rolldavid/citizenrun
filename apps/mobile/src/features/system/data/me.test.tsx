@@ -2,6 +2,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNavigationState } from '@/lib/navigation';
+import { sessionPerson } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -11,7 +12,14 @@ import type { ApiStub } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
 
-import { meQueryKey, readMeFromCache, useMe, writeConsentsToCache, writeMeToCache } from './me';
+import {
+  adoptMe,
+  meQueryKey,
+  readMeFromCache,
+  useMe,
+  writeConsentsToCache,
+  writeMeToCache,
+} from './me';
 import { resetSystemState, setBoot } from './system-state';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -173,5 +181,39 @@ describe('the Me cache', () => {
 
     writeConsentsToCache(client, consents);
     expect(readMeFromCache(client)).toEqual({ ...me, consents });
+  });
+});
+
+describe('whose Me is written', () => {
+  const HERE = fixtureMe();
+  const OTHER = fixtureMe({ id: '01890000-0000-7000-8000-000000009902', handle: 'test_other' });
+
+  it('a changed Me is taken from the person who is here and from nobody else', () => {
+    const client = queryClient.get();
+    setSessionPresence('present');
+    writeMeToCache(client, HERE);
+    writeMeToCache(client, OTHER);
+    expect(readMeFromCache(client)).toEqual(HERE);
+    writeMeToCache(client, fixtureMe({ tagPolicy: 'none' }));
+    expect(readMeFromCache(client)?.tagPolicy).toBe('none');
+  });
+
+  it('nothing is written while nobody is here', () => {
+    const client = queryClient.get();
+    setSessionPresence('absent');
+    writeMeToCache(client, HERE);
+    expect(readMeFromCache(client)).toBeNull();
+  });
+
+  it('a new session brings its own, and it says who is here', () => {
+    const client = queryClient.get();
+    expect(sessionPerson()).toBeNull();
+    adoptMe(client, HERE);
+    adoptMe(client, OTHER);
+    expect(readMeFromCache(client)).toEqual(OTHER);
+    expect(sessionPerson()).toEqual({
+      id: OTHER.id,
+      signedInAt: OTHER.session.authenticatedAt,
+    });
   });
 });

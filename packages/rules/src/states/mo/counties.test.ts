@@ -42,6 +42,7 @@ import {
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
   MO_COUNTY_RUN_PLAN_TYPES,
+  MO_COUNTY_YEARS_UNSTATED,
   moCountiesPart,
   moPrimaryDay,
 } from './counties.ts';
@@ -151,6 +152,7 @@ describe('Missouri counties family rules', () => {
     expect(ids).toEqual([
       MO_COUNTY_MIDTERM,
       MO_COUNTY_PRESIDENTIAL,
+      MO_COUNTY_YEARS_UNSTATED,
       MO_COUNTY_APRIL_EVEN,
       MO_COUNTY_APRIL_ODD,
       MO_COUNTY_PARTISAN,
@@ -342,6 +344,16 @@ describe('Missouri counties family rules', () => {
       '2028-08-08',
       '2028-11-07',
     ]);
+    const unstated = { ...office(SHERIFF, 'unstated'), schedule: MO_COUNTY_YEARS_UNSTATED };
+    for (const year of [2024, 2026, 2027, 2028]) {
+      expect(rules.contests({ office: unstated, year })).toEqual([]);
+    }
+    const nonpartisan = { ...office(PRESIDING_COMMISSIONER, 'clay'), partisan: false };
+    expect(refs(rules.contests({ office: nonpartisan, year: 2026 }))).toEqual([
+      { date: '2026-08-04', kind: 'primary', party: null },
+      { date: '2026-11-03', kind: 'general', party: null },
+    ]);
+    expect(rules.contests({ office: nonpartisan, year: 2026 })[0]?.electsOutright).toBe(true);
   });
 
   it('nonpartisan April county emergency services boards follow RSMo 115.121.3 and 115.127.5', () => {

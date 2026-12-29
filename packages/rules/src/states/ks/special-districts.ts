@@ -150,7 +150,7 @@ function waterOneTracks(contest: ContestRef, holidays: StateHolidays): readonly 
 // ---------------------------------------------------------------------------------------------
 // Annual meetings.
 
-const CONSERVATION_MEETING = cite(
+export const CONSERVATION_MEETING = cite(
   'K.S.A. 2-1907',
   revisor('02', '002_019_0007'),
   'An annual meeting of all qualified electors of the district shall be held in the month of January or February. Notice of the time and place of such meeting shall be given by such supervisors by publishing a notice in the official county paper once each week for two consecutive weeks prior to the week in which such meeting is to be held.',

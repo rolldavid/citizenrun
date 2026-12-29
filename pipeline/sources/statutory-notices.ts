@@ -1850,7 +1850,7 @@ export type WisconsinTypeASeat = {
   /** Term-end date for the sitting incumbent (`YYYY-MM-DD`, e.g. `2027-04-20`, `2027-04-26`, `2027-05-01`). */
   readonly termEndDate: IsoDate | null;
   /** Statutory or printed term end date (e.g. `2027-04-20` municipal, `2027-04-26` school). */
-  readonly termEnd: IsoDate | null;
+  readonly termEnd?: IsoDate | null;
   /** Term length in years when printed on the notice. */
   readonly termYears: number | null;
   /** True when an inline noncandidacy filing on the same notice names this incumbent. */
@@ -1891,8 +1891,6 @@ export type WisconsinNoncandidacyNotice = {
 
 export type WisconsinTypeANotice = {
   readonly unit: WisconsinTypeAUnit | null;
-  /** True only when the issuing local unit was unambiguously identified (never guessed). */
-  readonly unitSure: boolean;
   /** True only when the issuing local unit was unambiguously identified (never guessed). */
   readonly unitSure: boolean;
   readonly isSchoolNotice: boolean;

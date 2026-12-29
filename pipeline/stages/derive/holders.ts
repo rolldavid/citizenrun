@@ -5,7 +5,10 @@
 import { novemberElectionDay } from '@citizenrun/rules';
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
 import { AR_MUNICIPAL_RUNOFF_OFFICE_TYPES } from '../../sources/state-results/aggregate.ts';
-import { alSeatTermYearsForOffice } from '../../sources/state-results/al-seats-and-cycles.ts';
+import {
+  alSeatNextRegularElectionDate,
+  alSeatTermYearsForOffice,
+} from '../../sources/state-results/al-seats-and-cycles.ts';
 import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
 import {
   BOfficeholderSchema,
@@ -515,24 +518,34 @@ function isOutrightPrimaryWinner(
   return winners.every((winner) => winner.votes * 2 > thresholdNumerator);
 }
 
+/**
+ * True when a certified judicial retention result retained a single named judge by a strict
+ * Yes majority (`retained === true` and, when vote counts are present, `yes_votes > no_votes`).
+ * A No majority, tie, uncertified row, or row without a single named judge never seats anyone.
+ */
+export function isCertifiedRetained(result: BResult): boolean {
+  if (!result.certified || result.kind !== 'retention' || result.party !== null) return false;
+  if (result.retained !== true) return false;
+  if (
+    result.yes_votes !== null &&
+    result.no_votes !== null &&
+    result.yes_votes <= result.no_votes
+  ) {
+    return false;
+  }
+  const candidates = result.candidates ?? [];
+  return candidates.length === 1 && candidates[0] !== undefined && candidates[0].name.trim() !== '';
+}
+
 /** True when a certified judicial retention vote retained a named sitting judge. */
 function isCertifiedRetainedJudgeResult(result: BResult): boolean {
-  return (
-    result.certified &&
-    result.kind === 'retention' &&
-    result.party === null &&
-    result.retained === true &&
-    (result.candidates ?? []).length === 1 &&
-    !UNEXPIRED_KEY.test(result.source_key)
-  );
+  return isCertifiedRetained(result) && !UNEXPIRED_KEY.test(result.source_key);
 }
 
 /** Winners of a result row: marked winners on regular elections, or the sole named judge on a retained retention vote. */
 function resultWinners(result: BResult): readonly Winner[] {
   if (result.kind === 'retention') {
-    return result.retained === true && (result.candidates ?? []).length === 1
-      ? (result.candidates ?? [])
-      : [];
+    return isCertifiedRetained(result) ? (result.candidates ?? []) : [];
   }
   return (result.candidates ?? []).filter((candidate) => candidate.winner);
 }
@@ -574,7 +587,13 @@ function certifiedElectingDesc(
             result.kind === 'special' &&
             contestTerms.has(result.source_key),
         );
-  const retentions = results.filter(isCertifiedRetainedJudgeResult);
+  const retentions = results.filter(
+    (result) =>
+      result.certified &&
+      result.party === null &&
+      result.kind === 'retention' &&
+      !UNEXPIRED_KEY.test(result.source_key),
+  );
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
     if (!isOutrightPrimaryWinner(result, officeState, electionsByKey)) return false;
@@ -1391,6 +1410,9 @@ export function seatClaim(
     readonly contestTerm?: ContestTermOverride | null;
   },
 ): SeatClaim {
+  // A judge who won a certified retention vote already sits in the office and remains seated
+  // through the new statutory term end immediately after election day.
+  const retainedIncumbent = isCertifiedRetained(result);
   if (opts?.contestTerm !== undefined && opts.contestTerm !== null) {
     return seatClaimWithContestTerm(
       result,
@@ -1415,9 +1437,10 @@ export function seatClaim(
           dayNumber(result.election_date) - dayNumber(rawStart) <= RUNOFF_WINDOW_DAYS);
       if (applies) {
         const from = rawStart < result.election_date ? result.election_date : rawStart;
+        const seatedNow = retainedIncumbent ? today >= result.election_date : today >= from;
         if (evaluated.kind !== 'exact') {
           const win = { earliest: evaluated.earliest, latest: evaluated.latest };
-          if (today < from) {
+          if (!seatedNow) {
             return { state: 'elect', takesOfficeOn: null, basis: 'window_start', window: win };
           }
           if (termYears === null) {
@@ -1436,7 +1459,7 @@ export function seatClaim(
           }
           return { state: 'seated', from, to, basis: 'window_start', startWindow: win };
         }
-        if (today < from) {
+        if (!seatedNow) {
           return { state: 'elect', takesOfficeOn: from, basis: 'cited_term_start' };
         }
         if (termYears === null) {
@@ -1457,7 +1480,9 @@ export function seatClaim(
       }
     }
   }
-  const safeStart = addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
+  const safeStart = retainedIncumbent
+    ? result.election_date
+    : addDays(result.election_date, UNKNOWN_START_HOLD_DAYS);
   if (today < safeStart) {
     return { state: 'elect', takesOfficeOn: null, basis: 'unknown_start' };
   }
@@ -1466,9 +1491,19 @@ export function seatClaim(
   }
   // With no cited start rule on file, compute the stand-in exclusive end of 1 January of the
   // year after the term runs out. Marked `stand_in` so it is never published as a cited date.
-  const endYear = Number.isInteger(termYears)
+  let endYear = Number.isInteger(termYears)
     ? cycleYearOf(result, generals) + termYears
     : Number(addYears(result.election_date, termYears).slice(0, 4));
+  if (
+    opts?.nextRegularElectionDate !== undefined &&
+    opts.nextRegularElectionDate !== null &&
+    opts.nextRegularElectionDate > result.election_date
+  ) {
+    const nextYear = Number(opts.nextRegularElectionDate.slice(0, 4));
+    if (Number.isInteger(nextYear) && nextYear < endYear) {
+      endYear = nextYear;
+    }
+  }
   const safeEnd = `${String(endYear + 1)}-01-01`;
   if (today >= safeEnd) {
     return { state: 'expired' };
@@ -1539,15 +1574,33 @@ function expiredClaimEnd(
       }
     }
   }
-  const endYear = Number.isInteger(termYears)
+  let endYear = Number.isInteger(termYears)
     ? cycleYearOf(result, generals) + termYears
     : Number(addYears(result.election_date, termYears).slice(0, 4));
+  if (
+    nextRegularElectionDate !== undefined &&
+    nextRegularElectionDate !== null &&
+    nextRegularElectionDate > result.election_date
+  ) {
+    const nextYear = Number(nextRegularElectionDate.slice(0, 4));
+    if (Number.isInteger(nextYear) && nextYear < endYear) {
+      endYear = nextYear;
+    }
+  }
   return { end: `${String(endYear + 1)}-01-01`, basis: 'stand_in' };
 }
 
 /** The winner's line as the result row writes it: `<name> <votes>`. */
 export function winnerQuote(winner: Winner): string {
   return `${winner.name} ${String(winner.votes)}`;
+}
+
+/** Proof quote for a result winner, preserving Yes/No totals on retention results. */
+function resultWinnerQuote(result: BResult, winner: Winner): string {
+  if (result.kind === 'retention' && result.yes_votes !== null && result.no_votes !== null) {
+    return `${winner.name} YES ${String(result.yes_votes)} NO ${String(result.no_votes)}`;
+  }
+  return winnerQuote(winner);
 }
 
 /** The name part of a winner's person source key (frozen, D-1016); null when it names nobody. */
@@ -2544,16 +2597,33 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         office.seats === 1 ? (regularElectionDatesByOffice.get(office.slug) ?? []) : [];
 
       for (const candidateResult of electing) {
-        const nextRegularElectionDate =
+        const candidateCycleYear = cycleYearOf(candidateResult, electing);
+        const scheduledNextDate =
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
+        const alNextDate =
+          officeState === 'AL'
+            ? alSeatNextRegularElectionDate(
+                {
+                  state: officeState,
+                  officeTypeId: office.office_type_id,
+                  title: office.title,
+                  slug: office.slug,
+                  districtKey: office.district_key,
+                },
+                candidateCycleYear,
+                UNEXPIRED_KEY.test(candidateResult.source_key),
+              )
+            : null;
+        const nextRegularElectionDate =
+          scheduledNextDate !== null && alNextDate !== null
+            ? scheduledNextDate < alNextDate
+              ? scheduledNextDate
+              : alNextDate
+            : (alNextDate ?? scheduledNextDate);
         const contestTerm = input.contestTerms?.get(candidateResult.source_key) ?? null;
-        const regularTermYears = termYearsOfResult(
-          office,
-          officeState,
-          cycleYearOf(candidateResult, electing),
-        );
+        const regularTermYears = termYearsOfResult(office, officeState, candidateCycleYear);
         const effectiveTermYears = contestTerm?.years ?? regularTermYears;
         const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(candidateResult.source_key);
         let claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
@@ -2606,6 +2676,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           const candidateWinners = resultWinners(candidateResult);
           if (candidateWinners.length === 0) {
             const cycleYear = cycleYearOf(candidateResult, electing);
+            if (candidateResult.kind === 'retention') {
+              // A certified No majority or tie explicitly vacates the seat at term end;
+              // never seat or hold over a non-retained judge.
+              unmarkedLeaderYears.add(cycleYear);
+              if (office.seats === 1) break;
+              continue;
+            }
             if (classifyZeroWinnerResult(candidateResult) === 'no_winner') {
               noWinnerCertifiedYears.add(cycleYear);
             } else {
@@ -3460,13 +3537,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         const entryCheckedAt = sourceResult.checked_at ?? input.resultsCheckedAt;
         const unopposedMeta = unopposedProvenance.get(sourceResult.source_key);
         const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(sourceResult.source_key);
+        const isRetention = sourceResult.kind === 'retention';
+        const quote = resultWinnerQuote(sourceResult, winner);
         const proof: FieldMetaRow = {
           source_url: sourceResult.source_url,
           quote:
             unopposedMeta?.quote ??
-            (isGaUnopposedPrimary
-              ? `${winnerQuote(winner)} — ${GA_UNOPPOSED_PRIMARY_PROVENANCE}`
-              : winnerQuote(winner)),
+            (isGaUnopposedPrimary ? `${quote} — ${GA_UNOPPOSED_PRIMARY_PROVENANCE}` : quote),
           confidence: 'low',
           checked_at: entryCheckedAt,
           ...(precinct
@@ -3521,13 +3598,14 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
                 },
               }
             : proof;
+        const effectiveSinceValue = isRetention ? null : sinceValue;
         const fieldMeta: Record<string, FieldMetaRow> = { person: proof };
-        if (sinceValue !== null) fieldMeta['since'] = sinceProof;
+        if (effectiveSinceValue !== null) fieldMeta['since'] = sinceProof;
         if (resolvedTermEnd !== null) fieldMeta['term_end'] = proof;
         if (includeTermEnded) {
           fieldMeta['term_ended_on'] = {
             source_url: sourceResult.source_url,
-            quote: winnerQuote(winner),
+            quote,
             confidence: 'low',
             checked_at: entryCheckedAt,
             ...(heldStatutoryCitation !== null ? { rule_citation: heldStatutoryCitation } : {}),
@@ -3543,7 +3621,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             office_key: office.slug,
             person_key: person.source_key,
             seat_label: null,
-            since: sinceValue,
+            since: effectiveSinceValue,
             until: null,
             term_end: resolvedTermEnd,
             ...(includeTermEnded ? { term_ended_on: heldTermEndedOn } : {}),
@@ -3577,6 +3655,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             readonly claim: Extract<SeatClaim, { readonly state: 'seated' }>;
           } => {
             if (entry.claim === null || entry.claim.basis !== 'cited_term_start') return false;
+            if (
+              holder.term_end !== null &&
+              !(entry.result.kind === 'retention' && holder.term_end < entry.claim.to)
+            ) {
+              return false;
+            }
             const wReadings = winnerReadings(entry.winner);
             if (wReadings.length > 0 && wReadings.some((k) => readings.includes(k))) return true;
             if (holderParts === null) return false;
@@ -3733,9 +3817,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         continue;
       }
     }
-    // Sourced holder stays when replacement criteria are not met: fill or advance term_end for
-    // any exact or short-name match against active-term certified winners with an exact cited term
-    // start rule (never write since for a re-elected holder), then log a dispute if a winner differs.
+    // Sourced holder stays when replacement criteria are not met: fill term_end for any exact
+    // or short-name match against active-term certified winners with an exact cited term start
+    // rule (never write since for a re-elected or retained holder), and extend term_end on
+    // retention votes, then log a dispute if a winner differs.
     const remainingSourced = sourced.filter(
       (holder) => !promoted.vacatedSourcedKeys.has(holder.source_key),
     );

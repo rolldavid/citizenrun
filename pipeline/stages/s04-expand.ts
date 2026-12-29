@@ -86,6 +86,8 @@ import {
   applyCharterOffices,
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import type { HeldCycle } from './expand/derived-cycle.ts';
+import { withNoDateReasons } from './expand/no-date.ts';
 import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
@@ -450,6 +452,8 @@ async function applyInventory(
   readonly payCounts: Readonly<Record<string, number>>;
   readonly checks: readonly ExpandCheck[];
   readonly electedMayorUnits: ReadonlySet<string>;
+  /** True when at least one inventory-created office replaced a template office with a schedule. */
+  readonly hasScheduledReplacements: boolean;
   /** The inventory offices that got no slug, by identity. */
   readonly unassigned: readonly string[];
 }> {
@@ -467,6 +471,7 @@ async function applyInventory(
       payCounts: {},
       checks: [],
       electedMayorUnits: new Set(),
+      hasScheduledReplacements: false,
       unassigned: [],
     };
   }
@@ -489,6 +494,7 @@ async function applyInventory(
       payCounts: {},
       checks: [],
       electedMayorUnits: new Set(),
+      hasScheduledReplacements: false,
       unassigned: [],
     };
   }
@@ -508,6 +514,9 @@ async function applyInventory(
       slug: office.slug,
       title: office.title,
       ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
+      districtKey: office.district_key,
+      seats: office.seats,
+      bodySize: office.body_size,
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
       termLimitTerms: office.term_limit_terms,
@@ -642,6 +651,8 @@ async function applyInventory(
       },
     ],
     electedMayorUnits,
+    hasScheduledReplacements:
+      replaced.size > 0 && paid.refs.some((ref) => ref.schedule !== null && ref.schedule !== ''),
     unassigned: plan.unassigned,
   };
 }
@@ -767,6 +778,7 @@ async function applyDerivedCycles(
   readonly sourceCounts: Readonly<Record<string, number>>;
   readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
   readonly yearsUnknown: number | null;
+  readonly heldCycles: ReadonlyMap<string, readonly HeldCycle[]>;
 }> {
   const counts = {
     derived_cycle_offices: 0,
@@ -890,6 +902,7 @@ async function applyDerivedCycles(
       sourceCounts,
       contestsBySlug: new Map(),
       yearsUnknown: null,
+      heldCycles,
     };
   }
   const built = buildElections({
@@ -925,6 +938,7 @@ async function applyDerivedCycles(
     sourceCounts,
     contestsBySlug: built.contestsBySlug,
     yearsUnknown: built.yearsUnknown,
+    heldCycles,
   };
 }
 
@@ -1347,6 +1361,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           termLengths.termed > 0 ||
           termLengths.scheduled > 0 ||
           mnTermsApplied > 0 ||
+          inventory.hasScheduledReplacements ||
           boardSized.updatedSlugs.size > 0,
         recomputeSeatsUpSlugs: boardSized.updatedSlugs,
       });
@@ -1396,7 +1411,16 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       const final = {
         ...derived.output,
-        offices: officesWithSeatsUp,
+        offices: withNoDateReasons(officesWithSeatsUp, {
+          state,
+          rules,
+          refs: derived.output.officeRefs,
+          elections: mergedElections,
+          heldCycles: derived.heldCycles,
+          today: ctx.today,
+          now: ctx.now,
+          newestRetrievedOn: fixtures.newestRetrievedOn,
+        }),
         officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };

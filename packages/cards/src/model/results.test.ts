@@ -10,7 +10,7 @@ beforeAll(() => {
   setStrictGlyphs(true);
 });
 
-const CANDIDATE = { name: 'Fixture Candidate', party: null, votes: 1000, winner: false };
+const CANDIDATE = { name: 'Fixture Runner', party: null, votes: 1000, winner: false };
 
 /** The fixture office's November 2026 result: contested, certified, three candidates. */
 const RESULT: ResultView = {
@@ -149,6 +149,21 @@ describe('buildResultsModel', () => {
       value: '1',
       label: 'Candidate',
     });
+    // A line of write-ins is nobody, and a list without a name says nothing.
+    const writeIns = { ...CANDIDATE, name: 'Write-ins', votes: 40 };
+    const withWriteIns: Partial<ResultView> = {
+      ...ALONE,
+      totalVotes: 1040,
+      winnerVotes: 1000,
+      candidates: [{ ...CANDIDATE, winner: true }, writeIns],
+    };
+    expect(model(withWriteIns)).toMatchObject({
+      statement: 'No other candidate listed.',
+      facts: [{}, { value: '1', label: 'Candidate' }],
+    });
+    expect(altText(data(withWriteIns), t, FIXTURE_CTX)).toContain('1 candidate');
+    expect(altText(data(withWriteIns), t, FIXTURE_CTX)).not.toContain('2 candidates');
+    expect(model({ candidates: [] }).facts[1]).toMatchObject({ phrase: 'not known yet' });
     expect(model({ candidates: null }).facts[1]).toEqual({
       kind: 'phrase',
       phrase: 'not known yet',
