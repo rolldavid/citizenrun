@@ -392,6 +392,7 @@ export const SENATE_SEAT: PersonDetail['seats'][number] = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: true,
   partyLabel: PARTY_LABEL,
 };
@@ -426,6 +427,7 @@ export function personDetail(
     seats: [SENATE_SEAT],
     candidacies: [],
     campaignLinks: [],
+    facts: [],
     record: { coverage: 'covered', countedVotes: 40, topicsWithCounts: 1 },
     funding: null,
     positions: null,

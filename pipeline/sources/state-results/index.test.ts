@@ -3176,4 +3176,114 @@ describe('results stage winner guard and shared-district guard', () => {
     ]);
     expect(outcome.rows.find((r) => r.office_key === 'mn-amo-township-clerk')).toBeUndefined();
   });
+
+  it('delivers both winners when an Indiana county export has two commissioner district contests on one day', async () => {
+    const bucket = createMemoryBucket();
+    const countyKey = 'census:180001';
+    const boardSlug = 'in-fixture-county-board-of-commissioners';
+    const inSource: StateResultsSource = {
+      id: 'in-results',
+      state: 'IN',
+      status: 'export',
+      resolver: 'filing_map',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'Fixture County Commissioner District 1',
+            jurisdictionText: 'Fixture County',
+            districtText: 'District 1',
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Alice Mercer', partyText: 'REP', votes: 5000, writeIn: false },
+              { name: 'Charles Owen', partyText: 'DEM', votes: 4800, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Fixture County Commissioner District 3',
+            jurisdictionText: 'Fixture County',
+            districtText: 'District 3',
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Robert Vance', partyText: 'REP', votes: 4500, writeIn: false },
+              { name: 'Diane Shaw', partyText: 'DEM', votes: 3000, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    const key = exportKey(inSource, NOV_2026, '2026-12-05', '2026-general.json');
+    const written = await bucket.putBytes(key, Buffer.from('{}', 'utf8'), 'application/json');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://enr.indianavoters.in.gov/fixture/2026-general.json',
+        fetched_at: '2026-12-05T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const inParse: ParseContext = {
+      state: 'IN',
+      today: ctx.today,
+      checkedAt: ctx.now.toISOString(),
+      jurisdictions: [
+        { key: countyKey, kind: 'county', name: 'Fixture County', parentKey: 'state:IN' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: boardSlug,
+          title: 'Fixture County Board of Commissioners',
+          jurisdictionKey: countyKey,
+          districtKey: 'tiger:county:18001',
+          officeTypeId: 'county-executive',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: `${boardSlug}|${NOV_2026}|general|`,
+          officeSlug: boardSlug,
+          date: NOV_2026,
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const outcome = await runStateResults(ctx, 'IN', {
+      parseContext: inParse,
+      certificationByElectionKey: new Map([[`${boardSlug}|${NOV_2026}|general|`, '2026-12-01']]),
+      inventory: { rules: [], units: [], offices: [] },
+      sources: [inSource],
+    });
+    expect(outcome.rows).toHaveLength(1);
+    const boardRow = outcome.rows[0];
+    expect(boardRow?.office_key).toBe(boardSlug);
+    expect(boardRow?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice Mercer',
+      'Robert Vance',
+    ]);
+    expect(boardRow?.candidates?.filter((c) => !c.winner).map((c) => c.name)).toEqual([
+      'Charles Owen',
+      'Diane Shaw',
+    ]);
+  });
 });

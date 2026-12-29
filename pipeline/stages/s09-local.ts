@@ -982,6 +982,7 @@ import {
 import {
   TX_SOS_COUNTY_OFFICERS,
   txSosCountyOfficerTitle,
+  txSosRoleTermEnd,
 } from '../sources/state-local-rosters/tx-sos-county-officers.ts';
 import { OH_AG_SHERIFFS, ohAgSheriffTitle } from '../sources/state-local-rosters/oh-ag-sheriffs.ts';
 import {
@@ -1554,6 +1555,7 @@ import { localAssetRows, localPhotos, localPhotosDetail } from './local/photos.t
 import type { LocalPhotoRequest } from './local/photos.ts';
 import {
   DirectoryHolderSchema,
+  MAX_SITE_CANDIDATE_PAGES,
   SiteCandidatesSchema,
   StoredDirectoriesSchema,
   StoredJudgesSchema,
@@ -2468,11 +2470,13 @@ function mdSchoolUnit(
 export function directoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'> & {
     readonly unit_kind?: DirectoryHolder['unit_kind'];
+    readonly unit_name?: DirectoryHolder['unit_name'];
   },
   unitKind?: BJurisdiction['kind'],
   unitState?: string,
+  unitName?: string,
 ): 'mayor' | 'executive' | 'member' | null {
-  return classifyDirectoryRole(row, unitKind, unitState);
+  return classifyDirectoryRole(row, unitKind, unitState, unitName);
 }
 
 /** The governing body's office types of a unit kind, with safe consolidated city-county and NY town routing. */
@@ -2955,6 +2959,10 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
+/** True while the printed end year of the row's term is not over. */
+const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): boolean =>
+  row.term_end !== null && row.term_end.slice(0, 4) >= today.slice(0, 4);
+
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
@@ -3348,7 +3356,14 @@ export function placeDirectoryRows(input: {
       (interrupted.has(status) || (isMta(row.directory) && status === 'format'));
     const original = input.retainedChecks?.[row.directory];
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
-    const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
+    // A township whose page came back empty keeps its last names with the day of that read.
+    const keptTown =
+      isMta(row.directory) && status === 'ok' && row.read_on < attemptedAt.slice(0, 10);
+    const checkedAt = carried
+      ? (row.saved_at ?? original)
+      : keptTown
+        ? row.read_on + 'T00:00:00.000Z'
+        : attemptedAt;
     // Legacy failed batches have no trustworthy original check time. Withhold those as well as
     // rows older than ROSTER_KEEP_DAYS, recording the specific drop reason.
     let retainedDropDetail: string | null = null;
@@ -3357,6 +3372,8 @@ export function placeDirectoryRows(input: {
     } else if (
       (iowa?.has(row) === true &&
         (row.unit_kind === 'county' || row.unit_kind === 'special_district') &&
+        // One failed read does not end a term whose printed year is not over.
+        !(carried && original !== undefined && termYearRuns(row, input.today)) &&
         (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
       (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
@@ -3840,6 +3857,19 @@ export function placeDirectoryRows(input: {
         periodHeldEndedOn = txHold.termEndedOn;
       }
     }
+    if (row.directory === TX_SOS_COUNTY_OFFICERS.key && row.term_end === null) {
+      const txSosEnd = txSosRoleTermEnd(row.office_title);
+      if (txSosEnd !== null) {
+        const txSosHold = heldForTermEnd(txSosEnd);
+        if (txSosHold.status === 'expired') {
+          noteDrop(row, 'not_current');
+          continue;
+        }
+        if (txSosHold.status === 'held') {
+          periodHeldEndedOn = txSosHold.termEndedOn;
+        }
+      }
+    }
     if (arkansas?.has(row) === true) {
       const arHold = heldForTermEnd(AR_COUNTY_TERM_END);
       if (arHold.status === 'held') {
@@ -3938,7 +3968,12 @@ export function placeDirectoryRows(input: {
     const role =
       exact || ohioOfficer
         ? null
-        : directoryRole(row, isCaCountyBoe ? 'school_district' : kind, unit?.state);
+        : directoryRole(
+            row,
+            isCaCountyBoe ? 'school_district' : kind,
+            unit?.state,
+            unit?.name ?? row.unit_name,
+          );
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -3954,7 +3989,10 @@ export function placeDirectoryRows(input: {
         const existing = list[existingIdx];
         if (existing !== undefined && page !== null) {
           const existingPages = existing.pages ?? [];
-          if (!existingPages.some((p) => p.url === page.url)) {
+          if (
+            existingPages.length < MAX_SITE_CANDIDATE_PAGES &&
+            !existingPages.some((p) => p.url === page.url)
+          ) {
             list[existingIdx] = { ...existing, pages: [...existingPages, page] };
           }
         }
@@ -4702,7 +4740,7 @@ export function placeDirectoryRows(input: {
         ...(/\bco-?chair(?:man|woman|person)?\b/iu.test(row.office_title ?? '')
           ? { coChair: true as const }
           : {}),
-        ...(carried ? { carried: true as const } : {}),
+        ...(carried || keptTown ? { carried: true as const } : {}),
         officeKey: target.slug,
         name: row.name,
         first: row.first,
@@ -4769,6 +4807,23 @@ export function placeDirectoryRows(input: {
     telemetry: telemetry.snapshot(),
     ...(retainedDrops.length > 0 ? { retainedDrops } : {}),
   };
+}
+
+/**
+ * Expands a partial edition date (`YYYY` -> `YYYY-01-01`, `YYYY-MM` -> `YYYY-MM-01`) into a full
+ * ISO date so `as_of` stays populated and conservative (never omitted as "read today"). New York
+ * county local directories with partial dates stay unexpanded until their staff-word filter lands.
+ */
+function normalizeDirectoryAsOf(row: DirectoryRow): string | undefined {
+  if (row.asOf === null) return undefined;
+  const trimmed = row.asOf.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  if (row.unit.state === 'NY' && COUNTY_LOCAL_DIRECTORY_KEYS.has(row.directory)) {
+    return trimmed;
+  }
+  if (/^\d{4}-\d{2}$/.test(trimmed)) return `${trimmed}-01`;
+  if (/^\d{4}$/.test(trimmed)) return `${trimmed}-01-01`;
+  return trimmed;
 }
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
@@ -4899,7 +4954,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     quote: row.quote,
     read_on: row.readOn,
     ...(row.savedAt === undefined ? {} : { saved_at: row.savedAt }),
-    ...(row.holder && row.asOf !== null ? { as_of: row.asOf } : {}),
+    ...(row.holder && row.asOf !== null ? { as_of: normalizeDirectoryAsOf(row) } : {}),
   });
   return parsed.success ? parsed.data : null;
 }
@@ -6014,6 +6069,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_DALLAS_TAX_DISTRICTS.key,
     TX_MONTGOMERY_TAX_DISTRICTS.key,
     'va-election-winners',
+    AR_COUNTY_UNOPPOSED_NOTICES.key,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -8778,6 +8834,17 @@ async function runRosters(
             if (districtNumber !== null) mergedSucceeded.add(districtNumber);
           }
           appendAll(rows, mergeTxTceqWaterRows(previous, freshHolders, mergedSucceeded));
+        } else if (isMta(key)) {
+          const read = new Set(freshHolders.map((row) => row.source_url));
+          const kept = previous.filter((row) => !read.has(row.source_url));
+          appendAll(rows, freshHolders);
+          appendAll(rows, kept);
+          if (kept.length > 0)
+            ctx.log.warn('local.directory_towns_kept', {
+              state,
+              directory: key,
+              rows: kept.length,
+            });
         } else {
           appendAll(rows, freshHolders);
         }
@@ -9111,14 +9178,19 @@ async function runRosters(
             candidate.pages !== undefined &&
             candidate.pages.length > 0
           ) {
-            const merged = [...(existing.pages ?? [])];
+            const merged = [...(existing.pages ?? [])].slice(0, MAX_SITE_CANDIDATE_PAGES);
             for (const page of candidate.pages) {
+              if (merged.length >= MAX_SITE_CANDIDATE_PAGES) break;
               if (!merged.some((p) => p.url === page.url)) merged.push(page);
             }
             known[existingIdx] = { ...existing, pages: merged };
           }
         } else if (known.length < 8) {
-          known.push(candidate);
+          known.push(
+            candidate.pages !== undefined && candidate.pages.length > MAX_SITE_CANDIDATE_PAGES
+              ? { ...candidate, pages: candidate.pages.slice(0, MAX_SITE_CANDIDATE_PAGES) }
+              : candidate,
+          );
         }
       }
       candidates[unit] = known;
@@ -9153,17 +9225,24 @@ async function runRosters(
   }
   if (federalSites > 0) add('fire_', { candidate_sites: federalSites });
   if (!dryRun && Object.keys(candidates).length > 0) {
-    await writeRosterState(
-      ctx,
-      {
+    try {
+      await writeRosterState(
+        ctx,
+        {
+          state,
+          source: 'site_candidates',
+          read_on: ctx.today,
+          read_at: ctx.now.toISOString(),
+          payload: candidates,
+        },
+        SiteCandidatesSchema,
+      );
+    } catch (error) {
+      ctx.log.warn('local.site_candidates_write_failed', {
         state,
-        source: 'site_candidates',
-        read_on: ctx.today,
-        read_at: ctx.now.toISOString(),
-        payload: candidates,
-      },
-      SiteCandidatesSchema,
-    );
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   const template = await readTemplateOutput(ctx, state);

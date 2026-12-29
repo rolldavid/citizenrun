@@ -216,4 +216,27 @@ describe('extended statutory term_start shapes', () => {
     expect(termStartDate(perSeat, 2026, { seatLabel: 'Seat 1' })).toBe('2027-01-01');
     expect(formatTermStartRule(perSeat)).toBe('Per seat (3 seats)');
   });
+
+  it('dates evaluates scheduled session start dates and optional fallback', () => {
+    const scheduled: TermStartRule = {
+      kind: 'dates',
+      dates: {
+        '2024': '2025-01-08',
+        '2026': '2027-01-11',
+      },
+      fallback: null,
+    };
+    expect(evaluateTermStart(scheduled, 2026)).toEqual({ kind: 'exact', date: '2027-01-11' });
+    expect(() => evaluateTermStart(scheduled, 2028)).toThrow(RangeError);
+    expect(formatTermStartRule(scheduled)).toBe('Scheduled session start dates');
+
+    const withFallback: TermStartRule = {
+      kind: 'dates',
+      dates: { '2026': '2027-01-04' },
+      fallback: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+    };
+    expect(termStartDate(withFallback, 2026)).toBe('2027-01-04');
+    expect(termStartDate(withFallback, 2028)).toBe('2029-01-01');
+    expect(formatTermStartRule(withFallback)).toContain('scheduled dates');
+  });
 });

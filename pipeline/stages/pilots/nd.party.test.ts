@@ -209,7 +209,7 @@ describe('North Dakota party family', () => {
           1,
           2,
           true,
-          'caucus',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -227,16 +227,14 @@ describe('North Dakota party family', () => {
     expect(partyOffices).toHaveLength(4);
   });
 
-  it('party seats are caucus seats with no election', () => {
+  it('party seats have no election and no stated way of selection', () => {
     for (const [geoid] of COUNTIES) {
       for (const party of PARTIES) {
         const offices = officesOf(run, `party:ND:${geoid}:${party}`);
         expect(offices).toHaveLength(1);
         for (const office of offices) {
-          expect(office.party_selection).toBe('caucus');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe(
-            'N.D.C.C. § 16.1-03-01(2)',
-          );
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -346,7 +344,7 @@ describe('North Dakota statute pass, party', () => {
           (office?.eligibility ?? []).some((row) => commonUrls.has(row.source_url ?? '')),
         ).toBe(false);
         expect(office?.term_years).toBe(2);
-        expect(office?.party_selection).toBe('caucus');
+        expect(office?.party_selection).toBeNull();
         expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
       }
     }

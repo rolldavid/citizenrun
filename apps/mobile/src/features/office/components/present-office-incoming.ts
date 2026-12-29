@@ -1,5 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
-import { formatDate, sentOrNull, termHasRun } from '@citizenrun/shared';
+import { incomingDayText, sentOrNull } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
@@ -21,9 +21,7 @@ export type IncomingRows = {
 
 /**
  * The winners who do not hold the office yet (D-1134), each as the same row as a holder, with the
- * line that says when the term begins: the result proves no more. From the day after the first day the line says when the term
- * began and that nobody has confirmed the winner in office: no source says that they took the seat.
- * Null where the answer sends nobody.
+ * line that says when the term begins (`incomingDayText`): the result proves no more. Null where the answer sends nobody.
  */
 export function presentIncoming(
   office: OfficeDetail,
@@ -38,15 +36,8 @@ export function presentIncoming(
   // The seats of a board can be won in the general and in a runoff after it: each day has its own page.
   const days: IncomingDay[] = [incoming, ...(sentOrNull(incoming.earlier) ?? [])];
   const names = days.flatMap((day) => day.names);
-  const lineOf = ({ takesOfficeOn }: IncomingDay): string => {
-    if (takesOfficeOn === null) {
-      return t('office:incoming.notKnown');
-    }
-    const date = formatDate(takesOfficeOn, ctx.locale, 'medium');
-    return termHasRun(takesOfficeOn, office.jurisdiction.timezone, ctx.now)
-      ? t('office:incoming.began', { date })
-      : t('office:incoming.termBegins', { date });
-  };
+  const lineOf = (day: IncomingDay): string =>
+    incomingDayText(day, office.jurisdiction.timezone, ctx.now, t, ctx.locale);
   const paged = days.find((day) => sourceDomain(day.sourceUrl) !== null);
   const proofOfDay = ({ names: won, sourceUrl, checkedAt }: IncomingDay): FieldProofProps =>
     plainProof(

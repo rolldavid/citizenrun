@@ -4,9 +4,19 @@
 // layer, reads the Governing Body Signatures page of each non-rejected exemption PDF, falls back
 // to the attached board resolution when the signature/name block is blank, and strips all
 // personal contact details, preparer/CPA identities, and non-board staff in memory.
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { extractPdfLines, extractPdfText, PdfUnreadable } from '../../crawlers/text-pdf.ts';
+
+const execFileAsync = promisify(execFile);
+const OCR_TAIL_PAGES = 8;
+const OCR_LONG_SIDE_PX = 1700;
+const OCR_TIMEOUT_MS = 30_000;
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -408,8 +418,9 @@ function isExemptionSubmissionType(raw: string): boolean {
 }
 
 /**
- * Parses the OSA search results HTML table into accepted 2025/2026 exemption entries.
- * Refuses fiscal year 2024 and earlier rows, rejected filings, and non-exemption audits/extensions.
+ * Parses the OSA search results HTML (`div.submission-item` cards on the live portal, with
+ * fallback to table rows) into accepted 2025/2026 exemption entries. Refuses fiscal year 2024
+ * and earlier rows, rejected filings, and non-exemption audits/extensions.
  */
 export function parseCoOsaSearchResultsHtml(
   html: string,
@@ -421,82 +432,71 @@ export function parseCoOsaSearchResultsHtml(
   let refusedFiscalYearCount = 0;
   let skippedRejectedCount = 0;
 
-  $('table').each((_tableIdx, table) => {
-    const headers: string[] = [];
-    $(table)
-      .find('thead tr th, tr:first-child th')
-      .each((_idx, th) => {
-        headers.push(words($(th).text()).toLowerCase());
-      });
-
-    const entityCol = headers.findIndex((h) =>
-      /\b(?:local\s+government|entity|government|district|name)\b/u.test(h),
-    );
-    const yearCol = headers.findIndex((h) => /\b(?:fiscal\s+year|year|fy)\b/u.test(h));
-    const typeCol = headers.findIndex((h) => /\b(?:submission\s+type|type|form)\b/u.test(h));
-    const statusCol = headers.findIndex((h) => /\b(?:status|state|decision)\b/u.test(h));
-    const filedCol = headers.findIndex((h) =>
-      /\b(?:received|submitted|filed|date\s+received|submission\s+date)\b/u.test(h),
-    );
-
-    const bodyRows = $(table).find('tbody tr');
-    const targetRows = bodyRows.length > 0 ? bodyRows : $(table).find('tr').slice(1);
-
-    targetRows.each((_rowIdx, tr) => {
-      const cells = $(tr).find('td');
-      if (cells.length === 0) return;
-
-      const cellText = (idx: number): string =>
-        idx >= 0 && idx < cells.length ? words($(cells[idx]).text()) : '';
-
+  const submissionItems = $('div.submission-item');
+  if (submissionItems.length > 0) {
+    submissionItems.each((_idx, item) => {
+      const titleLink = $(item).find('.submission-title a[href]').first();
       let submissionId: string | null = null;
       let submissionUrl: string | null = null;
       let directPdfUrl: string | null = null;
 
-      for (const anchor of $(tr).find('a[href]').toArray()) {
+      const anchors =
+        titleLink.length > 0
+          ? [titleLink[0], ...$(item).find('a[href]').toArray()]
+          : $(item).find('a[href]').toArray();
+      for (const anchor of anchors) {
+        if (anchor === undefined) continue;
         const href = $(anchor).attr('href') ?? '';
-        const portal = resolveCoOsaPortalUrl(href, baseUrl);
-        if (portal !== null) {
-          const idMatch = /\/osa\/lg\/submissions\/(\d+)(?:[/?#]|$)/u.exec(portal);
-          if (idMatch?.[1] !== undefined) {
-            submissionId = idMatch[1];
-            submissionUrl = `${CO_OSA_BASE_URL}/osa/lg/submissions/${submissionId}`;
+        if (submissionId === null) {
+          const portal = resolveCoOsaPortalUrl(href, baseUrl);
+          if (portal !== null) {
+            const idMatch = /\/osa\/lg\/submissions\/(\d+)(?:[/?#]|$)/u.exec(portal);
+            if (idMatch?.[1] !== undefined) {
+              submissionId = idMatch[1];
+              submissionUrl = `${CO_OSA_BASE_URL}/osa/lg/submissions/${submissionId}`;
+            }
           }
         }
-        const pdfCandidate = resolveCoOsaPdfUrl(href, baseUrl);
-        if (pdfCandidate !== null && /\.pdf(?:[?#]|$)/iu.test(pdfCandidate)) {
-          const linkText = words($(anchor).text());
-          if (!isRejectedText(pdfCandidate) && !isRejectedText(linkText)) {
-            directPdfUrl = pdfCandidate;
+        if (directPdfUrl === null) {
+          const pdfCandidate = resolveCoOsaPdfUrl(href, baseUrl);
+          if (pdfCandidate !== null && /\.pdf(?:[?#]|$)/iu.test(pdfCandidate)) {
+            const linkText = words($(anchor).text());
+            if (!isRejectedText(pdfCandidate) && !isRejectedText(linkText)) {
+              directPdfUrl = pdfCandidate;
+            }
           }
         }
       }
 
       if (submissionId === null || submissionUrl === null || seenIds.has(submissionId)) return;
 
-      const rowText = words($(tr).text());
-      const status = statusCol >= 0 ? cellText(statusCol) : '';
-      const submissionType = typeCol >= 0 ? cellText(typeCol) : '';
-
-      if (isRejectedText(status) || isRejectedText(submissionType)) {
+      const titleText = words($(item).find('.submission-title').first().text());
+      const itemText = words($(item).text());
+      if (isRejectedText(titleText) || isRejectedText(itemText)) {
         skippedRejectedCount += 1;
         return;
       }
-      if (!isExemptionSubmissionType(submissionType)) return;
+      if (!isExemptionSubmissionType(titleText)) return;
 
-      const yearText = yearCol >= 0 ? cellText(yearCol) : rowText;
-      const fiscalYear = parseFiscalYearToken(yearText);
+      const yearLabelMatch = /\bYear\s*:\s*(20\d{2})\b/iu.exec(itemText);
+      const fiscalYear =
+        yearLabelMatch?.[1] !== undefined
+          ? Number.parseInt(yearLabelMatch[1], 10)
+          : parseFiscalYearToken(titleText !== '' ? titleText : itemText);
       if (!isAcceptedCoOsaFiscalYear(fiscalYear)) {
         refusedFiscalYearCount += 1;
         return;
       }
-
       if (directPdfUrl !== null && urlImpliesRefusedFiscalYear(directPdfUrl)) {
         refusedFiscalYearCount += 1;
         return;
       }
 
-      const entityName = entityCol >= 0 ? cellText(entityCol) : cellText(0);
+      const lgRaw = words($(item).find('.submission-lg').first().text());
+      const fallbackFromTitle = /\bfor\s+(.+)$/iu.exec(titleText)?.[1] ?? '';
+      const entityName = words(
+        (lgRaw !== '' ? lgRaw : fallbackFromTitle).replace(/\s+#\d+(?:\.\d+)?$/u, ''),
+      );
       if (
         entityName === '' ||
         containsAnyPii(entityName) ||
@@ -505,7 +505,10 @@ export function parseCoOsaSearchResultsHtml(
         return;
       }
 
-      const filedDate = filedCol >= 0 ? normalizeAuditDate(cellText(filedCol)) : null;
+      const filedMatch = /\b(?:Received|Submitted|Filed)\s*:\s*([A-Za-z0-9, /-]{6,30})/iu.exec(
+        itemText,
+      );
+      const filedDate = filedMatch?.[1] !== undefined ? normalizeAuditDate(filedMatch[1]) : null;
 
       seenIds.add(submissionId);
       entries.push({
@@ -513,13 +516,113 @@ export function parseCoOsaSearchResultsHtml(
         submissionUrl,
         entityName,
         fiscalYear,
-        submissionType: submissionType !== '' ? submissionType : 'Exemption',
-        status: status !== '' ? status : 'Submitted',
+        submissionType: 'Exemption',
+        status: 'Submitted',
         filedDate,
         pdfUrl: directPdfUrl,
       });
     });
-  });
+  } else {
+    $('table').each((_tableIdx, table) => {
+      const headers: string[] = [];
+      $(table)
+        .find('thead tr th, tr:first-child th')
+        .each((_idx, th) => {
+          headers.push(words($(th).text()).toLowerCase());
+        });
+
+      const entityCol = headers.findIndex((h) =>
+        /\b(?:local\s+government|entity|government|district|name)\b/u.test(h),
+      );
+      const yearCol = headers.findIndex((h) => /\b(?:fiscal\s+year|year|fy)\b/u.test(h));
+      const typeCol = headers.findIndex((h) => /\b(?:submission\s+type|type|form)\b/u.test(h));
+      const statusCol = headers.findIndex((h) => /\b(?:status|state|decision)\b/u.test(h));
+      const filedCol = headers.findIndex((h) =>
+        /\b(?:received|submitted|filed|date\s+received|submission\s+date)\b/u.test(h),
+      );
+
+      const bodyRows = $(table).find('tbody tr');
+      const targetRows = bodyRows.length > 0 ? bodyRows : $(table).find('tr').slice(1);
+
+      targetRows.each((_rowIdx, tr) => {
+        const cells = $(tr).find('td');
+        if (cells.length === 0) return;
+
+        const cellText = (idx: number): string =>
+          idx >= 0 && idx < cells.length ? words($(cells[idx]).text()) : '';
+
+        let submissionId: string | null = null;
+        let submissionUrl: string | null = null;
+        let directPdfUrl: string | null = null;
+
+        for (const anchor of $(tr).find('a[href]').toArray()) {
+          const href = $(anchor).attr('href') ?? '';
+          const portal = resolveCoOsaPortalUrl(href, baseUrl);
+          if (portal !== null) {
+            const idMatch = /\/osa\/lg\/submissions\/(\d+)(?:[/?#]|$)/u.exec(portal);
+            if (idMatch?.[1] !== undefined) {
+              submissionId = idMatch[1];
+              submissionUrl = `${CO_OSA_BASE_URL}/osa/lg/submissions/${submissionId}`;
+            }
+          }
+          const pdfCandidate = resolveCoOsaPdfUrl(href, baseUrl);
+          if (pdfCandidate !== null && /\.pdf(?:[?#]|$)/iu.test(pdfCandidate)) {
+            const linkText = words($(anchor).text());
+            if (!isRejectedText(pdfCandidate) && !isRejectedText(linkText)) {
+              directPdfUrl = pdfCandidate;
+            }
+          }
+        }
+
+        if (submissionId === null || submissionUrl === null || seenIds.has(submissionId)) return;
+
+        const rowText = words($(tr).text());
+        const status = statusCol >= 0 ? cellText(statusCol) : '';
+        const submissionType = typeCol >= 0 ? cellText(typeCol) : '';
+
+        if (isRejectedText(status) || isRejectedText(submissionType)) {
+          skippedRejectedCount += 1;
+          return;
+        }
+        if (!isExemptionSubmissionType(submissionType)) return;
+
+        const yearText = yearCol >= 0 ? cellText(yearCol) : rowText;
+        const fiscalYear = parseFiscalYearToken(yearText);
+        if (!isAcceptedCoOsaFiscalYear(fiscalYear)) {
+          refusedFiscalYearCount += 1;
+          return;
+        }
+
+        if (directPdfUrl !== null && urlImpliesRefusedFiscalYear(directPdfUrl)) {
+          refusedFiscalYearCount += 1;
+          return;
+        }
+
+        const entityName = entityCol >= 0 ? cellText(entityCol) : cellText(0);
+        if (
+          entityName === '' ||
+          containsAnyPii(entityName) ||
+          isExcludedCountyRecreationDistrict(entityName)
+        ) {
+          return;
+        }
+
+        const filedDate = filedCol >= 0 ? normalizeAuditDate(cellText(filedCol)) : null;
+
+        seenIds.add(submissionId);
+        entries.push({
+          submissionId,
+          submissionUrl,
+          entityName,
+          fiscalYear,
+          submissionType: submissionType !== '' ? submissionType : 'Exemption',
+          status: status !== '' ? status : 'Submitted',
+          filedDate,
+          pdfUrl: directPdfUrl,
+        });
+      });
+    });
+  }
 
   let nextPageUrl: string | null = null;
   const nextAnchor = $('a[rel="next"], .pagination .next_page a, .pagination a.next').first();
@@ -548,25 +651,55 @@ export function parseCoOsaSubmissionDetailHtml(
   const $ = load(html);
   const fullText = words($.root().text());
 
+  const labeledFields = new Map<string, string>();
+  $('p').each((_idx, p) => {
+    const strong = $(p).find('strong').first();
+    if (strong.length === 0) return;
+    const label = words(strong.text()).toLowerCase().replace(/:$/u, '');
+    const value = words($(p).clone().find('strong').remove().end().text());
+    if (label !== '' && value !== '') labeledFields.set(label, value);
+  });
+
+  const statusFromLabel =
+    labeledFields.get('submission status') ?? labeledFields.get('status') ?? null;
   const statusMatch = /\bStatus\s*:\s*([A-Za-z][A-Za-z /-]{1,40})/iu.exec(fullText);
-  const status = statusMatch?.[1] !== undefined ? words(statusMatch[1]) : null;
+  const status = statusFromLabel ?? (statusMatch?.[1] !== undefined ? words(statusMatch[1]) : null);
 
-  const yearMatch = /\b(?:Fiscal\s+Year|Year)\s*:\s*(20\d{2})\b/iu.exec(fullText);
-  const fiscalYear = yearMatch?.[1] !== undefined ? Number.parseInt(yearMatch[1], 10) : null;
+  const yearFromLabel = parseFiscalYearToken(
+    labeledFields.get('submission year') ??
+      labeledFields.get('fiscal year') ??
+      labeledFields.get('year') ??
+      '',
+  );
+  const yearMatch = /\b(?:Submission|Fiscal)?\s*Year\s*:\s*(20\d{2})\b/iu.exec(fullText);
+  const fiscalYear =
+    yearFromLabel ?? (yearMatch?.[1] !== undefined ? Number.parseInt(yearMatch[1], 10) : null);
 
+  const entityFromLabel =
+    labeledFields.get('local government') ?? labeledFields.get('entity') ?? null;
   const entityMatch =
     /\b(?:Local\s+Government|Entity(?:\s+Name)?)\s*:\s*([^\n|]{3,140}?)(?=\s+(?:Fiscal\s+Year|Year|Submission|Status|Type|Received)\s*:|$)/iu.exec(
       fullText,
     );
-  const rawEntity = entityMatch?.[1] !== undefined ? words(entityMatch[1]) : null;
+  const rawEntity =
+    (entityFromLabel ?? (entityMatch?.[1] !== undefined ? words(entityMatch[1]) : null))?.replace(
+      /\s+#\d+(?:\.\d+)?$/u,
+      '',
+    ) ?? null;
   const entityName =
     rawEntity !== null && rawEntity !== '' && !containsAnyPii(rawEntity) ? rawEntity : null;
 
+  const dateFromLabel =
+    labeledFields.get('received') ??
+    labeledFields.get('submitted') ??
+    labeledFields.get('filed') ??
+    labeledFields.get('submission date') ??
+    null;
   const dateMatch =
     /\b(?:Received|Submitted|Filed|Submission\s+Date)\s*:\s*([A-Za-z0-9, /-]{6,30})/iu.exec(
       fullText,
     );
-  const filedDate = dateMatch?.[1] !== undefined ? normalizeAuditDate(dateMatch[1]) : null;
+  const filedDate = normalizeAuditDate(dateFromLabel ?? dateMatch?.[1] ?? null);
 
   if (status !== null && isRejectedText(status)) {
     return {
@@ -720,7 +853,10 @@ const NON_NAME_LINE_RE =
   /\b(?:governing\s+body|signature|attest|witness|resolved|whereas|district|authority|county|state\s+of\s+colorado|board\s+of\s+directors|board\s+of\s+trustees|exemption|audit|duly\s+elected|appointed|statute|section|c\.?r\.?s\.?|page\s+\d|application|part\s+\d|print\s+the\s+names|my\s+term\s+expires|term\s+expir|dated|signed|seal|approved|adopted|motion|ayes|nays|absent|abstain|quorum|majority|certification|verify|telephone|phone|email|address|mailing|street|zip|po\s+box|firm|accountant|preparer|cpa|manager|counsel|attorney|notary)\b/iu;
 
 const SIGNATURE_PAGE_RE =
-  /\bgoverning\s+body\s+signatures\b|\bprint\s+the\s+names\s+of\s+all\s+members\b|\bboard\s+member(?:'s)?\s+name\b|\bmy\s+term\s+expires\s+on\b/iu;
+  /\bgoverning\s+body\s+(?:signatures|approval)\b|\bprint\s+(?:or\s+type\s+)?the\s+names\s+of\s+all\s+members\b|\bboard\s+member(?:'s)?\s+name\b|\bmy\s+term\s+expires\s+on\b/iu;
+
+const SIGNATURE_BOILERPLATE_RE =
+  /^(?:i\s+attest\b|member,\s+and\s+that\b|approved\s+this\b|print\s+(?:or\s+type\s+)?the\s+names\b|a\s+majority\s+of\s+the\s+members\b|part\s+\d+\s*:|governing\s+body\b|page\s+\d+\s+of\s+\d+)/iu;
 
 const RESOLUTION_PAGE_RE =
   /\bresolution(?:\s*\/\s*ordinance)?\s+(?:for|approving|of)\s+(?:an?\s+)?exemption\s+from\s+audit\b|\bresolution\s+(?:no\.?|number|#)?\s*[0-9a-z-]*\s*(?:for\s+)?exemption\b|\bwhereas\b[\s\S]{0,600}\bexemption\s+from\s+audit\b|\bbe\s+it\s+resolved\b[\s\S]{0,600}\b(?:exemption|board\s+of\s+directors|governing\s+body)\b/iu;
@@ -797,6 +933,9 @@ function parseCoTermEnd(
     if (m >= 1 && m <= 12 && y >= 2000 && y <= 2100) {
       normalized = `${String(y)}-${String(m).padStart(2, '0')}`;
     }
+  }
+  if (normalized === null && /^(20\d{2})$/u.test(cleaned)) {
+    normalized = cleaned;
   }
   if (normalized === null) {
     normalized = normalizeAuditDate(cleaned);
@@ -933,6 +1072,10 @@ function parseSignaturePages(
       role: string | null;
       quoteParts: string[];
     } | null = null;
+    let standaloneCandidate: {
+      holder: HolderName;
+      role: string | null;
+    } | null = null;
 
     const flushPending = (termRaw: string | null): void => {
       if (pending === null) return;
@@ -967,6 +1110,7 @@ function parseSignaturePages(
 
       if (PREPARER_SECTION_RE.test(line)) {
         flushPending(null);
+        standaloneCandidate = null;
         inPreparerBlock = true;
         continue;
       }
@@ -975,12 +1119,15 @@ function parseSignaturePages(
       }
       if (inPreparerBlock) continue;
 
-      // Skip signature-only lines ("Signed: ..." / "Signature: ...") so signatures never become names.
+      // Skip signature-only lines ("Signed: ..." / "Signature: ...") and form boilerplate so
+      // signatures and attestation text never become names.
       if (
         /^(?:signed|signature|date\s+signed|board\s+member(?:'s)?\s+signature)\s*[:#-]?/iu.test(
           line,
-        )
+        ) ||
+        SIGNATURE_BOILERPLATE_RE.test(line)
       ) {
+        standaloneCandidate = null;
         continue;
       }
 
@@ -991,6 +1138,7 @@ function parseSignaturePages(
         );
       if (namePrompt !== null) {
         flushPending(null);
+        standaloneCandidate = null;
         const afterLabel = words(namePrompt[1] ?? '');
         const inlineTermSplit =
           /^(.+?)\s+(?:my\s+term\s+expires\s+on|term\s+expir(?:es|ation)(?:\s+on|\s+date)?)\s*[:#-]?\s*(.*)$/iu.exec(
@@ -1024,15 +1172,28 @@ function parseSignaturePages(
         continue;
       }
 
-      // Pattern 2: Term expiration line paired with the preceding board member name.
+      // Pattern 2: Term expiration line paired with the preceding board member name — handles both
+      // colon-delimited ("My term expires on: May 2027") and live OSA form tab/space layout
+      // ("My term expires on\tMay 2027" / "My term expires on\t2029").
       const termPrompt =
-        /^(?:my\s+term\s+expires\s+on|term\s+expir(?:es|ation)(?:\s+on|\s+date)?)\s*[:#-]\s*(.*)$/iu.exec(
+        /^(?:my\s+term\s+expires\s+on|term\s+expir(?:es|ation)(?:\s+on|\s+date)?)(?:\s*[:#-]\s*|\s+|$)(.*)$/iu.exec(
           line,
         );
       if (termPrompt !== null) {
         const termText = words(termPrompt[1] ?? '');
         if (pending !== null) {
           if (termText !== '') pending.quoteParts.push(`My term expires on: ${termText}`);
+          flushPending(termText);
+        } else if (standaloneCandidate !== null) {
+          pending = {
+            holder: standaloneCandidate.holder,
+            role: standaloneCandidate.role,
+            quoteParts: [
+              `${standaloneCandidate.holder.full}${standaloneCandidate.role !== null ? ` (${standaloneCandidate.role})` : ''}`,
+              ...(termText !== '' ? [`My term expires on: ${termText}`] : []),
+            ],
+          };
+          standaloneCandidate = null;
           flushPending(termText);
         }
         continue;
@@ -1055,6 +1216,7 @@ function parseSignaturePages(
         .map((c) => stripInlinePii(c).cleaned)
         .filter((c) => c !== '');
       if (columns.length >= 2) {
+        standaloneCandidate = null;
         const firstCol = columns[0];
         if (firstCol === undefined) continue;
         if (/^(?:name|board\s+member|printed\s+name|title|term|signature)/iu.test(firstCol)) {
@@ -1097,6 +1259,19 @@ function parseSignaturePages(
             }
           }
         }
+        continue;
+      }
+
+      // Pattern 5: Standalone name line immediately above "My term expires on\t<term>" on the
+      // official Colorado OSA short/long exemption form.
+      const standalone = splitNameAndRole(line);
+      if (standalone.isVacant) {
+        vacantSlots += 1;
+        standaloneCandidate = null;
+      } else if (standalone.holder !== null) {
+        standaloneCandidate = { holder: standalone.holder, role: standalone.role };
+      } else {
+        standaloneCandidate = null;
       }
     }
 
@@ -1465,6 +1640,124 @@ export function extractCoOsaExemptionPages(
   };
 }
 
+/**
+ * Runs local OCR (`pdftoppm` at 1700 px on the long side + `tesseract`) on the last 8 pages of a
+ * Colorado OSA exemption PDF (and pages 1–2 when the text layer lacks a fiscal year) so scanned
+ * or custom-font signature and resolution pages can still be parsed. Returns `[]` cleanly when
+ * `pdftoppm` or `tesseract` is unavailable in the runtime environment.
+ */
+export async function ocrCoOsaExemptionTailPages(
+  bytes: Uint8Array,
+  options?: { readonly includeFrontPages?: boolean; readonly pageCountHint?: number | null },
+): Promise<readonly string[]> {
+  const workDir = await mkdtemp(join(tmpdir(), 'co-osa-ocr-'));
+  try {
+    const pdfPath = join(workDir, 'exemption.pdf');
+    await writeFile(pdfPath, bytes);
+
+    let totalPages = options?.pageCountHint ?? null;
+    if (totalPages === null) {
+      try {
+        const { stdout } = await execFileAsync('pdfinfo', [pdfPath], {
+          timeout: OCR_TIMEOUT_MS,
+          maxBuffer: 1_000_000,
+        });
+        const match = /^Pages:\s*(\d+)/imu.exec(stdout);
+        if (match?.[1] !== undefined) {
+          totalPages = Number.parseInt(match[1], 10);
+        }
+      } catch {
+        totalPages = null;
+      }
+    }
+
+    const renderRange = async (prefix: string, first: number, last: number): Promise<string[]> => {
+      const args = [
+        '-png',
+        '-scale-to',
+        String(OCR_LONG_SIDE_PX),
+        '-f',
+        String(first),
+        '-l',
+        String(last),
+        pdfPath,
+        join(workDir, prefix),
+      ];
+      await execFileAsync('pdftoppm', args, { timeout: OCR_TIMEOUT_MS });
+      return (await readdir(workDir))
+        .filter((f) => f.startsWith(`${prefix}-`) && f.endsWith('.png'))
+        .sort()
+        .map((f) => join(workDir, f));
+    };
+
+    const imagePaths: string[] = [];
+    if (totalPages !== null && totalPages > 0) {
+      const boundedTotal = Math.min(totalPages, MAX_PDF_PAGES);
+      const tailStart = Math.max(1, boundedTotal - OCR_TAIL_PAGES + 1);
+      if (options?.includeFrontPages === true && tailStart > 2) {
+        imagePaths.push(...(await renderRange('front', 1, Math.min(2, tailStart - 1))));
+      }
+      imagePaths.push(...(await renderRange('tail', tailStart, boundedTotal)));
+    } else {
+      imagePaths.push(...(await renderRange('tail', 1, OCR_TAIL_PAGES)));
+    }
+
+    const pages: string[] = [];
+    for (const imgPath of imagePaths) {
+      const { stdout } = await execFileAsync('tesseract', [imgPath, 'stdout', '--psm', '6'], {
+        timeout: OCR_TIMEOUT_MS,
+        maxBuffer: 4_000_000,
+      });
+      pages.push(stdout);
+    }
+    return pages;
+  } catch {
+    return [];
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Extracts text pages from a Colorado OSA exemption PDF, falling back to `pdftoppm` + `tesseract`
+ * OCR on the last 8 pages when the embedded text layer contains no readable signature or
+ * resolution page.
+ */
+export async function extractCoOsaPdfPages(
+  bytes: Uint8Array,
+  ocrFallback: typeof ocrCoOsaExemptionTailPages = ocrCoOsaExemptionTailPages,
+): Promise<readonly string[]> {
+  let textPages: readonly string[] = [];
+  try {
+    const lines = await extractPdfLines(bytes);
+    textPages = lines.text.split('\f');
+  } catch (error) {
+    if (!(error instanceof PdfUnreadable)) {
+      try {
+        const text = await extractPdfText(bytes);
+        textPages = text.text.split('\f');
+      } catch {
+        textPages = [];
+      }
+    }
+  }
+
+  const hasReadableTarget = textPages.some(
+    (page) => SIGNATURE_PAGE_RE.test(page) || RESOLUTION_PAGE_RE.test(page),
+  );
+  if (hasReadableTarget) {
+    return textPages;
+  }
+
+  const includeFrontPages = detectCoOsaFormFiscalYear(textPages) === null;
+  const pageCountHint = textPages.length > 0 ? textPages.length : null;
+  const ocrPages = await ocrFallback(bytes, { includeFrontPages, pageCountHint });
+  if (ocrPages.length === 0) {
+    return textPages;
+  }
+  return [...textPages, ...ocrPages];
+}
+
 /** Extracts text pages from a Colorado OSA exemption PDF and runs the governing-body parser. */
 export async function extractCoOsaExemptionPdf(
   bytes: Uint8Array,
@@ -1685,6 +1978,14 @@ export async function readCoOsaExemptions(
   }
 
   const allEntries = [...bestByEntity.values()];
+  if (allEntries.length === 0) {
+    ctx.log.warn('co_osa_exemptions.zero_forms', {
+      directory,
+      fiscalYears: acceptedYears,
+      batches: chunks.length,
+      searchSucceeded,
+    });
+  }
   const targets =
     options.maxSubmissions !== undefined
       ? allEntries.slice(0, Math.max(0, options.maxSubmissions))

@@ -14,6 +14,7 @@ import {
 } from './november-towns.ts';
 import { inOddYearCycle, mnOddYearOfficeCycle } from './odd-year-cities.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   TUESDAY,
   addDays,
@@ -367,6 +368,35 @@ function cityOddGeneral(year: number): ContestOut {
   };
 }
 
+function evenYearCityContests(
+  office: OfficeRef,
+  year: number,
+  withPrimary: boolean,
+): readonly ContestOut[] {
+  if (!isEvenYear(year)) {
+    return [];
+  }
+  if (office.officeTypeId === 'mayor' && office.termYears === 4) {
+    const cycle = cycleOf(office, undefined);
+    if (cycle !== undefined && !inCycle(cycle, year)) {
+      return [];
+    }
+  }
+  if (!withPrimary) {
+    return [cityGeneral(year)];
+  }
+  return [
+    {
+      date: cityPrimaryDate(year),
+      kind: 'primary',
+      party: null,
+      dateCitation: CITY_PRIMARY,
+      electsOutright: false,
+    },
+    cityGeneral(year),
+  ];
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
@@ -390,7 +420,7 @@ function contests(input: {
       if (oddCycle !== null) {
         return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
       }
-      return isEvenYear(year) ? [cityGeneral(year)] : [];
+      return evenYearCityContests(input.office, year, false);
     }
     case MN_MUNI_CITY_WITH_PRIMARY:
       if (isStCloudOffice(input.office)) {
@@ -399,18 +429,7 @@ function contests(input: {
       if (isHopkinsOffice(input.office)) {
         return [];
       }
-      return isEvenYear(year)
-        ? [
-            {
-              date: cityPrimaryDate(year),
-              kind: 'primary',
-              party: null,
-              dateCitation: CITY_PRIMARY,
-              electsOutright: false,
-            },
-            cityGeneral(year),
-          ]
-        : [];
+      return evenYearCityContests(input.office, year, true);
     case MN_MUNI_CITY_CHARTER: {
       if (isStPaulOffice(input.office)) {
         return stPaulContests(input.office, year);

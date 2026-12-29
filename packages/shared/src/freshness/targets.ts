@@ -141,6 +141,7 @@ const FAMILY_BY_COLUMN: Readonly<
     seat_up_next: HOLDERS,
     term_limited: HOLDERS,
     not_running: HOLDERS,
+    roles: HOLDERS,
     cash_on_hand_cents: MONEY,
     cash_as_of: MONEY,
     cash_source_url: MONEY,

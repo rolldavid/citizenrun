@@ -11,6 +11,7 @@ export type OfficeDetailLastBallot = {
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   electionDate: string;
   electionDateMeta: FieldMeta;
+  otherDateMetas: FieldMeta[];
   people: OfficeDetailLastBallotPeopleItem[];
   /** @minimum 1 */
   peopleCount: number;

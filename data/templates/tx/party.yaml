@@ -84,6 +84,12 @@ party_committee:
       per_precinct: true
     - key: county-chair
       office_type: party-committee
+      # The block's sentence is about precinct chairs.
+      selection:
+        value: primary_ballot
+        source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm'
+        quote: 'a county chair, who is the presiding officer, elected at the general primary election by majority vote of the qualified voters of the county who vote in the primary on that office'
+        citation: 'Tex. Elec. Code § 171.022(a)(1)'
       applies_to: null
       title: '{jurisdiction} County Chair'
       seats:

@@ -155,12 +155,28 @@ export const WindowTermStartRuleSchema = z.strictObject({
   not_after: TermStartWindowBoundSchema,
 });
 
+const BaseSingleTermStartRuleSchema = z.union([
+  FixedOrNthTermStartRuleSchema,
+  OnOrAfterTermStartRuleSchema,
+  RollTermStartRuleSchema,
+  DaysAfterElectionTermStartRuleSchema,
+  WindowTermStartRuleSchema,
+]);
+
+/** Explicit statutory or resolution start dates keyed by election year, with an optional fallback rule. */
+export const DatesTermStartRuleSchema = z.strictObject({
+  kind: z.literal('dates'),
+  dates: z.record(z.string().regex(/^\d{4}$/), IsoDateSchema),
+  fallback: BaseSingleTermStartRuleSchema.nullable().default(null),
+});
+
 export const SingleTermStartRuleSchema = z.union([
   FixedOrNthTermStartRuleSchema,
   OnOrAfterTermStartRuleSchema,
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
 ]);
 
 /** Per-seat statutory term starts for multi-seat bodies or courts whose seats begin on distinct dates. */
@@ -184,6 +200,7 @@ export const TermStartRuleSchema = z.union([
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
   PerSeatTermStartRuleSchema,
 ]);
 
@@ -360,6 +377,13 @@ export const OfficeEntrySchema = z.strictObject({
   // larger unit (a county, a ward, a township) and keeps one office per county.
   per_precinct: z
     .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
+    .optional(),
+  // How the entry's seats are filled where the party block's `selection` is not true of them: its
+  // own cited way or its own proof, or null where no source says how they are filled. Only on an
+  // entry of a party committee with offices; `primary_ballot` only where the block's is. Absent:
+  // the block's.
+  selection: cited(z.enum(['primary_ballot', 'caucus', 'party_meeting']))
+    .nullable()
     .optional(),
 });
 

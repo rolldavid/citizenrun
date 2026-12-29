@@ -465,6 +465,24 @@ function assembleState(
   let derivedOverSeats = 0;
   let derivedReplacedSourced = 0;
   if (derive !== undefined) {
+    // Remove stale sourced holders superseded by active verified holder changes (appointments,
+    // special election winners, and stated vacancies) before comparing derived placements.
+    const verifiedSupersededKeys = new Set(
+      (derive.superseded_sourced ?? []).map((row) => row.holder_key),
+    );
+    if (verifiedSupersededKeys.size > 0) {
+      const removed: BOfficeholder[] = [];
+      rows.officeholders = rows.officeholders.flatMap((holder) => {
+        if (holder.until === null && verifiedSupersededKeys.has(holder.source_key)) {
+          removed.push(holder);
+          return [];
+        }
+        return [holder];
+      });
+      derivedReplacedSourced += removed.length;
+      for (const holder of removed) origins.delete(`officeholders|${holder.source_key}`);
+    }
+
     const officeByKey = new Map(rows.offices.map((office) => [office.source_key, office]));
     const currentSourcedByOffice = new Map<string, BOfficeholder[]>();
     for (const holder of rows.officeholders) {
@@ -511,6 +529,8 @@ function assembleState(
       if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
       const office = officeByKey.get(officeKey);
       if (office === undefined) continue;
+      // Never clear a board whose seat count is unknown or whose office is a placeholder.
+      if (office.placeholder || office.seat_count_known === false) continue;
       const uniqueDerived = new Set(derivedCohort.map((h) => h.person_key)).size;
       if (uniqueDerived > office.seats) continue;
       // Only a cohort whose derived holders carry a cited statutory handover date (`since`)
@@ -518,7 +538,13 @@ function assembleState(
       const claimFrom = derivedCohort[0]?.since ?? null;
       if (claimFrom === null || derivedCohort.some((h) => h.since === null)) continue;
       if (effectiveToday === null || effectiveToday < claimFrom) continue;
+      // The rows stage 10 compared with the certified result and found to name the officer before
+      // it. The day such a page was read proves nothing; a row with another name has another key.
+      const comparedByStage10 = new Set(
+        derivedCohort.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
+      );
       const allSourcedStale = sourcedCohort.every((holder) => {
+        if (comparedByStage10.has(holder.source_key)) return true;
         const heldEnded = holder.term_ended_on ?? null;
         if (heldEnded !== null && heldEnded <= effectiveToday) {
           return true;
@@ -580,7 +606,7 @@ function assembleState(
         }
         return [holder];
       });
-      derivedReplacedSourced = removed.length;
+      derivedReplacedSourced += removed.length;
       for (const holder of removed) origins.delete(`officeholders|${holder.source_key}`);
     }
     const heldOfficesWithUnreplacedSourced = new Set<string>();

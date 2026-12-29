@@ -137,6 +137,12 @@ party_committee:
     # No public ballot election or filing.
     - key: county-chair
       office_type: party-committee
+      # The committee elects its chair; the caucuses elect the committee.
+      selection:
+        value: party_meeting
+        source_url: 'https://www.legis.iowa.gov/docs/code/43.100.pdf'
+        quote: 'The county central committee shall elect the officers of the committee.'
+        citation: 'Iowa Code § 43.100(1)'
       applies_to: null
       title: '{jurisdiction} County Chair'
       seats:

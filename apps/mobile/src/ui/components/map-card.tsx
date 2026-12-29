@@ -1,11 +1,10 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { DistrictRef, TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { districtTitle } from '@/lib/view-models/district-title';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';

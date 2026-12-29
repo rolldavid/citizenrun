@@ -105,6 +105,12 @@ party_committee:
     # No public ballot election or filing.
     - key: 'county-chair'
       office_type: 'party-committee'
+      # The precinct committeemen elect the chair at their meeting after the primary.
+      selection:
+        value: 'party_meeting'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH5/SECT34-502/'
+        quote: 'The precinct committeemen within each county shall meet at the county seat within ten (10) days after the primary election and at the time and date designated by the incumbent county chairman, and shall organize by electing a chairman'
+        citation: 'Idaho Code § 34-502'
       applies_to: null
       title: '{jurisdiction} County Chair'
       seats:

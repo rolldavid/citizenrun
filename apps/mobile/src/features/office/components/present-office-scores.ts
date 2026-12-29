@@ -8,6 +8,7 @@ import {
   formatNumber,
   issuesOnFile,
   leanLabel,
+  nobodyElseRan,
   partyLabel,
   resultPeople,
   resultSeatOf,
@@ -47,6 +48,7 @@ import { OfficeResultPeople } from './office-result-people';
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
 import { OfficeResultSeat, OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { noVoteOf, noVoteSources, presentNoVote } from './present-no-vote';
 import {
   dealPayAndHours,
   formatEstimate,
@@ -246,18 +248,6 @@ export function presentDealParts(
   return parts;
 }
 
-/**
- * Whether the page says that nobody knows how many hold the office. A placeholder's one notice says
- * that of all its details, so its own sentence stands only beside holders who leave the number open:
- * not with nobody on file, nor with the one person of an office of one.
- */
-export function saysSeatsNotKnown(office: OfficeDetail): boolean {
-  if (!seatsNotKnown(office)) return false;
-  if (!office.placeholder || sentOrNull(office.endedOn) !== null) return true;
-  const named = office.officeholders.length;
-  return named > 1 || (named === 1 && office.seats !== 1);
-}
-
 /** Whether the page can write a sentence of the deal, or has an issue to let the viewer choose. */
 export function hasDeal(
   data: Pick<OfficeReadyData, 'office' | 'issues' | 'sections' | 'singleIssue'>,
@@ -437,18 +427,26 @@ export function presentResultPeople(
 ): OfficeResultPeopleProps {
   const { people, otherVotes, gap, missingVotes } = resultPeople(result);
   const figures = (
-    votes: number,
+    votes: number | null,
     shareBp: number | null,
   ): Pick<ResultPersonRow, 'votes' | 'share'> => ({
-    votes: t('office:results.personVotes', {
-      count: votes,
-      number: formatNumber(votes, ctx.locale),
-    }),
+    votes:
+      votes === null
+        ? null
+        : t('office:results.personVotes', {
+            count: votes,
+            number: formatNumber(votes, ctx.locale),
+          }),
     share: shareBp === null ? null : t('office:results.share', { shareBp }),
   });
   const won = seatsNotKnown(office) ? t('office:results.elected') : t('office:results.won');
   let note: string | null = null;
-  if (people.length === 0) {
+  if (noVoteOf(result) !== null) {
+    // The sheet says over its sources why there are no votes.
+    note = null;
+  } else if (gap === 'no_votes' && nobodyElseRan(result)) {
+    note = t('office:results.uncontested');
+  } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
   } else if (people.length === 1 && result.contested === true) {
     note = t('office:results.othersNotKnown');
@@ -550,6 +548,7 @@ export function presentResults(
     rows: office.results.map((result) => {
       const year = resultYear(result, t);
       const seat = seatWords(result, t);
+      const noVote = presentNoVote(result, t);
       const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
@@ -575,8 +574,13 @@ export function presentResults(
       } else {
         marginCell =
           result.contested === false
-            ? words(t('office:results.uncontested'))
-            : count(result.marginVotes);
+            ? words(
+                nobodyElseRan(result)
+                  ? t('office:results.uncontested')
+                  : t('office:results.noneListed'),
+              )
+            : // A total of none is no count, so nothing is known of a margin.
+              count(result.totalVotes === 0 ? null : result.marginVotes);
       }
       const turnout = each?.turnout ?? null;
       // What the result's footing states as its value: the outcome, in the words of its cells.
@@ -594,7 +598,10 @@ export function presentResults(
                 }),
           winner: winnerCell,
           margin: marginCell,
-          votes: count(result.totalVotes),
+          votes:
+            noVote === null
+              ? count(result.totalVotes === 0 ? null : result.totalVotes)
+              : words(t('office:results.noVote.votes')),
           ...(withTurnout
             ? {
                 turnout:
@@ -636,7 +643,11 @@ export function presentResults(
                 page.openProof({
                   ...proof,
                   ...(action === undefined ? {} : { action }),
-                  sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
+                  ...(noVote === null ? {} : { derived: noVote.sentence }),
+                  sources: [
+                    ...(noVote === null ? proof.sources : noVoteSources(noVote, proof.sources, t)),
+                    ...turnoutSources(turnout, t, ctx),
+                  ],
                   body: seat === null ? people : createElement(OfficeResultSeat, { seat }, people),
                 });
               },
@@ -661,11 +672,12 @@ export function presentTurnoutNotKnown(
   { locale }: Pick<CardContext, 'locale'>,
   depth: OfficeDepth = officeDepthOf(office),
 ): string | null {
-  const total = office.results.length;
+  const held = office.results.filter((result) => noVoteOf(result) === null);
+  const total = held.length;
   // The turnout of the newest vote to keep the holder stands with what it takes to win.
   const { turnout, retention } = office.winPath.result;
   const elsewhere = turnout === null ? null : (retention?.resultId ?? null);
-  const without = office.results.filter(
+  const without = held.filter(
     (result) => result.id !== elsewhere && (resultDepthOf(depth, result)?.turnout ?? null) === null,
   );
   if (without.length === 0 || without.length === total) {

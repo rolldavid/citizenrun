@@ -221,7 +221,7 @@ describe('Nevada party family', () => {
             'party-committee',
             1,
             null,
-            'party_meeting',
+            null,
             true,
             `county_approx:${key}`,
           ],
@@ -270,8 +270,12 @@ describe('Nevada party family', () => {
         const offices = officesOf(run, `party:NV:${geoid}:${party}`);
         expect(offices).toHaveLength(2);
         for (const office of offices) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('NRS 293.168(2)');
+          // Only the delegates' meetings are in the code: it says nothing of the committee's members.
+          const delegate = office.office_type_id === 'party-precinct-committee';
+          expect(office.party_selection).toBe(delegate ? 'party_meeting' : null);
+          expect(office.field_meta['party_selection']?.rule_citation).toBe(
+            delegate ? 'NRS 293.168(2)' : undefined,
+          );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -353,9 +357,14 @@ describe('Nevada statute pass, party', () => {
             office.title,
           ).toEqual([]);
           expect(office.term_years, office.title).toBeNull();
-          expect(office.party_selection, office.title).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('NRS 293.168(2)');
-          expect(office.field_meta['party_selection']?.source_url).toBe(NRS_293);
+          const delegate = office.office_type_id === 'party-precinct-committee';
+          expect(office.party_selection, office.title).toBe(delegate ? 'party_meeting' : null);
+          expect(office.field_meta['party_selection']?.rule_citation).toBe(
+            delegate ? 'NRS 293.168(2)' : undefined,
+          );
+          expect(office.field_meta['party_selection']?.source_url).toBe(
+            delegate ? NRS_293 : undefined,
+          );
           expect(electionsOf(mergedRun, office.slug), office.title).toEqual([]);
           seen += 1;
         }

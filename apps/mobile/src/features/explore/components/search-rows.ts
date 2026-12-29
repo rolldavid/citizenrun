@@ -1,7 +1,6 @@
-import { assertNever, nameMatch } from '@citizenrun/shared';
+import { assertNever, nameMatch, districtTitle } from '@citizenrun/shared';
 
 import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
-import { districtTitle } from '@/lib/view-models/district-title';
 import { navigateTo } from '@/lib/navigation';
 
 import type { ExploreSearch, FoundPerson, SearchKind } from '../view-models/explore.types';

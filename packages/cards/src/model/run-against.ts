@@ -115,12 +115,12 @@ const SOURCE_LINES_MAX = 2;
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
   | { kind: 'openSeat'; certainty: OpenSeatCertainty }
-  | { kind: 'nobodyRan'; year: string }
+  | { kind: 'uncontested'; year: string }
   /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
   | { kind: 'wonBy'; count: number; oneSeat: boolean };
 
 /**
- * The card's status: an open seat; else nobody ran in the last election; else it was won by a
+ * The card's status: an open seat; else the last race was uncontested; else it was won by a
  * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
  */
 function statusOf(data: RunAgainstData): Status | null {
@@ -136,7 +136,7 @@ function statusOf(data: RunAgainstData): Status | null {
     return null;
   }
   if (result.contested === false) {
-    return { kind: 'nobodyRan', year: result.electionDate.slice(0, 4) };
+    return { kind: 'uncontested', year: result.electionDate.slice(0, 4) };
   }
   const { marginVotes, totalVotes } = result;
   if (
@@ -157,8 +157,8 @@ function stickerText(status: Status, t: TFunction): string {
       return status.certainty === 'likely'
         ? t('cards:sticker.likelyOpenSeat')
         : t('cards:sticker.openSeat');
-    case 'nobodyRan':
-      return t('cards:sticker.nobodyRan', { year: status.year });
+    case 'uncontested':
+      return t('cards:sticker.uncontested', { year: status.year });
     case 'wonBy':
       return status.oneSeat
         ? t('cards:sticker.wonBy', { count: status.count })
@@ -173,8 +173,8 @@ function statusSentence(status: Status, t: TFunction): string | null {
   switch (status.kind) {
     case 'openSeat':
       return null;
-    case 'nobodyRan':
-      return t('cards:alt.nobodyRan', { year: status.year });
+    case 'uncontested':
+      return t('cards:alt.uncontested', { year: status.year });
     case 'wonBy':
       return status.oneSeat
         ? t('cards:alt.wonBy', { count: status.count })

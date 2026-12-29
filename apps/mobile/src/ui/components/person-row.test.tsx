@@ -52,6 +52,7 @@ const STATE_NAMES = [
   'accountLongHandle',
   'partyTag',
   'nonpartisan',
+  'duty',
   'partyUnknown',
   'partyConflict',
   'fusion',

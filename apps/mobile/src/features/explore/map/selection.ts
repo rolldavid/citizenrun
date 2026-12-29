@@ -1,9 +1,8 @@
 // MAP-selection: what a press selects, the ring of neighbouring places, and the selection that opens
 // the map on an office's district. Pure: hits and features in, plain values out.
-import { lngLatToMercator } from '@citizenrun/shared';
+import { lngLatToMercator, districtTitle } from '@citizenrun/shared';
 import type { MapThemeTokens } from '@citizenrun/shared';
 
-import { districtTitle } from '@/lib/view-models/district-title';
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
 import { boundsCentre, pointsBetween, unionBounds } from './camera';

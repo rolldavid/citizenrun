@@ -16,6 +16,7 @@ import type { PersonDetailRecord } from './personDetailRecord.ts';
 import type { PersonDetailSeatsItem } from './personDetailSeatsItem.ts';
 import type { PersonDetailTools } from './personDetailTools.ts';
 import type { PersonDetailViewer } from './personDetailViewer.ts';
+import type { PersonFactView } from './personFactView.ts';
 import type { PersonPosition } from './personPosition.ts';
 import type { ProfilePhoto } from './profilePhoto.ts';
 import type { TrackRecord } from './trackRecord.ts';
@@ -56,6 +57,7 @@ export interface PersonDetail {
   pendingLinks: PersonDetailPendingLinks;
   fieldMeta: PersonDetailFieldMeta;
   seats: PersonDetailSeatsItem[];
+  facts: PersonFactView[];
   candidacies: PersonCandidacyView[];
   campaignLinks: CampaignLinkView[];
   /** @nullable */

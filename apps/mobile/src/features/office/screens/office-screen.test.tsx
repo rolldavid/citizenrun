@@ -509,7 +509,7 @@ describe('OfficeScreenView', () => {
     // Both runners are counted in the head, though neither has filed.
     expect(runningHead()).toBe('Who is running2');
     const declared = within(section).getByTestId('office.declared-runners');
-    const none = within(section).getByText('Nobody has filed yet.');
+    const none = within(section).getByText('Who has filed is not known yet.');
     expect(declared.contains(none)).toBe(false);
     expect(follows(none, declared)).toBe(true);
     // The head, then the two rows: everything a person only says of themselves is inside the one view.
@@ -543,8 +543,8 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeCandidatesAndDeclared);
     const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
     expect(runningHead()).toBe('Who is running2');
-    // Somebody filed: the sentence that says nobody did is gone.
-    expect(within(section).queryByText('Nobody has filed yet.')).toBeNull();
+    // Somebody filed: the sentence that says who did is not known is gone.
+    expect(within(section).queryByText('Who has filed is not known yet.')).toBeNull();
     const runner = within(section).getByTestId('office.declared-runner-0');
     expect(runner.getAttribute('role') ?? runner.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
     expect(runner.getAttribute('href')).toBe('/c/cruz-fixture');
@@ -683,7 +683,7 @@ describe('OfficeScreenView', () => {
           rows.map((row) => row.getAttribute('href')),
           name,
         ).toEqual(entries.map(({ candidacy }) => `/c/${candidacy.person.slug}`));
-        expect(section.textContent, name).not.toContain('Nobody has filed yet.');
+        expect(section.textContent, name).not.toContain('Who has filed is not known yet.');
         expect(section.textContent, name).not.toContain('{{');
       }
     }
@@ -2929,6 +2929,42 @@ describe('the office in depth', () => {
     },
   );
 
+  it('a race that no vote decided says so, and never 0 votes', { timeout: 60_000 }, () => {
+    const [declared, uncounted] = dataOf(fixtures.officeNoVoteHeld).office.results;
+    const sentence = 'Only one person filed. The law declares the winner without a vote.';
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [
+        [360, 740],
+        [430, 932],
+        [820, 1180],
+        [1440, 900],
+      ] as const) {
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        draw(fixtures.officeNoVoteHeld, { theme });
+        expect(screen.getByTestId('office.results').textContent).toContain('No vote held');
+        fireEvent.click(screen.getByTestId(`office.results-${declared?.id ?? ''}`));
+        const sheet = screen.getByTestId('office.proof-sheet');
+        expect(sheet.textContent).toContain(sentence);
+        expect(sheet.textContent).toContain('Fixture Holder');
+        expect(sheet.textContent).not.toMatch(/\b0 votes/u);
+        // The law comes first, then the paper.
+        expect(
+          within(sheet)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href')),
+        ).toEqual([declared?.noVote?.lawUrl, declared?.sourceUrl]);
+      }
+    }
+    // Without the law on file the page does not say that no vote was held.
+    cleanup();
+    draw(fixtures.officeNoVoteHeld);
+    fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(sheet.textContent).toContain('Nobody else ran');
+    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+  });
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);
@@ -3028,7 +3064,7 @@ describe('the office in depth', () => {
     draw(fixtures.officePresident);
     expect(screen.queryByTestId('office.state-results')).toBeNull();
     const open = screen.getByTestId('office.state-results-open');
-    expect(nameOf(open)).toBe('State by state, 2024');
+    expect(nameOf(open)).toBe('How each state voted, 2024');
     fireEvent.click(open);
     const list = screen.getByTestId('office.state-results');
     expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
@@ -3051,7 +3087,27 @@ describe('the office in depth', () => {
       ).toHaveLength(count);
     }
 
+    // Before the vote: how many electoral votes each state has, closed too, and with its own source.
+    setViewport(...COMPACT);
+    draw(fixtures.officePresidentNextVote);
+    expect(screen.queryByTestId('office.next-states')).toBeNull();
+    const next = screen.getByTestId('office.next-states-open');
+    expect(nameOf(next)).toBe('Electoral votes by state, 2028');
+    expect(follows(next, screen.getByTestId('office.state-results-open'))).toBe(true);
+    fireEvent.click(next);
+    const states = screen.getByTestId('office.next-states');
+    expect(within(states).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(states).getAllByRole('listitem')[0]?.textContent).toBe(
+      'Alabama9 electoral votes',
+    );
+    expect(screen.getByTestId('office.next-states-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-college',
+    );
+    // The two open apart.
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+
     draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.queryByTestId('office.next-states-open')).toBeNull();
     expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
       'State results are not known yet.',
     );
@@ -5105,7 +5161,7 @@ describe('an office with little on file', () => {
     expect(sections).toBeGreaterThan(1);
   });
 
-  it('says that how many hold it is not known only beside holders who leave it open', () => {
+  it('says that how many hold it is not known only beside a holder', () => {
     const holders = dataOf(fixtures.officeReady).office.officeholders;
     const [holder] = holders;
     if (holder === undefined) throw new Error('expected a holder');
@@ -5115,7 +5171,7 @@ describe('an office with little on file', () => {
     }));
     for (const [officeholders, seats, said] of [
       [[], 1, false],
-      [[holder], 1, false],
+      [[holder], 1, true],
       [[holder], 3, true],
       [many, 1, true],
       [many, 3, true],

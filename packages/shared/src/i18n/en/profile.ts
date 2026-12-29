@@ -118,6 +118,29 @@ export const profile = {
     sourceRecords: 'Links from public records, checked {{date}}.',
     sourceBoth: "Links from the campaign's own site and from public records, checked {{date}}.",
   },
+  // What is known of the person beside the office: a kind, then its words. The kinds are few and fixed.
+  about: {
+    kind: {
+      job: 'Job',
+      education: 'Education',
+      militaryService: 'Military service',
+      publicService: 'Public service',
+      officialEvaluation: 'Evaluation',
+    },
+    // A fact in one piece: the degree, the school, the year. Each part only where it is known.
+    detail: '{{fact}}, {{detail}}',
+    // An official evaluation is never said without who made it.
+    evaluation: '{{issuer}}: {{evaluation}}',
+    by: {
+      person: 'Stated by the person',
+      ballot: 'Stated on the ballot',
+      officialPage: 'Stated on an official page',
+      dataset: 'From a public data set',
+    },
+    showMore_one: 'Show {{count}} more',
+    showMore_other: 'Show {{count}} more',
+    showFewer: 'Show fewer',
+  },
   facts: {
     party: 'Party',
     since: 'In office since',

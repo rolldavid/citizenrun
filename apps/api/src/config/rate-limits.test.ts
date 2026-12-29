@@ -201,7 +201,16 @@ describe('rate-limit policies', () => {
       map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }],
       run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
       people_write: [{ subject: 'user', action: 'pwrite', limit: 30, window: '1m', store: 'db' }],
-      claim: [{ subject: 'user', action: 'claim', limit: 5, window: '1h', store: 'db' }],
+      claim: [
+        {
+          subject: 'user',
+          action: 'claim',
+          limit: 5,
+          window: '1h',
+          store: 'db',
+          freeWhenUnavailable: true,
+        },
+      ],
       links: [{ subject: 'user', action: 'links', limit: 20, window: '1h', store: 'db' }],
       survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }],
       run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
