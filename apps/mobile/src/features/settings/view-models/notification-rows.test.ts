@@ -156,6 +156,10 @@ describe('the notification rows', () => {
         { type: 'new_registration', push: false },
       ],
     });
+    expect(pushUpdate('followers', false)).toEqual({ items: [{ type: 'follow', push: false }] });
+    expect(pushUpdate('help', false)).toEqual({
+      items: [{ type: 'help_offer', push: false }],
+    });
     for (const item of body.items ?? []) {
       expect(Object.keys(item)).not.toContain('email');
     }

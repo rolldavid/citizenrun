@@ -25,8 +25,6 @@ export const rootStarting = {
     suspended: null,
   },
   suspendedScreen: null,
-  createDialogOpen: false,
-  createDialogBehind: false,
   onNavigate: noop,
   onReselect: noop,
   onSearch: noop,
@@ -35,7 +33,6 @@ export const rootStarting = {
   onSettings: noop,
   onAppearance: noop,
   onLogOut: noop,
-  onCloseCreateDialog: noop,
 } satisfies RootViewModel;
 
 export const rootSignedOut = {

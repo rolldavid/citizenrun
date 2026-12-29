@@ -1,13 +1,5 @@
 import type { OfficeSummary, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
-import {
-  fixtureSharePost,
-  sharedHeld,
-  sharedMoney,
-  sharedOffice,
-  sharedPerson,
-  sharedVote,
-} from '@/ui/present/shared-thing.fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -31,7 +23,6 @@ import {
   fixtureOfficeEntry,
   fixturePersonSummary,
   followingItems,
-  gridCells,
   pagedOf,
   profileFixtureId,
 } from './__fixtures__/profile-parts';
@@ -64,18 +55,6 @@ const BELL: UserProfile = {
   help: null,
 };
 
-// Nine photos and one clip, newest first; eight more posts are on the next page.
-const GRID = gridCells(BELL_SUMMARY, 10, { video: true });
-
-/** Shares between the photos: one of each kind, and one whose vote is being checked. */
-const SHARES_GRID = [sharedVote, sharedMoney, sharedPerson, sharedOffice, sharedHeld].flatMap(
-  (shared, index) => {
-    const id = `01890000-0000-7000-8000-000000000${String(480 + index)}`;
-    const post = fixtureSharePost(id, shared, { author: BELL_SUMMARY });
-    return [{ post, href: `/p/${id}` }, ...GRID.slice(index, index + 1)];
-  },
-);
-
 const USER_TARGET: ReportTarget = { type: 'user', id: FIXTURE_BELL_ID };
 const BLOCK_TARGET = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
@@ -91,7 +70,6 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     onAskToMessage: null,
     help: null,
     running: [],
-    posts: pagedOf(GRID, 'ready'),
     blockedByViewer: false,
     onUnblock: noop,
     followList: null,
@@ -202,10 +180,6 @@ export const userOwn = ready(readyData(OWN)) satisfies UserProfileViewModel;
 
 export const userBlocked = ready(
   readyData({ blockedByViewer: true }),
-) satisfies UserProfileViewModel;
-
-export const userNoPosts = ready(
-  readyData({ profile: { ...BELL, counts: { ...BELL.counts, posts: 0 } }, posts: pagedOf([]) }),
 ) satisfies UserProfileViewModel;
 
 export const userNotFound = {
@@ -374,10 +348,6 @@ export const userStale = ready(readyData(), true) satisfies UserProfileViewModel
 // The name, handle and bio at their limits, a long link domain (the part of a link the header draws)
 // and counts in the millions.
 const LONG_DOMAIN = 'a-very-long-subdomain-for-wrapping-checks.fixture-county-notes.example.test';
-
-export const userShares = ready(
-  readyData({ posts: pagedOf(SHARES_GRID) }),
-) satisfies UserProfileViewModel;
 
 export const userLongText = ready(
   readyData({

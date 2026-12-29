@@ -9,7 +9,6 @@ import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
-import type { FeedOriginEvent } from '@/lib/navigation';
 import type { Href, ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
 
 import type { PersonReadyData, PersonSocialKey } from './person.types';
@@ -295,10 +294,4 @@ export function messageHrefFor(
 /** '/sign-in?next=' plus the encoded path, for a signed-out press. */
 export function signInHrefFor(path: Href): Href {
   return `/sign-in?next=${encodeURIComponent(path)}`;
-}
-
-/** The feed event a press on Follow reports when the page was opened from a feed item; null when it reports none. */
-export function personFollowEvent(person: PersonDetail): FeedOriginEvent | null {
-  // The owner does not follow their own profile, and an unfollow reports nothing.
-  return !person.viewer.isOwner && !person.viewer.following ? 'follow' : null;
 }

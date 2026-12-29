@@ -342,6 +342,23 @@ describe('work for a quiet page', () => {
     expect(work).toHaveBeenCalledOnce();
   });
 
+  it('does what is much only where the browser says that the connection is fast', () => {
+    const idle = stubIdle();
+    const work = vi.fn();
+    const ranOn = (connection: object | undefined): boolean => {
+      Object.defineProperty(navigator, 'connection', { configurable: true, value: connection });
+      work.mockClear();
+      web.whenQuiet(work, { onlyFast: true });
+      idle.run();
+      return work.mock.calls.length > 0;
+    };
+    expect(ranOn(undefined)).toBe(false); // a browser that says nothing
+    expect(ranOn({ effectiveType: '4g', downlink: 1.6 })).toBe(false);
+    expect(ranOn({ effectiveType: '3g', downlink: 10 })).toBe(false);
+    expect(ranOn({ effectiveType: '4g', downlink: 10, saveData: true })).toBe(false);
+    expect(ranOn({ effectiveType: '4g', downlink: 10, saveData: false })).toBe(true);
+  });
+
   it('does nothing where the browser saves data', () => {
     const idle = stubIdle();
     Object.defineProperty(navigator, 'connection', {

@@ -110,7 +110,6 @@ describe('@/ui', () => {
     for (const name of [
       'Pill',
       'Hero',
-      'FeaturedCard',
       'FactTile',
       'FactTiles',
       'DaysLeftBlock',

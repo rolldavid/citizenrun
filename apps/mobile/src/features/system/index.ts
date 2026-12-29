@@ -1,5 +1,4 @@
 export { useRootViewModel } from './view-models/use-root-view-model';
-export { openCreate } from './view-models/open-create';
 export { useNavigationGuard } from './view-models/use-navigation-guard';
 export { useSystemUpdateViewModel } from './view-models/use-system-update-view-model';
 export { useAdultsOnlyViewModel } from './view-models/use-adults-only-view-model';

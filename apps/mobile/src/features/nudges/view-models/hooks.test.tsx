@@ -262,9 +262,9 @@ describe('the nudge hooks', () => {
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
-  it("the card waits for the bar and for Home's nudge", () => {
+  it('the card waits for the bar', () => {
     setRoute('/');
-    const view = renderWithProviders(
+    renderWithProviders(
       <>
         <BarProbe />
         <CardProbe />
@@ -274,27 +274,6 @@ describe('the nudge hooks', () => {
     act(() => {
       bars.at(-1)?.onClose();
     });
-    expect(cardState().show).toBe(true);
-
-    act(() => {
-      requestNudge('after_post', '/create');
-    });
-    view.rerender(
-      <>
-        <BarProbe />
-        <CardProbe />
-        <NudgeProbe slot="after_post" />
-      </>,
-    );
-    expect(shown('after_post')).toBe(true);
-    expect(cardState().show).toBe(false);
-
-    view.rerender(
-      <>
-        <BarProbe />
-        <CardProbe />
-      </>,
-    );
     expect(cardState().show).toBe(true);
   });
 

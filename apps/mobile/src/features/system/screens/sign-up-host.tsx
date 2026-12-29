@@ -12,18 +12,13 @@ import { useSignUpPrompt } from '../view-models/use-sign-up-prompt';
 // it shows stay off every route's first load.
 const promptCode = onDemand(() => import('@/ui/components/sign-up-prompt'));
 
-export type SignUpHostProps = {
-  /** Post, pressed by a person with an account: opens Create as the shell does. */
-  onPost: () => void;
-};
-
 /**
  * The place of the one sign-up prompt, over whatever screen `askForAccount` was called from. Where its
  * code does not arrive the press is let go and a toast offers it again, so no press goes unanswered.
  */
-export function SignUpHost({ onPost }: SignUpHostProps): JSX.Element | null {
+export function SignUpHost(): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
-  const prompt = useSignUpPrompt(onPost);
+  const prompt = useSignUpPrompt();
   const { parts, failed, retry } = promptCode.useParts(prompt?.open === true);
 
   useEffect(() => {

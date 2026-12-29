@@ -37,8 +37,6 @@ export type RootViewModel = {
     suspended: { reason: SuspendedReason; since: string } | null; // Me.suspension while suspended
   };
   suspendedScreen: SuspendedViewModel | null; // SCR-system-suspended while suspended; the banner calls its onAppeal
-  createDialogOpen: boolean; // medium and expanded only
-  createDialogBehind: boolean; // it waits, with what is being made, behind a page a link opened
   onNavigate: (item: NavItem) => void;
   onReselect: (item: NavItem) => void;
   /** Explore with its search field ready to type in. */
@@ -48,5 +46,4 @@ export type RootViewModel = {
   onSettings: () => void;
   onAppearance: () => void;
   onLogOut: () => void;
-  onCloseCreateDialog: () => void; // SCR-create's dialog
 };

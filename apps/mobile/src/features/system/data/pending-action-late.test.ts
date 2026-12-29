@@ -7,7 +7,6 @@ import {
   keptPendingAction,
   pendingActionResult,
   resetPendingAction,
-  takeCommentFocus,
   takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
@@ -184,17 +183,6 @@ it('the page is not loaded again under a person who has gone on, who only hears 
   await run;
   expect(reloads()).toEqual([]);
   expect(pendingActionResult()).toMatchObject({ action: ACTION, status: 'failed' });
-  expect(keptPendingAction()).toBeNull();
-});
-
-it('a kept comment needs no code', async () => {
-  const postId = ACTION.officeId;
-  pressAndSignIn('/', { kind: 'comment', postId });
-  await runPendingAction(fixtureMe(), new QueryClient());
-  expect(code.asked).toBe(0);
-  expect(reloads()).toEqual([]);
-  expect(routerCalls).toEqual([{ op: 'replace', path: `/p/${postId}` }]);
-  expect(takeCommentFocus(postId)).toBe(true);
   expect(keptPendingAction()).toBeNull();
 });
 

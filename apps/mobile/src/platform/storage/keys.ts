@@ -8,7 +8,6 @@ import type {
   SessionEpoch,
   StorageKey,
   ThemeChoice,
-  WaitingShare,
 } from './types';
 
 export type StorageScope = 'persistent' | 'visit';
@@ -174,11 +173,6 @@ function pendingActionOf(value: unknown): PendingAction | null {
       const handle = text('handle');
       return isMatch(userId, UUID) && isMatch(handle, HANDLE) ? { kind, userId, handle } : null;
     }
-    case 'like_post':
-    case 'comment': {
-      const postId = text('postId');
-      return isMatch(postId, UUID) ? { kind, postId } : null;
-    }
     case 'like_issue': {
       const issueId = text('issueId');
       return isMatch(issueId, ISSUE_ID) ? { kind, issueId } : null;
@@ -218,28 +212,6 @@ function pendingExpired(value: unknown, now: Date): boolean {
   return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
 }
 
-const SHARE_TYPES: readonly unknown[] = [
-  'office',
-  'person',
-  'vote',
-  'money',
-  'result',
-] satisfies WaitingShare['type'][];
-
-function isWaitingShare(value: unknown): value is WaitingShare {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const { type, key, path, note, savedAt }: Partial<Record<keyof WaitingShare, unknown>> = value;
-  return (
-    SHARE_TYPES.includes(type) &&
-    typeof key === 'string' &&
-    (path === null || (typeof path === 'string' && path.startsWith('/'))) &&
-    typeof note === 'string' &&
-    isIsoInstant(savedAt)
-  );
-}
-
 const SESSION_MARK = /^\d+(-\d+){3}$/;
 
 export function isSessionEpoch(value: unknown): value is SessionEpoch {
@@ -259,12 +231,6 @@ function isEndingSession(value: unknown): value is EndingSession {
     'signedInAt' in value &&
     (value.signedInAt === null || isIsoInstant(value.signedInAt))
   );
-}
-
-/** Past the hour a press waits for its account, or saved after `now`. */
-function waitingExpired(value: unknown, now: Date): boolean {
-  const age = isWaitingShare(value) ? now.getTime() - Date.parse(value.savedAt) : -1;
-  return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
 }
 
 /** The key of a message draft; the suffix is a conversation id. */
@@ -326,16 +292,6 @@ export const STORAGE_KEY_RULES = {
     isValid: (value) => pendingRecordOf(value) !== null,
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
-  },
-  'share.waiting': {
-    scope: 'visit',
-    userData: true,
-    isValid: isWaitingShare,
-    isExpired: waitingExpired,
-    normalize: (value) =>
-      isWaitingShare(value)
-        ? { ...value, note: cutText(value.note, LIMITS.repostNoteChars) }
-        : value,
   },
   'chats.addedSeen': {
     scope: 'persistent',

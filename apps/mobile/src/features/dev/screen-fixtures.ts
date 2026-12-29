@@ -9,9 +9,6 @@ import { CampaignsScreenView } from '@/features/campaigns';
 import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { DistrictRevealPin, ExploreScreenView } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { HomeScreenView, LandingScreenView } from '@/features/feed';
-import type { LandingViewModel } from '@/features/feed';
-import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
   CommitteeScreenView,
   FundingSectionScreenView,
@@ -42,8 +39,6 @@ import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtu
 import { NudgesSpecimenScreenView, nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
-import { PostScreenView } from '@/features/post';
-import { createFixtures, CreateStillView, postFixtures } from '@/features/post/fixtures';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
@@ -131,6 +126,8 @@ import {
   AgreementsScreenView,
   agreementsFixtures,
   notFoundFixtures,
+  postGoneFixtures,
+  PostGoneScreen,
   rootFixtures,
   stateUnavailableFixtures,
   suspendedFixtures,
@@ -139,8 +136,6 @@ import {
 } from '@/features/system/fixtures';
 import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
-import { FontsProvider } from '@/ui/fonts';
-import type { FontsProviderProps } from '@/ui/fonts';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
 import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live-map';
@@ -148,7 +143,13 @@ import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
 import { SharePreviewScreenView } from './screens/share-preview-screen';
-import { exploreMapStore, officeStore, runPlanStore } from './view-models/store.fixtures';
+import {
+  campaignsStore,
+  exploreGridStore,
+  exploreMapStore,
+  officeStore,
+  runPlanStore,
+} from './view-models/store.fixtures';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
 export type ScreenShell =
@@ -210,9 +211,12 @@ export function defineStaticScreen(
   };
 }
 
+// A fixture with a sentinel tile version draws the running stack's map.
+const LiveExploreView = withLiveExploreMap(ExploreScreenView);
+
 // The renderer and this registry import each other, so the renderer's view is read when it is
 // drawn, not when this module loads. A suspended account's fixtures draw SCR-system-suspended in the
-// navigator's place, or the shell's banner over Home, as the root layout does.
+// navigator's place, or the shell's banner over Explore, as the root layout does.
 function RootLayoutView(props: { vm: RootViewModel }): ReactElement {
   const { vm } = props;
   if (vm.system !== 'suspended' && vm.shell.suspended === null) {
@@ -229,7 +233,7 @@ function RootLayoutView(props: { vm: RootViewModel }): ReactElement {
       vm.shell.suspended === null
         ? null
         : createElement(SuspendedBanner, { onAppeal: vm.suspendedScreen?.onAppeal ?? null }),
-    children: createElement(HomeScreenView, { vm: homeFixtures.homeFeed }),
+    children: createElement(LiveExploreView, { vm: exploreFixtures.exploreGrid }),
   };
   return createElement(RootLayoutScreenView, shell);
 }
@@ -405,42 +409,26 @@ function fixturesNamed<VM>(
   );
 }
 
-/**
- * SCR-landing from a fixture. Whether the fonts are ready is no part of its view-model, so the
- * fixture that shows the canvases waiting for them is drawn with the fonts not ready.
- */
-function LandingFixtureView({ vm }: { vm: LandingViewModel }): ReactElement {
-  const view = createElement(LandingScreenView, { vm });
-  if (vm !== landingFixtures.landingFontsPending) {
-    return view;
-  }
-  const pending: FontsProviderProps = { ready: false, children: view };
-  return createElement(FontsProvider, pending);
-}
-
 /** Screen id to its view and named fixtures. Each screen adds its row with its view. */
 export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
-  home: defineScreen(
-    HomeScreenView,
-    homeFixtures,
-    { mode: 'app', active: null },
-    { now: OFFICE_FIXTURE_TIME },
-  ),
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
   // Tab roots: their fixtures' days and deadlines are counted from the day they load.
   activity: defineScreen(ActivityScreenView, activityFixtures, { mode: 'app', active: 'activity' }),
-  campaigns: defineScreen(CampaignsScreenView, campaignsFixtures, {
-    mode: 'app',
-    active: 'campaigns',
-  }),
+  campaigns: defineScreen(
+    CampaignsScreenView,
+    { ...campaignsFixtures, campaignsStore },
+    {
+      mode: 'app',
+      active: 'campaigns',
+    },
+  ),
   profile: defineScreen(OwnProfileScreenView, ownProfileFixtures, {
     mode: 'app',
     active: 'profile',
   }),
-  // A fixture with a sentinel tile version draws the running stack's map.
   explore: defineScreen(
-    withLiveExploreMap(ExploreScreenView),
-    { ...exploreFixtures, exploreMapStore },
+    LiveExploreView,
+    { ...exploreFixtures, exploreGridStore, exploreMapStore },
     { mode: 'app', active: 'explore' },
     { now: OFFICE_FIXTURE_TIME },
   ),
@@ -448,7 +436,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'system-update': defineScreen(SystemUpdateScreenView, systemUpdateFixtures),
   'system-error': defineScreen(SystemErrorScreenView, systemErrorFixtures),
   'system-adults-only': defineScreen(AdultsOnlyScreenView, adultsOnlyFixtures, { mode: 'bare' }),
-  // The agreements sheet is drawn over the route's ground; the root layout fixture shows it over Home.
+  // The agreements sheet is drawn over the route's ground; the root layout fixture shows it over Explore.
   'system-agreements': defineScreen(AgreementsScreenView, agreementsFixtures, { mode: 'bare' }),
   'system-unavailable-in-state': defineScreen(
     UnavailableInStateScreenView,
@@ -595,9 +583,12 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  create: defineScreen(CreateStillView, createFixtures, { mode: 'app', active: null }),
-  // A post and a user's profile are pushed pages: no navigation item lit on a direct load.
-  'p-id': defineScreen(PostScreenView, postFixtures, { mode: 'app', active: null }),
+  // The one page of every post's address.
+  'p-id': defineStaticScreen(PostGoneScreen, Object.keys(postGoneFixtures), {
+    mode: 'app',
+    active: null,
+  }),
+  // A user's profile is a pushed page: no navigation item lit on a direct load.
   'u-handle': defineScreen(UserProfileScreenView, userProfileFixtures, {
     mode: 'app',
     active: null,
@@ -714,13 +705,6 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // What a visitor with no session sees at `/` on the web; its closing dates are counted from one day.
-  landing: defineScreen(
-    LandingFixtureView,
-    landingFixtures,
-    { mode: 'app', active: null },
-    { now: OFFICE_FIXTURE_TIME },
-  ),
   // The get-the-app pieces, each alone: the inline nudges, the announcement bar, the right-rail card
   // and the public footer.
   nudges: defineScreen(NudgesSpecimenScreenView, nudgesFixtures, { mode: 'app', active: null }),

@@ -27,7 +27,6 @@ describe("a user's profile fixtures", () => {
         'userRunning',
         'userOwn',
         'userBlocked',
-        'userNoPosts',
         'userNotFound',
         'userFollowers',
         'userFollowersCapped',
@@ -50,7 +49,6 @@ describe("a user's profile fixtures", () => {
         'userStale',
         'userAllUnknown',
         'userLongText',
-        'userShares',
         'userHelp',
         'userHelpOffered',
         'userHelpError',
@@ -69,12 +67,6 @@ describe("a user's profile fixtures", () => {
     });
     expect(data.profile.bio).toHaveLength(140);
     expect(data.profile.bio).toContain('https://example.test');
-    const kinds = data.posts.items.map((cell) => cell.post.media[0]?.kind);
-    expect(kinds.filter((kind) => kind === 'image')).toHaveLength(9);
-    expect(kinds.filter((kind) => kind === 'video')).toHaveLength(1);
-    for (const cell of data.posts.items) {
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-    }
     expect(data.menu.onReport).not.toBeNull();
     expect(data.menu.onBlock).not.toBeNull();
     expect(data.editHref).toBeNull();
@@ -100,7 +92,6 @@ describe("a user's profile fixtures", () => {
     expect(own.menu.onBlock).toBeNull();
 
     expect(userData(userFixtures.userBlocked).blockedByViewer).toBe(true);
-    expect(userData(userFixtures.userNoPosts).posts).toMatchObject({ items: [], status: 'end' });
     expect(userFixtures.userNotFound).toMatchObject({ status: 'error', code: 'not_found' });
     expect(userFixtures.userError).toMatchObject({ status: 'error', code: 'unavailable' });
     expect(userFixtures.userOffline.status).toBe('offline');

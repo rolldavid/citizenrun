@@ -303,7 +303,7 @@ test('fact row labels keep their line', async ({ page }) => {
 // room inside its box, so the inside of a box that draws none is the box less its borders; the
 // style says the same where the browser lays a bar over the content and it takes no room.
 const SCROLLING_PAGES: readonly { path: string; ready: string | null }[] = [
-  { path: '/dev/screens/home/homeFeed', ready: 'feed.list' },
+  { path: '/dev/screens/campaigns/campaignsReady', ready: 'campaigns.list' },
   { path: '/dev/gallery?only=table', ready: 'gallery.theme-system' },
   { path: '/dev/gallery?only=sheet', ready: 'gallery.theme-system' },
   // A document page, which the server writes whole.

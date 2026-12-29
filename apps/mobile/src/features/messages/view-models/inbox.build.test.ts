@@ -2,8 +2,7 @@ import type { UserSummary } from '@citizenrun/shared';
 import type { ConversationView } from '@citizenrun/shared/api';
 import { describe, expect, it } from 'vitest';
 
-import { fixtureFeedPerson } from '@/lib/optimistic-feed.fixtures';
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureOfficeSummary, personSummaryParty } from '@/lib/view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import type { ConversationPage } from '../data/use-conversations';
@@ -217,7 +216,7 @@ describe('sharingRef', () => {
     const post = fixturePost();
     const office = fixtureOfficeSummary();
     const shared = user(1);
-    const person = fixtureFeedPerson(1);
+    const person = personSummaryParty;
     expect(sharingRef({ type: 'post', post })).toEqual({ type: 'post', id: post.id });
     expect(sharingRef({ type: 'office', office })).toEqual({ type: 'office', id: office.id });
     expect(sharingRef({ type: 'person', person })).toEqual({ type: 'person', id: person.id });

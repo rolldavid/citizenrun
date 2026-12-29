@@ -13,11 +13,9 @@ import {
   followVisitorPath,
   resetPendingAction,
   returnPathOf,
-  takeCommentFocus,
-  requestCommentFocus,
   takePendingAction,
 } from './pending-action';
-import type { AccountAction, PendingAction } from './pending-action';
+import type { PendingAction } from './pending-action';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -75,12 +73,12 @@ describe('askForAccount', () => {
       from: 'explore',
       savedAt: NOW.toISOString(),
     });
-    // A comment and a post open their own page from there too.
+    // A message opens its own page from there too.
     askForAccount(
-      { kind: 'comment', postId: ID },
+      { kind: 'message', userId: ID, handle: 'test_bell' },
       { from: 'explore', office: 'wren-county-board' },
     );
-    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: `/sign-in?next=%2Fp%2F${ID}` });
+    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fu%2Ftest_bell' });
     askForAccount(RUN, { from: 'explore' });
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fexplore' });
   });
@@ -91,14 +89,11 @@ describe('askForAccount', () => {
     expect(takePendingAction()).toBeNull();
   });
 
-  it('a later press replaces an earlier one, and a post leaves nothing to finish', () => {
+  it('a later press replaces an earlier one', () => {
+    const later = { kind: 'bookmark_office', officeId: ID, slug: 'one' } as const;
     askForAccount(RUN);
-    askForAccount({ kind: 'like_post', postId: ID });
-    expect(takePendingAction()?.action).toEqual({ kind: 'like_post', postId: ID });
-    askForAccount(RUN);
-    askForAccount({ kind: 'post' });
-    expect(takePendingAction()).toBeNull();
-    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/sign-in?next=%2Fcreate' });
+    askForAccount(later);
+    expect(takePendingAction()?.action).toEqual(later);
   });
 
   it('is forgotten after an hour', () => {
@@ -109,7 +104,7 @@ describe('askForAccount', () => {
 });
 
 describe('returnPathOf', () => {
-  const cases: [AccountAction, string, string][] = [
+  const cases: [PendingAction, string, string][] = [
     [RUN, '/office/wren-county-clerk', '/explore'],
     [{ kind: 'follow_person', personId: ID, slug: 'dana-example' }, '/c/dana-example', '/explore'],
     [{ kind: 'discuss_office', officeId: ID, slug: 'one' }, '/office/one', '/explore'],
@@ -117,9 +112,6 @@ describe('returnPathOf', () => {
     [{ kind: 'follow_user', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
     [{ kind: 'message', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/u/test_bell'],
     [{ kind: 'help', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
-    [{ kind: 'like_post', postId: ID }, `/p/${ID}`, '/explore'],
-    [{ kind: 'comment', postId: ID }, `/p/${ID}`, `/p/${ID}`],
-    [{ kind: 'post' }, '/create', '/create'],
   ];
   it.each(cases)('%o', (action, page, explore) => {
     expect(returnPathOf(action, 'page')).toBe(page);
@@ -185,7 +177,9 @@ describe('what the device keeps', () => {
       { ...record, action: { kind: 'follow_user', userId: ID, handle: 'a/b/c' } },
       { ...record, action: { kind: 'discuss_office', personId: ID, slug: 'one' } },
       { ...record, action: { kind: 'discuss_person', personId: ID, slug: '../one' } },
-      { ...record, action: { kind: 'like_post', postId: `${ID}?x=1` } },
+      // Kept by the version before, about a post: nothing is left to finish.
+      { ...record, action: { kind: 'like_post', postId: ID } },
+      { ...record, action: { kind: 'comment', postId: ID } },
     ];
     for (const value of wrong) {
       expect(rule?.isValid(value), JSON.stringify(value)).toBe(false);
@@ -225,11 +219,4 @@ describe('followVisitorPath', () => {
     followVisitorPath('/office/wren-county-clerk', 'public');
     expect(takePendingAction()).not.toBeNull();
   });
-});
-
-it('the composer takes the focus once, on its own post', () => {
-  requestCommentFocus(ID);
-  expect(takeCommentFocus('another')).toBe(false);
-  expect(takeCommentFocus(ID)).toBe(true);
-  expect(takeCommentFocus(ID)).toBe(false);
 });

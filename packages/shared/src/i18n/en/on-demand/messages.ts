@@ -125,12 +125,14 @@ export const messages = {
   emoji: {
     open: 'Emojis',
     close: 'Close emojis',
+    failed: "The emojis didn't load.",
     label: 'Emojis',
     groups: 'Kinds of emojis',
     search: 'Search emojis',
     none: 'Nothing found. Try another word.',
   },
   attachment: {
+    pause: 'Pause video',
     file: 'File',
     photo: 'Photo',
     video: 'Video',

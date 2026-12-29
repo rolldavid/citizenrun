@@ -200,9 +200,8 @@ async function seen(person: typeof FIRST): Promise<void> {
 it('keeps nothing of what a person looked for in Campaigns for the next one', async () => {
   await renderRoot();
   await seen(FIRST);
-  await waitFor(() => {
-    expect(field()).toBeTruthy();
-  });
+  // What draws the list is read from the disk here, which takes a busy machine longer than a second.
+  await screen.findByTestId('campaigns.search', undefined, { timeout: 10_000 });
   fireEvent.change(field(), { target: { value: WORDS } });
   fireEvent.click(screen.getByRole('radio', { name: 'Offices' }));
   await waitFor(() => {

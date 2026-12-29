@@ -8,9 +8,6 @@ export const nudges = {
   messages_inbox: {
     text: 'Get replies the moment they arrive.',
   },
-  after_post: {
-    text: 'Shoot and post straight from your phone.',
-  },
   activity_empty: {
     text: 'Turn on alerts in the app.',
   },
@@ -19,7 +16,7 @@ export const nudges = {
   },
   button: 'Get the app',
   bar: {
-    text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
+    text: 'Deadline alerts and one-tap calendar are in the app.',
     // Said on a phone, whose width cuts the whole line.
     textShort: 'Get deadline alerts',
     button: 'Get the app',

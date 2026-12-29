@@ -42,11 +42,11 @@ export type CardShellProps = {
   box:
     | { kind: 'canvas'; canvas: ReactElement; altText: string }
     /**
-     * C-SpotlightCarousel only: its pager, in a group labelled with the position. The box is never
+     * A pager, in a group labelled with the position. The box is never
      * pressable itself: `href` and `onOpen` do not apply to it, and the pager's pages own their presses.
      */
     | { kind: 'pager'; pager: ReactElement; label: string }
-    /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
+    /** A photo or a C-VideoPlayer. */
     | {
         kind: 'media';
         media: ReactElement;

@@ -57,11 +57,6 @@ import {
 } from '../data/system-state';
 import { useChatsUnread } from '../data/use-chats-unread';
 
-import {
-  closeCreateDialog,
-  useCreateDialogBehind,
-  useCreateDialogOpen,
-} from './create-dialog-store';
 import { useGuardState } from './guard-state';
 import { buildShell, guardSessionOf, movedPageHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
@@ -78,8 +73,6 @@ export function useRootViewModel(): RootViewModel {
   const fontsReady = useFontsReadyAnswer();
   const g = useGuardState();
   const { path, me, routeClass } = g;
-  const createDialogOpen = useCreateDialogOpen();
-  const createDialogBehind = useCreateDialogBehind(path);
   // The suspension visit is memory outside React; Continue renders again through this.
   const [, continued] = useReducer((count: number) => count + 1, 0);
 
@@ -112,7 +105,6 @@ export function useRootViewModel(): RootViewModel {
   // own districts, so the ZIP code typed before it is dropped (D-1088).
   useEffect(() => {
     if (g.presence === 'absent') {
-      closeCreateDialog();
       setPendingActionResult(null);
     }
     if (g.presence === 'present') clearVisitorZip();
@@ -226,8 +218,6 @@ export function useRootViewModel(): RootViewModel {
     system,
     shell,
     suspendedScreen,
-    createDialogOpen,
-    createDialogBehind,
     onNavigate: (item: NavItem) => {
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
       openItem(item, shell.viewer === 'account');
@@ -239,7 +229,6 @@ export function useRootViewModel(): RootViewModel {
       requestSearchFocus();
       openItem('explore', shell.viewer === 'account');
     },
-    onCloseCreateDialog: closeCreateDialog,
     onSignUp: signInFromHere,
     onLogIn: signInFromHere,
     onSettings: () => {

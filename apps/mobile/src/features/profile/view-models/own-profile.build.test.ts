@@ -44,12 +44,10 @@ const LOADED: PagedQueryFacts = {
 };
 
 describe('the own profile builder', () => {
-  it('opens Running for a runner and Posts otherwise', () => {
-    expect(OWN_PROFILE_TABS).toEqual(['posts', 'running', 'bookmarks']);
-    expect(defaultTab(['running', 'bookmarks'], true)).toBe('running');
-    expect(defaultTab(['running', 'bookmarks'], false)).toBe('running');
-    expect(defaultTab(['posts', 'running', 'bookmarks'], false)).toBe('posts');
-    expect(defaultTab(['posts', 'running', 'bookmarks'], true)).toBe('running');
+  it('opens Running for a runner and Bookmarks otherwise', () => {
+    expect(OWN_PROFILE_TABS).toEqual(['running', 'bookmarks']);
+    expect(defaultTab(true)).toBe('running');
+    expect(defaultTab(false)).toBe('bookmarks');
   });
 
   it('a running entry opens its run plan', () => {

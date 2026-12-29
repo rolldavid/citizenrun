@@ -346,12 +346,10 @@ describe('OfficeScreenView', () => {
 
   it('draws the answer of the hook, whose data the page builds, as it draws data that is whole', () => {
     setViewport(...COMPACT);
-    const { share, shareMenu, menu, report, block, repostFlow, ...data } = dataOf(
-      fixtures.officeCouncilListed,
-    );
+    const { share, shareMenu, menu, report, block, ...data } = dataOf(fixtures.officeCouncilListed);
     const { office, signedIn, publicPage, actions } = data;
     const answered: OfficeAnsweredData = {
-      ...{ share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+      ...{ share, shareMenu, menu, report, block, office, publicPage },
       input: {
         office,
         now: NOW,
@@ -1425,70 +1423,36 @@ describe('OfficeScreenView', () => {
     ).toHaveLength(2);
   });
 
-  it('officeShareDialog renders the overlay titled for an office', () => {
+  it("officeShareMenu shows Send in a message under the device's own rows", () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      const onConfirm = vi.fn();
-      const flow = dataOf(fixtures.officeShareDialog).repostFlow;
-      if (flow === null) throw new Error('the fixture has no share dialog');
-      draw(readyWith({ repostFlow: { ...flow, onConfirm } }));
-      const dialog = screen.getByRole('dialog', { name: 'Share this office with your followers?' });
-      expect(dialog).toBe(screen.getByTestId('post.repost-dialog'));
-      expect(within(dialog).getByLabelText('Add a line (optional)')).toBe(
-        screen.getByTestId('post.repost-note'),
-      );
-      expect(
-        within(dialog)
-          .getAllByRole('button')
-          .map((button) => button.textContent),
-      ).toEqual(['Cancel', 'Share']);
-      fireEvent.click(screen.getByTestId('post.repost-confirm'));
-      expect(onConfirm).toHaveBeenCalledWith(null);
-      // Closed, the page draws no dialog.
-      draw(fixtures.officeReady);
-      expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
-    }
-    setViewport(...COMPACT);
-  });
-
-  it('officeShareMenu shows Share with your followers and Send in a message', () => {
-    for (const viewport of [COMPACT, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      const onFollowers = vi.fn();
+      const onMessage = vi.fn();
       const menu = dataOf(fixtures.officeShareMenu).shareMenu;
       draw(
         readyWith({
           shareMenu: {
             ...menu,
-            extraItems: menu.extraItems.map((item) =>
-              item.id === 'shareToFollowers' ? { ...item, onSelect: onFollowers } : item,
-            ),
+            extraItems: menu.extraItems.map((item) => ({ ...item, onSelect: onMessage })),
           },
         }),
       );
-      // The device's own rows first, then the two an office adds.
+      // The device's own rows first, then the one of the app.
       expect(screen.getAllByRole('menuitem').map(nameOf)).toEqual([
         'Share image',
         'Share link',
         'Copy link',
         'Download image',
-        'Share with your followers',
         'Send in a message',
       ]);
-      expect(screen.queryByTestId('safety.share-menu-repost')).toBeNull();
-      expect(screen.getByTestId('safety.share-menu-send-in-message')).toBeTruthy();
-      fireEvent.click(screen.getByTestId('safety.share-menu-share-to-followers'));
-      expect(onFollowers).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByTestId('safety.share-menu-send-in-message'));
+      expect(onMessage).toHaveBeenCalledTimes(1);
     }
     setViewport(...COMPACT);
   });
 
   it('officeLoggedOut renders no overlay', () => {
     setViewport(...COMPACT);
-    expect(dataOf(fixtures.officeSignedOut).repostFlow).toBeNull();
     draw(fixtures.officeSignedOut);
-    expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
-    expect(screen.queryByTestId('post.repost-note')).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -2626,6 +2590,42 @@ describe('the nudge after a follow', () => {
     }
   });
 
+  it('neither the app nor the seat asks on the page of the office just followed', () => {
+    const { office } = dataOf(fixtures.officeReady);
+    for (const viewport of [PHONE, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      openSharing();
+      draw(fixtures.officeReady);
+      act(() => {
+        requestNudge('after_follow_office', PATH);
+        offerSeat(office.id);
+      });
+      expect(nudges()).toEqual([]);
+      expect(screen.queryByTestId('share.seat-line')).toBeNull();
+      cleanup();
+      resetSharing();
+    }
+  });
+
+  it('comes on the page of another office where nobody can file, and then the seat never does', () => {
+    const { office } = dataOf(fixtures.officeReady);
+    const other = { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' };
+    openSharing();
+    act(() => {
+      requestNudge('after_follow_office', PATH);
+      offerSeat(office.id);
+    });
+    setRoute('/office/another-office');
+    draw(readyWith({ office: { ...other, filingStatus: 'closed' } }));
+    expect(screen.queryByTestId('share.seat-line')).toBeNull();
+    expectOverBar();
+    cleanup();
+    draw(readyWith({ office: { ...other, id: '018f3a52-0000-7000-8000-00000000fffe' } }));
+    expect(screen.queryByTestId('share.seat-line')).toBeNull();
+    expect(nudges()).toEqual([]);
+    resetSharing();
+  });
+
   it('a visitor gets no slot', () => {
     for (const viewport of [PHONE, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -3022,31 +3022,26 @@ describe('sharing from the office page', () => {
 
   it('a seat whose filing has closed is not offered', () => {
     openSharing();
-    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
     act(() => {
-      offerSeat(office.id);
+      offerSeat('018f3a52-0000-7000-8000-00000000ffff');
     });
+    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
     expect(screen.queryByTestId('share.seat-line')).toBeNull();
   });
 
-  it('after a follow the seat is offered in place of the app, on a phone and on a wide page', () => {
+  it('after a follow the seat of the next office is offered, on a phone and on a wide page', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       resetSharing();
       openSharing();
-      draw(fixtures.officeReady);
-      expect(screen.queryByTestId('share.seat-line')).toBeNull();
       act(() => {
-        offerSeat(office.id);
+        offerSeat('018f3a52-0000-7000-8000-00000000ffff');
       });
+      draw(fixtures.officeReady);
       expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
       fireEvent.click(screen.getByTestId('share.seat-line-button'));
       expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
-      // The app asks no second thing in the same place.
-      act(() => {
-        requestNudge('after_follow_office', `/office/${office.slug}`);
-      });
-      expect(screen.queryByTestId('nudge.after_follow_office')).toBeNull();
+      cleanup();
     }
   });
 });
@@ -3054,15 +3049,13 @@ describe('sharing from the office page', () => {
 describe('an office with little on file', () => {
   /** The page as a visitor reads it, built from the office alone. */
   function read(office: OfficeDetail): void {
-    const { share, shareMenu, menu, report, block, repostFlow, publicPage } = dataOf(
-      fixtures.officeSignedOut,
-    );
+    const { share, shareMenu, menu, report, block, publicPage } = dataOf(fixtures.officeSignedOut);
     draw({
       status: 'ready',
       refreshing: false,
       stale: false,
       data: {
-        ...{ share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+        ...{ share, shareMenu, menu, report, block, office, publicPage },
         input: {
           office,
           now: NOW,

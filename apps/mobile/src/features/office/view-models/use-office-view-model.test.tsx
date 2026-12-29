@@ -484,24 +484,7 @@ describe('useOfficeViewModel', () => {
     ]);
   });
 
-  it('repostFlow is null when logged out', async () => {
-    stub.use([detailRoute(json(200, OFFICE))]);
-    setSessionPresence('absent');
-    const visitor = await loaded();
-    expect(readyOf(visitor.result.current).repostFlow).toBeNull();
-    visitor.unmount();
-
-    setSessionPresence('present');
-    const member = await loaded();
-    expect(readyOf(member.result.current).repostFlow).toMatchObject({
-      target: null,
-      status: 'idle',
-      errorCode: null,
-      notice: null,
-    });
-  });
-
-  it('the share menu offers Share with your followers and Send in a message when signed in, neither when logged out', async () => {
+  it('the share menu offers Send in a message when signed in, and not when logged out', async () => {
     stub.use([detailRoute(json(200, OFFICE))]);
     setSessionPresence('present');
     const member = await loaded();
@@ -512,18 +495,13 @@ describe('useOfficeViewModel', () => {
       expect(readyOf(member.result.current).shareMenu.open).toBe(true);
     });
     expect(readyOf(member.result.current).shareMenu.extraItems.map((each) => each.id)).toEqual([
-      'shareToFollowers',
       'sendInMessage',
     ]);
-    // Share with your followers closes the menu and opens the dialog on this office.
+    // Choosing it closes the menu before the picker opens.
     act(() => {
       readyOf(member.result.current).shareMenu.extraItems[0]?.onSelect();
     });
     expect(readyOf(member.result.current).shareMenu.open).toBe(false);
-    expect(readyOf(member.result.current).repostFlow?.target).toEqual({
-      kind: 'office',
-      officeId: OFFICE.id,
-    });
     member.unmount();
 
     setSessionPresence('absent');

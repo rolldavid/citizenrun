@@ -77,47 +77,20 @@ export const SELECTORS = {
     revealApproximate: 'onboarding.reveal-approximate',
     revealContinue: 'onboarding.reveal-continue',
   },
+  // Each office card's action row. The row derives each part's id from its own: Follow and Bookmark.
   feed: {
-    home: 'feed.home',
-    list: 'feed.list',
-    // Each office card's action row. The row derives each part's id from its own: Follow and
-    // Bookmark, and the Run control, which Home does not draw yet.
     item: 'feed.item',
     itemFollow: derived<'follow'>('feed.item', () => 'feed.item-follow'),
     itemBookmark: derived<'bookmark'>('feed.item', () => 'feed.item-bookmark'),
-    itemRun: derived<'run'>('feed.item', () => 'feed.item-run'),
-    itemMedia: 'feed.item-media',
-    itemMenu: 'feed.item-menu',
-    itemHide: 'feed.item-hide',
-    itemWhy: 'feed.item-why',
-    itemLike: 'feed.item-like',
-    canvas: 'feed.canvas-live',
-    why: 'feed.why-sheet',
-    toast: 'feed.toast',
-    rightColumn: 'feed.right-column',
-    asideDeadlines: 'feed.aside-deadlines-live',
-    asidePeople: 'feed.aside-people',
-    upload: 'feed.upload',
-    uploadRetry: 'feed.upload-retry',
-    uploadDiscard: 'feed.upload-discard',
-    // A post the viewer made in this session, under the app bar.
-    ownPost: 'feed.own-post',
-    // The line over a repost or an office share, and a single reposter's note under the header.
-    repostHeader: 'feed.repost-header',
-    itemNote: derived<'note'>('feed.item', () => 'feed.item-note'),
-    // The share menu's Repost item.
-    itemRepost: 'feed.item-repost',
-    // Home's Messages button in the compact app bar.
-    messagesButton: 'feed.messages-button',
-    // The box of an office card, which grows into its office page (MO-card-to-page).
-    itemHero: 'feed.item-hero',
   },
   // The window that shares an office, a person, a vote, a period's money or a result.
   share: {
     sheet: 'share.sheet',
     card: 'share.card',
-    main: 'share.main',
-    see: 'share.see',
+    close: 'share.close',
+    message: 'share.message',
+    copy: 'share.copy',
+    seatLine: 'share.seat-line',
   },
   votes: {
     list: 'votes.list',
@@ -125,78 +98,6 @@ export const SELECTORS = {
     rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
     detail: 'votes.detail',
     detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
-  },
-  post: {
-    // Create: the first stage, on a phone and in the dialog alike.
-    fileInput: 'post.file-input',
-    starter: derived('post.starter', (n) => `post.starter-${n}`),
-    capture: 'post.capture',
-    createDialog: 'post.create-dialog',
-    pausedBanner: 'post.paused-banner',
-    // The studio, in each of its stages.
-    studio: 'post.studio',
-    // The stage of the slides: the slide in view, its texts, the field one is typed in, the strip.
-    canvas: 'post.canvas',
-    canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
-    canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
-    addText: 'post.add-text',
-    addSticker: 'post.add-sticker',
-    stickers: 'post.stickers',
-    stickerName: 'post.sticker-name',
-    stickerBack: 'post.sticker-back',
-    cropConfirm: 'post.crop-confirm',
-    strip: 'post.strip',
-    stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),
-    stripRemove: derived<'remove'>('post.strip', () => 'post.strip-remove'),
-    // The details stage.
-    captionField: 'post.caption-field',
-    tagRow: 'post.tag-row',
-    tagSheet: 'post.tag-sheet',
-    // The tag sheet's grabber, which draws it down on a phone.
-    tagSheetPart: derived<'grabber'>('post.tag-sheet', () => 'post.tag-sheet-grabber'),
-    // The tag picker in the sheet: its search field, a result row by kind, a chosen tag by its id.
-    tagOffice: 'post.tag-office',
-    tagOfficeSearch: derived<'search'>('post.tag-office', () => 'post.tag-office-search'),
-    tagOfficeResult: derived(
-      'post.tag-office',
-      (kind: 'office' | 'person' | 'user') => `post.tag-office-${kind}`,
-    ),
-    tagOfficeChosen: derived('post.tag-office', (id: string) => `post.tag-office-chosen-${id}`),
-    submit: 'post.submit',
-    back: 'post.back',
-    discard: 'post.discard',
-    keep: 'post.keep',
-    // The post page, and its dialog form at expanded.
-    card: 'post.card',
-    // The author's line of the card, which opens their profile.
-    cardHeader: derived<'header'>('post.card', () => 'post.card-header'),
-    // The whole content of the post page.
-    content: 'post.content',
-    // The author row of the post page's side pane at expanded; its line under the name holds the age.
-    author: 'post.author',
-    media: 'post.media',
-    // The media box a grid's photo grows into (MO-grid-to-post).
-    mediaHero: 'post.media-hero',
-    processing: 'post.processing',
-    actions: 'post.actions',
-    like: 'post.like',
-    menu: 'post.menu',
-    menuButton: 'post.menu-button',
-    commentRow: 'post.comment-row',
-    // The composer under the comments, and its parts.
-    commentField: derived<'field'>('post.comment', () => 'post.comment-field'),
-    commentSend: derived<'send'>('post.comment', () => 'post.comment-send'),
-    signIn: 'post.sign-in',
-    deleteConfirm: 'post.delete-confirm',
-    dialog: 'post.dialog',
-    // The post page's Repost control and its count, and the repost dialog with its parts.
-    repostButton: 'post.repost-button',
-    repostCount: 'post.repost-count',
-    repostDialog: 'post.repost-dialog',
-    repostNote: 'post.repost-note',
-    repostError: 'post.repost-error',
-    repostCancel: 'post.repost-cancel',
-    repostConfirm: 'post.repost-confirm',
   },
   office: {
     screen: 'office.screen',
@@ -494,24 +395,21 @@ export const SELECTORS = {
     // The whole content of another user's page.
     content: 'profile.content',
     edit: 'profile.edit',
-    // One tab of C-Tabs per value: Posts, Running and Bookmarks.
-    tab: derived('profile.tab', (tab: 'posts' | 'running' | 'bookmarks') => 'profile.tab-' + tab),
+    // One tab of C-Tabs per value: Running and Bookmarks.
+    tab: derived('profile.tab', (tab: 'running' | 'bookmarks') => 'profile.tab-' + tab),
     runningList: 'profile.running-list',
     runningRow: 'profile.running-row',
     bookmarkGrid: 'profile.bookmark-grid',
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
-    // Another user's profile, and the viewer's own posts.
+    // Another user's profile.
     menu: 'profile.menu',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',
     followList: 'profile.follow-list',
     unblock: 'profile.unblock',
-    // The grid of posts, and each cell by its post's id.
-    postGrid: 'profile.post-grid',
-    postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
     // "Message" on another user's profile.
     messageButton: 'profile.message-button',
     // The viewer's own profile once they own a person: the way to the public page.
@@ -678,7 +576,6 @@ export const SELECTORS = {
     rowCalendar: 'settings.row-calendar',
     rowBlocked: 'settings.row-blocked',
     blockedUnblock: 'settings.blocked-unblock',
-    privacyTags: 'settings.privacy-tags',
     logoutAll: 'settings.logout-all',
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
@@ -699,9 +596,6 @@ export const SELECTORS = {
     railLogIn: 'shell.rail-log-in',
     // The person's own button at the rail's foot, which opens the menu with Log out.
     account: 'shell.account',
-    // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
-    createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
-    createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
   },
   campaigns: {
     screen: 'campaigns.screen',
@@ -712,6 +606,9 @@ export const SELECTORS = {
     emptyExplore: 'campaigns.empty-explore',
   },
   system: {
+    // The one page of every post's address.
+    postGone: 'system.post-gone',
+    postGoneExplore: 'system.post-gone-explore',
     adultsOnly: 'system.adults-only',
     adultsOnlyClose: 'system.adults-only-close',
     stateUnavailable: 'system.state-unavailable',
@@ -938,14 +835,6 @@ export const SELECTORS = {
   transition: {
     overlay: 'transition.overlay',
   },
-  // The landing page a visitor with no session sees on the web.
-  landing: {
-    logIn: 'landing.log-in',
-    explore: 'landing.explore',
-    zip: 'landing.zip',
-    card: 'landing.card',
-    footer: 'landing.footer',
-  },
   // The prompt that asks a visitor for an account over the page they are on.
   signUp: {
     prompt: 'signup.prompt',
@@ -954,28 +843,19 @@ export const SELECTORS = {
       (part: 'apple' | 'google' | 'email' | 'log-in' | 'close') => `signup.prompt-${part}`,
     ),
   },
-  // The footer of the public pages, for a visitor with no session.
-  public: {
-    footer: 'public.footer',
-    signUp: 'public.sign-up',
-    openInApp: 'public.open-in-app',
-    qr: 'public.qr',
-  },
   // The announcement bar above every web page.
   appbar: {
     close: 'appbar.close',
     getApp: 'appbar.get-app',
     qr: 'appbar.qr',
   },
-  // The prompts to get the app: each inline nudge by its own id, the card of Home's right column,
-  // and an inline nudge's close button. An id keeps its own spelling.
+  // The prompts to get the app: each inline nudge by its own id, and an
+  // inline nudge's close button. An id keeps its own spelling.
   nudge: {
     afterRun: 'nudge.after_run',
     afterFollowOffice: 'nudge.after_follow_office',
     messagesInbox: 'nudge.messages_inbox',
-    afterPost: 'nudge.after_post',
     activityEmpty: 'nudge.activity_empty',
-    rightRail: 'nudge.right_rail',
     dismiss: 'nudge.dismiss',
   },
   // The list of active shortcuts that `?` opens.

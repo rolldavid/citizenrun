@@ -2,7 +2,6 @@
 //   tsx scripts/e2e-record-state.ts scope-rule <scope>
 //   tsx scripts/e2e-record-state.ts directions <scope> on|off
 //   tsx scripts/e2e-record-state.ts close-report <report id>
-//   tsx scripts/e2e-record-state.ts shares on|off
 //   tsx scripts/e2e-record-state.ts sample-votes on|off   made-up votes, for a seed that holds none
 // The public API has no admin route (D-801): on the seeded stack these writes stand in for the
 // owner's switch and an admin's decision, as the seed's own turn-on does (D-577 item 3). Each
@@ -17,7 +16,7 @@ import { insertSampleVotes, SAMPLE_VOTER } from './e2e-sample-votes.ts';
 import { stackDatabaseName, stackEnv } from './e2e-stack.ts';
 
 const USAGE =
-  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id> | shares on|off | sample-votes on|off';
+  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id> | sample-votes on|off';
 const SCOPE = /^(US|[A-Z]{2})$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -27,7 +26,7 @@ export type RecordStateCommand =
   | { kind: 'scope-rule'; scope: string }
   | { kind: 'directions'; scope: string; value: 'on' | 'off' }
   | { kind: 'close-report'; reportId: string }
-  | { kind: 'shares' | 'sample-votes'; value: 'on' | 'off' };
+  | { kind: 'sample-votes'; value: 'on' | 'off' };
 
 /** The command of the arguments, or null for anything else. */
 export function parseRecordStateArgs(argv: readonly string[]): RecordStateCommand | null {
@@ -47,11 +46,7 @@ export function parseRecordStateArgs(argv: readonly string[]): RecordStateComman
   if (command === 'close-report' && argv.length === 2 && first !== undefined && UUID.test(first)) {
     return { kind: 'close-report', reportId: first };
   }
-  if (
-    (command === 'shares' || command === 'sample-votes') &&
-    argv.length === 2 &&
-    (first === 'on' || first === 'off')
-  ) {
+  if (command === 'sample-votes' && argv.length === 2 && (first === 'on' || first === 'off')) {
     return { kind: command, value: first };
   }
   return null;
@@ -139,16 +134,6 @@ export async function runCommand(query: Query, command: RecordStateCommand): Pro
         [command.reportId],
       );
       return { closed: rows.length > 0 };
-    }
-    case 'shares': {
-      const { rows } = await query(
-        "update app_flags set enabled = $1, updated_at = now() where key = 'shares_open' returning enabled",
-        [command.value === 'on'],
-      );
-      if (rows[0] === undefined) {
-        throw new Refusal('no such switch');
-      }
-      return { enabled: rows[0].enabled === true };
     }
     case 'sample-votes': {
       await query(

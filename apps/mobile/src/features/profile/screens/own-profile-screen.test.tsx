@@ -157,7 +157,6 @@ const BIO_HELD = 'Your bio is being reviewed. Only you can see it for now.';
 const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const GRID = 'profile.bookmark-grid';
-const POST_GRID = 'profile.post-grid';
 
 /** Renders the screen from one view-model in a window, in place of whatever was drawn before. */
 function draw(
@@ -213,8 +212,8 @@ function readsLayout(element: Element): boolean {
  * A tab's grid, laid out at this width: it draws nothing until it knows how wide it is. The boxes
  * round it, up to the tab's panel, are laid out in the same pass, as a page lays them out together.
  */
-function gridAt(width: number, id: string = GRID): HTMLElement {
-  const part = screen.getAllByTestId(id).find(readsLayout);
+function gridAt(width: number): HTMLElement {
+  const part = screen.getAllByTestId(GRID).find(readsLayout);
   if (part === undefined) {
     throw new Error('the grid does not read its layout');
   }
@@ -227,23 +226,11 @@ function gridAt(width: number, id: string = GRID): HTMLElement {
     for (const box of boxes) tell(box, width, width);
     tell(part, width, width);
   });
-  return screen.getByTestId(id);
-}
-
-/** How many cells of the grid stand in one row of it, from the width its first cell is given. */
-function columnsOf(grid: HTMLElement, width: number): number {
-  const cell = [...grid.querySelectorAll<HTMLElement>('[data-cell] *')].find((part) =>
-    part.style.width.endsWith('px'),
-  );
-  if (cell === undefined) {
-    throw new Error('no cell of the grid is given a width');
-  }
-  return Math.round(width / Number.parseFloat(cell.style.width));
+  return screen.getByTestId(GRID);
 }
 
 /** The word a tab is named by. */
 const TAB_NAMES: Readonly<Record<OwnProfileTab, string>> = {
-  posts: 'Posts',
   running: 'Running',
   bookmarks: 'Bookmarks',
 };
@@ -318,8 +305,6 @@ describe('OwnProfileScreenView', () => {
       'ownProfileAvatarPending',
       'ownProfileAllUnknown',
       'ownProfileLongText',
-      'ownProfilePosts',
-      'ownProfilePostsEmpty',
       'ownProfileBioHeld',
       'ownProfileFollowers',
       'ownProfileClaimed',
@@ -343,9 +328,6 @@ describe('OwnProfileScreenView', () => {
         if (vm.status === 'ready' && vm.data.tab === 'bookmarks') {
           gridAt(gridWidth);
         }
-        if (vm.status === 'ready' && vm.data.tab === 'posts') {
-          gridAt(gridWidth, POST_GRID);
-        }
         // Every state keeps the frame: the screen, one main heading at most, and never a back button.
         expect(root.getAttribute('data-testid'), name).toBe('profile.screen');
         expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
@@ -358,7 +340,7 @@ describe('OwnProfileScreenView', () => {
           // The handle in the bar, the header, the tabs, and one panel named by the open tab.
           expect(screen.getAllByTestId(/^profile\.settings(-bar)?$/), name).toHaveLength(1);
           expect(screen.getByTestId('profile.header'), name).toBeTruthy();
-          expect(screen.getAllByRole('tab'), name).toHaveLength(3);
+          expect(screen.getAllByRole('tab'), name).toHaveLength(2);
           const panel = screen.getByRole('tabpanel');
           expect(nameOf(panel), name).toBe(TAB_NAMES[vm.data.tab]);
         }
@@ -399,7 +381,7 @@ describe('OwnProfileScreenView', () => {
 
   it('keeps the settings action at every width', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-      draw(fixtures.ownProfilePosts, viewport);
+      draw(fixtures.ownProfileBookmarksGrid, viewport);
       const name = String(viewport[0]);
       // The way into settings once: the gear of a phone's bar, or a labeled button in the header.
       const settings = screen.getByTestId(
@@ -434,10 +416,10 @@ describe('OwnProfileScreenView', () => {
     expect(within(header).getAllByRole('link')).toEqual([...chip, edit]);
     // The counts of the public profile, each a whole phrase, over the words and the actions.
     const stats = screen.getByTestId('profile.header-stats');
-    expect(stats.textContent).toBe('12 posts48 followers31 following');
+    expect(stats.textContent).toBe('48 followers31 following');
     expect(before(stats, within(header).getByText('Night shift, day questions.'))).toBe(true);
     expect(before(stats, edit)).toBe(true);
-    // The two that open a list are the header's buttons; the posts are text.
+    // Each opens its list.
     expect(
       within(header)
         .getAllByRole('button')
@@ -452,7 +434,8 @@ describe('OwnProfileScreenView', () => {
     const [run] = ready.data.running.items;
     if (run === undefined || ready.data.profile === null) throw new Error('the fixture has both');
     const { office } = run.declaration;
-    const running = [{ declarationId: run.declaration.id, office, filed: true }];
+    const publicRun = { declarationId: run.declaration.id, office, filed: true };
+    const running = [publicRun];
     const profile = { ...ready.data.profile, running };
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(withData(ready, { profile }), viewport);
@@ -462,6 +445,17 @@ describe('OwnProfileScreenView', () => {
       expect(nameOf(chip)).toBe(`Running for ${office.title}. ${t('profile:user.filed')}`);
       expect(within(chip).getByText(office.title)).toBeTruthy();
     }
+    // Said by the person and not found in a filing: the chip says so in its name and its tag. On a
+    // phone with large text the tag gives the title its room; the name still says it.
+    const said = { ...profile, running: [{ ...publicRun, filed: false }] };
+    draw(withData(ready, { profile: said }));
+    expect(
+      within(screen.getByTestId('profile.running-chip')).getByText('Not verified'),
+    ).toBeTruthy();
+    draw(withData(ready, { profile: said }), COMPACT, { textScale: 1.3 });
+    const large = screen.getByTestId('profile.running-chip');
+    expect(within(large).queryByText('Not verified')).toBeNull();
+    expect(nameOf(large)).toContain('Not verified');
     // Runs that only the viewer can see are no part of the public profile, and make no chip.
     draw(withData(ready, { profile: { ...profile, running: [] } }));
     expect(screen.queryByTestId('profile.running-chip')).toBeNull();
@@ -487,7 +481,7 @@ describe('OwnProfileScreenView', () => {
     expect(screen.queryByTestId('profile.header-stats')).toBeNull();
     expect(within(header).queryAllByRole('button')).toHaveLength(0);
     expect(header.textContent).not.toMatch(/\d/);
-    expect(header.textContent).not.toMatch(/posts?|followers?|following/i);
+    expect(header.textContent).not.toMatch(/followers?|following/i);
   });
 
   it('the followers list', () => {
@@ -519,46 +513,6 @@ describe('OwnProfileScreenView', () => {
     // No other profile says it.
     draw(fixtures.ownProfileRunning);
     expect(screen.queryByText(BIO_HELD)).toBeNull();
-  });
-
-  it('the posts tab comes first', () => {
-    draw(fixtures.ownProfilePosts);
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs[0]?.getAttribute('data-testid')).toBe('profile.tab-posts');
-    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
-    // The header and the tabs stand before the grid knows its width, and once after it does.
-    expect(screen.getAllByRole('tablist')).toHaveLength(1);
-    const grid = gridAt(PHONE_GRID, POST_GRID);
-    expect(screen.getAllByRole('tablist')).toHaveLength(1);
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    // Twelve posts, each a link to its page, three to a row at every width.
-    const cells = [...grid.querySelectorAll('[data-cell] [role="link"]')];
-    expect(cells).toHaveLength(12);
-    for (const cell of cells) {
-      expect(cell.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
-      expect(cell.getAttribute('data-testid')).toMatch(/^profile\.post-grid-/);
-    }
-    expect(columnsOf(grid, PHONE_GRID)).toBe(3);
-    draw(fixtures.ownProfilePosts, EXPANDED);
-    expect(columnsOf(gridAt(WIDE_GRID, POST_GRID), WIDE_GRID)).toBe(3);
-  });
-
-  it('the empty posts tab offers Create a post', () => {
-    const vm = readyOf(fixtures.ownProfilePostsEmpty);
-    draw(vm);
-    gridAt(PHONE_GRID, POST_GRID);
-    expect(screen.getByRole('heading', { name: 'No posts yet.' })).toBeTruthy();
-    expect(screen.getByText('Share a photo or a video from where you live.')).toBeTruthy();
-    const create = screen.getByTestId('profile.empty-create');
-    expect(nameOf(create)).toBe('Create a post');
-    expect(create.getAttribute('role')).toBe('link');
-    expect(create.getAttribute('href')).toBe(vm.data.createHref);
-    // The header and the tabs stay over it, and the count says none.
-    expect(screen.getByTestId('profile.header-stats').textContent).toBe(
-      '0 posts48 followers31 following',
-    );
-    expect(screen.getAllByRole('tablist')).toHaveLength(1);
-    expect(screen.getByTestId(POST_GRID).querySelectorAll('[data-cell]')).toHaveLength(0);
   });
 
   it('a link is offered by its domain', () => {
@@ -593,11 +547,10 @@ describe('OwnProfileScreenView', () => {
     expect(screen.getAllByRole('tablist')).toHaveLength(1);
     const tabs = within(list).getAllByRole('tab');
     expect(tabs.map((tab) => tab.getAttribute('data-testid'))).toEqual([
-      'profile.tab-posts',
       'profile.tab-running',
       'profile.tab-bookmarks',
     ]);
-    expect(tabs.map(nameOf)).toEqual(['Posts', 'Running', 'Bookmarks']);
+    expect(tabs.map(nameOf)).toEqual(['Running', 'Bookmarks']);
     expect(screen.getByTestId('profile.tab-running').getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('false');
     // The tabs stand under the header and over the rows.
@@ -884,15 +837,13 @@ describe('OwnProfileScreenView', () => {
     draw(fixtures.ownProfileLoading);
     tell(screen.getByTestId('profile.grid-loading'), PHONE_GRID, PHONE_GRID);
     const blocks = screen.getAllByRole('progressbar', { hidden: true });
-    // The header's disc and its lines, then nine squares.
-    expect(blocks).toHaveLength(11);
+    // The header's disc and its lines, then three rows.
+    expect(blocks).toHaveLength(5);
     for (const block of blocks) {
       expect(block.getAttribute('aria-label')).toBe('Loading');
     }
-    // A screen reader meets one of them: the others say nothing new.
-    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
-    expect(screen.getAllByRole('tab').map(nameOf)).toEqual(['Posts', 'Running', 'Bookmarks']);
-    expect(screen.getByTestId('profile.tab-posts').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getAllByRole('tab').map(nameOf)).toEqual(['Running', 'Bookmarks']);
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
     // The bar says nothing of the viewer yet.
     expect(screen.queryByTestId('profile.settings')).toBeNull();
     expect(screen.queryByTestId('profile.settings-bar')).toBeNull();
@@ -1048,7 +999,7 @@ describe('The claimed state and the people who offered to help', () => {
     expect(screen.queryByTestId('profile.supporters')).toBeNull();
     expect(screen.queryByText('People who offered to help')).toBeNull();
     // The section belongs to the Running tab alone.
-    draw(withData(fixtures.ownProfileSupporters, { tab: 'posts' }));
+    draw(withData(fixtures.ownProfileSupporters, { tab: 'bookmarks' }));
     expect(screen.queryByTestId('profile.supporters')).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { publicPageUrl, replaceWith, useFeedOriginReporter } from '@/lib/navigation';
+import { publicPageUrl, replaceWith } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -12,14 +12,13 @@ import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
-import { helpPressEvent } from '../data/help-offer';
 import { useHelpOffer } from '../data/use-help-offer';
 import { useMessageHref } from '../data/use-message-href';
 import { useUserPageAnswer } from '../data/use-user-page-answer';
 import { useUserFollowToggle } from '../data/user-follow';
-import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/user-queries';
 
-import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
+import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
 import { userSubject } from './sign-up-subject';
 import { useFollowList } from './use-follow-list';
@@ -45,12 +44,9 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const online = useIsOnline();
 
   const profile = useUserProfileQuery(handle, page);
-  const posts = useUserPostPages(handle, true);
   const { toggle } = useUserFollowToggle();
   const shareMenu = useShareMenu();
   const report = useReportFlow();
-  // The feed item this page was opened from, if any: actions on the user report to it.
-  const { report: reportFeed, origin: feedOrigin } = useFeedOriginReporter(`/u/${handle}`);
   const { unblock } = useUnblockUser();
 
   // The last profile read, for the block's answer, which arrives outside a render.
@@ -93,15 +89,12 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
     openShare(
       { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
       {
-        feedOrigin,
         extras: {
-          onRepost: null,
-          onShareToFollowers: null,
           sendInMessage: sendInMessage === null ? null : { type: 'user', user: sendInMessage },
         },
       },
     );
-  }, [feedOrigin, openShare, sendInMessage, shareHandle]);
+  }, [openShare, sendInMessage, shareHandle]);
 
   // A claimed user's page is the person's: the route is replaced before anything is drawn.
   const redirect = profile.data === undefined || kept !== null ? null : redirectFor(profile.data);
@@ -132,24 +125,13 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
           offered: offer.offered,
           sending: offer.sending,
           errorCode: offer.errorCode,
-          onToggle: () => {
-            // Reported at the press that makes the offer, before it is sent.
-            const event = helpPressEvent({
-              offered: offer.offered,
-              sending: offer.sending,
-              signedIn,
-            });
-            if (event !== null) reportFeed(event);
-            offer.toggle();
-          },
+          onToggle: offer.toggle,
         };
 
   const profileRefetch = profile.refetch;
-  const postsRefetch = posts.source.refetch;
   const onRefresh = useCallback(() => {
     void profileRefetch();
-    void postsRefetch();
-  }, [profileRefetch, postsRefetch]);
+  }, [profileRefetch]);
 
   const build = (from: UserProfile, blockedByViewer: boolean): ReadyData =>
     buildUserProfile({
@@ -157,21 +139,10 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       messageHref: blockedByViewer ? null : messageHref,
       help: blockedByViewer ? null : help,
       publicPage,
-      posts: posts.posts,
-      postsPaging: {
-        status: posts.status,
-        onEndReached: posts.onEndReached,
-        onRetryMore: posts.onRetryMore,
-      },
       viewerId,
       blockedByViewer,
       handlers: {
-        toggleFollow: (user) => {
-          // Reported on the press that follows, with the profile as it is at the press.
-          const event = online ? userFollowEvent(from) : null;
-          if (event !== null) reportFeed(event);
-          toggle(user);
-        },
+        toggleFollow: toggle,
         askToFollow: () => {
           askForAccount(
             { kind: 'follow_user', userId: from.id, handle: from.handle },
@@ -213,7 +184,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
     if (redirect !== null) return { status: 'loading' };
     const data = profile.data;
     const view = viewStateOf<ReadyData | null>(
-      [profile, posts.source],
+      [profile],
       () => (data === undefined ? null : build(data, false)),
       online,
     );

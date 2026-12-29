@@ -32,7 +32,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const TEXT = 'Deadline alerts, the camera and one-tap calendar are in the app.';
+const TEXT = 'Deadline alerts and one-tap calendar are in the app.';
 
 /** The roles a person presses, types in or picks: each control of one needs a name. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;

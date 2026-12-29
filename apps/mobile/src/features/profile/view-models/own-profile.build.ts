@@ -18,15 +18,11 @@ type OwnProfileReady = Extract<OwnProfileViewModel, { status: 'ready' }>['data']
 
 // SCR-profile
 
-export const OWN_PROFILE_TABS: readonly OwnProfileTab[] = ['posts', 'running', 'bookmarks'];
+export const OWN_PROFILE_TABS: readonly OwnProfileTab[] = ['running', 'bookmarks'];
 
-/** 06b: 'running' when the viewer has an open declaration, else the first tab. */
-export function defaultTab(
-  tabs: readonly OwnProfileTab[],
-  hasOpenDeclaration: boolean,
-): OwnProfileTab {
-  if (hasOpenDeclaration && tabs.includes('running')) return 'running';
-  return tabs[0] ?? 'running';
+/** 06b: 'running' when the viewer has an open declaration, else 'bookmarks'. */
+export function defaultTab(hasOpenDeclaration: boolean): OwnProfileTab {
+  return hasOpenDeclaration ? 'running' : 'bookmarks';
 }
 
 export function runningEntry(declaration: DeclarationView): RunningEntry {

@@ -283,8 +283,8 @@ function suggestionRowLines(label: string): string[] {
 /** The fields that hold a source's own words, which a tile begins with a capital. */
 const SOURCE_WORDS = ['whereToFile', 'payChangeNote'] as const;
 
-/** What every root layout fixture is drawn around: Home, with its feed. */
-const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeFeed' } as const;
+/** What every root layout fixture is drawn around: Explore, with its grid. */
+const UNDER_ROOT_LAYOUT = { screen: 'explore', fixture: 'exploreGrid' } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -311,7 +311,7 @@ function isZoneName(value: string): boolean {
  * the initials an avatar draws from a person's name and handle (or name alone), a handle written
  * with its at sign, the domain of every https URL, every instant of the fixture as L-format-instant
  * writes it in each zone the fixture names, the letters of a chat's title and the day of its row, the two lines an address suggestion's label is drawn as,
- * a source's words as a tile begins them, and the brand's name. A root layout fixture carries the data of the Home it is drawn around as well.
+ * a source's words as a tile begins them, and the brand's name. A root layout fixture carries the data of the Explore it is drawn around as well.
  */
 function fixtureData(screen: string, fixture: string): Set<string> {
   const data = new Set<string>([BRAND.displayName]);

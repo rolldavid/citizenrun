@@ -136,8 +136,8 @@ describe('FinishedActionSlot', () => {
     await said(UNFINISHED, 'Joining discussions is paused right now. Try again later.');
   });
 
-  it('says nothing for a like: the filled heart is the answer', async () => {
-    end({ kind: 'like_post', postId: OFFICE.id });
+  it('says nothing for a message: the conversation is the answer', async () => {
+    end({ kind: 'message', userId: USER.id, handle: USER.handle });
     await waitFor(() => {
       expect(pendingActionResult()).toBeNull();
     });

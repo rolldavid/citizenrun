@@ -12,7 +12,7 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 // CTL-11: logging out is over on the device at once, in every tab, and stays so while the server has not
 // heard of it; the server is told again until it has, and a later sign-in is never ended by that.
 
-const { auth, explore, landing, post, profile, settings, shell } = SELECTORS;
+const { auth, explore, profile, settings, shell } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 const LOGOUT = '**/v1/auth/logout';
@@ -42,7 +42,7 @@ async function handleOnServer(page: Page): Promise<string | null> {
   return typeof body === 'object' && body !== null && 'handle' in body ? String(body.handle) : null;
 }
 
-/** Leaves a caption of the person who is here in the browser, as the composer keeps it. */
+/** Leaves words of the person who is here in the browser, as an older version's composer kept them. */
 async function leaveDraft(page: Page): Promise<void> {
   const me = await page.request.get(operationPath('getMe'), { headers: await apiHeaders(page) });
   const { id } = (await me.json()) as { id: string };
@@ -140,7 +140,9 @@ test('the next person stands in no screen of the one before', async ({
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const isWide = testInfo.project.name.startsWith('desktop');
   const open = async (item: string, path: string): Promise<void> => {
-    await page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+    // On a phone the page under Chats keeps its own bar, out of sight.
+    const places = page.getByTestId((isWide ? shell.rail : shell.tab).id(item));
+    await places.filter({ visible: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === path);
   };
   const search = page.getByTestId(explore.searchField);
@@ -152,14 +154,9 @@ test('the next person stands in no screen of the one before', async ({
   await page.goto('/');
   await open('explore', '/explore');
   await search.fill(WORDS);
-  if (!isWide) {
-    await open('post', '/create');
-    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
-    await page.goBack();
-    await expect(page).toHaveURL((url) => url.pathname === '/');
-  }
+  await open('campaigns', '/campaigns');
+  await open('chats', '/chats');
   await open('activity', '/activity');
-  if (isWide) await open('messages', '/messages');
   await open('profile', '/profile');
   if (isWide) {
     await page.getByTestId(shell.account).click();
@@ -181,11 +178,9 @@ test('the next person stands in no screen of the one before', async ({
   if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
-  // On a phone nothing the first person opened stays under Home. A wide window opened its tabs twice,
-  // with Messages between, and keeps the lower ones out of sight.
-  const logIn = page.getByTestId(landing.logIn);
-  if (!isWide) await expect(logIn).toHaveCount(1);
+  await expect(page).toHaveURL((url) => url.pathname === '/explore');
+  // A page kept under the one in view stays out of sight.
+  const logIn = page.getByTestId(isWide ? shell.railLogIn : shell.visitorLogIn);
   await logIn.filter({ visible: true }).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
@@ -200,10 +195,6 @@ test('the next person stands in no screen of the one before', async ({
     fields.map((field) => (field as HTMLInputElement).value),
   );
   expect(words.filter((value) => value !== '')).toEqual([]);
-  if (!isWide) {
-    await open('post', '/create');
-    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
-  }
   expect(await handleOnServer(page)).toBe(second);
   // Nothing of a screen stands from before; the frame around them, which holds nobody's words, may.
   const kept = await page

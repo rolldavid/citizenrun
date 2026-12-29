@@ -9,8 +9,6 @@ import {
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { feedQueryKey } from '@/lib/optimistic-feed';
-import { fixtureFeedPage } from '@/lib/optimistic-feed.fixtures';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -194,17 +192,6 @@ describe('location requests', () => {
 
     expect(invalid()).toEqual([true, true, true, true, true]);
     // Nothing else is touched
-    expect(stub.requests).toEqual([]);
-  });
-
-  it('a location change drops the pages of the feed', async () => {
-    const hook = mount();
-    hook.client.setQueryData(feedQueryKey(), { pages: [fixtureFeedPage([])], pageParams: [null] });
-
-    await invalidateAfterLocationChange(hook.client);
-
-    expect(hook.client.getQueryData(feedQueryKey())).toBeUndefined();
-    // Asked for by the next screen that shows it.
     expect(stub.requests).toEqual([]);
   });
 

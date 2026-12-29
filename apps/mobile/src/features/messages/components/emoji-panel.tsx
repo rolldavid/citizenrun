@@ -229,7 +229,7 @@ export function EmojiPanel({
         {emojis === 'failed' ? (
           <View style={[SIDES, STATE]}>
             <Text role="caption" tone="secondary">
-              {t('post:studio.emojisFailed')}
+              {t('messages:emoji.failed')}
             </Text>
             <Button
               variant="secondary"

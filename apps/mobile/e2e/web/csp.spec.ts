@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page, Response, TestInfo } from '@playwright/test';
+import type { Page, Response, TestInfo } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { mapLocator, waitForMapReady } from './helpers/map.ts';
-import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 
@@ -52,7 +51,7 @@ type PublicPage = { name: string; path: string; ready: string };
  * Explore, where a visitor starts, and the four public pages. While the sample holds no candidacy the person's
  * page is left out and the test says so in an annotation.
  */
-async function publicPages(request: APIRequestContext, testInfo: TestInfo): Promise<PublicPage[]> {
+function publicPages(testInfo: TestInfo): PublicPage[] {
   const facts = readSeedFacts();
   const pages: PublicPage[] = [
     { name: 'Explore', path: '/explore', ready: explore.screen },
@@ -75,8 +74,8 @@ async function publicPages(request: APIRequestContext, testInfo: TestInfo): Prom
     { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.profile.content },
     {
       name: 'post page',
-      path: `/p/${await postOfSeed02(request)}`,
-      ready: SELECTORS.public.footer,
+      path: '/p/018f0000-0000-7000-8000-000000000001',
+      ready: SELECTORS.system.postGone,
     },
   );
   return pages;
@@ -123,7 +122,7 @@ test.describe('logged out', () => {
   }, testInfo) => {
     test.setTimeout(CASE_TIMEOUT_MS);
     await watchCsp(page);
-    for (const target of await publicPages(page.request, testInfo)) {
+    for (const target of publicPages(testInfo)) {
       await loadClean(page, target);
     }
   });
@@ -258,7 +257,7 @@ test.describe('logged out', () => {
       }
     });
     await watchCsp(page);
-    for (const target of await publicPages(page.request, testInfo)) {
+    for (const target of publicPages(testInfo)) {
       await page.goto(target.path);
       await settled(page, target.ready);
     }

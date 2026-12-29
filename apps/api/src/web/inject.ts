@@ -4,13 +4,11 @@ import {
   EXPLORE_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
   PERSON_USER_CONTENT_KEYS,
-  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
 } from '@citizenrun/shared';
 import type {
   OfficeDetail,
-  OfficeSummary,
   PersonDetail,
   PostView,
   PublicPageData,
@@ -27,7 +25,6 @@ export type PublicPageSource =
   | { route: 'person'; slug: string; data: PersonDetail }
   | { route: 'user'; handle: string; data: UserProfile }
   | { route: 'post'; id: string; data: PostView }
-  | { route: 'landing'; offices: readonly OfficeSummary[] }
   | { route: 'explore'; data: ExploreFirstPage };
 
 /** What a public page answers: the filled parts, a redirect, the not-found shell, or the shell of a page that is gone for good. */
@@ -52,7 +49,7 @@ function without(body: object, keys: readonly string[]): Record<string, unknown>
 /**
  * The page data of a public page (L-public-page-data, D-165): office and candidate pages carry
  * the logged-out body without its user-content keys as placeholder data; user and post pages the
- * viewer's own body unchanged as initial data; the landing page its office sample; Explore the first
+ * viewer's own body unchanged as initial data; Explore the first
  * page of a visitor's list. The result is
  * parsed with the shape, so a defect throws and the error handler answers 500.
  */
@@ -89,14 +86,6 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
         params: { id: source.id },
         mode: 'initial',
         data: source.data,
-      });
-    case 'landing':
-      return PublicPageDataSchema.parse({
-        v: 1,
-        route: 'landing',
-        params: {},
-        mode: 'initial',
-        data: { offices: source.offices },
       });
     case 'explore':
       return PublicPageDataSchema.parse({
@@ -148,10 +137,8 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 }
 
 /** The stylesheet of a page's first view: the four public pages share one. */
-function heroCssOf(page: true | 'landing' | 'explore'): string {
+function heroCssOf(page: true | 'explore'): string {
   switch (page) {
-    case 'landing':
-      return LANDING_HERO_CSS;
     case 'explore':
       return EXPLORE_HERO_CSS;
     case true:
@@ -171,7 +158,7 @@ export function renderHeadTags(
     preloadSrc: string | null;
     /** The picture of the dark scheme, where the hero has one: each browser then loads its own. */
     preloadDarkSrc?: string | null;
-    heroCss: boolean | 'landing' | 'explore';
+    heroCss: boolean | 'explore';
   },
 ): string {
   const lines = [

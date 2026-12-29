@@ -734,17 +734,6 @@ describe('the toast of a failed toggle', () => {
     expect(toast().getAttribute('role')).toBe('alert');
   });
 
-  it('a discarded post that may be up says so and where to delete it', () => {
-    mount();
-    fail({ action: 'discardPost', code: 'unavailable' });
-    expect(
-      within(toast()).getByText(
-        'The post you discarded may still be up, so look on your profile and delete it there.',
-      ),
-    ).toBeDefined();
-    expect(toast().getAttribute('role')).toBe('alert');
-  });
-
   it('a failed Run shows its sentence', () => {
     mount();
     fail({ action: 'run', code: 'internal' });
@@ -752,37 +741,6 @@ describe('the toast of a failed toggle', () => {
     expect(within(toast()).getByText('Run did not go through. Try again.')).toBeDefined();
     expect(toast().getAttribute('role')).toBe('alert');
     expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
-  });
-
-  it('a failed like says so', () => {
-    mount();
-    fail({ action: 'like', code: 'internal' });
-    expect(toasts()).toHaveLength(1);
-    expect(within(toast()).getByText('Like did not go through. Try again.')).toBeDefined();
-    expect(toast().getAttribute('role')).toBe('alert');
-    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
-  });
-
-  it('a failed unlike says so', () => {
-    mount();
-    fail({ action: 'unlike', code: 'unavailable' });
-    expect(toasts()).toHaveLength(1);
-    expect(within(toast()).getByText('Unlike did not go through. Try again.')).toBeDefined();
-    expect(toast().getAttribute('role')).toBe('alert');
-    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
-  });
-
-  it('a failed repost and a failed undo show their sentences', () => {
-    mount();
-    fail({ action: 'repost', code: 'internal' });
-    expect(toasts()).toHaveLength(1);
-    expect(within(toast()).getByText('Repost did not go through. Try again.')).toBeDefined();
-    expect(toast().getAttribute('role')).toBe('alert');
-    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
-
-    fail({ action: 'unrepost', code: 'unavailable' });
-    expect(toasts()).toHaveLength(1);
-    expect(within(toast()).getByText('Repost was not removed. Try again.')).toBeDefined();
   });
 
   it('a failed metrics refresh says so', () => {

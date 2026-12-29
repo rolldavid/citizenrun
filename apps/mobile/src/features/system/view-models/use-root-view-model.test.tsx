@@ -49,7 +49,6 @@ import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
-import { openCreateDialog, resetCreateDialog } from './create-dialog-store';
 import { resetSuspensionVisit } from './suspension-visit';
 import { useNavigationGuard } from './use-navigation-guard';
 import { useRootViewModel } from './use-root-view-model';
@@ -117,7 +116,6 @@ afterEach(() => {
   resetRestoreKeyAttempt();
   resetPushWiring();
   resetPushRegistration();
-  resetCreateDialog();
   resetSuspensionVisit();
   constants.extra.variant = 'development';
 });
@@ -273,11 +271,15 @@ describe('useRootViewModel', () => {
   });
 
   it('what a visitor pressed is sent once after they land, and not before', async () => {
-    const path = '/v1/posts/01890000-0000-7000-8000-000000009901/like';
+    const path = '/v1/offices/01890000-0000-7000-8000-000000009901/bookmark';
     // As the app starts again after a provider's sign-in page.
     storageFake.seed({
       'action.pending': {
-        action: { kind: 'like_post', postId: '01890000-0000-7000-8000-000000009901' },
+        action: {
+          kind: 'bookmark_office',
+          officeId: '01890000-0000-7000-8000-000000009901',
+          slug: 'wren-county-clerk',
+        },
         from: 'page',
         savedAt: new Date().toISOString(),
       },
@@ -423,7 +425,6 @@ describe('useRootViewModel', () => {
       showGetAppBar: false,
       suspended: null,
     });
-    expect(result.current.createDialogOpen).toBe(false);
     act(() => {
       setRoute('/no-such-page');
     });
@@ -1228,16 +1229,6 @@ describe('useRootViewModel', () => {
       setViewport(DEFAULT_VIEWPORT.width, DEFAULT_VIEWPORT.height);
     });
 
-    async function signedInHook() {
-      sessionFake.scriptPresence('present');
-      stub.use([meRoute()]);
-      const hook = await readyHook();
-      await waitFor(() => {
-        expect(hook.result.current.shell.signedIn).toBe(true);
-      });
-      return hook;
-    }
-
     it('a direct load of the old page leads to Explore at every size, with a word and no dialog', async () => {
       for (const [width, height] of [
         [400, 800],
@@ -1258,28 +1249,9 @@ describe('useRootViewModel', () => {
         await waitFor(() => {
           expect(result.current.retired).toBe(true);
         });
-        expect(result.current.root.createDialogOpen).toBe(false);
         act(clearRetiredPage);
         unmount();
       }
-    });
-
-    it('logging out closes the dialog', async () => {
-      setViewport(800, 1000);
-      const { result } = await signedInHook();
-      act(() => {
-        openCreateDialog();
-      });
-      expect(result.current.createDialogOpen).toBe(true);
-
-      await act(async () => {
-        sessionFake.lastCallbacks()?.onUnauthorized();
-        await Promise.resolve();
-      });
-      await waitFor(() => {
-        expect(getSessionPresence()).toBe('absent');
-      });
-      expect(result.current.createDialogOpen).toBe(false);
     });
   });
 

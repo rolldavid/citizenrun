@@ -15,9 +15,11 @@ import type * as MapLibre from 'maplibre-gl';
 import {
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
+  breakpoints,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
 
+import { links } from '@/platform/links';
 import { PlatformError } from '@/platform/shared';
 
 import { isJump } from './camera-ops';
@@ -1092,12 +1094,23 @@ export const map: MapModule = {
   knowsEmptyViews: true,
   keyboardSupported: true,
   ownAttribution: false,
-  // Never rejects: a failed load is the surface's to report.
-  preload: () =>
-    loadGl().then(
-      () => undefined,
-      () => undefined,
-    ),
+  // Never rejects: a failed load is the surface's to report. A window with room for the map has it on
+  // the page already; in a narrower one it is a press away, and nothing waits for it.
+  preload: () => {
+    if (window.innerWidth >= breakpoints.medium) {
+      return loadGl().then(
+        () => undefined,
+        () => undefined,
+      );
+    }
+    links.whenQuiet(
+      () => {
+        loadGl().catch(() => undefined);
+      },
+      { onlyFast: true },
+    );
+    return Promise.resolve();
+  },
 };
 
 export type * from './types';

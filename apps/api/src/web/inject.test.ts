@@ -236,20 +236,6 @@ describe('the head and the data block', () => {
     expect(JSON.stringify(person)).not.toContain('test_marker_handle');
   });
 
-  it('the landing data carries the sample', () => {
-    const landing = buildPublicPageData({ route: 'landing', offices: [] });
-    expect(landing).toEqual({
-      v: 1,
-      route: 'landing',
-      params: {},
-      mode: 'initial',
-      data: { offices: [] },
-    });
-    expect(renderDataBlock(landing)).toBe(
-      '<script type="application/json" id="os-page-data">{"v":1,"route":"landing","params":{},"mode":"initial","data":{"offices":[]}}</script>',
-    );
-  });
-
   it("Explore's data carries the first page of the list", () => {
     const page = { items: [], nextCursor: null };
     expect(buildPublicPageData({ route: 'explore', data: page })).toEqual({

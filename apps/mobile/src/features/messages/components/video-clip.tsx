@@ -196,7 +196,7 @@ export function VideoClip({
     >
       <Pressable
         role="button"
-        label={`${plays ? t('common:ui.video.pause') : t('common:ui.video.play')}. ${name}`}
+        label={`${plays ? t('messages:attachment.pause') : t('common:ui.video.play')}. ${name}`}
         onPress={() => {
           pressClip(clipKey);
         }}

@@ -18,7 +18,6 @@ import {
   mapOfficeSlug,
   messageHrefFor,
   outsideLinksFor,
-  personFollowEvent,
   recordSectionInput,
   signInHrefFor,
 } from './person.build';
@@ -308,12 +307,6 @@ function ownerProfile(canMessage: boolean): UserProfile {
 const CLAIMS_ON = { claims: true, links: false, help: false };
 
 describe('the person page decisions', () => {
-  it('personFollowEvent reports follow only when it turns following on', () => {
-    expect(personFollowEvent(person({ viewerOver: { following: false } }))).toBe('follow');
-    expect(personFollowEvent(person({ viewerOver: { following: true } }))).toBeNull();
-    expect(personFollowEvent(person({ viewerOver: { isOwner: true } }))).toBeNull();
-  });
-
   it('claimStateFor returns null when tools.claims is false', () => {
     expect(
       claimStateFor(

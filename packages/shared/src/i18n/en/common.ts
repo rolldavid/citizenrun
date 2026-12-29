@@ -8,7 +8,6 @@ export const common = {
   documentTitle: '{{title}} · {{appName}}',
   date: '{{date, date}}',
   close: 'Close',
-  undo: 'Undo',
   done: 'Done',
   ok: 'OK',
   save: 'Save',
@@ -99,7 +98,6 @@ export const common = {
   },
   device: {
     openSettings: 'Open settings',
-    allow: 'Allow',
     tryAgain: 'Try again',
     location: {
       notice: 'Your location is used once to find your districts, then discarded.',
@@ -115,25 +113,15 @@ export const common = {
         "This sign-in option isn't available right now. Try another way to sign in.",
     },
     photos: { blocked: 'Photo access is off for this app. Allow it in Settings to choose photos.' },
-    camera: {
-      denied: 'Allow camera access to take photos and videos.',
-      blocked: 'Camera access is off for this app. Turn it on in Settings.',
-      failed: "We couldn't use the camera. Choose a photo or video you already have.",
-    },
     map: {
       loadFailed: "The map didn't load.",
       unavailable: "The map can't be shown in this browser. Use the list instead.",
     },
     upload: {
-      tooManyPhotos: 'You can post up to 10 photos. We kept the first 10.',
-      photosOrVideo: 'Choose up to 10 photos or one video.',
-      videoTooLong: 'Videos can be up to 60 seconds. Choose a shorter clip.',
-      videoTooLarge: 'This video is too large to post.',
       unsupportedFormat:
         "This file type isn't supported. Choose a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",
-      photoTooLarge: 'This photo is too large to post.',
+      photoTooLarge: 'This photo is too large.',
       prepareFailed: "We couldn't prepare this file. Try another one.",
-      preparingVideo: 'Preparing your video…',
       failed: "The upload didn't finish.",
     },
     push: {
@@ -473,18 +461,11 @@ export const common = {
       unfollow: 'Unfollow did not go through. Try again.',
       bookmark: 'Bookmark was not saved. Try again.',
       unbookmark: 'Bookmark was not removed. Try again.',
-      like: 'Like did not go through. Try again.',
-      unlike: 'Unlike did not go through. Try again.',
       // The device is logged out, and the server could not be told yet.
       logOutUnconfirmed:
         "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
-      repost: 'Repost did not go through. Try again.',
-      unrepost: 'Repost was not removed. Try again.',
       metricsRefresh: 'The figures were not counted again. Try again.',
-      // A discarded post that the server may have made, and that could not be deleted.
-      discardPost:
-        'The post you discarded may still be up, so look on your profile and delete it there.',
     },
     nav: {
       main: 'Main',
@@ -496,7 +477,6 @@ export const common = {
       activity: 'Activity',
       profile: 'Profile',
       search: 'Search',
-      method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
       itemUnread_other: '{{item}}, {{count}} unread',
@@ -517,22 +497,16 @@ export const common = {
       followCandidate: 'Create an account to follow this candidate',
       followUser: 'Create an account to follow {{name}}',
       discuss: 'Sign in to chat',
-      like: 'Create an account to like this post',
       saveIssue: 'Sign in to save this issue',
-      comment: 'Create an account to comment',
       message: 'Create an account to message {{name}}',
       help: 'Create an account to help {{name}}',
-      post: 'Create an account to post',
       runBody: 'It takes under a minute. We bring you back here to confirm your run.',
       followBody: 'It takes under a minute. We bring you back here and follow for you.',
       saveBody: 'It takes under a minute. We bring you back here and save it for you.',
-      likeBody: 'It takes under a minute. We bring you back here and like it for you.',
-      commentBody: 'It takes under a minute. We bring you back here to write your comment.',
       discussBody:
         'Anyone signed in can join. Other members will see your name when you send a message.',
       messageBody: 'It takes under a minute. Then you can write your message.',
       helpBody: 'It takes under a minute. Then we tell them that you want to help.',
-      postBody: 'It takes under a minute. Then you can make your post.',
       haveAccount: 'Have an account?',
     },
     pending: {
@@ -545,10 +519,7 @@ export const common = {
       discuss: 'Join the chat about {{name}}',
       message: 'Message {{name}}',
       help: 'Offer to help {{name}}',
-      like: 'Like this post',
       saveIssue: 'Save this issue',
-      comment: 'Comment on this post',
-      post: 'Make a post',
       runPlain: 'Run for this office',
       followOfficePlain: 'Follow this office',
       saveOfficePlain: 'Save this office',
@@ -604,25 +575,11 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
-    ledger: {
-      row_one: '{{office}}, {{line}}. {{count}} day from now.',
-      row_other: '{{office}}, {{line}}. {{count}} days from now.',
-      today: '{{office}}, {{line}}. Today.',
-      left_one: 'Closes in {{count}} day',
-      left_other: 'Closes in {{count}} days',
-      leftToday: 'Closes today',
-      see: 'See this seat',
-    },
     carousel: {
       previous: 'Previous',
       next: 'Next',
-      position: 'Page {{current}} of {{total}}',
     },
-    media: {
-      counter: '{{current}} / {{total}}',
-      photoOf: 'Photo {{current}} of {{total}}',
-    },
-    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video', pause: 'Pause video' },
+    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
     crop: {
       hint: 'Move the photo with the arrow keys. Zoom with plus and minus.',
       ratio: 'Crop shape',
@@ -641,6 +598,5 @@ export const common = {
       block: 'Block',
       report: 'Report',
     },
-    tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

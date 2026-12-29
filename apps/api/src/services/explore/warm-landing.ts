@@ -3,12 +3,11 @@ import type { Deps } from '../../deps.ts';
 import { warmRead } from '../../lib/warm-read.ts';
 import type { WarmReadEnd, WarmUp } from '../../lib/warm-read.ts';
 import { exploreFirstSource } from '../../web/public-pages/explore-first.ts';
-import { landingSource } from '../../web/public-pages/landing.ts';
-import { fillLanding } from './landing.ts';
 
-// The landing page is the first thing most visitors open. A database that holds none of its pages in
-// memory can need longer for them than a visitor's statement may take, so each API process reads them
-// once at its start, before it takes requests.
+// Explore's first page is the first thing most visitors open. A database that holds none of it in
+// memory can need longer for it than a visitor's statement may take, so each API process reads it
+// once at its start, before it takes requests. The offices of GET /v1/landing stand on no page: they
+// are read when an app asks for them.
 
 /** The limit of the read, in place of the API's own. */
 export const LANDING_WARM_UP_MS = 30_000;
@@ -26,10 +25,9 @@ export async function waitAtMost(done: Promise<void>, ms: number): Promise<void>
 }
 
 /**
- * Reads the landing page's offices and strip, and the sample the server writes into the page, on a
- * connection of its own and keeps them for `deps`,
- * which must be the object the app was made with. A failure keeps what was read before it, and the
- * first visit reads the rest. One line says how it ended.
+ * Reads the list the server writes into Explore's first page on a connection of its own and keeps it
+ * for `deps`, which must be the object the app was made with. After a failure the first visit reads it.
+ * One line says how it ended.
  */
 export function startLandingWarmUp(deps: Deps, limitMs: number = LANDING_WARM_UP_MS): WarmUp {
   const startedAt = performance.now();
@@ -39,12 +37,9 @@ export function startLandingWarmUp(deps: Deps, limitMs: number = LANDING_WARM_UP
       resolve('stopped');
     };
   });
-  const done = warmRead(deps, limitMs, stopped, async (own) => {
-    const now = deps.clock.now();
-    await fillLanding(deps, own, now);
-    await landingSource(deps, deps.env).fill(own, now);
-    await exploreFirstSource(deps, deps.env).fill(own, now);
-  }).then((ended) => {
+  const done = warmRead(deps, limitMs, stopped, (own) =>
+    exploreFirstSource(deps, deps.env).fill(own, deps.clock.now()),
+  ).then((ended) => {
     deps.logger.info('explore.landing_warm_up', {
       outcome: ended === 'lost' ? 'failed' : ended,
       durationMs: Math.round(performance.now() - startedAt),

@@ -20,12 +20,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-/** The five inline nudges: the fixture of each, its id on the page and its sentence. */
+/** The four inline nudges: the fixture of each, its id on the page and its sentence. */
 const INLINE: readonly [InlineNudgeId, NudgeViewModel, string][] = [
   ['after_run', fixtures.nudgeAfterRun.nudge, 'Get deadline alerts on your phone.'],
   ['after_follow_office', fixtures.nudgeAfterFollowOffice.nudge, 'Hear the moment someone files.'],
   ['messages_inbox', fixtures.nudgeMessagesInbox.nudge, 'Get replies the moment they arrive.'],
-  ['after_post', fixtures.nudgeAfterPost.nudge, 'Shoot and post straight from your phone.'],
   ['activity_empty', fixtures.nudgeActivityEmpty.nudge, 'Turn on alerts in the app.'],
 ];
 
@@ -91,10 +90,11 @@ describe('NudgeSlotView', () => {
   it('an empty slot keeps no height', () => {
     const empty = nothing();
     expect(draw(null).innerHTML).toBe(empty);
-    // The footer and the card are not this slot's to draw.
+    // The footer and the card are not this slot's to draw, and nothing follows a post any more.
     const afterRun = present(fixtures.nudgeAfterRun.nudge);
     expect(draw({ ...afterRun, id: 'public_page' }).innerHTML).toBe(empty);
     expect(draw({ ...afterRun, id: 'right_rail' }).innerHTML).toBe(empty);
+    expect(draw({ ...afterRun, id: 'after_post' }).innerHTML).toBe(empty);
     // And a nudge that leaves takes its place with it.
     const view = renderWithProviders(<NudgeSlotView vm={afterRun} />);
     expect(screen.getByTestId('nudge.after_run')).toBeDefined();

@@ -8,15 +8,7 @@ import { listenToFollows } from '@/lib/follow-notices';
 import type { FollowNotice } from '@/lib/follow-notices';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import { feedQueryKey } from '@/lib/optimistic-feed';
-import type { FeedInfiniteData } from '@/lib/optimistic-feed';
-import {
-  fixtureFeedData,
-  fixtureFeedOffice,
-  fixtureFeedPage,
-  fixtureFeedPerson,
-  newFilingItem,
-} from '@/lib/optimistic-feed.fixtures';
+import { personSummaryParty } from '@/lib/view-models/__fixtures__/civic';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -25,7 +17,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { usePersonFollowToggle } from './use-person-follow-toggle';
 
 const LEE: PersonSummary = {
-  ...fixtureFeedPerson(41),
+  ...personSummaryParty,
   slug: 'fixture-candidate-lee',
   name: 'Fixture Candidate Lee',
 };
@@ -72,25 +64,14 @@ function withFollowing(following: boolean): PersonSummary {
   return { ...LEE, viewer: { following } };
 }
 
-/** The person's page (E-PPL-01, the fields the follow changes) and a feed page that holds the person. */
+/** The person's page (E-PPL-01, the fields the follow changes). */
 function cache(following: boolean): void {
-  const client = queryClient.get();
-  client.setQueryData(PERSON_KEY, { ...withFollowing(following), followerCount: 7 });
-  client.setQueryData(
-    feedQueryKey(),
-    fixtureFeedData([
-      fixtureFeedPage([newFilingItem(0, fixtureFeedOffice(42), withFollowing(following))]),
-    ]),
-  );
+  queryClient.get().setQueryData(PERSON_KEY, { ...withFollowing(following), followerCount: 7 });
 }
 
-function cached(): { page: boolean; feed: boolean } {
-  const client = queryClient.get();
-  const page = client.getQueryData<{ viewer: { following: boolean } }>(PERSON_KEY);
-  const item = client.getQueryData<FeedInfiniteData>(feedQueryKey())?.pages[0]?.items[0];
-  if (page === undefined || item?.type !== 'new_filing')
-    throw new Error('the person is not cached');
-  return { page: page.viewer.following, feed: item.candidacy.person.viewer.following };
+function cached(): boolean | undefined {
+  return queryClient.get().getQueryData<{ viewer: { following: boolean } }>(PERSON_KEY)?.viewer
+    .following;
 }
 
 function followRequests() {
@@ -109,7 +90,7 @@ describe('usePersonFollowToggle', () => {
     });
 
     await waitFor(() => {
-      expect(cached()).toEqual({ page: true, feed: true });
+      expect(cached()).toBe(true);
     });
     expect(followRequests()).toEqual([]);
     release();
@@ -136,7 +117,7 @@ describe('usePersonFollowToggle', () => {
       expect(followRequests()).toHaveLength(1);
     });
     expect(followRequests()[0]?.method).toBe('DELETE');
-    expect(cached()).toEqual({ page: false, feed: false });
+    expect(cached()).toBe(false);
   });
 
   it('restores on failure', async () => {
@@ -152,7 +133,7 @@ describe('usePersonFollowToggle', () => {
       expect(failures).toHaveLength(1);
     });
     expect(failures[0]).toMatchObject({ action: 'follow', code: 'internal' });
-    expect(cached()).toEqual({ page: false, feed: false });
+    expect(cached()).toBe(false);
     expect(followRequests()).toHaveLength(1);
   });
 

@@ -14,6 +14,10 @@ export const OPENING_PLACES = 480;
 const PAGE = 24;
 const OF_ONE_STATE = 2;
 const OF_ONE_TYPE = 3;
+/** The places after an office in which no other of its state and its type stands while another fits. */
+const ALIKE_APART = 3;
+/** Less than any repeat above a page's most: it chooses among those that fit, and refuses none. */
+const TOO_NEAR = 0.5;
 /** The first offices, none of which needs a licence that few people hold. */
 const OPEN_TO_ALL = 12;
 /** The offices of one type in one state that are looked at, as many as fit at two in a page. */
@@ -63,7 +67,8 @@ type Kind = Pick<OpeningOffice, 'state' | 'officeTypeId'>;
 
 /**
  * How many too many of its state and of its type a page would have with an office after `before`; none
- * where it fits. One state over and over is what a reader notices first, so it counts twice.
+ * where it fits. One state over and over is what a reader notices first, so it counts twice. An office
+ * of the state and the type of one just before it answers a half more, so any other that fits goes first.
  */
 export function pageRepeats(before: readonly Kind[]): (office: Kind) => number {
   const states = new Map<string, number>();
@@ -72,14 +77,19 @@ export function pageRepeats(before: readonly Kind[]): (office: Kind) => number {
     states.set(state, (states.get(state) ?? 0) + 1);
     types.set(officeTypeId, (types.get(officeTypeId) ?? 0) + 1);
   }
+  const near = before.slice(-ALIKE_APART);
   return ({ state, officeTypeId }) =>
+    (near.some((other) => other.state === state && other.officeTypeId === officeTypeId)
+      ? TOO_NEAR
+      : 0) +
     2 * Math.max(0, (states.get(state) ?? 0) + 1 - OF_ONE_STATE) +
     Math.max(0, (types.get(officeTypeId) ?? 0) + 1 - OF_ONE_TYPE);
 }
 
 /**
  * The first offices of the list, of `offices` in the order they are preferred: at each place the first
- * that keeps every page it is in mixed, wherever the page starts. Where none fits, `end` ends the order
+ * that keeps every page it is in mixed, wherever the page starts, and that is not like one of the three
+ * before it while there is another. Where none fits, `end` ends the order
  * there, and `least` goes on with the first of those that repeat a state and a type the least: a level
  * may have too few of either to fill a page. [] when the order is within one page.
  */

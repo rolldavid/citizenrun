@@ -9,7 +9,6 @@ import {
 import type { QueryClient } from '@tanstack/react-query';
 
 import { patchOfficeViewerEverywhere } from '@/features/office';
-import { applyFeedPatch } from '@/lib/optimistic-feed';
 
 /** After the server has ended a run: its office reads Run again, and nothing cached names the run. */
 export function forgetDeclaration(
@@ -18,7 +17,6 @@ export function forgetDeclaration(
 ): void {
   const { declarationId, officeId, officeSlug } = run;
   patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
-  applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
   void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });
   void client.invalidateQueries({ queryKey: getListOfficeDeclarationsQueryKey(officeId) });
   void client.invalidateQueries({

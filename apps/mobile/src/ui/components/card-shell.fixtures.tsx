@@ -11,7 +11,7 @@ import { ActionRow } from './action-row';
 import { STATES as ACTION_ROW_STATES } from './action-row.fixtures';
 import { Avatar } from './avatar';
 import type { CardShellProps } from './card-shell';
-import { MediaCarousel } from './media-carousel';
+import { MediaImage, MediaTapLayer } from './media-tap-layer';
 import { OfficeTile } from './office-tile';
 import type { InteractionPreviewState } from './pressable';
 import { Text } from './text';
@@ -70,10 +70,14 @@ const POST_META = (
 /** One 4:5 photo for a media box, under the id its state gives it. */
 function photo(testID: string): JSX.Element {
   return (
-    <MediaCarousel
-      items={[{ ...FIXTURE_PHOTO_4X5, key: testID, alt: 'Photo by Dana Okafor' }]}
-      testID={testID}
-    />
+    <MediaTapLayer label="Photo by Dana Okafor" testID={testID}>
+      <MediaImage
+        source={FIXTURE_PHOTO_4X5.url}
+        recyclingKey={testID}
+        accessible={false}
+        style={{ width: '100%', height: '100%' }}
+      />
+    </MediaTapLayer>
   );
 }
 

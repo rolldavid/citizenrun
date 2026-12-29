@@ -107,7 +107,7 @@ describe('shots', () => {
       'office',
       'exploreMap',
       'runPlan',
-      'issues',
+      'campaigns',
       'thread',
     ]);
     for (const shot of STORE_SHOTS) {

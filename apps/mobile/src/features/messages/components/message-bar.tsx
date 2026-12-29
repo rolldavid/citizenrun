@@ -385,7 +385,7 @@ export function MessageBar({
       ) : failed ? (
         <View style={WAITING}>
           <Text role="caption" tone="secondary">
-            {t('post:studio.emojisFailed')}
+            {t('messages:emoji.failed')}
           </Text>
           <Button
             variant="secondary"

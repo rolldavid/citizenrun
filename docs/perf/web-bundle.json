@@ -196,8 +196,8 @@
       "question": "D-822, O-30"
     },
     "p/[id]": {
-      "bytes": 668000,
-      "date": "2026-12-28",
+      "bytes": 612000,
+      "date": "2026-12-29",
       "question": "D-822, O-30"
     },
     "(auth)/onboarding/handle": {
@@ -301,8 +301,8 @@
       "question": "D-822"
     },
     "measures/[slug]": {
-      "bytes": 712000,
-      "date": "2026-12-28",
+      "bytes": 710000,
+      "date": "2026-12-29",
       "question": "D-822"
     },
     "chats/discussion/[id]": {

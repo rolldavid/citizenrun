@@ -105,6 +105,7 @@ jobs:
       - run: pnpm check:licenses
       - run: pnpm --filter @citizenrun/mobile run doctor
       - run: pnpm exec tsx scripts/check-workflows.ts
+      - run: pnpm exec tsx scripts/check-kept-hooks.ts
 
   # The unit suite (with dom) in four shards balanced by measured file time, each with its own
   # runner; `unit` below is the one verdict over them (D-1038). `unit-full` is the unsplit
@@ -414,7 +415,10 @@ jobs:
           done
           if [ -z "$ready" ]; then echo "the API was not ready within 60 seconds"; exit 1; fi
           echo "$ready" | jq -e '.db == "ok"'
-          curl -fsS -D headers.txt -o shell.html http://localhost:8080/explore
+          curl -fsS -D moved.txt -o /dev/null http://localhost:8080/
+          grep -q '^HTTP/[0-9.]* 302' moved.txt
+          grep -qi $'^location: /explore\r*$' moved.txt
+          curl -fsS --max-time 10 -D headers.txt -o shell.html http://localhost:8080/explore
           grep -qi '^cache-control: no-cache' headers.txt
           grep -q '<style id="os-shell">' shell.html
           chunk="$(grep -o '/_expo/static/js/web/[^"]*\.js' shell.html | head -n 1)"

@@ -5,16 +5,16 @@ export const auth = {
   // The words beside each step of sign-up on a wide window.
   hero: {
     photo: {
-      title: 'Put a face to everything you post.',
-      line: 'Your photo stands beside your posts, comments and messages.',
+      title: 'Put a face to your name.',
+      line: 'Your photo stands on your profile and beside your\u00a0messages.',
     },
     handle: {
       title: 'The name people will look for you by.',
-      line: 'Your handle is on your profile, your posts and your comments.',
+      line: 'Your handle is on your profile, and people find you\u00a0by\u00a0it.',
     },
     issues: {
       title: 'Start with what matters to you.',
-      line: 'The offices that decide your issues rank higher in\u00a0your\u00a0feed.',
+      line: 'They help choose which offices come\u00a0first.',
     },
     location: {
       title: 'Your address sits in many districts.',

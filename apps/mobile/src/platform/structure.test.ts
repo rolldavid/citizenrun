@@ -55,7 +55,6 @@ const MODULES: readonly ModuleRow[] = [
   { folder: 'query-client', runtimeExport: 'queryClient', extension: 'ts' },
   { folder: 'head', runtimeExport: 'head', extension: 'tsx' },
   { folder: 'restore-key', runtimeExport: 'restoreKey', extension: 'ts' },
-  { folder: 'slide-image', runtimeExport: 'slideImage', extension: 'tsx' },
 ];
 
 const RUNTIME_EXPORT = /^export const ([A-Za-z]+)\b/gm;

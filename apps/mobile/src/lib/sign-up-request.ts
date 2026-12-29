@@ -2,11 +2,11 @@
 // on the device until they choose a way in.
 import { useSyncExternalStore } from 'react';
 
-import type { AccountAction, ReturnOptions } from '@/lib/pending-action';
+import type { PendingAction, ReturnOptions } from '@/lib/pending-action';
 import type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 export type SignUpRequest = {
-  action: AccountAction;
+  action: PendingAction;
   back: ReturnOptions;
   /** What the prompt shows and names; null where the caller has nothing to show. */
   subject: SignUpSubject | null;

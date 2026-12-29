@@ -40,8 +40,6 @@ export function finishedText(
         ? t('common:ui.finished.helpPlain')
         : t('common:ui.finished.help', { name });
     // The page itself shows what came of these: a chat is open, or says how to come back into it.
-    case 'like_post':
-    case 'comment':
     case 'message':
     case 'discuss_office':
     case 'discuss_person':

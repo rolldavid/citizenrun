@@ -255,7 +255,14 @@ describe('nothing leaks to other surfaces', () => {
   });
 
   it('the registry lists the screens this is about', () => {
-    for (const screen of [...OWN_SCREENS, 'c-slug', 'office-slug', 'home', 'explore', 'activity']) {
+    for (const screen of [
+      ...OWN_SCREENS,
+      'c-slug',
+      'office-slug',
+      'explore',
+      'campaigns',
+      'activity',
+    ]) {
       expect(Object.keys(SCREEN_FIXTURES), screen).toContain(screen);
     }
     expect(OTHER_SCREENS.length).toBeGreaterThan(20);

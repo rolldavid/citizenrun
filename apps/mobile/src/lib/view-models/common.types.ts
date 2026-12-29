@@ -58,16 +58,6 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
-/** A suggested account, person or office, with its public reason; offices once they are suggested. */
-export type SuggestionEntry =
-  | {
-      kind: 'user';
-      entry: UserEntry;
-      reason: 'co_follow' | 'declared_in_district' | 'posts_in_district';
-    }
-  | { kind: 'person'; entry: PersonEntry; reason: 'candidate_in_district' | 'candidate_on_issue' }
-  | { kind: 'office'; entry: OfficeEntry; reason: 'similar_office' };
-
 export type PostEntry = {
   post: PostView; // for a repost, the original (FeedItem.original)
   href: Href; // '/p/<id>'
@@ -121,7 +111,7 @@ export type ShareMenuItemId = 'shareImage' | 'shareLink' | 'copyLink' | 'downloa
 export type ShareMenuViewModel = {
   open: boolean;
   items: readonly ShareMenuItemId[]; // what the device can do, in the menu's order
-  extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // after items: repost, office share, message
+  extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // after items: message
   notice: { seq: number; kind: 'copied' | 'failed' } | null; // a new seq is a new toast, shown once
   onSelect: (id: ShareMenuItemId) => void; // runs the item on the share the hook prepared
   onClose: () => void; // closes the menu and releases every prepared share of that opening
@@ -129,11 +119,3 @@ export type ShareMenuViewModel = {
 
 /** A one-shot message for the visual layer's toast; seq rises by one at each new message. */
 export type Notice<K extends string> = { seq: number; kind: K; code: ErrorCode | null } | null;
-/** The confirming dialog of a delete; null while it is closed. */
-export type ConfirmDelete = {
-  kind: 'post' | 'comment';
-  status: 'idle' | 'sending' | 'error';
-  errorCode: ErrorCode | null;
-  onConfirm: () => void; // E-POST-03 for a post, E-CMT-03 for a comment
-  onCancel: () => void;
-} | null;
