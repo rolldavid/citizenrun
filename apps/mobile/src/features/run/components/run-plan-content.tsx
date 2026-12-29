@@ -25,7 +25,8 @@ import { PlanHeaderBlock } from './plan-header-block';
 import { planDeadline, planWindows } from './present-run-plan';
 import type { PlanData } from './present-run-plan';
 import { PublicBlock } from './public-block';
-import { errorSentence, useRunPresent } from './run-plan-parts';
+import { errorSentence } from './run-plan-parts';
+import { useFilingPresent } from './use-filing-present';
 import { NextStep, StepsBlock, useChecklist } from './steps-block';
 import { TrainingBlock } from './training-block';
 import { WinBlock } from './win-block';
@@ -99,7 +100,7 @@ export function RunPlanContent({
   inSheet,
   breakpoint,
 }: RunPlanContentProps): JSX.Element {
-  const { t, ctx } = useRunPresent(planWindows(data));
+  const { t, ctx } = useFilingPresent(planWindows(data));
   const [sources, setSources] = useState<{ kind: 'deadline' | 'fee'; open: boolean } | null>(null);
   const { plan, declaration } = data;
   const checklist = useChecklist(plan);

@@ -12,7 +12,8 @@ import { closingAhead, deadlineDate, officeRowPlace } from '@/ui/present';
 
 import { useRunMomentActions } from '../view-models/use-run-moment-actions';
 
-import { errorSentence, useRunPresent } from './run-plan-parts';
+import { errorSentence } from './run-plan-parts';
+import { useFilingPresent } from './use-filing-present';
 import { keepNumber } from './keep-number';
 import { presentRunLimit } from './present-run-limit';
 import type { PresentCtx } from './present-run-plan';
@@ -52,7 +53,7 @@ function failureOf(
  * gives way to the other, and while the last one leaves, `open` says which still stands.
  */
 export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): JSX.Element {
-  const { t, ctx } = useRunPresent([officeFilingWindow(moment.ask.office)]);
+  const { t, ctx } = useFilingPresent([officeFilingWindow(moment.ask.office)]);
   // The place of an office is written by the cards' catalog.
   useTranslation('cards');
   const { ask, step, chosen } = moment;
