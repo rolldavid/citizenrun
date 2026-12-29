@@ -109,17 +109,6 @@ describe('office text', () => {
         t,
         FIXTURE_CTX,
       ),
-    ).toBe('Election not known yet');
-    expect(
-      electionLineText(
-        officeWith({
-          nextElection: null,
-          filingStatus: 'no_election',
-          retiredAt: '2026-10-01T00:00:00.000Z',
-        }),
-        t,
-        FIXTURE_CTX,
-      ),
     ).toBe('');
     // A party seat that no one files for has no election to wait for: it says where it is filled.
     for (const filingStatus of ['no_election', 'dates_not_known'] as const) {
@@ -137,6 +126,7 @@ describe('office text', () => {
     ).toBe('Filing has closed');
     // With no election and no word on why, the line says nothing: never that filing has closed.
     for (const filingStatus of [
+      'no_election',
       'dates_not_known',
       'not_open_yet',
       'open',
@@ -150,14 +140,12 @@ describe('office text', () => {
   });
 
   it('holder lines', () => {
-    expect(holderModel(dataOf(officeWith({ openSeat: 'term_limited' })), t, FIXTURE_CTX)).toEqual({
-      line1: 'Likely open seat',
-      line2: 'term limit, by our count',
-    });
-    expect(holderModel(dataOf(officeWith({ openSeat: 'not_running' })), t, FIXTURE_CTX)).toEqual({
-      line1: 'Likely open seat',
-      line2: 'holder not on the list',
-    });
+    // What the lists and the terms make likely is not said: the holder stands there.
+    for (const openSeat of ['term_limited', 'not_running'] as const) {
+      expect(holderModel(dataOf(officeWith({ openSeat })), t, FIXTURE_CTX)?.line1).toBe(
+        'Carol Wynn',
+      );
+    }
     expect(holderModel(dataOf(officeWith({ openSeat: 'vacant' })), t, FIXTURE_CTX)).toEqual({
       line1: 'Open seat',
       line2: 'seat is vacant',
@@ -299,7 +287,7 @@ describe('the holder line names the party', () => {
   });
 
   it('disputed party', () => {
-    // Sources differ: the page shows every word, a canvas none.
+    // Sources differ: no party is named.
     const disputed = partyOf('green', { conflict: true });
     expect(holderLine(held(disputed), t, FIXTURE_CTX)).toEqual({
       text: 'holder since 2019',
@@ -361,19 +349,18 @@ describe('the holder line names the party', () => {
 
   it('a term that ended with no successor on file is said in place of the party and the year', () => {
     const data = held(partyOf('green'), { featuredHolderTermEndedOn: '2027-01-04' });
-    const second = 'successor not confirmed';
+    const second = "holder's term ended";
     expect(holderLine(data, t, FIXTURE_CTX)).toEqual({ text: second, party: null });
-    // The canvas cuts a line wider than its column: neither line of the mark is ever cut.
+    // The canvas cuts a line wider than its column: this one is never cut.
     expect(widthOf(second)).toBeLessThanOrEqual(HOLDER_COLUMN);
     expect(holderModel(data, t, FIXTURE_CTX)).toEqual({
-      line1: 'Term ended',
+      line1: 'Carol Wynn',
       line2: second,
-      together: true,
     });
     expect(holderSentence({ ...data, lastResult: null }, t, FIXTURE_CTX)).toBe(
-      "Carol Wynn's term ended, successor not confirmed.",
+      "Carol Wynn's term ended.",
     );
-    // The canvas does not name the person, so it draws no photo of them either.
+    // The canvas pictures nobody as the holder who is not.
     const options = { stickerAllowed: false, photoHrefFor: () => 'photo' };
     const photoOf = (termEndedOn: string | null): string | null =>
       buildRunAgainstModel(

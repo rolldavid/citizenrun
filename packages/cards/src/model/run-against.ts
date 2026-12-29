@@ -7,23 +7,15 @@ import {
   payMinimumSentence,
   seatsNotKnown,
   sentOrNull,
-  openSeatCertainty,
   soleRunOf,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeLine } from '@citizenrun/shared/win-path';
-import type {
-  OfficeSummary,
-  OpenSeatCertainty,
-  PersonSummary,
-  ResultView,
-  TFunction,
-} from '@citizenrun/shared';
+import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
-import { officeSourceLines } from '../text/source-line.ts';
 import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
 import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
 import {
@@ -36,7 +28,7 @@ import {
   placeAltText,
   placeText,
 } from './office-text.ts';
-import type { BigNumberModel, FactModel, OfficeTopModel, SourceLines } from './region-models.ts';
+import type { BigNumberModel, FactModel, OfficeTopModel } from './region-models.ts';
 
 // CARD-run-against (D-277, D-535): the model of the canvas for an office someone could run for, and
 // its alt text as whole sentences.
@@ -52,9 +44,10 @@ export type RunAgainstData = {
 
 export type RunAgainstModel = {
   top: OfficeTopModel;
-  big: BigNumberModel;
-  facts: [FactModel, FactModel];
-  sources: SourceLines;
+  /** Null for an office of which no number and no election is known. */
+  big: BigNumberModel | null;
+  /** None to two, each of them known. */
+  facts: readonly FactModel[];
   /**
    * The win line (L-win-path; D-943, D-948), in whole clauses that fit the measure on one line;
    * null, or left out, when the office has none.
@@ -62,7 +55,7 @@ export type RunAgainstModel = {
   winLine?: string | null;
 };
 
-/** The face and size of the win line: the source lines'. */
+/** The face and size of the win line. */
 export const WIN_LINE_STYLE = { face: 'regular', size: CANVAS.type.small } as const;
 
 /** The clauses a line wider than the measure leaves out, in order: whole, from the end. */
@@ -101,18 +94,15 @@ function winLineOf(office: OfficeSummary, t: TFunction, ctx: CardContext): strin
   return text !== null && fits(text) ? text : null;
 }
 
-/** The most source lines a canvas has room for. */
-const SOURCE_LINES_MAX = 2;
-
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
-  | { kind: 'openSeat'; certainty: OpenSeatCertainty }
+  | { kind: 'openSeat' }
   | { kind: 'uncontested'; year: string }
   /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
   | { kind: 'wonBy'; count: number; oneSeat: boolean };
 
 /**
- * The card's status: an open seat; else the last race was uncontested; else it was won by a
+ * The card's status: a vacant seat; else the last race was uncontested; else it was won by a
  * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
  */
 function statusOf(data: RunAgainstData): Status | null {
@@ -120,8 +110,8 @@ function statusOf(data: RunAgainstData): Status | null {
   if (sentOrNull(data.office.endedOn) !== null) {
     return null;
   }
-  if (data.office.openSeat !== null) {
-    return { kind: 'openSeat', certainty: openSeatCertainty(data.office.openSeat) };
+  if (data.office.openSeat === 'vacant') {
+    return { kind: 'openSeat' };
   }
   const result = data.lastResult;
   if (result === null) {
@@ -151,9 +141,7 @@ function statusOf(data: RunAgainstData): Status | null {
 function stickerText(status: Status, t: TFunction): string {
   switch (status.kind) {
     case 'openSeat':
-      return status.certainty === 'likely'
-        ? t('cards:sticker.likelyOpenSeat')
-        : t('cards:sticker.openSeat');
+      return t('cards:sticker.openSeat');
     case 'uncontested':
       return t('cards:sticker.uncontested', { year: status.year });
     case 'wonBy':
@@ -181,24 +169,6 @@ function statusSentence(status: Status, t: TFunction): string | null {
   }
 }
 
-/**
- * The source lines a canvas draws: pay or the law that sets its least, then filing, then votes only
- * when one of the first two is missing.
- */
-function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
-  // The canvas of an office whose government ended draws none of the three figures (D-1111).
-  if (sentOrNull(office.endedOn) !== null) {
-    return [];
-  }
-  const lines = officeSourceLines(office, t, ctx);
-  const lineOf = (field: 'pay' | 'payLaw' | 'filing' | 'votes'): string[] =>
-    lines.filter((entry) => entry.field === field).map((entry) => entry.line);
-  return [...lineOf('pay'), ...lineOf('payLaw'), ...lineOf('filing'), ...lineOf('votes')].slice(
-    0,
-    SOURCE_LINES_MAX,
-  );
-}
-
 /** The model of the canvas. Pure: the day count comes from `ctx.now`, the photo from `options`. */
 export function buildRunAgainstModel(
   data: RunAgainstData,
@@ -207,18 +177,22 @@ export function buildRunAgainstModel(
   options: FeedCanvasOptions,
 ): RunAgainstModel {
   const { office, featuredPerson } = data;
-  const { big, facts } = officeFigures(office, t, ctx);
+  const { big, facts, electionLeads } = officeFigures(office, t, ctx);
   const status = statusOf(data);
   return {
     top: {
       kicker: kickerModel(office, t),
       title: officeTitleText(office, t),
       place: placeText(office, t),
-      electionLine: electionLineText(office, t, ctx),
+      // Said once: not here where its day stands in the big slot.
+      electionLine:
+        office.nextElection?.kind === 'general' && electionLeads
+          ? ''
+          : electionLineText(office, t, ctx),
       holder: holderModel(data, t, ctx),
       // Whether the sticker is drawn is the canvas's to decide; the model holds the text it may draw.
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
-      // No photo of a person whose term ended: the canvas does not name them (D-1111).
+      // No photo of a person whose term ended (D-1111).
       photoHref:
         featuredPerson === null || sentOrNull(office.featuredHolderTermEndedOn) !== null
           ? null
@@ -227,7 +201,6 @@ export function buildRunAgainstModel(
     },
     big,
     facts,
-    sources: canvasSourceLines(office, t, ctx),
     winLine: winLineOf(office, t, ctx),
   };
 }
@@ -245,27 +218,6 @@ function titleSentence(data: RunAgainstData, t: TFunction): string {
   return titleAltSentence(data.office, t);
 }
 
-/** The open seat and why it is one: known to be vacant, or left by its holder. */
-function openSeatSentence(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
-  const why = openSeatWhy(reason, t);
-  return openSeatCertainty(reason) === 'likely'
-    ? t('cards:alt.likelyOpenSeat', { why })
-    : t('cards:alt.openSeat', { why });
-}
-
-function openSeatWhy(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
-  switch (reason) {
-    case 'vacant':
-      return t('cards:alt.openSeatVacant');
-    case 'term_limited':
-      return t('cards:alt.openSeatTermLimited');
-    case 'not_running':
-      return t('cards:alt.openSeatNotRunning');
-    default:
-      return assertNever(reason);
-  }
-}
-
 /**
  * Sentence 2: the open seat or the holder, with the name as written; null when there is neither.
  * It names the holder's party exactly where the canvas's holder line does.
@@ -276,8 +228,8 @@ export function holderSentence(
   ctx: Pick<CardContext, 'now'>,
 ): string | null {
   const { office, featuredPerson } = data;
-  if (office.openSeat !== null) {
-    return openSeatSentence(office.openSeat, t);
+  if (office.openSeat === 'vacant') {
+    return t('cards:alt.openSeat');
   }
   if (featuredPerson === null) {
     return null;
@@ -340,13 +292,21 @@ export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardCon
 
 /**
  * The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317), and one
- * known only as its minimum "by law at least" (D-1111).
+ * known only as its minimum "by law at least" (D-1111). Null where nothing of it is known.
  */
-function payOrMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
-  const max = payUpTo(office, officePay(office));
+function payOrMaximumSentence(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const pay = officePay(office);
+  const max = payUpTo(office, pay);
   if (max === null) {
+    if (pay !== null) {
+      return payAltSentence(office, t, ctx);
+    }
     const min = payMinimum(office);
-    return min === null ? payAltSentence(office, t, ctx) : payMinimumSentence(min, t, ctx.locale);
+    return min === null ? null : payMinimumSentence(min, t, ctx.locale);
   }
   const amount = moneyText(max.cents, ctx);
   switch (max.period) {
@@ -363,8 +323,11 @@ function payOrMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardCont
   }
 }
 
-/** The votes sentence: the electoral votes where the canvas draws them, else the votes to win. */
-function votesSentence(office: OfficeSummary, t: TFunction): string {
+/**
+ * The votes sentence: the electoral votes where the canvas draws them, else the votes to win; null
+ * where they are not known.
+ */
+function votesSentence(office: OfficeSummary, t: TFunction): string | null {
   // With no pay and no maximum to draw, the votes are the canvas's big number.
   const pay = officePay(office);
   const slot = pay === null && payUpTo(office, pay) === null ? 'big' : 'fact';
@@ -373,7 +336,7 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
     return t('cards:deal.electoralVotes', { count: electoral });
   }
   if (office.votesToWin === null) {
-    return t('cards:alt.unknown.votes');
+    return null;
   }
   return office.votesEstimated === true
     ? t('cards:alt.votes_about', { count: office.votesToWin })
@@ -423,33 +386,44 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
   }
 }
 
+/** The deadline sentence, or null where neither the deadline nor the next election is known. */
+function knownDeadlineSentence(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const { kind } = filingCount(office, ctx);
+  return kind === 'noElection' || kind === 'unknown' ? null : deadlineAltSentence(office, t, ctx);
+}
+
 /** The sentence of an office whose government ended: the day, and that nobody can run for it. */
 export function endedAltSentence(endedOn: string, t: TFunction, ctx: CardContext): string {
   return t('cards:alt.governmentEnded', { date: formatDate(endedOn, ctx.locale, 'long') });
 }
 
 /**
- * The alt text of the canvas as sentences, in order: the title, the holder when there is one, the
- * status when there is one, the pay, the votes to win and the filing deadline. Each is one catalog
- * sentence, and names are as written, never folded. The status is said whether or not the sticker
- * is drawn. An office whose government ended has the title and that alone.
+ * The alt text of the canvas as sentences, in order: the title, then what is known of the holder, the
+ * status, the pay, the votes to win and the filing deadline, and the next election where its day
+ * leads the canvas. What is not known has no sentence. Each is one catalog sentence, and names are as
+ * written, never folded. The status is said whether or not the sticker is drawn. An office whose
+ * government ended has the title and that alone.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
   const endedOn = sentOrNull(data.office.endedOn);
   if (endedOn !== null) {
     return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
   }
-  const holder = holderSentence(data, t, ctx);
+  const { office } = data;
   const status = statusOf(data);
-  const statusLine = status === null ? null : statusSentence(status, t);
   return [
     titleSentence(data, t),
-    ...(holder === null ? [] : [holder]),
-    ...(statusLine === null ? [] : [statusLine]),
-    payOrMaximumSentence(data.office, t, ctx),
-    votesSentence(data.office, t),
-    deadlineAltSentence(data.office, t, ctx),
-  ];
+    holderSentence(data, t, ctx),
+    status === null ? null : statusSentence(status, t),
+    payOrMaximumSentence(office, t, ctx),
+    votesSentence(office, t),
+    knownDeadlineSentence(office, t, ctx),
+    officeFigures(office, t, ctx).electionLeads ? `${electionLineText(office, t, ctx)}.` : null,
+  ].filter((sentence): sentence is string => sentence !== null);
 }
 
 /** The alt text of the canvas: its sentences, one space apart. */

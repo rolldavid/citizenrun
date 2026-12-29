@@ -1,14 +1,15 @@
 import type { OfficeSummary } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { G } from '@citizenrun/cards/primitives';
 import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS } from '../canvas.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { WIN_LINE_STYLE } from '../model/run-against.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
-import { layoutBigNumber } from '../regions/big-number.tsx';
+import { lowerTop } from '../regions/big-number.tsx';
 import { holderLineClear, layoutOfficeTop } from '../regions/office-top.tsx';
 import { COLORS, dataOf, modelOf, officeWith, REGULAR } from '../regions/testing/support.ts';
-import { draw, linesOf, lineWith } from '../regions/testing/tree.ts';
+import { draw, elementsOf, linesOf, lineWith } from '../regions/testing/tree.ts';
 import { RunAgainstBody, winLinePlace } from './run-against.tsx';
 
 beforeAll(() => {
@@ -61,14 +62,14 @@ describe('the win line of the run-against canvas', () => {
     expect(model.winLine).toBe(SHORT_TEXT);
     const drawn = draw(<RunAgainstBody model={model} colors={COLORS} />);
     const line = lineWith(drawn, SHORT_TEXT);
-    const { capTop } = layoutBigNumber(model.big);
+    const capTop = lowerTop(model);
     const top = layoutOfficeTop(model.top, capTop);
     const holder = top.holder.line1;
     expect(holder).not.toBeNull();
     expect(top.holder.line2).toBeNull();
     expect(line.props.y).toBeGreaterThan(holder?.baseline ?? Infinity);
     expect(line.props.y).toBe(winLinePlace(model)?.baseline);
-    // It starts at the margin, in the source lines' face, size and color, and keeps its air over
+    // It starts at the margin, in the regular face, small and quiet, and keeps its air over
     // the figure tile.
     expect(line.props).toMatchObject({
       x: CANVAS.margin,
@@ -83,7 +84,7 @@ describe('the win line of the run-against canvas', () => {
     expect(alone.top.holder).toBeNull();
     const place = winLinePlace(alone);
     expect(place).not.toBeNull();
-    const { art } = layoutOfficeTop(alone.top, layoutBigNumber(alone.big).capTop);
+    const { art } = layoutOfficeTop(alone.top, lowerTop(alone));
     expect(art).not.toBeNull();
     expect((place?.baseline ?? 0) - CANVAS.type.small).toBeGreaterThanOrEqual(
       (art?.y ?? 0) + (art?.size ?? 0),
@@ -106,6 +107,16 @@ describe('the win line of the run-against canvas', () => {
     expect(lines.some((line) => line.includes('signatures'))).toBe(false);
   });
 
+  it('facts without a figure tile stand in its place', () => {
+    const known = modelOf(RUN_AGAINST_FIXTURES.known);
+    const groups = (model: RunAgainstModel): unknown[] =>
+      elementsOf(draw(<RunAgainstBody model={model} colors={COLORS} />), G).map(
+        (group) => group.props.transform,
+      );
+    expect(groups({ ...known, big: null })).toContain('translate(0 -316)');
+    expect(groups(known)).not.toContain('translate(0 -316)');
+  });
+
   it('no win line draws nothing', () => {
     // No line: the canvas is the one it was.
     const known = modelOf(RUN_AGAINST_FIXTURES.known);
@@ -122,7 +133,7 @@ describe('the win line of the run-against canvas', () => {
     // holder block does, and nothing else moves.
     const full = modelWith({});
     expect(full.winLine).toBe(SHORT_TEXT);
-    expect(layoutOfficeTop(full.top, layoutBigNumber(full.big).capTop).holder.line2).not.toBeNull();
+    expect(layoutOfficeTop(full.top, lowerTop(full)).holder.line2).not.toBeNull();
     expect(winLinePlace(full)).toBeNull();
     expect(linesDrawn(full)).toEqual(before);
   });

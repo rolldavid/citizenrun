@@ -109,7 +109,6 @@ type PayPeriod = NonNullable<OfficeDetail['payPeriod']>;
 type FitsDayJob = NonNullable<OfficeDetail['fitsDayJob']>;
 type MeetingTime = NonNullable<OfficeDetail['meetingTimes']>[number];
 type Benefit = NonNullable<OfficeDetail['benefits']>[number];
-type Power = OfficeDetail['powers'][number];
 
 /** From this many cents the pay figure is written compact, and from this many the budget is. */
 const PAY_COMPACT_FROM_CENTS = 10_000_000;
@@ -348,7 +347,7 @@ export function presentOpenSeat(
       ? unnamedSeatLines(office, t, locale)
       : [];
   if (office.openSeat === 'vacant') {
-    const { line1, line2 } = openSeatLines(office.openSeat, t, 'hero');
+    const { line1, line2 } = openSeatLines(t);
     return { title: line1, line: unnamed?.reason ?? line2 };
   }
   if (unnamed !== undefined) {
@@ -973,8 +972,6 @@ export type HolderRow = {
   /** That the holder is not in the next race for the seat; null where nothing says so. */
   leaving: string | null;
 };
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /** The depth facts of one holder: the entry at the holder's place, else the one of the same person. */
 function holderDepthOf(

@@ -79,31 +79,10 @@ describe('CardCanvas', () => {
       'Days to file',
       '12',
       'closes Fri, Nov 27',
-      'Pay: wrencounty.example, Nov 9.',
-      'Filing: wrencounty.example, Nov 9.',
-    ]);
-    const sources = linesOf([root]).slice(-2);
-    expect(sources.map((line) => line.props)).toEqual([
-      {
-        x: 66,
-        y: 1234,
-        fontFamily: 'Plus Jakarta Sans',
-        fontWeight: '400',
-        fontSize: 40,
-        fill: 'c-text-secondary',
-      },
-      {
-        x: 66,
-        y: 1282,
-        fontFamily: 'Plus Jakarta Sans',
-        fontWeight: '400',
-        fontSize: 40,
-        fill: 'c-text-secondary',
-      },
     ]);
   });
 
-  it('says unknown once in each slot, and never heavy', () => {
+  it('an office of which only the next election is known says that alone, and never heavy', () => {
     const root = canvasOf(RUN_AGAINST_FIXTURES.allUnknown);
     const lines = linesOf([root]);
     expect(lines.map((line) => line.text)).toEqual([
@@ -111,13 +90,8 @@ describe('CardCanvas', () => {
       'County',
       'Treasurer',
       'Fixture Wren County, ZZ',
-      'Election Apr 6, 2027',
-      'not known yet',
-      'pay',
-      'Votes to win',
-      'not known yet',
-      'Days to file',
-      'not known yet',
+      'Apr 6, 2027',
+      'Next election',
     ]);
     expect(lines.filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);
   });

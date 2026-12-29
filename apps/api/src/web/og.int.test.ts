@@ -353,7 +353,7 @@ describe('the office share image', () => {
           brand: { displayName: BRAND.displayName, slug: BRAND.slug },
         },
       );
-      expect(model.caution).toBe('Check filing details with your election office.');
+      expect(JSON.stringify(model)).not.toMatch(/source|checked|election office/iu);
       // The test origin's office link is longer than 22 characters, so it is not printed (D-516).
       expect(source.link.host.length + source.link.path.length).toBeGreaterThan(22);
       expect(model.link).toBeNull();

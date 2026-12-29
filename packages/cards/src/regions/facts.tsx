@@ -8,9 +8,9 @@ import type { FactModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
 import type { Ground } from './kicker.tsx';
 
-// CARD-region-facts: the two fact tiles under the figure tile. A tile holds a label in sentence
-// case, then a figure or the unknown phrase, then, under a day count, its closing date. A deadline
-// of seven days or fewer puts the label on a coral pill inside the tile. Nothing is ruled.
+// CARD-region-facts: the fact tiles under the figure tile, two or one. A tile holds a label in
+// sentence case, then a figure or a phrase, then, under a day count, its closing date. A deadline of
+// seven days or fewer puts the label on a coral pill inside the tile. Nothing is ruled.
 
 /** A tile: its top, its size, the gap to the next and the room inside its left and right edges. */
 const TILE = { y: 936, width: 462, height: 240, gap: 24, padding: 34 } as const;
@@ -35,6 +35,9 @@ const LABEL_STYLE = { face: 'medium', size: CANVAS.type.small } as const;
 /** The x of each tile. */
 const TILE_X = [CANVAS.margin, CANVAS.margin + TILE.width + TILE.gap] as const;
 const INNER_WIDTH = TILE.width - 2 * TILE.padding;
+
+/** The top of the fact tiles. */
+export const FACT_TILE_TOP = TILE.y;
 
 /** The x and the width of each fact's column: its tile inside the padding. */
 export const FACT_COLUMNS = [
@@ -176,20 +179,31 @@ export function layoutFact(fact: FactModel, column: { x: number; width: number }
   };
 }
 
-/** The two facts, each in its tile. */
-export function layoutFacts(facts: readonly [FactModel, FactModel]): [FactLayout, FactLayout] {
-  return [layoutFact(facts[0], FACT_COLUMNS[0]), layoutFact(facts[1], FACT_COLUMNS[1])];
-}
-
 export type FactsRegionProps = {
-  facts: readonly [FactModel, FactModel] | readonly [FactModel];
+  facts: readonly FactModel[];
   colors: CanvasColors;
   ground: Ground;
 };
 
-/** What the region draws: two facts, or one alone. */
-function layoutsOf(facts: FactsRegionProps['facts']): readonly FactLayout[] {
-  return facts.length === 2 ? layoutFacts(facts) : [layoutFact(facts[0], LONE_COLUMN)];
+/** What the region draws: two facts, one alone, or nothing. */
+export function layoutFacts(facts: readonly FactModel[]): readonly FactLayout[] {
+  return factColumns(facts).map(({ fact, column }) => layoutFact(fact, column));
+}
+
+/** Each fact with the column it stands in. */
+export function factColumns(
+  facts: readonly FactModel[],
+): { fact: FactModel; column: { x: number; width: number } }[] {
+  const [first, second] = facts;
+  if (first === undefined) {
+    return [];
+  }
+  return second === undefined
+    ? [{ fact: first, column: LONE_COLUMN }]
+    : [
+        { fact: first, column: FACT_COLUMNS[0] },
+        { fact: second, column: FACT_COLUMNS[1] },
+      ];
 }
 
 /** A tile's ground and the two colors of its lines. */
@@ -283,7 +297,7 @@ export function FactsRegion(props: FactsRegionProps): JSX.Element {
       : { fill: colors.tintBlue, ink: colors.text, secondary: colors.textSecondary };
   return (
     <>
-      {layoutsOf(facts).map((fact) => (
+      {layoutFacts(facts).map((fact) => (
         <Fragment key={fact.x}>{drawFact(fact, tone, colors)}</Fragment>
       ))}
     </>

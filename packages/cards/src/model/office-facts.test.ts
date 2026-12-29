@@ -4,6 +4,7 @@ import { FIXTURE_CTX, FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts'
 import { setStrictGlyphs } from '../layout-text.ts';
 import { deadlineOn, officeWith, t } from '../regions/testing/support.ts';
 import { daysToFileFact, factMoneyText, officeFigures, officePay } from './office-facts.ts';
+import type { OfficeFigures } from './office-facts.ts';
 import type { BigNumberModel, FactModel } from './region-models.ts';
 import { deadlineAltSentence } from './run-against.ts';
 
@@ -41,15 +42,16 @@ const NO_DEADLINE: Partial<OfficeSummary> = {
   filingStatus: 'dates_not_known',
 };
 
-function figures(overrides: Partial<OfficeSummary>): {
-  big: BigNumberModel;
-  facts: [FactModel, FactModel];
-} {
+function figures(overrides: Partial<OfficeSummary>): OfficeFigures {
   return officeFigures(officeWith(overrides), t, FIXTURE_CTX);
 }
 
 function big(overrides: Partial<OfficeSummary>): BigNumberModel {
-  return figures(overrides).big;
+  const { big: number } = figures(overrides);
+  if (number === null) {
+    throw new Error('the card has no figure tile');
+  }
+  return number;
 }
 
 function days(overrides: Partial<OfficeSummary>): FactModel {
@@ -74,13 +76,8 @@ describe('officeFigures', () => {
       aboutWord: 'about',
       caption: 'votes to win',
     });
-    expect(noPay.facts[0]).toEqual({
-      kind: 'phrase',
-      phrase: 'not known yet',
-      label: 'Pay',
-      dateLine: null,
-    });
-    expect(noPay.facts[1].label).toBe('Days to file');
+    // A number nobody knows has no tile, and nothing says that it is missing.
+    expect(noPay.facts.map((fact) => fact.label)).toEqual(['Days to file']);
 
     const daysOnly = figures({ ...NO_PAY, ...NO_VOTES });
     expect(daysOnly.big).toEqual({
@@ -89,17 +86,21 @@ describe('officeFigures', () => {
       aboutWord: null,
       caption: 'days to file · closes Fri, Nov 27',
     });
-    expect(daysOnly.facts).toEqual([
-      { kind: 'phrase', phrase: 'not known yet', label: 'Pay', dateLine: null },
-      { kind: 'phrase', phrase: 'not known yet', label: 'Votes to win', dateLine: null },
-    ]);
+    expect(daysOnly.facts).toEqual([]);
 
+    // With none of the three the day of the next election leads.
     const nothing = figures({ ...NO_PAY, ...NO_VOTES, ...NO_DEADLINE });
-    expect(nothing.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
-    expect(nothing.facts).toEqual([
-      { kind: 'phrase', phrase: 'not known yet', label: 'Votes to win', dateLine: null },
-      { kind: 'phrase', phrase: 'not known yet', label: 'Days to file', dateLine: null },
-    ]);
+    expect(nothing).toEqual({
+      big: { kind: 'unknown', phrase: 'Apr 6, 2027', caption: 'Next election' },
+      facts: [],
+      electionLeads: true,
+    });
+    // And with no election there is no tile at all.
+    expect(figures({ ...NO_PAY, ...NO_VOTES, ...NO_DEADLINE, nextElection: null })).toEqual({
+      big: null,
+      facts: [],
+      electionLeads: false,
+    });
 
     // Filing that closed earlier today is not a count for the big slot.
     const closedToday = figures({
@@ -108,9 +109,8 @@ describe('officeFigures', () => {
       filingDeadline: deadlineOn('2026-11-15'),
       filingStatus: 'closed',
     });
-    expect(closedToday.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
+    expect(closedToday.big).toMatchObject({ phrase: 'Apr 6, 2027' });
     expect(closedToday.facts).toEqual([
-      { kind: 'phrase', phrase: 'not known yet', label: 'Votes to win', dateLine: null },
       { kind: 'phrase', phrase: 'closed', label: 'Filing', dateLine: null },
     ]);
   });
@@ -228,8 +228,8 @@ describe('officeFigures', () => {
     });
     // The big slot never counts to a closing day either.
     const unknown = { ...NO_PAY, ...NO_VOTES, ...near, filingStatus: 'opens_not_known' } as const;
-    expect(figures(unknown).big).toMatchObject({ kind: 'unknown', caption: 'pay' });
-    expect(figures(unknown).facts[1]).toEqual(closes);
+    expect(figures(unknown).big).toMatchObject({ kind: 'unknown', caption: 'Next election' });
+    expect(figures(unknown).facts).toEqual([closes]);
   });
 
   it('days facts', () => {

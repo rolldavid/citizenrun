@@ -102,7 +102,7 @@ export function canvasCloses(
   if ('closes' in model) return says(model.closes) ? 'dateAndTime' : null;
   const lines: (string | null)[] = [];
   if ('facts' in model) lines.push(...model.facts.map((fact) => fact.dateLine));
-  if ('big' in model) lines.push(model.big.caption);
+  if ('big' in model && model.big !== null) lines.push(model.big.caption);
   if ('bottom' in model && model.bottom.kind === 'facts') {
     lines.push(...model.bottom.facts.map((fact) => fact.dateLine));
   }

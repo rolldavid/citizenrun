@@ -4,7 +4,7 @@
 /** CARD-region-kicker: the first row of a canvas. The label is in sentence case. */
 export type KickerModel = { issueId: string | null; label: string };
 
-/** CARD-region-big-number: the one heavy thing on a card, or the unknown phrase in its place. */
+/** CARD-region-big-number: the one heavy thing on a card, or a phrase in its place. */
 export type BigNumberModel =
   | { kind: 'figure'; value: string; aboutWord: string | null; caption: string }
   | { kind: 'unknown'; phrase: string; caption: string };
@@ -31,8 +31,7 @@ export type OfficeTopModel = {
   title: string;
   place: string;
   electionLine: string;
-  /** `together`: the two lines read as one sentence, and neither is drawn without the other. */
-  holder: { line1: string | null; line2: string | null; together?: true } | null;
+  holder: { line1: string | null; line2: string | null } | null;
   /** Sentence case; null when the card has no status. */
   sticker: string | null;
   /** A JPEG URL in the app, a JPEG data URI on the server; null draws the illustration. */
