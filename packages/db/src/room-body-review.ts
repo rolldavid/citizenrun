@@ -113,3 +113,75 @@ export async function readRoomReportContext(
   );
   return row == null || row.context === null ? null : RoomReportContextSchema.parse(row.context);
 }
+
+/** A message that waits for somebody to look at it, with why. */
+export type HeldRoomMessage = {
+  id: string;
+  roomId: string;
+  roomKind: 'discussion' | 'group';
+  /** The record of a discussion; null for a group. */
+  subject: { kind: 'office' | 'person'; id: string } | null;
+  position: number;
+  senderId: string | null;
+  body: string | null;
+  shared: { type: 'office' | 'person'; id: string } | null;
+  attachment: RoomReportContext['messages'][number]['attachment'];
+  createdAt: string;
+  /** False for one that nobody but its author ever saw. */
+  wasShown: boolean;
+  /** The word list, the reason of the report or the check that holds it, the first one first. */
+  flags: { source: string; label: string | null; at: string }[];
+  openReports: number;
+};
+
+type HeldRow = Omit<HeldRoomMessage, 'position' | 'subject' | 'shared'> & {
+  position: string;
+  subjectKind: 'office' | 'person' | null;
+  subjectId: string | null;
+  sharedType: 'office' | 'person' | null;
+  sharedId: string | null;
+};
+
+/** The held messages after one id, the oldest first. */
+export async function selectHeldRoomMessages(
+  db: Db | Tx,
+  input: { roomId: string | null; after: string | null; limit: number },
+): Promise<HeldRoomMessage[]> {
+  const { roomId, after, limit } = input;
+  // index: room_messages_held, rooms_pkey, chat_attachments_room_message_id_key,
+  // moderation_flags_target, reports_target
+  const rows = await db.execute<HeldRow>(
+    sql`select m.id, m.room_id as "roomId", r.kind as "roomKind", r.subject_kind as "subjectKind",
+               r.subject_id as "subjectId", m.position, m.sender_id as "senderId", m.body,
+               m.shared_type as "sharedType", m.shared_id as "sharedId",
+               ${isoInstant(sql`m.created_at`)} as "createdAt",
+               m.sent_revision is not null as "wasShown",
+               case when a.id is not null then jsonb_build_object('kind', a.kind, 'name', a.name,
+                 'object_key', a.object_key, 'thumb_key', a.thumb_key, 'poster_key', a.poster_key)
+               end as attachment,
+               coalesce((select jsonb_agg(jsonb_build_object('source', f.source, 'label', f.label,
+                           'at', ${isoInstant(sql`f.created_at`)}) order by f.created_at, f.id)
+                         from moderation_flags f
+                         where f.target_type = 'room_message' and f.target_id = m.id
+                           and f.resolved_at is null and f.verdict = 'hold'), '[]'::jsonb) as flags,
+               (select count(*)::int from reports p
+                where p.target_type = 'room_message' and p.target_id = m.id
+                  and p.status = 'open') as "openReports"
+        from room_messages m
+        join rooms r on r.id = m.room_id
+        left join chat_attachments a
+          on a.room_message_id = m.id and a.state = 'ready' and a.object_deleted_at is null
+        where m.status = 'held' and m.deleted_at is null
+          and (${roomId}::uuid is null or m.room_id = ${roomId}::uuid)
+          and (${after}::uuid is null or m.id > ${after}::uuid)
+        order by m.id limit ${limit}`,
+    'objects',
+  );
+  return rows.map(({ subjectKind, subjectId, sharedType, sharedId, position, ...row }) => ({
+    ...row,
+    position: Number(position),
+    subject:
+      subjectKind === null || subjectId === null ? null : { kind: subjectKind, id: subjectId },
+    shared: sharedType === null || sharedId === null ? null : { type: sharedType, id: sharedId },
+  }));
+}

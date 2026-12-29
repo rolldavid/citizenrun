@@ -124,6 +124,15 @@ const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  'chat_removed',
+  'chat_read_only',
+]);
+
+// The notices that name the address to write to, and so go nowhere without one.
+const NAMES_SUPPORT: ReadonlySet<PushedNotice> = new Set<PushedNotice>([
+  'suspended',
+  'chat_removed',
+  'chat_read_only',
 ]);
 
 // The two notices that name their subject person.
@@ -586,7 +595,7 @@ export async function loadPushRows(
         continue;
       }
       case 'account_notice': {
-        if (row.notice === 'suspended' && supportEmail === null) {
+        if (NAMES_SUPPORT.has(row.notice) && supportEmail === null) {
           log.info('notify.push.skipped', { reason: 'no_support_email' });
           continue;
         }

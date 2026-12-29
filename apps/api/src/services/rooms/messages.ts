@@ -1,10 +1,10 @@
 import {
   moveReadMark,
-  removeRoomMessage,
   selectOwnPending,
   selectRoomChanges,
   selectRoomMessage,
   selectRoomPage,
+  takeAwayRoomMessage,
 } from '@citizenrun/db';
 import type { Db, RoomPageRange } from '@citizenrun/db';
 import {
@@ -141,11 +141,8 @@ export async function removeMessageOfRoom(
   if (message === null || !(message.own || runsGroup)) {
     throw new ApiError('not_found');
   }
-  if (message.removed) {
-    return;
-  }
   await roomTransaction(deps, DISCUSS_LOCK_MS, (tx) =>
-    removeRoomMessage(tx, {
+    takeAwayRoomMessage(tx, {
       messageId,
       roomId: opened.id,
       by: message.own ? 'author' : 'group_admin',

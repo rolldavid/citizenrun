@@ -20,5 +20,7 @@ export * from './groups.ts';
 export * from './held.ts';
 export * from './inbox.ts';
 export * from './live.ts';
+export * from './review.ts';
+export * from './sanctions.ts';
 export * from './send.ts';
 export { tellAdded } from './events.ts';

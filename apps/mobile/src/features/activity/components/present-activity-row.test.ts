@@ -927,6 +927,22 @@ describe('presentActivityRow', () => {
     }
   });
 
+  it('a sanction in a chat says what it means and where to appeal, when there is an address', () => {
+    const withAddress = { ...ctx, supportEmail: 'help@example.org' };
+    for (const [kind, sentence] of [
+      ['chat_removed', 'You can no longer take part in one of your chats.'],
+      ['chat_read_only', 'You can no longer write in one of your chats.'],
+    ] as const) {
+      const row = rowOf(notice(kind, 'room'));
+      expect(
+        presentActivityRow(row, t, { ...ctx, supportEmail: null }, 'day')?.accessibleText,
+      ).toBe(sentence);
+      expect(presentActivityRow(row, t, withAddress, 'day')?.accessibleText).toBe(
+        `${sentence} To appeal, email help@example.org.`,
+      );
+    }
+  });
+
   it('a suspended notice without a support address reads the banner sentence', () => {
     const props = presentActivityRow(rowOf(notice('suspended', 'user')), t, ctx, 'day');
     expect(props?.accessibleText).toBe(

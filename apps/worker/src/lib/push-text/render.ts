@@ -32,7 +32,9 @@ export type PushedNotice =
   | 'post_failed'
   | 'profile_reset'
   | 'links_approved'
-  | 'links_rejected';
+  | 'links_rejected'
+  | 'chat_removed'
+  | 'chat_read_only';
 
 /** A person a push names, read from current rows when sending: its slug and its name. */
 export type PushPersonFacts = { slug: string; name: string };
@@ -50,7 +52,8 @@ export type PushVote = {
 };
 
 /** The subject an account notice names (03c section 4.4). */
-export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
+export type NoticeSubjectType =
+  'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
 
 /** Of a row that stands for the news of many offices: how many, and those it kept by id. */
 export type PushNewsSummary = { officeCount: number; officeIds: readonly string[] };
@@ -805,10 +808,20 @@ function removedText(subjectType: NoticeSubjectType, t: NotificationsT): string 
     case 'user':
     case 'export':
     case 'person':
+    case 'room':
       throw new RangeError('A removal names a post, a comment or a declaration.');
     default:
       return assertNever(subjectType);
   }
+}
+
+// The address to appeal to; RangeError without one.
+function supportEmailOf(ctx: RenderContext): string {
+  const supportEmail = ctx.supportEmail ?? null;
+  if (supportEmail === null) {
+    throw new RangeError('A suspension names the support address.');
+  }
+  return supportEmail;
 }
 
 function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
@@ -816,13 +829,18 @@ function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
   switch (row.notice) {
     case 'export_ready':
       return t('notifications:accountNotice.exportReady', PLAIN_TEXT);
-    case 'suspended': {
-      const supportEmail = ctx.supportEmail ?? null;
-      if (supportEmail === null) {
-        throw new RangeError('A suspension names the support address.');
-      }
-      return suspendedText(row.suspendedReason, supportEmail, t);
-    }
+    case 'suspended':
+      return suspendedText(row.suspendedReason, supportEmailOf(ctx), t);
+    case 'chat_removed':
+      return t('notifications:accountNotice.chatRemovedAppeal', {
+        supportEmail: supportEmailOf(ctx),
+        ...PLAIN_TEXT,
+      });
+    case 'chat_read_only':
+      return t('notifications:accountNotice.chatReadOnlyAppeal', {
+        supportEmail: supportEmailOf(ctx),
+        ...PLAIN_TEXT,
+      });
     case 'restored':
       return t('notifications:accountNotice.restored', PLAIN_TEXT);
     case 'content_removed':

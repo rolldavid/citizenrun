@@ -48,6 +48,20 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
     },
     'Report this filing match',
   ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room_message', id: '01890000-0000-7000-8000-000000000162' },
+    },
+    'Report this message',
+  ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room', id: '01890000-0000-7000-8000-000000000163' },
+    },
+    'Report this conversation',
+  ],
 ];
 
 describe('presentReportSheet', () => {
@@ -92,6 +106,24 @@ describe('presentReportSheet', () => {
     const closed = presentReportSheet(fixtures.reportClosed, t, NOTHING);
     expect(closed.open).toBe(false);
     expect(closed.title).toBe('');
+  });
+
+  it('says that the messages around it go along, for a message or a chat alone', () => {
+    const noteOf = (type: NonNullable<ReportFlow['target']>['type']) =>
+      presentReportSheet(
+        {
+          ...fixtures.reportChoosingDeclaration,
+          target: { type, id: '01890000-0000-7000-8000-000000000164' },
+        },
+        t,
+        NOTHING,
+      ).note;
+    for (const type of ['message', 'conversation', 'room_message', 'room'] as const) {
+      expect(noteOf(type), type).toBe(t('safety:report.messagesNote'));
+    }
+    for (const type of ['post', 'user', 'person'] as const) {
+      expect(noteOf(type), type).toBeNull();
+    }
   });
 
   it('the form shows what was chosen and typed, and nothing is chosen for the person', () => {

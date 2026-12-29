@@ -11504,7 +11504,9 @@
                   "export_ready",
                   "profile_reset",
                   "links_approved",
-                  "links_rejected"
+                  "links_rejected",
+                  "chat_removed",
+                  "chat_read_only"
                 ]
               },
               "subjectType": {
@@ -11515,7 +11517,8 @@
                   "comment",
                   "declaration",
                   "export",
-                  "person"
+                  "person",
+                  "room"
                 ]
               },
               "subjectId": {

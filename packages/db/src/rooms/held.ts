@@ -2,8 +2,7 @@ import { newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { moderationFlags } from '../schema/moderation.ts';
-import { emitRoomChange } from './live.ts';
-import { lockRoom, refreshLastMessage } from './send.ts';
+import { changeRoomMessage, lockRoom } from './send.ts';
 
 // A message that nobody but its author sees until somebody has looked at it: its status is `held`, and
 // one or more open flags say why.
@@ -35,23 +34,15 @@ export async function holdReportedRoomMessage(
 ): Promise<boolean> {
   const { messageId, roomId, reason, now } = input;
   await lockRoom(tx, roomId);
-  // index: room_messages_pkey, rooms_pkey
-  const held = await tx.execute<never>(
-    sql`with held as (
-          update room_messages m set status = 'held', revision = r.revision + 1
-          from rooms r
-          where r.id = m.room_id and m.id = ${messageId}::uuid and m.room_id = ${roomId}::uuid
-            and m.status = 'sent' and m.deleted_at is null
-          returning m.room_id
-        )
-        update rooms r set revision = r.revision + 1, updated_at = ${now.toISOString()}::timestamptz
-        from held where r.id = held.room_id`,
-  );
-  if ((held.rowCount ?? 0) === 0) {
-    return false;
+  const held = await changeRoomMessage(tx, {
+    messageId,
+    roomId,
+    set: sql`status = 'held'`,
+    when: sql`m.status = 'sent' and m.deleted_at is null`,
+    now,
+  });
+  if (held) {
+    await flagRoomMessage(tx, { messageId, source: 'reports', label: reason, now });
   }
-  await flagRoomMessage(tx, { messageId, source: 'reports', label: reason, now });
-  await refreshLastMessage(tx, roomId);
-  await emitRoomChange(tx, roomId);
-  return true;
+  return held;
 }

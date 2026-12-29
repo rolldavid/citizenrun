@@ -20,6 +20,7 @@ import {
   replyRow,
   reportOutcomeRow,
   repostRow,
+  roomSanctions,
   tagRow,
   targetSchemaFor,
   users,
@@ -62,6 +63,7 @@ import {
   insertReport,
   insertRepost,
   insertRollCall,
+  insertRoom,
   insertUser,
   setUserIssues,
   userOfEvent,
@@ -1744,6 +1746,43 @@ describe('J-notify.event moderation notices', () => {
       'gone',
     ]);
     expect(await rows(user.id)).toHaveLength(6);
+  });
+});
+
+describe('J-notify.event sanctions in a room', () => {
+  it('tells the person once a day and by push alone, while the sanction stands', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const room = await insertRoom(db, { members: [user.id] });
+    const notice = (kind: 'chat_removed' | 'chat_read_only'): NotifyEvent => ({
+      event: 'account_notice',
+      userId: user.id,
+      kind,
+      subjectType: 'room',
+      subjectId: room.id,
+    });
+    await run(notice('chat_read_only'));
+    expect(await rows(user.id)).toHaveLength(0);
+
+    await db.insert(roomSanctions).values({
+      id: newId(),
+      roomId: room.id,
+      userId: user.id,
+      kind: 'read_only',
+      reason: 'harassment',
+    });
+    await run(notice('chat_read_only'));
+    await run(notice('chat_read_only'));
+    await run(notice('chat_removed'));
+    const found = await rows(user.id);
+    expect(found).toHaveLength(1);
+    expect(found[0]?.target).toMatchObject({
+      notice: 'chat_read_only',
+      subject_type: 'room',
+      subject_id: room.id,
+    });
+    expect(await emailJobs()).toHaveLength(0);
+    expect(await pushJobs()).toHaveLength(1);
   });
 });
 

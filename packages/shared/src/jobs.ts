@@ -184,6 +184,11 @@ export const ReplayKindSchema = z.enum([
   'comment_restored',
   'user_suspended',
   'user_restored',
+  'room_message_removed',
+  'room_message_restored',
+  'room_sanctioned',
+  'room_sanction_lifted',
+  'room_state_set',
 ]);
 
 // The vocabularies of the notification jobs. Each is a standalone schema until its queue name joins
@@ -202,6 +207,9 @@ export const AccountNoticeKindSchema = z.enum([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  // The platform took the person out of a room, or lets them only read in it.
+  'chat_removed',
+  'chat_read_only',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 
@@ -346,7 +354,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       event: z.literal('account_notice'),
       userId: Id,
       kind: AccountNoticeKindSchema,
-      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: Id,
     })
     .strict(),
@@ -490,7 +498,7 @@ export const AiLedgerSyncPayloadSchema = Empty;
 export const ReplayLogPayloadSchema = z
   .object({
     kind: ReplayKindSchema,
-    // The post, comment or user id.
+    // The post, comment, room message, room or user id; a sanction names the user.
     targetId: Id,
     // The admin_actions row written with the change; null for an automatic change.
     adminActionId: Id.nullable(),

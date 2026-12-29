@@ -60,6 +60,8 @@ const MODULE_PATHS = [
   '/packages/db/src/room-body.ts',
   '/packages/db/src/room-body-review.ts',
   '/packages/db/src/room-body-end.ts',
+  // Rows for tests alone.
+  '/packages/db/src/testing/factories/rooms.ts',
 ];
 const TEST_FILE = /\.(test|int\.test|media\.test)\.tsx?$/;
 const WRITE_CALLS = new Set(['values', 'set', 'onConflictDoUpdate']);

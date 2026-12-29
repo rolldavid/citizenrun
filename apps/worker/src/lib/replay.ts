@@ -22,7 +22,7 @@ export const ModerationReplayEntrySchema = z
   .object({
     v: z.literal(1),
     kind: ReplayKindSchema,
-    targetType: z.enum(['post', 'comment', 'user']),
+    targetType: z.enum(['post', 'comment', 'user', 'room_message', 'room']),
     targetId: z.uuid().nullable(),
     userHash: UserHash.nullable(),
     reason: SuspendedReasonSchema.nullable(),
@@ -31,6 +31,18 @@ export const ModerationReplayEntrySchema = z
     under13: z.literal(true).optional(),
     // Only on a late ban, which suspends whatever its reason and starts no deletion.
     lateBan: z.literal(true).optional(),
+    // Only on a sanction in a room and on the lifting of one; the person is `userHash`.
+    sanction: z
+      .object({
+        roomId: z.uuid(),
+        kind: z.enum(['ban', 'read_only']),
+        until: z.iso.datetime().nullable(),
+        reason: z.string().regex(/^[a-z_]{1,40}$/),
+      })
+      .strict()
+      .optional(),
+    // Only on the state an admin gave a room.
+    roomState: z.enum(['open', 'read_only', 'archived', 'hidden']).optional(),
   })
   .strict();
 
@@ -66,6 +78,7 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
     return null;
   }
   const { v, kind, targetType, targetId, userHash, reason, at, under13, lateBan } = parsed.data;
+  const { sanction, roomState } = parsed.data;
   return {
     at,
     // An absent field writes no key.
@@ -79,6 +92,16 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
       at,
       under13,
       lateBan,
+      sanction:
+        sanction === undefined
+          ? undefined
+          : {
+              roomId: sanction.roomId,
+              kind: sanction.kind,
+              until: sanction.until,
+              reason: sanction.reason,
+            },
+      roomState,
     }),
   };
 }

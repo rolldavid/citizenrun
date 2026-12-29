@@ -265,8 +265,10 @@ export type NotificationView =
         | 'export_ready'
         | 'profile_reset'
         | 'links_approved'
-        | 'links_rejected';
-      subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
+        | 'links_rejected'
+        | 'chat_removed'
+        | 'chat_read_only';
+      subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
       subjectId: string;
     }
   | {
