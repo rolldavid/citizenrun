@@ -26,9 +26,7 @@ sizes:
     seats: 10
     basis: official_source
     source: 7
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101702
@@ -36,9 +34,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 2
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101705
@@ -46,9 +42,7 @@ sizes:
     seats: 8
     basis: official_source
     source: 4
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101707
@@ -56,9 +50,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101711
@@ -66,9 +58,7 @@ sizes:
     seats: 6
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101721
@@ -76,9 +66,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101724
@@ -86,9 +74,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101734
@@ -96,9 +82,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101735
@@ -106,9 +90,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101738
@@ -116,9 +98,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 4
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101742
@@ -126,9 +106,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101744
@@ -136,9 +114,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101745
@@ -146,9 +122,7 @@ sizes:
     seats: 10
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101751
@@ -156,9 +130,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116059
@@ -166,9 +138,7 @@ sizes:
     seats: 11
     basis: official_source
     source: 2
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116062
@@ -176,9 +146,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116064
@@ -186,9 +154,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116065
@@ -196,9 +162,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116069
@@ -206,9 +170,7 @@ sizes:
     seats: 8
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116070
@@ -216,9 +178,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116071
@@ -226,9 +186,7 @@ sizes:
     seats: 5
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116076
@@ -236,9 +194,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116082
@@ -246,9 +202,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116083
@@ -256,9 +210,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116085
@@ -266,9 +218,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116086
@@ -276,9 +226,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:116087
@@ -286,9 +234,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 12
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119518
@@ -296,9 +242,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119540
@@ -306,9 +250,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119544
@@ -316,9 +258,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119546
@@ -326,9 +266,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119550
@@ -336,9 +274,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119555
@@ -346,9 +282,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119558
@@ -356,9 +290,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119560
@@ -366,9 +298,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119562
@@ -376,9 +306,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 5
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119563
@@ -386,9 +314,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119565
@@ -396,9 +322,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119572
@@ -406,9 +330,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:119573
@@ -416,9 +338,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160236
@@ -426,9 +346,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160238
@@ -436,9 +354,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 7
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160239
@@ -446,9 +362,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160241
@@ -456,9 +370,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160242
@@ -466,9 +378,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160244
@@ -476,9 +386,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160245
@@ -486,9 +394,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160247
@@ -496,9 +402,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160248
@@ -506,9 +410,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160252
@@ -516,9 +418,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160253
@@ -526,9 +426,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160254
@@ -536,9 +434,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160255
@@ -546,9 +442,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 9
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160256
@@ -556,9 +450,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160257
@@ -566,9 +458,7 @@ sizes:
     seats: 8
     basis: official_source
     source: 7
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160258
@@ -576,9 +466,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160260
@@ -586,9 +474,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 4
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160261
@@ -596,9 +482,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160262
@@ -606,9 +490,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 12
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160264
@@ -616,9 +498,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 7
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160265
@@ -626,9 +506,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 12
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160266
@@ -636,9 +514,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 5
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:160267
@@ -646,9 +522,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 13
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:184669
@@ -656,9 +530,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188181
@@ -666,9 +538,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188182
@@ -676,9 +546,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188183
@@ -686,9 +554,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188184
@@ -696,9 +562,7 @@ sizes:
     seats: 6
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188738
@@ -706,9 +570,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:188741
@@ -716,9 +578,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 6
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:193038
@@ -726,9 +586,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:201540
@@ -736,9 +594,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 2
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:201544
@@ -746,9 +602,7 @@ sizes:
     seats: 6
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203032
@@ -756,9 +610,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203033
@@ -766,9 +618,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203034
@@ -776,9 +626,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 12
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203036
@@ -786,9 +634,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 0
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203037
@@ -796,9 +642,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 4
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203038
@@ -806,9 +650,7 @@ sizes:
     seats: 10
     basis: official_source
     source: 9
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:203039
@@ -816,9 +658,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207424
@@ -826,9 +666,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207427
@@ -836,9 +674,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 9
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207428
@@ -846,9 +682,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 4
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207429
@@ -856,9 +690,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 6
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207430
@@ -866,9 +698,7 @@ sizes:
     seats: 8
     basis: official_source
     source: 8
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207431
@@ -876,9 +706,7 @@ sizes:
     seats: 6
     basis: official_source
     source: 12
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207432
@@ -886,9 +714,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 3
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:207433
@@ -896,9 +722,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 10
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:212951
@@ -906,9 +730,7 @@ sizes:
     seats: 9
     basis: official_source
     source: 1
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:213307
@@ -916,9 +738,7 @@ sizes:
     seats: 7
     basis: official_source
     source: 11
-    derived_from:
-      members named by the State Register plus printed vacancies = count of the 1992 Census
-      of Governments
+    derived_from: 'members named by the State Register plus printed vacancies = count of the 1992 Census of Governments'
     grade: A
   - state: CT
     unit_key: census:101716
@@ -927,10 +747,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 7
-    derived_from:
-      'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots:
-      5 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:101716
     office_type_id: township-board
@@ -938,10 +757,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 7
-    derived_from:
-      'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots:
-      4 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Marlborough) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:124045
     office_type_id: township-officer
@@ -949,10 +767,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Bethel) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Bethel) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:124052
     office_type_id: township-officer
@@ -960,10 +777,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 8
-    derived_from:
-      'Connecticut SOTS Register Section VII (New Milford) and 2021-2025 municipal ballots:
-      7 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (New Milford) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:124056
     office_type_id: township-officer
@@ -971,10 +787,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 9
-    derived_from:
-      'Connecticut SOTS Register Section VII (Old Saybrook) and 2021-2025 municipal ballots:
-      7 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Old Saybrook) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161455
     office_type_id: township-officer
@@ -982,10 +797,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 2
-    derived_from:
-      'Connecticut SOTS Register Section VII (Darien) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Darien) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161456
     office_type_id: township-officer
@@ -993,10 +807,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 5
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161456
     office_type_id: township-officer
@@ -1004,10 +817,9 @@ sizes:
     seats: 9
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 9
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Fairfield) and 2021-2025 municipal ballots: 9 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161457
     office_type_id: township-officer
@@ -1015,10 +827,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Greenwich) and 2021-2025 municipal ballots: 5
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Greenwich) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161462
     office_type_id: township-officer
@@ -1026,10 +837,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Westport) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Westport) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161463
     office_type_id: township-officer
@@ -1037,10 +847,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 5 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161463
     office_type_id: township-officer
@@ -1048,10 +857,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Avon) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161467
     office_type_id: township-officer
@@ -1059,10 +867,9 @@ sizes:
     seats: 6
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Farmington) and 2021-2025 municipal ballots: 6
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Farmington) and 2021-2025 municipal ballots: 6 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161468
     office_type_id: township-officer
@@ -1070,10 +877,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Glastonbury) and 2021-2025 municipal ballots:
-      5 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Glastonbury) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161469
     office_type_id: township-board
@@ -1081,10 +887,9 @@ sizes:
     seats: 3
     basis: charter_or_official_record
     source: 5
-    derived_from:
-      'Connecticut SOTS Register Section VII (Hartland) and 2021-2025 municipal ballots: 3 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Hartland) and 2021-2025 municipal ballots: 3 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161472
     office_type_id: township-officer
@@ -1092,10 +897,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 11
-    derived_from:
-      'Connecticut SOTS Register Section VII (Southington) and 2021-2025 municipal ballots:
-      7 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Southington) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161489
     office_type_id: township-officer
@@ -1103,10 +907,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 3
-    derived_from:
-      'Connecticut SOTS Register Section VII (East Hampton) and 2021-2025 municipal ballots:
-      7 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (East Hampton) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161491
     office_type_id: township-board
@@ -1114,10 +917,9 @@ sizes:
     seats: 6
     basis: charter_or_official_record
     source: 10
-    derived_from:
-      'Connecticut SOTS Register Section VII (Portland) and 2021-2025 municipal ballots: 6 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Portland) and 2021-2025 municipal ballots: 6 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161495
     office_type_id: township-officer
@@ -1125,10 +927,9 @@ sizes:
     seats: 6
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 6 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 6 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161495
     office_type_id: township-officer
@@ -1136,10 +937,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Guilford) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161497
     office_type_id: township-officer
@@ -1147,10 +947,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 8
-    derived_from:
-      'Connecticut SOTS Register Section VII (North Haven) and 2021-2025 municipal ballots:
-      5 regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (North Haven) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161500
     office_type_id: township-officer
@@ -1158,10 +957,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 3
-    derived_from:
-      'Connecticut SOTS Register Section VII (East Lyme) and 2021-2025 municipal ballots: 5
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (East Lyme) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161507
     office_type_id: township-officer
@@ -1169,10 +967,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 11
-    derived_from:
-      'Connecticut SOTS Register Section VII (Stonington) and 2021-2025 municipal ballots: 7
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Stonington) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161508
     office_type_id: township-officer
@@ -1180,10 +977,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161508
     office_type_id: township-board
@@ -1191,10 +987,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 4 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Andover) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161509
     office_type_id: township-officer
@@ -1202,10 +997,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 1
-    derived_from:
-      'Connecticut SOTS Register Section VII (Coventry) and 2021-2025 municipal ballots: 5 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Coventry) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161510
     office_type_id: township-board
@@ -1213,10 +1007,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 5
-    derived_from:
-      'Connecticut SOTS Register Section VII (Hebron) and 2021-2025 municipal ballots: 4 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Hebron) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161518
     office_type_id: township-officer
@@ -1224,10 +1017,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 10
-    derived_from:
-      'Connecticut SOTS Register Section VII (Plainfield) and 2021-2025 municipal ballots: 7
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Plainfield) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161519
     office_type_id: township-officer
@@ -1235,10 +1027,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 5 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:161519
     office_type_id: township-officer
@@ -1246,10 +1037,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Windham) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183940
     office_type_id: township-board
@@ -1257,10 +1047,9 @@ sizes:
     seats: 6
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Bolton) and 2021-2025 municipal ballots: 6 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Bolton) and 2021-2025 municipal ballots: 6 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183941
     office_type_id: township-officer
@@ -1268,10 +1057,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 7
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183941
     office_type_id: township-board
@@ -1279,10 +1067,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 0
-    derived_from:
-      'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 4
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Burlington) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183942
     office_type_id: township-board
@@ -1290,10 +1077,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 1
-    derived_from:
-      'Connecticut SOTS Register Section VII (Columbia) and 2021-2025 municipal ballots: 4 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Columbia) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183944
     office_type_id: township-officer
@@ -1301,10 +1087,9 @@ sizes:
     seats: 8
     basis: charter_or_official_record
     source: 8
-    derived_from:
-      'Connecticut SOTS Register Section VII (Newtown) and 2021-2025 municipal ballots: 8 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Newtown) and 2021-2025 municipal ballots: 8 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183950
     office_type_id: township-officer
@@ -1312,10 +1097,9 @@ sizes:
     seats: 9
     basis: charter_or_official_record
     source: 11
-    derived_from:
-      'Connecticut SOTS Register Section VII (Simsbury) and 2021-2025 municipal ballots: 9 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Simsbury) and 2021-2025 municipal ballots: 9 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183953
     office_type_id: township-officer
@@ -1323,10 +1107,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 5
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:183953
     office_type_id: township-officer
@@ -1334,10 +1117,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 7
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:184676
     office_type_id: township-officer
@@ -1345,10 +1127,9 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 4
-    derived_from:
-      'Connecticut SOTS Register Section VII (Griswold) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Griswold) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:189781
     office_type_id: township-board
@@ -1356,10 +1137,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 10
-    derived_from:
-      'Connecticut SOTS Register Section VII (Putnam) and 2021-2025 municipal ballots: 4 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Putnam) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:193137
     office_type_id: township-officer
@@ -1369,6 +1149,7 @@ sizes:
     source: 14
     derived_from: 'Town of Haddam Board of Finance page: 7 regular members (3 alternates)'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:193138
     office_type_id: township-board
@@ -1376,10 +1157,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 13
-    derived_from:
-      'Connecticut SOTS Register Section VII (Woodbridge) and 2021-2025 municipal ballots: 4
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Woodbridge) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:204162
     office_type_id: township-board
@@ -1387,10 +1167,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 6
-    derived_from:
-      'Connecticut SOTS Register Section VII (Litchfield) and 2021-2025 municipal ballots: 4
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Litchfield) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:204164
     office_type_id: township-officer
@@ -1398,10 +1177,9 @@ sizes:
     seats: 9
     basis: charter_or_official_record
     source: 3
-    derived_from:
-      'Connecticut SOTS Register Section VII (East Haven) and 2021-2025 municipal ballots: 9
-      regular seats'
+    derived_from: 'Connecticut SOTS Register Section VII (East Haven) and 2021-2025 municipal ballots: 9 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:204165
     office_type_id: township-board
@@ -1409,10 +1187,9 @@ sizes:
     seats: 4
     basis: charter_or_official_record
     source: 6
-    derived_from:
-      'Connecticut SOTS Register Section VII (Lebanon) and 2021-2025 municipal ballots: 4 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Lebanon) and 2021-2025 municipal ballots: 4 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:207640
     office_type_id: township-officer
@@ -1420,10 +1197,9 @@ sizes:
     seats: 5
     basis: charter_or_official_record
     source: 7
-    derived_from:
-      'Connecticut SOTS Register Section VII (Madison) and 2021-2025 municipal ballots: 5 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Madison) and 2021-2025 municipal ballots: 5 regular seats'
     grade: A
+    replaces_default: true
   - state: CT
     unit_key: census:207641
     office_type_id: township-officer
@@ -1431,8 +1207,7 @@ sizes:
     seats: 7
     basis: charter_or_official_record
     source: 11
-    derived_from:
-      'Connecticut SOTS Register Section VII (Seymour) and 2021-2025 municipal ballots: 7 regular
-      seats'
+    derived_from: 'Connecticut SOTS Register Section VII (Seymour) and 2021-2025 municipal ballots: 7 regular seats'
     grade: A
+    replaces_default: true
 removals: []

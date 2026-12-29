@@ -175,7 +175,9 @@ function hasTownshipYears(office: OfficeRef): boolean {
     ((office.officeTypeId === 'township-board' &&
       (office.templateKey === 'township-supervisor' ||
         office.templateKey === 'township-trustees')) ||
-      (office.officeTypeId === 'township-officer' && office.templateKey === 'township-clerk'))
+      (office.officeTypeId === 'township-officer' && office.templateKey === 'township-clerk') ||
+      (office.officeTypeId === 'county-assessor' &&
+        office.templateKey === 'township-assessor-small'))
   );
 }
 

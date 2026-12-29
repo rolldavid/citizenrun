@@ -230,8 +230,9 @@ describe('Connecticut municipal family', () => {
     ]);
   });
 
-  it('a town of 10,000 or more has no default count of other selectmen', () => {
-    // § 9-188: "not more than six other selectmen", a number each town sets.
+  it('a town of 10,000 or more has no default count of other selectmen and gets its council when elected', () => {
+    // § 9-188: "not more than six other selectmen", a number each town sets; Glastonbury elects
+    // a town council plus its police/fire commission and zoning board of appeals.
     expect(rows(GLASTONBURY).map((r) => r[0])).toEqual([
       'Board of assessment appeals member, Glastonbury town',
       'Board of finance member, Glastonbury town',
@@ -240,9 +241,57 @@ describe('Connecticut municipal family', () => {
       'Police and fire commission member, Glastonbury town',
       'Registrar of voters, Glastonbury town',
       'Town clerk, Glastonbury town',
+      'Town council member, Glastonbury town',
       'Town treasurer, Glastonbury town',
       'Zoning board of appeals member, Glastonbury town',
     ]);
+    const council = officeTitled(GLASTONBURY, 'Town council member, Glastonbury town');
+    expect(council.office_type_id).toBe('city-council');
+    expect(council.placeholder).toBe(false);
+    expect(council.seat_count_known).toBe(false);
+  });
+
+  it('models all 78 previously uncovered town governing boards and all 245 elected town/city boards', () => {
+    const townType = fragment.template.government_types.find((t) => t.key === 'town');
+    const cityType = fragment.template.government_types.find((t) => t.key === 'city');
+    const townOffices = townType?.offices ?? [];
+    const cityOffices = cityType?.offices ?? [];
+
+    const councilKeys = townOffices.find((o) => o.key === 'town-council')?.applies_to?.unit_keys;
+    const largeSelKeys = townOffices.find((o) => o.key === 'town-selectmen-large')?.applies_to
+      ?.unit_keys;
+    expect(councilKeys).toHaveLength(43);
+    expect(largeSelKeys).toHaveLength(40);
+    // 43 council towns + 40 large selectmen towns with 5 towns electing both = 78 unique towns.
+    const union78 = new Set([...(councilKeys ?? []), ...(largeSelKeys ?? [])]);
+    expect(union78.size).toBe(78);
+    // Prospect elects a town council rather than selectmen.
+    expect(
+      townOffices.find((o) => o.key === 'town-selectmen')?.applies_to?.exclude_unit_keys,
+    ).toEqual(['census:124058']);
+
+    // Count all 245 newly created elected town/city boards (4 city P&Z + 88 town P&Z + 91 ZBA +
+    // 35 library + 19 police/fire + 5 sewer/water + Monroe 2-seat constables + Pomfret constables
+    // and finance).
+    const countByPrefix = (list: readonly OfficeEntry[], prefix: string) =>
+      list
+        .filter((o) => o.key.startsWith(prefix))
+        .reduce((sum, o) => sum + (o.applies_to?.unit_keys?.length ?? 0), 0);
+    expect(countByPrefix(cityOffices, 'city-planning-and-zoning-')).toBe(4);
+    expect(countByPrefix(townOffices, 'town-planning-and-zoning-')).toBe(88);
+    expect(countByPrefix(townOffices, 'town-zoning-board-of-appeals-')).toBe(91);
+    expect(countByPrefix(townOffices, 'town-library-board-')).toBe(35);
+    expect(countByPrefix(townOffices, 'town-police-fire-commission-')).toBe(19);
+    expect(countByPrefix(townOffices, 'town-sewer-water-commission-')).toBe(5);
+    expect(townOffices.find((o) => o.key === 'town-constables-2')?.applies_to?.unit_keys).toEqual([
+      'census:189779',
+    ]);
+    expect(townOffices.find((o) => o.key === 'town-constables')?.applies_to?.unit_keys).toContain(
+      'census:207643',
+    );
+    expect(
+      townOffices.find((o) => o.key === 'town-board-of-finance')?.applies_to?.unit_keys,
+    ).toContain('census:207643');
   });
 
   it('a cited charter town takes its own entries, and none of the default', () => {
@@ -569,6 +618,10 @@ const PLANNING_ZONING_POWERS: Cited[] = [
   ['zoning-land-use', 3, CHAP('124'), 'Conn. Gen. Stat. § 8-1(a)'],
 ];
 const ZBA_POWERS: Cited[] = [['zoning-land-use', 2, CHAP('124'), 'Conn. Gen. Stat. § 8-5(a)']];
+const TOWN_COUNCIL_POWERS: Cited[] = [
+  ['rent-tenant-rules', 1, CHAP('098'), 'Conn. Gen. Stat. § 7-148b(b)'],
+  ['tax-abatements', 2, CHAP('203'), 'Conn. Gen. Stat. § 12-65b(a)(1)'],
+];
 const CT_TOWN_BOARD_KEYS = {
   cityPz: [8, 9, 10, 15].map((n) => `city-planning-and-zoning-${String(n)}`),
   townPz: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `town-planning-and-zoning-${String(n)}`),
@@ -631,6 +684,8 @@ const CITED: Record<string, Cited[]> = {
   ],
   'town-first-selectman': FIRST_SELECTMAN,
   'town-selectmen': SELECTMEN,
+  'town-selectmen-large': SELECTMEN,
+  'town-council': TOWN_COUNCIL_POWERS,
   'town-clerk': TOWN_CLERK_POWERS,
   'town-treasurer': TREASURER,
   'town-tax-collector': [['property-tax-levy', 1, CHAP('204'), 'Conn. Gen. Stat. § 12-130(a)']],
@@ -989,6 +1044,8 @@ describe('Connecticut statute pass, municipal', () => {
       'city-registrars': REGISTRAR_TERM,
       'town-first-selectman': MUNI_WINDOW_TERM,
       'town-selectmen': MUNI_WINDOW_TERM,
+      'town-selectmen-large': MUNI_WINDOW_TERM,
+      'town-council': MUNI_WINDOW_TERM,
       'town-treasurer': MUNI_WINDOW_TERM,
       'town-tax-collector': MUNI_WINDOW_TERM,
       'town-board-of-assessment-appeals': MUNI_WINDOW_TERM,

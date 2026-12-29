@@ -2,6 +2,7 @@ import type { DeclarationView } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence, useSessionPresence } from '@/lib/session-state';
 import { calendar } from '@/platform/calendar';
 
@@ -27,9 +28,10 @@ async function removeDatesOfEndedRuns(): Promise<void> {
   if (dated.length === 0 || getSessionPresence() !== 'present') {
     return;
   }
+  const isStillHere = holdSession();
   try {
     for (const run of await endedRuns()) {
-      if (dated.includes(run.id) && !endedWithElection(run)) await removeRunDates(run);
+      if (dated.includes(run.id) && !endedWithElection(run)) await removeRunDates(run, isStillHere);
     }
   } catch {
     // dropped: asked again when the app is next shown

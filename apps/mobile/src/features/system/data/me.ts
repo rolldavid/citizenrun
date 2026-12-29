@@ -3,7 +3,8 @@ import type { ConsentState, Me } from '@citizenrun/shared';
 import { getGetMeQueryKey, useGetMe } from '@citizenrun/shared/api';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import { useSessionPresence } from '@/lib/session-state';
+import { readSessionPersonWith } from '@/lib/session-generation';
+import { getSessionPresence, useSessionPresence } from '@/lib/session-state';
 import { querySource } from '@/lib/view-models/query';
 import type { QuerySource } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
@@ -61,7 +62,18 @@ export function useMe(): {
   };
 }
 
+/**
+ * Puts a changed Me into the cache. Only of the person who is here: a Me of somebody else, or one that
+ * comes when nobody is here any more, is a late answer and changes nothing.
+ */
 export function writeMeToCache(client: QueryClient, me: Me): void {
+  const cached = readMeFromCache(client);
+  if (getSessionPresence() === 'absent' || (cached !== null && cached.id !== me.id)) return;
+  client.setQueryData<Me>(meQueryKey(), me);
+}
+
+/** Puts the Me of a session that has just begun into the cache, whoever was here before. */
+export function adoptMe(client: QueryClient, me: Me): void {
   client.setQueryData<Me>(meQueryKey(), me);
 }
 
@@ -75,3 +87,8 @@ export function writeConsentsToCache(client: QueryClient, consents: ConsentState
 export function readMeFromCache(client: QueryClient): Me | null {
   return client.getQueryData<Me>(meQueryKey()) ?? null;
 }
+
+readSessionPersonWith(() => {
+  const me = readMeFromCache(queryClient.get());
+  return me === null ? null : { id: me.id, signedInAt: me.session.authenticatedAt };
+});

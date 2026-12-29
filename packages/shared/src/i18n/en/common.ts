@@ -173,6 +173,8 @@ export const common = {
       fillFailed: "We couldn't fill this form. Use the official link.",
       outputFailed: "We couldn't open the form. Try again.",
       rememberFailed: "We couldn't save your details on this device.",
+      forgetFailed:
+        "We couldn't remove all your details from this phone yet. We'll try again the next time you open the app.",
     },
     video: {
       failed: "This video can't play right now.",
@@ -452,6 +454,9 @@ export const common = {
       unbookmark: 'Bookmark was not removed. Try again.',
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
+      // The device is logged out, and the server could not be told yet.
+      logOutUnconfirmed:
+        "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
       repost: 'Repost did not go through. Try again.',
       unrepost: 'Repost was not removed. Try again.',

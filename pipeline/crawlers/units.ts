@@ -3,6 +3,7 @@
 // entry for each unit that has no findings yet.
 import { estimateExtractionTokens } from '@citizenrun/ai';
 import type { ExtractionField, ExtractionPage } from '@citizenrun/ai';
+import { hasOfficerNames } from '../extract/escalation.ts';
 import { findingsExist } from '../extract/queue.ts';
 import type { QueueEntry, QueueRef } from '../extract/queue.ts';
 import { UnitRowSchema } from '../extract/stage6-files.ts';
@@ -128,7 +129,8 @@ export async function unitsForPage(
     jurisdiction_key: page.jurisdictionKey,
     page_kind: page.pageKind,
   };
-  const pieces: { sha: string; content: 'text' | 'pdf'; estimate: number }[] = [];
+  const pieces: { sha: string; content: 'text' | 'pdf'; estimate: number; hasNames?: boolean }[] =
+    [];
   let pageTextSha: string;
   if (text.kind === 'pdf_native') {
     pageTextSha = text.rawSha256;
@@ -149,6 +151,7 @@ export async function unitsForPage(
     if (maxChars < 1) {
       return { units: [], entries: [], rechecked: 0, windowEmpty: false };
     }
+    const checkNames = page.fields.includes('holder_name') || page.pageKind === 'roster';
     for (const chunk of chunkText(windowed.text, page.kind, maxChars)) {
       pieces.push({
         sha: await storeText(ctx.bucket, chunk),
@@ -156,6 +159,7 @@ export async function unitsForPage(
         estimate: estimateExtractionTokens(
           extractionPage(ctx, page, { kind: 'text', text: chunk }),
         ),
+        ...(checkNames ? { hasNames: hasOfficerNames(chunk) } : {}),
       });
     }
   }
@@ -193,6 +197,7 @@ export async function unitsForPage(
       est_input_tokens: piece.estimate,
       enqueued_at: ctx.now.toISOString(),
       content: piece.content,
+      ...(piece.hasNames === undefined ? {} : { has_names: piece.hasNames }),
     });
   }
   return { units, entries, rechecked, windowEmpty: false };

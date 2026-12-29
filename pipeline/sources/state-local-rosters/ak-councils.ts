@@ -1,6 +1,8 @@
-// Alaska's DCRA serves Alaska Municipal League data. Layer 0 includes
-// city councils, borough assemblies, and mayors. Retain every current row
-// whose own term is still running while excluding expired historical rows.
+// Alaska's DCRA serves Alaska Municipal League data across public MapServer layers:
+// Layer 0 (City Council & Borough Assembly), Layer 7 (Borough Mayors), and Layer 8
+// (City Mayors). Retain every current row whose own term is still running while
+// excluding expired historical rows, and map unified/inverted borough entities to
+// their Census jurisdiction names without case sensitivity.
 import { nameKey } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -16,10 +18,20 @@ import {
   type DirectoryUnitKind,
 } from './types.ts';
 
+const AK_ELECTED_BASE =
+  'https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer';
+
 export const AK_COUNCILS = {
   key: 'ak-dcra-city-councils',
-  url: 'https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/0',
+  url: `${AK_ELECTED_BASE}/0`,
+  boroughMayorsUrl: `${AK_ELECTED_BASE}/7`,
+  cityMayorsUrl: `${AK_ELECTED_BASE}/8`,
 };
+export const AK_COUNCIL_LAYER_URLS: ReadonlySet<string> = new Set([
+  AK_COUNCILS.url,
+  AK_COUNCILS.boroughMayorsUrl,
+  AK_COUNCILS.cityMayorsUrl,
+]);
 const DEFAULT_AS_OF = '2026-12-09';
 const MIN_AS_OF_MS = Date.parse('2025-01-01T00:00:00Z');
 // The service updates irregularly by community. Its December release follows the 2026 regular
@@ -39,8 +51,10 @@ const layer = z.object({
   exceededTransferLimit: z.literal(false).optional(),
   features: z.array(z.object({ attributes })).min(1).max(2000),
 });
+// Reject vacant/placeholder/title tokens and multi-person semicolons; allow single-word
+// parenthesized nicknames (e.g. "Robert (Bob) Sivertsen") that `holderName` validates.
 const unsupported =
-  /\b(?:vacan\w*|unknown|open|appointed|interim|temporary|acting|resigned|former|tbd|unfilled|deceased|mayor|deputy|city|council|assembly|borough|seat|staff|elect|candidate|alternate|pending)\b|[;()]/iu;
+  /\b(?:vacan\w*|unknown|open|appointed|interim|temporary|acting|resigned|former|tbd|unfilled|deceased|mayor|deputy|city|council|assembly|borough|seat|staff|elect|candidate|alternate|pending)\b|;/iu;
 
 export type AkOfficeSpec = {
   readonly unitName: string;
@@ -48,6 +62,31 @@ export type AkOfficeSpec = {
   readonly officeTitle: 'City Council' | 'Borough Assembly' | 'Mayor';
   readonly entityPrefix: string;
 };
+
+// Unified municipalities that Census classifies as `city` units, plus boroughs whose DCRA
+// `EntityName` reverses the Census `county` unit name.
+const UNIFIED_CITY_ENTITIES: Readonly<Record<string, string>> = {
+  'municipality of anchorage': 'Anchorage municipality',
+  'city and borough of juneau': 'Juneau city and borough',
+  'city and borough of sitka': 'Sitka city and borough',
+  'city and borough of wrangell': 'Wrangell city and borough',
+};
+const INVERTED_BOROUGH_ENTITIES: Readonly<Record<string, string>> = {
+  'municipality of skagway': 'Skagway Municipality',
+  'city and borough of yakutat': 'Yakutat City and Borough',
+};
+
+/**
+ * Reconstructs the expected DCRA `EntityName` prefix from a normalized `unitName` and `unitKind`
+ * for receipt verification (compared case-insensitively because the layer varies case).
+ */
+export function akExpectedEntityPrefix(unitName: string, unitKind: 'city' | 'county'): string {
+  const muni = /^(.+?)\s+municipality$/iu.exec(unitName);
+  if (muni?.[1]) return `Municipality of ${muni[1]}`;
+  const cab = /^(.+?)\s+city\s+and\s+borough$/iu.exec(unitName);
+  if (cab?.[1]) return `City and Borough of ${cab[1]}`;
+  return unitKind === 'city' ? `City of ${unitName}` : unitName;
+}
 
 /**
  * Earliest active `TermEnds` year for Alaska municipal/borough rows on `day`.
@@ -81,6 +120,48 @@ export function classifyAkFeature(
 
   const entityLower = entity.toLowerCase();
   const commLower = community.toLowerCase();
+
+  const unifiedCity = UNIFIED_CITY_ENTITIES[entityLower];
+  if (unifiedCity !== undefined) {
+    if (/^(?:(?:borough\s+)?assembly|city\s+council)$/iu.test(pos)) {
+      return {
+        unitName: unifiedCity,
+        unitKind: 'city',
+        officeTitle: 'Borough Assembly',
+        entityPrefix: entity,
+      };
+    }
+    if (/^(?:(?:city|borough)\s+)?mayor$/iu.test(pos)) {
+      return {
+        unitName: unifiedCity,
+        unitKind: 'city',
+        officeTitle: 'Mayor',
+        entityPrefix: entity,
+      };
+    }
+    return null;
+  }
+
+  const invertedBorough = INVERTED_BOROUGH_ENTITIES[entityLower];
+  if (invertedBorough !== undefined) {
+    if (/^(?:(?:borough\s+)?assembly|city\s+council)$/iu.test(pos)) {
+      return {
+        unitName: invertedBorough,
+        unitKind: 'county',
+        officeTitle: 'Borough Assembly',
+        entityPrefix: entity,
+      };
+    }
+    if (/^(?:(?:city|borough)\s+)?mayor$/iu.test(pos)) {
+      return {
+        unitName: invertedBorough,
+        unitKind: 'county',
+        officeTitle: 'Mayor',
+        entityPrefix: entity,
+      };
+    }
+    return null;
+  }
 
   if (entityLower.startsWith('city of ')) {
     if (entityLower !== `city of ${commLower}`) return null;
@@ -142,17 +223,22 @@ export function akCouncilFact(
     readonly unitKind?: DirectoryUnitKind;
     readonly officeTitle?: 'City Council' | 'Borough Assembly' | 'Mayor';
     readonly entityPrefix?: string;
+    readonly sourceUrl?: string;
   },
 ) {
-  const holder = holderName(name);
+  const trimmedName = name.trim();
+  const holder = holderName(trimmedName);
   const unitKind = opts?.unitKind ?? 'city';
   const officeTitle = opts?.officeTitle ?? 'City Council';
   const rowAsOf = opts?.asOf ?? DEFAULT_AS_OF;
   const entityPrefix = opts?.entityPrefix ?? `City of ${city}`;
+  const sourceUrl = opts?.sourceUrl ?? AK_COUNCILS.url;
   const endYear = /^\d{4}$/u.test(end) ? Number(end) : Number.NaN;
   const minYear = akMinActiveTermYear(day);
   if (
     !akCouncilPeriod(day) ||
+    !AK_COUNCIL_LAYER_URLS.has(sourceUrl) ||
+    (sourceUrl !== AK_COUNCILS.url && officeTitle !== 'Mayor') ||
     !/^[A-Za-z][A-Za-z .’'-]{1,70}$/.test(city) ||
     !Number.isInteger(endYear) ||
     endYear < minYear ||
@@ -160,11 +246,11 @@ export function akCouncilFact(
     !/^\d{4}-\d{2}-\d{2}$/u.test(rowAsOf) ||
     rowAsOf < '2025-01-01' ||
     rowAsOf > day ||
-    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
-    unsupported.test(name) ||
+    (trimmedName.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(trimmedName)) ||
+    unsupported.test(trimmedName) ||
     !holder?.first ||
     !holder.last ||
-    holder.full !== name
+    holder.full !== trimmedName
   )
     return null;
   const row = directoryRow({
@@ -175,8 +261,8 @@ export function akCouncilFact(
     termEnd: end,
     asOf: rowAsOf,
     readOn: day,
-    sourceUrl: AK_COUNCILS.url,
-    quote: [entityPrefix, officeTitle, name, end, rowAsOf].join(' … '),
+    sourceUrl,
+    quote: [entityPrefix, officeTitle, trimmedName, end, rowAsOf].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -196,62 +282,126 @@ export function akCouncilTerms(years: readonly string[], day = DEFAULT_AS_OF) {
   });
 }
 
-export function akCouncilRows(data: unknown, day: string) {
-  const parsed = layer.safeParse(data);
-  if (!parsed.success || !akCouncilPeriod(day)) return null;
+type CandidateFeature = {
+  readonly spec: AkOfficeSpec;
+  readonly placeKey: string;
+  readonly name: string;
+  readonly end: string;
+  readonly asOf: string;
+  readonly personKey: string;
+  readonly sourceUrl: string;
+};
+
+/**
+ * Parses Alaska DCRA MapServer Layer 0 (councils/assemblies) together with optional Layer 7
+ * (borough mayors) and Layer 8 (city mayors). Deduplicates overlapping mayor records in priority
+ * order Layer 7 > Layer 8 > Layer 0, and permits the same person to hold both a council/assembly
+ * row and a mayor row in the same municipality while failing closed on cross-place or duplicate
+ * same-office collisions.
+ */
+export function akDirectoryRows(
+  layers: {
+    readonly councils: unknown;
+    readonly boroughMayors?: unknown;
+    readonly cityMayors?: unknown;
+  },
+  day: string,
+): DirectoryRow[] | null {
+  if (!akCouncilPeriod(day)) return null;
+
+  const inputs: {
+    readonly data: unknown;
+    readonly sourceUrl: string;
+    readonly priority: number;
+  }[] = [];
+  if (layers.boroughMayors !== undefined) {
+    inputs.push({
+      data: layers.boroughMayors,
+      sourceUrl: AK_COUNCILS.boroughMayorsUrl,
+      priority: 3,
+    });
+  }
+  if (layers.cityMayors !== undefined) {
+    inputs.push({ data: layers.cityMayors, sourceUrl: AK_COUNCILS.cityMayorsUrl, priority: 2 });
+  }
+  inputs.push({ data: layers.councils, sourceUrl: AK_COUNCILS.url, priority: 1 });
 
   const minYear = akMinActiveTermYear(day);
-  const seen = new Set<string>();
-  const ambiguous = new Set<string>();
+  const mayorByPlace = new Map<string, CandidateFeature>();
+  const nonMayorCandidates: CandidateFeature[] = [];
 
-  type CandidateFeature = {
-    readonly spec: AkOfficeSpec;
-    readonly name: string;
-    readonly end: string;
-    readonly asOf: string;
-    readonly personKey: string;
-  };
-  const candidates: CandidateFeature[] = [];
+  for (const input of inputs) {
+    const parsed = layer.safeParse(input.data);
+    if (!parsed.success) return null;
 
-  for (const { attributes: a } of parsed.data.features) {
-    if (!a.EntityName || !a.CommunityName) return null;
-    if (
-      a.EntityName.toLowerCase().startsWith('city of ') &&
-      a.EntityName.toLowerCase() !== 'city of ' + a.CommunityName.toLowerCase()
-    ) {
-      return null;
-    }
+    for (const { attributes: a } of parsed.data.features) {
+      if (!a.EntityName || !a.CommunityName) return null;
+      if (
+        a.EntityName.toLowerCase().startsWith('city of ') &&
+        a.EntityName.toLowerCase() !== 'city of ' + a.CommunityName.toLowerCase()
+      ) {
+        return null;
+      }
 
-    const rowAsOf = akAsOfDate(a.AsOfDate, day);
-    const termYear = a.TermEnds;
-    const isRunningTerm = termYear !== null && termYear >= minYear && termYear <= minYear + 5;
+      const rowAsOf = akAsOfDate(a.AsOfDate, day);
+      const termYear = a.TermEnds;
+      const isRunningTerm = termYear !== null && termYear >= minYear && termYear <= minYear + 5;
 
-    // Exclude expired historical rows before tracking active-person identity collisions.
-    if (rowAsOf === null || !isRunningTerm) continue;
+      // Exclude expired historical rows before tracking active-person identity collisions.
+      if (rowAsOf === null || !isRunningTerm) continue;
+      if (!a.OfficialPosition || !a.OfficialName) continue;
 
-    if (a.OfficialName) {
-      const person = holderName(a.OfficialName);
-      const key = person && nameKey(person.first, person.last);
-      if (key) {
-        if (seen.has(key)) ambiguous.add(key);
-        seen.add(key);
+      const spec = classifyAkFeature(a.EntityName, a.CommunityName, a.OfficialPosition);
+      if (spec === null) continue;
+      if (input.sourceUrl !== AK_COUNCILS.url && spec.officeTitle !== 'Mayor') continue;
+
+      const trimmedName = a.OfficialName.trim();
+      if (unsupported.test(trimmedName)) continue;
+      const person = holderName(trimmedName);
+      const personKey = person && nameKey(person.first, person.last);
+      if (!personKey) continue;
+
+      const placeKey = `${spec.unitKind}|${spec.unitName.toLowerCase()}`;
+      const candidate: CandidateFeature = {
+        spec,
+        placeKey,
+        name: trimmedName,
+        end: String(termYear),
+        asOf: rowAsOf,
+        personKey,
+        sourceUrl: input.sourceUrl,
+      };
+
+      if (spec.officeTitle === 'Mayor') {
+        // Inputs are processed in strict priority order: Layer 7 > Layer 8 > Layer 0.
+        if (!mayorByPlace.has(placeKey)) {
+          mayorByPlace.set(placeKey, candidate);
+        }
+      } else {
+        nonMayorCandidates.push(candidate);
       }
     }
+  }
 
-    if (!a.OfficialPosition || !a.OfficialName) continue;
-    const spec = classifyAkFeature(a.EntityName, a.CommunityName, a.OfficialPosition);
-    if (spec === null) continue;
-    const person = holderName(a.OfficialName);
-    const personKey = person && nameKey(person.first, person.last);
-    if (!personKey) continue;
+  const candidates: CandidateFeature[] = [...nonMayorCandidates, ...mayorByPlace.values()];
+  const seen = new Map<string, { readonly placeKey: string; readonly titles: Set<string> }>();
+  const ambiguous = new Set<string>();
 
-    candidates.push({
-      spec,
-      name: a.OfficialName,
-      end: String(termYear),
-      asOf: rowAsOf,
-      personKey,
-    });
+  for (const candidate of candidates) {
+    const prev = seen.get(candidate.personKey);
+    if (prev !== undefined) {
+      // Same person in two different places, or listed twice in the same office of one place.
+      if (prev.placeKey !== candidate.placeKey || prev.titles.has(candidate.spec.officeTitle)) {
+        ambiguous.add(candidate.personKey);
+      } else {
+        prev.titles.add(candidate.spec.officeTitle);
+      }
+    } else {
+      seen.set(candidate.personKey, {
+        placeKey: candidate.placeKey,
+        titles: new Set([candidate.spec.officeTitle]),
+      });
+    }
   }
 
   const rows: DirectoryRow[] = [];
@@ -262,15 +412,25 @@ export function akCouncilRows(data: unknown, day: string) {
       unitKind: candidate.spec.unitKind,
       officeTitle: candidate.spec.officeTitle,
       entityPrefix: candidate.spec.entityPrefix,
+      sourceUrl: candidate.sourceUrl,
     });
     if (row !== null) rows.push(row);
   }
   return rows;
 }
 
-export async function readAkCouncils(ctx: RunContext): Promise<DirectoryRead> {
-  const { key: directory, url } = AK_COUNCILS;
-  if (!akCouncilPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+export function akCouncilRows(data: unknown, day: string) {
+  return akDirectoryRows({ councils: data }, day);
+}
+
+async function fetchAkLayer(
+  ctx: RunContext,
+  url: string,
+): Promise<
+  | { readonly kind: 'ok'; readonly data: unknown }
+  | { readonly kind: 'err'; readonly read: DirectoryRead }
+> {
+  const { key: directory } = AK_COUNCILS;
   const query =
     url +
     '/query?' +
@@ -298,22 +458,42 @@ export async function readAkCouncils(ctx: RunContext): Promise<DirectoryRead> {
       return 'done';
     },
   );
-  if (response.kind !== 'streamed') return readFailure(directory, failureOf(url, response));
-  if (response.aborted || response.status !== 200 || response.finalUrl !== query)
-    return { kind: 'fetch_error', directory, url };
-  let data: unknown;
-  try {
-    data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    return { kind: 'format', directory, url };
+  if (response.kind !== 'streamed') {
+    return { kind: 'err', read: readFailure(directory, failureOf(url, response)) };
   }
-  const rows = akCouncilRows(data, ctx.today);
+  if (response.aborted || response.status !== 200 || response.finalUrl !== query) {
+    return { kind: 'err', read: { kind: 'fetch_error', directory, url } };
+  }
+  try {
+    return { kind: 'ok', data: JSON.parse(Buffer.concat(chunks).toString('utf8')) };
+  } catch {
+    return { kind: 'err', read: { kind: 'format', directory, url } };
+  }
+}
+
+export async function readAkCouncils(ctx: RunContext): Promise<DirectoryRead> {
+  const { key: directory, url, boroughMayorsUrl, cityMayorsUrl } = AK_COUNCILS;
+  if (!akCouncilPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  const councils = await fetchAkLayer(ctx, url);
+  if (councils.kind === 'err') return councils.read;
+  const boroughMayors = await fetchAkLayer(ctx, boroughMayorsUrl);
+  if (boroughMayors.kind === 'err') return boroughMayors.read;
+  const cityMayors = await fetchAkLayer(ctx, cityMayorsUrl);
+  if (cityMayors.kind === 'err') return cityMayors.read;
+  const rows = akDirectoryRows(
+    {
+      councils: councils.data,
+      boroughMayors: boroughMayors.data,
+      cityMayors: cityMayors.data,
+    },
+    ctx.today,
+  );
   if (!rows?.length) return { kind: 'format', directory, url };
   return {
     kind: 'ok',
     directory,
     rows,
-    counts: countsOf(rows, 1, 0, 0),
+    counts: countsOf(rows, 3, 0, 0),
     refused: [],
     failed: [],
     unreadLines: [],

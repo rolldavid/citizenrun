@@ -9,3 +9,5 @@ export * as adultsOnlyFixtures from './view-models/adults-only.fixtures';
 export * as agreementsFixtures from './view-models/agreements.fixtures';
 export * as stateUnavailableFixtures from './view-models/state-unavailable.fixtures';
 export * as suspendedFixtures from './view-models/suspended.fixtures';
+// The sheet loads on demand, so the feature's index does not name it.
+export { AgreementsScreenView } from './screens/agreements-screen';

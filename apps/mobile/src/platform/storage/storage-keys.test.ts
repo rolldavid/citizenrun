@@ -2,6 +2,8 @@ import { LIMITS, NUDGE_IDS } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import { readSessionPersonWith } from '@/lib/session-generation';
+
 import { createStorageCore } from './core';
 import {
   APP_BAR_RETURN_DAYS,
@@ -28,6 +30,8 @@ describe('storage keys', () => {
       'nudge:dismissed:<nudge id>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
+      'session.ending',
+      'session.epoch',
       'share.waiting',
       'theme',
     ]);
@@ -42,6 +46,8 @@ describe('storage keys', () => {
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
       | 'appBar.closedAt'
+      | 'session.epoch'
+      | 'session.ending'
     >();
   });
 
@@ -99,7 +105,9 @@ describe('storage keys', () => {
   });
 
   it('a message draft needs a conversation id', () => {
-    const draft = { text: 'fixture draft', savedAt: NOW.toISOString() };
+    const held = { text: 'fixture draft', savedAt: NOW.toISOString() };
+    const draft = { owner: CONVERSATION_ID, value: held };
+    readSessionPersonWith(() => ({ id: CONVERSATION_ID, signedInAt: NOW.toISOString() }));
     const core = createStorageCore();
     const dropped = core.load(
       'persistent',
@@ -116,7 +124,8 @@ describe('storage keys', () => {
       `draft:message:${CONVERSATION_ID.toUpperCase()}`,
       'draft:message:',
     ]);
-    expect(core.get(`draft:message:${CONVERSATION_ID}`, NOW)).toEqual(draft);
+    expect(core.get(`draft:message:${CONVERSATION_ID}`, NOW)).toEqual(held);
+    readSessionPersonWith(() => null);
     expect(isStorageKey(`draft:message:${CONVERSATION_ID}`)).toBe(true);
     expect(isStorageKey('draft:message:abc')).toBe(false);
     expect(isStorageKey(`draft:message:${CONVERSATION_ID}:x`)).toBe(false);
@@ -199,6 +208,34 @@ describe('storage keys', () => {
     expect(rule.isExpired(waiting, after(3_600_000))).toBe(false);
     expect(rule.isExpired(waiting, after(3_600_001))).toBe(true);
     expect(rule.isExpired(waiting, after(-1))).toBe(true);
+  });
+
+  it('the marks of the session hold a random id and the moment of a sign-in, nothing of a person', () => {
+    const { 'session.epoch': epoch, 'session.ending': ending } = STORAGE_KEY_RULES;
+    for (const rule of [epoch, ending]) {
+      expect(rule.scope).toBe('persistent');
+      expect(rule.userData).toBe(false);
+    }
+    const mark = '0-17-4294967295-3';
+    for (const id of [mark, null]) {
+      expect(epoch.isValid({ id, signedInAt: NOW.toISOString() })).toBe(true);
+      expect(epoch.isValid({ id, signedInAt: null })).toBe(true);
+    }
+    for (const value of [
+      CONVERSATION_ID,
+      { id: 'x', signedInAt: null },
+      { id: CONVERSATION_ID, signedInAt: null },
+      { id: mark, signedInAt: 'today' },
+      { id: mark },
+      null,
+    ]) {
+      expect(epoch.isValid(value)).toBe(false);
+    }
+    expect(ending.isValid({ signedInAt: NOW.toISOString() })).toBe(true);
+    expect(ending.isValid({ signedInAt: null })).toBe(true);
+    for (const value of [{}, { signedInAt: 'today' }, null, NOW.toISOString()]) {
+      expect(ending.isValid(value)).toBe(false);
+    }
   });
 
   it('the other keys are written as they are', () => {

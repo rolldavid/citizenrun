@@ -100,7 +100,7 @@ describe('South Dakota Blue Book', () => {
     expect(southDakotaOfficeTitle('Oglala Lakota County', 'Treasurer')).toBeNull();
     expect(southDakotaOfficeTitle('Todd County', 'Auditor')).toBeNull();
   });
-  it('rejects incomplete pages, duplicate offices and unsafe or ambiguous names', () => {
+  it('drops individual unsafe or ambiguous cells and rejects incomplete pages or duplicate offices', () => {
     for (const text of [
       'Vacant Office',
       'Taylor Sample 555',
@@ -111,14 +111,21 @@ describe('South Dakota Blue Book', () => {
     ]) {
       const doc = pages();
       doc[324]?.push(item(36, 447, 'Sheriff:'), item(70, 447, text));
-      expect(readSouthDakotaPages(doc, day).kind).toBe('format');
+      const res = readSouthDakotaPages(doc, day);
+      expect(res.kind).toBe('ok');
+      if (res.kind === 'ok') {
+        expect(
+          res.rows.some((r) => r.unit.name === 'Aurora County' && r.officeTitle === 'Sheriff'),
+        ).toBe(false);
+        expect(res.counts.unread).toBe(4);
+      }
     }
     const doc = pages();
     doc[324]?.push(item(36, 447, 'Auditor:'), item(70, 447, 'Casey Example'));
     expect(readSouthDakotaPages(doc, day).kind).toBe('format');
     doc[324] = [];
     expect(readSouthDakotaPages(doc, day).kind).toBe('format');
-    expect(readSouthDakotaPages(pages().slice(0, -1), day).kind).toBe('format');
+    expect(readSouthDakotaPages(pages().slice(0, 332), day).kind).toBe('format');
   });
   it('stops before the next term and rejects a revised file even during the covered period', async () => {
     expect(inSouthDakotaManualPeriod('2025-12-01')).toBe(false);

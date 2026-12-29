@@ -491,4 +491,55 @@ describe('parse', () => {
     expect(result.rows).toHaveLength(6);
     expectNoPersonalData(result.rows);
   });
+
+  it('classifies Wisconsin town caucus nominees as filed spring-election candidates', () => {
+    const wiContext: ParseContext = {
+      ...zzNoticeContext,
+      state: 'WI',
+      today: '2027-01-18',
+      checkedAt: '2027-01-18T15:00:00.000Z',
+      jurisdictions: [
+        { key: 'census:209861', kind: 'township', name: 'Mentor town', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'wi-mentor-town-board',
+          title: 'Town Board Supervisor',
+          jurisdictionKey: 'census:209861',
+          districtKey: 'census:209861',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'wi:2027-04-06:general:wi-mentor-town-board',
+          officeSlug: 'wi-mentor-town-board',
+          date: '2027-04-06',
+          kind: 'general' as const,
+          party: null,
+        },
+      ],
+    };
+    const body = encodeNoticeBody([
+      {
+        office_slug: 'wi-mentor-town-board',
+        name: 'Jordan Fixture',
+        page_url: 'https://townofmentorwi.gov/caucus-meeting-jan-16-at-10am/',
+        page_kind: 'notice',
+        page_title: 'Town of Mentor 2027 Caucus Minutes',
+        election_hint: '2027-04-06',
+      },
+    ]);
+    const result = parseNoticeBody('wi-notices', body, wiContext);
+    expect(result.errors).toBe(0);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]?.row).toMatchObject({
+      name: 'Jordan Fixture',
+      status: 'filed',
+      election_date: '2027-04-06',
+      jurisdiction_text: 'Mentor town',
+    });
+  });
 });

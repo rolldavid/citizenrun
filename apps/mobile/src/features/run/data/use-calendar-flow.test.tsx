@@ -5,7 +5,7 @@ import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { calendar } from '@/platform/calendar';
 import type { CalendarAddOutcome } from '@/platform/calendar';
 import { calendarFake } from '@/test/platform/calendar';
-import { sessionFake } from '@/test/platform/session';
+import { session, sessionFake } from '@/test/platform/session';
 
 import type { RunCalendarEvent } from './calendar-events';
 import type { RunCalendarTexts } from './run-flows.types';
@@ -349,15 +349,17 @@ describe('useCalendarFlow', () => {
   it('adds nothing for a session that ended during the question', async () => {
     setSessionPresence('present');
     calendarFake.scriptPermission('undetermined');
-    vi.spyOn(calendar, 'requestPermission').mockImplementation(() => {
-      setSessionPresence('absent');
+    const ask = vi.spyOn(calendar, 'requestPermission').mockImplementation(() => {
+      void session.endLocal('logout');
       return Promise.resolve('granted');
     });
     const { result } = renderFlow();
     act(() => {
       result.current.onAdd(TEXTS);
     });
+    expect(ask).not.toHaveBeenCalled();
     await waitFor(() => {
+      expect(ask).toHaveBeenCalledTimes(1);
       expect(result.current.status).toBe('idle');
     });
     expect(calendarFake.calls).toEqual([]);

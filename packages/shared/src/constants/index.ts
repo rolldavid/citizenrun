@@ -1,6 +1,7 @@
 export * from './accounts.ts';
 export * from './contact-desks.ts';
 export * from './contact-points.ts';
+export * from './form-choices.ts';
 export * from './geo.ts';
 export * from './no-date.ts';
 export * from './restore-key.ts';

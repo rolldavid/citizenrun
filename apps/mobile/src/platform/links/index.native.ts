@@ -5,6 +5,7 @@ import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
 import { contactTargetUrl } from '@/lib/contact-target';
+import { isEmailAddress } from '@/lib/email-address';
 import { getAppEnv } from '@/lib/env';
 
 import { isIssuedUrlAllowed } from './issued-url';
@@ -19,8 +20,6 @@ type NativeScreenRestart = {
 // null on iOS, which has no such module, and in a build made before it.
 const screenRestart = requireOptionalNativeModule<NativeScreenRestart>('ScreenRestart');
 const ScreenRestartSchema = z.object({ name: z.string(), route: z.string().nullable() });
-
-const EmailSchema = z.email();
 
 async function openUrl(url: string): Promise<OpenOutcome> {
   try {
@@ -51,7 +50,7 @@ export const links: Links = {
     return openUrl(url);
   },
   openMail: async (address) => {
-    if (!EmailSchema.safeParse(address).success) {
+    if (!isEmailAddress(address)) {
       return 'refused';
     }
     return openUrl('mailto:' + address);

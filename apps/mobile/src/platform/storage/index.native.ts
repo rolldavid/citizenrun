@@ -150,8 +150,9 @@ export const storage: AppStorage = {
     return core.get(key, new Date());
   },
   set: (key, value) => {
-    core.set(key, normalized(key, value));
-    changed(key);
+    if (core.set(key, normalized(key, value))) {
+      changed(key);
+    }
   },
   remove: (key) => {
     core.remove(key);
@@ -164,6 +165,17 @@ export const storage: AppStorage = {
       changed(key);
     }
   },
+  dropOthersData: () => {
+    for (const key of core.othersKeys()) {
+      core.remove(key);
+      changed(key);
+    }
+  },
+  // A phone has one window.
+  isSessionElsewhere: () => false,
+  announceSession: () => undefined,
+  lastSignIn: () => null,
+  onSessionChangedElsewhere: () => () => undefined,
   flush: async () => {
     await Promise.resolve(); // lets a write scheduled in this tick join the chain
     await chain;

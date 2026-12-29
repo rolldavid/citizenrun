@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { holdSession } from '@/lib/session-generation';
 import { calendar } from '@/platform/calendar';
 import type { CalendarAddOutcome, CalendarEventInput, CalendarRepeat } from '@/platform/calendar';
-import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 
 import { calendarEventKey } from './calendar-events';
@@ -14,7 +14,6 @@ import type {
   RunCalendarTally,
   RunCalendarTexts,
 } from './run-flows.types';
-import { holdPerson } from './same-person';
 
 type Answer = { status: RunCalendarAnswer; tally: RunCalendarTally };
 type Shown = { status: RunCalendarStatus; said: RunCalendarAnswer; tally: RunCalendarTally };
@@ -87,7 +86,7 @@ export function useCalendarFlow(input: {
         return;
       }
       busy.current = true;
-      const isStillHere = holdPerson(queryClient.get());
+      const isStillHere = holdSession();
       // The words of the last answer stay until the next one comes.
       const wait = (next: 'asking' | 'adding'): void => {
         setShown((shown) => ({ ...shown, status: next }));

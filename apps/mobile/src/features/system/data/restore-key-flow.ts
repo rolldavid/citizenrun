@@ -16,7 +16,7 @@ import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
 import { session } from '@/platform/session';
 
-import { writeMeToCache } from './me';
+import { adoptMe } from './me';
 
 // What the Android restore key does (D-1078). session-restore.ts loads this file only where the
 // platform has such a key, so no web page carries it.
@@ -107,12 +107,17 @@ export async function restoreWithKey(rpId: string): Promise<boolean> {
   if (outcome.kind === 'refused') void restoreKey.clear();
   if (outcome.kind !== 'restored' || outcome.info.token === null) return false;
   try {
-    await session.adopt({ token: outcome.info.token, expiresAt: outcome.info.expiresAt });
+    const { token, expiresAt, me } = outcome.info;
+    await session.adopt({
+      token,
+      expiresAt,
+      person: { id: me.id, signedInAt: me.session.authenticatedAt },
+    });
   } catch {
     void endUntaken(outcome.info.token);
     return false;
   }
-  writeMeToCache(queryClient.get(), outcome.info.me);
+  adoptMe(queryClient.get(), outcome.info.me);
   return true;
 }
 

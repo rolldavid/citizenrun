@@ -632,7 +632,7 @@ describe('Vermont statute pass, statewide', () => {
       ['secretary-of-state', true],
       ['treasurer', false],
       ['auditor-of-accounts', true],
-      ['attorney-general', true],
+      ['attorney-general', false],
       ['teachers-retirement-trustees', true],
       ['municipal-retirement-employee-representatives', true],
     ]);

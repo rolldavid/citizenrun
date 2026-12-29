@@ -4,8 +4,9 @@
 # only to the parties that nominate by primary (K.S.A. 25-3809), the Democratic and Republican parties. A
 # candidate files a notarized declaration of intention with the county election officer and pays no fee
 # (K.S.A. 25-206, 25-208). The county central committee those members form elects its own chair and
-# officers (K.S.A. 25-3801(b), 25-3807, 25-3808), so no other party office is on a ballot. The number of
-# precincts of a county is not stated in any text read, so the entry is a placeholder entry with no count.
+# officers (K.S.A. 25-3801(b), 25-3807, 25-3808); the chair is listed as a county party office with
+# no public ballot election or filing. Each precinct elects two seats per party (one committeeman and
+# one committeewoman, per_precinct: true).
 # No section read states a term in years for the seats or a term start the schema can express (members
 # take office "on the day after the primary election", 25-3801(a)), so both are null. The seat's
 # eligibility is 25-3801(a)'s: the committeeman a man and the committeewoman a woman, each a party
@@ -39,7 +40,11 @@ party_committee:
       title: '{jurisdiction} Precinct Committeeman or Committeewoman'
       seats:
         arrangement: 'at_large'
-        count: null
+        count:
+          value: 2
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
+          citation: 'K.S.A. 25-3801(a)'
         district_count: null
         label_pattern: null
       body_size: null
@@ -87,4 +92,41 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
-      placeholder: true
+      per_precinct: true
+    # County central committee chairperson elected by the precinct committeemen and committeewomen
+    # (K.S.A. 25-3801(b)). No public ballot election or filing.
+    - key: 'county-chair'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'The whole number of precinct committeemen and precinct committeewomen of each political party shall constitute the county central committee of such party. Each county central committee shall organize by electing a chairperson, a vice-chairperson, a secretary and a treasurer.'
+          citation: 'K.S.A. 25-3801(b)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'ks_party_county_chair'
+      track_set: 'ks_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+        quote: 'The whole number of precinct committeemen and precinct committeewomen of each political party shall constitute the county central committee of such party. Each county central committee shall organize by electing a chairperson, a vice-chairperson, a secretary and a treasurer.'
+        citation: 'K.S.A. 25-3801(b)'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

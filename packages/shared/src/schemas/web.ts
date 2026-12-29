@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PAGE_DESCRIPTION_MAX } from '../constants/form-choices.ts';
 import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
 import { PostViewSchema } from './posts.ts';
@@ -21,8 +22,7 @@ export const ReadyzResponseSchema = z
 
 export type ReadyzResponse = z.infer<typeof ReadyzResponseSchema>;
 
-/** The longest description a page's head carries (L-public-page-meta). */
-export const PAGE_DESCRIPTION_MAX = 200;
+export { PAGE_DESCRIPTION_MAX };
 
 /** The head of a page the server fills (L-public-page-meta). */
 export const PublicPageMetaSchema = z

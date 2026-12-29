@@ -692,12 +692,18 @@ describe('Alabama statute pass, county', () => {
       days: null,
       nth_weekday: { n: 2, weekday: 'wed' },
     });
-    // District attorneys and locally set revenue and license commissioners stay null here.
+    // Ala. Code 36-3-3: district attorneys begin on the first Monday after the second Tuesday in January.
+    expect(mergedEntry('district-attorney-circuit-3').term_start?.value).toEqual(
+      firstMonAfterSecondTue,
+    );
+    expect(mergedEntry('district-attorney-circuit-3').term_start?.citation).toBe(
+      'Ala. Code 36-3-3',
+    );
+    // Locally set revenue and license commissioners stay null here.
     for (const key of [
       'revenue-commissioner',
       'license-commissioner',
       'mobile-license-commissioner',
-      'district-attorney-circuit-3',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }

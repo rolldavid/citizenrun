@@ -1354,6 +1354,8 @@ describe('UnitOverrideSchema', () => {
       fips_state: '45',
       fips_county: '027',
     });
+    // Tanana City School District (census:100232) closed July 1, 2024 and merged into Yukon-Koyukuk.
+    expect(byPid6.get('100232')?.exclude).toBe(true);
   });
 });
 
@@ -3394,6 +3396,36 @@ describe('data/precinct-maps.yaml', () => {
     expect(indiana?.expected_count).toBe(5121);
     expect(indiana?.expected_counties).toBe(92);
     expect(indiana?.replaces_2020_vtd).toBe(true);
+    const idaho = precinctMapForState(maps, 'ID');
+    expect(idaho).not.toBeNull();
+    expect(idaho?.state_fips).toBe('16');
+    expect(idaho?.dataset).toBe('id-nyt-2024-precincts');
+    expect(idaho?.format).toBe('geojson_gz');
+    expect(idaho?.geoid_label_delimiter).toBe('-');
+    expect(idaho?.expected_count).toBe(971);
+    expect(idaho?.expected_counties).toBe(44);
+    expect(idaho?.replaces_2020_vtd).toBe(true);
+    const ohio = precinctMapForState(maps, 'OH');
+    expect(ohio).not.toBeNull();
+    expect(ohio?.state_fips).toBe('39');
+    expect(ohio?.dataset).toBe('oh-nyt-2024-precincts');
+    expect(ohio?.format).toBe('geojson_gz');
+    expect(ohio?.geoid_label_delimiter).toBe('-');
+    expect(ohio?.allow_null_geometries).toBe(1);
+    expect(ohio?.expected_count).toBe(8876);
+    expect(ohio?.expected_counties).toBe(88);
+    expect(ohio?.replaces_2020_vtd).toBe(true);
+    const montana = precinctMapForState(maps, 'MT');
+    expect(montana).not.toBeNull();
+    expect(montana?.state_fips).toBe('30');
+    expect(montana?.dataset).toBe('mt-msl-precincts');
+    expect(montana?.format).toBe('arcgis_geojson');
+    expect(montana?.key_field).toBe('NUMBER');
+    expect(montana?.county_field).toBe('COUNTYFP20');
+    expect(montana?.strip_leading_zeros).toBe(true);
+    expect(montana?.expected_count).toBe(728);
+    expect(montana?.expected_counties).toBe(56);
+    expect(montana?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 
@@ -3823,10 +3855,10 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(101);
+    expect(entries).toHaveLength(104);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(79);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(82);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });

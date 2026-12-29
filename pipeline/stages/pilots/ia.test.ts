@@ -340,8 +340,7 @@ describe('Iowa, the merged template', () => {
       ['Altoona city Mayor', 'mayor', 1, false, altoona],
     ]);
 
-    // Schools: a district's board of five; DMACC's nine director districts; Hawkeye on the
-    // merged areas' placeholder entry.
+    // Schools: a district's board of five; DMACC and Hawkeye each with nine director districts.
     expect(rows(capture('schools'), NORTH_LINN)).toEqual([
       [
         'North Linn Community School District Board of Directors',
@@ -360,15 +359,15 @@ describe('Iowa, the merged template', () => {
         `parent_fallback:${DMACC}:district-${String(n)}`,
       ]),
     );
-    expect(rows(capture('schools'), HAWKEYE)).toEqual([
-      [
-        'Hawkeye Community College Board of Directors',
+    expect(rows(capture('schools'), HAWKEYE)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+        `Hawkeye Community College Board of Directors, District ${String(n)}`,
         'community-college-board',
         1,
-        true,
-        `county_approx:${HAWKEYE}`,
-      ],
-    ]);
+        false,
+        `parent_fallback:${HAWKEYE}:district-${String(n)}`,
+      ]),
+    );
 
     // Special districts: the soil and water commissioners, a benefited water district's and a
     // rural improvement zone's trustees; no office where members or landowners elect the board;
@@ -540,9 +539,14 @@ describe('Iowa, the merged template', () => {
         'North Linn Community School District Board of Directors',
       ),
     ).toEqual(ODD_YEARS);
+    // A by-district community college seat without a cited per-district cycle has no contest yet.
     expect(
-      elections(capture('schools'), HAWKEYE, 'Hawkeye Community College Board of Directors'),
-    ).toEqual(ODD_YEARS);
+      elections(
+        capture('schools'),
+        HAWKEYE,
+        'Hawkeye Community College Board of Directors, District 1',
+      ),
+    ).toEqual([]);
     // A special-district placeholder office has no election.
     const [waste] = officesOf(capture('special-districts'), METRO_WASTE);
     expect(electionsOf(capture('special-districts'), waste?.slug ?? '')).toEqual([]);
@@ -712,10 +716,14 @@ describe('Iowa statute pass, merged', () => {
       0,
       null,
     ]);
-    // A placeholder merged area's offices take no power rows (PIPE-expand step 2).
+    // Hawkeye's director districts carry the merged area's statutory powers.
     expect(
-      powersOf(capture('schools'), HAWKEYE, 'Hawkeye Community College Board of Directors'),
-    ).toEqual([]);
+      powersOf(
+        capture('schools'),
+        HAWKEYE,
+        'Hawkeye Community College Board of Directors, District 1',
+      ).map((p) => p[0]),
+    ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
   });
 
   it("special districts: a benefited water district's rates, levy and unpaid trustees", () => {

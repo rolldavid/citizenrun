@@ -466,6 +466,7 @@ describe('IL deadline rules: the cases of the state', () => {
       ['township-supervisor', 'township-board'],
       ['township-trustees', 'township-board'],
       ['township-clerk', 'township-officer'],
+      ['township-assessor-small', 'county-assessor'],
     ] as const) {
       const ref = { ...TOWNSHIP_SUPERVISOR, templateKey, officeTypeId };
       const years = [2023, 2025, 2027, 2028, 2029, 2031, 2033, 2037, 2041, 2045];

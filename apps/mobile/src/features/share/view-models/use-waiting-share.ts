@@ -18,11 +18,20 @@ export function useWaitingShare(): void {
   const presence = useSessionPresence();
   const { me } = useMe();
   const before = useRef(presence);
+  const personId = me?.id ?? null;
+  const lastPerson = useRef<string | null>(null);
   const routeClass = routeClassOf(path);
   const inSignIn = routeClass === 'auth' || routeClass === 'onboarding';
   // While sharing is closed the share waits on, for as long as its words are kept.
   const open = useSharesOpen();
   const landed = me?.onboardingStep === 'done' && open && !inSignIn;
+
+  // The words that stayed in an open window were one person's, and are never another's.
+  useEffect(() => {
+    if (personId === null) return;
+    if (lastPerson.current !== null && lastPerson.current !== personId) resetShareStore();
+    lastPerson.current = personId;
+  }, [personId]);
 
   useEffect(() => {
     const last = before.current;
@@ -30,8 +39,10 @@ export function useWaitingShare(): void {
     switch (presence) {
       case 'absent':
         // A session that ends under the open window asks for the account in it, with the words there.
-        if (last === 'present' && !shareWindow().open) resetShareStore();
-        else followWaiting(inSignIn);
+        if (last === 'present' && !shareWindow().open) {
+          resetShareStore();
+          lastPerson.current = null;
+        } else followWaiting(inSignIn);
         return;
       case 'present': {
         // The share in the open window is not taken from under it.

@@ -1,11 +1,12 @@
 import { BRAND, createI18n, RECORD_NAMESPACES } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { menuCode } from '@/ui/components/account-menu-loader';
 import { InteractionPreview } from '@/ui/components/pressable';
 import { color, radius, rule, size, space } from '@/ui/tokens';
 
@@ -180,6 +181,11 @@ function fills(rail: HTMLElement, theme: 'light' | 'dark' = 'light'): HTMLElemen
 
 // A haptic is dropped when it follows another too closely, so each case starts a minute after the last.
 let clock = Date.UTC(2026, 0, 1);
+
+// As in the app, where the account menu's code is here before the first press.
+beforeAll(async () => {
+  await menuCode.load();
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });

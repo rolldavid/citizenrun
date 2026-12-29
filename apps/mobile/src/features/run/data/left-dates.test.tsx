@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RunHost } from '@/features/run/root';
 import { getI18n } from '@/lib/i18n';
 import { resetNavigationState } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
@@ -14,6 +15,7 @@ import {
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { calendar } from '@/platform/calendar';
+import { session } from '@/platform/session';
 import { calendarFake } from '@/test/platform/calendar';
 import { renderWithProviders } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
@@ -96,10 +98,10 @@ describe("an ended run's dates in the phone's calendar", () => {
   it('are told of when they had to stay', async () => {
     calendarFake.setCapabilities({ updatesSupported: true });
     await mount();
-    await act(() => removeRunDates(RUN));
+    await act(() => removeRunDates(RUN, holdSession()));
     expect(screen.queryByTestId('run.calendar-left')).toBeNull();
     calendarFake.scriptRemoveEvents('left');
-    await act(() => removeRunDates(RUN));
+    await act(() => removeRunDates(RUN, holdSession()));
     expect(screen.getAllByTestId('run.calendar-left')).toHaveLength(1);
     expect(screen.getByTestId('run.calendar-left').textContent).toContain(
       "We couldn't remove every date from your calendar.",
@@ -110,7 +112,7 @@ describe("an ended run's dates in the phone's calendar", () => {
     calendarFake.setCapabilities({ updatesSupported: true });
     await mount();
     calendarFake.scriptRemoveEvents('kept');
-    await act(() => removeRunDates(RUN));
+    await act(() => removeRunDates(RUN, holdSession()));
     expect(screen.getByTestId('run.calendar-left').textContent).toContain(
       'Dates of a run you stopped may still be in your calendar. Delete them there.',
     );
@@ -118,19 +120,42 @@ describe("an ended run's dates in the phone's calendar", () => {
 
   it('are told of on iOS, where they stay', async () => {
     await mount();
-    await act(() => removeRunDates(RUN));
+    await act(() => removeRunDates(RUN, holdSession()));
     expect(screen.queryByTestId('run.calendar-left')).toBeNull();
     calendarFake.scriptRemoveEvents('stays');
-    await act(() => removeRunDates(RUN));
+    await act(() => removeRunDates(RUN, holdSession()));
     expect(screen.getAllByTestId('run.calendar-left')).toHaveLength(1);
     expect(screen.getByTestId('run.calendar-left').textContent).toContain(
       'Dates you added stay in your calendar. Delete them there.',
     );
   });
 
+  it('go after a logout too, and the next person hears nothing of it', async () => {
+    calendarFake.setCapabilities({ updatesSupported: true });
+    await mount();
+    for (const outcome of ['left', 'kept', 'stays'] as const) {
+      calendarFake.scriptRemoveEvents(outcome);
+      const isStillHere = holdSession();
+      let release: () => void = () => undefined;
+      const remove = calendar.removeDeclarationEvents.bind(calendar);
+      vi.spyOn(calendar, 'removeDeclarationEvents').mockImplementationOnce(async (id, signs) => {
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        return remove(id, signs);
+      });
+      const removal = removeRunDates(RUN, isStillHere);
+      await act(() => session.endLocal('logout'));
+      release();
+      await act(() => removal);
+      expect(screen.queryByTestId('run.calendar-left')).toBeNull();
+    }
+    expect(calendarFake.calls.filter(({ op }) => op === 'removeDeclarationEvents')).toHaveLength(3);
+  });
+
   it('are looked for by the words they were added with', async () => {
     const remove = vi.spyOn(calendar, 'removeDeclarationEvents');
-    await removeRunDates(RUN);
+    await removeRunDates(RUN, holdSession());
     const signs = remove.mock.calls[0]?.[1];
     const kinds = ['opens', 'deadline', 'petition', 'election'] as const;
     const date = { date: '2027-01-15', closesTime: null, timezone: null, sourceUrl: null };
