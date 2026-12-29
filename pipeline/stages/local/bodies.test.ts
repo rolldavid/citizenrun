@@ -22,7 +22,9 @@ import {
   bodyFacts,
   bodyOfficeOf,
   canKeepNonLosingIncumbents,
+  cleanBodyMemberName,
   hasPreTermStartBaseline,
+  isUnitDirectionPlaceName,
   linkProof,
   loadStateBodies,
   memberMatchesCertifiedWinner,
@@ -2236,5 +2238,65 @@ describe('post-election undated-page guard', () => {
     });
     expect(retiredOut.members).toEqual([]);
     expect(retiredOut.listed).toHaveLength(5);
+  });
+
+  it('strips trailing election/term labels and glued titles from member names, and holds direction + unit-name placeholders', () => {
+    expect(cleanBodyMemberName('Jane Sample Elected')).toBe('Jane Sample');
+    expect(cleanBodyMemberName('John Sample Appointed')).toBe('John Sample');
+    expect(cleanBodyMemberName('Alex Sample Term ends 2027')).toBe('Alex Sample');
+    expect(cleanBodyMemberName('Dana SampleMayor')).toBe('Dana Sample');
+    expect(cleanBodyMemberName('Morgan SampleBoard Member')).toBe('Morgan Sample');
+    expect(cleanBodyMemberName('Pat SampleCouncilmember')).toBe('Pat Sample');
+    expect(cleanBodyMemberName('Riley SampleTrustee')).toBe('Riley Sample');
+    // Real mixed-case surnames without a trailing title are preserved untouched.
+    expect(cleanBodyMemberName('Avery McDonald')).toBe('Avery McDonald');
+    expect(cleanBodyMemberName('Casey DeVries')).toBe('Casey DeVries');
+
+    // Direction + distinctive unit-name place names are held rather than treated as people.
+    expect(isUnitDirectionPlaceName('North Kitsap', ['Kitsap County'])).toBe(true);
+    expect(isUnitDirectionPlaceName('South Kitsap', ['Kitsap County Board of Commissioners'])).toBe(
+      true,
+    );
+    expect(isUnitDirectionPlaceName('Central Kitsap', ['Kitsap County'])).toBe(true);
+    expect(isUnitDirectionPlaceName('North Sample', ['Different County'])).toBe(false);
+    expect(isUnitDirectionPlaceName('North West', ['North County'])).toBe(false);
+    expect(isUnitDirectionPlaceName('Avery Kitsap', ['Kitsap County'])).toBe(false);
+
+    // End-to-end check through bodyFacts: cleaned member names are placed; direction+unit names are held.
+    const kitsapUnit = 'census:530350';
+    const kitsapUrl = 'https://www.kitsap-fixture.example.gov/board';
+    const kitsapBody = body(
+      kitsapUnit,
+      ['county-commission'],
+      'Kitsap County Board',
+      'https://www.kitsap-fixture.example.gov/',
+      [{ url: kitsapUrl, role: 'members' }],
+    );
+    const kitsapOffice = office(
+      'wa-kitsap-fixture-board',
+      kitsapUnit,
+      'county-commission',
+      'Kitsap County Board of Commissioners',
+      5,
+    );
+    const kitsapPage = stored(
+      kitsapUrl,
+      `<main><h1>Kitsap County Board</h1><table>
+        <tr><th>Name</th><th>Title</th></tr>
+        <tr><td>North Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>South Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>Central Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>Jordan SampleCommissioner</td><td>Commissioner</td></tr>
+        <tr><td>Taylor Sample Elected</td><td>Commissioner</td></tr>
+      </table></main>`,
+    );
+    const kitsapOut = bodyFacts({
+      bodies: [kitsapBody],
+      offices: [kitsapOffice],
+      pages: new Map([[kitsapUrl, kitsapPage]]),
+      today: TODAY,
+    });
+    expect(kitsapOut.members.map((m) => m.name)).toEqual(['Jordan Sample', 'Taylor Sample']);
+    expect(kitsapOut.counts['members_place_name_held']).toBe(3);
   });
 });

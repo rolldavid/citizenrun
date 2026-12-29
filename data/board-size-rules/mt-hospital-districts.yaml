@@ -1,0 +1,26 @@
+# Verified board sizes for Montana public hospital districts (MCA 7-34-2115 allows 3 or 5 trustees)
+# from official county Elected Boards directories.
+schema_version: 1
+sources:
+  - url: https://www.madisoncountymt.gov/467/Madison-Valley-Hospital
+    quote: 'Madison Valley Hospital ... Members serve 3-year terms.'
+  - url: https://www.madisoncountymt.gov/468/Ruby-Valley-Medical-Center
+    quote: 'Ruby Valley Medical Center ... Members serve 3-year terms.'
+sizes:
+  - state: MT
+    unit_key: census:206798
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Madison County Elected Boards (Hospital Boards) lists 5 board members serving 3-year terms for Madison Valley Hospital District (within MCA 7-34-2115 legal sizes 3 or 5)'
+    grade: A
+  - state: MT
+    unit_key: census:130085
+    office_type_id: hospital-district-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Madison County Elected Boards (Hospital Boards) lists 5 board members serving 3-year terms for Ruby Valley Hospital District (within MCA 7-34-2115 legal sizes 3 or 5)'
+    grade: A
+removals: []

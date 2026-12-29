@@ -675,7 +675,7 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
         localUnits,
         'MI',
       ),
-    ).toMatchObject({ key: 'MI|census:940005|city-officer|all' });
+    ).toMatchObject({ key: 'MI|census:940005|city-officer|all|clerk' });
     expect(
       placeGroup(
         {
@@ -823,7 +823,7 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
       key: 'OR|census:950002|mayor|all',
     });
     expect(placeOr('CITY OF RIVERPORT AUDITOR')).toMatchObject({
-      key: 'OR|census:950002|city-officer|all',
+      key: 'OR|census:950002|city-officer|all|auditor',
     });
     expect(placeOr('RIVERPORT COMMUNITY COLLEGE DISTRICT ZONE 3')).toMatchObject({
       key: 'OR|census:950003|community-college-board|all',

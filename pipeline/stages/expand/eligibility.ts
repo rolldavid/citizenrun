@@ -1,6 +1,7 @@
 // An office's eligibility list (PIPE-expand step 2, B-offices): the template entry's own
-// eligibility and job restrictions, with the state's common rules for the kinds the entry does not
-// set. Pure; imports nothing from the stage module.
+// eligibility and job restrictions, with the state's common rules for kinds the entry does not
+// set — and for `other`, keeping every shared rule unless an entry item matches its quote or value
+// or marks `replaces_common`. Pure; imports nothing from the stage module.
 import { EligibilityItemSchema } from '@citizenrun/shared';
 import type { EligibilityItem } from '@citizenrun/shared';
 import { citedConfidence } from '../../templates/output.ts';
@@ -48,10 +49,11 @@ function toItem(item: GroundedEligibility): EligibilityItem {
 }
 
 /**
- * The office's eligibility: entry items, common items for kinds the entry does not set, then job
- * restrictions, ordered by kind (min_age, residency, registered_voter, party_member,
- * outside_employment_ban, resign_to_run, other), entry before common within a kind. Throws
- * EligibilityTooLongError above 30 items. Pure.
+ * The office's eligibility: entry items, common items for kinds the entry does not set (and for
+ * `other`, every common item unless an entry or job-restriction `other` item has the same quote or
+ * value, or explicitly sets `replaces_common`), then job restrictions, ordered by kind (min_age,
+ * residency, registered_voter, party_member, outside_employment_ban, resign_to_run, other), entry
+ * before common within a kind. Throws EligibilityTooLongError above 30 items. Pure.
  */
 export function mergeEligibility(input: {
   entry: readonly GroundedEligibility[];
@@ -59,12 +61,33 @@ export function mergeEligibility(input: {
   common: readonly GroundedEligibility[];
   officeKey: string;
 }): EligibilityItem[] {
-  const entryKinds = new Set([...input.entry, ...input.jobRestrictions].map((item) => item.kind));
-  const merged = [
-    ...input.entry,
-    ...input.common.filter((item) => !entryKinds.has(item.kind)),
-    ...input.jobRestrictions,
-  ];
+  const own = [...input.entry, ...input.jobRestrictions];
+  const entryKinds = new Set(own.map((item) => item.kind));
+  const ownOther = own.filter((item) => item.kind === 'other');
+  const replacesAllCommonOther = ownOther.some((item) => item.replaces_common === true);
+  const replacedCommonOtherKeys = new Set<string>(
+    ownOther.flatMap((item) => (Array.isArray(item.replaces_common) ? item.replaces_common : [])),
+  );
+  const ownOtherQuotes = new Set(ownOther.map((item) => item.quote));
+  const ownOtherValues = new Set(ownOther.map((item) => item.value));
+
+  const keepCommon = (item: GroundedEligibility): boolean => {
+    if (item.kind !== 'other') {
+      return !entryKinds.has(item.kind);
+    }
+    if (replacesAllCommonOther) {
+      return false;
+    }
+    if (ownOtherQuotes.has(item.quote) || ownOtherValues.has(item.value)) {
+      return false;
+    }
+    if (replacedCommonOtherKeys.has(item.value) || replacedCommonOtherKeys.has(item.citation)) {
+      return false;
+    }
+    return true;
+  };
+
+  const merged = [...input.entry, ...input.common.filter(keepCommon), ...input.jobRestrictions];
   if (merged.length > MAX_ELIGIBILITY_ITEMS) {
     throw new EligibilityTooLongError(input.officeKey, merged.length);
   }

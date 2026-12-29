@@ -87,3 +87,61 @@
   successor_pid6: '163950'
   source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
   reason: Nineveh Township (Johnson County, IN) merged with Hensley Township into Southern Johnson Township effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
+
+# Census-inactive units proven active by official state or county records.
+- pid6: '170934'
+  active: true
+  source_url: https://www.tuxedogov.org/1253/Town-Board
+  reason: The Census listing marks the Town of Tuxedo (Orange County, NY) inactive, but the New York State local government directory, tuxedogov.org, and the Town Board minutes of January 14, 2026 show an active town government electing a supervisor, four council members, town clerk, highway superintendent, and two town justices.
+- pid6: '104775'
+  active: true
+  source_url: https://www.allencounty.org/_files/ugd/33822c_94ee2724170f4768be000459e975c163.pdf
+  reason: Cottage Grove Township (Allen County, KS) is marked inactive in the Census listing, but Allen County's official township officers directory lists sitting officers alongside its 2024 township vote.
+- pid6: '164930'
+  active: true
+  source_url: https://AtchisonCountyKS.org/DocumentCenter/View/3891/2026-Emergency-Contact-and-Board-Information-UPDATED
+  reason: Walnut Township (Atchison County, KS) is marked inactive in the Census listing, but Atchison County held a November 3, 2026 township clerk contest in addition to its 2024 trustee and treasurer contests.
+- pid6: '127056'
+  active: true
+  source_url: https://gearycounty.gov/DocumentCenter/View/3025/Township-Contacts
+  reason: Liberty Township (Geary County, KS) is marked inactive in the Census listing, but Geary County held a November 3, 2026 township clerk contest and includes the township in its official contacts list.
+- pid6: '165142'
+  active: true
+  source_url: https://gearycounty.gov/DocumentCenter/View/3025/Township-Contacts
+  reason: Lyon Township (Geary County, KS) is marked inactive in the Census listing, but Geary County held a November 3, 2026 township clerk contest and includes the township in its official contacts list.
+- pid6: '165477'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: Blue Valley Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists it as an operating township board.
+- pid6: '165479'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: Grant Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists sitting township officers.
+- pid6: '165480'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: Green Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists sitting township officers.
+- pid6: '190281'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: Lincoln Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists sitting township officers.
+- pid6: '225574'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: St. Clere Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists sitting township officers.
+- pid6: '165488'
+  active: true
+  source_url: https://www.pottcounty.org/DocumentCenter/View/2025
+  reason: Wamego Township (Pottawatomie County, KS) is marked inactive in the Census listing, but Pottawatomie County's official February 24, 2025 township board roster lists sitting township officers.
+- pid6: '104959'
+  active: true
+  reason: Beaver Township (Republic County, KS) is marked inactive in the Census listing, but Republic County held a November 3, 2026 township clerk contest in addition to its 2024 trustee and treasurer contests.
+- pid6: '127174'
+  active: true
+  reason: Grant Township (Republic County, KS) is marked inactive in the Census listing, but Republic County held a November 3, 2026 township clerk contest in addition to its 2024 trustee and treasurer contests.
+- pid6: '165716'
+  active: true
+  reason: Cedar Township (Wilson County, KS) is marked inactive in the Census listing, but Wilson County held a November 3, 2026 township clerk contest in addition to its 2024 township vote.
+- pid6: '185532'
+  active: true
+  reason: Center Township (Wilson County, KS) is marked inactive in the Census listing, but Wilson County held a November 3, 2026 township clerk contest in addition to its 2024 township vote.

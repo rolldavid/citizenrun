@@ -27,7 +27,10 @@ export const NM_OFFICIAL_CSV_BASE = 'https://electionresults.sos.nm.gov/resultsC
  * ahead of the ElectionStats database so official canvass counts supersede earlier totals.
  */
 export const NM_OFFICIAL_EIDS: Readonly<Record<string, number>> = Object.freeze({
+  '2023-11-07': 2858,
+  '2024-04-09': 2877,
   '2025-11-04': 2897,
+  '2026-03-03': 2901,
   '2026-11-03': 2917,
 });
 
@@ -138,7 +141,59 @@ function officialElectionLabel(date: string): string | null {
   if (month === '06' && year % 2 === 0) {
     return 'Primary';
   }
+  if (month === '03') {
+    return 'Municipal Officer Election';
+  }
+  if (month === '04') {
+    return 'Municipal Runoff Election';
+  }
   return null;
+}
+
+/**
+ * Strips the trailing county marker that official Secretary of State CSV exports append to local
+ * and county titles (`Magistrate Judge - Catron - Catron`, `County Sheriff - Bernalillo`,
+ * `City Councilor - Curry - Curry`, `City Councilor - Rio Arriba/Santa Fe`), returning the cleaned
+ * title and the single canonical New Mexico county when one county is named.
+ */
+export function stripOfficialTrailingCounty(raceName: string): {
+  readonly raceName: string;
+  readonly county: string | null;
+} {
+  const trimmed = raceName.trim();
+  const doubled = /^(?<base>.+?)\s+-\s+(?<c1>[A-Za-zÀ-ÿ ]+?)\s+-\s+(?<c2>[A-Za-zÀ-ÿ ]+)$/u.exec(
+    trimmed,
+  );
+  if (
+    doubled?.groups?.['base'] !== undefined &&
+    doubled.groups['c1'] !== undefined &&
+    doubled.groups['c2'] !== undefined
+  ) {
+    const k1 = foldCountyName(doubled.groups['c1']);
+    const k2 = foldCountyName(doubled.groups['c2']);
+    const canonical = NM_COUNTIES.get(k1);
+    if (canonical !== undefined && k1 === k2) {
+      return { raceName: doubled.groups['base'].trim(), county: canonical };
+    }
+  }
+  const multi = /^(?<base>.+?)\s+-\s+(?<c1>[A-Za-zÀ-ÿ ]+?)\/(?<c2>[A-Za-zÀ-ÿ ]+)$/u.exec(trimmed);
+  if (
+    multi?.groups?.['base'] !== undefined &&
+    multi.groups['c1'] !== undefined &&
+    multi.groups['c2'] !== undefined &&
+    NM_COUNTIES.has(foldCountyName(multi.groups['c1'])) &&
+    NM_COUNTIES.has(foldCountyName(multi.groups['c2']))
+  ) {
+    return { raceName: multi.groups['base'].trim(), county: null };
+  }
+  const single = /^(?<base>.+?)\s+-\s+(?<c1>[A-Za-zÀ-ÿ ]+)$/u.exec(trimmed);
+  if (single?.groups?.['base'] !== undefined && single.groups['c1'] !== undefined) {
+    const canonical = NM_COUNTIES.get(foldCountyName(single.groups['c1']));
+    if (canonical !== undefined) {
+      return { raceName: single.groups['base'].trim(), county: canonical };
+    }
+  }
+  return { raceName: trimmed, county: null };
 }
 
 const OFFICIAL_LEGISLATIVE_TITLE =
@@ -485,7 +540,9 @@ export function parseNmOfficialCsv(text: string, date: string): readonly Contest
   for (const contestRows of byContest.values()) {
     const first = contestRows[0];
     if (first === undefined) continue;
-    const raceName = cell(first, 'RaceName');
+    const rawRaceName = cell(first, 'RaceName');
+    const strippedCounty = stripOfficialTrailingCounty(rawRaceName);
+    const raceName = strippedCounty.raceName;
     const areaNum = cell(first, 'AreaNum') || null;
     const areaType = cell(first, 'AreaType');
 
@@ -596,12 +653,16 @@ export function parseNmOfficialCsv(text: string, date: string): readonly Contest
     const rawDistrict = isStatewideArea ? null : areaNum;
     const legislative = normalizeOfficialLegislative(raceName, rawDistrict);
     const magistrate =
-      legislative === null ? parseMagistrateMeta(raceName, rawDistrict, onlyCounty ?? null) : null;
+      legislative === null
+        ? parseMagistrateMeta(raceName, rawDistrict, onlyCounty ?? strippedCounty.county)
+        : null;
     const countyFromArea = OFFICIAL_COUNTY_AREA_TYPE.test(areaType)
       ? (matchNmCountyFromPrefix(areaNum) ?? areaNum)
       : isOfficialCountyRace(raceName)
-        ? (matchNmCountyFromPrefix(areaNum) ?? matchNmCountyFromPrefix(raceName))
-        : null;
+        ? (strippedCounty.county ??
+          matchNmCountyFromPrefix(areaNum) ??
+          matchNmCountyFromPrefix(raceName))
+        : strippedCounty.county;
     const jurisdiction =
       counties.size === 1 && onlyCounty !== undefined
         ? onlyCounty
@@ -643,7 +704,23 @@ export function parseNmOfficialCsv(text: string, date: string): readonly Contest
         magnitude: voteFor,
       });
     }
-    tallies.push(contest.tally(SOURCE_ID, jurisdiction));
+    const tally = contest.tally(SOURCE_ID, jurisdiction);
+    // Rio Rancho's March 3, 2026 mayoral race went to an April 14 runoff because no candidate
+    // won a majority; hold the winner so the first-round leader (45%) is never seated from it.
+    if (
+      date === '2026-03-03' &&
+      /^mayor$/iu.test(contestName) &&
+      areaNum !== null &&
+      /\brio\s+rancho\b/iu.test(areaNum)
+    ) {
+      const totalVotes = tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+      const leadVotes = Math.max(0, ...tally.candidates.map((c) => c.votes));
+      if (totalVotes === 0 || leadVotes * 2 <= totalVotes) {
+        tallies.push({ ...tally, holdWinner: true });
+        continue;
+      }
+    }
+    tallies.push(tally);
   }
   return mergeSharedMagistrateDivisions(tallies);
 }
@@ -886,7 +963,12 @@ export const nmResults: StateResultsSource = {
   resolver: 'inventory',
   // No certified label of the database is recorded.
   certifiedLabel: null,
-  parserVersion: 2,
+  parserVersion: 3,
+
+  expectedExportUrls(date: string): readonly string[] {
+    const eid = NM_OFFICIAL_EIDS[date];
+    return eid === undefined ? [] : [nmOfficialCsvUrl(eid)];
+  },
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const events = await runEvents(ctx);
@@ -903,18 +985,28 @@ export const nmResults: StateResultsSource = {
   ): Promise<StoredExport | null> {
     const officialEid = NM_OFFICIAL_EIDS[date];
     if (officialEid !== undefined) {
+      const officialUrl = nmOfficialCsvUrl(officialEid);
       const officialStored = await downloadExport(ctx, nmResults, {
         date,
-        url: nmOfficialCsvUrl(officialEid),
+        url: officialUrl,
         fileName: `official-results-${String(officialEid)}.csv`,
         previous,
       });
       if (officialStored !== null) {
         const raw = await ctx.bucket.getBytes(officialStored.objectKey);
-        const header = raw === null ? null : firstCsvHeader(decodeText(raw));
-        if (header !== null && isNmOfficialCsvHeader(header)) {
-          return officialStored;
+        const text = raw === null ? null : decodeText(raw);
+        const header = text === null ? null : firstCsvHeader(text);
+        if (text !== null && header !== null && isNmOfficialCsvHeader(header)) {
+          const officialCount = parseNmOfficialCsv(text, date).length;
+          if (officialCount > 0) {
+            return officialStored;
+          }
         }
+      }
+      // If we already hold an earlier stored copy for this date and the official download was
+      // unavailable or empty, keep the stored copy rather than asking the rate-limited database.
+      if (previous !== null) {
+        return null;
       }
     }
     const events = await runEvents(ctx);

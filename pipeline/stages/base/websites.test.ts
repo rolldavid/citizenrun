@@ -699,4 +699,70 @@ describe('website discovery', () => {
     expect(sites.get('123701')?.url).toBe('https://www.santarosa.edu/');
     expect(counters.get('website_discovered:ipeds')).toBe(2);
   });
+
+  it('uses strict site identity to save district sites refused by bare name matching and block wrong-state lookalikes', async () => {
+    const waterDistrict: DiscoveryUnit = {
+      pid6: '996001',
+      name: 'Oak Valley Municipal Utility District',
+      kind: 'special_district',
+      city: 'Fixtureville',
+      county: 'Fixture County',
+      zip: '43001',
+      feature: null,
+      listed: false,
+    };
+    const ohCity: DiscoveryUnit = {
+      pid6: '996002',
+      name: 'Cedarburg city',
+      kind: 'city',
+      city: 'Cedarburg',
+      county: 'Fixture County',
+      zip: '43002',
+      feature: { layer: 'place', geoid: '3900002' },
+      listed: false,
+    };
+    const { result, counters } = run(
+      {
+        state: 'OH',
+        units: [waterDistrict, ohCity],
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            {
+              domain: 'oakvalleywateroh.gov',
+              domainType: 'Special District',
+              organization: 'Oak Valley Municipal Utility District',
+              city: 'Fixtureville',
+              state: 'OH',
+            },
+            {
+              domain: 'cedarburgtx.gov',
+              domainType: 'City',
+              organization: 'City of Cedarburg',
+              city: 'Cedarburg',
+              state: 'OH',
+            },
+          ],
+        },
+      },
+      {
+        'https://oakvalleywateroh.gov': {
+          verdict: { kind: 'valid', website: 'https://oakvalleywateroh.gov/' },
+          // Bare namesUnit fails ("Oak Valley Water Services" lacks "Municipal Utility District"),
+          // but confirmSiteIdentity accepts via core name + ZIP (Proof B).
+          html: '<html><head><title>Oak Valley Water Services</title></head><body><h1>Oak Valley</h1><p>123 Main St, Fixtureville, OH 43001</p></body></html>',
+        },
+        'https://cedarburgtx.gov': {
+          verdict: { kind: 'valid', website: 'https://cedarburgtx.gov/' },
+          // Bare namesUnit matches "Cedarburg", but confirmSiteIdentity refuses wrong state title.
+          html: '<html><head><title>City of Cedarburg, TX</title></head><body><h1>City of Cedarburg</h1><p>Cedarburg, TX 75001</p></body></html>',
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('996001')?.url).toBe('https://oakvalleywateroh.gov/');
+    expect(sites.get('996002')).toBeNull();
+    expect(counters.get('website_discovered:dotgov')).toBe(1);
+    expect(counters.get('website_discovery_unconfirmed')).toBe(1);
+  });
 });

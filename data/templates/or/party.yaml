@@ -105,11 +105,13 @@ party_committee:
           quote: 'An otherwise qualified person who will attain the age of 18 years after the deadline for filing a declaration of candidacy for the office of precinct committeeperson and on or before the date of the primary election, and who is registered as a member of the major political party not later than 180 days before the date of the primary election, is eligible to file a declaration of candidacy for the office of precinct committeeperson, to be listed on the ballot and to be elected to the office, including by write-in votes'
           citation: 'ORS 248.017(1)'
         - kind: 'other'
+          replaces_common: true
           value: 'holds office as precinct committeeperson in no more than one precinct'
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
           quote: 'A person may not hold office as precinct committeeperson in more than one precinct.'
           citation: 'ORS 248.015(1)'
         - kind: 'other'
+          replaces_common: true
           value: 'a person who becomes a United States citizen from 251 days before the primary to the filing deadline, and is registered as a member of the party by that deadline, may file and be elected'
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html'
           quote: 'An otherwise qualified person who becomes a United States citizen during the period beginning 251 days before the date of the primary election and ending on the deadline for filing a declaration of candidacy for the office of precinct committeeperson, and who is registered as a member of the major political party on or before the deadline for filing a declaration of candidacy for the office of precinct committeeperson, is eligible to file a declaration of candidacy for the office of precinct committeeperson, to be listed on the ballot and to be elected to the office, including by write-in votes.'

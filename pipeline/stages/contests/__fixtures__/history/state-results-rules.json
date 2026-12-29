@@ -149,7 +149,7 @@
       "district_text": null,
       "jurisdiction_text": "York",
       "county_fips": "42133",
-      "key": "PA|census:940021|city-officer|all"
+      "key": "PA|census:940021|city-officer|all|tax-collector"
     },
     {
       "state": "PA",
@@ -209,7 +209,7 @@
       "district_text": null,
       "jurisdiction_text": "Fayette",
       "county_fips": "42051",
-      "key": "PA|census:940023|city-officer|all"
+      "key": "PA|census:940023|city-officer|all|tax-collector"
     },
     {
       "state": "PA",
@@ -409,7 +409,7 @@
       "district_text": null,
       "jurisdiction_text": "DuPage",
       "county_fips": "17043",
-      "key": "IL|census:940032|city-officer|all"
+      "key": "IL|census:940032|city-officer|all|clerk"
     },
     {
       "state": "IL",
@@ -419,7 +419,7 @@
       "district_text": null,
       "jurisdiction_text": "McHenry",
       "county_fips": "17111",
-      "key": "IL|census:940033|city-officer|all"
+      "key": "IL|census:940033|city-officer|all|clerk"
     },
     {
       "state": "IL",
@@ -559,7 +559,7 @@
       "district_text": null,
       "jurisdiction_text": "City of Crowley",
       "county_fips": "22001",
-      "key": "LA|census:940071|city-officer|all"
+      "key": "LA|census:940071|city-officer|all|chief-of-police"
     },
     {
       "state": "LA",
@@ -839,7 +839,7 @@
       "district_text": null,
       "jurisdiction_text": "City of Crowley",
       "county_fips": "22001",
-      "key": "LA|census:940071|city-officer|all"
+      "key": "LA|census:940071|city-officer|all|city-marshal"
     },
     {
       "state": "IA",
@@ -1019,7 +1019,7 @@
       "district_text": null,
       "jurisdiction_text": "Phillips County",
       "county_fips": "20147",
-      "key": "KS|census:940124|city-officer|all"
+      "key": "KS|census:940124|city-officer|all|treasurer"
     },
     {
       "state": "KS",

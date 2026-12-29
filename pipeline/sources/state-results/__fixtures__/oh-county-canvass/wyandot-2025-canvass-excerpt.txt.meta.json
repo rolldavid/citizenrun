@@ -1,0 +1,11 @@
+{
+  "url": "https://www.boe.ohio.gov/wyandot/c/elecres/20251104results.pdf",
+  "fetchedAt": "2026-12-27T13:31:30.000Z",
+  "sha256": "5fe0d51563d065979d1213f1581466c9dc752dbfea0806fbfba6228387a2c0ae",
+  "contentType": "text/plain",
+  "originalSha256": "84b381f4ed15135a6a1a96c1f2751d941e80cd7b3a6fe1010b99823cda5c0189",
+  "transformations": [
+    "extracted reading-order text lines from pages 1,2,3,4,5,10,11 of the official PDF with unpdf",
+    "normalized line endings to LF; source contains only public ballot names and vote totals with no personal contact info"
+  ]
+}

@@ -2140,7 +2140,7 @@ government_types:
           source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
           quote: beginning on the first city council meeting following their election
           citation: City of Thornton candidate page
-        schedule: co_muni_unanchored
+        schedule: co_muni_city
         track_set: co_muni_charter
         partisan: null
         powers:
@@ -2223,6 +2223,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.thorntonco.gov/government/mayor-council/elections-voter-information'
+          quote: 'with one Councilmember elected from each of the four wards every two years and the Mayor elected every four years'
+          citation: 'City of Thornton, Elections & Voter Information'
       - key: broomfield-mayor
         office_type: mayor
         applies_to:
@@ -2371,7 +2376,7 @@ government_types:
           source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
           quote: 'Councilmembers elected from each of the five (5) wards of the city shall be elected for a four-year term, and can be elected up to three (3) consecutive 4-year terms.'
           citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
-        schedule: co_muni_unanchored
+        schedule: co_muni_city
         track_set: co_muni_charter
         partisan:
           value: false
@@ -2458,6 +2463,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+          quote: 'One councilmember from each ward and the Mayor shall be elected in each regular election'
+          citation: 'City and County of Broomfield, Candidate and Campaign Information'
       - key: pueblo-mayor
         office_type: mayor
         applies_to:

@@ -379,7 +379,7 @@ describe('South Carolina courts part', () => {
   });
 
   it('certification follows the county canvass', () => {
-    // The Thursday after the primary and the runoff, the Friday after the general.
+    // The Thursday after the primary and the runoff, the Saturday after the general (§ 7-17-20).
     const at = (contest: ContestRef) => rules.certificationDate({ office: probate, contest });
     expect(at({ date: '2026-06-09', kind: 'primary', party: 'democratic' })?.value).toBe(
       '2026-06-11',
@@ -388,8 +388,8 @@ describe('South Carolina courts part', () => {
       '2026-06-25',
     );
     const general = at({ date: '2026-11-03', kind: 'general', party: null });
-    expect(general?.value).toBe('2026-11-06');
-    expect(general?.citation.citation).toBe('S.C. Code § 7-17-10');
+    expect(general?.value).toBe('2026-11-07');
+    expect(general?.citation.citation).toBe('S.C. Code § 7-17-20');
     expect(at({ date: '2016-11-08', kind: 'general', party: null })).toBeNull();
   });
 

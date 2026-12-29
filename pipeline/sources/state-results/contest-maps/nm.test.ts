@@ -336,8 +336,13 @@ describe('New Mexico results contest map', () => {
       party: null,
       electionKey: null,
     });
-    // Landowner seats are not collapsed onto the regular supervisor office.
-    expect(resolve('Soil-Water Supervisor Landowner')).toBeNull();
+    // Landowner seats resolve onto the SWCD board of supervisors office.
+    expect(resolve('Soil-Water Supervisor Landowner')).toEqual({
+      officeSlug: 'nm-ciudad-swcd',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
   });
 
   it('places City/Town/Village mayors, compound school districts, community colleges, and special districts', () => {
@@ -734,5 +739,282 @@ describe('New Mexico results contest map', () => {
     // Official CSV U.S. Representative with DISTRICT 02 and county-prefixed row office.
     expect(mk('UNITED STATES REPRESENTATIVE', 'DISTRICT 02')).toBe('nm-us-house-2');
     expect(mk('Bernalillo County Clerk', null, 'Bernalillo')).toBe('nm-bernalillo-clerk');
+  });
+
+  it('places official NM local file labels for schools, colleges, cities, SWCDs, water, hospital, and flood control', () => {
+    const officialParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        {
+          key: 'census:350101',
+          kind: 'school_district',
+          name: 'Dora Consolidated Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350102',
+          kind: 'school_district',
+          name: 'Los Lunas Public Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350103',
+          kind: 'school_district',
+          name: 'Truth or Consequences Municipal Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350104',
+          kind: 'school_district',
+          name: 'Belen Consolidated Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350105',
+          kind: 'school_district',
+          name: 'Luna Community College',
+          parentKey: 'state:NM',
+        },
+        { key: 'census:350201', kind: 'city', name: 'Deming city', parentKey: 'state:NM' },
+        { key: 'census:350202', kind: 'city', name: 'Mosquero village', parentKey: 'state:NM' },
+        { key: 'census:350203', kind: 'city', name: 'Alamogordo city', parentKey: 'state:NM' },
+        { key: 'census:350204', kind: 'city', name: 'Clovis city', parentKey: 'state:NM' },
+        { key: 'census:350205', kind: 'city', name: 'Tucumcari city', parentKey: 'state:NM' },
+        { key: 'census:350206', kind: 'city', name: 'Rio Rancho city', parentKey: 'state:NM' },
+        {
+          key: 'census:350301',
+          kind: 'special_district',
+          name: 'DeBaca County Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350302',
+          kind: 'special_district',
+          name: 'Ute Creek Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350303',
+          kind: 'special_district',
+          name: 'Southern Sandoval County Arroyo Flood Control Authority',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350304',
+          kind: 'special_district',
+          name: 'Roosevelt County Special Hospital District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350305',
+          kind: 'special_district',
+          name: 'Eldorado Area Water and Sanitation District',
+          parentKey: 'state:NM',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-dora-school',
+          title: 'Dora Consolidated Schools Board of Education',
+          jurisdictionKey: 'census:350101',
+          districtKey: 'tiger:unsd:3500780',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-los-lunas-school-3',
+          title: 'Los Lunas Public Schools Board of Education, District 3',
+          jurisdictionKey: 'census:350102',
+          districtKey: 'parent_fallback:census:350102:district-3',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-torc-school',
+          title: 'Truth or Consequences Municipal Schools Board of Education',
+          jurisdictionKey: 'census:350103',
+          districtKey: 'tiger:unsd:3502610',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-belen-school-2',
+          title: 'Belen Consolidated Schools Board of Education, District 2',
+          jurisdictionKey: 'census:350104',
+          districtKey: 'parent_fallback:census:350104:district-2',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-luna-cc-4',
+          title: 'Luna Community College Board, District 4',
+          jurisdictionKey: 'census:350105',
+          districtKey: 'parent_fallback:census:350105:district-4',
+          officeTypeId: 'community-college-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-deming-council',
+          title: 'Deming city Governing Body',
+          jurisdictionKey: 'census:350201',
+          districtKey: 'tiger:place:3520270',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-mosquero-mayor',
+          title: 'Mosquero village Mayor',
+          jurisdictionKey: 'census:350202',
+          districtKey: 'tiger:place:3550300',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-alamogordo-council',
+          title: 'Alamogordo city Governing Body',
+          jurisdictionKey: 'census:350203',
+          districtKey: 'tiger:place:3501780',
+          officeTypeId: 'city-council',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-clovis-council',
+          title: 'Clovis city Governing Body',
+          jurisdictionKey: 'census:350204',
+          districtKey: 'tiger:place:3516420',
+          officeTypeId: 'city-council',
+          seats: 8,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-tucumcari-council',
+          title: 'Tucumcari city Governing Body',
+          jurisdictionKey: 'census:350205',
+          districtKey: 'tiger:place:3579840',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-rio-rancho-council-2',
+          title: 'Rio Rancho city City Council, District 2',
+          jurisdictionKey: 'census:350206',
+          districtKey: 'parent_fallback:census:350206:district-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-debaca-swcd',
+          title: 'DeBaca County Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350301',
+          districtKey: 'census:350301',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-ute-creek-swcd',
+          title: 'Ute Creek Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350302',
+          districtKey: 'census:350302',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-sscafca',
+          title: 'Southern Sandoval County Arroyo Flood Control Authority Board of Directors',
+          jurisdictionKey: 'census:350303',
+          districtKey: 'census:350303',
+          officeTypeId: 'special-district-other',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-roosevelt-hospital',
+          title: 'Roosevelt County Special Hospital District Board of Trustees',
+          jurisdictionKey: 'census:350304',
+          districtKey: 'census:350304',
+          officeTypeId: 'hospital-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-eldorado-water',
+          title: 'Eldorado Area Water and Sanitation District Board of Directors',
+          jurisdictionKey: 'census:350305',
+          districtKey: 'census:350305',
+          officeTypeId: 'water-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    const mkOff = (
+      office_text: string,
+      district_text: string | null,
+      jurisdiction_text: string | null = null,
+    ) =>
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text,
+          jurisdiction_text,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2025-11-04',
+          source_url: 'https://electionresults.sos.nm.gov/resultsCSV.aspx?eid=2897',
+        },
+        officialParse,
+      );
+
+    // Schools: non-division school numbers (Dora 60-1), ED DIST 6nn, aliases (T or C), LUNA vs LOS LUNAS.
+    expect(mkOff('SCHOOL BOARD MEMBER', 'DORA 60-1')).toBe('nm-dora-school');
+    expect(mkOff('SCHOOL BOARD MEMBER', 'T OR C SCHOOL DIST')).toBe('nm-torc-school');
+    expect(mkOff('SCHOOL BOARD MEMBER', 'BELEN ED DIST 602')).toBe('nm-belen-school-2');
+    expect(mkOff('SCHOOL BOARD MEMBER', 'LOS LUNAS 3')).toBe('nm-los-lunas-school-3');
+    // LUNA (Community College) must never cross-match LOS LUNAS Schools.
+    expect(mkOff('SCHOOL BOARD MEMBER', 'LUNA 3')).toBeNull();
+    expect(mkOff('COLLEGE BOARD MEMBER', 'LUNA COMM COLL DIST 4')).toBe('nm-luna-cc-4');
+
+    // Cities: 3-digit codes, ALAMO CITY, CITY COMM DIST (Curry/Quay), at-large fallback vs strict Rio Rancho.
+    expect(mkOff('MAYOR', '031 MOSQUERO')).toBe('nm-mosquero-mayor');
+    expect(mkOff('CITY COUNCILOR', '113 DEMING DISTRICT 2')).toBe('nm-deming-council');
+    expect(mkOff('CITY COMMISSIONER', 'ALAMO CITY DIST 3')).toBe('nm-alamogordo-council');
+    expect(mkOff('CITY COMMISSIONER', 'CITY COMM DIST 1', 'Curry')).toBe('nm-clovis-council');
+    expect(mkOff('CITY COMMISSIONER', 'CITY COMM DIST 4', 'Quay')).toBe('nm-tucumcari-council');
+    expect(mkOff('CITY COUNCILOR DISTRICT 2', 'CITY OF RIO RANCHO')).toBe(
+      'nm-rio-rancho-council-2',
+    );
+    expect(mkOff('CITY COUNCILOR DISTRICT 9', 'CITY OF RIO RANCHO')).toBeNull();
+
+    // SWCDs (including landowner + BOARD + Census aliases), flood control, hospital, water/sanitation.
+    expect(mkOff('SOIL & WATER CONSERVATION BOARD', 'DE BACA')).toBe('nm-debaca-swcd');
+    expect(mkOff('SOIL AND WATER SUPERVISOR LANDOWNER', 'UTE CREEK SWCD')).toBe(
+      'nm-ute-creek-swcd',
+    );
+    expect(mkOff('FLOOD CONTROL AUTHORITY DIRECTOR', 'SSCAFCA')).toBe('nm-sscafca');
+    expect(mkOff('SPECIAL HOSPITAL DISTRICT TRUSTEE', 'ROOSEVELT COUNTY HOSPITAL')).toBe(
+      'nm-roosevelt-hospital',
+    );
+    expect(mkOff('WATER AND SANITATION DIRECTOR', 'ELDORADO AREA WSD')).toBe('nm-eldorado-water');
   });
 });

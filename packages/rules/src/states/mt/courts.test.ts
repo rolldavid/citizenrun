@@ -393,7 +393,16 @@ describe('Montana courts part', () => {
         office: chief,
         contest: { date: '2024-11-05', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).toMatchObject({
+      value: '2024-11-19',
+      citation: { citation: 'MCA 13-15-401(1)' },
+    });
+    expect(
+      rules.certificationDate({
+        office: chief,
+        contest: { date: '2026-06-02', kind: 'primary', party: null },
+      })?.value,
+    ).toBe('2026-06-16');
   });
 });
 

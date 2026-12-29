@@ -195,12 +195,25 @@ describe('Wisconsin municipal family', () => {
             ['choose_ballot_line', null],
             ['collect_signatures', 'petition_due'],
             ['prepare_declaration', 'closes_on'],
+            ['register_committee', 'closes_on'],
             ['pay_filing_fee', 'closes_on'],
             ['file_paperwork', 'closes_on'],
             ['confirm_on_ballot', null],
           ]);
         }
       }
+      const papersReg = papers?.steps.find((s) => s.id === 'register_committee');
+      expect(papersReg?.formKinds).toEqual(['finance_registration']);
+      expect(papersReg?.note?.ruleCitation).toBe('Wis. Stat. 8.10(5), 8.30(2)');
+      expect(papersReg?.note?.sourceUrl).toBe(
+        'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
+      );
+      const caucusReg = caucus?.steps.find((s) => s.id === 'register_committee');
+      expect(caucusReg?.formKinds).toEqual(['finance_registration']);
+      expect(caucusReg?.note?.ruleCitation).toBe('Wis. Stat. 8.05(1)(j)4, 8.30(2)');
+      expect(caucusReg?.note?.sourceUrl).toBe(
+        'https://docs.legis.wisconsin.gov/statutes/statutes/8/05',
+      );
       // A city, village or town office takes no party or independent paper.
       expect(rules.runPlan(type, 'party_primary', '2025-12-01')).toBeNull();
       expect(rules.runPlan(type, 'independent', '2025-12-01')).toBeNull();

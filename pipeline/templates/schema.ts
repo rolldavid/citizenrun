@@ -35,6 +35,10 @@ export const TemplateEligibilitySchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: text(2000),
   citation: text(300),
+  // Optional: marks that this `other` item restates one or more state `eligibility_common` `other`
+  // rules in other words so `mergeEligibility` does not emit both. `true` suppresses all common
+  // `other` items; an array of strings suppresses common `other` items matching by value or citation.
+  replaces_common: z.union([z.literal(true), z.array(text(300)).min(1)]).optional(),
 });
 
 export const PowerEntrySchema = z.strictObject({
@@ -508,6 +512,13 @@ export const FederalEntrySchema = z.strictObject({
   track_set: z.string().regex(/^[a-z0-9_]+$/),
 });
 
+export const MunicipalCharterEntrySchema = z.strictObject({
+  city: text(120),
+  charter_type: text(100),
+  updated_through: IsoDateSchema.nullable(),
+  charter_url: SafeUrlSchema,
+});
+
 export const StateTemplateSchema = z.strictObject({
   schema_version: z.literal(1),
   state: z.string().regex(/^[A-Z]{2}$/),
@@ -521,6 +532,7 @@ export const StateTemplateSchema = z.strictObject({
       notes: text(300).nullable(),
     }),
   ),
+  municipal_charters: z.array(MunicipalCharterEntrySchema).max(2000).optional(),
   parties_with_primaries: z.array(PartySchema), // empty for top-two, top-four and nonpartisan-only states
   government_types: z.array(GovernmentTypeSchema).min(1),
   statewide: z.array(OfficeEntrySchema), // D-315: the only source of statewide offices
@@ -539,11 +551,12 @@ export const StateTemplateSchema = z.strictObject({
   ),
   special_districts: z.array(SpecialDistrictBlockSchema),
   party_committee: PartyCommitteeSchema,
-  eligibility_common: z.array(TemplateEligibilitySchema), // applies to every office unless an office entry overrides the same kind
+  eligibility_common: z.array(TemplateEligibilitySchema), // applies to every office unless overridden (non-`other` by kind; `other` by matching quote/value or `replaces_common`)
   notes: text(2000).nullable(),
 });
 
 export type StateTemplate = z.infer<typeof StateTemplateSchema>;
+export type MunicipalCharterEntry = z.infer<typeof MunicipalCharterEntrySchema>;
 export type OfficeEntry = z.infer<typeof OfficeEntrySchema>;
 export type GovernmentType = z.infer<typeof GovernmentTypeSchema>;
 export type SpecialDistrictBlock = z.infer<typeof SpecialDistrictBlockSchema>;

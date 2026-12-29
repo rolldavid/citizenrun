@@ -52,9 +52,14 @@ describe('wa-race-list', () => {
     expect(index.totalRows).toBe(1489);
     expect(index.joinedRows).toBe(1282);
 
-    // Landowner-voted diking district 136325 is excluded from the census join table, and Lincoln
-    // Metropolitan Park District No. 1 does not share census:159071 with Park & Recreation Dist 1.
+    // Landowner-voted diking district 136325 is excluded from the census join table, Lexington
+    // Flood Control Zone District stays unjoined under RCW 86.15.050, and Lincoln Metropolitan
+    // Park District No. 1 does not share census:159071 with Park & Recreation Dist 1.
     expect(lookupWaDistrictCensus(index, 'Wahkiakum', 'DIKING DISTRICT 1', 'drain')).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Cowlitz', 'Lexington Flood Control Zone District', 'drain')
+        ?.censusUnitKey ?? null,
+    ).toBeNull();
     expect(
       lookupWaDistrictCensus(index, 'Lincoln', 'Metropolitian Park District No. 1', 'park')
         ?.censusUnitKey,

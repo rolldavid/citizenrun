@@ -238,10 +238,11 @@ describe('NY statewide family', () => {
       ['residency', 'a resident of New York for the five years before the election'],
       ['other', 'a citizen of the United States'],
     ]);
-    // The retired member: the common age, and the entry's own item in place of the common one.
+    // The retired member: the common age and citizenship/residence rule, plus the entry's own rule.
     expect(office(RETIRED_MEMBER).eligibility?.map((e) => [e.kind, e.value])).toEqual([
       ['min_age', '18'],
       ['other', 'a retired member of the retirement system, elected by the retired members'],
+      ['other', 'a citizen of the United States and a resident of New York'],
     ]);
     // The Governor's $250,000 salary is stated in the NYSLRS actuarial assumptions schedule;
     // the Comptroller's $220,000 salary comes from Executive Law § 40(1) as superseded under

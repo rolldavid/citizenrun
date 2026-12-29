@@ -349,4 +349,45 @@ describe('officer-page-extract', () => {
       '2026-09-30',
     );
   });
+
+  it('extracts minutes present/absent roll calls, drops clerks/guests/PII, detects handwriting, and applies annual-meeting replacements', async () => {
+    const {
+      applyAnnualMeetingElectionReplacements,
+      extractMinutesRollCall,
+      isLikelyHandwrittenOrGarbled,
+    } = await import('./officer-page-extract.ts');
+
+    expect(isLikelyHandwrittenOrGarbled('~~~ ||| ### [handwritten]')).toBe(true);
+    expect(isLikelyHandwrittenOrGarbled('Board Members Present: Alex One, Blair Two')).toBe(false);
+
+    const roll = extractMinutesRollCall(`
+      BUDGET HEARING MINUTES - September 14, 2026
+      Members Present: Chair Morgan Reed (402-555-0122), Taylor Brooks, Casey Palmer, Clerk Dana Stone
+      Members Absent: Riley Grant (riley@example.invalid)
+      Also present: Pat Guest, Sam CPA
+      Election: Avery Foster was elected to replace Casey Palmer.
+    `);
+
+    expect(roll.minutesDate).toBe('2026-09-14');
+    expect(roll.presentCount).toBe(3);
+    expect(roll.absentCount).toBe(1);
+    expect(roll.members.map((m) => m.holder.full)).toEqual([
+      'Morgan Reed',
+      'Taylor Brooks',
+      'Casey Palmer',
+      'Riley Grant',
+    ]);
+
+    const replaced = applyAnnualMeetingElectionReplacements(
+      roll.members,
+      'Election: Avery Foster was elected to replace Casey Palmer.',
+    );
+    expect(replaced.replacements).toEqual([{ outgoing: 'Casey Palmer', incoming: 'Avery Foster' }]);
+    expect(replaced.members.map((m) => m.holder.full)).toEqual([
+      'Morgan Reed',
+      'Taylor Brooks',
+      'Avery Foster',
+      'Riley Grant',
+    ]);
+  });
 });

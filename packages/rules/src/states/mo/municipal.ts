@@ -271,6 +271,17 @@ function contests(input: {
       ) {
         return [];
       }
+      // Springfield voters approved a charter amendment in April 2024 extending the mayor's term
+      // to four years beginning with the April 2025 election (next election April 2029); the
+      // April 6, 2027 municipal ballot elects four City Council seats only.
+      if (
+        office.jurisdictionKey === MO_CITY_SPRINGFIELD &&
+        office.officeTypeId === 'mayor' &&
+        year >= 2025 &&
+        (year - 2025) % 4 !== 0
+      ) {
+        return [];
+      }
       return [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)];
     case MO_MUNI_TOWNSHIP:
       return year % 2 === 1 ? [general(generalMunicipalElectionDay(year), TOWNSHIP_YEARS)] : [];
