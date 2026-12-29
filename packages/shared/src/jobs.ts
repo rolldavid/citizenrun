@@ -72,6 +72,9 @@ export const JOB_NAMES = [
   'record-notices.send',
   // D-1087
   'places.overlaps',
+  // The rooms
+  'rooms.sweep-joins',
+  'rooms.reconcile',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -140,6 +143,8 @@ export const JOB_POLICIES = {
   'records.load': 'singleton',
   'record-notices.send': 'singleton',
   'places.overlaps': 'stately',
+  'rooms.sweep-joins': 'stately',
+  'rooms.reconcile': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -401,6 +406,14 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z
     .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
     .strict(),
+  // The chats, by ids only. Membership, block and message are looked at again before anything is told.
+  // A direct conversation became active, with its first message or by the accepted request.
+  z.object({ event: z.literal('chat_started'), conversationId: Id, userId: Id }).strict(),
+  // A follow brought the discussion of its record.
+  z.object({ event: z.literal('discussion_added'), userId: Id, roomId: Id }).strict(),
+  z.object({ event: z.literal('group_invited'), invitationId: Id }).strict(),
+  z.object({ event: z.literal('room_reply'), messageId: Id }).strict(),
+  z.object({ event: z.literal('group_active'), roomId: Id }).strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -624,6 +637,8 @@ export const JOB_PAYLOADS = {
         .nullable(), // body_go_live only
     })
     .strict(),
+  'rooms.sweep-joins': Empty,
+  'rooms.reconcile': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

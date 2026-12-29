@@ -53,6 +53,7 @@ function sample(over: Partial<ExportFile> = {}): ExportFile {
     helpOffersMade: [],
     recordReportsFiled: [],
     repliesWritten: [],
+    rooms: [],
     ...over,
   };
 }

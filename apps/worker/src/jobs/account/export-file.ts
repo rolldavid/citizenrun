@@ -423,11 +423,13 @@ type ConversationSection = Parameters<Parameters<ExportFileWriter['conversations
 
 /**
  * The export's sections J-account.export reads and passes in: the feature's tables, and the
- * conversations it reads through the message-body module, `onPage` called after each page.
+ * conversations it reads through the message-body module, `onPage` called after each page,
+ * and the user's rooms.
  */
 export type FeatureSections = {
   recordReportsFiled: ExportFile['recordReportsFiled'];
   repliesWritten: ExportFile['repliesWritten'];
+  rooms: ExportFile['rooms'];
   conversations: (add: ConversationSection, afterPage: (tx: Tx) => Promise<void>) => Promise<void>;
 };
 
@@ -654,6 +656,7 @@ export async function writeExportFile(
   await out.section('helpOffersMade', candidate.helpOffersMade);
   await out.section('recordReportsFiled', feature.recordReportsFiled);
   await out.section('repliesWritten', feature.repliesWritten);
+  await out.section('rooms', feature.rooms);
   await stopWhenGone(source, db);
   return out.end();
 }

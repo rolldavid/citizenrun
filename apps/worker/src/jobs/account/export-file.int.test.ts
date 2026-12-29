@@ -44,6 +44,7 @@ const NO_FEATURE_ROWS: FeatureSections = {
   recordReportsFiled: [],
   repliesWritten: [],
   conversations: () => Promise.resolve(),
+  rooms: [],
 };
 
 const TEXT = 'Fixture \u00e9 \u6f22\u5b57 \ud83d\uddf3 "quoted" \\ and\nthe next line';

@@ -187,6 +187,21 @@ const SOCIAL_CODE_STATUSES: Record<string, number> = {
   cannot_report_self: 422,
 };
 
+// The rooms' codes.
+const ROOM_CODE_STATUSES: Record<string, number> = {
+  membership_changed: 409,
+  owner_must_transfer: 409,
+  group_full: 409,
+  chat_limit: 409,
+  invitation_closed: 409,
+  invite_not_allowed: 422,
+  attachment_not_allowed: 422,
+  room_read_only: 403,
+  room_restricted: 403,
+  slow_mode: 429,
+  room_paused: 503,
+};
+
 // The repost and message codes: status, developer message and `errors:` text, written out by hand.
 const MESSAGE_CODES: Record<string, { status: number; message: string; text: string }> = {
   cannot_message_self: {
@@ -552,12 +567,19 @@ describe('error registry', () => {
           ...Object.keys(MODEL_ADMIN_CODES),
           ...Object.keys(SOCIAL_CODE_STATUSES),
           ...Object.keys(MESSAGE_CODES),
+          ...Object.keys(ROOM_CODE_STATUSES),
           ...Object.keys(FEED_CODE_STATUSES),
           ...Object.keys(ADMIN_MODERATION_CODES),
           ...Object.keys(CANDIDATE_ADMIN_CODE_STATUSES),
         ]),
       ].sort(),
     );
+  });
+
+  it('the codes of the rooms have their statuses', () => {
+    for (const [code, status] of Object.entries(ROOM_CODE_STATUSES)) {
+      expect(ERROR_CODES[code as ErrorCode].status, code).toBe(status);
+    }
   });
 
   it('the run and notification codes have their statuses', () => {

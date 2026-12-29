@@ -313,6 +313,23 @@ export const RATE_LIMIT_POLICIES = {
   'messages.unread': [{ subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' }], // E-MSG-12
   'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }], // E-MSG-02, E-MSG-05
   'messages.write': [{ subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' }], // E-MSG-06, E-MSG-07, E-MSG-08, E-MSG-09, E-MSG-10, E-MSG-11
+  // A room id cannot be guessed and shows a visitor a name only, so it is in no budget of the civic data.
+  'rooms.read': [
+    { subject: 'user', action: 'roomr', limit: 240, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'room_door',
+      limit: 60,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
+  'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
+  'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+  'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
+  'chats.unread': [{ subject: 'user', action: 'chatu', limit: 60, window: '1m', store: 'db' }],
   'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }], // E-WS-01, after authentication
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [

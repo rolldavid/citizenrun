@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { OfficeCandidateViewSchema } from './civic.ts';
 import { pageSchema } from './common.ts';
+import { FollowChatSchema } from './discussions.ts';
 
 // The request and response schemas of the `offices` area.
 
@@ -94,9 +95,12 @@ export const CandidacyViewPageSchema = pageSchema(OfficeCandidateViewSchema, 'Ca
 
 export type CandidacyViewPage = z.infer<typeof CandidacyViewPageSchema>;
 
-/** The answer of follow and unfollow (E-OFF-04, E-OFF-05). */
+/**
+ * The answer of follow and unfollow (E-OFF-04, E-OFF-05). `chat` is the viewer's own state in the
+ * office's discussion; it is missing when that could not be read.
+ */
 export const OfficeFollowStateSchema = z
-  .object({ following: z.boolean() })
+  .object({ following: z.boolean(), chat: FollowChatSchema.optional() })
   .meta({ id: 'OfficeFollowState' });
 
 export type OfficeFollowState = z.infer<typeof OfficeFollowStateSchema>;

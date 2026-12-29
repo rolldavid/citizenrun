@@ -244,12 +244,13 @@ const EXPLORE_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'explore', li
 const SEARCH_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'search', limit: 120 };
 const ZIP_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'geo_zip', limit: 60 };
 // The reads outside the shared hour: the reference lists, the map's own files, a feed held by its
-// token, and the document.
+// token, the document, and a room's link, which names one public record.
 const OUTSIDE_VISITOR_HOUR: ReadonlySet<string> = new Set([
   'getCalendarFeed',
   'getCoverage',
   'getMapMeta',
   'getOpenApiDocument',
+  'getRoom',
   'listIssues',
   'listOfficeTypes',
 ]);

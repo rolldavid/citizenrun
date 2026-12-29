@@ -1,5 +1,10 @@
 import { authIdentities, sessions, users } from '@citizenrun/db';
-import { captureOsEvents, insertConversation, insertUser } from '@citizenrun/db/testing';
+import {
+  captureOsEvents,
+  insertConversation,
+  insertUser,
+  userOfEvent,
+} from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode, OsEvent } from '@citizenrun/shared';
@@ -438,7 +443,8 @@ describe('POST /v1/auth/apple/notifications live events', () => {
   }
 
   function byUserAndType(events: readonly OsEvent[]): OsEvent[] {
-    return [...events].sort((a, b) => `${a.u}|${a.t}`.localeCompare(`${b.u}|${b.t}`));
+    const key = (event: OsEvent): string => `${userOfEvent(event)}|${event.t}`;
+    return [...events].sort((a, b) => key(a).localeCompare(key(b)));
   }
 
   /** Two other users, each sharing one conversation with `userId`, one of them a request. */

@@ -20,7 +20,7 @@ import { ConcurrentRepeatError, runSendCore } from './send.ts';
 import type { NormalisedMessage, SendPlan } from './send.ts';
 
 // The send core of E-MSG-02 and E-MSG-05 inside one transaction (D-234).
-const ACTIVE: SendPlan = { resulting: 'active', stateChange: null };
+const ACTIVE: SendPlan = { resulting: 'active', created: false, stateChange: null };
 
 let testApp: TestApp;
 let capture: OsEventCapture;

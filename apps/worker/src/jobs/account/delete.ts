@@ -13,7 +13,11 @@ import {
   postTags,
   posts,
   rateLimits,
+  handOnOneGroup,
+  releaseMemberships,
   reservedHandles,
+  roomInvitations,
+  roomJoinIntents,
   suggestions,
   uploads,
   users,
@@ -28,7 +32,7 @@ import {
   incomingUserPrefix,
   postPrefix,
 } from '@citizenrun/shared/storage';
-import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { listKeys } from '../../lib/bucket-ops.ts';
@@ -687,6 +691,34 @@ async function deleteConversationObjects(
   return objects;
 }
 
+/** Memberships given back in one transaction. */
+const ROOM_BATCH = 500;
+
+// The user's rooms: what still waits to be joined first, then the memberships in batches, each of
+// which frees its seat with its row, so a cascade never leaves a room counting somebody who is gone.
+// An account that is going comes into no room, so a second run finds nothing.
+async function leaveRooms(ctx: JobContext, userId: string): Promise<number> {
+  // index: room_join_intents_pkey
+  await ctx.db.delete(roomJoinIntents).where(eq(roomJoinIntents.userId, userId));
+  // index: room_invitations_inviter, room_invitations_invitee_all
+  await ctx.db
+    .delete(roomInvitations)
+    .where(or(eq(roomInvitations.inviterId, userId), eq(roomInvitations.inviteeId, userId)));
+  // Before the memberships go: a group goes on under somebody else, or is closed with nobody left.
+  while (await ctx.db.transaction((tx) => handOnOneGroup(tx, userId, ctx.now()))) {
+    await checkpoint(ctx);
+  }
+  let left = 0;
+  for (;;) {
+    const gone = await ctx.db.transaction((tx) => releaseMemberships(tx, userId, ROOM_BATCH));
+    if (gone === 0) {
+      return left;
+    }
+    left += gone;
+    await checkpoint(ctx);
+  }
+}
+
 // Step 7: holds the handle for HANDLE_HOLD_DAYS by its keyed hash.
 async function reserveHandle(ctx: JobContext, handle: string | null): Promise<number> {
   if (handle === null) {
@@ -838,6 +870,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const rows = await deleteUnreferencedRows(ctx, userId, user.email, hold);
     await checkpoint(ctx);
 
+    const roomsLeft = await leaveRooms(ctx, userId);
     const profile = await clearClaimedProfile(ctx, userId);
     await checkpoint(ctx);
 
@@ -878,6 +911,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       sharedCardsCleared: rows.sharedCardsCleared,
       personMergesCleared: rows.personMergesCleared,
       claimedProfileCleared: profile === null ? 0 : 1,
+      roomsLeft,
       objects,
       conversationObjectsDeleted,
       personObjectsDeleted,

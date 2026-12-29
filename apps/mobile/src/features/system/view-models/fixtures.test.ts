@@ -39,12 +39,12 @@ describe('the system fixtures', () => {
     expect(rootFixtures.rootSignedIn.shell).toMatchObject({
       signedIn: true,
       mode: 'app',
-      active: 'home',
+      active: 'explore',
     });
     expect(rootFixtures.rootSignedInAccount.shell).toMatchObject({
       signedIn: true,
       mode: 'app',
-      active: 'home',
+      active: 'explore',
       viewer: 'account',
       account: { name: 'Carol Wynn', handle: 'carol_wynn', image: null },
     });

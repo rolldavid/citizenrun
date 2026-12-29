@@ -152,6 +152,7 @@ describe('J-account.export', () => {
       'recordReportsFiled',
       'repliesWritten',
       'reportsFiled',
+      'rooms',
       'signInMethods',
     ]);
     expect(file.account.id).toBe(kind.user.id);
@@ -192,6 +193,23 @@ describe('J-account.export', () => {
         updatedAt: clock.now().toISOString(),
       },
     ]);
+    // The user's own rooms, the one they left without its name: its person has no page.
+    const at = clock.now().toISOString();
+    const own = { joinedAt: at, muted: false };
+    expect(file.rooms).toHaveLength(3);
+    expect(file.rooms).toEqual(
+      expect.arrayContaining([
+        {
+          ...own,
+          kind: 'discussion',
+          title: expect.any(String) as string,
+          role: 'member',
+          leftAt: null,
+        },
+        { ...own, kind: 'discussion', title: null, role: 'member', leftAt: at },
+        { ...own, kind: 'group', title: 'Fixture group one', role: 'owner', leftAt: null },
+      ]),
+    );
     expect(file.repliesWritten[0]?.body).toContain(marker());
     expect(lines('account.exported')).toEqual([
       expect.objectContaining({ bytes: new TextEncoder().encode(text ?? '').length }),

@@ -39,6 +39,7 @@ import {
   uploads,
   userDistricts,
   users,
+  roomMembers,
 } from '@citizenrun/db';
 import type { AuthIdentityRow, Db, Tx } from '@citizenrun/db';
 import {
@@ -160,6 +161,13 @@ const COVERED: readonly string[] = [
   'conversations',
   'conversation_members',
   'messages',
+  // Taken out by their own step before the user row; the fill-in keeps its row without its starter.
+  'room_members',
+  'room_seats',
+  'room_sanctions',
+  'room_invitations',
+  'room_join_intents',
+  'room_backfills',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -277,6 +285,10 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
   survey_counts: 'monthly tallies with no user id',
+  rooms: 'a room names a public record or a group, and nobody who is in it',
+  room_messages:
+    'the switch for sending in rooms stays off until deletion clears what a user wrote; the sender column is cleared by its foreign key',
+  chat_attachments: 'no code writes an attachment; it goes with its message',
 };
 
 function testKeys(): KeyRing {
@@ -763,6 +775,7 @@ describe('J-account.delete', () => {
         postTagsOfUser: 1,
         moderationFlags: 4,
         sharedCardsCleared: 1,
+        roomsLeft: 3,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         // The user's photo and its thumbnail, and the other user's blocked original.
         conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,
@@ -800,6 +813,26 @@ describe('J-account.delete', () => {
         },
       ]),
     );
+    // Every room the user was in counts them no more, and the other user is still where they were.
+    const seats = await getTestDb().execute<{ kind: string; counted: number; active: number }>(
+      sql`select r.kind, s.active_count as counted,
+                 (select count(*)::int from room_members m
+                  where m.room_id = r.id and m.status = 'active') as active
+          from rooms r join room_seats s on s.room_id = r.id order by r.kind, s.active_count`,
+      'objects',
+    );
+    expect(seats).toEqual([
+      { kind: 'discussion', counted: 0, active: 0 },
+      { kind: 'discussion', counted: 1, active: 1 },
+      { kind: 'group', counted: 1, active: 1 },
+      { kind: 'group', counted: 1, active: 1 },
+    ]);
+    // The group the user made goes on under the member who is left in it.
+    const owners = await getTestDb()
+      .select({ userId: roomMembers.userId })
+      .from(roomMembers)
+      .where(eq(roomMembers.role, 'owner'));
+    expect(owners).toEqual([{ userId: kind.other.id }, { userId: kind.other.id }]);
     // Only a suspended account leaves a ban.
     expect(await bansStored()).toEqual([]);
     // The user's claims and help offers, made and received, went with the user row; the merge

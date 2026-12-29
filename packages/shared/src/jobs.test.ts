@@ -149,6 +149,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'score.offices': { scope: 'all', reason: 'nightly' },
   'tiles.prewarm': { reason: 'score' },
   'places.overlaps': {},
+  'rooms.sweep-joins': {},
+  'rooms.reconcile': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -679,11 +681,13 @@ describe('the job list', () => {
     expect(JOB_PAYLOADS['records.poll'].safeParse({ x: 1 }).success).toBe(false);
     // The two names arrive with their handlers, after the money, record report and data operations
     // names; the go-live notice job follows them with its own handler.
-    expect(JOB_NAMES.slice(-4)).toEqual([
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('records.poll'))).toEqual([
       'records.poll',
       'records.load',
       'record-notices.send',
       'places.overlaps',
+      'rooms.sweep-joins',
+      'rooms.reconcile',
     ]);
   });
 
@@ -779,6 +783,8 @@ describe('the job list', () => {
       'records.load',
       'record-notices.send',
       'places.overlaps',
+      'rooms.sweep-joins',
+      'rooms.reconcile',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');
@@ -1246,7 +1252,29 @@ describe('the notification vocabularies', () => {
       'new_money',
       'government_ends',
       'office_news',
+      'chat_started',
+      'discussion_added',
+      'group_invited',
+      'room_reply',
+      'group_active',
     ]);
+  });
+
+  it('the chat events hold ids and nothing else', () => {
+    for (const event of [
+      { event: 'chat_started', conversationId: SAMPLE_ID, userId: SAMPLE_ID },
+      { event: 'discussion_added', userId: SAMPLE_ID, roomId: SAMPLE_ID },
+      { event: 'group_invited', invitationId: SAMPLE_ID },
+      { event: 'room_reply', messageId: SAMPLE_ID },
+      { event: 'group_active', roomId: SAMPLE_ID },
+    ]) {
+      expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
+      for (const extra of [{ body: 'text' }, { name: 'A group' }, { count: 1 }]) {
+        expect(NotifyEventSchema.safeParse({ ...event, ...extra }).success, event.event).toBe(
+          false,
+        );
+      }
+    }
   });
 
   it('a push names a notification or a group of one type, for up to ten sessions', () => {

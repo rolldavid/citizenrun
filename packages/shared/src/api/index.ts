@@ -18,6 +18,7 @@ export * from './people/people.ts';
 export * from './posts/posts.ts';
 export * from './records/records.ts';
 export * from './reference/reference.ts';
+export * from './rooms/rooms.ts';
 export * from './run/run.ts';
 export * from './safety/safety.ts';
 export * from './shares/shares.ts';

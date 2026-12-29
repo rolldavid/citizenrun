@@ -75,13 +75,15 @@ export type {
 } from './schemas/explore.ts';
 export * from './schemas/geo.ts';
 export * from './schemas/users.ts';
+export type * from './schemas/follow-user.ts';
 // The candidate journey reads a help offer's shape; the app calls the help endpoints through the client.
 export type { HelpOfferView } from './schemas/help.ts';
 // The shapes of the Campaigns page, as types only.
 export type * from './schemas/campaigns.ts';
 export * from './schemas/run.ts';
 export * from './schemas/notifications.ts';
-// The live-update frames and their constants: the app's socket reads both.
+// The live-update frames and their constants: the app's socket reads both. Those of rooms are on
+// @citizenrun/shared/rooms.
 export * from './schemas/realtime.ts';
 export * from './realtime/index.ts';
 // The admin web build resolves this entry too and reads the admin action names.
@@ -133,6 +135,12 @@ export type * from './schemas/comments.ts';
 export type * from './schemas/user-profile.ts';
 // The message shapes, as types only: the messages screens read them.
 export type * from './schemas/messages.ts';
+// The rooms' shapes, as types only.
+export type * from './schemas/discussions.ts';
+export type * from './schemas/rooms.ts';
+export type * from './schemas/room-messages.ts';
+export type * from './schemas/chats.ts';
+export type * from './schemas/groups.ts';
 export { MESSAGE_BODY_MAX_CODE_POINTS, UNREAD_COUNT_CAP } from './messages/constants.ts';
 // The feed's shapes as types, and its constants: the card models of `@citizenrun/cards` read both.
 export type * from './schemas/feed.ts';
