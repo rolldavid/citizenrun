@@ -14,7 +14,12 @@ import type { CalendarStore, StoredEvent } from './android-store';
 import { androidEventDates } from './dates';
 import { answerOf, asCalendar, asEvent, failed, newTally, outcomeOf } from './device';
 import type { DeviceCalendar, DeviceEvent, EventDetails, ValidInput } from './device';
-import type { CalendarAddOutcome, CalendarEventInput, CalendarRemoveOutcome } from './types';
+import type {
+  CalendarAddOutcome,
+  CalendarEventInput,
+  CalendarRemoveOutcome,
+  CalendarRunSigns,
+} from './types';
 
 // The app's own calendar on Android (D-172). An event is found, surely gone, or not known, and only one
 // that is surely gone is made again or forgotten. A number alone says nothing, since a phone whose
@@ -24,6 +29,8 @@ import type { CalendarAddOutcome, CalendarEventInput, CalendarRemoveOutcome } fr
 const DAY_MS = 86_400_000;
 /** How far from the dates of a plan an event of it is looked for when its id is lost. */
 const SEARCH_DAYS = 120;
+/** The days before and after today in which the dates of any run are. */
+const RUN_DAYS = { before: 400, after: 5 * 366 };
 const LINK_LINE = /^https?:\/\/\S+$/;
 
 /** Ended declarations that could not be written into the store: it was not readable. */
@@ -395,16 +402,84 @@ async function clearEnded(store: CalendarStore): Promise<Set<string>> {
   return theirs;
 }
 
-export async function removeAndroid(declarationId: string): Promise<CalendarRemoveOutcome> {
-  const read = await readCalendarStore();
-  if (read.kind !== 'read') {
-    endedUnwritten.add(declarationId);
+async function hasAccess(): Promise<boolean> {
+  try {
+    return (await answerOf(() => Calendar.getCalendarPermissions())).granted;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deletes the events of a run whose ids are lost, by what they say. Only what is certain goes: an event
+ * whose title no other has. `kept` when something stands that may be of the run.
+ */
+async function removeBySigns(
+  signs: CalendarRunSigns,
+  store: CalendarStore,
+): Promise<'removed' | 'kept'> {
+  try {
+    const calendars = await localCalendars();
+    const calendar =
+      storedCalendar(calendars, store) ??
+      calendars.find(({ source }) => source?.name === signs.ownCalendarName);
+    if (calendar === undefined) {
+      return 'removed';
+    }
+    if (calendar.isVisible === false) {
+      return 'kept'; // the library lists the events of visible calendars only
+    }
+    const now = Date.now();
+    const listed = await answerOf(() =>
+      calendar.listEvents(
+        new Date(now - RUN_DAYS.before * DAY_MS),
+        new Date(now + RUN_DAYS.after * DAY_MS),
+      ),
+    );
+    const known = Object.values(store.events);
+    const unknown = listed.filter(({ id }) => !known.some(({ eventId }) => eventId === id));
+    const marks = [fnv1a32(signs.lastLine)];
+    const ofRun = unknown.filter((event) => {
+      const title = event.title ?? '';
+      return (
+        (signs.titles.includes(title) || title.endsWith(signs.reportTitleEnd)) &&
+        hasSigns(event, { titles: [title], marks })
+      );
+    });
+    // Read before anything is deleted: a deleted event says nothing any more.
+    const titles = [...ofRun, ...known].map(({ title }) => title);
+    const certain = ofRun.filter(
+      ({ title }) => titles.filter((other) => other === title).length === 1,
+    );
+    for (const event of certain) {
+      await answerOf(() => event.delete());
+    }
+    const isAll = certain.length === ofRun.length && (ofRun.length > 0 || unknown.length === 0);
+    return isAll ? 'removed' : 'kept';
+  } catch {
     return 'kept';
   }
-  const { store } = read;
+}
+
+export async function removeAndroid(
+  declarationId: string,
+  signs: CalendarRunSigns,
+): Promise<CalendarRemoveOutcome> {
+  const read = await readCalendarStore();
+  const store = read.kind === 'read' ? read.store : emptyStore();
   if (keysOf(store, declarationId).length === 0) {
-    // Without the ids of an earlier install nobody can tell what that one has added.
-    return store.calendarId === null || store.lostIds ? 'kept' : 'removed';
+    if (store.calendarId !== null && !store.lostIds) {
+      return 'removed'; // every event of the app is known, and none is of this run
+    }
+    if (read.kind !== 'read') {
+      endedUnwritten.add(declarationId);
+    }
+    if (await hasAccess()) {
+      return removeBySigns(signs, store);
+    }
+    // Without an id file and without access nothing was ever added here.
+    const isNew = read.kind === 'read' && store.calendarId === null && !store.lostIds;
+    return isNew ? 'removed' : 'kept';
   }
   if (!store.ended.includes(declarationId)) {
     store.ended.push(declarationId);

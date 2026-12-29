@@ -8,8 +8,7 @@ import { askToRun, endRun, useRunMoment, useRunOffered } from '@/lib/run-request
 import { useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
 
-import { useLeftDates } from '../view-models/use-left-dates';
-import type { LeftDates } from '../view-models/use-left-dates';
+import { isPhoneApp } from '../view-models/is-phone-app';
 
 // Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
 // question, the celebration, the drawings of the offices and all that decides when they stand stay
@@ -18,6 +17,9 @@ const hostCode = onDemand(async () => {
   const { loadRunMomentHost } = await import('./run-moment-loader');
   return loadRunMomentHost();
 });
+
+// What ended runs leave in the phone's calendar.
+const datesCode = onDemand(() => import('./left-dates-host'));
 
 export type RunHostProps = {
   /** The host inside the plan's own sheet, which a phone's system draws over everything at the root. */
@@ -29,7 +31,7 @@ export type RunHostProps = {
  * fetched ahead of the press for a person with an account; a visitor's press opens the sign-up
  * instead. Where it does not arrive the press is let go and a toast offers it again.
  */
-export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | null {
+export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element {
   const { t } = useTranslation(['common', 'errors']);
   const moment = useRunMoment();
   const path = usePathname();
@@ -38,14 +40,9 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
   const present = useSessionPresence() === 'present';
   hostCode.useAhead(offered && present);
 
-  const sayLeft = (left: LeftDates): void => {
-    showToast({
-      kind: 'warning',
-      text: left === 'left' ? t('common:device.calendar.left') : t('common:device.calendar.kept'),
-      testID: 'run.calendar-left',
-    });
-  };
-  useLeftDates(inPlanSheet ? null : sayLeft);
+  // One host for the app, and none on the web, whose calendar the app does not reach.
+  const isDatesHost = !inPlanSheet && isPhoneApp();
+  const dates = datesCode.useParts(isDatesHost);
 
   // The person left before the code was there: nothing opens when they come back.
   useEffect(() => {
@@ -75,5 +72,10 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
     });
   }, [failed, moment, retry, t]);
 
-  return parts === null ? null : <parts.RunMomentHost inPlanSheet={inPlanSheet} />;
+  return (
+    <>
+      {isDatesHost && dates.parts !== null ? <dates.parts.LeftDatesHost /> : null}
+      {parts === null ? null : <parts.RunMomentHost inPlanSheet={inPlanSheet} />}
+    </>
+  );
 }

@@ -144,7 +144,12 @@ describe('the platform fakes', () => {
     calendarFake.scriptPermission('denied');
     calendarFake.scriptAddOutcome({ kind: 'unsupported' });
     calendarFake.scriptSubscribeOutcome('failed');
-    await calendar.removeDeclarationEvents('fixture-declaration');
+    await calendar.removeDeclarationEvents('fixture-declaration', {
+      ownCalendarName: 'Fixture deadlines',
+      titles: ['Fixture deadline'],
+      reportTitleEnd: ' due',
+      lastLine: 'Fixture',
+    });
 
     pdfFake.setRememberSupported(false);
     pdfFake.scriptOutput('failed');

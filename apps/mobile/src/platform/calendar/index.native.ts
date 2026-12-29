@@ -19,6 +19,7 @@ import type {
   CalendarModule,
   CalendarRemoveOutcome,
   CalendarRepeat,
+  CalendarRunSigns,
 } from './types';
 
 // PM-calendar on iOS and Android (D-172), object API only (D-161). Events are all-day and carry no alarm.
@@ -90,13 +91,19 @@ async function addEvents(
   return Platform.OS === 'ios' ? addIos(valid, repeat) : addAndroid(valid, ownCalendarName);
 }
 
-/** Android: deletes this declaration's events; what cannot be deleted now is kept for later. Never rejects. */
-async function removeDeclarationEvents(declarationId: string): Promise<CalendarRemoveOutcome> {
+/**
+ * Android: deletes this declaration's events; what cannot be deleted now is kept for later. iOS cannot,
+ * and nothing can have been added there without access. Never rejects.
+ */
+async function removeDeclarationEvents(
+  declarationId: string,
+  signs: CalendarRunSigns,
+): Promise<CalendarRemoveOutcome> {
   if (Platform.OS !== 'android') {
-    return 'unsupported';
+    return (await getPermission()) === 'granted' ? 'stays' : 'unsupported';
   }
   try {
-    return await inTurn(() => removeAndroid(declarationId));
+    return await inTurn(() => removeAndroid(declarationId, signs));
   } catch {
     return 'left';
   }

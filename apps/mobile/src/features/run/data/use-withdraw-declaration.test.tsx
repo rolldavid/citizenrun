@@ -68,6 +68,7 @@ function renderWithdraw() {
       declarationId: DECLARATION_ID,
       officeId: OFFICE.id,
       officeSlug: OFFICE.slug,
+      office: OFFICE,
       officeHref: OFFICE_HREF,
     }),
   );
@@ -86,12 +87,12 @@ describe('useWithdrawDeclaration', () => {
     const { result, client } = renderWithdraw();
     const seenAtRemoval: { navigations: number; running: boolean | undefined }[] = [];
     const remove = calendar.removeDeclarationEvents.bind(calendar);
-    vi.spyOn(calendar, 'removeDeclarationEvents').mockImplementation((id) => {
+    vi.spyOn(calendar, 'removeDeclarationEvents').mockImplementation((id, signs) => {
       seenAtRemoval.push({
         navigations: routerCalls.length,
         running: cachedViewer(client)?.running,
       });
-      return remove(id);
+      return remove(id, signs);
     });
     act(() => {
       result.current.withdraw();

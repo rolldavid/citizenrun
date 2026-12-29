@@ -93,7 +93,7 @@ function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient)
     if (person !== personOf(client)) {
       unanswered.delete(run.id);
     } else if (!left.some((other) => other.id === run.id)) {
-      void removeRunDates(run.id);
+      void removeRunDates(run);
       if (left.some((other) => other.office.id === run.office.id)) {
         // The person runs for the office again, so it stays as it is.
         unanswered.delete(run.id);
@@ -311,7 +311,7 @@ async function dropOne(
   const code = sent.ok ? null : failureCode(sent.failure);
   if (code === null || code === 'not_found') {
     // The run is over whoever is here by now.
-    void removeRunDates(run.id);
+    void removeRunDates(run);
   }
   let after: readonly DeclarationView[] | null = null;
   if (!sent.ok && mayHaveWorked(sent.failure)) {
@@ -391,7 +391,7 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   );
   if (sent.ok && dropped !== undefined && apiResponseStatus(sent.value) === 201) {
     // The dropped run is over whoever is here by now.
-    void removeRunDates(dropped.id);
+    void removeRunDates(dropped);
   }
   if (!stillThem()) {
     endRun(ask);

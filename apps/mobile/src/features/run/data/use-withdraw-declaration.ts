@@ -9,6 +9,7 @@ import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/quer
 
 import { forgetDeclaration } from './forget-declaration';
 import { removeRunDates } from './left-dates';
+import type { DatedRun } from './left-dates';
 import { holdPerson } from './same-person';
 
 export type WithdrawDeclaration = {
@@ -22,9 +23,11 @@ export function useWithdrawDeclaration(input: {
   declarationId: string;
   officeId: string;
   officeSlug: string;
+  /** The office as the plan names it; null until the plan is read. */
+  office: DatedRun['office'] | null;
   officeHref: Href;
 }): WithdrawDeclaration {
-  const { declarationId, officeId, officeSlug, officeHref } = input;
+  const { declarationId, officeId, officeSlug, office, officeHref } = input;
   const client = useQueryClient();
   const online = useIsOnline();
   const [pending, setPending] = useState(false);
@@ -40,7 +43,7 @@ export function useWithdrawDeclaration(input: {
   }, []);
 
   const withdraw = useCallback(() => {
-    if (!online || inFlight.current) {
+    if (!online || inFlight.current || office === null) {
       return;
     }
     inFlight.current = true;
@@ -59,7 +62,7 @@ export function useWithdrawDeclaration(input: {
         return;
       }
       // The run is over whoever is here now, and its dates go. Nothing waits for the calendar.
-      void removeRunDates(declarationId);
+      void removeRunDates({ id: declarationId, office });
       const isSame = isStillHere();
       if (isSame) {
         forgetDeclaration(client, { declarationId, officeId, officeSlug });
@@ -74,7 +77,7 @@ export function useWithdrawDeclaration(input: {
       dismissTo(officeHref);
     };
     void run();
-  }, [online, client, declarationId, officeId, officeSlug, officeHref]);
+  }, [online, client, declarationId, officeId, officeSlug, office, officeHref]);
 
   return useMemo(() => ({ withdraw, pending, errorCode }), [withdraw, pending, errorCode]);
 }

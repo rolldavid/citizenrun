@@ -49,8 +49,20 @@ export type CalendarRepeat = 'changed' | 'all';
 /**
  * `left`: some events could not be deleted and wait for finishRemovals. `kept`: some may stand that the
  * app cannot tell or cannot delete, because their ids are lost or the person has made them their own.
+ * `stays`: iOS with calendar access, where what was added stays and the app cannot see it.
  */
-export type CalendarRemoveOutcome = 'removed' | 'left' | 'kept' | 'unsupported';
+export type CalendarRemoveOutcome = 'removed' | 'left' | 'kept' | 'stays' | 'unsupported';
+
+/** What the events of a run say in the calendar, by which they are known when their ids are lost. */
+export type CalendarRunSigns = {
+  ownCalendarName: string;
+  /** The titles of its opens, deadline, petition and election. */
+  titles: readonly string[];
+  /** How the title of each of its finance reports ends. */
+  reportTitleEnd: string;
+  /** The line that ends the app's text of every event. */
+  lastLine: string;
+};
 
 export interface CalendarModule {
   /** True on phones (one tap); false on the web. */
@@ -68,8 +80,14 @@ export interface CalendarModule {
     ownCalendarName: string,
     repeat?: CalendarRepeat,
   ): Promise<CalendarAddOutcome>;
-  /** Android: deletes the events it added for this declaration (a withdrawal). iOS and web: nothing. */
-  removeDeclarationEvents(declarationId: string): Promise<CalendarRemoveOutcome>;
+  /**
+   * Android: deletes the events it added for this declaration (a withdrawal), found by `signs` where
+   * their ids are lost. iOS and web: nothing. Never prompts.
+   */
+  removeDeclarationEvents(
+    declarationId: string,
+    signs: CalendarRunSigns,
+  ): Promise<CalendarRemoveOutcome>;
   /** Android: deletes what earlier withdrawals had to leave. iOS and web: nothing. Never prompts and never rejects. */
   finishRemovals(): Promise<void>;
   /** Android: the declarations whose dates the app has in the calendar. Reads no calendar. iOS and web: none. */

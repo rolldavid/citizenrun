@@ -1,8 +1,10 @@
+import type { TFunction } from '@citizenrun/shared';
 import { act, screen, waitFor } from '@testing-library/react';
 import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RunHost } from '@/features/run/root';
+import { getI18n } from '@/lib/i18n';
 import { resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
@@ -11,11 +13,13 @@ import {
 } from '@/lib/view-models/__fixtures__/civic';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { calendar } from '@/platform/calendar';
 import { calendarFake } from '@/test/platform/calendar';
 import { renderWithProviders } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
 
+import { presentCalendarTexts } from '../components/present-run-plan';
 import { removeRunDates } from './left-dates';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -32,6 +36,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const ID = '01890000-0000-7000-8000-000000000391';
 const OTHER = '01890000-0000-7000-8000-000000000392';
+const RUN = { id: ID, office: fixtureOfficeSummary() };
 let stub: ApiStub;
 let show: (state: 'active' | 'background') => void;
 
@@ -53,7 +58,7 @@ afterEach(() => {
   resetNavigationState();
 });
 
-function mount(): void {
+async function mount(): Promise<void> {
   renderWithProviders(
     <>
       <RunHost />
@@ -61,15 +66,17 @@ function mount(): void {
       <ToastHost>{null}</ToastHost>
     </>,
   );
+  // The host is a file of its own.
+  await act(() => import('../screens/left-dates-host').then(() => undefined));
 }
 
 const finished = (): number =>
   calendarFake.calls.filter(({ op }) => op === 'finishRemovals').length;
 
 describe("an ended run's dates in the phone's calendar", () => {
-  it('are taken away when the app opens and each time it is shown again', () => {
+  it('are taken away when the app opens and each time it is shown again', async () => {
     calendarFake.setCapabilities({ updatesSupported: true });
-    mount();
+    await mount();
     expect(finished()).toBe(1);
     act(() => {
       show('background');
@@ -81,18 +88,18 @@ describe("an ended run's dates in the phone's calendar", () => {
     expect(finished()).toBe(2);
   });
 
-  it('are left alone where the app cannot delete them', () => {
-    mount();
+  it('are left alone where the app cannot delete them', async () => {
+    await mount();
     expect(calendarFake.calls).toEqual([]);
   });
 
   it('are told of when they had to stay', async () => {
     calendarFake.setCapabilities({ updatesSupported: true });
-    mount();
-    await act(() => removeRunDates(ID));
+    await mount();
+    await act(() => removeRunDates(RUN));
     expect(screen.queryByTestId('run.calendar-left')).toBeNull();
     calendarFake.scriptRemoveEvents('left');
-    await act(() => removeRunDates(ID));
+    await act(() => removeRunDates(RUN));
     expect(screen.getAllByTestId('run.calendar-left')).toHaveLength(1);
     expect(screen.getByTestId('run.calendar-left').textContent).toContain(
       "We couldn't remove every date from your calendar.",
@@ -101,12 +108,47 @@ describe("an ended run's dates in the phone's calendar", () => {
 
   it('say where they may still be when the app cannot tell', async () => {
     calendarFake.setCapabilities({ updatesSupported: true });
-    mount();
+    await mount();
     calendarFake.scriptRemoveEvents('kept');
-    await act(() => removeRunDates(ID));
+    await act(() => removeRunDates(RUN));
     expect(screen.getByTestId('run.calendar-left').textContent).toContain(
       'Dates of a run you stopped may still be in your calendar. Delete them there.',
     );
+  });
+
+  it('are told of on iOS, where they stay', async () => {
+    await mount();
+    await act(() => removeRunDates(RUN));
+    expect(screen.queryByTestId('run.calendar-left')).toBeNull();
+    calendarFake.scriptRemoveEvents('stays');
+    await act(() => removeRunDates(RUN));
+    expect(screen.getAllByTestId('run.calendar-left')).toHaveLength(1);
+    expect(screen.getByTestId('run.calendar-left').textContent).toContain(
+      'Dates you added stay in your calendar. Delete them there.',
+    );
+  });
+
+  it('are looked for by the words they were added with', async () => {
+    const remove = vi.spyOn(calendar, 'removeDeclarationEvents');
+    await removeRunDates(RUN);
+    const signs = remove.mock.calls[0]?.[1];
+    const kinds = ['opens', 'deadline', 'petition', 'election'] as const;
+    const date = { date: '2027-01-15', closesTime: null, timezone: null, sourceUrl: null };
+    const report = { key: 'a', name: 'Fixture report', disputed: true };
+    const { ownCalendarName, byKey } = presentCalendarTexts(
+      {
+        events: [...kinds.map((kind) => ({ kind, ...date })), { kind: 'report', ...date, report }],
+        officeTitle: RUN.office.title,
+        placeName: RUN.office.jurisdiction.name,
+      },
+      getI18n().t as unknown as TFunction,
+    );
+    expect(signs?.ownCalendarName).toBe(ownCalendarName);
+    expect(signs?.titles).toEqual(kinds.map((kind) => byKey[kind]?.title));
+    expect(byKey['report-a']?.title).toBe(`Fixture report${signs?.reportTitleEnd ?? '?'}`);
+    for (const text of Object.values(byKey)) {
+      expect(text?.notes.split('\n').at(-1)).toBe(signs?.lastLine);
+    }
   });
 
   describe('of a run that ended elsewhere', () => {
@@ -130,7 +172,7 @@ describe("an ended run's dates in the phone's calendar", () => {
 
     it('go once it is known who is here, and only of a run the server names', async () => {
       calendarFake.scriptRunsWithDates([OTHER, ID]);
-      mount();
+      await mount();
       await act(() => Promise.resolve());
       expect(stub.requests).toEqual([]);
       act(() => {
@@ -144,7 +186,7 @@ describe("an ended run's dates in the phone's calendar", () => {
 
     it('go when the app is shown again', async () => {
       setSessionPresence('present');
-      mount();
+      await mount();
       await act(() => Promise.resolve());
       // No dates on the phone, no question to the server.
       expect(stub.requests).toEqual([]);
