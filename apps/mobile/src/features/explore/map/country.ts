@@ -1,12 +1,7 @@
 // MAP-country: the whole country on a map too small for the numbers of the states. The states are drawn
 // from the shapes the app holds, and a press on one means what a press on its number means. Pure:
 // shapes and points in, features and choices out.
-import {
-  REGIONS,
-  WEB_MERCATOR_WORLD_M,
-  lngLatToMercator,
-  mercatorToLngLat,
-} from '@citizenrun/shared';
+import { REGIONS, lngLatToMercator, mercatorToLngLat } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
 import type {
@@ -16,10 +11,11 @@ import type {
   MapGeoJsonFeature,
   MapPadding,
 } from '@/platform/map';
-import { space } from '@/ui/tokens';
+import { mapStyle, space } from '@/ui/tokens';
 
-import { TILE_SIZE, clampZoom, fittedZoom, unionBounds } from './camera';
+import { clampZoom, fittedZoom, metresPerPoint, pointsBetween, unionBounds } from './camera';
 import { COUNTRY_STATES, SMALL_STATES } from './country-states';
+import { LETTERS_FROM } from './layer-ids';
 import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import { NAMES_ALONE_FROM } from './state-names';
 
@@ -50,8 +46,10 @@ const drawnAt = (point: Metres): LngLat => {
   const [lng, lat] = mercatorToLngLat(point);
   return [Math.round(lng * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4];
 };
-/** Under this many points from a shore the press was meant for the land. */
+/** Under this many points from a shore, or from its letters, the press was meant for the state. */
 const BESIDE = space.x3;
+/** A state drawn smaller than this is met by a finger that comes as near to it, whatever lies around it. */
+const SPECK = space.x2;
 
 function ringsOf(path: string, [minX, minY, maxX, maxY]: StateBoxes[string]['bbox']): Metres[][] {
   const unit = Math.max(maxX - minX, maxY - minY) / UNITS;
@@ -120,7 +118,7 @@ export function countryFeatures(states: readonly CountryState[]): MapFeatureColl
 }
 
 /** How far a point lies from a state's shape, in metres of the projection; 0 inside it. */
-function distanceTo(rings: CountryState['rings'], [px, py]: Metres): number {
+function metresTo(rings: CountryState['rings'], [px, py]: Metres): number {
   let within = false;
   let nearest = Infinity;
   for (const ring of rings) {
@@ -147,23 +145,41 @@ export type CountryPress =
   | { kind: 'region'; states: readonly CountryState[]; bounds: LngLatBounds };
 
 /**
- * The state under a press, or the one whose shore it just missed. The small ones lie too close to be
- * told apart: a press on one of them means their region. Null away from the country.
+ * How far a press is from a state, in points: from its shape or from the letters drawn for it, 0 on
+ * the shape itself and never on letters that only reach over another one. Under 0 on a state too small
+ * to be met: it comes before what lies around it.
+ */
+function pointsTo({ code, rings, bounds }: CountryState, at: LngLat, zoom: number): number {
+  const [west, south, east, north] = bounds;
+  const drawn = pointsBetween([west, north], [east, south], zoom);
+  const shape = metresTo(rings, lngLatToMercator(at)) / metresPerPoint(zoom);
+  if (shape < SPECK && Math.max(drawn.x, drawn.y) < SPECK) return shape - SPECK;
+  const letters = COUNTRY_STATES[code]?.letters ?? null;
+  if (letters === null || zoom < letters.from || zoom >= LETTERS_END.to) return shape;
+  const { x, y } = pointsBetween(letters.at, at, zoom);
+  // Two capitals: each as wide as they are high, and half of that above and below their middle.
+  const across = Math.max(Math.abs(x) - mapStyle.stateLettersSize, 0);
+  const down = Math.max(Math.abs(y) - mapStyle.stateLettersSize / 2, 0);
+  return Math.min(shape, Math.max(Math.hypot(across, down), 1));
+}
+
+/**
+ * The state under a press, or the one whose shore or letters it just missed. The small ones lie too
+ * close to be told apart: a press on one of them means their region. Null away from the country.
  */
 export function countryPress(
   states: readonly CountryState[],
   at: LngLat,
   zoom: number,
 ): CountryPress | null {
-  const point = lngLatToMercator(at);
   let found: { state: CountryState; distance: number } | null = null;
   for (const state of states) {
-    const distance = distanceTo(state.rings, point);
+    const distance = pointsTo(state, at, zoom);
     if (found === null || distance < found.distance) found = { state, distance };
   }
   if (found === null) return null;
   const { state, distance } = found;
-  if (distance > (BESIDE * WEB_MERCATOR_WORLD_M) / (TILE_SIZE * 2 ** zoom)) return null;
+  if (distance > BESIDE) return null;
   const small = SMALL_STATES.find((codes) => codes.includes(state.code));
   if (small === undefined) return { kind: 'state', state };
   const region = states.filter(({ code }) => small.includes(code));
@@ -174,9 +190,13 @@ export function countryPress(
 /** How close a region of small states is shown: each has its number there, and no county has one yet. */
 export const REGION_ZOOM = NAMES_ALONE_FROM - 0.01;
 
+/** A map this little too small for the whole country at the first numbers keeps them, and cuts its edge. */
+const NEARLY_FITS = 0.1;
+
 /**
  * How far out the map goes: to the zoom at which the numbers of the states begin, and on a map where
- * the whole country does not fit there, to where it does. `free` is what the controls take.
+ * the whole country does not fit there, to where it does. Not so far that no letters are drawn: a map
+ * too low for them begins at the numbers. `free` is what the controls take.
  */
 export function leastZoomFor(
   area: MapArea,
@@ -184,7 +204,10 @@ export function leastZoomFor(
   free: MapPadding,
 ): number {
   if (area !== 'lower48' || size === null) return MIN_ZOOM;
-  return Math.min(MIN_ZOOM, fittedZoom(REGIONS[area].fit, size, free, MAX_ZOOM) ?? MIN_ZOOM);
+  const fitted = fittedZoom(REGIONS[area].fit, size, free, MAX_ZOOM);
+  if (fitted === null || fitted > MIN_ZOOM - NEARLY_FITS || fitted < LETTERS_FROM[0])
+    return MIN_ZOOM;
+  return fitted;
 }
 
 /** Between these zooms the letters go and then the numbers come, one after the other. */

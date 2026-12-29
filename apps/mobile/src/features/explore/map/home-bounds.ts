@@ -133,12 +133,12 @@ export function sameView(
 /** How far the width of a view may be off that of the map and still be the same map, in points. */
 const SAME_WIDTH = 2;
 
+/** What a map was left at; `country` as in MapViewport. */
+type LastView = { bounds: LngLatBounds; zoom: number; country?: true };
+
 /** Whether a map of this size shows a view of the whole country that a map of another size was left at. */
-function isCountryElsewhere(
-  view: { bounds: LngLatBounds; zoom: number },
-  size: { width: number; height: number },
-): boolean {
-  if (view.zoom >= MIN_ZOOM) return false;
+function isCountryElsewhere(view: LastView, size: { width: number; height: number }): boolean {
+  if (view.zoom >= MIN_ZOOM && view.country !== true) return false;
   const across =
     (mercatorX(view.bounds[2]) - mercatorX(view.bounds[0])) * TILE_SIZE * 2 ** view.zoom;
   return Math.abs(across - size.width) > SAME_WIDTH;
@@ -150,7 +150,7 @@ function isCountryElsewhere(
  * never goes past AUTO_MAX_ZOOM (INV-48).
  */
 export function openingView(input: {
-  last: { bounds: LngLatBounds; zoom: number } | null;
+  last: LastView | null;
   home: LngLatBounds | null;
   area: MapArea;
   size: { width: number; height: number };

@@ -213,6 +213,7 @@ export const explore = {
     viewEmpty: 'We have no {{offices}} in this view yet.',
     viewEmptyFiltered: 'No {{offices}} in this view match your filters.',
     viewNoneShowing: 'No {{offices}} are showing here.',
+    noneShowing: 'No offices are showing here.',
     showAllLevels: 'Show all levels',
     zoomInNotice: 'Zoom in to see offices.',
     offline: 'No connection. The map loads when you are back online.',

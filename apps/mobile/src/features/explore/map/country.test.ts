@@ -5,6 +5,7 @@ import {
   createI18n,
   lngLatToMercator,
   mapThemeTokens,
+  mercatorToLngLat,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
@@ -90,6 +91,7 @@ describe('how far out the map goes', () => {
     ['a large phone', { width: 430, height: 836 }, PHONE, 2.28],
     ['a narrow window', { width: 520, height: 780 }, WIDE, 2.58],
     ['a phone on its side', { width: 844, height: 300 }, paddingOn(300, PHONE), 2.56],
+    ['the narrowest phone', { width: 320, height: 568 }, PHONE, 1.8],
   ])('%s shows the whole country, with air at the sides', (_, size, padding, zoom) => {
     const least = leastZoomFor('lower48', size, padding);
     expect(least).toBeCloseTo(zoom, 1);
@@ -112,6 +114,28 @@ describe('how far out the map goes', () => {
     expect(regionMaxBounds('lower48', size, controlsRoom(padding), MIN_ZOOM)).toEqual(
       regionMaxBounds('lower48', size, controlsRoom(padding)),
     );
+  });
+
+  it.each([
+    [
+      'a common laptop, which has room for nearly all of it',
+      { width: 906, height: 512 },
+      WIDE,
+      2.9,
+      3,
+    ],
+    [
+      'a low window, where neither letters nor numbers would stand',
+      { width: 740, height: 250 },
+      WIDE,
+      0,
+      1.8,
+    ],
+  ])('%s opens where the numbers are', (_, size, padding, from, to) => {
+    const fitted = fittedZoom(REGIONS.lower48.fit, size, padding, MAX_ZOOM);
+    expect(fitted).toBeGreaterThan(from);
+    expect(fitted).toBeLessThan(to);
+    expect(leastZoomFor('lower48', size, padding)).toBe(MIN_ZOOM);
   });
 
   it('no other region goes further out, nor a map with no size', () => {
@@ -329,6 +353,35 @@ describe('what a press means', () => {
     expect(codeAt(-105.0, 54.0)).toBeNull();
     // The same finger is a smaller piece of a closer map.
     expect(codeAt(-79.4, 27.0, 5)).toBeNull();
+  });
+
+  it('the letters of a state are the state, as long as they are drawn', () => {
+    // Florida’s stand in the Gulf, out of reach of its shore.
+    for (const zoom of [2.03, 2.28, 2.99]) expect(codeAt(-84.6, 27.7, zoom)).toBe('FL');
+    expect(codeAt(-84.6, 27.7, 5)).toBeNull();
+    for (const [code, { letters }] of Object.entries(COUNTRY_STATES)) {
+      if (letters === null) continue;
+      expect(codeAt(...letters.at, letters.from), code).toBe(code);
+    }
+    // What lies under the finger comes before letters that only reach there: Illinois, not Indiana.
+    expect(codeAt(-87.9, 39.9)).toBe('IL');
+  });
+
+  it('a finger near the District of Columbia means it, and not the state it stands in', () => {
+    const mercator = lngLatToMercator([-77.02, 38.9]);
+    const scale = (512 * 2 ** 2.28) / 40_075_016.68557849;
+    for (const [x, y] of [
+      [-5, 0],
+      [0, -5],
+      [3, 3],
+      [-3, -3],
+    ] as const) {
+      const [lng, lat] = mercatorToLngLat([mercator[0] + x / scale, mercator[1] + y / scale]);
+      expect(codeAt(lng, lat), `${String(x)}, ${String(y)}`).toEqual(MID_ATLANTIC);
+    }
+    expect(codeAt(-78.6, 37.4)).toBe('VA');
+    // Where it can be told from its neighbours, a press beside it is one on them.
+    expect(codeAt(-77.3, 38.85, 7)).toBe('VA');
   });
 
   it.each([
