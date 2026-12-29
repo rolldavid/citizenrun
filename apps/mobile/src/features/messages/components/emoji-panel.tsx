@@ -168,6 +168,16 @@ export function EmojiPanel({
   const [width, setWidth] = useState(0);
   const rest = useKeepsFocus(true);
   const groups = typeof emojis === 'string' ? [] : emojis;
+  const names: Record<EmojiGroupId, string> = {
+    smileys: t('messages:emoji.group.smileys'),
+    hands: t('messages:emoji.group.hands'),
+    hearts: t('messages:emoji.group.hearts'),
+    civic: t('messages:emoji.group.civic'),
+    places: t('messages:emoji.group.places'),
+    nature: t('messages:emoji.group.nature'),
+    food: t('messages:emoji.group.food'),
+    party: t('messages:emoji.group.party'),
+  };
   const asked = query.trim().toLowerCase();
   const entries =
     asked === ''
@@ -211,7 +221,7 @@ export function EmojiPanel({
         {asked === '' && groups.length > 0 ? (
           <View style={SIDES}>
             <Tabs
-              tabs={groups.map(({ id }) => ({ id, label: t(`messages:emoji.group.${id}`) }))}
+              tabs={groups.map(({ id }) => ({ id, label: names[id] }))}
               active={group}
               onChange={(id) => {
                 setGroup(id as EmojiGroupId); // the tabs are the groups
