@@ -54,6 +54,7 @@ import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
 import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
+import { roomsFill } from './jobs/rooms/fill.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
 import { roomsRefreshAuthor } from './jobs/rooms/refresh-author.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
@@ -102,6 +103,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   roomsSweepJoins,
   roomsReconcile,
   roomsRefreshAuthor,
+  roomsFill,
   notifyEvent,
   notifyPush,
   notifyPushReceipts,

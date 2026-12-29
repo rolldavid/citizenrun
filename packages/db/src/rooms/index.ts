@@ -19,6 +19,8 @@ export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } fro
 export * from './attachment-end.ts';
 export * from './attachments.ts';
 export * from './authors.ts';
+export * from './fill.ts';
+export * from './fill-admin.ts';
 export * from './groups.ts';
 export * from './held.ts';
 export * from './inbox.ts';

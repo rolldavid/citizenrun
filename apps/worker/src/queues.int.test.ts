@@ -259,6 +259,7 @@ describe('the queue registry', () => {
       'rooms.sweep-joins': ['stately', 60, 600, 120, null],
       'rooms.reconcile': ['stately', 300, 3600, 900, null],
       'rooms.refresh-author': ['standard', 30, 600, 900, null],
+      'rooms.fill': ['stately', 30, 600, 300, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.

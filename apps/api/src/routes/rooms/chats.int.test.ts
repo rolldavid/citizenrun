@@ -1,4 +1,12 @@
-import { conversations, roomInvitations, roomMembers, rooms } from '@citizenrun/db';
+import {
+  conversations,
+  roomBackfills,
+  roomInvitations,
+  roomJoinIntents,
+  roomMembers,
+  rooms,
+} from '@citizenrun/db';
+import { insertFollow, insertOffice } from '@citizenrun/db/testing';
 import { ChatsPageSchema, ChatsUnreadSchema, newId } from '@citizenrun/shared';
 import type { ChatThread, ChatsPage, ChatsUnread } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
@@ -112,6 +120,20 @@ describe('the list of chats', () => {
     expect(ids(await chats('?filter=dm'))).toEqual([dm]);
     expect(ids(await chats('?filter=group'))).toEqual([groupId]);
     expect(ids(await chats('?filter=discussion'))).toEqual([roomId]);
+  });
+
+  it('puts who opens it before everybody else while older follows are filled in', async () => {
+    const officeId = (await insertOffice(db())).id;
+    await insertFollow(db(), { followerId: me.id, targetType: 'office', targetId: officeId });
+    await chats();
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
+    await db().insert(roomBackfills).values({ id: newId(), mode: 'run' });
+    await chats('?filter=dm');
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
+    await chats();
+    expect(await db().select().from(roomJoinIntents)).toMatchObject([
+      { userId: me.id, subjectKind: 'office', subjectId: officeId, source: 'fill_in' },
+    ]);
   });
 
   it('reads on without a double or a gap, and says when something moved meanwhile', async () => {

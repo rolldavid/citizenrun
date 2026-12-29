@@ -76,6 +76,7 @@ export const JOB_NAMES = [
   'rooms.sweep-joins',
   'rooms.reconcile',
   'rooms.refresh-author',
+  'rooms.fill',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -147,6 +148,7 @@ export const JOB_POLICIES = {
   'rooms.sweep-joins': 'stately',
   'rooms.reconcile': 'stately',
   'rooms.refresh-author': 'standard',
+  'rooms.fill': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -665,6 +667,7 @@ export const JOB_PAYLOADS = {
   'rooms.reconcile': Empty,
   /** An account whose messages the others see no more, or see again. */
   'rooms.refresh-author': z.object({ userId: Id }).strict(),
+  'rooms.fill': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

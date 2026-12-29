@@ -1,5 +1,6 @@
 import {
   countOpenInvitations,
+  fillFirst,
   readInboxRooms,
   readRoomNames,
   selectRoomExcerpts,
@@ -188,6 +189,9 @@ export async function listChats(
   const { filter, limit } = query;
   const after: Key | null = cursor === null ? null : { t: cursor.t, k: cursor.k, i: cursor.i };
 
+  if (cursor === null && filter === 'all') {
+    await fillFirst(deps.db, { userId: viewerId, now });
+  }
   const rooms =
     filter === 'dm'
       ? []

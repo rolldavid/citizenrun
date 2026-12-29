@@ -2558,6 +2558,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it counts members, and its one log line carries a count only`,
   },
+  'rooms.fill': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; its log lines carry a count and whether there is more`,
+  },
   'rooms.refresh-author': {
     covered: false,
     reason:

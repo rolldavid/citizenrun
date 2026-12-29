@@ -252,6 +252,28 @@ async function write(
   );
 }
 
+/**
+ * What enterDiscussion would find for these people, without a lock and without writing. `enter`: they
+ * would come in, if there is a seat. Null when the subject names nothing.
+ */
+export async function previewDiscussion(
+  tx: Tx,
+  input: Pick<EnterInput, 'subject' | 'userIds' | 'source' | 'now'>,
+): Promise<{
+  states: Map<string, EnterState | 'enter'>;
+  room: { activeCount: number; memberLimit: number } | null;
+} | null> {
+  const found = await look(tx, input.subject, input.userIds, input.now);
+  if (found === null) {
+    return null;
+  }
+  const decided = { source: input.source, joinsOpen: true };
+  return {
+    states: new Map(input.userIds.map((userId) => [userId, decide(found, userId, decided)])),
+    room: found.rooms[0] ?? null,
+  };
+}
+
 /** States after which a waiting join has nothing left to wait for. */
 const FINAL: ReadonlySet<EnterState> = new Set<EnterState>([
   'joined',
