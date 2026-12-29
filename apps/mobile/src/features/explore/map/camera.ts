@@ -474,25 +474,3 @@ export function numbersCentre(
 ): LngLat {
   return zoom - fitted > NEXT_NUMBERS_REACH && point !== null ? point : boundsCentre(bounds);
 }
-
-/**
- * The middle of a state shown at `zoom` in what a map leaves free of it: of its box along a side that
- * fits, else of its people, with no more than a little beside the state in view.
- */
-export function peopleCentre(
-  bounds: LngLatBounds,
-  people: LngLat,
-  zoom: number,
-  free: { width: number; height: number },
-): LngLat {
-  const unit = metresPerPoint(zoom);
-  const [west, south] = lngLatToMercator([bounds[0], bounds[1]]);
-  const [east, north] = lngLatToMercator([bounds[2], bounds[3]]);
-  const [x, y] = lngLatToMercator(people);
-  const along = (at: number, from: number, to: number, points: number): number => {
-    const reach = (points / 2 - mapStyle.edgeRoom) * unit;
-    const [least, most] = [from + reach, to - reach];
-    return least > most ? (from + to) / 2 : Math.min(Math.max(at, least), most);
-  };
-  return mercatorToLngLat([along(x, west, east, free.width), along(y, south, north, free.height)]);
-}

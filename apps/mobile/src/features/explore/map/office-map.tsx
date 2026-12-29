@@ -62,7 +62,6 @@ import {
   noticeRoom,
   numbersCentre,
   numbersZoom,
-  peopleCentre,
   pointsBetween,
   regionAtOpen,
   isWholeIn,
@@ -89,6 +88,7 @@ import {
   countryPress,
   countryStates,
   leastZoomFor,
+  peopleCentre,
   steppedZoom,
   zoomPastChange,
 } from './country';

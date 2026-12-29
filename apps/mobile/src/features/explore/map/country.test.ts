@@ -18,6 +18,7 @@ import {
   fittedZoom,
   isWholeIn,
   paddingOn,
+  pointsBetween,
   regionMaxBounds,
   viewAround,
 } from './camera';
@@ -28,6 +29,7 @@ import {
   countryPress,
   countryStates,
   leastZoomFor,
+  peopleCentre,
   steppedZoom,
   zoomPastChange,
 } from './country';
@@ -401,5 +403,29 @@ describe('what a press means', () => {
     // On the smallest phone the region is close enough for every number of it.
     const zoom = fittedZoom(pressed.bounds, { width: 360, height: 640 }, PHONE, MAX_ZOOM);
     expect(zoom).toBeGreaterThan(4);
+  });
+});
+
+describe('peopleCentre', () => {
+  const SIZE = { width: 336, height: 266 };
+  const CALIFORNIA: LngLatBounds = [-124.41, 32.53, -114.13, 42.01];
+  /** The view of a map of `SIZE` round a point at zoom 5. */
+  const viewOf = (center: LngLat): LngLatBounds =>
+    viewAround(center, 5, SIZE, { top: 0, right: 0, bottom: 0, left: 0 });
+
+  it('is where the people are, along a side that does not fit', () => {
+    const [lng, lat] = peopleCentre(CALIFORNIA, [-119.36, 35.49], 5, SIZE);
+    expect(lng).toBeCloseTo(-119.36, 6);
+    expect(lat).toBeCloseTo(35.49, 6);
+  });
+
+  it('shows no more beside the state than a little, and the middle of what fits', () => {
+    // All its people in one corner.
+    const view = viewOf(peopleCentre(CALIFORNIA, [-117, 32.6], 5, SIZE));
+    const over = pointsBetween([0, 32.53], [0, view[1]], 5).y;
+    expect(over).toBeCloseTo(16, 6);
+    expect(pointsBetween([-114.13, 0], [view[2], 0], 5).x).toBeCloseTo(16, 6);
+    const narrow: LngLatBounds = [-117, 32.53, -114.13, 42.01];
+    expect(peopleCentre(narrow, [-114.2, 36], 5, SIZE)[0]).toBeCloseTo((-117 - 114.13) / 2, 6);
   });
 });
