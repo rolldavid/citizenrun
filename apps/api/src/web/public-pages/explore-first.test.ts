@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Deps } from '../../deps.ts';
 import type * as ExploreGrid from '../../services/explore/explore-grid.ts';
 import { testApiEnv } from '../../testing/env.ts';
@@ -6,6 +6,8 @@ import {
   EXPLORE_FIRST_KEEP_MS,
   EXPLORE_FIRST_RENEW_MS,
   EXPLORE_FIRST_RETRY_MS,
+  EXPLORE_FIRST_STUCK_MS,
+  EXPLORE_FIRST_WAIT_MS,
   exploreFirstSource,
 } from './explore-first.ts';
 
@@ -37,6 +39,23 @@ beforeEach(() => {
   exploreGrid.mockReset();
   warn.mockReset();
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** A list whose reads are answered by hand, in the order they began. */
+function byHand() {
+  type Grid = Awaited<ReturnType<typeof ExploreGrid.exploreGrid>>;
+  const reads: { resolve: (grid: Grid) => void; reject: (error: Error) => void }[] = [];
+  exploreGrid.mockImplementation(
+    () =>
+      new Promise<Grid>((resolve, reject) => {
+        reads.push({ resolve, reject });
+      }),
+  );
+  return reads;
+}
 
 describe('exploreFirstSource', () => {
   it('asks as a visitor who has chosen nothing, and keeps no post', async () => {
@@ -96,6 +115,85 @@ describe('exploreFirstSource', () => {
     expect((await source.get(at(EXPLORE_FIRST_KEEP_MS - 1))).page?.nextCursor).toBe('one');
     expect(await source.get(at(EXPLORE_FIRST_KEEP_MS))).toMatchObject({ page: null, image });
     expect((await source.get(at(EXPLORE_FIRST_KEEP_MS + 1))).page).toBeNull();
+  });
+
+  it('a read that fails late gives no one a page older than five minutes', async () => {
+    const reads = byHand();
+    const source = exploreFirstSource(newDeps(), ENV);
+    const first = source.get(at(0));
+    await vi.waitFor(() => {
+      expect(reads).toHaveLength(1);
+    });
+    reads[0]?.resolve(answer('one'));
+    await first;
+    // It begins while the page is still young, and has failed for a visitor of fifteen seconds later.
+    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS - 5_000))).page?.nextCursor).toBe('one');
+    const late = source.get(at(EXPLORE_FIRST_KEEP_MS + 4_000));
+    await vi.waitFor(() => {
+      expect(reads).toHaveLength(2);
+    });
+    reads[1]?.reject(new Error('no answer'));
+    expect((await late).page).toBeNull();
+  });
+
+  it('a read that never ends holds a visitor for two seconds, then the page goes out without a list', async () => {
+    vi.useFakeTimers();
+    const reads = byHand();
+    const source = exploreFirstSource(newDeps(), ENV);
+    const answered = vi.fn();
+    const visit = source.get(at(0)).then(answered);
+    await vi.advanceTimersByTimeAsync(EXPLORE_FIRST_WAIT_MS - 1);
+    expect(answered).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await visit;
+    expect(answered).toHaveBeenCalledWith({
+      page: null,
+      image: expect.objectContaining({ hash: '0123456789abcdef' }) as unknown,
+      readAt: at(0),
+    });
+    // The wait of a visitor who has the answer leaves no timer behind.
+    expect(vi.getTimerCount()).toBe(0);
+    expect(reads).toHaveLength(1);
+  });
+
+  it('a read that is stuck is left for a new one, and what it says later changes nothing', async () => {
+    vi.useFakeTimers();
+    const reads = byHand();
+    const source = exploreFirstSource(newDeps(), ENV);
+    const visit = async (ms: number) => {
+      const got = source.get(at(ms));
+      await vi.advanceTimersByTimeAsync(EXPLORE_FIRST_WAIT_MS);
+      return (await got).page?.nextCursor;
+    };
+    expect(await visit(0)).toBeUndefined();
+    expect(await visit(EXPLORE_FIRST_STUCK_MS - 1)).toBeUndefined();
+    expect(reads).toHaveLength(1);
+    const next = source.get(at(EXPLORE_FIRST_STUCK_MS));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reads).toHaveLength(2);
+    reads[1]?.resolve(answer('two'));
+    expect((await next).page?.nextCursor).toBe('two');
+    reads[0]?.resolve(answer('one'));
+    expect(await visit(EXPLORE_FIRST_STUCK_MS + 1)).toBe('two');
+  });
+
+  it('a stuck read that fails in the end does not take the newer page away', async () => {
+    vi.useFakeTimers();
+    const reads = byHand();
+    const source = exploreFirstSource(newDeps(), ENV);
+    const stuck = source.get(at(0));
+    await vi.advanceTimersByTimeAsync(EXPLORE_FIRST_WAIT_MS);
+    await stuck;
+    const next = source.get(at(EXPLORE_FIRST_STUCK_MS));
+    await vi.advanceTimersByTimeAsync(0);
+    reads[0]?.reject(new Error('no answer'));
+    await vi.advanceTimersByTimeAsync(0);
+    reads[1]?.resolve(answer('two'));
+    expect((await next).page?.nextCursor).toBe('two');
+    // The newer page keeps its own times: it is not read again before its last minute.
+    const calls = exploreGrid.mock.calls.length;
+    await source.get(at(EXPLORE_FIRST_STUCK_MS + EXPLORE_FIRST_RENEW_MS - 1));
+    expect(exploreGrid).toHaveBeenCalledTimes(calls);
   });
 
   it('gives the image of the preview without reading the list', async () => {
