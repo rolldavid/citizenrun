@@ -34,6 +34,10 @@ export function nextDayIn(zone: string, now: Date): Date {
   return new Date(after);
 }
 
+// A device that sleeps holds its timers back, so a long wait ends late. The clock looks again after
+// this long at the latest, and moves only where something has changed.
+const LONGEST_WAIT_MS = 5 * 60_000;
+
 /** One mounted useNow. `at` is the instant its next change is due, in milliseconds. */
 type Watcher = { nextChange: NextChange | undefined; at: number; show: (now: Date) => void };
 
@@ -58,7 +62,7 @@ function arm(): void {
   if (watchers.size === 0) return;
   let next = Number.POSITIVE_INFINITY;
   for (const { at } of watchers) next = Math.min(next, at);
-  timer = setTimeout(wake, Math.max(1, next - Date.now()));
+  timer = setTimeout(wake, Math.min(LONGEST_WAIT_MS, Math.max(1, next - Date.now())));
 }
 
 /** Shows the current time everywhere, and waits for what changes next from here. */
@@ -77,7 +81,7 @@ function wake(): void {
       return;
     }
   }
-  // What named this instant is no longer on screen.
+  // Nothing is due yet, or what named this instant is no longer on screen.
   arm();
 }
 

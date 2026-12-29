@@ -108,6 +108,23 @@ describe('the one clock of the app', () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
+  it('looks again every few minutes, so a timer the device held back is never late for long', () => {
+    vi.setSystemTime(new Date('2026-11-20T20:00:00.000Z'));
+    const { result } = renderHook(() => useNow(at('2026-11-20T23:00:00.000Z')));
+    act(() => {
+      vi.advanceTimersByTime(600_000);
+    });
+    // Nothing has changed: what is shown stands still.
+    expect(result.current.toISOString()).toBe('2026-11-20T20:00:00.000Z');
+    expect(vi.getTimerCount()).toBe(1);
+    // The device slept past the boundary, with the window in front all the while.
+    vi.setSystemTime(new Date('2026-11-21T01:00:00.000Z'));
+    act(() => {
+      vi.advanceTimersByTime(300_000);
+    });
+    expect(result.current.toISOString()).toBe('2026-11-21T01:05:00.000Z');
+  });
+
   it('sets the timer again when the window comes back, however late the old one was', () => {
     vi.setSystemTime(new Date('2026-11-20T20:00:00.000Z'));
     const { result } = renderHook(() => useNow(at('2026-11-20T23:00:00.000Z')));
