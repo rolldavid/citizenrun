@@ -457,4 +457,87 @@ describe('s06-contacts stage runner', () => {
     expect(serializedLogs).not.toContain('1a01@anc.dc.gov');
     expect(serializedLogs).not.toContain('8f01@anc.dc.gov');
   });
+
+  it('extracts official unit home-page contacts and agenda links with zero HTTP requests and zero personal leaks', async () => {
+    const { ctx, captured } = makeCtx('2026-12-29');
+    await seedJurisdictions(ctx, 'VA', [
+      sampleJurisdiction({
+        source_key: 'census:510101',
+        census_id: '510101',
+        name: 'Cedar Creek city',
+        kind: 'city',
+        state: 'VA',
+        parent_key: 'state:VA',
+        timezone: 'America/New_York',
+        population: 120_000,
+        website: 'https://www.cedarcreek.example.gov/',
+      }),
+    ]);
+
+    const stage = makeS06Contacts({
+      sources: () =>
+        Promise.resolve(
+          S06_CONTACT_SOURCE_IDS.map((id) => ({
+            id,
+            forbidden: false,
+          })),
+        ),
+      loadF33: () => Promise.resolve(null),
+      fetchFvap: () => Promise.resolve(loaded([])),
+      loadNcesContacts: () => Promise.resolve(loaded([])),
+      fetchHud: () => Promise.resolve([]),
+      loadImls: () => Promise.resolve([]),
+      loadUnitHomePages: () =>
+        Promise.resolve([
+          {
+            jurisdiction: {
+              source_key: 'census:510101',
+              name: 'Cedar Creek city',
+              state: 'VA',
+              kind: 'city',
+              website: 'https://www.cedarcreek.example.gov/',
+              population: 120_000,
+              census_active: true,
+            },
+            pageUrl: 'https://www.cedarcreek.example.gov/',
+            checkedAt: '2026-12-28T12:00:00.000Z',
+            html: `<!doctype html><html><head><title>City of Cedar Creek, VA</title></head><body>
+              <a href="/contact-us">Contact Us</a>
+              <a href="/agendas">City Council Agendas</a>
+              <a href="https://cedarcreek.legistar.com/Calendar.aspx">Vendor Calendar</a>
+              <a href="/contact?tab=1">Query Contact</a>
+              <footer>
+                <p>City Hall Main Office: (540) 555-2400</p>
+                <p>City Hall<br />123 Main St, Cedar Creek, VA 22601</p>
+                <p>Office Hours: Monday - Friday 8:30 AM - 4:30 PM</p>
+                <a href="mailto:clerk@cedarcreek.example.gov">City Clerk</a>
+              </footer>
+            </body></html>`,
+          },
+        ]),
+    });
+
+    const outcome = await runStage(stage, ctx, ['VA'], { dryRun: false });
+    expect(outcome.exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(
+        ctx,
+        CONTACT_POINTS_STAGE,
+        'VA',
+        CONTACT_POINTS_FILE,
+        BContactPointSchema,
+      )) ?? [];
+    const byKind = new Map(written.map((row) => [row.kind, row.value]));
+    expect(byKind.get('contact_page')).toBe('https://www.cedarcreek.example.gov/contact-us');
+    expect(byKind.get('meeting_link')).toBe('https://www.cedarcreek.example.gov/agendas');
+    expect(byKind.get('phone')).toBe('(540) 555-2400');
+    expect(byKind.get('postal_address')).toBe('123 Main St, Cedar Creek, VA 22601');
+    expect(byKind.get('office_mailbox')).toBe('clerk@cedarcreek.example.gov');
+    expect(byKind.get('hours')).toBe('Monday - Friday 8:30 AM - 4:30 PM');
+
+    const serializedLogs = captured.lines.map((line) => line.raw).join('\n');
+    expect(serializedLogs).not.toContain('clerk@cedarcreek.example.gov');
+    expect(serializedLogs).not.toContain('555-2400');
+  });
 });

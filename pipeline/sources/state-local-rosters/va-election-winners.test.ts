@@ -9,6 +9,7 @@ import {
   VA_ENR_CDN_BASE,
   VA_ENR_ELECTION_API,
   VA_ENR_INDEX_URL,
+  VA_TOWN_MAYOR_CHARTER_TERM_YEARS,
   VA_VACATED_SEAT_HOLDS,
   buildVirginiaWinnersRoster,
   findWinnersReportBlob,
@@ -19,6 +20,7 @@ import {
   parseSpecialExport,
   parseWindows1252Csv,
   readVirginiaElectionWinners,
+  vaScopedWinnerCandidateKey,
 } from './va-election-winners.ts';
 import type { GeneralWinnersFile, SpecialExportFile, WinnerCsvRow } from './va-election-winners.ts';
 
@@ -1712,5 +1714,143 @@ describe('over-capacity special-election boards and vacated-class holdback', () 
     expect(chesapeake).toHaveLength(8);
     expect(chesapeake.filter((r) => r.termEnd === '2028-12-31')).toHaveLength(3);
     expect(chesapeake.filter((r) => r.termEnd === '2030-12-31')).toHaveLength(5);
+  });
+
+  it('namespaces CandidateId tokens by election, contest, district, and term class and holds within-scope incompatible names', () => {
+    const key2024 = vaScopedWinnerCandidateKey({
+      election: '2024NovemberGeneral',
+      contest: 'Mayor (Town of Cedar)',
+      district: 'CEDAR',
+      termClass: 'regular',
+      candidateId: '9001',
+    });
+    const key2026 = vaScopedWinnerCandidateKey({
+      election: '2026-November-General',
+      contest: 'Mayor (Town of Pine)',
+      district: 'PINE',
+      termClass: 'regular',
+      candidateId: '9001',
+    });
+    expect(key2024).not.toBeNull();
+    expect(key2026).not.toBeNull();
+    expect(key2024).not.toBe(key2026);
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          {
+            ...row('SMYTH COUNTY', 'MARION', 'Mayor (Town of Marion)', 'Jordan River', 1),
+            candidateId: '9001',
+          },
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          // Same raw CandidateId 9001 in a different election and town never merges people.
+          {
+            ...row(
+              'ACCOMACK COUNTY',
+              'CHINCOTEAGUE',
+              'Mayor (Town of Chincoteague)',
+              'Morgan Vale',
+              1,
+            ),
+            candidateId: '9001',
+          },
+          // Two incompatible names on the SAME scoped (election, contest, district, termClass, CandidateId) are held.
+          {
+            ...row(
+              'WYTHE COUNTY',
+              'WYTHEVILLE',
+              'Member Town Council (Town of Wytheville)',
+              'Avery North',
+              2,
+            ),
+            candidateId: '5555',
+          },
+          {
+            ...row(
+              'WYTHE COUNTY',
+              'WYTHEVILLE',
+              'Member Town Council (Town of Wytheville)',
+              'Casey South',
+              2,
+            ),
+            candidateId: '5555',
+          },
+          // Clean row in the same contest survives.
+          {
+            ...row(
+              'WYTHE COUNTY',
+              'WYTHEVILLE',
+              'Member Town Council (Town of Wytheville)',
+              'Devon East',
+              2,
+            ),
+            candidateId: '5556',
+          },
+        ]),
+      ],
+    });
+
+    expect(findRows(out.rows, 'Marion', 'Mayor', 'town').map((r) => r.holder?.full)).toEqual([
+      'Jordan River',
+    ]);
+    expect(findRows(out.rows, 'Chincoteague', 'Mayor', 'town').map((r) => r.holder?.full)).toEqual([
+      'Morgan Vale',
+    ]);
+    expect(
+      findRows(out.rows, 'Wytheville', 'Town Council', 'town').map((r) => r.holder?.full),
+    ).toEqual(['Devon East']);
+    expect(out.unread.some((line) => line.includes('Held scoped CandidateId collision'))).toBe(
+      true,
+    );
+  });
+
+  it('applies charter-verified 2-year and 4-year mayor term durations for the seven audited Virginia towns', () => {
+    expect(VA_TOWN_MAYOR_CHARTER_TERM_YEARS).toEqual({
+      'town|saltville|mayor': 2,
+      'town|onancock|mayor': 2,
+      'town|appomattox|mayor': 2,
+      'town|hillsville|mayor': 2,
+      'town|pamplin city|mayor': 2,
+      'town|purcellville|mayor': 2,
+      'town|exmore|mayor': 4,
+    });
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2026-November-General', '2026-11-03', [
+          row('', 'SALTVILLE', 'Mayor (Town of Saltville)', 'Alex Reed', 1),
+          row('ACCOMACK COUNTY', 'ONANCOCK', 'Mayor (Town of Onancock)', 'Blake Shaw', 1),
+          row('APPOMATTOX COUNTY', 'APPOMATTOX', 'Mayor (Town of Appomattox)', 'Cameron Lane', 1),
+          row('CARROLL COUNTY', 'HILLSVILLE', 'Mayor (Town of Hillsville)', 'Drew Quinn', 1),
+          row('', 'PAMPLIN CITY', 'Mayor (Town of Pamplin City)', 'Ellis Ward', 1),
+          row('LOUDOUN COUNTY', 'PURCELLVILLE', 'Mayor (Town of Purcellville)', 'Finley Brooks', 1),
+          row('NORTHAMPTON COUNTY', 'EXMORE', 'Mayor (Town of Exmore)', 'Harper Cole', 1),
+        ]),
+      ],
+    });
+
+    for (const twoYearTown of [
+      'Saltville',
+      'Onancock',
+      'Appomattox',
+      'Hillsville',
+      'Pamplin City',
+      'Purcellville',
+    ]) {
+      const mayor = findRows(out.rows, twoYearTown, 'Mayor', 'town');
+      expect(mayor, twoYearTown).toHaveLength(1);
+      expect(mayor[0]?.termStart, twoYearTown).toBe('2027-01-01');
+      expect(mayor[0]?.termEnd, twoYearTown).toBe('2028-12-31');
+    }
+
+    const exmore = findRows(out.rows, 'Exmore', 'Mayor', 'town');
+    expect(exmore).toHaveLength(1);
+    expect(exmore[0]?.termStart).toBe('2027-01-01');
+    expect(exmore[0]?.termEnd).toBe('2030-12-31');
   });
 });

@@ -53,7 +53,21 @@ export type CandidateMasterRecord = {
   readonly officeState: string;
   readonly office: string;
   readonly district: string;
+  /** `CAND_STATUS` (`C`, `F`, `N`, `P`), kept so status `N` is never upgraded to statutory `C`. */
+  readonly status?: string | null;
+  /** `CAND_PCC` (principal campaign committee id), kept for cross-cycle link matching only. */
+  readonly principalCommitteeId?: string | null;
 };
+
+/**
+ * Returns true ONLY when the candidate master explicitly records statutory candidate status `'C'`.
+ * Having a principal campaign committee (`principalCommitteeId`) NEVER upgrades status `'N'` to `'C'`.
+ */
+export function isStatutoryCandidateRecord(
+  record: Pick<CandidateMasterRecord, 'status' | 'principalCommitteeId'>,
+): boolean {
+  return (record.status ?? '').trim().toUpperCase() === 'C';
+}
 
 /**
  * Every line of a candidate master body (the zip as downloaded, or its text member). A line with
@@ -67,6 +81,8 @@ export function readCandidateMaster(raw: Uint8Array): CandidateMasterRecord[] {
       throw new FilingFormatError('a line of the candidate master does not have 15 fields');
     }
     const year = (fields[3] ?? '').trim();
+    const status = (fields[8] ?? '').trim();
+    const pcc = (fields[9] ?? '').trim();
     records.push({
       candidateId: (fields[0] ?? '').trim(),
       name: (fields[1] ?? '').trim(),
@@ -75,6 +91,8 @@ export function readCandidateMaster(raw: Uint8Array): CandidateMasterRecord[] {
       officeState: (fields[4] ?? '').trim(),
       office: (fields[5] ?? '').trim(),
       district: (fields[6] ?? '').trim(),
+      ...(status !== '' ? { status } : {}),
+      ...(pcc !== '' ? { principalCommitteeId: pcc } : {}),
     });
   }
   return records;

@@ -35,6 +35,7 @@ import {
   resolveBodyOffices,
   shouldHoldPostElectionPageMember,
   termRunsPastStart,
+  unitHomePageContactFacts,
   winnerKeyForBody,
 } from './bodies.ts';
 import type { BodyOffice, RecentOfficeTermStart, StoredBodyPage } from './bodies.ts';
@@ -2298,5 +2299,80 @@ describe('post-election undated-page guard', () => {
     });
     expect(kitsapOut.members.map((m) => m.name)).toEqual(['Jordan Sample', 'Taylor Sample']);
     expect(kitsapOut.counts['members_place_name_held']).toBe(3);
+  });
+
+  it('copies official own-site contact_url from stored home pages where empty while keeping bodies.ts first and excluding judges and prosecutors', () => {
+    const bigUnit = 'census:510901';
+    const smallUnit = 'census:510902';
+    const bigSite = 'https://www.bigcity.example.gov/';
+    const smallSite = 'https://www.smalltown.example.gov/';
+
+    const offices: BodyOffice[] = [
+      office('va-bigcity-council', bigUnit, 'city-council', 'Big City Council', 5),
+      office('va-bigcity-mayor', bigUnit, 'mayor', 'Big City Mayor', 1),
+      office('va-bigcity-judge', bigUnit, 'trial-judge', 'Big City Circuit Judge', 1),
+      office('va-bigcity-da', bigUnit, 'district-attorney', "Big City Commonwealth's Attorney", 1),
+      office('va-smalltown-council', smallUnit, 'city-council', 'Small Town Council', 5),
+    ];
+
+    const pages = new Map<string, StoredBodyPage>([
+      [
+        bigSite,
+        stored(
+          bigSite,
+          `<!doctype html><html><head><title>City of Big City</title></head><body>
+            <a href="/contact-us">Contact Us</a>
+            <a href="/police/contact">Police Contact</a>
+            <a href="/contact?tab=1">Query Contact</a>
+          </body></html>`,
+        ),
+      ],
+      [
+        smallSite,
+        stored(
+          smallSite,
+          `<!doctype html><html><head><title>Town of Small Town</title></head><body>
+            <a href="/contact">Contact Us</a>
+          </body></html>`,
+        ),
+      ],
+    ]);
+
+    const out = unitHomePageContactFacts({
+      jurisdictions: [
+        {
+          source_key: smallUnit,
+          name: 'Small Town town',
+          state: 'VA',
+          kind: 'city',
+          website: smallSite,
+          population: 2_500,
+          census_active: true,
+        },
+        {
+          source_key: bigUnit,
+          name: 'Big City city',
+          state: 'VA',
+          kind: 'city',
+          website: bigSite,
+          population: 300_000,
+          census_active: true,
+        },
+      ],
+      offices,
+      pages,
+      // Council already got a contact_url from bodies.ts -> must stay untouched.
+      existingContactSlugs: new Set(['va-bigcity-council']),
+    });
+
+    // Big City (larger population) is processed first; only Mayor (not already-filled Council, not Judge, not DA)
+    // and Small Town Council receive homepage contact_url facts.
+    expect(out.facts.map((f) => [f.key, f.field, f.value])).toEqual([
+      ['va-bigcity-mayor', 'contact_url', 'https://www.bigcity.example.gov/contact-us'],
+      ['va-smalltown-council', 'contact_url', 'https://www.smalltown.example.gov/contact'],
+    ]);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-council')).toBe(false);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-judge')).toBe(false);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-da')).toBe(false);
   });
 });

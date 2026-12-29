@@ -1600,6 +1600,8 @@ import {
   officeSeatLabel,
   placeMember,
   readBodyPages,
+  readUnitHomePages,
+  unitHomePageContactFacts,
 } from './local/bodies.ts';
 import { loadCountyCombinedOfficesSync } from '../lib/county-combined-offices.ts';
 import type { CountyCombinedOfficeIndex } from '../lib/county-combined-offices.ts';
@@ -10453,6 +10455,53 @@ async function runRosters(
         reason: member.reason,
         source_url: member.source_url,
       });
+    }
+  }
+
+  // Copy official own-site contact page URLs from stored unit home pages onto offices that do
+  // not already have a `contact_url` (any page `bodyFacts` already found stays first; judges and
+  // prosecutors are excluded; zero extra HTTP requests).
+  const existingContactSlugs = new Set<string>(
+    facts
+      .filter((fact) => fact.table === 'offices' && fact.field === 'contact_url')
+      .map((fact) => fact.key),
+  );
+  const homePages = await readUnitHomePages(ctx, state, units, bodies.pages);
+  if (homePages.size > 0) {
+    const peopleByKey = new Map(people.map((p) => [p.source_key, p.name]));
+    const peopleByUnit = new Map<string, Set<string>>();
+    const recordUnitPerson = (unitKey: string | undefined, name: string | undefined): void => {
+      if (unitKey === undefined || name === undefined || name.trim() === '') return;
+      let set = peopleByUnit.get(unitKey);
+      if (set === undefined) {
+        set = new Set<string>();
+        peopleByUnit.set(unitKey, set);
+      }
+      set.add(name);
+    };
+    for (const h of officeholders) {
+      recordUnitPerson(
+        refBySlug.get(h.office_key)?.jurisdiction_key,
+        peopleByKey.get(h.person_key),
+      );
+    }
+    for (const h of holdings) {
+      recordUnitPerson(refBySlug.get(h.officeKey)?.jurisdiction_key, h.name);
+    }
+    const unitPeopleLists = new Map<string, readonly string[]>(
+      [...peopleByUnit.entries()].map(([unitKey, names]) => [unitKey, [...names]]),
+    );
+    const homeContacts = unitHomePageContactFacts({
+      jurisdictions: units,
+      offices: bodyOffices,
+      pages: homePages,
+      existingContactSlugs,
+      peopleByUnit: unitPeopleLists,
+    });
+    add('body_', homeContacts.counts);
+    appendAll(facts, homeContacts.facts);
+    for (const fact of homeContacts.facts) {
+      observeLink(linkAttempts, fact, 'body-page');
     }
   }
 

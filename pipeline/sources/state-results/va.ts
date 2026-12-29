@@ -163,8 +163,99 @@ function cell(row: Row, name: string): string {
   return (row[name] ?? '').trim();
 }
 
-/** The tallies of one date's download: each contest's candidate rows summed at one division level. */
-export function parseVaText(text: string, date: string): readonly ContestTally[] {
+function normalizeCandidateLabel(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Namespaces a Virginia source candidate token strictly by issuer, election, contest, district,
+ * and term class so a reused source `candidate_id` can never act as a cross-election person ID.
+ */
+export function vaScopedCandidateId(input: {
+  readonly election: string;
+  readonly contest: string;
+  readonly district: string;
+  readonly termClass: string;
+  readonly candidateId: string;
+}): string | null {
+  const token = input.candidateId.trim();
+  if (token === '') return null;
+  const part = (value: string): string => value.trim().toLowerCase().replace(/\s+/gu, ' ');
+  return [
+    'va-elect',
+    part(input.election),
+    part(input.contest),
+    part(input.district),
+    part(input.termClass),
+    token,
+  ].join('|');
+}
+
+/** A scoped Virginia `candidate_id` that appeared with incompatible normalized names in one export. */
+export type VaCandidateIdCollision = {
+  readonly scopedId: string;
+  readonly names: readonly string[];
+};
+
+/**
+ * Detects incompatible candidate names sharing the same scoped Virginia candidate token.
+ * Cross-election or cross-contest reuse produces distinct scoped IDs and never merges people;
+ * within-scope incompatible names are returned so callers can hold them instead of merging.
+ */
+export function detectVaCandidateIdCollisions(
+  rows: readonly {
+    readonly election: string;
+    readonly contest: string;
+    readonly district: string;
+    readonly termClass: string;
+    readonly candidateId: string;
+    readonly candidateName: string;
+  }[],
+): readonly VaCandidateIdCollision[] {
+  const namesByScopedId = new Map<string, Map<string, string>>();
+  for (const row of rows) {
+    const scopedId = vaScopedCandidateId(row);
+    if (scopedId === null) continue;
+    const norm = normalizeCandidateLabel(row.candidateName);
+    if (norm === '' || norm === 'write ins' || norm === 'write in') continue;
+    let map = namesByScopedId.get(scopedId);
+    if (map === undefined) {
+      map = new Map<string, string>();
+      namesByScopedId.set(scopedId, map);
+    }
+    if (!map.has(norm)) {
+      map.set(norm, row.candidateName.trim());
+    }
+  }
+  const collisions: VaCandidateIdCollision[] = [];
+  for (const [scopedId, nameMap] of namesByScopedId) {
+    if (nameMap.size > 1) {
+      collisions.push({
+        scopedId,
+        names: [...nameMap.values()].sort(),
+      });
+    }
+  }
+  return collisions.sort((a, b) =>
+    a.scopedId < b.scopedId ? -1 : a.scopedId > b.scopedId ? 1 : 0,
+  );
+}
+
+/**
+ * Parses one Virginia search download together with any held within-scope `candidate_id`
+ * collisions. Rows whose scoped `(issuer, election, contest, district, termClass, candidate_id)`
+ * maps to incompatible candidate names are held out of tallies rather than silently merged.
+ */
+export function parseVaTextWithDiagnostics(
+  text: string,
+  date: string,
+): {
+  readonly tallies: readonly ContestTally[];
+  readonly heldCollisions: readonly VaCandidateIdCollision[];
+} {
   let rows: string[][];
   try {
     rows = parseCsv(text, {
@@ -181,6 +272,14 @@ export function parseVaText(text: string, date: string): readonly ContestTally[]
     throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
   }
   const byContest = new Map<string, Row[]>();
+  const scopedInputs: {
+    readonly election: string;
+    readonly contest: string;
+    readonly district: string;
+    readonly termClass: string;
+    readonly candidateId: string;
+    readonly candidateName: string;
+  }[] = [];
   for (const values of body) {
     const row: Row = Object.fromEntries(header.map((name, i) => [name, values[i] ?? '']));
     // Ballot questions are not candidate contests, and a row of another date is not this export's.
@@ -192,7 +291,18 @@ export function parseVaText(text: string, date: string): readonly ContestTally[]
     const list = byContest.get(id) ?? [];
     list.push(row);
     byContest.set(id, list);
+    scopedInputs.push({
+      election: cell(row, 'election_id') || date,
+      contest: id,
+      district: cell(row, 'district_id') || cell(row, 'district_name'),
+      termClass: cell(row, 'office_modifier') || cell(row, 'election_type') || 'regular',
+      candidateId: cell(row, 'candidate_id'),
+      candidateName: cell(row, 'candidate_name'),
+    });
   }
+  const heldCollisions = detectVaCandidateIdCollisions(scopedInputs);
+  const collidingScopedIds = new Set(heldCollisions.map((item) => item.scopedId));
+
   const tallies: ContestTally[] = [];
   for (const contestRows of byContest.values()) {
     const first = contestRows[0];
@@ -226,7 +336,18 @@ export function parseVaText(text: string, date: string): readonly ContestTally[]
         electionLabel: cell(first, 'election_type') || null,
       },
     );
+    let addedRows = 0;
     for (const row of rowsToSum(contestRows)) {
+      const scopedId = vaScopedCandidateId({
+        election: cell(row, 'election_id') || date,
+        contest: cell(row, 'contest_id'),
+        district: cell(row, 'district_id') || cell(row, 'district_name'),
+        termClass: cell(row, 'office_modifier') || cell(row, 'election_type') || 'regular',
+        candidateId: cell(row, 'candidate_id'),
+      });
+      if (scopedId !== null && collidingScopedIds.has(scopedId)) {
+        continue;
+      }
       contest.add({
         choice: cell(row, 'candidate_name'),
         // The database marks no named write-in candidate; its write-in line is `Write-Ins`.
@@ -236,10 +357,18 @@ export function parseVaText(text: string, date: string): readonly ContestTally[]
         place: null,
         magnitude: countCell(SOURCE_ID, row['number_seats']),
       });
+      addedRows += 1;
     }
-    tallies.push(contest.tally(SOURCE_ID, jurisdiction));
+    if (addedRows > 0) {
+      tallies.push(contest.tally(SOURCE_ID, jurisdiction));
+    }
   }
-  return sortTallies(tallies);
+  return { tallies: sortTallies(tallies), heldCollisions };
+}
+
+/** The tallies of one date's download: each contest's candidate rows summed at one division level. */
+export function parseVaText(text: string, date: string): readonly ContestTally[] {
+  return parseVaTextWithDiagnostics(text, date).tallies;
 }
 
 export const vaResults: StateResultsSource = {

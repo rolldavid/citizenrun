@@ -239,6 +239,20 @@ describe('MT school and education rules', () => {
     expect(after?.closesTime).toBeNull();
   });
 
+  it('2027 May 4 trustee regression: 85-day withdrawal is 2027-02-08 and 65-day rolled write-in is 2027-03-01', () => {
+    const election2027 = regularSchoolElectionDay(2027);
+    expect(election2027).toBe('2027-05-04');
+    const [regular, writeIn] = trusteeTracks(election2027);
+    expect(regular?.track).toBe('nonpartisan');
+    expect(regular?.opensOn?.value).toBe('2026-12-10');
+    expect(regular?.closesOn.value).toBe('2027-02-08');
+    expect(regular?.withdrawalDeadline?.value).toBe('2027-02-08');
+    expect(regular?.withdrawalDeadline?.citation.citation).toBe('MCA 20-3-305(3)(b)');
+    expect(writeIn?.track).toBe('write_in');
+    expect(writeIn?.closesOn.value).toBe('2027-03-01');
+    expect(writeIn?.closesTime?.value).toBe('17:00');
+  });
+
   it('the write-in day is always a Sunday, filed on the Monday after', () => {
     for (let year = 2026; year <= 2060; year++) {
       const election = regularSchoolElectionDay(year);
