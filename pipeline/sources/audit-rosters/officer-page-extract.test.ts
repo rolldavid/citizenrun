@@ -8,6 +8,8 @@ import {
   extractAsOfDateFromText,
   extractOfficersFromPdfPages,
   extractOfficersFromXlsxBytes,
+  extractPrintedStatesFromPage,
+  hasPageOneStateMismatch,
   isAppointedBoardText,
   normalizeAuditDate,
   stripInlinePii,
@@ -348,6 +350,108 @@ describe('officer-page-extract', () => {
     expect(extractAsOfDateFromText('For the Fiscal Year Ended September 30, 2026')).toBe(
       '2026-09-30',
     );
+  });
+
+  it('refuses lists longer than the known board size (overflow guard)', () => {
+    const members = Array.from(
+      { length: 10 },
+      (_, idx) =>
+        `Director                      Person${String.fromCharCode(65 + idx)} Example          December 2028`,
+    );
+    const page = [
+      'BEAVERTON SCHOOL DISTRICT',
+      'For the Fiscal Year Ended June 30, 2026',
+      'BOARD OF DIRECTORS',
+      'Title                         Name                    Term Expires',
+      ...members,
+    ].join('\n');
+
+    const refused = extractOfficersFromPdfPages([page], {
+      directory: 'fac-single-audits',
+      unit: {
+        state: 'OR',
+        name: 'Beaverton School District',
+        kind: 'school_district',
+        county: null,
+      },
+      sourceUrl: 'https://app.fac.gov/dissemination/report/pdf/2026-06-GSAFAC-0000999001',
+      today: '2026-12-29',
+      lastElectionDate: '2025-05-20',
+      boardSize: 7,
+    });
+    expect(refused.rejectedReason).toBe('board_overflow');
+    expect(refused.rows).toHaveLength(0);
+  });
+
+  it('verifies page-1 printed state and refuses mismatched filings', () => {
+    const coverPage = [
+      'CITY OF GREENWOOD, SOUTH CAROLINA',
+      'ANNUAL COMPREHENSIVE FINANCIAL REPORT',
+      'For the Fiscal Year Ended June 30, 2026',
+    ].join('\n');
+    const officerPage = [
+      'ELECTED OFFICIALS',
+      'Mayor                         Morgan Example          2028',
+      'Council Member                Taylor Sample           2028',
+    ].join('\n');
+
+    expect(extractPrintedStatesFromPage(coverPage)).toEqual(['SC']);
+    expect(hasPageOneStateMismatch(coverPage, 'IN')).toBe(true);
+    expect(hasPageOneStateMismatch(coverPage, 'SC')).toBe(false);
+
+    const mismatched = extractOfficersFromPdfPages([coverPage, officerPage], {
+      directory: 'fac-single-audits',
+      unit: { state: 'IN', name: 'City of Greenwood', kind: 'city', county: null },
+      sourceUrl: 'https://app.fac.gov/dissemination/report/pdf/2026-06-GSAFAC-0000999002',
+      today: '2026-12-29',
+      lastElectionDate: '2025-11-04',
+    });
+    expect(mismatched.rejectedReason).toBe('state_mismatch');
+    expect(mismatched.rows).toHaveLength(0);
+  });
+
+  it('reads back-matter school organization pages with an Office column, drops staff below Administration, and holds lines lacking a current term on terms pages', () => {
+    const cover =
+      'VALLEY UNIFIED SCHOOL DISTRICT\nCALIFORNIA\nFor the Fiscal Year Ended June 30, 2026';
+    const fillers = Array.from({ length: 65 }, (_, idx) => `Financial Note ${String(idx + 1)}`);
+    const orgPage = [
+      'ORGANIZATION',
+      'Governing Board',
+      'Name\tOffice\tTerm Expires',
+      'Alice Example\tPresident\tDecember 2028',
+      'Brian Sample\tClerk\tDecember 2028',
+      'Carol Outgoing\tMember\tDecember 2026',
+      'David Undated\tMember',
+      'Administration',
+      'Superintendent\tErin Staff',
+      'Assistant Superintendent\tFrank Staff',
+    ].join('\n');
+
+    const res = extractOfficersFromPdfPages([cover, ...fillers, orgPage], {
+      directory: 'fac-single-audits',
+      unit: {
+        state: 'CA',
+        name: 'Valley Unified School District',
+        kind: 'school_district',
+        county: null,
+      },
+      sourceUrl: 'https://app.fac.gov/dissemination/report/pdf/2026-06-GSAFAC-0000999003',
+      today: '2026-12-29',
+      lastElectionDate: '2024-11-05',
+      scanTailPages: true,
+      boardSize: 5,
+    });
+
+    expect(res.rejectedReason).toBeNull();
+    // Only the two members with future terms (December 2028) are kept; Carol Outgoing (Dec 2026)
+    // and David Undated (missing term on a terms page) are held, and Administration staff are dropped.
+    expect(res.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Alice Example', '2028-12'],
+      ['Brian Sample', '2028-12'],
+    ]);
+    expect(res.droppedStale).toBe(2);
+    expect(JSON.stringify(res.rows)).not.toContain('Erin Staff');
+    expect(JSON.stringify(res.rows)).not.toContain('Frank Staff');
   });
 
   it('extracts minutes present/absent roll calls, drops clerks/guests/PII, detects handwriting, and applies annual-meeting replacements', async () => {

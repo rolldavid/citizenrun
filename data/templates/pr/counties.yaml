@@ -1,0 +1,4 @@
+# Puerto Rico has no separate county layer; its 78 municipios are modeled in municipal.yaml.
+schema_version: 1
+state: 'PR'
+county_pay: 'local'

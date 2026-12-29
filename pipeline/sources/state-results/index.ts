@@ -1709,6 +1709,7 @@ async function runSource(
               now: ctx.now,
               zone,
               storedDates: new Set(stored.keys()),
+              ...(source.backfillLimit !== undefined ? { limit: source.backfillLimit } : {}),
             })
           : []),
       ]),

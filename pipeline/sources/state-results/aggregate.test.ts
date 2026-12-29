@@ -565,6 +565,67 @@ describe('tallyToResult', () => {
       ['Alice', true],
       ['Bob', false],
     ]);
+
+    // Two candidates for one seat in a Minnesota nonpartisan primary both advance and are contested.
+    const twoForOne = row(
+      build(
+        tally([
+          ['Alex Rivera', 4200],
+          ['Jordan Kim', 3900],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-duluth-city-mayor',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(twoForOne.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alex Rivera', true],
+      ['Jordan Kim', true],
+    ]);
+    expect(twoForOne.contested).toBe(true);
+    expect(twoForOne.margin_votes).toBeNull();
+
+    // One candidate for one seat in a Minnesota nonpartisan primary is not contested.
+    const oneForOne = row(
+      build(tally([['Alex Rivera', 4200]]), 1, {
+        officeSlug: 'mn-duluth-city-mayor',
+        electionDate: '2023-08-08',
+        kind: 'primary',
+        party: null,
+      }),
+    );
+    expect(oneForOne.candidates?.map((c) => [c.name, c.winner])).toEqual([['Alex Rivera', true]]);
+    expect(oneForOne.contested).toBe(false);
+    expect(oneForOne.margin_votes).toBeNull();
+
+    // Three candidates for two seats in a Minnesota nonpartisan primary all advance and are contested.
+    const threeForTwo = row(
+      build(
+        tally([
+          ['Alex Rivera', 500],
+          ['Jordan Kim', 450],
+          ['Casey Patel', 400],
+        ]),
+        2,
+        {
+          officeSlug: 'mn-duluth-city-council-at-large',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(threeForTwo.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alex Rivera', true],
+      ['Jordan Kim', true],
+      ['Casey Patel', true],
+    ]);
+    expect(threeForTwo.contested).toBe(true);
+    expect(threeForTwo.margin_votes).toBeNull();
   });
 
   it('more than 200 listed candidates are skipped', () => {

@@ -153,7 +153,9 @@ function expectedOffices(county: string, commissioners: boolean, constables: num
       rows.push([`${county} Commissioner, District ${String(n)}`, 'county-commission', 1, false]);
     }
   } else {
-    rows.push([`${county} Magistrate`, 'county-commission', 1, true]);
+    for (let n = 1; n <= constables; n++) {
+      rows.push([`${county} Magistrate, District ${String(n)}`, 'county-commission', 1, false]);
+    }
   }
   return rows.sort(byTitle);
 }
@@ -216,7 +218,14 @@ describe('Kentucky counties fragment', () => {
     expect(county.map((o) => o.key)).toEqual([
       'county-judge-executive',
       'county-commissioners',
-      'magistrates',
+      'magistrates-3',
+      'magistrates-4',
+      'magistrates-5',
+      'magistrates-6',
+      'magistrates-7',
+      'magistrates-8',
+      'simpson-magistrates',
+      'mclean-magistrates',
       'county-clerk',
       'county-attorney',
       'sheriff',
@@ -244,7 +253,14 @@ describe('Kentucky counties fragment', () => {
     );
     expect(offices.filter((o) => o.schedule === KY_COUNTY_QUADRENNIAL).map((o) => o.key)).toEqual([
       'county-commissioners',
-      'magistrates',
+      'magistrates-3',
+      'magistrates-4',
+      'magistrates-5',
+      'magistrates-6',
+      'magistrates-7',
+      'magistrates-8',
+      'simpson-magistrates',
+      'mclean-magistrates',
       'constables-3',
       'constables-4',
       'constables-5',
@@ -261,12 +277,8 @@ describe('Kentucky counties fragment', () => {
     expect(kyCountiesPart.schedules).toEqual([KY_COUNTY_PARTISAN, KY_COUNTY_QUADRENNIAL]);
     expect(kyCountiesPart.trackSets).toEqual([KY_COUNTY_PARTISAN]);
     expect(whole.template.county_pay).toBe('mixed');
-    // One placeholder entry, the magistrates'. None for the constables: they share
-    // county-row-other with the jailer, coroner, surveyor and circuit court clerk, so PIPE-expand
-    // step 2 would give no county a placeholder office for them.
-    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
-      'magistrates',
-    ]);
+    // Every county's magistrate count is sourced from county entries; no placeholder remains.
+    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -316,16 +328,22 @@ describe('Kentucky counties fragment', () => {
     // P5 item 13: the magistrates are the fiscal court's members, office type county-commission.
     // The fragment gives one placeholder seat (P5 item 12): a county has from three to eight
     // magistrates' districts (Ky. Const. sec. 142), and no source read gives each county's number.
-    for (const [key, county] of [
-      [ADAIR_COUNTY, 'Adair County'],
-      [ROBERTSON_COUNTY, 'Robertson County'],
-      [WARREN_COUNTY, 'Warren County'],
+    for (const [key, county, count] of [
+      [ADAIR_COUNTY, 'Adair County', 7],
+      [ROBERTSON_COUNTY, 'Robertson County', 5],
+      [WARREN_COUNTY, 'Warren County', 6],
     ] as const) {
       const fiscal = officesOf(run, key).filter((o) => o.office_type_id === 'county-commission');
       expect(
         fiscal.map((o) => [o.title, o.placeholder, o.body_size]),
         county,
-      ).toEqual([[`${county} Magistrate`, true, null]]);
+      ).toEqual(
+        Array.from({ length: count }, (_, i) => [
+          `${county} Magistrate, District ${String(i + 1)}`,
+          false,
+          count,
+        ]),
+      );
     }
     // Kenton County elects three commissioners instead (KRS 67.060(1)), one for each district.
     const commissioners = officesOf(run, KENTON_COUNTY)
@@ -423,7 +441,9 @@ describe('Kentucky counties fragment', () => {
     }
     // The fiscal court's seats have no stagger group: their schedule keeps them to the same
     // four-year cycle (Ky. Const. sec. 99), so 2026 and not 2028.
-    expect(electionDates(run, ADAIR_COUNTY, 'Adair County Magistrate')).toEqual(ELECTED_2026);
+    expect(electionDates(run, ADAIR_COUNTY, 'Adair County Magistrate, District 1')).toEqual(
+      ELECTED_2026,
+    );
     expect(electionDates(run, KENTON_COUNTY, 'Kenton County Commissioner, District 2')).toEqual(
       ELECTED_2026,
     );
@@ -667,7 +687,7 @@ describe('Kentucky statute pass, county', () => {
     expect(mergedEntry('sheriff').powers[1]).toEqual(mergedEntry('county-clerk').powers[0]);
     expect(mergedEntry('county-clerk').powers[0]?.citation).toBe('KRS 117.035(1), (2)(a)');
     // The magistrates and the commissioners are one fiscal court and carry one list.
-    expect(mergedEntry('magistrates').powers).toEqual(mergedEntry('county-commissioners').powers);
+    expect(mergedEntry('magistrates-7').powers).toEqual(mergedEntry('county-commissioners').powers);
     // Each consolidated government's officer carries the same statute as the county's own.
     for (const [county, own] of [
       ['county-clerk', ['jefferson-county-clerk', 'fayette-county-clerk']],
@@ -698,9 +718,10 @@ describe('Kentucky statute pass, county', () => {
         mergedEntry('commonwealths-attorney-circuit-8').powers,
       );
     }
-    // The magistrates' entry is a placeholder: its offices take no power row until each county's
-    // count is read (PIPE-expand step 2).
-    expect(powersOf(merged, ADAIR_COUNTY, 'Adair County Magistrate')).toEqual([]);
+    // Magistrates now expand their statutory fiscal-court power rows.
+    expect(
+      powersOf(merged, ADAIR_COUNTY, 'Adair County Magistrate, District 1').length,
+    ).toBeGreaterThan(0);
   });
 
   it('every Commonwealth attorney of the fragment carries the same grant', async () => {
@@ -776,7 +797,7 @@ describe('Kentucky statute pass, county', () => {
     const january = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
     for (const key of [
       'county-judge-executive',
-      'magistrates',
+      'magistrates-7',
       'county-clerk',
       'county-attorney',
       'sheriff',

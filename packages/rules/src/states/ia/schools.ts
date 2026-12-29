@@ -340,6 +340,9 @@ export const iaSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board', 'community-college-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest: ref }) => tracksFor(office, ref),
-  certificationDate: ({ contest }) => iaLocalCertification(contest),
+  // The county board of supervisors canvasses school elections on the first Tuesday after the
+  // vote (or second Tuesday for multi-county districts) under Iowa Code §§ 50.24(1), (5), 277.20
+  // from 1 July 2025 (2025 Acts ch. 122), rolling off public holidays.
+  certificationDate: ({ contest }, holidays) => iaLocalCertification(contest, holidays, true),
   runPlan: runPlanFor,
 };

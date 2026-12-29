@@ -502,6 +502,14 @@ export type BElection = z.infer<typeof BElectionSchema>;
 export const TakesOfficeBasisSchema = z.enum(['cited_term_start', 'window_start', 'unknown_start']);
 export type TakesOfficeBasis = z.infer<typeof TakesOfficeBasisSchema>;
 
+/** Statutory basis for a race decided without a vote (unopposed/cancelled election). */
+export const BResultNoVoteSchema = z.strictObject({
+  seats: z.int().min(1),
+  law: text(300),
+  law_url: SafeUrlSchema.nullable(),
+});
+export type BResultNoVote = z.infer<typeof BResultNoVoteSchema>;
+
 export const BResultSchema = z
   .strictObject({
     source_key: SourceKeySchema,
@@ -542,6 +550,9 @@ export const BResultSchema = z
     // nothing. Defaulted so a row of an earlier revision still parses.
     takes_office_on: IsoDateSchema.nullable().default(null),
     takes_office_basis: TakesOfficeBasisSchema.nullable().default(null),
+    // Law declaring the winners of an unopposed/cancelled race without a vote; optional so rows
+    // without it keep their existing shape.
+    no_vote: BResultNoVoteSchema.nullable().optional(),
   })
   .refine(
     (r) =>
@@ -556,6 +567,19 @@ export const BResultSchema = z
   .refine(
     (r) => r.takes_office_on === null || r.takes_office_on >= r.election_date,
     'takes_office_on is not before election_date',
+  )
+  .refine(
+    (r) =>
+      r.no_vote === undefined ||
+      r.no_vote === null ||
+      (r.contested === false &&
+        (r.total_votes === null || r.total_votes === 0) &&
+        r.source_url !== null &&
+        r.candidates !== null &&
+        r.candidates.length >= 1 &&
+        r.candidates.length <= r.no_vote.seats &&
+        r.candidates.every((c) => c.winner && c.votes === 0)),
+    'no_vote only on an unopposed zero-vote result with winners within seats and a source_url',
   );
 export type BResult = z.infer<typeof BResultSchema>;
 

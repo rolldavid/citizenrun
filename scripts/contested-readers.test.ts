@@ -13,6 +13,7 @@ const NOT_READERS =
 const READERS = {
   // The rule.
   'packages/shared/src/office/result-people.ts': 'the rule',
+  'packages/shared/src/bundle/schemas.ts': 'validates unopposed no_vote and contested consistency',
   // The answers carry the field as it is stored, and the verdict beside it.
   'apps/api/src/services/civic/loaders.ts': 'passes it on',
   'apps/api/src/services/feed/sources/stage-result.ts': 'passes it on',

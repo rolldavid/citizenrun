@@ -239,6 +239,8 @@ describe('Oregon counties fragment', () => {
         OR_COUNTY_CYCLE,
         OR_COUNTY_NONPARTISAN,
       ],
+      ['multnomah-county-chair', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
+      ['multnomah-county-commissioners', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
       ['board-of-commissioners-local', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
       ['county-court-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
       ['county-judge', 'county-executive', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
@@ -269,6 +271,8 @@ describe('Oregon counties fragment', () => {
       true,
       false,
       null,
+      null,
+      null,
       true,
       false,
       null,
@@ -281,7 +285,7 @@ describe('Oregon counties fragment', () => {
       false,
       null,
     ]);
-    const [board, deschutesBoard, , local, court] = offices;
+    const [board, deschutesBoard, , , , local, court] = offices;
     expect([
       board?.body_size?.value,
       deschutesBoard?.body_size?.value,
@@ -311,6 +315,7 @@ describe('Oregon counties fragment', () => {
       'board-of-commissioners',
       'deschutes-county-board-of-commissioners',
       'union-county-board-of-commissioners',
+      'multnomah-county-chair',
       'board-of-commissioners-local',
       'county-court-commissioners',
     ];
@@ -325,7 +330,8 @@ describe('Oregon counties fragment', () => {
       ['board-of-commissioners', 17],
       ['deschutes-county-board-of-commissioners', 1],
       ['union-county-board-of-commissioners', 1],
-      ['board-of-commissioners-local', 10],
+      ['multnomah-county-chair', 1],
+      ['board-of-commissioners-local', 9],
       ['county-court-commissioners', 7],
     ]);
     // A county court has a county judge, on one of the two judge entries.
@@ -396,15 +402,43 @@ describe('Oregon counties fragment', () => {
         ['Crook County Surveyor', 'county-row-other', 1, false, 'tiger:county:41013'],
       ]),
     );
-    // Multnomah County: charter board placeholder plus elected Auditor, District Attorney, and Sheriff.
+    // Multnomah County: charter board Chair + Districts 1-4 plus elected Auditor, District Attorney, and Sheriff.
     expect(unitOffices(MULTNOMAH)).toEqual([
       ['Multnomah County Auditor', 'county-row-other', 1, false, 'tiger:county:41051'],
       [
-        'Multnomah County Board of Commissioners',
+        'Multnomah County Board of Commissioners, Chair',
         'county-commission',
         1,
-        true,
+        false,
         'tiger:county:41051',
+      ],
+      [
+        'Multnomah County Commissioner, District 1',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-1`,
+      ],
+      [
+        'Multnomah County Commissioner, District 2',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-2`,
+      ],
+      [
+        'Multnomah County Commissioner, District 3',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-3`,
+      ],
+      [
+        'Multnomah County Commissioner, District 4',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-4`,
       ],
       ['Multnomah County District Attorney', 'district-attorney', 1, false, 'tiger:county:41051'],
       ['Multnomah County Sheriff', 'sheriff', 1, false, 'tiger:county:41051'],
@@ -463,12 +497,12 @@ describe('Oregon counties fragment', () => {
       const key = title.startsWith('Marion') ? MARION : title.startsWith('Harney') ? HARNEY : CROOK;
       expect(electionDates(key, title), title).toEqual([]);
     }
-    expect(electionDates(MULTNOMAH, 'Multnomah County Board of Commissioners')).toEqual([]);
+    expect(electionDates(MULTNOMAH, 'Multnomah County Board of Commissioners, Chair')).toEqual([]);
   });
 
   it('county pay is left to the county', () => {
     const offices = [MARION, HARNEY, CROOK, MULTNOMAH].flatMap((key) => officesOf(run, key));
-    expect(offices).toHaveLength(6 + 7 + 8 + 4);
+    expect(offices).toHaveLength(6 + 7 + 8 + 8);
     expect(offices.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
   });
 });
@@ -652,8 +686,9 @@ describe('Oregon statute pass, county', () => {
       entry('board-of-commissioners').powers,
     );
     expect(
-      powersOf(mergedOffice(MULTNOMAH, 'Multnomah County Board of Commissioners').slug),
-    ).toEqual([]);
+      powersOf(mergedOffice(MULTNOMAH, 'Multnomah County Board of Commissioners, Chair').slug)
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it('terms start as the law says', () => {

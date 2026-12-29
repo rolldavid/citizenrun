@@ -8,6 +8,7 @@
 // Education and the Board of Regents are appointed (Mont. Const. art. X, § 9), and the elected
 // Superintendent of Public Instruction has no office here while its entry is held.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { mtLocalCertification, mtSchoolCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -702,7 +703,12 @@ export const mtSchoolsPart: StateRulesPart = {
     }
     throw new RangeError(`mt schools: unknown track set ${office.trackSet}`);
   },
-  // No canvass section read gives a computable certification date (D-322).
-  certificationDate: () => null,
+  // School district trustees organize after certificates are issued, not later than 25 days after
+  // the election (MCA 20-3-321(1), 20-20-415, 20-20-416); partisan county school superintendent is
+  // canvassed by the county within 14 days (MCA 13-15-401(1)).
+  certificationDate: ({ office, contest }, holidays) =>
+    office.schedule === MT_SCHOOL_PARTISAN
+      ? mtLocalCertification(contest, holidays)
+      : mtSchoolCertification(contest),
   runPlan: runPlanFor,
 };

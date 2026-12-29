@@ -117,20 +117,28 @@ describe('North Dakota township directories', () => {
       checked_at: checkedAt,
     });
   });
-  it('keeps only the named chairman and the two separately titled officers from the annual HTML register', () => {
+  it('keeps the chairman, the two supervisors below the chairman, and the separately titled officers from the annual HTML register', () => {
     const input = fixture(html());
-    expect(input.rows.map((r) => r.office_title)).toEqual(['Chairman', 'Clerk', 'Treasurer']);
-    expect(input.rows.every((r) => !r.term_start && !r.term_end)).toBe(true);
-    expect(placeDirectoryRows(input).holdings.map((h) => h.officeKey)).toEqual([
-      'nd-sample-0',
-      'nd-sample-1',
-      'nd-sample-2',
+    expect(input.rows.map((r) => r.office_title)).toEqual([
+      'Chairman',
+      'Supervisor',
+      'Supervisor',
+      'Clerk',
+      'Treasurer',
     ]);
-    expect(JSON.stringify(input.rows)).not.toMatch(
-      /Private|omit@example|Robin Example|River Example|Terry Fixture/,
-    );
-    expect(rows(html(true)).map((r) => r.office_title)).toEqual(['Chairman']);
-    expect(rows(html().replace('Taylor Sample', 'Vacant Seat'))).toHaveLength(2);
+    expect(input.rows.every((r) => !r.term_start && !r.term_end)).toBe(true);
+    expect(
+      placeDirectoryRows(input)
+        .holdings.map((h) => h.officeKey)
+        .sort(),
+    ).toEqual(['nd-sample-0', 'nd-sample-0', 'nd-sample-0', 'nd-sample-1', 'nd-sample-2']);
+    expect(JSON.stringify(input.rows)).not.toMatch(/Private|omit@example|Robin Example/);
+    expect(rows(html(true)).map((r) => r.office_title)).toEqual([
+      'Chairman',
+      'Supervisor',
+      'Supervisor',
+    ]);
+    expect(rows(html().replace('Taylor Sample', 'Vacant Seat'))).toHaveLength(4);
     expect(rows(html().replace('2026-2027', '2025-2026'))).toEqual([]);
     // Former Chairman drops only that chair, keeping the clear Clerk and Treasurer.
     expect(rows(html().replace('Chairman', 'Former Chairman')).map((r) => r.office_title)).toEqual([
@@ -167,9 +175,9 @@ describe('North Dakota township directories', () => {
     // Bad suffix drops only that chair, keeping the other 4 valid officers.
     expect(change('Taylor Sample, Chairman', 'Taylor Sample, Esq., Chairman')).toHaveLength(4);
     const mchenrySuffix = rows(html().replace('Taylor Sample', 'Taylor Sample, III'));
-    expect(mchenrySuffix).toHaveLength(3);
+    expect(mchenrySuffix).toHaveLength(5);
     expect(mchenrySuffix[0]).toMatchObject({ name: 'Taylor Sample, III', suffix: 'iii' });
-    expect(rows(html().replace('Taylor Sample', 'Sample, Taylor'))).toHaveLength(2);
+    expect(rows(html().replace('Taylor Sample', 'Sample, Taylor'))).toHaveLength(4);
     const stInput = fixture(
       pdf().map((r) => (r.str === city ? { ...r, str: 'St. Paul Township' } : r)),
     );
