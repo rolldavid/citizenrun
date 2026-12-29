@@ -38,7 +38,7 @@ import { shot } from './helpers/shot.ts';
 // dismissed, over nothing, and measured with nothing about the person. In all four projects, which
 // share one seeded database: every test first leaves the office not followed and not run for.
 
-const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
+const { activity, appbar, auth, explore, feed, messages, office, post, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** How long the worker may take over a photo post. */
@@ -78,7 +78,7 @@ async function openOffice(page: Page, slug: string): Promise<void> {
 
 /** Opens the inbox and waits for its first conversation, which is when its nudge may stand. */
 async function openInbox(page: Page): Promise<void> {
-  await page.goto('/messages');
+  await page.goto('/chats');
   await inboxReady(page);
   await expect(page.getByTestId(appbar.close)).toBeVisible();
 }
@@ -518,7 +518,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
   const page = await visitorPage(browser);
   const bar = page.getByTestId(appbar.close);
   const ready = async (): Promise<void> => {
-    await expect(page.getByTestId(landing.logIn)).toBeVisible();
+    await expect(page.getByTestId(explore.searchField)).toBeVisible();
     await page.waitForLoadState('networkidle');
   };
   const reloadAt = async (offset: number): Promise<void> => {
@@ -538,6 +538,6 @@ test('the bar returns after 14 days', async ({ browser }) => {
   await reloadAt(BAR_RETURNS_MS + MINUTE_MS);
   await expect(bar).toBeVisible();
   await expectNoA11yViolations(page);
-  await expectNoCspViolations(page, 'the landing page');
+  await expectNoCspViolations(page, 'Explore');
   await page.context().close();
 });

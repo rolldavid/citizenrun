@@ -172,8 +172,8 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
   const others: Member[] = [];
   try {
     // Set-up: a conversation an earlier project left unread no longer counts, and B's pages are
-    // open with their sockets live. At compact Home's app bar carries the badge and the inbox has
-    // none; on a wide window the rail carries it beside the inbox.
+    // open with their sockets live. A phone's bar carries the badge on every destination, so
+    // it is read on Explore; on a wide window the rail carries it beside the inbox.
     await markRead(b, a.id);
     const m0 = (await unreadCounts(b)).messages;
     const bInbox = phone ? await b.context.newPage() : b.page;
@@ -181,7 +181,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     if (phone) {
       await withLiveSocket(b.page, () => b.page.goto('/'));
     }
-    await withLiveSocket(bInbox, () => bInbox.goto('/messages'));
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
     await expect(bInbox.getByTestId(messages.inbox)).toBeVisible();
     await expectNoA11yViolations(bInbox);
 
@@ -189,7 +189,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await withLiveSocket(a.page, () => a.page.goto(`/u/${B_HANDLE}`));
     const existing = (await lookup(a, b.id)).conversation;
     await a.page.getByTestId(profile.messageButton).click();
-    await expect(a.page).toHaveURL(/\/messages\/(to-)?[0-9a-f-]+$/);
+    await expect(a.page).toHaveURL(/\/chats\/dm\/(to-)?[0-9a-f-]+$/);
     await expect(a.page.getByTestId(messages.composer)).toBeVisible();
     if (existing !== null) {
       await threadReady(a.page);
@@ -278,7 +278,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     expect(fourth.status(), 'E-MSG-05 refuses a fourth request message').toBe(422);
     expect(ErrorEnvelopeSchema.parse(await fourth.json()).error.code).toBe('awaiting_reply');
     await expectNoA11yViolations(c.page);
-    await withLiveSocket(bInbox, () => bInbox.goto('/messages'));
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
     const requestsTab = bInbox.getByTestId(messages.requestsTab);
     await expect(requestsTab).toContainText(/[1-9]/);
     await requestsTab.click();
@@ -306,7 +306,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     // Step 4b: a declined request stays pending for its sender.
     const d = await pickFreshRequester(browser, DECLINED_POOL, b.id);
     others.push(d);
-    await withLiveSocket(bInbox, () => bInbox.goto('/messages/requests'));
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats/requests'));
     const declinedRequest = await sendByApi(d, b.id, DECLINED);
     const declinedRow = bInbox.getByTestId(messages.row).filter({ hasText: DECLINED });
     await expect(declinedRow).toBeVisible({ timeout: LIVE_MS });
@@ -318,7 +318,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     );
     await bInbox.getByTestId(messages.requestDecline).click();
     expect((await declined).ok(), 'E-MSG-08 declines the request').toBe(true);
-    await expect(bInbox).toHaveURL(/\/messages\/requests$/);
+    await expect(bInbox).toHaveURL(/\/chats\/requests$/);
     await expect(declinedRow).toHaveCount(0);
     const dHeaders = await apiHeaders(d.page);
     const asSender = await d.context.request.get(
@@ -339,7 +339,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
 
     // Step 4c: a photo message is delivered once it is processed.
     const pairId = await conversationId(a, b.id);
-    await withLiveSocket(bInbox, () => bInbox.goto(`/messages/${pairId}`));
+    await withLiveSocket(bInbox, () => bInbox.goto(`/chats/dm/${pairId}`));
     await threadReady(bInbox);
     await a.page.bringToFront();
     const [chooser] = await Promise.all([
@@ -417,7 +417,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
 
     // Step 6: a wide window shows the list and the thread side by side, the list 360 wide; a phone
     // shows the thread alone.
-    await expect(bInbox).toHaveURL(new RegExp(`/messages/${pairId}$`));
+    await expect(bInbox).toHaveURL(new RegExp(`/chats/dm/${pairId}$`));
     await expect(bInbox.getByTestId(messages.thread)).toBeVisible();
     if (phone) {
       await expect(bInbox.getByTestId(messages.inbox)).toBeHidden();
@@ -446,7 +446,7 @@ test("the newest message stays in view beside a keyboard and right after one's o
   // The list moves to its end as it does on a phone, not at once.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const id = await conversationId(reader, other.id);
-  await withLiveSocket(page, () => page.goto(`/messages/${id}`));
+  await withLiveSocket(page, () => page.goto(`/chats/dm/${id}`));
   await threadReady(page);
   /** Waits until the thread's newest bubble stands whole over the list's lower edge. */
   const newestInView = (text: string): Promise<void> =>
@@ -481,7 +481,7 @@ test("the newest message stays in view beside a keyboard and right after one's o
 test('a thread is drawn with the code that came with the inbox', async ({ browser }) => {
   const member = await memberFor(browser, INBOX_HANDLE);
   const { page } = member;
-  await page.goto('/messages');
+  await page.goto('/chats');
   const row = page.getByTestId(messages.row).first();
   await expect(row).toBeVisible();
   await page.waitForLoadState('networkidle');

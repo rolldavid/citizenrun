@@ -20,7 +20,7 @@ import { seedUser, signedInState } from './helpers/session.ts';
 // as the live pages (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the
 // attribute, so the case runs here, in all four projects. It takes no screenshot.
 
-const { explore, feed, funding, person, office, record } = SELECTORS;
+const { explore, funding, person, office, record } = SELECTORS;
 
 /** The fixture routes of the person's page and the office's page. */
 const ROUTES = {
@@ -132,21 +132,21 @@ test.describe('record and funding may appear in snippets', () => {
 // information links. Logged-out pages are opened in a new context with no session and one client
 // address (TC-26); signed-in pages as seed user 01. No step takes a screenshot.
 
-const { appbar, landing, post, profile, settings } = SELECTORS;
+const { appbar, auth, post, profile, settings } = SELECTORS;
 const publicIds = SELECTORS.public;
 
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** The routes that need an account, each sent to the landing page with itself as `next`. */
+/** The routes that need an account, each sent to the sign-in page with itself as `next`. */
 const ACCOUNT_ROUTES = [
-  '/create',
+  '/campaigns',
   '/activity',
   '/profile',
-  '/messages',
-  '/messages/requests',
-  '/messages/01890000-0000-7000-8000-000000000001',
+  '/chats',
+  '/chats/requests',
+  '/chats/dm/01890000-0000-7000-8000-000000000001',
   '/office/zz-any-office/run',
   '/settings',
   '/settings/location',
@@ -514,6 +514,32 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
+  test("a visitor's Explore is taken over with the list it came with", async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      const asked: string[] = [];
+      page.on('request', (request) => {
+        asked.push(new URL(request.url()).pathname);
+      });
+      await observeLayoutShift(page);
+      await page.goto('/explore');
+      await takenOver(page, {
+        name: 'Explore',
+        path: '/explore',
+        footer: null,
+        ready: explore.gridList,
+      });
+      await page.waitForLoadState('networkidle');
+      expect(await layoutShift(page), 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
+      expect(asked, 'the list is there and not asked for').not.toContain(
+        operationPath('listExplore'),
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
   test('layout shift stays under 0.1 with the bar closed', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
@@ -553,7 +579,7 @@ test.describe('the public pages are taken over from the server', () => {
         await route.continue();
       });
       const targets = [
-        { path: '/', ready: feed.home },
+        { path: '/explore', ready: explore.gridList },
         { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.dealLine },
         { path: `/u/${POSTER}`, ready: profile.content },
       ];
@@ -707,12 +733,12 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(cells.first()).toBeVisible();
       await expect(page.getByTestId(explore.searchField)).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
-      await expect(page.getByTestId(landing.logIn)).toHaveCount(0);
       await expectNoA11yViolations(page);
 
       const { claimedPerson } = seedFacts();
       const open = [
-        '/',
+        '/explore',
+        '/create',
         ...(await publicPages(context, testInfo)).map((target) => target.path),
         ...(claimedPerson === null
           ? []
@@ -732,16 +758,17 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('every other route goes to the landing page', async ({ browser }) => {
+  test('every other route goes to the sign-in page', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
       for (const path of ACCOUNT_ROUTES) {
         await page.goto(path);
         await expect(page, path).toHaveURL(
-          (url) => url.pathname === '/' && url.search === `?next=${encodeURIComponent(path)}`,
+          (url) =>
+            url.pathname === '/sign-in' && url.search === `?next=${encodeURIComponent(path)}`,
         );
-        await expect(page.getByTestId(landing.logIn), path).toBeVisible();
+        await expect(page.getByTestId(auth.signIn), path).toBeVisible();
       }
       await expectNoA11yViolations(page);
       for (const path of ONBOARDING_ROUTES) {

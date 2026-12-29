@@ -50,12 +50,12 @@ async function leaveDraft(page: Page): Promise<void> {
 
 /**
  * A page of an account opens for nobody. The server turns a browser away that has no cookie; where the
- * cookie of the session that is over is still there, the app does.
+ * cookie of the session that is over is still there, the app does. Both lead to the same page.
  */
-async function expectSignedOut(page: Page, turnedAwayTo: '/' | '/sign-in'): Promise<void> {
+async function expectSignedOut(page: Page): Promise<void> {
   await page.goto('/settings');
   await expect(page).toHaveURL(
-    (url) => url.pathname === turnedAwayTo && url.searchParams.get('next') === '/settings',
+    (url) => url.pathname === '/sign-in' && url.searchParams.get('next') === '/settings',
   );
 }
 
@@ -66,10 +66,10 @@ test('a log-out the server hears of says nothing', async ({ context, page }) => 
   const told = page.waitForResponse(LOGOUT);
   await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/explore$/);
   await expect(page.getByText(t('common:ui.optimistic.logOutUnconfirmed'))).toHaveCount(0);
   expect(await handleOnServer(page)).toBeNull();
-  await expectSignedOut(page, '/');
+  await expectSignedOut(page);
 });
 
 test('a log-out the server does not hear of is over here, in every tab, and told again', async ({
@@ -87,7 +87,7 @@ test('a log-out the server does not hear of is over here, in every tab, and told
 
   await context.route(LOGOUT, (route) => route.abort('internetdisconnected'));
   await page.getByTestId(settings.logout).click();
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/explore$/);
   await expect(page.getByText(t('common:ui.optimistic.logOutUnconfirmed'))).toBeVisible();
   // The other tab starts again as a visitor's, and what was written is gone.
   await expect(other).toHaveURL(/\/sign-in\?next=/);
@@ -96,7 +96,7 @@ test('a log-out the server does not hear of is over here, in every tab, and told
 
   // The cookie still names the account, and nobody is taken back into it.
   expect(await handleOnServer(page)).toBe(handle);
-  await expectSignedOut(page, '/sign-in');
+  await expectSignedOut(page);
 
   await context.unroute(LOGOUT);
   const told = page.waitForResponse(LOGOUT);

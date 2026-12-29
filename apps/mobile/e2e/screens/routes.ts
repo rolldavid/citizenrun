@@ -8354,6 +8354,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'sign-in-sign-in-for-campaigns',
+    path: '/dev/screens/sign-in/signInForCampaigns',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discussion',
+    path: '/dev/screens/sign-in/signInForDiscussion',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discuss',
+    path: '/dev/screens/sign-in/signInForDiscuss',
+    auth: 'none',
+  },
+  {
     id: 'sign-in-sign-in-methods-no-apple',
     path: '/dev/screens/sign-in/signInMethodsNoApple',
     auth: 'none',
