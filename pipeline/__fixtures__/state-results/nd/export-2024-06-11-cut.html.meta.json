@@ -1,0 +1,11 @@
+{
+  "url": "https://results.sos.nd.gov/ResultsExport.aspx?eid=OhimOTJtayc.",
+  "fetchedAt": "2026-12-27T13:29:00.000Z",
+  "sha256": "aacf3349b037caede8311a1abc03ec5ded46b7e95e74786fcf8d8563681dbc12",
+  "contentType": "text/html",
+  "originalSha256": "cbf20aa4f7483bed083ab0b5d74997658eddba67564bd01eeee88331e3b98e64",
+  "transformations": [
+    "cut to the hidden election date/type inputs and the official results heading",
+    "CRLF line ends converted to LF"
+  ]
+}

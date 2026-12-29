@@ -25,6 +25,20 @@ export const INDIVIDUAL_LIMIT_CENTS_BY_CYCLE: Readonly<Record<number, number>> =
   2024: 330_000, // $3,300 per election, 2023-24 (fec.gov 2023-2024 contribution limits, read 2026-12-04)
   2026: 350_000, // $3,500 per election, 2025-26 (fec.gov 2025-2026 contribution limits, read 2026-11-15)
 };
+/**
+ * Safe upper individual contribution limit per election used strictly for small-group privacy
+ * suppression before the FEC prints a new cycle's official indexed limit. Never displayed on a
+ * page as a legal limit. Covers gifts from the day after the prior general election onward.
+ */
+export const INDIVIDUAL_LIMIT_SAFE_UPPER_CENTS_BY_CYCLE: Readonly<Record<number, number>> = {
+  2028: 400_000, // $4,000 safe upper ceiling until fec.gov publishes the 2027-2028 limit
+};
+/** Official individual limit when published, else the cycle's safe upper privacy bound. */
+export function individualSmallGroupLimitCents(cycle: number): number | undefined {
+  return (
+    INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[cycle] ?? INDIVIDUAL_LIMIT_SAFE_UPPER_CENTS_BY_CYCLE[cycle]
+  );
+}
 export const MULTICANDIDATE_LIMIT_CENTS = 500_000; // L-money-limit: $5,000 per election
 export const MEDIAN_MIN_CAMPAIGNS = 10; // L-money-median
 export const ROW_FLOOR_CENTS = 100_000; // L-money-row-order: rows from $1,000

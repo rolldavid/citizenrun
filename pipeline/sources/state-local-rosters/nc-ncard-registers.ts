@@ -6,9 +6,11 @@
 // Register of Deeds and a Board of County Commissioners. Reads only the county title, Register of
 // Deeds heading, office website link, and County Commissioners list; mailing/street addresses,
 // phone numbers, fax numbers, and email addresses are never retained.
+import { BResultSchema, nameKeyReadings, parseName, type BResult } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { loadStageRows } from '../../stages/shared/stage-io.ts';
 import {
   cleanRows,
   countsOf,
@@ -27,10 +29,20 @@ export const SOURCE_IDS = ['nc-ncard-registers'] as const;
 
 export const NC_NCARD_DIRECTORY_URL = 'https://www.ncard.us/find-your-register-of-deeds/';
 export const NC_NCARD_PAGES_API_1 =
-  'https://www.ncard.us/wp-json/wp/v2/pages?per_page=100&page=1&_fields=slug,title,link,content';
+  'https://www.ncard.us/wp-json/wp/v2/pages?per_page=100&page=1&_fields=slug,title,link,content,modified';
 export const NC_NCARD_PAGES_API_2 =
-  'https://www.ncard.us/wp-json/wp/v2/pages?per_page=100&page=2&_fields=slug,title,link,content';
+  'https://www.ncard.us/wp-json/wp/v2/pages?per_page=100&page=2&_fields=slug,title,link,content,modified';
 export const NC_COUNTY_COUNT = 100;
+
+/**
+ * Counties that elect commissioners via multi-seat block vote where old register pages cannot be
+ * reliably reconciled seat-by-seat against election results; their commissioners are left out.
+ */
+export const NC_EXCLUDED_COMMISSIONER_COUNTIES: ReadonlySet<string> = new Set([
+  'Beaufort County',
+  'Perquimans County',
+  'Tyrrell County',
+]);
 
 export const NC_NCARD_REGISTERS: DirectorySource = {
   key: 'nc-ncard-registers',
@@ -59,6 +71,7 @@ const WpPageSchema = z.object({
   link: z.string(),
   title: z.object({ rendered: z.string() }),
   content: z.object({ rendered: z.string() }),
+  modified: z.string().nullable().optional(),
 });
 
 const WpPageListSchema = z.array(WpPageSchema);
@@ -170,14 +183,107 @@ function extractCommissioners(
   return results;
 }
 
+export type NcNcardParseOptions = {
+  /**
+   * Certified 2024/2026 county commissioner winners keyed by lowercase `<name> county` ->
+   * normalized person name readings. On county pages last modified before the first Monday in
+   * December of the last election year, only commissioners present in this map are kept.
+   */
+  readonly certifiedCommissionerWinnersByCounty?: ReadonlyMap<string, ReadonlySet<string>>;
+};
+
+function personNameReadings(raw: string): readonly string[] {
+  return nameKeyReadings(parseName(raw, 'auto'));
+}
+
+/** Returns the first Monday in December of `year` as `YYYY-MM-DD` (N.C. Gen. Stat. § 153A-26). */
+export function firstMondayOfDecember(year: number): string {
+  const firstDow = new Date(Date.UTC(year, 11, 1)).getUTCDay();
+  const day = 1 + ((1 - firstDow + 7) % 7);
+  return `${String(year).padStart(4, '0')}-12-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Returns the first Monday of December of the most recent even-year general election whose
+ * county commissioner terms have begun on or before `readOn`.
+ */
+export function ncCommissionerTermStart(readOn: string): string {
+  const year = Number(readOn.slice(0, 4));
+  const candidateEven = year % 2 === 0 ? year : year - 1;
+  const candidateCutoff = firstMondayOfDecember(candidateEven);
+  return readOn >= candidateCutoff ? candidateCutoff : firstMondayOfDecember(candidateEven - 2);
+}
+
+function parseWpModifiedDate(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const match = /^(\d{4}-\d{2}-\d{2})(?:$|T|\s)/u.exec(raw.trim());
+  const date = match?.[1];
+  if (date === undefined || !IsoDateSchema.safeParse(date).success) return null;
+  return date;
+}
+
+function countyKeyFromNcCommissionerSlug(slug: string): string | null {
+  const match = /^nc-([a-z0-9-]+)-county-(?:board-of-commissioners|commissioner\b)/u.exec(
+    slug.toLowerCase(),
+  );
+  const raw = match?.[1];
+  if (raw === undefined) return null;
+  const county = raw.replaceAll('-', ' ').trim();
+  return county === '' ? null : `${county} county`;
+}
+
+/**
+ * Extracts certified county commissioner winners from the last two even-year general election
+ * cycles (e.g. 2024 and 2026 for a post-December-2026 read) keyed by lowercase county name.
+ */
+export function ncCertifiedCommissionerWinnersByCounty(
+  results: readonly BResult[],
+  readOn: string,
+): Map<string, Set<string>> {
+  const cutoff = ncCommissionerTermStart(readOn);
+  const lastElectionYear = Number(cutoff.slice(0, 4));
+  const validYears = new Set([lastElectionYear, lastElectionYear - 2]);
+  const winnersByCounty = new Map<string, Set<string>>();
+
+  for (const result of results) {
+    if (!result.certified) continue;
+    if (
+      result.kind !== 'general' &&
+      result.kind !== 'general_runoff' &&
+      result.kind !== 'special'
+    ) {
+      continue;
+    }
+    const year = Number(result.election_date.slice(0, 4));
+    if (!validYears.has(year)) continue;
+    const countyKey = countyKeyFromNcCommissionerSlug(result.office_key);
+    if (countyKey === null) continue;
+    for (const candidate of result.candidates ?? []) {
+      if (!candidate.winner) continue;
+      const set = winnersByCounty.get(countyKey) ?? new Set<string>();
+      for (const reading of personNameReadings(candidate.name)) {
+        set.add(reading);
+      }
+      winnersByCounty.set(countyKey, set);
+    }
+  }
+  return winnersByCounty;
+}
+
 /**
  * Parses NCARD WordPress REST page objects into sitting Register of Deeds (with office page URL)
  * and County Commissioner `DirectoryRow` entries.
+ *
+ * County commissioners are taken directly only when the county page's WordPress `modified` date
+ * is on or after the first Monday of December of the last election year. On older pages, only
+ * commissioners who appear among the county's 2024 or 2026 certified winners are kept. Multi-seat
+ * block-vote counties (Beaufort, Perquimans, and Tyrrell) are left out of commissioner rows.
  */
 export function parseNcNcardPages(
   pagesJson: readonly unknown[],
   readOn: string,
   minCounties = 85,
+  options: NcNcardParseOptions = {},
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(readOn).success) return null;
   const parsed = WpPageListSchema.safeParse(pagesJson);
@@ -188,6 +294,7 @@ export function parseNcNcardPages(
   );
   if (countyPages.length < minCounties) return null;
 
+  const termStartCutoff = ncCommissionerTermStart(readOn);
   const seenCounties = new Set<string>();
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
@@ -205,6 +312,8 @@ export function parseNcNcardPages(
     const html = page.content.rendered;
     const $ = load(html);
     const sourceUrl = officialUrl(page.link) ?? NC_NCARD_DIRECTORY_URL;
+    const modifiedDate = parseWpModifiedDate(page.modified);
+    const pageIsFresh = modifiedDate !== null && modifiedDate >= termStartCutoff;
 
     // Extract official Register of Deeds website from the `Website:` label in `.county-info`.
     let rodPage: string | null = null;
@@ -239,13 +348,31 @@ export function parseNcNcardPages(
       }
     }
 
-    // Extract sitting County Commissioners from the right-hand sidebar.
+    // Skip commissioners for multi-seat block-vote counties.
+    if (NC_EXCLUDED_COMMISSIONER_COUNTIES.has(countyName)) {
+      continue;
+    }
+
+    // Extract sitting County Commissioners from the right-hand sidebar:
+    // - Fresh pages (modified on/after the first Monday of December of the last election year):
+    //   emit directly.
+    // - Older pages: keep only commissioners verified among certified winners of the last two
+    //   even-year election cycles (2024 or 2026), dropping stale losers so certified winners stand.
+    const countyWinners = options.certifiedCommissionerWinnersByCounty?.get(countyKey);
     const seenComm = new Set<string>();
     for (const comm of extractCommissioners(html)) {
       const holder = holderName(comm.name);
       if (holder === null || hasUnsafeComma(comm.name, holder)) {
         unread.push(`${countyName} | County Commissioner | ${comm.name}`);
         continue;
+      }
+      if (!pageIsFresh) {
+        const readings = personNameReadings(holder.full);
+        const wonRecentElection =
+          countyWinners !== undefined && readings.some((reading) => countyWinners.has(reading));
+        if (!wonRecentElection) {
+          continue;
+        }
       }
       const key = holder.full.toLowerCase();
       if (seenComm.has(key)) continue;
@@ -260,6 +387,7 @@ export function parseNcNcardPages(
           holder,
           role: comm.role,
           selection: 'elected',
+          asOf: modifiedDate,
           sourceUrl,
           quote: words(
             `${countyName} | County Commissioners | ${comm.role ?? 'Commissioner'} ${comm.name}`,
@@ -306,7 +434,16 @@ export async function readNcNcardRegisters(ctx: RunContext): Promise<DirectoryRe
     allPages.push(...items.data);
   }
 
-  const result = parseNcNcardPages(allPages, ctx.today);
+  const stateResults =
+    (await loadStageRows(ctx, 's07-results', 'NC', 'results', BResultSchema).catch(() => null)) ??
+    [];
+  const certifiedCommissionerWinnersByCounty = ncCertifiedCommissionerWinnersByCounty(
+    stateResults,
+    ctx.today,
+  );
+  const result = parseNcNcardPages(allPages, ctx.today, 85, {
+    certifiedCommissionerWinnersByCounty,
+  });
   if (result === null || result.rows.length === 0) {
     return { kind: 'format', directory, url: NC_NCARD_DIRECTORY_URL };
   }

@@ -477,8 +477,6 @@ describe('Pennsylvania statute pass, merged', () => {
       ).eligibility?.map((e) => e.kind),
     ).toEqual([
       'residency',
-      'residency',
-      'registered_voter',
       'registered_voter',
       'outside_employment_ban',
       'outside_employment_ban',

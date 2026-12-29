@@ -97,6 +97,7 @@ function stubbedEntries(t: StateTemplate): readonly { schedule: string; track_se
     t.federal.us_house,
     t.federal.us_senate,
     ...t.party_committee.offices,
+    { schedule: 'ct_muni_november', track_set: 'ct_muni_partisan' },
   ];
 }
 
@@ -189,6 +190,8 @@ describe('CT special-districts fragment', () => {
       ['municipal-electric-energy-cooperative', false, 0],
       ['tweed-new-haven-airport-authority', false, 0],
       ['district-under-chapter-105', true, 1],
+      ['windham-first-taxing-district', false, 0],
+      ['willimantic-taxing-district', true, 1],
     ]);
     expect(ctSpecialDistrictsPart.schedules).toEqual(['ct_district_meeting']);
     expect(ctSpecialDistrictsPart.trackSets).toEqual(['ct_district_meeting']);
@@ -294,7 +297,8 @@ describe('CT special-districts fragment', () => {
       'transit-district': 15,
       'municipal-electric-energy-cooperative': 1,
       'tweed-new-haven-airport-authority': 1,
-      'district-under-chapter-105': 277,
+      'district-under-chapter-105': 276,
+      'windham-first-taxing-district': 1,
     });
     // 398 classified, 18 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(18);
@@ -343,6 +347,8 @@ describe('Connecticut statute pass, special-district', () => {
       ['municipal-electric-energy-cooperative', false, 0],
       ['tweed-new-haven-airport-authority', false, 0],
       ['district-under-chapter-105', true, 1],
+      ['windham-first-taxing-district', false, 0],
+      ['willimantic-taxing-district', true, 1],
     ]);
     expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
       'Special Act 75-73, § 2(a), as amended by Special Act 14-21, § 4',
@@ -351,12 +357,14 @@ describe('Connecticut statute pass, special-district', () => {
       'Conn. Gen. Stat. § 7-233c(a)',
       'Conn. Gen. Stat. § 15-120i(b)',
       'C.G.S. 7-327(a) (some property owners may vote, 7-6)',
+      'Town of Windham Charter, First Taxing District',
+      'Town of Windham Charter, Willimantic Taxing District',
     ]);
     expect(
       templateOfficeEntries(t)
         .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
         .map((e) => e.path),
-    ).toEqual(['special_districts.5.offices.0']);
+    ).toEqual(['special_districts.5.offices.0', 'special_districts.7.offices.0']);
   });
 
   it('the appointed boards carry no office, powers, pay or maximum on the merged folder', () => {

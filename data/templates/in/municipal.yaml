@@ -266,7 +266,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a member of the legislative body is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: 'IC 36-4-6-2(f)'
         term_limit_terms: null
         term_start:
           value:

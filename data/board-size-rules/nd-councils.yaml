@@ -1,0 +1,16 @@
+# Verified North Dakota council board size changes approved by voters on June 9, 2026.
+schema_version: 1
+sources:
+  - url: https://resultsnd.sos.nd.gov/#election=346
+    quote: 'Reduction of Board Members (Aldermen) from 5 to 4 Springbrook: Yes 7 (IsWinner: true), No 3'
+sizes:
+  - state: ND
+    unit_key: census:171496
+    office_type_id: city-council
+    seats: 4
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'Springbrook voters approved Measure 1733 on June 9, 2026 reducing aldermen from 5 to 4'
+    arrangement: at_large
+    grade: A
+removals: []

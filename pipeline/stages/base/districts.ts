@@ -100,6 +100,7 @@ export type ApproxUnit = Pick<
 > & {
   readonly kind: UnitKind;
   readonly name: string;
+  readonly extra_fips_counties?: readonly string[] | undefined;
 };
 
 export type ApproxDistrict = {
@@ -109,7 +110,17 @@ export type ApproxDistrict = {
   readonly level: Level;
   readonly quality: 'county_approx' | 'parent_fallback';
   readonly via: string;
+  readonly extraVias?: readonly string[] | undefined;
 };
+
+/** All via-district keys backing an approximate district (primary first, deduplicated). */
+export function approxViaKeys(district: Pick<ApproxDistrict, 'via' | 'extraVias'>): string[] {
+  const out = [district.via];
+  for (const extra of district.extraVias ?? []) {
+    if (!out.includes(extra)) out.push(extra);
+  }
+  return out;
+}
 
 /**
  * The stand-in district of each unit with no exact district: a special district, a school unit
@@ -151,13 +162,19 @@ export function planApproxDistricts(input: {
       unplaced.push(unit.pid6);
       continue;
     }
+    const primaryVia = districtKey('county', county);
+    const extraVias = (unit.extra_fips_counties ?? [])
+      .map((code) => `${unit.fips_state}${code}`)
+      .filter((geoid) => geoid !== county && input.countyGeoids.has(geoid))
+      .map((geoid) => districtKey('county', geoid));
     approx.push({
       key: countyApproxKey(unit.pid6),
       jurisdictionKey,
       name: unit.name,
       level: unit.kind === 'special_district' ? 'special' : 'local',
       quality: 'county_approx',
-      via: districtKey('county', county),
+      via: primaryVia,
+      ...(extraVias.length > 0 ? { extraVias: [...new Set(extraVias)] } : {}),
     });
   }
   return { approx, unplaced };
@@ -187,7 +204,7 @@ export function approxDistrictRow(district: ApproxDistrict): BDistrict {
     name: district.name,
     level: district.level,
     geometry_quality: district.quality,
-    geom_hash: fallbackGeomHash([district.via]),
+    geom_hash: fallbackGeomHash(approxViaKeys(district)),
     population: null,
     population_18: null,
     lean: null,
@@ -204,13 +221,26 @@ export function fallbackRow(district: ApproxDistrict): BDistrictFallback {
   });
 }
 
-/** The geometry row of an approximate district: no WKB, the via district's outline and label point. */
+/** All `B-district_fallbacks` rows for an approximate district (one per via county). */
+export function fallbackRows(district: ApproxDistrict): BDistrictFallback[] {
+  return approxViaKeys(district).map((via) =>
+    BDistrictFallbackSchema.parse({
+      source_key: `${district.key}|${via}`,
+      district_key: district.key,
+      via_district_key: via,
+    }),
+  );
+}
+
+/** The geometry row of an approximate district: no WKB, the via districts' union outline and label point. */
 export async function approxGeometryRow(
   district: ApproxDistrict,
   via: GeometryRow,
   viaDisplay: MultiPolygonCoords,
+  extraVias: readonly GeometryRow[] = [],
+  extraViaDisplays: readonly MultiPolygonCoords[] = [],
 ): Promise<GeometryRow> {
-  const stand = await fallbackGeometry([via], [viaDisplay]);
+  const stand = await fallbackGeometry([via, ...extraVias], [viaDisplay, ...extraViaDisplays]);
   return BGeometrySchema.parse({
     source_key: district.key,
     lookup_wkb: null,
@@ -218,7 +248,7 @@ export async function approxGeometryRow(
     label_point: stand.label_point,
     outline_svg: stand.outline_svg,
     outline_bbox: stand.outline_bbox,
-    geom_hash: fallbackGeomHash([district.via]),
+    geom_hash: fallbackGeomHash(approxViaKeys(district)),
   });
 }
 

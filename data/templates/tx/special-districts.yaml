@@ -35,7 +35,10 @@ special_districts:
     offices:
       - key: municipal-utility-district-directors
         office_type: water-district-board
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Cinco (?:MUD|Municipal Utility District)(?: No\.?)? 8$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
@@ -113,6 +116,91 @@ special_districts:
         roster_url: null
         # The five directors serve staggered four-year terms and an election is held each even
         # year, so part of the board is up at each one; no source gives a district's split (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+      - key: municipal-utility-district-directors-odd-year
+        office_type: water-district-board
+        applies_to:
+          name_pattern: '^Cinco (?:MUD|Municipal Utility District)(?: No\.?)? 8$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: A district shall be governed by a board of five directors.
+            citation: Tex. Water Code § 54.101
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+          quote: A district shall be governed by a board of five directors.
+          citation: Tex. Water Code § 54.101
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_odd
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: A district may adopt and enforce all necessary charges, mandatory fees, or rentals, in addition to taxes, for providing or making available any district facility or service
+            citation: Tex. Water Code § 49.212(a)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: An operation and maintenance tax may not be levied by a district until it is approved by a majority of the electors voting at an election held for that purpose. After such a tax has been authorized by the district's voters, the board shall be authorized to levy the tax and have it assessed and collected as other district taxes.
+            citation: Tex. Water Code § 49.107(b)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+          - kind: residency
+            value: resident citizen of Texas
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+          - kind: other
+            value: owns land subject to taxation in the district or is a qualified voter within the district
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
         elected_in_part:
           value: true
           source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
@@ -1216,7 +1304,6 @@ special_districts:
         - census:247009
         - census:247024
         - census:247062
-        - census:247063
         - census:247126
     offices:
       - key: emergency-services-district-more-than-one-county-board

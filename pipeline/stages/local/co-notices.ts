@@ -15,6 +15,7 @@ import {
   NoticeEvidence,
   NoticeLink,
   isCurrentNotice,
+  isNoNoticeOnFile,
   noticeElectionDates,
   noticeName,
   noticeQuote,
@@ -117,7 +118,152 @@ type Input = {
   /** Census-inactive unit keys reactivated by DOLA Active status in stage 4. */
   reactivated?: ReadonlySet<string>;
 };
-type Target = { office: string; county: string; unit: string; name: string };
+/**
+ * Checked Census-key -> SDA transparency-directory name aliases for Colorado special districts
+ * whose association listing uses a variant spelling, parenthetical DBA, punctuation, or Roman
+ * numeral. County verification inside `isCurrentNotice` stays enforced as the guard.
+ */
+export const CO_NOTICE_NAME_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'census:215904': 'The Aurora Highlands Metropolitan District No. 1 (GVREMD2)',
+  'census:215905': 'The Aurora Highlands Metropolitan District No. 2 (GVREMD3)',
+  'census:215906': 'The Aurora Highlands Metropolitan District No. 3 (GVREMD4)',
+  'census:252122': 'The Aurora Highlands Metropolitan District No. 4',
+  'census:252123': 'The Aurora Highlands Metropolitan District No. 5',
+  'census:249361': 'The Brands East Metropolitan District No. 1',
+  'census:249362': 'The Brands East Metropolitan District No. 2',
+  'census:249363': 'The Brands East Metropolitan District No. 3',
+  'census:249364': 'The Brands East Metropolitan District No. 4',
+  'census:249365': 'The Brands Metropolitan District No. 1',
+  'census:249366': 'The Brands Metropolitan District No. 2',
+  'census:249367': 'The Brands Metropolitan District No. 3',
+  'census:249368': 'The Brands Metropolitan District No. 4',
+  'census:249369': 'The Brands West Metropolitan District No. 1',
+  'census:249370': 'The Brands West Metropolitan District No. 2',
+  'census:249371': 'The Brands West Metropolitan District No. 3',
+  'census:249372': 'The Brands West Metropolitan District No. 4',
+  'census:236581': 'Broadway Park North Metropolitan District No. 1 (BMP)',
+  'census:236582': 'Broadway Park North Metropolitan District No. 2 (BMP)',
+  'census:236583': 'Broadway Park North Metropolitan District No. 3 (BMP)',
+  'census:143708': 'Canon City Area FPD',
+  'census:215679': 'Canterberry Crossing Metropolitan District No. 2',
+  'census:215678': 'The Canyons Metropolitan District No. 1',
+  'census:215680': 'The Canyons Metropolitan District No. 2',
+  'census:215681': 'The Canyons Metropolitan District No. 3',
+  'census:215682': 'The Canyons Metropolitan District No. 4',
+  'census:247825': 'The Canyons Metropolitan District No. 5',
+  'census:247827': 'The Canyons Metropolitan District No. 7',
+  'census:247831': 'Castle Pines Town Center Metropolitan District 1',
+  'census:247832': 'Castle Pines Town Center Metropolitan District 2',
+  'census:247833': 'Castle Pines Town Center Metropolitan District 3',
+  'census:204132': 'Chaffee County FPD',
+  'census:247841': 'Cherry Creek Corporate Center Metropolitan District',
+  'census:123792': 'Cherry Creek Valley Water & San District',
+  'census:101482': 'Cheyenne County Hospital District (Cheyenne Manor)',
+  'census:123895': 'Clear Creek Valley Water & San District',
+  'census:143804': 'Columbine Knolls Grove Metropolitan Recreation District',
+  'census:249329': 'The Commons at East Creek Metropolitan District',
+  'census:143641': 'Denver SE Suburban Water & Sanitation District (dba Pinery Water)',
+  'census:123862': 'Eagle Vail Metropolitan District',
+  'census:206145': 'Fraser Valley Metro Recreation District',
+  'census:222463': 'The Gardens on Havana Metropolitan District No. 1',
+  'census:222464': 'The Gardens on Havana Metropolitan District No. 2',
+  'census:222465': 'The Gardens on Havana Metropolitan District No. 3',
+  'census:215883': 'The Glen Metropolitan District No. 1',
+  'census:215884': 'The Glen Metropolitan District No. 2',
+  'census:215885': 'The Glen Metropolitan District No. 3',
+  'census:143696': 'Green Mountain Falls Chipita Park Fire Protection District',
+  'census:215911': 'The Greens Metropolitan District',
+  'census:143746': 'Gunnison County Metro Recreation District',
+  'census:206152': 'Inter-Canyon Fire Protection District',
+  'census:192420': 'Inverness Metro Improvement District',
+  'census:189747': 'Jackson 105 Fire Protection District',
+  'census:143952': 'Jefferson Como Fire Protection District',
+  'census:143813': 'Ken-Caryl Ranch Water & Sanitation District',
+  'census:143741': 'Kremmling Memorial Hospital District (Middle Park Health)',
+  'census:222885': 'The Lakes at Centerra Consolidated Metropolitan District',
+  'census:222881': 'The Lakes Metropolitan District No. 1',
+  'census:222882': 'The Lakes Metropolitan District No. 2',
+  'census:222883': 'The Lakes Metropolitan District No. 3',
+  'census:222884': 'The Lakes Metropolitan District No. 4',
+  'census:222438': 'Mayberry Colorado Springs Metropolitan District No. 1',
+  'census:252855': 'Mayberry Colorado Springs Metropolitan District No. 4',
+  'census:251142': 'Mayberry Colorado Springs Metropolitan District No. 2',
+  'census:251143': 'Mayberry Colorado Springs Metropolitan District No. 3',
+  'census:251144': 'Mayberry Colorado Springs Metropolitan District No. 8',
+  'census:143645': 'McArthur Ranch Metro Recreation District',
+  'census:222930': 'Mesa Ridge Metropolitan District (Weld County)',
+  'census:143661': 'Mid Valley Metropolitan District',
+  'census:204154': 'Morrison Creek Metro Water & Sanitation District',
+  'census:143450': 'Normandy Estates Metro Recreation District',
+  'census:143576': 'North Fork Pool, Park & Recreation District',
+  'census:143379': 'North Metro Fire Rescue District',
+  'census:123957': 'Nucla Naturita Fire Protection District',
+  'census:251967': 'The Overlook at Kings Point South Metropolitan District',
+  'census:218031': 'The Peaks Industrial Metropolitan District',
+  'census:196129': 'The Plaza Metropolitan District No. 1',
+  'census:196130': 'The Plaza Metropolitan District No. 2',
+  'census:216134': 'The Plaza Metropolitan District No. 3',
+  'census:250126': 'The Point Metropolitan District',
+  'census:247970': 'Prosper Park & Recreation Financing Metropolitan District',
+  'census:251469': 'The Ranch Metropolitan District No. 1',
+  'census:251470': 'The Ranch Metropolitan District No. 2',
+  'census:251471': 'The Ranch Metropolitan District No. 3',
+  'census:251472': 'The Ranch Metropolitan District No. 4',
+  'census:124010': 'Red, White and Blue Fire Protection District',
+  'census:251183': 'The Retreat Metropolitan District No. 1',
+  'census:251184': 'The Retreat Metropolitan District No. 2',
+  'census:251187': 'The Ridge at Sand Creek Metropolitan District',
+  'census:251189': 'The River Mile Metropolitan District No. 1',
+  'census:251190': 'The River Mile Metropolitan District No. 2',
+  'census:251191': 'The River Mile Metropolitan District No. 3',
+  'census:250152': 'The Sands Metropolitan District No. 1',
+  'census:250153': 'The Sands Metropolitan District No. 2',
+  'census:250155': 'The Sands Metropolitan District No. 4',
+  'census:218068': "Settler's Crossing Metropolitan District No. 1",
+  'census:218069': "Settler's Crossing Metropolitan District No. 2",
+  'census:143481': 'Southwest Metropolitan Water & Sanitation District',
+  'census:143492': 'Springfield Metro Recreation District',
+  'census:218077': 'The Springs Metropolitan District',
+  'census:223340': 'The Springs South Metropolitan District',
+  'census:143547': "Saint Mary's Glacier Metropolitan District",
+  'census:143478': 'Strasburg Metro Park & Recreation District',
+  'census:144036': "Swan's Nest Metropolitan District",
+  'census:247907': 'Trails at Crowfoot (Hess Ranch) Metropolitan District No. 1',
+  'census:247908': 'Trails at Crowfoot (Hess Ranch) Metropolitan District No. 2',
+  'census:249170': 'Trails at Crowfoot (Hess Ranch) Metropolitan District No. 3',
+  'census:248052': 'The Village at Dry Creek Metropolitan District No. 1',
+  'census:248053': 'The Village at Dry Creek Metropolitan District No. 2',
+  'census:248054': 'The Village at Dry Creek Metropolitan District No. 3',
+  'census:248055': 'The Village at Dry Creek Metropolitan District No. 4',
+  'census:218100': 'The Village at Winter Park Resort Metro District No. 1',
+  'census:218101': 'The Village at Winter Park Resort Metro District No. 2',
+  'census:218102': 'The Village at Winter Park Resort Metro District No. 3',
+  'census:196256': 'The Village Metropolitan District',
+  'census:248058': 'The Village on the Green Metropolitan District No.1',
+  'census:101492': 'West Custer County Hospital District (WCCHD)',
+  'census:143788': 'West Metro Fire Protection District',
+  'census:206189': 'Western Rio Blanco Metro Rec & Park District',
+  'census:248068': 'Westgate Metropolitan District (El Paso County)',
+  'census:218129': 'Windler Metropolitan District No. 1 (formerly WH MD No.1)',
+  'census:251986': 'Windler Metropolitan District No. 2 (formerly WH MD No. 2)',
+  'census:251987': 'Windler Metropolitan District No. 3 (formerly WH MD No. 3)',
+  'census:251988': 'Windler Metropolitan District No. 4 (formerly WH MD No. 4)',
+  'census:251989': 'Windler Metropolitan District No. 5 (formerly WH MD No. 5)',
+  'census:251990': 'Windler Metropolitan District No. 6 (formerly WH MD No. 6)',
+  'census:251991': 'Windler Metropolitan District No. 7 (formerly WH MD No. 7)',
+  'census:251992': 'Windler Metropolitan District No. 8 (formerly WH MD No. 8)',
+  'census:251993': 'Windler Metropolitan District No. 9 (formerly WH MD No. 9)',
+  'census:101643': 'Windsor-Severance FPD',
+  'census:101541': 'Winter Park Ranch Water & San District',
+});
+
+type Target = {
+  office: string;
+  county: string;
+  unit: string;
+  name: string;
+  aliases: ReadonlySet<string>;
+};
 function unique<T>(items: readonly T[], key: (item: T) => string) {
   const index = new Map<string, T | null>();
   for (const item of items) {
@@ -135,6 +281,7 @@ export function coloradoTargets(input: Input) {
   const offices = unique(input.offices, (o) => o.jurisdiction_key);
   const records = unique(input.offices, (o) => o.source_key);
   const targets = new Map<string, Target>();
+  const aliasCandidates = new Map<string, Target | null>();
   for (const d of districts) {
     const unit = d.source_key,
       label = noticeName(d.name),
@@ -179,7 +326,20 @@ export function coloradoTargets(input: Input) {
         d.parent_key !== 'tiger:county:' + r.county_geoid)
     )
       continue;
-    targets.set(label, { office: r.slug, unit, county, name: d.name });
+    const aliasRaw = CO_NOTICE_NAME_ALIASES[unit];
+    const aliasKey = aliasRaw ? noticeName(aliasRaw) : '';
+    const aliases = new Set<string>();
+    if (aliasKey && aliasKey !== label) aliases.add(aliasKey);
+    const target: Target = { office: r.slug, unit, county, name: d.name, aliases };
+    targets.set(label, target);
+    for (const key of aliases) {
+      aliasCandidates.set(key, aliasCandidates.has(key) ? null : target);
+    }
+  }
+  for (const [aliasKey, target] of aliasCandidates) {
+    if (target !== null && !targets.has(aliasKey) && !labels.has(aliasKey)) {
+      targets.set(aliasKey, target);
+    }
   }
   return targets;
 }
@@ -215,10 +375,13 @@ export const CO_NOTICE_BATCH = 900;
 const BUDGET_MS = 42 * 60_000;
 const CHECKPOINT = 20;
 function matches(target: Target, row: Entry, day: string) {
+  if (isNoNoticeOnFile(row.link.name)) return false;
+  const linkKey = noticeName(row.link.name);
+  if (!linkKey) return false;
   return (
     row.office === target.office &&
     row.unit === target.unit &&
-    noticeName(row.link.name) === noticeName(target.name) &&
+    (linkKey === noticeName(target.name) || target.aliases.has(linkKey)) &&
     row.checked.slice(0, 10) <= day
   );
 }

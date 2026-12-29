@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
+  isNoNoticeOnFile,
   noticeName,
   noticeSigningDay,
   noticeUrl,
@@ -11,7 +12,12 @@ import {
   readCoPage,
 } from '../../sources/state-local-rosters/co-notices.ts';
 import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
-import { coloradoTargets, coloradoNotices, CO_NOTICE_BATCH } from './co-notices.ts';
+import {
+  CO_NOTICE_BATCH,
+  CO_NOTICE_NAME_ALIASES,
+  coloradoNotices,
+  coloradoTargets,
+} from './co-notices.ts';
 import { rosterSnapshotKey, rosterStateKey } from './state.ts';
 
 const name = 'Example Metropolitan District No. 4';
@@ -128,10 +134,15 @@ describe('Colorado transparency notices', () => {
   });
   it('checks a terminal short form against the unique inventory, directory and dated notice', async () => {
     const short = 'Example Metro. Dist. #4';
-    for (const other of [short, 'Example Metropolitan Dist 4', 'Example Metro District Number 4'])
+    for (const other of [
+      short,
+      'Example Metropolitan Dist 4',
+      'Example Metro District Number 4',
+      'The Example Metro District 4',
+      'The Example Metropolitan District No. 4 (EXMD4)',
+    ])
       expect(noticeName(other)).toBe(noticeName(name));
     for (const other of [
-      'The Example Metro District 4',
       'Example Metro District 04',
       'Example Metro Districts 4',
       'Example Metro District 4A',
@@ -140,7 +151,19 @@ describe('Colorado transparency notices', () => {
       'Example Metro District 4 & 5',
     ])
       expect(noticeName(other)).not.toBe(noticeName(name));
-    expect(noticeName('Metro Park District')).not.toBe(noticeName('Metropolitan Park District'));
+    expect(noticeName('Metro Park District')).toBe(noticeName('Metropolitan Park District'));
+    expect(noticeName('Castle Pines Town Ctr. Metro. Dist. #1')).toBe(
+      noticeName('Castle Pines Town Center Metropolitan District 1'),
+    );
+    expect(noticeName('Canon City Area FPD')).toBe(
+      noticeName('Canon City Area Fire Protection District'),
+    );
+    expect(noticeName('Clear Creek Valley Water & San District')).toBe(
+      noticeName('Clear Creek Valley Water and Sanitation District'),
+    );
+    expect(noticeName('Eagle-vail Metropolitan District')).toBe(
+      noticeName('Eagle Vail Metropolitan District'),
+    );
     expect(noticeName('Example Dist 4 West')).not.toBe(noticeName('Example District 4 West'));
     expect(parseCoNoticeLinks(index(match + entry('B'.repeat(18), short)))).toEqual([]);
     expect(
@@ -333,7 +356,6 @@ describe('Colorado transparency notices', () => {
       'Drew Sample, President-elect',
       'Drew Sample, Former President',
       'Drew Sample (Acting Chair)',
-      'Drew Sample, Assistant Secretary',
       'Drew Sample, Secretary, Director',
       'Drew Sample (Chair) (Treasurer)',
       'Drew Sample And Alex Baker, Director',
@@ -677,5 +699,85 @@ describe('Colorado transparency notices', () => {
       'Riley Wilson',
       'Taylor Morgan',
     ]);
+  });
+
+  it('registers all 131 alias pairs, refuses no-notice-on-file entries, and accepts Assistant Secretary / Asst. board titles', async () => {
+    expect(Object.keys(CO_NOTICE_NAME_ALIASES)).toHaveLength(131);
+
+    // Never join an entry that states no notice is on file.
+    expect(isNoNoticeOnFile('Example Metropolitan District No. 4 (No Notice on File)')).toBe(true);
+    expect(noticeName('Example Metropolitan District No. 4 (No Notice on File)')).toBe('');
+    expect(
+      parseCoNoticeLinks(
+        index(entry('C'.repeat(18), 'Example Metropolitan District No. 4 (No Notice on File)')),
+      ),
+    ).toEqual([]);
+
+    // Assistant Secretary, Assistant Secretary and Treasurer, and Asst. titles cut before assistant guard.
+    for (const valid of [
+      'Avery Example, Assistant Secretary',
+      'Drew Sample - Assistant Secretary and Treasurer',
+      'Jamie Baker (Assistant Secretary/Treasurer)',
+      'Riley Wilson, Asst. Secretary',
+      'Taylor Morgan (Asst. Secretary & Treasurer)',
+      'Morgan Clark, Asst.',
+    ]) {
+      expect(personOf(valid), valid).not.toBeNull();
+    }
+    expect(personOf('Assistant Avery Example')).toBeNull();
+
+    // Alias-keyed district (Roman numeral II -> No. 2) joins cleanly with county guard enforced.
+    const aliasUnit = jurisdiction('census:215679', {
+      kind: 'special_district',
+      state: 'CO',
+      name: 'Canterberry Crossing Metropolitan District II',
+      census_active: true,
+      parent_key: 'tiger:county:08035',
+    });
+    const aliasBoard = office('co-canterberry-crossing-ii-board', {
+      jurisdiction_key: aliasUnit.source_key,
+      district_key: 'county_approx:' + aliasUnit.source_key,
+      title: aliasUnit.name + ' Board of Directors',
+      seats: 5,
+      body_size: 5,
+      office_type_id: 'special-district-other',
+    });
+    const aliasRef = officeRef(aliasBoard.slug, {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: aliasUnit.source_key,
+      county_geoid: '08035',
+      district_key: aliasBoard.district_key,
+      office_type_id: aliasBoard.office_type_id,
+      template_key: 'metropolitan-district-board',
+      schedule: 'co_district_regular',
+      seats: 5,
+      body_size: 5,
+      template_seats: 5,
+      elected_in_part: true,
+    });
+    const aliasInput = {
+      units: [aliasUnit],
+      refs: [aliasRef],
+      offices: [aliasBoard],
+      blocked: new Set<string>(),
+    };
+    const assocName = 'Canterberry Crossing Metropolitan District No. 2';
+    const aliasId = 'D'.repeat(18);
+    const aliasIndex = index(
+      entry(aliasId, assocName) +
+        Array.from({ length: 1002 }, (_, i) =>
+          entry(String(i).padStart(18, 'E'), 'Other District ' + String(i)),
+        ).join(''),
+    );
+    const aliasNotice = notice
+      .replace(name, assocName)
+      .replace('Adams and Weld Counties', 'Douglas County')
+      .replace('Drew Sample', 'Drew Sample, Assistant Secretary and Treasurer');
+    const { ctx } = harness({}, new Date(at));
+    const read: typeof readCoPage = (_, id) =>
+      Promise.resolve({ kind: 'ok', html: id === undefined ? aliasIndex : aliasNotice });
+    const out = await coloradoNotices(ctx, aliasInput, false, read);
+    expect(out.counts).toMatchObject({ matched: 1, checked: 1, ok: 1, offices: 1, holders: 4 });
+    expect(out.holdings.map((h) => h.name)).toContain('Drew Sample');
   });
 });

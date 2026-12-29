@@ -17,7 +17,7 @@ const STATE_FIPS = '11';
 const DELEGATE_DISTRICT = `tiger:cd:${STATE_FIPS}98`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 /** The one qualifying office's slug: alone, or the only one with an election on the row's date; else null. */

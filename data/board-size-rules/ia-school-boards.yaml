@@ -1,0 +1,273 @@
+# Verified Iowa school board sizes from official Iowa Office of Auditor of State FY2025/FY2026
+# audit reports for the 22 districts whose two-cycle Clarity election sums were ambiguous (6, 8, 9,
+# or 10 due to short-term/vacancy contests or alternate district spellings). Under Iowa Code
+# § 277.23(1), Iowa community school boards have 5 or 7 directors; 7-member entries explicitly
+# replace the 5-member statutory template default (`replaces_default: true`).
+schema_version: 1
+sources:
+  - url: https://www.auditor.iowa.gov/reports/file/85013.pdf
+    quote: 'Albia Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/82780.pdf
+    quote: 'Clarke Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84473.pdf
+    quote: 'Clear Creek-Amana Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84959.pdf
+    quote: 'Colfax-Mingo Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85074.pdf
+    quote: 'Dike-New Hartford Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84312.pdf
+    quote: 'East Marshall Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84014.pdf
+    quote: 'Forest City Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84248.pdf
+    quote: 'Fort Madison Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85736.pdf
+    quote: 'Gilmore City-Bradgate Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84476.pdf
+    quote: 'Grinnell-Newburg Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84663.pdf
+    quote: 'Hampton-Dumont Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/83671.pdf
+    quote: 'Lawton-Bronson Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85210.pdf
+    quote: 'Maquoketa Valley Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85584.pdf
+    quote: 'Mount Pleasant Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84303.pdf
+    quote: 'North Fayette Valley Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84172.pdf
+    quote: 'North Iowa Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85874.pdf
+    quote: 'PCM Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 7 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84790.pdf
+    quote: 'South Hamilton Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85581.pdf
+    quote: 'Southeast Warren Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/85587.pdf
+    quote: 'Underwood Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/84622.pdf
+    quote: 'West Central Community School District FY2025 audit report (year ended June 30, 2025): board of directors roster lists 5 directors.'
+  - url: https://www.auditor.iowa.gov/reports/file/86526.pdf
+    quote: 'Panorama Community School District FY2026 audit report (year ended June 30, 2026): board of directors roster lists 5 directors.'
+sizes:
+  - state: IA
+    unit_key: census:185438
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Albia CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179387
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Clarke CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:201790
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 2
+    derived_from: 'Clear Creek-Amana CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:203163
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Colfax-Mingo CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:210312
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Dike-New Hartford CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179454
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'East Marshall CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:116582
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'Forest City CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:116546
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Fort Madison CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179428
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'Gilmore City-Bradgate CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:126840
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 9
+    derived_from: 'Grinnell-Newburg CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:104602
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    derived_from: 'Hampton-Dumont CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:185441
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Lawton-Bronson CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179403
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'Maquoketa Valley CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179424
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 13
+    derived_from: 'Mount Pleasant CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179410
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 14
+    derived_from: 'North Fayette Valley CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:179501
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 15
+    derived_from: 'North Iowa CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:104607
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 16
+    derived_from: 'PCM CSD: Iowa State Auditor FY2025 audit report confirms 7 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:201786
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from: 'South Hamilton CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:211533
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from: 'Southeast Warren CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:116568
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 19
+    derived_from: 'Underwood CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:203156
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 20
+    derived_from: 'West Central CSD: Iowa State Auditor FY2025 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2025
+    replaces_default: true
+  - state: IA
+    unit_key: census:203160
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 21
+    derived_from: 'Panorama CSD: Iowa State Auditor FY2026 audit report confirms 5 directors (Iowa Code § 277.23).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+removals: []

@@ -66,7 +66,7 @@ function confirmedRule(out: TemplateOutput, now: Date) {
   if (
     !block ||
     !block.elected.value ||
-    block.offices.length !== 1 ||
+    block.offices.length < 1 ||
     !entry ||
     entry.key !== 'municipal-utility-district-directors' ||
     entry.placeholder === true ||
@@ -75,8 +75,7 @@ function confirmedRule(out: TemplateOutput, now: Date) {
     entry.seats.count?.value !== 5 ||
     entry.body_size?.value !== 5 ||
     entry.term_years?.value !== 4 ||
-    entry.district !== null ||
-    entry.applies_to !== null
+    entry.district !== null
   )
     return;
   for (const part of [

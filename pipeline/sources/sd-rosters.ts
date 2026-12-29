@@ -705,13 +705,35 @@ export function parseSpdpidEntryDate(raw: string): string | null {
 }
 
 /**
- * The five-digit county GEOID of a Comptroller county code. The code is the county's place in the
- * alphabetical list of Texas's 254 counties, and Texas county FIPS codes are the odd numbers given
- * in that order, so code n is FIPS 2n − 1. Null for 0 or a code out of range.
+ * Texas Comptroller county codes 154..162 where the Comptroller's alphabetical sort places
+ * Madison..Maverick ahead of McCulloch..McMullen, whereas Census county FIPS codes place the
+ * three `Mc` counties first (48307, 48309, 48311) ahead of Madison..Maverick (48313..48323).
+ */
+const TEXAS_COMPTROLLER_MC_GEOIDS: Readonly<Record<number, string>> = Object.freeze({
+  154: '48313', // Madison
+  155: '48315', // Marion
+  156: '48317', // Martin
+  157: '48319', // Mason
+  158: '48321', // Matagorda
+  159: '48323', // Maverick
+  160: '48307', // McCulloch
+  161: '48309', // McLennan
+  162: '48311', // McMullen
+});
+
+/**
+ * The five-digit county GEOID of a Comptroller county code. Outside codes 154..162 (where the
+ * Comptroller lists Madison..Maverick before McCulloch..McMullen), the code is the county's place
+ * in the alphabetical list of Texas's 254 counties and Texas county FIPS codes are the odd numbers
+ * given in that order, so code n is FIPS 2n − 1. Null for 0 or a code out of range.
  */
 export function texasCountyGeoid(code: number | null): string | null {
   if (code === null || !Number.isInteger(code) || code < 1 || code > 254) {
     return null;
+  }
+  const override = TEXAS_COMPTROLLER_MC_GEOIDS[code];
+  if (override !== undefined) {
+    return override;
   }
   return `48${String(code * 2 - 1).padStart(3, '0')}`;
 }
@@ -1614,6 +1636,21 @@ export const TX_DISTRICT_NAME_ALIASES: readonly TxDistrictNameAlias[] = Object.f
     unitKey: 'census:247126',
   },
   {
+    stateName: 'Waller-Harris Emergency Services Distict #200',
+    countyGeoid: '48201',
+    unitKey: 'census:247126',
+  },
+  {
+    stateName: 'Utopia Vanderpool Emergency SErvices DEistrict #1',
+    countyGeoid: '48463',
+    unitKey: 'census:247009',
+  },
+  {
+    stateName: 'Utopia Vanderpool Emergency SErvices DEistrict #1',
+    countyGeoid: '48019',
+    unitKey: 'census:247009',
+  },
+  {
     stateName: 'Texana Groundwater Conservation District',
     countyGeoid: '48239',
     unitKey: 'census:215957',
@@ -2238,6 +2275,23 @@ function sdSeatKey(label: string): string {
  * label equals the director's stated seat. A director of a report older than the year before
  * today's, or whose stated term has ended or not begun, is not current and is not linked.
  */
+/**
+ * Texas special districts where a November 3, 2026 election turned over seats taking their oath
+ * on a later verified date while the Texas Comptroller SPDPID filing predates that election.
+ * Before the oath date, pre-election SPDPID rows carry the oath date as their term-end ceiling;
+ * on and after the oath date, stale pre-election SPDPID filings are held until a post-oath
+ * filing or own district site replaces them.
+ */
+export const TX_SD_OATH_HOLDS: ReadonlyMap<
+  string,
+  { readonly electionDate: string; readonly oathDate: string }
+> = new Map([
+  [
+    'census:247108', // Orange County ESD #2: 3 seats voted Nov 3, 2026; oath Jan 12, 2027
+    { electionDate: '2026-11-03', oathDate: '2027-01-12' },
+  ],
+]);
+
 export function linkSdHolders(input: {
   readonly districts: readonly SdDistrict[];
   readonly holders: readonly SdHolderRow[];
@@ -2322,6 +2376,21 @@ export function linkSdHolders(input: {
       miss(stale);
       continue;
     }
+    const oathHold = TX_SD_OATH_HOLDS.get(unitKey);
+    let effectiveHolder = holder;
+    if (
+      oathHold !== undefined &&
+      holder.source === 'tx-spdpid' &&
+      (holder.as_of === undefined || holder.as_of < oathHold.electionDate)
+    ) {
+      if (input.today >= oathHold.oathDate) {
+        miss('stale_report');
+        continue;
+      }
+      if (holder.term_end === null) {
+        effectiveHolder = { ...holder, term_end: oathHold.oathDate };
+      }
+    }
     const offices = officesOf.get(unitKey) ?? [];
     const [first] = offices;
     if (first === undefined) {
@@ -2362,12 +2431,22 @@ export function linkSdHolders(input: {
       } else if (!isTxPlaceholderFilingFresh(asOf, input.today)) {
         miss('stale_report', match.slug);
       } else {
-        links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+        links.push({
+          holder: effectiveHolder,
+          unitKey,
+          officeSlug: match.slug,
+          seatLabel: holder.seat,
+        });
         bump(counts, 'holders_linked');
         bump(counts, 'holders_linked_placeholder');
       }
     } else {
-      links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+      links.push({
+        holder: effectiveHolder,
+        unitKey,
+        officeSlug: match.slug,
+        seatLabel: holder.seat,
+      });
       bump(counts, 'holders_linked');
     }
   }

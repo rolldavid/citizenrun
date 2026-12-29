@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { directoryRow, holderName } from '../../sources/state-local-rosters/types.ts';
 import {
   DEFAULT_REPAIR_LANE_CONFIG,
+  buildRepairDrillReport,
+  buildSideBySideNameComparison,
   diagnoseReaderFailure,
   planNightlyRepairs,
+  repairDrillLines,
   validateRepairProposal,
 } from './repair-drill.ts';
 import type { RepairCaseInput, RepairProposal } from './repair-drill.ts';
@@ -230,5 +233,81 @@ describe('planNightlyRepairs', () => {
     expect(plan.counts.report_hold).toBe(1);
     expect(plan.counts.route_to_new_publisher).toBe(1);
     expect(plan.reportedHolds).toEqual([{ directory: 'c', reason: 'notice_hold' }]);
+  });
+});
+
+describe('buildRepairDrillReport (dry-run human review proposals)', () => {
+  it('runs strictly dry-run with autoApply disabled and produces side-by-side old-vs-new name diffs per broken reader', () => {
+    const diff = buildSideBySideNameComparison(
+      [
+        { officeKey: 'zz-town-council', name: 'Alice One' },
+        { officeKey: 'zz-town-council', name: 'Bob Two' },
+        { officeKey: 'zz-mayor', name: 'Carol Three' },
+      ],
+      [
+        { officeKey: 'zz-town-council', name: 'Alice One' },
+        { officeKey: 'zz-town-council', name: 'David Four' },
+        { officeKey: 'zz-clerk', name: 'Elena Five' },
+      ],
+    );
+    expect(diff).toEqual({
+      previousCount: 3,
+      proposedCount: 3,
+      keptCount: 1,
+      changedCount: 1,
+      addedCount: 1,
+      removedCount: 1,
+      rows: [
+        { officeKey: 'zz-clerk', oldName: null, newName: 'Elena Five', status: 'added' },
+        { officeKey: 'zz-mayor', oldName: 'Carol Three', newName: null, status: 'removed' },
+        {
+          officeKey: 'zz-town-council',
+          oldName: 'Alice One',
+          newName: 'Alice One',
+          status: 'kept',
+        },
+        {
+          officeKey: 'zz-town-council',
+          oldName: 'Bob Two',
+          newName: 'David Four',
+          status: 'changed',
+        },
+      ],
+    });
+
+    const report = buildRepairDrillReport({
+      version: '20270205T080000Z-full',
+      day: '2027-02-05',
+      brokenReaders: [
+        {
+          state: 'OH',
+          source: 'oh-sample-townships',
+          reason: 'format',
+          oldSamples: [{ officeKey: 'oh-sample-trustee', name: 'Alice One' }],
+          newSamples: [{ officeKey: 'oh-sample-trustee', name: 'Bob Two' }],
+        },
+        {
+          state: 'TX',
+          source: 'tx-sample-water',
+          reason: 'not_found',
+        },
+      ],
+    });
+
+    expect(report.dryRun).toBe(true);
+    expect(report.autoApply).toBe(false);
+    expect(report.totalBrokenReaders).toBe(2);
+    expect(report.statesAffected).toBe(2);
+    expect(report.proposals.map((p) => p.requiresHumanReview)).toEqual([true, true]);
+    expect(report.proposals.map((p) => p.autoApplied)).toEqual([false, false]);
+    expect(report.proposals[0]?.comparisonStatus).toBe('proposal_ready');
+    expect(report.proposals[0]?.comparison?.changedCount).toBe(1);
+    expect(report.proposals[1]?.comparisonStatus).toBe('pending_dry_run_read');
+
+    const markdown = repairDrillLines(report).join('\n');
+    expect(markdown).toContain('oh-sample-townships');
+    expect(markdown).toContain('tx-sample-water');
+    expect(markdown).toContain('human review');
+    expect(markdown).toContain('1 -> 1 (kept=0, changed=1, added=0, removed=0)');
   });
 });

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { applyVanishedNameQuestions } from '../stages/derive/holders.ts';
 import {
+  VANISHED_NAME_FOLLOW_UP_CHANNELS,
   comparePageTextNames,
   countOfficeVacancyMentions,
+  evaluateVanishedBoardNames,
   extractRosterNames,
 } from './name-diff.ts';
 
@@ -133,5 +136,176 @@ describe('comparePageTextNames', () => {
     expect(diff.shouldExtract).toBe(true);
     expect(diff.oldNames).toEqual([]);
     expect(diff.newNames).toEqual(['alice one', 'bob two', 'carol three']);
+  });
+});
+
+describe('evaluateVanishedBoardNames (vanished-name rule)', () => {
+  const sitting = [
+    { personKey: 'p:1', name: 'Alice One', lastSeenOn: '2027-01-10', termEnd: '2029-01-01' },
+    { personKey: 'p:2', name: 'Bob Two', lastSeenOn: '2027-01-10', termEnd: '2029-01-01' },
+    { personKey: 'p:3', name: 'Carol Three', lastSeenOn: '2027-01-10', termEnd: '2029-01-01' },
+    { personKey: 'p:4', name: 'David Four', lastSeenOn: '2027-01-10', termEnd: '2029-01-01' },
+    { personKey: 'p:5', name: 'Elena Five', lastSeenOn: '2027-01-10', termEnd: '2029-01-01' },
+  ];
+
+  const fourRemaining = [
+    'Town Council',
+    'Member: Alice One',
+    'Member: Carol Three',
+    'Member: David Four',
+    'Member: Elena Five',
+  ].join('\n');
+
+  const allFive = [
+    'Town Council',
+    'Member: Alice One',
+    'Member: Bob Two',
+    'Member: Carol Three',
+    'Member: David Four',
+    'Member: Elena Five',
+  ].join('\n');
+
+  it('flags one open question and zero lost names when one of five vanishes on two distinct days', () => {
+    const result = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: fourRemaining },
+        { day: '2027-01-13', ok: true, pageText: fourRemaining },
+      ],
+    });
+    expect(result.keptHolders).toHaveLength(5);
+    expect(result.layoutFaultReads).toBe(0);
+    expect(result.openQuestions).toEqual([
+      {
+        officeKey: 'zz-sample-town-council',
+        personKey: 'p:2',
+        normalizedName: 'bob two',
+        status: 'unconfirmed',
+        unconfirmedSince: '2027-01-13',
+        lastSeenOn: '2027-01-10',
+        omittedDays: ['2027-01-12', '2027-01-13'],
+        remainingKnownRatio: 0.8,
+        followUpChannels: VANISHED_NAME_FOLLOW_UP_CHANNELS,
+      },
+    ]);
+  });
+
+  it('requires two distinct days (two reads on the same day or one failed read do not trigger)', () => {
+    const sameDay = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: fourRemaining },
+        { day: '2027-01-12', ok: true, pageText: fourRemaining },
+        { day: '2027-01-13', ok: false, pageText: fourRemaining },
+      ],
+    });
+    expect(sameDay.openQuestions).toEqual([]);
+  });
+
+  it('gives zero open questions when a page turns empty or drops more than half of the board', () => {
+    const emptyPage = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: 'Town Council\nLoading...' },
+        { day: '2027-01-13', ok: true, pageText: 'Town Council\nLoading...' },
+      ],
+    });
+    expect(emptyPage.keptHolders).toHaveLength(5);
+    expect(emptyPage.openQuestions).toEqual([]);
+    expect(emptyPage.layoutFaultReads).toBe(2);
+
+    // Only 2 of 5 remaining (40% < 50%): treated as redesign/layout fault, not vanished names.
+    const twoRemaining = 'Town Council\nAlice One\nCarol Three';
+    const redesign = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: twoRemaining },
+        { day: '2027-01-13', ok: true, pageText: twoRemaining },
+      ],
+    });
+    expect(redesign.openQuestions).toEqual([]);
+    expect(redesign.layoutFaultReads).toBe(2);
+  });
+
+  it('clears the omission streak when the sitting member reappears on a later good read', () => {
+    const recovered = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: fourRemaining },
+        { day: '2027-01-13', ok: true, pageText: fourRemaining },
+        { day: '2027-01-14', ok: true, pageText: allFive },
+      ],
+    });
+    expect(recovered.openQuestions).toEqual([]);
+  });
+
+  it('keeps the sitting holder visible in holders until a replacement, vacancy, or term end resolves the question', () => {
+    const evaluated = evaluateVanishedBoardNames({
+      officeKey: 'zz-sample-town-council',
+      sittingHolders: sitting,
+      reads: [
+        { day: '2027-01-12', ok: true, pageText: fourRemaining },
+        { day: '2027-01-13', ok: true, pageText: fourRemaining },
+      ],
+    });
+    const holderRows = sitting.map((m) => ({
+      office_key: 'zz-sample-town-council',
+      person_key: m.personKey,
+      term_end: m.termEnd,
+      until: null,
+    }));
+
+    // Unresolved: all 5 sitting holders stay visible; p:2 is marked unconfirmed with lastSeenOn.
+    const unresolved = applyVanishedNameQuestions({
+      holders: holderRows,
+      questions: evaluated.openQuestions,
+      today: '2027-01-14',
+    });
+    expect(unresolved.holders).toHaveLength(5);
+    expect(unresolved.verificationByHolder.get('zz-sample-town-council|p:2')).toEqual({
+      officeKey: 'zz-sample-town-council',
+      personKey: 'p:2',
+      status: 'unconfirmed',
+      unconfirmedSince: '2027-01-13',
+      lastSeenOn: '2027-01-10',
+    });
+    expect(unresolved.unconfirmedOffices.get('zz-sample-town-council')).toBe('2027-01-13');
+    expect(unresolved.resolvedQuestions).toEqual([]);
+
+    // Resolved by replacement, vacancy notice, or term end.
+    const byReplacement = applyVanishedNameQuestions({
+      holders: holderRows,
+      questions: evaluated.openQuestions,
+      today: '2027-01-14',
+      replacedHolderKeys: new Set(['zz-sample-town-council|p:2']),
+    });
+    expect(byReplacement.verificationByHolder.size).toBe(0);
+    expect(byReplacement.resolvedQuestions).toEqual([
+      { officeKey: 'zz-sample-town-council', personKey: 'p:2', reason: 'replacement_named' },
+    ]);
+
+    const byVacancy = applyVanishedNameQuestions({
+      holders: holderRows,
+      questions: evaluated.openQuestions,
+      today: '2027-01-14',
+      vacantOffices: new Set(['zz-sample-town-council']),
+    });
+    expect(byVacancy.resolvedQuestions).toEqual([
+      { officeKey: 'zz-sample-town-council', personKey: 'p:2', reason: 'stated_vacant' },
+    ]);
+
+    const byTermEnd = applyVanishedNameQuestions({
+      holders: holderRows,
+      questions: evaluated.openQuestions,
+      today: '2029-01-02',
+    });
+    expect(byTermEnd.resolvedQuestions).toEqual([
+      { officeKey: 'zz-sample-town-council', personKey: 'p:2', reason: 'term_ended' },
+    ]);
   });
 });

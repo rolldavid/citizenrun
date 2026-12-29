@@ -85,7 +85,10 @@ describe('stage 6 file schemas', () => {
     expect(
       PageIndexRowSchema.safeParse({ ...PAGE_INDEX_ROW, host: 'Fixture.Example.gov' }).success,
     ).toBe(false);
-    expect(PageIndexRowSchema.safeParse({ ...PAGE_INDEX_ROW, status: 600 }).success).toBe(false);
+    const normalized999 = PageIndexRowSchema.safeParse({ ...PAGE_INDEX_ROW, status: 999 });
+    expect(normalized999.success).toBe(true);
+    if (normalized999.success) expect(normalized999.data.status).toBeNull();
+    expect(PageIndexRowSchema.safeParse({ ...PAGE_INDEX_ROW, status: 200.5 }).success).toBe(false);
     expect(UnitRowSchema.safeParse({ ...UNIT_ROW, part: 0 }).success).toBe(false);
     expect(NoticeRowSchema.safeParse({ ...NOTICE_ROW, field: 'seats' }).success).toBe(false);
     expect(

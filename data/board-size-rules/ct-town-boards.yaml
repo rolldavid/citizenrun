@@ -1104,10 +1104,10 @@ sizes:
     unit_key: census:183953
     office_type_id: township-officer
     template_key: town-board-of-assessment-appeals
-    seats: 5
+    seats: 3
     basis: charter_or_official_record
     source: 13
-    derived_from: 'Connecticut SOTS Register Section VII (Waterford) and 2021-2025 municipal ballots: 5 regular seats'
+    derived_from: 'Town of Waterford OnBoard portal and Connecticut SOTS Register Section VII (Waterford): 3 elected regular seats'
     grade: A
     replaces_default: true
   - state: CT

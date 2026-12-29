@@ -88,6 +88,605 @@
   source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
   reason: Nineveh Township (Johnson County, IN) merged with Hensley Township into Southern Johnson Township effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
 
+# Texas multi-county emergency services district duplicate cleanup: Waller-Harris ESD 200 appears
+# twice in Census (247063 in Harris County and 247126 in Waller County). Drop 247063 and tie
+# 247126 to both Waller County (48473) and Harris County (48201).
+- pid6: '247063'
+  exclude: true
+  successor_pid6: '247126'
+  source_url: https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv
+  reason: Duplicate Census listing of Waller-Harris Emergency Services District 200 (Harris County entry); canonical unit is PID6 247126 tied to both Waller and Harris counties.
+- pid6: '247126'
+  extra_fips_counties:
+    - '201'
+  source_url: https://assets.comptroller.texas.gov/open-data-files/spdpid-county.csv
+  reason: Waller-Harris Emergency Services District 200 spans both Waller County (primary FIPS 473) and Harris County (FIPS 201).
+
+# Connecticut taxing district absent from the Census listing: Willimantic Taxing District (Town of
+# Windham, Windham County) elects six directors for two-year terms.
+- pid6: '990901'
+  add: true
+  tab: Special District
+  name: Willimantic Taxing District
+  fips_state: '09'
+  fips_county: '015'
+  county_area_name: Windham
+  source_url: https://onboard.windhamct.gov/board-members/
+  reason: Willimantic Taxing District in the Town of Windham (Windham County, CT) is an active taxing district with six elected directors not separately listed in the Census Government Units Listing.
+
+# California school district county assignments swapped in the Census Government Units Listing
+# for two homonymous district pairs (Jefferson and Pacific Union).
+- pid6: '202995'
+  fips_county: '077'
+  county_area_name: San Joaquin
+  reason: Jefferson Elementary School District (PID6 202995) is located in San Joaquin County (FIPS 06077), not San Mateo County.
+- pid6: '210080'
+  fips_county: '081'
+  county_area_name: San Mateo
+  reason: Jefferson Elementary School District (PID6 210080) is located in San Mateo County (FIPS 06081), not San Joaquin County.
+- pid6: '178190'
+  fips_county: '019'
+  county_area_name: Fresno
+  reason: Pacific Union Elementary School District (PID6 178190) is located in Fresno County (FIPS 06019), not Humboldt County.
+- pid6: '202947'
+  fips_county: '023'
+  county_area_name: Humboldt
+  reason: Pacific Union Elementary School District (PID6 202947) is located in Humboldt County (FIPS 06023), not Fresno County.
+# Florida special-district county fix and voter-elected districts omitted from the Census listing.
+- pid6: '216724'
+  fips_county: '131'
+  county_area_name: Walton
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: Liberty Fire District is located in DeFuniak Springs, Walton County, Florida (listed on Walton County Notices of General Election), not Liberty County.
+- pid6: '991201'
+  add: true
+  tab: Special District
+  name: 'North Merritt Island Dependent Special District'
+  fips_state: '12'
+  fips_county: '009'
+  county_area_name: Brevard
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Brevard County confirmed on official Notices of General Election (7 seats; 2024: Seats 2, 4, and 6; 2026: Seats 1, 3, 5, and 7).'
+- pid6: '991202'
+  add: true
+  tab: Special District
+  name: 'Citrus County Community Charitable Foundation, Inc.'
+  fips_state: '12'
+  fips_county: '017'
+  county_area_name: Citrus
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Citrus County confirmed on official Notices of General Election (2 seats; 2024: Seat 1; 2026: Seat 2).'
+- pid6: '991203'
+  add: true
+  tab: Special District
+  name: 'City of Naples Airport Authority'
+  fips_state: '12'
+  fips_county: '021'
+  county_area_name: Collier
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Collier County confirmed on official Notices of General Election (5 seats; 2026: Seats 1, 2, 3, 4, and 5).'
+- pid6: '991204'
+  add: true
+  tab: Special District
+  name: 'Bay Meadows Community Improvement District'
+  fips_state: '12'
+  fips_county: '031'
+  county_area_name: Duval
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Duval County confirmed on official Notices of General Election (7 seats; 2024: Seats 1, 2, 3, 4, 5, 6, and 7; 2026: Seats 1 and 3).'
+- pid6: '991205'
+  add: true
+  tab: Special District
+  name: 'Harbour Waterway Special District'
+  fips_state: '12'
+  fips_county: '031'
+  county_area_name: Duval
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Duval County confirmed on official Notices of General Election (5 seats; 2024: Seats 1, 3, and 5; 2026: Seats 2 and 4).'
+- pid6: '991206'
+  add: true
+  tab: Special District
+  name: 'Isle of Palms Special District'
+  fips_state: '12'
+  fips_county: '031'
+  county_area_name: Duval
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Duval County confirmed on official Notices of General Election (5 seats; 2024: Seats 1, 3, and 5; 2026: Seats 2 and 4).'
+- pid6: '991207'
+  add: true
+  tab: Special District
+  name: 'Millers Creek Special District'
+  fips_state: '12'
+  fips_county: '031'
+  county_area_name: Duval
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Duval County confirmed on official Notices of General Election (7 seats; 2024: Seats 1, 3, 5, and 7; 2026: Seats 2, 4, and 6).'
+- pid6: '991208'
+  add: true
+  tab: Special District
+  name: 'Tarpon Cove Community Development District'
+  fips_state: '12'
+  fips_county: '031'
+  county_area_name: Duval
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Duval County confirmed on official Notices of General Election (5 seats; 2024: Seats 1 and 3; 2026: Seats 2, 4, and 5).'
+- pid6: '991209'
+  add: true
+  tab: Special District
+  name: 'Santa Rosa Island Authority'
+  fips_state: '12'
+  fips_county: '033'
+  county_area_name: Escambia
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Escambia County confirmed on official Notices of General Election (2 seats; 2024: 1 Member; 2026: 1 Member).'
+- pid6: '991210'
+  add: true
+  tab: Special District
+  name: 'Arlington Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991211'
+  add: true
+  tab: Special District
+  name: 'Bay Crest Park Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991212'
+  add: true
+  tab: Special District
+  name: 'Beacon Meadows Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991213'
+  add: true
+  tab: Special District
+  name: 'Bloomingdale Oaks Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991214'
+  add: true
+  tab: Special District
+  name: 'Bloomingdale Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991215'
+  add: true
+  tab: Special District
+  name: 'Boyette Springs Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991216'
+  add: true
+  tab: Special District
+  name: 'Brandon Hills Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991217'
+  add: true
+  tab: Special District
+  name: 'Buckhorn Estates Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991218'
+  add: true
+  tab: Special District
+  name: 'Buckhorn Oaks Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991219'
+  add: true
+  tab: Special District
+  name: 'Carrollwood Meadows Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991220'
+  add: true
+  tab: Special District
+  name: 'Carrollwood North Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991221'
+  add: true
+  tab: Special District
+  name: 'Carrollwood South Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991222'
+  add: true
+  tab: Special District
+  name: 'Country Lakes Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991223'
+  add: true
+  tab: Special District
+  name: 'Country Place Special Maintenance District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991224'
+  add: true
+  tab: Special District
+  name: 'Country Run Maintenance District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991225'
+  add: true
+  tab: Special District
+  name: 'Country Village Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991226'
+  add: true
+  tab: Special District
+  name: 'East Lake Park Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991227'
+  add: true
+  tab: Special District
+  name: 'Hammock Woods Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991228'
+  add: true
+  tab: Special District
+  name: 'Hickory Hill Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991229'
+  add: true
+  tab: Special District
+  name: "Hunter's Lake Special Dependent Tax District"
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991230'
+  add: true
+  tab: Special District
+  name: 'Indian Hills-Hickory Ridge II Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991231'
+  add: true
+  tab: Special District
+  name: 'Keystone Grove Lakes Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991232'
+  add: true
+  tab: Special District
+  name: 'Lago Vista Maintenance District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991233'
+  add: true
+  tab: Special District
+  name: 'Lake Brant Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991234'
+  add: true
+  tab: Special District
+  name: 'Lake Heather Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991235'
+  add: true
+  tab: Special District
+  name: 'Lake Magdalene Estates West Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991236'
+  add: true
+  tab: Special District
+  name: 'Lake Magdalene Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991237'
+  add: true
+  tab: Special District
+  name: 'Lake Strawberry Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991238'
+  add: true
+  tab: Special District
+  name: 'Logan Gate Village Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991239'
+  add: true
+  tab: Special District
+  name: 'North Lakes Maintenance District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991240'
+  add: true
+  tab: Special District
+  name: 'North Pointe Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991241'
+  add: true
+  tab: Special District
+  name: 'Northdale Special District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (9 seats; 2024: 5 Members; 2026: 4 Members).'
+- pid6: '991242'
+  add: true
+  tab: Special District
+  name: 'Pine Hollow Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991243'
+  add: true
+  tab: Special District
+  name: 'Pine Meadows Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991244'
+  add: true
+  tab: Special District
+  name: 'South Pointe Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991245'
+  add: true
+  tab: Special District
+  name: 'Sugarwood Grove Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991246'
+  add: true
+  tab: Special District
+  name: 'Tampa Shores Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991247'
+  add: true
+  tab: Special District
+  name: 'Tarawood Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991248'
+  add: true
+  tab: Special District
+  name: 'The Cove at Bayport Colony Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991249'
+  add: true
+  tab: Special District
+  name: 'Valrico Manor Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991250'
+  add: true
+  tab: Special District
+  name: 'Village Estates West Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 3 Members; 2026: 4 Members).'
+- pid6: '991251'
+  add: true
+  tab: Special District
+  name: 'Waterford Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991252'
+  add: true
+  tab: Special District
+  name: 'Westchester Special Dependent Tax District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991253'
+  add: true
+  tab: Special District
+  name: 'Windemere Special Dependent District'
+  fips_state: '12'
+  fips_county: '057'
+  county_area_name: Hillsborough
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Hillsborough County confirmed on official Notices of General Election (7 seats; 2024: 4 Members; 2026: 3 Members).'
+- pid6: '991254'
+  add: true
+  tab: Special District
+  name: 'Crescent Lakes Common Facilities District'
+  fips_state: '12'
+  fips_county: '097'
+  county_area_name: Osceola
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Osceola County confirmed on official Notices of General Election (3 seats; 2024: Seat 1; 2026: Seats 2 and 3).'
+- pid6: '991255'
+  add: true
+  tab: Special District
+  name: 'Indian Creek Common Facilities District'
+  fips_state: '12'
+  fips_county: '097'
+  county_area_name: Osceola
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Osceola County confirmed on official Notices of General Election (3 seats; 2024: Seat 1; 2026: Seats 2 and 3).'
+- pid6: '991256'
+  add: true
+  tab: Special District
+  name: 'Indian Point Common Facilities District'
+  fips_state: '12'
+  fips_county: '097'
+  county_area_name: Osceola
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Osceola County confirmed on official Notices of General Election (3 seats; 2024: Seat 1; 2026: Seats 2 and 3).'
+- pid6: '991257'
+  add: true
+  tab: Special District
+  name: 'Indian Ridge Villas Common Facilities District'
+  fips_state: '12'
+  fips_county: '097'
+  county_area_name: Osceola
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Osceola County confirmed on official Notices of General Election (3 seats; 2024: Seat 1; 2026: Seats 2 and 3).'
+- pid6: '991258'
+  add: true
+  tab: Special District
+  name: 'Saint Lucie Soil and Water Conservation District'
+  fips_state: '12'
+  fips_county: '111'
+  county_area_name: St. Lucie
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in St. Lucie County confirmed on official Notices of General Election (5 seats; 2024: Districts 2 and 4; 2026: Districts 1, 3, and 5).'
+- pid6: '991259'
+  add: true
+  tab: Special District
+  name: 'North Sumter County Utility Dependent District'
+  fips_state: '12'
+  fips_county: '119'
+  county_area_name: Sumter
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Sumter County confirmed on official Notices of General Election (7 seats; 2024: Seats 1, 2, and 7; 2026: Seats 3, 4, 5, and 6).'
+- pid6: '991260'
+  add: true
+  tab: Special District
+  name: 'Villages Public Safety Department Dependent District'
+  fips_state: '12'
+  fips_county: '119'
+  county_area_name: Sumter
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Sumter County confirmed on official Notices of General Election (5 seats; 2024: Seats 4 and 5; 2026: Seats 1, 2, and 3).'
+- pid6: '991261'
+  add: true
+  tab: Special District
+  name: 'Wildwood Utility Dependent District'
+  fips_state: '12'
+  fips_county: '119'
+  county_area_name: Sumter
+  source_url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  reason: 'Voter-elected Florida special district in Sumter County confirmed on official Notices of General Election (5 seats; 2024: Seats 1 and 2; 2026: Seats 3, 4, and 5).'
 # South Carolina Watershed Conservation Districts electing five directors under S.C. Code
 # §§ 48-11-100 and 48-11-110 (absent from the Census Government Units Listing).
 - pid6: '994501'
