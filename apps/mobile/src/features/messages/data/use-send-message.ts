@@ -224,6 +224,7 @@ export function useLocalSendMutation<T>(
       const variables = failed[0]?.state.variables;
       if (!isLocalSend(variables)) return;
       for (const mutation of failed) client.getMutationCache().remove(mutation);
+      sentIn.set(variables, holdSession());
       mutate(variables);
     },
     [client, mutationKey, mutate],

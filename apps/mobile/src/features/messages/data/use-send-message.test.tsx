@@ -456,6 +456,25 @@ describe('useSendMessage', () => {
 });
 
 describe('a message and the end of its session', () => {
+  it('a failed one is sent again after the same person signed in again', async () => {
+    answer(() => apiError(422, 'awaiting_reply'));
+    const { result } = render();
+    act(() => {
+      result.current.sender.send(variables(1));
+    });
+    await flush();
+    expect(sent()).toHaveLength(1);
+    // Signed in again in place, as for a sensitive change: a new session, and nothing was cleared.
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    answer(() => json(201, view(1)));
+    act(() => {
+      result.current.sender.retry(idAt(1));
+    });
+    await flush();
+    expect(sent()).toHaveLength(2);
+    expect(failedSends()).toBe(0);
+  });
+
   it('what waits for another try is never sent in the next session', async () => {
     answer(() => ({ kind: 'network_error' }));
     const { result } = render();
