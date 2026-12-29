@@ -42,11 +42,13 @@ export const ChangeEventSchema = z.strictObject({
   kind: z.enum(['new', 'changed', 'gone']), // gone: 404 or 410 twice in a row
   previous_change_sha256: Hex64Schema.nullable(),
   change_sha256: Hex64Schema.nullable(), // null when gone
+  previous_text_sha256: Hex64Schema.nullable().default(null), // prior stored cleaned text (cache/text/), null when new or absent in older events
   text_sha256: Hex64Schema.nullable(), // the stored cleaned text (cache/text/), null when gone
   observed_at: IsoInstantSchema,
   previous_checked_at: IsoInstantSchema.nullable(),
 });
 export type ChangeEvent = z.infer<typeof ChangeEventSchema>;
+export type ChangeEventInput = z.input<typeof ChangeEventSchema>;
 
 /** A shard key: `<ST>-<n>`, a state's sites in `n` stable host groups; it never names a host. */
 export const SHARD_KEY = /^[A-Z]{2}-(0|[1-9][0-9]{0,2})$/;
@@ -114,7 +116,7 @@ export async function writeChangeEvents(
   state: StateCode,
   d: string,
   shardKey: string,
-  events: readonly ChangeEvent[],
+  events: readonly ChangeEventInput[],
 ): Promise<{ readonly key: string; readonly rows: number; readonly sha256: string }> {
   const key = changeEventKeys.file(state, d, shardKey);
   const rows = events.map((event) => {

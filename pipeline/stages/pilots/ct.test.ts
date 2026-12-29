@@ -317,6 +317,7 @@ describe('Connecticut, the merged template', () => {
       ['Judge of probate, West Hartford town', 'trial-judge', 1, false, westHartford],
       ['Registrar of voters, West Hartford town', 'township-officer', 2, false, westHartford],
       ['Town clerk, West Hartford town', 'township-officer', 1, false, westHartford],
+      ['Town council member, West Hartford town', 'city-council', 1, false, westHartford],
       ['Town treasurer, West Hartford town', 'township-officer', 1, false, westHartford],
     ]);
     expect(rows(family('courts'), BLOOMFIELD).filter((r) => r[1] === 'trial-judge')).toEqual([]);

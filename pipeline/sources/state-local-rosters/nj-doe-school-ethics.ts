@@ -82,26 +82,17 @@ export const NJ_DOE_COUNTY_CODES: Readonly<Record<string, string>> = Object.free
   '41': 'Warren',
 });
 
-/** Type I municipal school districts with mayoral-appointed boards excluded from elected rosters. */
+/**
+ * Type I municipal school districts with mayoral-appointed boards excluded from elected rosters
+ * (N.J.S.A. 18A:12-7): East Orange (Essex), Harrison Town (Hudson; distinct from elected Harrison
+ * Township in Gloucester), and Union City (Hudson).
+ */
 const APPOINTED_TYPE_I_DISTRICTS: ReadonlySet<string> = new Set([
-  'atlantic city',
   'east orange',
-  'garfield',
-  'garfield city',
+  'east orange city',
   'harrison',
   'harrison town',
-  'new brunswick',
-  'new brunswick city',
-  'orange',
-  'city of orange',
-  'orange township',
-  'plainfield',
-  'plainfield city',
-  'trenton',
-  'trenton city',
   'union city',
-  'west new york',
-  'west new york town',
 ]);
 
 const NON_ELECTED_DISTRICT_RE =

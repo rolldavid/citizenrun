@@ -11,6 +11,7 @@ import {
   californiaSchoolBoardHandoverDate,
   californiaSpecialDistrictHandoverDate,
   californiaTermEndBoundary,
+  certifiedWinnerMatchesHolder,
   compareDirectoryEditionsByBody,
   evaluateCaliforniaTermGuard,
   evaluateCountyDirectoryRefreshSchedule,
@@ -19,8 +20,10 @@ import {
   evaluateRosterTurnover,
   evaluateSpecialDistrictSeatRetention,
   evaluateWvCharlestonTermStop,
+  indexCertifiedWinnersByOffice,
   isDeferredNyCountyEdition,
   isDirectoryEditionCurrent,
+  isDirectoryListRefreshedAfter,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
   isSourceDeferredByEditionDate,
@@ -28,6 +31,7 @@ import {
   isTermCurrentForElection,
   isUnchangedEditionAfterElection,
   isWvCharlestonUnit,
+  matchCertifiedWinnerForTermEnd,
   mostRecentCaliforniaHandoverOnOrBefore,
   normalizeTermEndIso,
   normalizeTermEndWritten,
@@ -40,6 +44,9 @@ import {
   resolveSpecialDistrictChangeDay,
   shouldKeepPreviousDirectoryRows,
 } from './roster-retention.ts';
+import { arHoldPeriod } from '../../sources/state-local-rosters/ar.ts';
+import { kyHoldPeriod } from '../../sources/state-local-rosters/ky.ts';
+import { txCourtHoldPeriod } from '../../sources/state-local-rosters/tx-courts.ts';
 import { leagueFallback } from './municipal-mayors.ts';
 import { districtHoldings, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import type { ListedHolderRow, RosterHolding } from '../s09-local.ts';
@@ -1066,6 +1073,206 @@ describe('roster retention helpers', () => {
     const filtered = leagueFallback([...primary, county], [], [], fallbackKeys);
     expect(filtered).toHaveLength(5);
     expect(filtered.map((h) => h.name)).not.toContain('Six Extra');
+  });
+
+  it('clears term-ended marks for re-elected incumbents via certified results or refreshed lists and expires only stale rows at 60 days', () => {
+    // 1. Newly observed undated officer after term end stays current on Jan 5 AND March 5.
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        firstSeenOn: '2027-01-04',
+        readOn: '2027-01-05',
+      }),
+    ).toEqual({ status: 'current', reason: 'observed_after_term_end' });
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-03-05',
+        firstSeenOn: '2027-01-04',
+        readOn: '2027-03-05',
+      }),
+    ).toEqual({ status: 'current', reason: 'observed_after_term_end' });
+
+    // 2. Re-elected incumbent first seen before term end, confirmed by certified Nov result:
+    // clears "term ended" on Jan 5 and stays active past March 5.
+    const winners = indexCertifiedWinnersByOffice([
+      {
+        office_key: 'ar-arkansas-county-judge',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Eddie Best', party: 'republican', votes: 3200, winner: true },
+          { name: 'Dana Challenger', party: 'democratic', votes: 1800, winner: false },
+        ],
+      },
+      // Old 2022 result must NOT confirm a 2026-12-31 term end.
+      {
+        office_key: 'ar-old-cycle-judge',
+        election_date: '2022-11-08',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Old Holder', party: null, votes: 1000, winner: true }],
+      },
+    ]);
+    expect(
+      certifiedWinnerMatchesHolder(
+        { first: 'Eddie', middle: null, last: 'Best', suffix: null },
+        { first: 'Eddie', middle: 'L.', last: 'Best', suffix: null },
+      ),
+    ).toBe(true);
+    expect(
+      matchCertifiedWinnerForTermEnd({
+        officeKey: 'ar-arkansas-county-judge',
+        termEnd: '2026-12-31',
+        holder: { first: 'Eddie', middle: null, last: 'Best', suffix: null },
+        certifiedWinners: winners,
+      }),
+    ).toBe('confirmed');
+    expect(
+      matchCertifiedWinnerForTermEnd({
+        officeKey: 'ar-arkansas-county-judge',
+        termEnd: '2026-12-31',
+        holder: { first: 'Former', middle: null, last: 'Judge', suffix: null },
+        certifiedWinners: winners,
+      }),
+    ).toBe('contradicted');
+    expect(
+      matchCertifiedWinnerForTermEnd({
+        officeKey: 'ar-old-cycle-judge',
+        termEnd: '2026-12-31',
+        holder: { first: 'Old', middle: null, last: 'Holder', suffix: null },
+        certifiedWinners: winners,
+      }),
+    ).toBe('none');
+
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      expect(
+        evaluateRosterTurnover({
+          termEnd: '2026-12-31',
+          today: day,
+          firstSeenOn: '2026-12-28',
+          readOn: '2026-12-28',
+          confirmedByResult: true,
+        }),
+        day,
+      ).toEqual({ status: 'current', reason: 'confirmed_by_result' });
+    }
+
+    // 3. Re-elected incumbent on a refreshed post-term state list still printed after term end
+    // loses "term ended" on Jan 5 and stays active past March 5.
+    expect(
+      isDirectoryListRefreshedAfter({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        rows: [
+          { first_seen_on: '2026-12-28', read_on: '2027-01-05' },
+          { first_seen_on: '2027-01-05', read_on: '2027-01-05' },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      isDirectoryListRefreshedAfter({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        rows: [{ first_seen_on: '2026-12-28', read_on: '2027-01-05' }],
+        editionChangedOn: '2027-01-04',
+      }),
+    ).toBe(true);
+    expect(
+      isDirectoryListRefreshedAfter({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        rows: [{ first_seen_on: '2026-12-28', read_on: '2027-01-05' }],
+      }),
+    ).toBe(false);
+
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      expect(
+        evaluateRosterTurnover({
+          termEnd: '2026-12-31',
+          today: day,
+          firstSeenOn: '2026-12-28',
+          readOn: '2027-01-05',
+          listRefreshedAfterTermEnd: true,
+        }),
+        day,
+      ).toEqual({ status: 'current', reason: 'refreshed_list' });
+    }
+
+    // 4. Defeated incumbent contradicted by a certified Nov result cannot clear via refreshed list.
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        firstSeenOn: '2026-12-28',
+        readOn: '2027-01-05',
+        contradictedByResult: true,
+        listRefreshedAfterTermEnd: true,
+      }),
+    ).toEqual({ status: 'held', termEndedOn: '2026-12-31' });
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-03-05',
+        firstSeenOn: '2026-12-28',
+        readOn: '2027-01-05',
+        contradictedByResult: true,
+        listRefreshedAfterTermEnd: true,
+      }),
+    ).toEqual({ status: 'expired' });
+
+    // 5. Stale unrefreshed incumbent on an unchanged pre-term list is held on Jan 5 and expires on March 5.
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-01-05',
+        firstSeenOn: '2026-12-28',
+        readOn: '2027-01-05',
+        listRefreshedAfterTermEnd: false,
+      }),
+    ).toEqual({ status: 'held', termEndedOn: '2026-12-31' });
+    expect(
+      evaluateRosterTurnover({
+        termEnd: '2026-12-31',
+        today: '2027-03-05',
+        firstSeenOn: '2026-12-28',
+        readOn: '2027-03-05',
+        listRefreshedAfterTermEnd: false,
+      }),
+    ).toEqual({ status: 'expired' });
+
+    // 6. Per-row AR, TX, and KY hold-period helpers keep new/confirmed/refreshed rows active on
+    // 2027-03-05 while expiring stale unrefreshed rows.
+    for (const [label, fn] of [
+      ['AR', arHoldPeriod],
+      ['TX', txCourtHoldPeriod],
+      ['KY', kyHoldPeriod],
+    ] as const) {
+      expect(fn('2027-01-05'), `${label} stale Jan 5`).toBe(true);
+      expect(fn('2027-03-05'), `${label} stale Mar 5`).toBe(false);
+      expect(
+        fn('2027-03-05', 60, { firstSeenOn: '2027-01-05', readOn: '2027-03-05' }),
+        `${label} new officer Mar 5`,
+      ).toBe(true);
+      expect(
+        fn('2027-03-05', 60, {
+          firstSeenOn: '2026-12-28',
+          readOn: '2026-12-28',
+          confirmedByResult: true,
+        }),
+        `${label} confirmed incumbent Mar 5`,
+      ).toBe(true);
+      expect(
+        fn('2027-03-05', 60, {
+          firstSeenOn: '2026-12-28',
+          readOn: '2027-01-05',
+          listRefreshedAfterTermEnd: true,
+        }),
+        `${label} refreshed list incumbent Mar 5`,
+      ).toBe(true);
+    }
   });
 
   it('resolves bare term-end years to full last-day ISO dates per state and body kind', () => {

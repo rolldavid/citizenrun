@@ -612,6 +612,16 @@ statewide:
       quote: 'Each commissioner shall hold office for a term of six years from the first Tuesday after the first Monday in January following his election, until his successor is elected and qualified.'
       citation: 'SDCL 49-1-2'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/49-1-2.html'
+      quote: 'Each commissioner shall hold office for a term of six years from the first Tuesday after the first Monday in January following his election, until his successor is elected and qualified.'
+      citation: 'SDCL 49-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:

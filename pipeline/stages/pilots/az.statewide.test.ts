@@ -523,6 +523,14 @@ describe('Arizona statute pass, statewide', () => {
       ),
     ).toEqual(['2027-01-11', '2027-01-11']);
     expect(entry('state-mine-inspector').term_start).toBeNull();
-    expect(entry('corporation-commission').term_start).toBeNull();
+    expect(entry('corporation-commission').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(entry('corporation-commission').term_start?.citation).toBe(
+      'Ariz. Const. art. XV, sec. 1(B)',
+    );
   });
 });

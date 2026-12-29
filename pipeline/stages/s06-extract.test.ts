@@ -414,6 +414,7 @@ describe('buildExtractOutputs', () => {
         quote: 'Fixture Person One, Chair',
         evidence_kind: 'page',
         checked_at: COLLECTED,
+        model: 'claude-haiku-5-5',
       },
       {
         office_key: 'fixture-council',
@@ -423,9 +424,45 @@ describe('buildExtractOutputs', () => {
         quote: 'Fixture Person Two, Member',
         evidence_kind: 'page',
         checked_at: COLLECTED,
+        model: 'claude-haiku-5-5',
       },
     ]);
     expect(out.facts).toEqual([]);
+  });
+
+  it('records the strong escalation model on holder rows and preserves it across carried rows', () => {
+    const u = unit('roster-strong', { page_kind: 'roster' });
+    const out = buildExtractOutputs(
+      input(
+        [u],
+        [
+          passA(u, [finding('holder_name', 'Jane Sample', 'Council Member: Jane Sample')], {
+            model: 'claude-opus-5-6',
+          }),
+        ],
+      ),
+    );
+    expect(out.holders).toEqual([
+      expect.objectContaining({
+        office_key: 'fixture-council',
+        name: 'Jane Sample',
+        model: 'claude-opus-5-6',
+      }),
+    ]);
+
+    const nextUnit = unit('roster-strong-v2', { page_kind: 'roster' });
+    const carried = buildExtractOutputs({
+      ...input([nextUnit], []),
+      unitTexts: new Map([[nextUnit.unit_sha256, 'Council Member: Jane Sample']]),
+      previousOutputs: { facts: [], notices: [], holders: out.holders, candidates: [] },
+    });
+    expect(carried.holders).toEqual([
+      expect.objectContaining({
+        office_key: 'fixture-council',
+        name: 'Jane Sample',
+        model: 'claude-opus-5-6',
+      }),
+    ]);
   });
 
   it('cleans titled holder names, deduplicates name variants, filters disqualified/expired entries and shields roster pages from notice contamination', () => {

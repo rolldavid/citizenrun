@@ -16830,6 +16830,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -16892,6 +16903,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -16954,6 +16976,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17016,6 +17049,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17078,6 +17122,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17140,6 +17195,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17202,6 +17268,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17264,6 +17341,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17326,6 +17414,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17388,6 +17487,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17450,6 +17560,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17512,6 +17633,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17574,6 +17706,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17636,6 +17779,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17698,6 +17852,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17760,6 +17925,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17822,6 +17998,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17884,6 +18071,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -17946,6 +18144,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18008,6 +18217,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18070,6 +18290,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18132,6 +18363,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18194,6 +18436,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18256,6 +18509,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18318,6 +18582,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18380,6 +18655,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18442,6 +18728,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18504,6 +18801,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18566,6 +18874,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18628,6 +18947,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18690,6 +19020,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18752,6 +19093,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18814,6 +19166,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18876,6 +19239,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -18938,6 +19312,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19000,6 +19385,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19062,6 +19458,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19124,6 +19531,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19186,6 +19604,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19248,6 +19677,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19310,6 +19750,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:
@@ -19372,6 +19823,17 @@ statewide:
       quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
       citation: La. Const. art. V, §26(A)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://legis.la.gov/legis/Law.aspx?d=79465'
+      quote: 'shall serve a term of six years, and shall take office and begin his term on the second Monday of January following election.'
+      citation: 'La. R.S. 16:1(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan:

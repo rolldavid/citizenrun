@@ -260,7 +260,10 @@ function resolveSchedule(
   if (ref.schedule === null || (isPartyOffice && ref.party_selection !== 'primary_ballot')) {
     return { kind: 'none' };
   }
-  const office = toRulesOfficeRef(ref, state);
+  const office =
+    ref.track_set === null
+      ? toRulesOfficeRef({ ...ref, track_set: rules.trackSets[0] ?? ref.schedule }, state)
+      : toRulesOfficeRef(ref, state);
   const window = electionWindow(today);
   const firstYear = window.years[0] ?? yearOf(window.from);
   const lastYear = window.years[window.years.length - 1] ?? yearOf(window.to);

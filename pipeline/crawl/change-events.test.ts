@@ -26,6 +26,7 @@ function event(overrides: Partial<ChangeEvent> = {}): ChangeEvent {
     kind: 'changed',
     previous_change_sha256: 'a'.repeat(64),
     change_sha256: 'b'.repeat(64),
+    previous_text_sha256: 'd'.repeat(64),
     text_sha256: 'c'.repeat(64),
     observed_at: '2026-12-03T04:30:00.000Z',
     previous_checked_at: '2026-12-02T04:30:00.000Z',
@@ -58,11 +59,14 @@ describe('ChangeEventSchema', () => {
     expect(WATCHED_PAGE_KINDS).toContain('minutes');
   });
 
-  it('takes a gone event with null hashes and refuses an unknown kind or an extra key', () => {
+  it('takes a gone event with null hashes, defaults absent previous_text_sha256 to null, and refuses an unknown kind or an extra key', () => {
     expect(
       ChangeEventSchema.safeParse(event({ kind: 'gone', change_sha256: null, text_sha256: null }))
         .success,
     ).toBe(true);
+    const legacyEvent: Record<string, unknown> = { ...event() };
+    delete legacyEvent['previous_text_sha256'];
+    expect(ChangeEventSchema.parse(legacyEvent).previous_text_sha256).toBeNull();
     expect(ChangeEventSchema.safeParse({ ...event(), kind: 'moved' }).success).toBe(false);
     expect(ChangeEventSchema.safeParse({ ...event(), body: 'x' }).success).toBe(false);
     expect(ChangeEventSchema.safeParse({ ...event(), observed_at: '2026-12-03' }).success).toBe(

@@ -37,9 +37,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -125,9 +125,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -209,9 +209,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -293,9 +293,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -369,9 +369,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -446,9 +446,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -523,9 +523,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -600,9 +600,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -677,9 +677,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -754,9 +754,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -831,9 +831,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -908,9 +908,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -985,9 +985,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1062,9 +1062,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1139,9 +1139,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1216,9 +1216,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1293,9 +1293,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1370,9 +1370,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1447,9 +1447,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1524,9 +1524,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1601,9 +1601,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1678,9 +1678,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1755,9 +1755,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1832,9 +1832,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1909,9 +1909,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -1986,9 +1986,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2063,9 +2063,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2140,9 +2140,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2217,9 +2217,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2294,9 +2294,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2371,9 +2371,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2448,9 +2448,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2525,9 +2525,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2602,9 +2602,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2679,9 +2679,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2756,9 +2756,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2833,9 +2833,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2910,9 +2910,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -2987,9 +2987,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3064,9 +3064,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3141,9 +3141,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3218,9 +3218,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3295,9 +3295,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3372,9 +3372,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:
@@ -3449,9 +3449,9 @@ statewide:
         from_day: 14
         weekday: mon
         year_offset: 1
-      source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
-      quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
-      citation: Ala. Code 36-3-2
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-2.html'
+      quote: 'shall hold their respective offices for the term of six years from the first Monday after the second Tuesday in January next after their election and until their successors are elected and qualified.'
+      citation: 'Ala. Code 36-3-2'
     schedule: al_court_judicial
     track_set: al_court_state
     partisan:

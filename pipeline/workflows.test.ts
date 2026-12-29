@@ -1722,7 +1722,7 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline ai-submit --kind summary',
     ]);
     expect(runs(submit, 'ai-submit-urgent')).toEqual([
-      'pnpm run pipeline ai-submit --urgent --budget-minutes 20',
+      'pnpm run pipeline ai-submit --hourly --budget-minutes 20',
     ]);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
     expect(runs(submit, 'summary-measure')).toEqual([
@@ -2092,9 +2092,10 @@ describe('the stage 6 workflows', () => {
     expect(hourly.if).toBe(`${READY} && github.event.schedule == '${SUBMIT_HOURLY_CRON}'`);
     expect(hourly.if).not.toContain('workflow_dispatch');
     expect(runs(submit, 'ai-submit-urgent')).toEqual([
-      'pnpm run pipeline ai-submit --urgent --budget-minutes 20',
+      'pnpm run pipeline ai-submit --hourly --budget-minutes 20',
     ]);
     expect(runs(submit, 'ai-submit')).not.toContain('pnpm run pipeline ai-submit --urgent');
+    expect(runs(submit, 'ai-submit')).not.toContain('pnpm run pipeline ai-submit --hourly');
     // Both share the ledger's one group with collect; the urgent job has no group of its own.
     expect(daily.concurrency).toEqual(ONE_WRITER);
     expect(hourly.concurrency).toEqual(ONE_WRITER);
