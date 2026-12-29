@@ -317,12 +317,14 @@ async function pushNotification(
     target: unknown;
     group_key: string | null;
     pushed_at: unknown;
+    read: boolean;
   }>(
-    sql`select id, user_id, type, actor_id, target, group_key, pushed_at
+    sql`select id, user_id, type, actor_id, target, group_key, pushed_at, read_at is not null as read
         from notifications where id = ${payload.notificationId}::uuid`,
     'objects',
   );
-  if (row === undefined) {
+  // What was read in Activity meanwhile needs no push.
+  if (row === undefined || row.read) {
     return;
   }
   // An admin alert is delivered by email only (D-801).

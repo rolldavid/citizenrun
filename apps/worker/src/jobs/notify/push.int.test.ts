@@ -39,7 +39,7 @@ import { newId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCapturePushClient } from '../../lib/push.ts';
 import type { PushClient, PushMessage } from '../../lib/push.ts';
@@ -410,6 +410,24 @@ describe('J-notify.push', () => {
     await run(single(notification.id), DAY, push);
     expect(push.messages).toEqual([]);
     expect(await pushedAt(notification.id)).toBeNull();
+  });
+
+  it('what was read in Activity is not pushed, nor sent again after the quiet hours', async () => {
+    const target = await office();
+    const user = await recipient();
+    const device = await token(user.id);
+    const ownRun = await runOf(user.id, target.id);
+    const notification = await row(
+      user.id,
+      'deadline_changed',
+      changedTarget(target.id, ownRun),
+      DAY,
+    );
+    await getTestDb().execute(sql`update notifications set read_at = now()`);
+    const push = new FakePush();
+    await run(single(notification.id), DAY, push);
+    await run({ ...single(notification.id), sessionIds: [device.sessionId] }, DAY, push);
+    expect(push.messages).toEqual([]);
   });
 
   it('a pushed row is not pushed again', async () => {
