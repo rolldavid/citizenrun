@@ -1,12 +1,13 @@
 import { sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import {
+  discussSubjectOf,
   presentPersonDuty,
   presentPersonHeader,
   presentPersonSupport,
@@ -16,6 +17,7 @@ import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { nextDayIn, useNow } from '@/lib/now';
 import { useShareOffer } from '@/lib/shares-open';
 import { CandidateHeader } from '@/ui/components/candidate-header';
@@ -196,8 +198,8 @@ export function PersonPage({
 }: {
   vm: ReadyPerson;
   onBack: () => void;
-  /** The entry "Discuss", beside Follow; null draws nothing and keeps no room. */
-  discuss?: ReactElement | null;
+  /** The way into the person's discussion, beside Follow; null draws nothing and keeps no room. */
+  discuss?: DiscussSlot | null;
 }): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
@@ -250,7 +252,13 @@ export function PersonPage({
     onEditLinks: linksSheet.onOpen,
     stale,
     besideMoney,
-    discuss,
+    discuss:
+      discuss?.({
+        subject: discussSubjectOf(person, lines),
+        look: 'button',
+        size: 'md',
+        fullWidth: false,
+      }) ?? null,
     support,
   });
 

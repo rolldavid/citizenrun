@@ -1,9 +1,11 @@
+import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import type { ColorToken } from '@/ui/tokens';
 
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
+import { discussStandIn } from './__fixtures__/discuss-stand-in';
 import { Button } from './button';
 import type { CandidateHeaderProps } from './candidate-header';
 import { FollowButton } from './follow-button';
@@ -94,6 +96,17 @@ const CLAIMED = {
   link: { href: 'https://example.test/okafor', domain: 'example.test' },
 } as const;
 
+/** The buttons with the way into the discussion beside the first of them. */
+function withDiscuss(actions: readonly ReactElement[], testID: string): ReactElement[] {
+  return [
+    ...actions.slice(0, 1),
+    <Fragment key="discuss">
+      {discussStandIn(testID)({ look: 'button', size: 'md', fullWidth: false })}
+    </Fragment>,
+    ...actions.slice(1),
+  ];
+}
+
 /** What a visitor can do on a claimed page, before and after following and offering to help. */
 function claimedButtons(
   done: boolean,
@@ -134,6 +147,17 @@ export const STATES = {
     ...claimedButtons(false, 'gallery.candidate-header-claimed'),
     linkTestID: 'gallery.candidate-header-claimed-link',
     testID: 'gallery.candidate-header-claimed',
+  },
+  // Follow and Discuss together, then the offer of help.
+  discuss: {
+    ...CLAIMED,
+    ...claimedButtons(false, 'gallery.candidate-header-discuss'),
+    actions: withDiscuss(
+      claimedButtons(false, 'gallery.candidate-header-discuss').actions,
+      'gallery.candidate-header-discuss-entry',
+    ),
+    linkTestID: 'gallery.candidate-header-discuss-link',
+    testID: 'gallery.candidate-header-discuss',
   },
   // Following, and an offer made.
   claimedDone: {

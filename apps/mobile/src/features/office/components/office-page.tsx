@@ -19,7 +19,11 @@ import { OfficeNow } from '@/features/office/components/office-now';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
-import { presentAbout, presentActions } from '@/features/office/components/present-office';
+import {
+  discussSubjectOf,
+  presentAbout,
+  presentActions,
+} from '@/features/office/components/present-office';
 import type { OfficeBlockId, OfficeDetailId } from '@/features/office/components/present-office';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
@@ -33,6 +37,7 @@ import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
+import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { nextDayIn, useNow } from '@/lib/now';
 import { ActionRow } from '@/ui/components/action-row';
@@ -191,10 +196,10 @@ type OfficePageProps = {
   /** The way back of the bar on the hero. */
   onBack: () => void;
   /**
-   * The way into the office's conversation, beside Follow (D-1175). Left out, the page keeps no
-   * place for it.
+   * The way into the office's one conversation, beside Follow (D-1175), whoever holds its seats.
+   * Left out, the page keeps no place for it.
    */
-  discuss?: ReactNode;
+  discuss?: DiscussSlot | null;
 };
 
 /** The parts an address opens. */
@@ -218,7 +223,7 @@ function WholeOffice({
   heroKey,
   section,
   onBack,
-  discuss = null,
+  discuss: slot = null,
 }: OfficePageProps): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
@@ -290,6 +295,9 @@ function WholeOffice({
   const { data, stale } = vm;
   const { office } = data;
   const block = { data, t, ctx };
+  const subject = discussSubjectOf(office, t);
+  const discuss =
+    slot === null ? null : (form: DiscussForm): JSX.Element => slot({ subject, ...form });
   const frame = useOfficeFrame();
   const { wide, spare } = frame;
   const about = presentAbout(office, t, ctx, data.depth);

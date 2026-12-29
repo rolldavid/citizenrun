@@ -1452,9 +1452,14 @@ function ActionRowSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Elemen
         onToggleFollow={() => {
           setFollowing(!following);
         }}
-        onToggleBookmark={() => {
-          setBookmarked(!bookmarked);
-        }}
+        // The office page has Save on its hero, and none in its bar.
+        onToggleBookmark={
+          fixture.onToggleBookmark === null
+            ? null
+            : () => {
+                setBookmarked(!bookmarked);
+              }
+        }
       />
     </View>
   );

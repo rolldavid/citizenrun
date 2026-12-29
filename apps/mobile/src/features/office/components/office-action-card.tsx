@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
+import type { DiscussForm } from '@/lib/discuss-slot';
 import { ActionRow } from '@/ui/components/action-row';
 import { GroupCard } from '@/ui/components/group-card';
 
@@ -16,7 +17,7 @@ export function OfficeActionCard({
   t,
 }: {
   data: OfficeReadyData;
-  discuss: ReactNode;
+  discuss: ((form: DiscussForm) => ReactNode) | null;
   t: TFunction;
 }): JSX.Element {
   return (

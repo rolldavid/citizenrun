@@ -14,6 +14,7 @@ import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/s
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { currentRace } from '@/features/profile/view-models/person.build';
+import type { DiscussSubject } from '@/lib/discuss-slot';
 import type { SupportLink } from '@/lib/view-models/win.types';
 import type { CandidateHeaderProps } from '@/ui/components/candidate-header';
 import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
@@ -319,6 +320,23 @@ export function presentPersonDuty(
     ),
   );
   return shown.length === 0 ? null : joinDots(shown, t);
+}
+
+/**
+ * The person as their discussion knows them. The place is the one of the first line under the name:
+ * the office held, else the race. A person the answer says was merged is the one they became.
+ */
+export function discussSubjectOf(
+  person: PersonDetail,
+  lines: readonly PersonLine[],
+): DiscussSubject {
+  return {
+    kind: 'person',
+    id: person.id,
+    slug: person.slug,
+    name: person.name,
+    place: lines[0]?.values.place ?? null,
+  };
 }
 
 /**

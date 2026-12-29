@@ -33,6 +33,7 @@ import type { CandidacyView, FieldMeta, Issue, OfficeDetail, TFunction } from '@
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
+import type { DiscussSubject } from '@/lib/discuss-slot';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
@@ -255,6 +256,17 @@ export function presentHero(office: OfficeDetail, t: TFunction, ctx: CardContext
     title: office.title,
     lines: place === null ? [] : [place],
     illustrationId: model.illustrationId,
+  };
+}
+
+/** The office as its discussion knows it: one for the office, however many seats it has. */
+export function discussSubjectOf(office: OfficeDetail, t: TFunction): DiscussSubject {
+  return {
+    kind: 'office',
+    id: office.id,
+    slug: office.slug,
+    name: office.title,
+    place: placeLine(office, t),
   };
 }
 

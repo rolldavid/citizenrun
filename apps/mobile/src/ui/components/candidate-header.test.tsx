@@ -35,6 +35,7 @@ type StateName = keyof typeof STATES;
 const STATE_NAMES = [
   'unclaimed',
   'claimed',
+  'discuss',
   'claimedDone',
   'owner',
   'officeholder',
