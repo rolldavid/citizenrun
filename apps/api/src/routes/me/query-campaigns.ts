@@ -23,7 +23,7 @@ export const queryCampaignsRoute = defineRoute({
   method: 'post',
   path: '/me/campaigns/query',
   operationId: 'queryCampaigns',
-  tags: ['me'],
+  tags: ['campaigns'],
   request: {
     body: {
       required: true,

@@ -14,8 +14,10 @@ import { space } from '@/ui/tokens';
 
 import type { CampaignRow as Row, CampaignsViewModel } from '../view-models/campaigns.types';
 
-import { CampaignRow, CampaignRowWaiting } from './campaign-row';
+import { CampaignRow } from './campaign-row';
+import { CampaignRowWaiting } from './campaign-row-waiting';
 import { CampaignsHead } from './campaigns-head';
+import { ROW_ROOM, WAITING_ROWS } from './campaigns-head-shape';
 import { errorSentence, useCampaignsT } from './use-campaigns-t';
 
 /** One cell of the list. A state with no rows is a cell too, so the search over it is never drawn anew. */
@@ -24,10 +26,9 @@ type Cell =
   | { kind: 'waiting'; key: string }
   | { kind: 'nothingFollowed' | 'noMatch' | 'failed' | 'offline' | 'unavailable' };
 
-const WAITING: readonly Cell[] = ['a', 'b', 'c', 'd'].map((key) => ({ kind: 'waiting', key }));
+const WAITING: readonly Cell[] = WAITING_ROWS.map((key) => ({ kind: 'waiting', key }));
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-const ROW_ROOM: ViewStyle = { paddingBottom: space.x2 };
 const STATE: ViewStyle = { paddingTop: space.x4, gap: space.x2 };
 const CENTERED: ViewStyle = { flexDirection: 'row', justifyContent: 'center' };
 const END: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x6 };

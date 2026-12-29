@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useScreenFocused } from '@/lib/navigation';
-import { Button } from '@/ui/components/button';
 import { SearchField } from '@/ui/components/search-field';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Text } from '@/ui/components/text';
@@ -12,19 +11,11 @@ import { space } from '@/ui/tokens';
 
 import type { CampaignsViewModel } from '../view-models/campaigns.types';
 
+import { HEAD, HEAD_WIDE } from './campaigns-head-shape';
 import { CampaignsOrder } from './campaigns-order';
+import { CampaignsTitle } from './campaigns-title';
 import { useCampaignsT } from './use-campaigns-t';
 
-const HEAD: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x3, gap: space.x3 };
-const HEAD_WIDE: ViewStyle = { ...HEAD, paddingTop: space.x6 };
-const TITLED: ViewStyle = {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.x3,
-};
-const WORDS: ViewStyle = { flexShrink: 1, gap: space.x1 };
 const CONTROLS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -44,29 +35,7 @@ export function CampaignsHead({ vm }: { vm: CampaignsViewModel }): JSX.Element {
   const { search, filter } = vm;
   return (
     <View style={compact ? HEAD : HEAD_WIDE}>
-      <View style={TITLED}>
-        <View style={WORDS}>
-          {/* On a phone the bar over the page holds the title, and the way to the map. */}
-          {compact ? null : (
-            <Text role="title" heading={1}>
-              {t('campaigns:title')}
-            </Text>
-          )}
-          <Text role="body" tone="secondary">
-            {t('campaigns:lead')}
-          </Text>
-        </View>
-        {compact ? null : (
-          <Button
-            variant="quiet"
-            size="sm"
-            icon="map"
-            label={t('campaigns:exploreMap')}
-            href={vm.exploreHref}
-            testID="campaigns.explore-map"
-          />
-        )}
-      </View>
+      <CampaignsTitle exploreHref={vm.exploreHref} />
       <SearchField
         label={t('campaigns:search')}
         labelHidden={true}

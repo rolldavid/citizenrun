@@ -19,9 +19,7 @@ import type {
 
 import type {
   AccountDeletionView,
-  CampaignsPage,
   CheckHandleParams,
-  ClearUnavailableCampaignsResponse,
   ConsentState,
   DataExportStatus,
   DataExportView,
@@ -32,7 +30,6 @@ import type {
   LocationResult,
   Me,
   NotificationSettings,
-  QueryCampaignsBody,
   RecordAgeSignalBody,
   RecordAppEventsBody,
   RecordConsentBody,
@@ -535,158 +532,6 @@ export const useRecordAgeSignal = <TError = ErrorType<ErrorEnvelope>, TContext =
   TContext
 > => {
   return useMutation(getRecordAgeSignalMutationOptions(options), queryClient);
-};
-export const getClearUnavailableCampaignsUrl = () => {
-  return `/v1/me/campaigns/clear-unavailable`;
-};
-
-export const clearUnavailableCampaigns = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ClearUnavailableCampaignsResponse> => {
-  return apiFetch<ClearUnavailableCampaignsResponse>(getClearUnavailableCampaignsUrl(), {
-    ...options,
-    method: 'POST',
-  });
-};
-
-export const getClearUnavailableCampaignsMutationKey = () => ['clearUnavailableCampaigns'] as const;
-
-export const getClearUnavailableCampaignsMutationOptions = <
-  TError = ErrorType<ErrorEnvelope>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof clearUnavailableCampaigns>>,
-    TError,
-    void,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof clearUnavailableCampaigns>>,
-  TError,
-  void,
-  TContext
-> => {
-  const mutationKey = getClearUnavailableCampaignsMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof clearUnavailableCampaigns>>,
-    void
-  > = () => {
-    return clearUnavailableCampaigns(requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ClearUnavailableCampaignsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof clearUnavailableCampaigns>>
->;
-
-export type ClearUnavailableCampaignsMutationError = ErrorType<ErrorEnvelope>;
-
-export const useClearUnavailableCampaigns = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof clearUnavailableCampaigns>>,
-      TError,
-      void,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof clearUnavailableCampaigns>>,
-  TError,
-  void,
-  TContext
-> => {
-  return useMutation(getClearUnavailableCampaignsMutationOptions(options), queryClient);
-};
-export const getQueryCampaignsUrl = () => {
-  return `/v1/me/campaigns/query`;
-};
-
-export const queryCampaigns = async (
-  queryCampaignsBody: QueryCampaignsBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CampaignsPage> => {
-  return apiFetch<CampaignsPage>(getQueryCampaignsUrl(), {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(queryCampaignsBody),
-  });
-};
-
-export const getQueryCampaignsMutationKey = () => ['queryCampaigns'] as const;
-
-export const getQueryCampaignsMutationOptions = <
-  TError = ErrorType<ErrorEnvelope>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof queryCampaigns>>,
-    TError,
-    QueryCampaignsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof queryCampaigns>>,
-  TError,
-  QueryCampaignsMutationVariables,
-  TContext
-> => {
-  const mutationKey = getQueryCampaignsMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof queryCampaigns>>,
-    QueryCampaignsMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return queryCampaigns(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type QueryCampaignsMutationResult = NonNullable<Awaited<ReturnType<typeof queryCampaigns>>>;
-export type QueryCampaignsMutationBody = QueryCampaignsBody;
-export type QueryCampaignsMutationError = ErrorType<ErrorEnvelope>;
-export type QueryCampaignsMutationVariables = { data: QueryCampaignsBody };
-
-export const useQueryCampaigns = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof queryCampaigns>>,
-      TError,
-      QueryCampaignsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof queryCampaigns>>,
-  TError,
-  QueryCampaignsMutationVariables,
-  TContext
-> => {
-  return useMutation(getQueryCampaignsMutationOptions(options), queryClient);
 };
 export const getRecordConsentUrl = () => {
   return `/v1/me/consents`;

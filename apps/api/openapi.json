@@ -32196,7 +32196,7 @@
       "post": {
         "operationId": "clearUnavailableCampaigns",
         "tags": [
-          "me"
+          "campaigns"
         ],
         "x-route": {
           "auth": "onboarded",
@@ -32288,7 +32288,7 @@
       "post": {
         "operationId": "queryCampaigns",
         "tags": [
-          "me"
+          "campaigns"
         ],
         "x-route": {
           "auth": "onboarded",

@@ -14,7 +14,7 @@ export const clearUnavailableCampaignsRoute = defineRoute({
   method: 'post',
   path: '/me/campaigns/clear-unavailable',
   operationId: 'clearUnavailableCampaigns',
-  tags: ['me'],
+  tags: ['campaigns'],
   responses: {
     200: {
       description: 'How many follows were removed.',

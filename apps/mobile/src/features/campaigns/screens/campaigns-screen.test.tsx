@@ -1,11 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { loadCampaignsList } from '../components/campaigns-list-loader';
 import { campaignsFixtures } from '../fixtures';
 import { fixtureCampaigns, fixtureCampaignsReady } from '../view-models/campaigns-makers.fixtures';
 import type { CampaignsViewModel } from '../view-models/campaigns.types';
@@ -81,6 +82,11 @@ const STATES = Object.entries(campaignsFixtures);
 function draw(vm: CampaignsViewModel) {
   return renderWithProviders(<CampaignsScreenView vm={vm} />);
 }
+
+// What draws the list arrives on demand; the page before it has its own test.
+beforeAll(async () => {
+  await loadCampaignsList();
+});
 
 afterEach(() => {
   resetRouterMock();

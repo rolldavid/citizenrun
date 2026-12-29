@@ -8,7 +8,8 @@ import { showToast } from '@/ui/components/toast';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useAnnouncer } from '@/ui/use-announcer';
 
-import { CampaignsList } from '../components/campaigns-list';
+import { useCampaignsList } from '../components/campaigns-list-loader';
+import { CampaignsWaiting } from '../components/campaigns-waiting';
 import { errorSentence, useCampaignsT } from '../components/use-campaigns-t';
 import type { CampaignsViewModel } from '../view-models/campaigns.types';
 import { useCampaignsViewModel } from '../view-models/use-campaigns-view-model';
@@ -17,6 +18,7 @@ import { useCampaignsViewModel } from '../view-models/use-campaigns-view-model';
 export function CampaignsScreenView({ vm }: { vm: CampaignsViewModel }): JSX.Element {
   const t = useCampaignsT();
   const compact = useBreakpoint().breakpoint === 'compact';
+  const { parts, failed, retry } = useCampaignsList();
   const { announce, region } = useAnnouncer('campaigns.said');
   const nothingFound =
     vm.answer.status === 'ready' &&
@@ -49,7 +51,11 @@ export function CampaignsScreenView({ vm }: { vm: CampaignsViewModel }): JSX.Ele
       offline={vm.answer.status === 'ready' && vm.answer.stale}
       testID="campaigns.screen"
     >
-      <CampaignsList vm={vm} />
+      {parts === null ? (
+        <CampaignsWaiting exploreHref={vm.exploreHref} onRetry={failed ? retry : null} />
+      ) : (
+        <parts.CampaignsList vm={vm} />
+      )}
       {region}
     </Screen>
   );
