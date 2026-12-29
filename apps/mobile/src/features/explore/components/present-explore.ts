@@ -10,7 +10,7 @@ import {
 } from '@citizenrun/cards';
 import type { CanvasColors, CardContext, RunAgainstData, ThumbModel } from '@citizenrun/cards';
 import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
-import type { Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';

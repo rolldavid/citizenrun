@@ -100,12 +100,12 @@ const row = (n: number): OfficeListRow => ({
 describe('windowedRows', () => {
   const window = { ids: [1, 2, 3, 4, 5].map(uuid), revision: '0123456789abcdef' };
   const others = [11, 12, 13, 14, 15, 16, 17].map(row);
-  const rest = async (cursor: OfficeListCursor | null, limit: number) => {
+  const rest = (cursor: OfficeListCursor | null, limit: number) => {
     const from = cursor === null ? 0 : others.findIndex((other) => other.id === cursor.id) + 1;
-    return {
+    return Promise.resolve({
       rows: others.slice(from, from + limit),
       hasMore: from + limit < others.length,
-    };
+    });
   };
 
   it.each([1, 2, 3, 4, 5, 6, 7, 11, 12, 40])(
@@ -146,8 +146,14 @@ describe('checkWindowCursor', () => {
   });
 
   it('refuses one of another window, one made with none, and one where none belongs', () => {
-    expect(() => checkWindowCursor(cursor('fedcba9876543210'), window)).toThrow(ApiError);
-    expect(() => checkWindowCursor(cursor(), window)).toThrow(ApiError);
-    expect(() => checkWindowCursor(cursor(window.revision), null)).toThrow(ApiError);
+    expect(() => {
+      checkWindowCursor(cursor('fedcba9876543210'), window);
+    }).toThrow(ApiError);
+    expect(() => {
+      checkWindowCursor(cursor(), window);
+    }).toThrow(ApiError);
+    expect(() => {
+      checkWindowCursor(cursor(window.revision), null);
+    }).toThrow(ApiError);
   });
 });
