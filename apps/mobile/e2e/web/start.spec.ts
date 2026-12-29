@@ -1,8 +1,7 @@
 /// <reference lib="dom" />
-import { ExploreItemPageSchema } from '@citizenrun/shared';
-import type { OfficeSummary } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
@@ -15,6 +14,18 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 const { campaigns, explore, office, shell } = SELECTORS;
 const JOURNEY_TIMEOUT_MS = 90_000;
 const PLACES = ['explore', 'campaigns', 'chats', 'activity', 'profile'] as const;
+/** The Explore list, read for its offices alone. */
+const ExploreOfficesSchema = z.object({
+  items: z.array(
+    z
+      .object({
+        kind: z.string(),
+        office: z.object({ id: z.uuid(), title: z.string() }).optional(),
+      })
+      .loose(),
+  ),
+});
+type FollowedOffice = { id: string; title: string };
 /** From here on the menu is a rail. */
 const RAIL_FROM = 600;
 
@@ -27,12 +38,14 @@ function pathOfPage(page: Page): string {
 }
 
 /** Follows the first offices of the list as the page's account. */
-async function followOffices(page: Page, count: number): Promise<OfficeSummary[]> {
+async function followOffices(page: Page, count: number): Promise<FollowedOffice[]> {
   const answer = await page.request.get(operationPath('listExplore'), {
     headers: await apiHeaders(page),
   });
-  const { items } = ExploreItemPageSchema.parse(await answer.json());
-  const offices = items.flatMap((item) => (item.kind === 'office' ? [item.office] : []));
+  const { items } = ExploreOfficesSchema.parse(await answer.json());
+  const offices = items.flatMap((item) =>
+    item.kind === 'office' && item.office !== undefined ? [item.office] : [],
+  );
   const followed = offices.slice(0, count);
   expect(followed).toHaveLength(count);
   for (const { id } of followed) {

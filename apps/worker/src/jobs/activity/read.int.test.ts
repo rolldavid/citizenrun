@@ -310,6 +310,22 @@ describe('once it has started', () => {
     expect(await told(fan)).toEqual(['withdrawn']);
   });
 
+  it('is idempotent', async () => {
+    const { officeId, electionId } = await contest();
+    const { id } = await candidate(electionId);
+    const fan = await follower('office', officeId);
+    await load([[id, withdrawn]]);
+    now = new Date(now.getTime() + HOUR);
+    // Twice before anything is sent, and twice after.
+    await read();
+    await read();
+    await runQueued({ queues: ['notify.event', 'notify.walk'], clock: new FakeClock(now) });
+    await tell();
+    await tell();
+    expect(await told(fan)).toEqual(['withdrawn']);
+    expect(await peekQueue('notify.event')).toEqual([]);
+  });
+
   it('a load taken back and loaded again tells once', async () => {
     const { officeId, electionId } = await contest();
     const { id } = await candidate(electionId);

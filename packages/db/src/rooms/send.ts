@@ -23,6 +23,8 @@ export type WriteFacts = {
   /** A sanction in force, with its end if it has one. */
   restricted: { until: Date | null } | null;
   accountActive: boolean;
+  /** The switch for sending, as it stands now and not as a server remembers it. */
+  sendsOpen: boolean;
 };
 
 /** The room and the sender as they stand; null when they are not an active member. */
@@ -31,7 +33,7 @@ export async function readWriteFacts(
   input: { roomId: string; userId: string; now: Date },
 ): Promise<WriteFacts | null> {
   const now = sql`${input.now.toISOString()}::timestamptz`;
-  // index: rooms_pkey, room_members_pkey, users_pkey, room_sanctions_one
+  // index: rooms_pkey, room_members_pkey, users_pkey, room_sanctions_one, app_flags_pkey
   const [row] = await db.execute<{
     kind: WriteFacts['kind'];
     state: WriteFacts['state'];
@@ -43,13 +45,16 @@ export async function readWriteFacts(
     floor: string;
     lastSentAt: string | null;
     accountActive: boolean;
+    sendsOpen: boolean;
     restricted: boolean;
     until: string | null;
   }>(
     sql`select r.kind, r.state, r.slow_mode_seconds as "slowModeSeconds", r.revision,
                r.reset_revision as "resetRevision", me.role, me.epoch,
                me.history_floor as floor, ${isoInstant(sql`me.last_sent_at`)} as "lastSentAt",
-               u.status = 'active' as "accountActive", x.id is not null as restricted,
+               u.status = 'active' as "accountActive",
+               coalesce((select f.enabled from app_flags f where f.key = 'room_sends_open'), false)
+                 as "sendsOpen", x.id is not null as restricted,
                ${isoInstant(sql`x.until`)} as until
         from rooms r
         join room_members me on me.room_id = r.id and me.user_id = ${input.userId}::uuid

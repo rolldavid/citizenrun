@@ -5,12 +5,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { Db, Tx } from './client.ts';
 import { users } from './schema/accounts.ts';
 import { roomMessages } from './schema/rooms.ts';
-import {
-  roomAuthorShown,
-  shownRoomMessage,
-  visibleRoomMessage,
-  visibleUser,
-} from './sql/visibility.ts';
+import { shownRoomMessage, visibleRoomMessage, visibleUser } from './sql/visibility.ts';
 
 // The only code that reads or writes the text of rooms: room_messages.body, rooms.name,
 // room_invitations.group_name and chat_attachments.name. A removed or held message has no text for
@@ -353,23 +348,6 @@ export async function selectRoomPage(
   };
 }
 
-/** The viewer's own messages that have no place in the room yet, or never got one. */
-export async function selectOwnPending(
-  db: Db,
-  reader: Pick<RoomReader, 'roomId' | 'viewerId'>,
-  limit: number,
-): Promise<ShownRoomMessage[]> {
-  // index: room_messages_sender
-  const rows = await db.execute<RoomMessageDbRow>(
-    sql`select ${columnsFor(reader.viewerId)} from room_messages m
-        where m.sender_id = ${reader.viewerId}::uuid and m.room_id = ${reader.roomId}::uuid
-          and m.position is null and m.deleted_at is null
-        order by m.id desc limit ${limit}`,
-    'objects',
-  );
-  return rows.map(rowOf).reverse();
-}
-
 /** A message by its id for somebody who may see it, or its author. */
 export async function selectRoomMessage(
   db: Db,
@@ -388,44 +366,105 @@ export async function selectRoomMessage(
   return row === undefined ? null : rowOf(row);
 }
 
-/**
- * What changed in a room after one revision and up to another, by revision. `gone` holds a message
- * the viewer could see at `after` and may not see now; one they never saw is in neither list.
- */
-export async function selectRoomChanges(
+/** A message as it is stored, for nobody in particular; changesInLog says what a reader sees of it. */
+export type StoredRoomMessage = Omit<ShownRoomMessage, 'own'> & {
+  /** When it was first told to the others. */
+  sentRevision: number | null;
+  authorActive: boolean;
+};
+
+type StoredRoomMessageRow = Omit<StoredRoomMessage, 'position' | 'revision' | 'sentRevision'> & {
+  position: string | null;
+  revision: string;
+  sentRevision: string | null;
+};
+
+/** The columns of a message for nobody in particular; a removed one has no text, for its author too. */
+function storedColumns(): SQL {
+  const open = sql`m.deleted_at is null and m.purged_at is null`;
+  return sql`m.id, m.position, m.revision, m.sent_revision as "sentRevision",
+    m.sender_id as "senderId", coalesce(au.status = 'active', false) as "authorActive",
+    m.send_key as "sendKey",
+    case when ${open} then m.body end as body,
+    case when ${open} then m.reply_to_id end as "replyToId",
+    case when ${open} then m.shared_type end as "sharedType",
+    case when ${open} then m.shared_id end as "sharedId",
+    m.status, m.deleted_at is not null as removed,
+    ${isoInstant(sql`coalesce(m.posted_at, m.created_at)`)} as at`;
+}
+
+function storedOf(row: StoredRoomMessageRow): StoredRoomMessage {
+  return {
+    ...row,
+    position: row.position === null ? null : Number(row.position),
+    revision: Number(row.revision),
+    sentRevision: row.sentRevision === null ? null : Number(row.sentRevision),
+  };
+}
+
+/** What changed in a room after one revision and up to another, by revision, once for all its readers. */
+export async function readRoomLog(
   db: Db,
-  reader: RoomReader,
+  roomId: string,
   range: { after: number; upTo: number },
   limit: number,
-): Promise<{ rows: ShownRoomMessage[]; gone: string[]; upTo: number; more: boolean }> {
-  const viewer = sql`${reader.viewerId}::uuid`;
+): Promise<{ rows: StoredRoomMessage[]; upTo: number; cut: boolean }> {
   // index: room_messages_revision, users_pkey
-  const found = await db.execute<
-    RoomMessageDbRow & { shown: boolean; seen: boolean; waiting: boolean }
-  >(
-    sql`select ${columnsFor(reader.viewerId)},
-               ${shownRoomMessage(reader.viewerId, m, au, reader.floor)} is true as shown,
-               (m.sender_id = ${viewer} and m.position is null
-                 and m.deleted_at is null) is true as waiting,
-               (m.sent_revision <= ${range.after} and m.position > ${reader.floor}
-                 and m.sender_id is distinct from ${viewer} and m.status = 'held'
-                 and ${roomAuthorShown(reader.viewerId, m.senderId, au)}) is true as seen
-        from ${roomMessages} ${m} left join ${users} ${au} on au.id = m.sender_id
-        where m.room_id = ${reader.roomId}::uuid and m.revision > ${range.after}
+  const rows = await db.execute<StoredRoomMessageRow>(
+    sql`select ${storedColumns()}
+        from room_messages m left join users au on au.id = m.sender_id
+        where m.room_id = ${roomId}::uuid and m.revision > ${range.after}
           and m.revision <= ${range.upTo}
         order by m.revision limit ${limit + 1}`,
     'objects',
   );
-  const taken = found.slice(0, limit);
-  const last = taken.at(-1);
-  const more = found.length > limit && last !== undefined;
   return {
-    // One of the viewer's own that was refused has no place, and is told to them alone.
-    rows: taken.filter((row) => row.shown || row.waiting).map(rowOf),
-    gone: taken.filter((row) => !row.shown && row.seen).map((row) => row.id),
-    upTo: more ? Number(last.revision) : range.upTo,
-    more,
+    rows: rows.slice(0, limit).map(storedOf),
+    upTo: range.upTo,
+    cut: rows.length > limit,
   };
+}
+
+/** The newest messages of a room, the newest first, once for all its readers. */
+export async function readNewestRoomMessages(
+  db: Db,
+  roomId: string,
+  limit: number,
+): Promise<{ rows: StoredRoomMessage[]; cut: boolean }> {
+  // index: room_messages_position, users_pkey
+  const rows = await db.execute<StoredRoomMessageRow>(
+    sql`select ${storedColumns()}
+        from room_messages m left join users au on au.id = m.sender_id
+        where m.room_id = ${roomId}::uuid and m.position is not null
+        order by m.position desc limit ${limit + 1}`,
+    'objects',
+  );
+  return { rows: rows.slice(0, limit).map(storedOf), cut: rows.length > limit };
+}
+
+/**
+ * The messages of each of these people that have no place in the room yet, or never got one, the
+ * newest `limit` of each, the oldest first. They are shown to their author alone.
+ */
+export async function readWaitingRoomMessages(
+  db: Db,
+  roomId: string,
+  senderIds: readonly string[],
+  limit: number,
+): Promise<StoredRoomMessage[]> {
+  // index: room_messages_sender, users_pkey
+  const rows = await db.execute<StoredRoomMessageRow>(
+    sql`select w.* from unnest(${idArray(senderIds)}) as s (id)
+        cross join lateral (
+          select ${storedColumns()}
+          from room_messages m left join users au on au.id = m.sender_id
+          where m.sender_id = s.id and m.room_id = ${roomId}::uuid
+            and m.position is null and m.deleted_at is null
+          order by m.id desc limit ${limit}) as w
+        order by w.id`,
+    'objects',
+  );
+  return rows.map(storedOf);
 }
 
 /** The start of a message that an answer or a list repeats. */
@@ -437,6 +476,16 @@ export type RoomMessageExcerpt = {
   shared: boolean;
   attachment: AttachmentKind | null;
 };
+
+function excerptOf<T extends { position: string; text: string | null }>(
+  row: T,
+): Omit<T, 'position'> & { position: number } {
+  return {
+    ...row,
+    position: Number(row.position),
+    text: row.text === null ? null : previewText(row.text, ROOM_REPLY_PREVIEW_MAX, 'collapse'),
+  };
+}
 
 /** The start of each message, of those the viewer may see; the others are left out. */
 export async function selectRoomExcerpts(
@@ -461,16 +510,35 @@ export async function selectRoomExcerpts(
           and ${visibleRoomMessage(viewerId, m, au, sql`w.floor`)}`,
     'objects',
   );
-  return new Map(
-    rows.map((row) => [
-      row.id,
-      {
-        ...row,
-        position: Number(row.position),
-        text: row.text === null ? null : previewText(row.text, ROOM_REPLY_PREVIEW_MAX, 'collapse'),
-      },
-    ]),
+  return new Map(rows.map((row) => [row.id, excerptOf(row)]));
+}
+
+/** The start of a message with what decides who may see it. */
+export type StoredRoomExcerpt = RoomMessageExcerpt &
+  Pick<StoredRoomMessage, 'status' | 'authorActive'>;
+
+/** The start of each message that is still there, once for all its readers. */
+export async function readRoomExcerpts(
+  db: Db,
+  messageIds: readonly string[],
+): Promise<Map<string, StoredRoomExcerpt>> {
+  if (messageIds.length === 0) {
+    return new Map();
+  }
+  // index: room_messages_pkey, users_pkey, chat_attachments_room_message_id_key
+  const rows = await db.execute<Omit<StoredRoomExcerpt, 'position'> & { position: string }>(
+    sql`select m.id, m.position, m.sender_id as "senderId", m.status,
+               coalesce(au.status = 'active', false) as "authorActive",
+               left(m.body, ${ROOM_REPLY_PREVIEW_MAX}::int + 1) as text,
+               m.shared_id is not null as shared, a.kind as attachment
+        from room_messages m
+        left join users au on au.id = m.sender_id
+        left join chat_attachments a on a.room_message_id = m.id
+        where m.id = any(${idArray(messageIds)}) and m.deleted_at is null
+          and m.position is not null`,
+    'objects',
   );
+  return new Map(rows.map((row) => [row.id, excerptOf(row)]));
 }
 
 /** The photo, video or file of a message as it is stored, without where it lies. */

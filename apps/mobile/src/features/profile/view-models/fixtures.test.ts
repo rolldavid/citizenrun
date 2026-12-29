@@ -345,7 +345,7 @@ describe("a person's page fixtures", () => {
 
   it('the Message slot is set only in personMessage and where a claimed owner may be messaged', () => {
     const message = personData(personFixtures.personMessage);
-    expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
+    expect(message.messageHref).toMatch(/^\/chats\/dm\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
     const toOwner = [
       'personClaimed',

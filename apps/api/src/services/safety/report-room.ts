@@ -101,8 +101,8 @@ export async function createRoomReport(
     throw new ApiError('not_found');
   }
   const report: Report = { reason, note: normalizeSocialText(body.note), addrHash, now };
-  // Like every other request that names a room, in the line of the room.
-  return atRoom(deps, roomGateOf(deps.db).ofRoom(named), async () => {
+  // Like every other change of a room, in the line of the room.
+  return atRoom(deps, 'other', roomGateOf(deps.db).ofRoom(named), async () => {
     const { id: roomId, facts } = await openAsMember(deps, {
       viewerId: reporterId,
       id: named,

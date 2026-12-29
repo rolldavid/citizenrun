@@ -6,7 +6,8 @@ import {
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { RoomMovedError, enterDiscussion } from './enter.ts';
-import type { EnterSource, EnterState } from './enter.ts';
+import type { EnterResult, EnterSource, EnterState } from './enter.ts';
+import { mayFillNow } from './fill.ts';
 import type { DiscussionSubjectRef } from './subjects.ts';
 
 // A follow and the wish to be in the discussion are committed together; the join itself comes after.
@@ -51,6 +52,22 @@ const SETTLED: ReadonlySet<EnterState> = new Set<EnterState>([
   'unavailable',
 ]);
 
+async function dropIntents(
+  tx: Tx,
+  subject: DiscussionSubjectRef,
+  userIds: readonly string[],
+): Promise<void> {
+  if (userIds.length === 0) {
+    return;
+  }
+  // index: room_join_intents_pkey
+  await tx.execute<never>(
+    sql`delete from room_join_intents
+        where user_id = any(${sql.param([...userIds])}::uuid[])
+          and subject_kind = ${subject.kind} and subject_id = ${subject.id}::uuid`,
+  );
+}
+
 // Puts the taken rows off: one minute, then two, four and so on.
 async function putOff(
   tx: Tx,
@@ -67,6 +84,48 @@ async function putOff(
         where user_id = any(${sql.param([...userIds])}::uuid[])
           and subject_kind = ${subject.kind} and subject_id = ${subject.id}::uuid`,
   );
+}
+
+/**
+ * Joins these people to one discussion. Whoever is missing in the answer waits no longer; null when all
+ * of them go on waiting, because the record is on the move or the fill-in is not running.
+ */
+async function sweepOf(
+  db: Db,
+  input: {
+    subject: DiscussionSubjectRef;
+    source: 'follow' | 'fill_in';
+    userIds: readonly string[];
+    now: Date;
+  },
+): Promise<ReadonlyMap<string, EnterResult> | null> {
+  const { subject, source, userIds, now } = input;
+  try {
+    return await db.transaction(async (tx) => {
+      // A wish of the fill-in goes no further than the run itself, and both may have changed since.
+      const asking = source === 'follow' ? userIds : await mayFillNow(tx, { subject, userIds });
+      if (asking === null) {
+        return null;
+      }
+      const results =
+        asking.length === 0
+          ? null
+          : await enterDiscussion(tx, { subject, userIds: asking, source, joinsOpen: true, now });
+      // Null too when the record is gone altogether, and nothing brings its id back.
+      const answered = results ?? new Map<string, EnterResult>();
+      await dropIntents(
+        tx,
+        subject,
+        userIds.filter((userId) => !answered.has(userId)),
+      );
+      return answered;
+    });
+  } catch (error) {
+    if (error instanceof RoomMovedError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /**
@@ -110,48 +169,28 @@ export async function sweepJoinIntents(
   }
   const counts = { joined: 0, settled: 0, waiting: 0 };
   const added: { userId: string; roomId: string }[] = [];
+  const { subject } = taken;
   for (const source of ['follow', 'fill_in'] as const) {
     const userIds = taken.rows.filter((row) => row.source === source).map((row) => row.userId);
     if (userIds.length === 0) {
       continue;
     }
-    let states: EnterState[] | null;
-    try {
-      const result = await db.transaction((tx) =>
-        enterDiscussion(tx, { subject: taken.subject, userIds, source, joinsOpen: true, now }),
-      );
-      states = result === null ? null : [...result.values()].map(({ state }) => state);
-      if (source === 'follow') {
-        for (const [userId, { entered, roomId }] of result ?? []) {
-          if (entered && roomId !== null) {
-            added.push({ userId, roomId });
-          }
-        }
-      }
-    } catch (error) {
-      if (!(error instanceof RoomMovedError)) {
-        throw error;
-      }
+    const swept = await sweepOf(db, { subject, source, userIds, now });
+    if (swept === null) {
       counts.waiting += userIds.length;
       continue;
     }
-    if (states === null) {
-      // The record is gone altogether, and nothing brings its id back.
-      await db.execute<never>(
-        sql`delete from room_join_intents
-            where user_id = any(${sql.param(userIds)}::uuid[])
-              and subject_kind = ${taken.subject.kind} and subject_id = ${taken.subject.id}::uuid`,
-      );
-      counts.settled += userIds.length;
-      continue;
-    }
-    for (const state of states) {
+    counts.settled += userIds.length - swept.size;
+    for (const [userId, { state, entered, roomId }] of swept) {
       if (state === 'joined') {
         counts.joined += 1;
       } else if (SETTLED.has(state)) {
         counts.settled += 1;
       } else {
         counts.waiting += 1;
+      }
+      if (source === 'follow' && entered && roomId !== null) {
+        added.push({ userId, roomId });
       }
     }
   }

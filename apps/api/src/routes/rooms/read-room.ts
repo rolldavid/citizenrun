@@ -10,7 +10,7 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
-import { readRoom } from '../../services/rooms/messages.ts';
+import { markRoomRead } from '../../services/rooms/reads.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -80,10 +80,9 @@ export function readRoomHandler(deps: Deps): Handler<RouterEnv, string, Input> {
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    const now = deps.clock.now();
     const viewerId = viewer.userId;
     const { id } = c.req.valid('param');
     const json = c.req.valid('json');
-    return respond(c, ReadRoomResponseSchema, await readRoom(deps, { viewerId, id, now }, json));
+    return respond(c, ReadRoomResponseSchema, await markRoomRead(deps, { viewerId, id }, json));
   };
 }

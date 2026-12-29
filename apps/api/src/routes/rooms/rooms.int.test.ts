@@ -174,6 +174,7 @@ describe('Discuss', () => {
     const { roomId } = doorOf(await join((await memberOf(testApp)).auth, 'office', seat.id));
     let release: () => void = () => undefined;
     const held = roomGateOf(db()).run(
+      'other',
       roomGateOf(db()).ofRoom(roomId ?? ''),
       () =>
         new Promise<void>((resolve) => {
@@ -183,13 +184,13 @@ describe('Discuss', () => {
 
     const refused = await join(auth, 'office', seat.id);
     const waiting = chatOf(await follow(auth, seat.id));
-    // Reads stand in the same line, so the room never holds a second connection.
-    const alsoRefused = await ask(testApp.request.get(`/v1/rooms/${roomId ?? ''}`, { auth }));
+    // Who only looks waits for no row of the room, so it does not hold them up.
+    const looked = await ask(testApp.request.get(`/v1/rooms/${roomId ?? ''}`, { auth }));
     release();
     await held;
 
     expect(errorOf(refused)).toEqual([503, 'unavailable']);
-    expect(errorOf(alsoRefused)).toEqual([503, 'unavailable']);
+    expect(looked.status).toBe(200);
     expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     // The follow is saved, and only it left a join behind.
     expect(waiting).toEqual({ state: 'pending', roomId: null });

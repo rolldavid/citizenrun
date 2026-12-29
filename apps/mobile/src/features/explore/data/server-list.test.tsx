@@ -15,7 +15,7 @@ const PAGE: ExploreItemPage = {
   nextCursor: 'after-the-first',
 };
 const DATA: PublicPageData = { v: 1, route: 'explore', params: {}, mode: 'initial', data: PAGE };
-const KEY = getListExploreInfiniteQueryKey({});
+const KEY = getListExploreInfiniteQueryKey({ allIssues: 'true' });
 
 function kept(): unknown {
   return queryClient.get().getQueryData(KEY);

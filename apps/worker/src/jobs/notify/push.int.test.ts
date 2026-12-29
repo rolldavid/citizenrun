@@ -824,7 +824,7 @@ function minutesBefore(minutes: number): string {
 }
 
 describe('J-notify.push, the social and account notice types', () => {
-  it('follows by a blocked actor are never pushed, and those of another are', async () => {
+  it('rows of a blocked actor are never pushed', async () => {
     const db = getTestDb();
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');
@@ -851,7 +851,7 @@ describe('J-notify.push, the social and account notice types', () => {
     expect(await pushedAt(hidden.id)).toBeNull();
   });
 
-  itWithFeedOpen('rows of a blocked actor are never pushed', async () => {
+  itWithFeedOpen('likes of a blocked actor are never pushed', async () => {
     const db = getTestDb();
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');

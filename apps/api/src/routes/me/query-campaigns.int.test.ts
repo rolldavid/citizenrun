@@ -14,6 +14,7 @@ import type { CampaignItem, CampaignsPage } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { memberOf } from '../../services/people/testing/candidates.ts';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
@@ -106,6 +107,7 @@ describe('POST /v1/me/campaigns/query', () => {
   });
 
   it("says of every row what the viewer's own discussion is, and of nobody else's", async () => {
+    await turn(testApp, 'room_joins_open', true);
     const [joined, left, untouched] = await Promise.all([
       officeIn('Cedar Bend', 'Mayor'),
       officeIn('Cedar Bend', 'Clerk'),
@@ -141,12 +143,16 @@ describe('POST /v1/me/campaigns/query', () => {
 
   it('lists the follows without a word on the chats when those cannot be read', async () => {
     await follow('office', (await officeIn('Cedar Bend', 'Mayor')).id);
-    await testApp.deps.db.execute(
-      sql`alter table room_join_intents rename to room_join_intents_gone`,
-    );
-    const { items } = await pageOf();
-    expect(items.map(nameOf)).toEqual(['Mayor']);
-    expect(items[0]).not.toHaveProperty('chat');
+    const { db } = testApp.deps;
+    await db.execute(sql`alter table room_join_intents rename to room_join_intents_gone`);
+    try {
+      const { items } = await pageOf();
+      expect(items.map(nameOf)).toEqual(['Mayor']);
+      expect(items[0]).not.toHaveProperty('chat');
+    } finally {
+      // The files after this one use the same database.
+      await db.execute(sql`alter table room_join_intents_gone rename to room_join_intents`);
+    }
   });
 
   it("never lists another person's follows", async () => {

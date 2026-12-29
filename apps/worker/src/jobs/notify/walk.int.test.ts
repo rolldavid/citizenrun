@@ -181,13 +181,14 @@ describe('the followers a filing goes to', () => {
     expect(JSON.stringify(pages)).not.toContain(someone?.followerId);
   });
 
-  it('are told once when a page runs again, and its next page is sent once', async () => {
+  it('is idempotent', async () => {
     const s = await scene();
     await follower({ office: s.officeId });
     await follower({ person: s.personId });
     await start(filing(s));
     const [first] = await peekQueue('notify.walk');
     const page = first?.data as JobPayload<'notify.walk'>;
+    // A page that runs again tells nobody twice, and sends the next page once.
     await runJob(notifyWalk, page, { clock: new FakeClock(NOW) });
     await runJob(notifyWalk, page, { clock: new FakeClock(NOW) });
     expect(await peekQueue('notify.walk')).toHaveLength(2); // the page itself, and the next one
