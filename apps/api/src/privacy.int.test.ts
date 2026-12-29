@@ -10,6 +10,7 @@ import {
   posts,
   pushTokens,
   reports,
+  roomMessages,
   surveyCounts,
   userDistricts,
   users,
@@ -34,6 +35,7 @@ import {
   insertPerson,
   insertRecordSurfaceFixture,
   insertPost,
+  insertRoom,
   insertUpload,
   insertUser,
   registerScanValue,
@@ -50,6 +52,8 @@ import {
   ClaimPersonBodySchema,
   CreateClientErrorBodySchema,
   CreateCommentBodySchema,
+  CreateGroupBodySchema,
+  CreateGroupResponseSchema,
   CreatePostBodySchema,
   CreateRestoreKeyBodySchema,
   CreateShareBodySchema,
@@ -57,6 +61,7 @@ import {
   ERROR_CODES,
   FieldReportInputSchema,
   ISSUE_IDS,
+  InvitationsPageSchema,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
   LogoutBodySchema,
@@ -67,9 +72,13 @@ import {
   ReceiveResendWebhookBodySchema,
   RecordReportInputSchema,
   RegisterPushTokenBodySchema,
+  RenameGroupBodySchema,
+  ReportDiscussionBodySchema,
   ReportInputSchema,
   RepostPostBodySchema,
   RestoreSessionBodySchema,
+  RoomMessageInputSchema,
+  RoomMessageViewSchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
   SendMessageBodySchema,
@@ -125,6 +134,7 @@ import {
   locationBody,
 } from './testing/location.ts';
 import type { TestAuth, TestResponse } from './testing/request.ts';
+import { turn } from './services/rooms/testing/world.ts';
 import { insertSearchWorld } from './services/search/testing/search-world.fixtures.ts';
 import {
   restorePowersAfterEachTest,
@@ -556,6 +566,30 @@ function pointTexts(): string[] {
 /** A report's note with the marker in it. */
 function markedNote(): string {
   return `Fixture note ${marker()}`;
+}
+
+/** A discussion of a new office, open for sending, with one signed-in member, whose email holds no marker. */
+async function discussionMember(testApp: TestApp): Promise<{ roomId: string; auth: TestAuth }> {
+  await turn(testApp, 'room_sends_open', true);
+  const { userId, auth } = await unmarkedUserWithId(testApp);
+  const room = await insertRoom(testApp.deps.db, { members: [userId] });
+  return { roomId: room.id, auth };
+}
+
+/** A new group of a signed-in user, made with this name. */
+async function groupNamed(
+  testApp: TestApp,
+  auth: TestAuth,
+  name: string,
+  inviteeIds: readonly string[],
+): Promise<TestResponse> {
+  return sendSignedIn(
+    testApp,
+    '/v1/groups',
+    { createKey: newId(), name, inviteeIds: [...inviteeIds] },
+    {},
+    auth,
+  );
 }
 
 /** A link whose host holds the marker; the API stores it lower-cased and never requests it. */
@@ -2565,6 +2599,148 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  sendRoomMessage: {
+    path: `/v1/rooms/${UNKNOWN_ID}/messages`,
+    fields: ['body'],
+    validBody: () => ({ sendKey: newId(), epoch: 1, body: 'Fixture message.' }),
+    isValid: (body) => RoomMessageInputSchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked body reaches room_messages, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { roomId, auth } = await discussionMember(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/rooms/${roomId}/messages`,
+        { sendKey: newId(), epoch: 1, body: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      expect(RoomMessageViewSchema.parse(await response.json()).body).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // Under another membership than the one they have: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { roomId, auth } = await discussionMember(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/rooms/${roomId}/messages`,
+        { sendKey: newId(), epoch: 7, body: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      expect(await getTestDb().$count(roomMessages, eq(roomMessages.roomId, roomId))).toBe(0);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  createGroup: {
+    path: '/v1/groups',
+    fields: ['name'],
+    validBody: () => ({ createKey: newId(), name: 'Fixture group', inviteeIds: [UNKNOWN_ID] }),
+    isValid: (body) => CreateGroupBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked name reaches rooms, and the invitations sent under it.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { auth } = await unmarkedUserWithId(testApp);
+      const invited = await unmarkedUserWithId(testApp);
+      const response = await groupNamed(testApp, auth, markedNote(), [invited.userId]);
+      return { testApp, response, secrets: [] };
+    },
+    // An invited id that is nobody's.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { auth } = await unmarkedUserWithId(testApp);
+      const response = await groupNamed(testApp, auth, markedNote(), ['not an id']);
+      await expectEnvelope(response, 'invalid_request');
+      return { testApp, response, secrets: [] };
+    },
+  },
+  renameGroup: {
+    path: `/v1/rooms/${UNKNOWN_ID}`,
+    transport: { method: 'patch' },
+    fields: ['name'],
+    validBody: () => ({ name: 'Fixture group' }),
+    isValid: (body) => RenameGroupBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const group = await insertRoom(testApp.deps.db, {
+        kind: 'group',
+        name: 'Fixture group',
+        members: [userId],
+      });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/rooms/${group.id}`,
+        { name: markedNote() },
+        { method: 'patch' },
+        auth,
+      );
+      return { testApp, response, secrets: [] };
+    },
+    // A group they are not in: 404 like none.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { auth } = await unmarkedUserWithId(testApp);
+      const group = await insertRoom(testApp.deps.db, { kind: 'group', name: 'Fixture group' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/rooms/${group.id}`,
+        { name: markedNote() },
+        { method: 'patch' },
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      return { testApp, response, secrets: [] };
+    },
+  },
+  reportDiscussion: {
+    path: `/v1/discussions/office/${UNKNOWN_ID}/report`,
+    fields: ['note'],
+    validBody: () => ({ reason: 'spam', note: 'Fixture note.' }),
+    isValid: (body) => ReportDiscussionBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 202,
+    // The marked note reaches reports, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/discussions/office/${office.id}/report`,
+        { reason: 'spam', note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(202);
+      const [row] = await getTestDb().select().from(reports).where(eq(reports.reporterId, userId));
+      expect(row?.note).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A record nobody has.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { auth } = await unmarkedUserWithId(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/discussions/office/${UNKNOWN_ID}/report`,
+        { reason: 'spam', note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      return { testApp, response, secrets: [] };
+    },
+  },
   claimPerson: {
     path: `/v1/people/${UNKNOWN_ID}/claims`,
     fields: ['evidence', 'senderEmail'],
@@ -2724,6 +2900,11 @@ function otherSortCursor(): string {
 /** Operations with a string field that a user never types, each with its reason. */
 const NO_USER_TEXT: Readonly<Record<string, string>> = {
   setIssues: 'Issue ids from the reference list and starred flags.',
+  listChats: 'An enumerated filter and an opaque cursor the server made.',
+  listInvitations: 'An opaque cursor the server made.',
+  inviteToGroup: 'User ids only.',
+  setGroupRole: 'An enumerated role.',
+  transferGroup: "The random reference of a member's place in the group.",
   skipOnboardingStep: 'One enumerated onboarding step.',
   recordConsent: 'An enumerated kind and a version compared with a constant.',
   recordAgeSignal: 'An enumerated age band and source tier.',
@@ -3840,6 +4021,75 @@ describe('the API privacy suite', () => {
     expect(exports).toHaveLength(1);
     // No log line and no job payload holds any form of it.
     await expectNothingLeaked(testApp, [body]);
+  });
+
+  it('the words and names of a chat go nowhere but its members', async () => {
+    const testApp = await createTestApp();
+    await turn(testApp, 'room_sends_open', true);
+    const db = getTestDb();
+    const [owner, member, stranger] = [
+      await unmarkedUserWithId(testApp),
+      await unmarkedUserWithId(testApp),
+      await unmarkedUserWithId(testApp),
+    ];
+    await insertFollow(db, {
+      followerId: member.userId,
+      targetType: 'user',
+      targetId: owner.userId,
+    });
+    const words = `Fixture words ${marker()}`;
+    const name = `Fixture ${marker()}`;
+
+    const made = await groupNamed(testApp, owner.auth, name, [member.userId]);
+    expect(made.status).toBe(201);
+    const roomId = CreateGroupResponseSchema.parse(await made.json()).room.id;
+    const invited = await testApp.request.get('/v1/invitations', { auth: member.auth });
+    const [invitation] = InvitationsPageSchema.parse(await invited.json()).invitations;
+    const accepted = await testApp.request.post(
+      `/v1/invitations/${invitation?.id ?? UNKNOWN_ID}/accept`,
+      { auth: member.auth },
+    );
+    expect(accepted.status).toBe(200);
+    const sent = await testApp.request.post(`/v1/rooms/${roomId}/messages`, {
+      auth: owner.auth,
+      body: { sendKey: newId(), epoch: 1, body: words },
+    });
+    expect(sent.status).toBe(201);
+    const { id: messageId } = RoomMessageViewSchema.parse(await sent.json());
+
+    // The members read it, and somebody else is told of no such chat.
+    const paths = [`/v1/rooms/${roomId}/messages`, `/v1/rooms/${roomId}/changes?after=0`];
+    for (const path of paths) {
+      const read = await testApp.request.get(path, { auth: member.auth });
+      expect((await read.text()).includes(marker()), path).toBe(true);
+      const outside = await testApp.request.get(path, { auth: stranger.auth });
+      expect(outside.status).toBe(404);
+      expectNoMarkerIn(await outside.text());
+    }
+    for (const target of [
+      { targetType: 'room_message', targetId: messageId },
+      { targetType: 'room', targetId: roomId },
+    ]) {
+      const reported = await testApp.request.post('/v1/reports', {
+        auth: member.auth,
+        body: { ...target, reason: 'child_safety' },
+      });
+      expect(reported.status).toBe(201);
+    }
+    const removed = await testApp.request.delete(`/v1/room-messages/${messageId}`, {
+      auth: owner.auth,
+    });
+    expect(removed.status).toBe(204);
+
+    expect((await findTextInTables(db, marker())).sort()).toEqual([
+      'reports.context',
+      'room_invitations.group_name',
+      'room_messages.body',
+      'rooms.name',
+    ]);
+    // No log line, no job and no screening holds any form of it.
+    expect(await queuedJobs(db, 'moderate.text')).toEqual([]);
+    await expectNothingLeaked(testApp, [words, name]);
   });
 
   it('claim evidence and sender address are not logged', async () => {
