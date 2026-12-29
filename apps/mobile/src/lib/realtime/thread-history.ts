@@ -4,8 +4,7 @@ import type { InfiniteData, Query, QueryClient } from '@tanstack/react-query';
 import { holdLive } from './live-session';
 
 // L-realtime-dispatch, "Thread pages": what a cached thread holds and which of it has to be read
-// again. thread-pages.ts reads it; this part is loaded with the app, so it stays small. Message ids
-// sort by time, and a page holds the newest first.
+// again; thread-pages.ts reads it. Message ids sort by time, and a page holds the newest first.
 
 /** A read at `cursor` answers the messages below the id `below`. */
 export type Mark = { cursor: string; below: string };
@@ -81,7 +80,7 @@ export function dataOf(query: Query): ThreadData | null {
 }
 
 /** The loaded page a message belongs to; -1 when it is older than everything loaded. */
-export function pageAt(data: ThreadData, id: string): number {
+export function pageAt(data: Pick<ThreadData, 'pages'>, id: string): number {
   return data.pages.findIndex((page) => {
     const oldest = page.items.at(-1)?.id;
     return page.nextCursor === null || (oldest !== undefined && id >= oldest);
@@ -130,7 +129,7 @@ export function readOlderOnly(query: Query): void {
 
 /** Events may have been missed until now: an older stretch is read once more when it is on screen. */
 export function noteGap(client: QueryClient): void {
-  gaps.set(client, { at: Date.now(), isLive: holdLive() });
+  gaps.set(client, { at: Date.now(), isLive: holdLive(client) });
 }
 
 /** True when a stretch on screen has not been read since events may have been missed. */

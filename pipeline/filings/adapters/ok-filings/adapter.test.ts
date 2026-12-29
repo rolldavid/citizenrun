@@ -6,15 +6,21 @@ import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { ParseContext } from '../../types.ts';
 import {
+  OK_COUNTY_OFFICE_TYPES,
   OK_FILINGS_DROPPED_COLUMNS,
   OK_FILINGS_EXTRACT_URL,
   OK_FILINGS_SOURCE_ID,
   combineOkFilingsParts,
   createOkFilings,
+  extractOkCouncilCycles,
   extractOkCsvFromZip,
   extractOkSchoolContests,
+  extractOkSenateUnopposed,
   extractOkUnopposedOfficials,
   okFilings,
+  okFirstMondayOfJanuary,
+  okFirstMondayOfJuly,
+  okLegislatureTermStart,
   okSeatsFromOfficeCode,
   okViewCandidatesUrl,
   parseOkFilingDate,
@@ -699,5 +705,521 @@ describe('ok-filings adapter', () => {
     expect(() => extractOkCsvFromZip(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00]))).toThrow(
       FilingFormatError,
     );
+  });
+
+  it('seats county officers on statutory start dates (Jan 4 vs Jul 5), retains three fire board windows, infers council terms/codes, and never seats Dec filers on Jan 7', () => {
+    expect(OK_COUNTY_OFFICE_TYPES.size).toBe(6);
+    expect(okFirstMondayOfJanuary(2027)).toBe('2027-01-04');
+    expect(okFirstMondayOfJuly(2027)).toBe('2027-07-05');
+    expect(okLegislatureTermStart(2026)).toBe('2026-11-18');
+
+    const csv =
+      [
+        csvLine(RAW_OK_HEADER),
+        // December 7, 2026 school filer -> MUST NOT seat on 2027-01-07 (31 days later!)
+        csvLine([
+          'Carter',
+          '01',
+          '12/07/2026',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 1',
+          'Wilson Public Schools',
+          '',
+          '',
+          'December',
+          '',
+          'Candidate',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Earlier window for Carter Wilson Office No. 1 stays seated on 2027-01-07
+        csvLine([
+          'Carter',
+          '01',
+          '12/06/2021',
+          'Regular',
+          'SBI',
+          'REP',
+          'Office No. 1',
+          'Wilson Public Schools',
+          '',
+          '',
+          'Sitting',
+          '',
+          'Incumbent',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Six county office types filed April 2026 (26 O.S. 6-102 + 19 O.S. 131)
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CC',
+          'REP',
+          'County Commissioner, District 1',
+          '',
+          '',
+          '',
+          'Maren',
+          '',
+          'Sutton',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CA',
+          'REP',
+          'County Assessor',
+          '',
+          '',
+          '',
+          'Leo',
+          '',
+          'Vance',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Prior 2022 Treasurer stays seated until July 5, 2027; April 2026 Treasurer starts July 5, 2027
+        csvLine([
+          'Grady',
+          '01',
+          '04/13/2022',
+          'Regular',
+          'CTREA',
+          'REP',
+          'County Treasurer',
+          '',
+          '',
+          '',
+          'Older',
+          '',
+          'Treasurer',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CTREA',
+          'REP',
+          'County Treasurer',
+          '',
+          '',
+          '',
+          'Incoming',
+          '',
+          'Treasurer',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'CLK',
+          'REP',
+          'County Clerk (Unexpired)',
+          '',
+          '',
+          '',
+          'Nora',
+          '',
+          'Clerk',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'COURT',
+          'DEM',
+          'Court Clerk (Unexpired)',
+          '',
+          '',
+          '',
+          'Owen',
+          '',
+          'Court',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'SHER',
+          'REP',
+          'County Sheriff (Unexpired)',
+          '',
+          '',
+          '',
+          'Grant',
+          '',
+          'Sheriff',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Fire board (FBD): one shared description across 3 yearly staggered seats -> keep all 3!
+        csvLine([
+          'Payne',
+          '01',
+          '07/08/2024',
+          'Regular',
+          'FBD',
+          'IND',
+          'Board of Directors',
+          'Perkins Fire Protection District',
+          '',
+          '',
+          'Ada',
+          '',
+          'First',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Payne',
+          '01',
+          '07/07/2025',
+          'Regular',
+          'FBD',
+          'IND',
+          'Board of Directors',
+          'Perkins Fire Protection District',
+          '',
+          '',
+          'Ben',
+          '',
+          'Second',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Payne',
+          '01',
+          '07/06/2026',
+          'Regular',
+          'FBD',
+          'IND',
+          'Board of Directors',
+          'Perkins Fire Protection District',
+          '',
+          '',
+          'Cora',
+          '',
+          'Third',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // City council (COUN): two office codes sharing description "Ward 1" + inferred 2-year term
+        csvLine([
+          'Cleveland',
+          '01',
+          '02/06/2023',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 1',
+          'City of Noble',
+          '',
+          '',
+          'TwoYear',
+          '',
+          'Prev',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Cleveland',
+          '01',
+          '02/03/2025',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 1',
+          'City of Noble',
+          '',
+          '',
+          'TwoYear',
+          '',
+          'SeatOne',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Cleveland',
+          '02',
+          '02/05/2024',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 1',
+          'City of Noble',
+          '',
+          '',
+          'SeparateCode',
+          '',
+          'SeatTwo',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Council seat with a 1-year gap (unmarked unexpired seat) -> excluded from derived cycle
+        csvLine([
+          'Cleveland',
+          '03',
+          '02/05/2024',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 3',
+          'City of Noble',
+          '',
+          '',
+          'GapOne',
+          '',
+          'Alpha',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'Cleveland',
+          '03',
+          '02/03/2025',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 3',
+          'City of Noble',
+          '',
+          '',
+          'GapOne',
+          '',
+          'Beta',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // Council seat with December 2026 filing -> Feb 9 / Apr 6, 2027 dates
+        csvLine([
+          'Cleveland',
+          '04',
+          '12/07/2026',
+          'Regular',
+          'COUN',
+          'IND',
+          'Ward 4',
+          'City of Noble',
+          '',
+          '',
+          'DecCouncil',
+          '',
+          'Filer',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // State Senate (SEN): District 17 unexpired sole filer + contested District 22
+        csvLine([
+          'STATE',
+          '17',
+          '04/08/2026',
+          'Special',
+          'SEN',
+          'REP',
+          'State Senator, District 17 (Unexpired)',
+          '',
+          '',
+          '',
+          'Rachel',
+          '',
+          'Dawson',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'STATE',
+          '22',
+          '04/08/2026',
+          'Regular',
+          'SEN',
+          'REP',
+          'State Senator, District 22',
+          '',
+          '',
+          '',
+          'Contested',
+          '',
+          'One',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        csvLine([
+          'STATE',
+          '22',
+          '04/09/2026',
+          'Regular',
+          'SEN',
+          'DEM',
+          'State Senator, District 22',
+          '',
+          '',
+          '',
+          'Contested',
+          '',
+          'Two',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+      ].join('\r\n') + '\r\n';
+
+    const zip = makeSingleEntryZip('ok-comprehensive.csv', csv);
+
+    // Run for 2027-01-07: NO December filer stands as a member!
+    const jan7 = extractOkUnopposedOfficials(zip, { asOf: '2027-01-07' });
+    expect(jan7.officials.some((o) => o.filingDate.startsWith('2026-12'))).toBe(false);
+    expect(jan7.officials.some((o) => o.candidateName === 'Incumbent, Sitting')).toBe(true);
+    expect(jan7.pendingOfficials.some((o) => o.candidateName === 'Candidate, December')).toBe(true);
+
+    // Commissioners, Assessor, Clerks, Sheriff seated on Jan 4; 2022 Treasurer stays until Jul 5!
+    const countySeated = jan7.officials
+      .filter((o) => OK_COUNTY_OFFICE_TYPES.has(o.officeType))
+      .map((o) => [o.officeType, o.candidateName, o.expectedSeatingDate]);
+    expect(countySeated).toContainEqual(['CC', 'Sutton, Maren', '2027-01-04']);
+    expect(countySeated).toContainEqual(['CA', 'Vance, Leo', '2027-01-04']);
+    expect(countySeated).toContainEqual(['CTREA', 'Treasurer, Older', '2023-07-03']);
+    expect(countySeated).toContainEqual(['CLK', 'Clerk, Nora', '2027-01-04']);
+    expect(countySeated).toContainEqual(['COURT', 'Court, Owen', '2027-01-04']);
+    expect(countySeated).toContainEqual(['SHER', 'Sheriff, Grant', '2027-01-04']);
+    expect(
+      jan7.pendingOfficials.find(
+        (o) => o.officeType === 'CTREA' && o.candidateName === 'Treasurer, Incoming',
+      )?.expectedSeatingDate,
+    ).toBe('2027-07-05');
+
+    // On 2027-07-05, incoming 2026 Treasurer replaces the 2022 Treasurer!
+    const jul5 = extractOkUnopposedOfficials(zip, { asOf: '2027-07-05' });
+    expect(
+      jul5.officials.filter((o) => o.officeType === 'CTREA').map((o) => o.candidateName),
+    ).toEqual(['Treasurer, Incoming']);
+
+    // Fire board keeps all 3 yearly windows!
+    const fireNames = jan7.officials
+      .filter((o) => o.officeType === 'FBD')
+      .map((o) => o.candidateName);
+    expect(fireNames).toEqual(['First, Ada', 'Second, Ben', 'Third, Cora']);
+
+    // Council separates office codes 01 and 02 under "Ward 1" and infers 2-year term on code 01!
+    const nobleWard1 = jan7.officials.filter(
+      (o) => o.entityName === 'City of Noble' && o.officeDescription === 'Ward 1',
+    );
+    expect(nobleWard1.map((o) => [o.officeCode, o.candidateName, o.inferredTermYears])).toEqual([
+      ['01', 'SeatOne, TwoYear', 2],
+      ['02', 'SeatTwo, SeparateCode', undefined],
+    ]);
+
+    // Council cycles: 2-year cycle dated to 2027-04-06, 1-year gap excluded, Dec 2026 gets Feb 9 & Apr 6!
+    const cycles = extractOkCouncilCycles(zip, { asOf: '2027-01-07' });
+    const seat01 = cycles.seats.find((s) => s.officeCode === '01');
+    expect(seat01?.cycle?.every).toBe(2);
+    expect(seat01?.nextElectionDate).toBe('2027-04-06');
+    const seat03 = cycles.seats.find((s) => s.officeCode === '03');
+    expect(seat03?.skippedOneYearGap).toBe(true);
+    expect(seat03?.cycle).toBeNull();
+    const seat04 = cycles.seats.find((s) => s.officeCode === '04');
+    expect(seat04?.nextPrimaryDate).toBe('2027-02-09');
+    expect(seat04?.nextElectionDate).toBe('2027-04-06');
+    expect(cycles.boards).toEqual([
+      expect.objectContaining({
+        entityName: 'City of Noble',
+        earliestNextElectionDate: '2027-04-06',
+      }),
+    ]);
+
+    // State Senate sole filers (including unexpired District 17) seated from 2026-11-18!
+    const senate = extractOkSenateUnopposed(zip, { asOf: '2027-01-07' });
+    expect(senate).toEqual([
+      expect.objectContaining({
+        officeType: 'SEN',
+        officeCode: '17',
+        candidateName: 'Dawson, Rachel',
+        unexpired: true,
+        expectedSeatingDate: '2026-11-18',
+      }),
+    ]);
   });
 });

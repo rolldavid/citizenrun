@@ -15,11 +15,10 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import { limitedFor, noteLimit } from '@/lib/realtime/live-reads';
+import { isLimited, noteLimit, pagesFn } from '@/lib/realtime/page-reads-loader';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { refreshConversationLists } from '@/lib/realtime/refresh';
 import type { ThreadPage } from '@/lib/realtime/thread-history';
-import { threadPageFn } from '@/lib/realtime/thread-pages';
 
 /** One page of E-MSG-04, newest first, typed as the shared schema's page. */
 export type MessagePage = ThreadPage;
@@ -88,7 +87,7 @@ function useRefetchRules(): Record<
   () => boolean
 > {
   const client = useQueryClient();
-  const allowed = (): boolean => limitedFor(client) === 0;
+  const allowed = (): boolean => !isLimited(client);
   return {
     refetchOnMount: allowed,
     refetchOnReconnect: allowed,
@@ -113,6 +112,20 @@ export function useConversation(
   });
 }
 
+function messagePageFn(conversationId: string) {
+  const read = async (
+    params: { cursor?: string; limit?: number },
+    signal: AbortSignal,
+  ): Promise<ListMessagesResponse> => {
+    const page = await listMessages(conversationId, params, { signal });
+    return page as ListMessagesResponse; // the response's schema; the generated model types a photo's media apart
+  };
+  return pagesFn<MessagePage>(
+    (cursor, signal) => read(cursor === undefined ? {} : { cursor }, signal),
+    (parts) => parts.threadPageFn(read),
+  );
+}
+
 /**
  * E-MSG-04 as an infinite list: newest first, older pages by cursor; idle while conversationId is
  * null. A thread that is read again reads its newest page and keeps the older ones it holds.
@@ -135,10 +148,7 @@ export function useThreadMessages(
         ? skipToken
         : (context): Promise<MessagePage> =>
             readThread(context.client, conversationId, () =>
-              threadPageFn(async (params, signal) => {
-                const page = await listMessages(conversationId, params, { signal });
-                return page as ListMessagesResponse; // the response's schema; the generated model types a photo's media apart
-              })(context),
+              messagePageFn(conversationId)(context),
             ),
     initialPageParam: undefined,
     getNextPageParam: nextCursorOf,

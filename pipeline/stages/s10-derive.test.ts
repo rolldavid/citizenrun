@@ -20,7 +20,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
 import { writeHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
-import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
+import { DerivedFactSchema, ElectRowSchema, PromotedReviewRowSchema } from './derive/output.ts';
 import { UNOPPOSED_WINNERS_FILE, toUnopposedEvidenceRow } from './derive/unopposed-holders.ts';
 import {
   COUNCIL_2,
@@ -1311,5 +1311,237 @@ describe('s10-derive', () => {
       term_end: '2031-01-04',
     });
     expect(withBaseline.stageCounts['derived_replaced_sourced']).toBe(1);
+  });
+
+  it('opens a promoted incumbent old seat strictly on/after Office B start date with county/unit corroboration', async () => {
+    const cityA = 'place:9900100';
+    const cityB = 'place:9900200';
+    const countyA = 'county:99001';
+    const councilWard1 = office('zz-alpha-city-council-ward-1', {
+      title: 'Alpha City Council Ward 1',
+      office_type_id: 'city-council',
+      jurisdiction_key: cityA,
+      seats: 1,
+      term_years: 4,
+    });
+    const mayorA = office('zz-alpha-mayor', {
+      title: 'Mayor of Alpha',
+      office_type_id: 'mayor',
+      jurisdiction_key: cityA,
+      seats: 1,
+      term_years: 2,
+    });
+    const councilCityB = office('zz-beta-city-council-ward-1', {
+      title: 'Beta City Council Ward 1',
+      office_type_id: 'city-council',
+      jurisdiction_key: cityB,
+      seats: 1,
+      term_years: 4,
+    });
+    const stateHouse = office('zz-state-house-district-8', {
+      title: 'ZZ State House District 8',
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:ZZ',
+      seats: 1,
+      term_years: 2,
+    });
+    const stateSen = office('zz-state-senate-district-4', {
+      title: 'ZZ State Senate District 4',
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+      seats: 1,
+      term_years: 4,
+    });
+    const stateSenOther = office('zz-state-senate-district-9', {
+      title: 'ZZ State Senate District 9',
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+      seats: 1,
+      term_years: 4,
+    });
+    const governor = office('zz-governor', {
+      title: 'Governor of ZZ',
+      office_type_id: 'governor',
+      jurisdiction_key: 'state:ZZ',
+      seats: 1,
+      term_years: 4,
+    });
+    const jan4Start: TermStartRule = { month: 1, day: 4, nth_weekday: null, year_offset: 1 };
+    const makeRef = (
+      o: typeof councilWard1,
+      origin: 's02-known' | 's04-expand',
+      jurisdictionKind: 'state' | 'city',
+      countyGeoid: string | null,
+    ): OfficeRefRow =>
+      OfficeRefRowSchema.parse({
+        slug: o.slug,
+        identity: `${o.jurisdiction_key}|${o.office_type_id}|${o.slug}`,
+        origin,
+        template_key: null,
+        office_type_id: o.office_type_id,
+        jurisdiction_key: o.jurisdiction_key,
+        jurisdiction_kind: jurisdictionKind,
+        district_key: o.district_key,
+        county_geoid: countyGeoid,
+        party: null,
+        party_selection: null,
+        partisan: false,
+        schedule: 'general',
+        track_set: 'general',
+        stagger: [],
+        stagger_group: null,
+        term_years: o.term_years,
+        seats: o.seats,
+        body_size: null,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+        term_start: jan4Start,
+      });
+
+    const runOn = async (nowIso: string) => {
+      const bucket = createMemoryBucket();
+      await writeOutput(bucket, 's01-base', {
+        jurisdictions: [
+          jurisdiction(countyA, { kind: 'county', name: 'Alpha County', state: STATE }),
+          jurisdiction(cityA, {
+            kind: 'city',
+            name: 'Alpha',
+            state: STATE,
+            parent_key: countyA,
+          }),
+          jurisdiction(cityB, {
+            kind: 'city',
+            name: 'Beta',
+            state: STATE,
+            parent_key: countyA,
+          }),
+        ],
+      });
+      const repPerson = person('openstates:ocd-person/zz-rep-8', {
+        name: 'Morgan Reyes',
+        first_name: 'Morgan',
+        last_name: 'Reyes',
+        party: 'democratic',
+      });
+      const senPerson = person('openstates:ocd-person/zz-sen-9', {
+        name: 'Devon Brooks',
+        first_name: 'Devon',
+        last_name: 'Brooks',
+        party: 'republican',
+      });
+      await writeOutput(bucket, 's02-known', {
+        offices: [stateHouse, stateSen, stateSenOther, governor],
+        [OFFICE_REFS_FILE]: [
+          makeRef(stateHouse, 's02-known', 'state', null),
+          makeRef(stateSen, 's02-known', 'state', null),
+          makeRef(stateSenOther, 's02-known', 'state', null),
+          makeRef(governor, 's02-known', 'state', null),
+        ],
+        people: [repPerson, senPerson],
+        officeholders: [
+          holder(stateHouse.slug, repPerson.source_key, {
+            since: '2025-01-06',
+            term_end: '2029-01-01',
+          }),
+          holder(stateSenOther.slug, senPerson.source_key, {
+            since: '2025-01-06',
+            term_end: '2029-01-01',
+          }),
+        ],
+        elections: [election(stateSen.slug, '2026-11-03'), election(governor.slug, '2026-11-03')],
+      });
+      await writeOutput(bucket, 's04-expand', {
+        offices: [councilWard1, mayorA, councilCityB],
+        [OFFICE_REFS_FILE]: [
+          makeRef(councilWard1, 's04-expand', 'city', '99001'),
+          makeRef(mayorA, 's04-expand', 'city', '99001'),
+          makeRef(councilCityB, 's04-expand', 'city', '99001'),
+        ],
+        elections: [election(mayorA.slug, '2026-11-03')],
+      });
+      await writeOutput(bucket, 's07-results', {
+        results: [
+          result(councilWard1.slug, '2024-11-05', {
+            candidates: [{ name: 'Avery Morales', party: null, votes: 900, winner: true }],
+          }),
+          result(councilCityB.slug, '2024-11-05', {
+            candidates: [{ name: 'Avery Morales', party: null, votes: 850, winner: true }],
+          }),
+          result(mayorA.slug, '2026-11-03', {
+            candidates: [{ name: 'Avery Morales', party: null, votes: 1400, winner: true }],
+          }),
+          result(stateSen.slug, '2026-11-03', {
+            candidates: [
+              { name: 'Morgan Reyes', party: 'democratic', votes: 42_000, winner: true },
+            ],
+          }),
+          result(governor.slug, '2026-11-03', {
+            candidates: [
+              { name: 'Devon Brooks', party: 'republican', votes: 500_000, winner: true },
+            ],
+          }),
+        ],
+      });
+      const ctx = filingsRunContext({ bucket, now: nowIso });
+      expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      return {
+        officeholders: await rows(bucket, 'officeholders', BOfficeholderSchema),
+        elects: await rows(bucket, 'elects', ElectRowSchema),
+        facts: await rows(bucket, 'facts', DerivedFactSchema),
+        promotedReview: await rows(bucket, 'promoted_review', PromotedReviewRowSchema),
+        stageCounts: await counts(bucket),
+      };
+    };
+
+    // Before Jan 4 start date: both Alpha councilor and State Rep remain seated in old seats.
+    const beforeStart = await runOn('2027-01-03T12:00:00.000Z');
+    expect(beforeStart.officeholders.map((h) => h.office_key).sort()).toEqual([
+      councilWard1.slug,
+      councilCityB.slug,
+    ]);
+    expect(beforeStart.facts.filter((f) => f.field === 'until')).toEqual([]);
+    expect(beforeStart.elects.map((e) => e.office_key).sort()).toEqual([
+      mayorA.slug,
+      governor.slug,
+      stateSen.slug,
+    ]);
+    expect(beforeStart.stageCounts['promoted_pending_start']).toBe(2);
+    expect(beforeStart.stageCounts['promoted_review_needed']).toBe(1);
+
+    // On Jan 4 start date: Alpha Ward 1 opens (no derived holder), Beta namesake stays seated,
+    // Alpha Mayor, State Senate, and Governor seat; sourced State House gets `until = '2027-01-04'`,
+    // while unverified State Senate -> Governor in ZZ keeps both seats and writes to promoted_review.
+    const onStart = await runOn('2027-01-04T12:00:00.000Z');
+    expect(onStart.officeholders.map((h) => h.office_key).sort()).toEqual([
+      mayorA.slug,
+      councilCityB.slug,
+      governor.slug,
+      stateSen.slug,
+    ]);
+    const untilFacts = onStart.facts.filter((f) => f.field === 'until');
+    expect(untilFacts).toHaveLength(1);
+    expect(untilFacts[0]).toMatchObject({
+      table: 'officeholders',
+      key: `${stateHouse.slug}|openstates:ocd-person/zz-rep-8|`,
+      field: 'until',
+      value: '2027-01-04',
+      origin: 's10-derive',
+      meta: {
+        rule_citation: expect.stringContaining('same legislature'),
+        quote: expect.stringContaining('ZZ State Senate District 4'),
+      },
+    });
+    expect(onStart.promotedReview).toEqual([
+      expect.objectContaining({
+        old_office_key: stateSenOther.slug,
+        new_office_key: governor.slug,
+        person_name: 'Devon Brooks',
+        reason: 'unverified_pair_review',
+      }),
+    ]);
+    expect(onStart.stageCounts['promoted_old_seat_opened']).toBe(2);
+    expect(onStart.stageCounts['promoted_review_needed']).toBe(1);
   });
 });

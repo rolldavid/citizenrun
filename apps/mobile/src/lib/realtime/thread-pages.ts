@@ -2,7 +2,15 @@ import { idTime } from '@citizenrun/shared';
 import type { ListMessagesResponse } from '@citizenrun/shared';
 import type { Query, QueryFunctionContext } from '@tanstack/react-query';
 
-import { MARK_SPACING, STRETCH_COUNT, dataOf, historyOf, placeOf } from './thread-history';
+import { oweWhole, takeWhole } from './page-reads-holder';
+import {
+  MARK_SPACING,
+  STRETCH_COUNT,
+  dataOf,
+  historyOf,
+  isOlderPageRead,
+  placeOf,
+} from './thread-history';
 import type { History, Mark, Run, ThreadData, ThreadPage } from './thread-history';
 
 // L-realtime-dispatch, "Thread pages": a thread that is read again reads its newest page and keeps
@@ -99,6 +107,16 @@ export function threadPageFn(
       signal.throwIfAborted();
       return answer;
     };
+    const readForWhole = async (
+      page: () => Promise<ListMessagesResponse>,
+    ): Promise<ListMessagesResponse> => {
+      try {
+        return await page();
+      } catch (error) {
+        if (!signal.aborted) oweWhole(query);
+        throw error;
+      }
+    };
     const check = (run: Run, cursor: string): void => {
       history.checked.set(cursor, startedAt);
       run.checked.push(cursor);
@@ -125,10 +143,13 @@ export function threadPageFn(
     if (pageParam !== undefined) {
       const { run } = history;
       const held = dataOf(query);
-      const at = run === null ? -1 : (held?.pageParams.indexOf(pageParam) ?? -1);
+      const at = held?.pageParams.indexOf(pageParam) ?? -1;
       const page = held?.pages[at];
       if (held === null || run === null || page === undefined) {
-        const answer = await read({ cursor: pageParam });
+        const plain = (): Promise<ListMessagesResponse> => read({ cursor: pageParam });
+        // A new message moves the pages: a read of all of them meets cursors that are not held.
+        const isOfAll = held !== null && !isOlderPageRead(query);
+        const answer = await (isOfAll ? readForWhole(plain) : plain());
         history.checked.set(pageParam, startedAt);
         return answer;
       }
@@ -155,11 +176,20 @@ export function threadPageFn(
     history.olderOnly = false;
     history.recentAsked = false;
     const held = dataOf(query);
-    if (held === null) {
+    const isWhole = takeWhole(query);
+    if (held === null || isWhole) {
       history.run = null;
       history.readTo = undefined;
       history.due.clear();
-      return read({});
+      if (held === null) return read({});
+      signal.addEventListener(
+        'abort',
+        () => {
+          oweWhole(query);
+        },
+        { once: true },
+      );
+      return readForWhole(() => read({}));
     }
 
     // Which read answers each message that is due.

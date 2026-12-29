@@ -1,0 +1,11 @@
+{
+  "url": "https://guadalupead.org/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:47.779Z",
+  "sha256": "4f3f8e340252814567462b251e970cb601602608baa6778e55bb91f8bf7004b4",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "c13ae0d545b9b1421aa3f9855cf98f2ea872541d014326c8667dd2bedf2ec638",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

@@ -380,3 +380,92 @@ describe('postal-address site identity confirmation', () => {
     expect(deerLodgeVerdict.refused).toContain('othercounty');
   });
 });
+
+describe('IPEDS HD2024 college second names', () => {
+  it('accepts multi-word federal college names and rejects one-word short names', () => {
+    expect(
+      namesUnit(
+        page('Home | Santa Rosa Junior College', null),
+        'Sonoma County Junior College District',
+        ['Santa Rosa Junior College'],
+      ),
+    ).toBe(true);
+    expect(
+      namesUnit(page('Butte College', null), 'Butte-glenn Community College District', [
+        'Butte College',
+      ]),
+    ).toBe(true);
+    expect(
+      namesUnit(page('Harper College - Palatine, IL', null), 'William Rainey Harper College', [
+        'William Rainey Harper College',
+        'Harper College',
+      ]),
+    ).toBe(true);
+
+    // One-word short names like COM must NEVER pass even if passed directly as an alternate name.
+    expect(
+      namesUnit(page('Texas Com News Portal', 'Welcome to Com'), 'College of the Mainland', [
+        'COM',
+      ]),
+    ).toBe(false);
+  });
+
+  it('resolves IPEDS HD2024 official and alternate names automatically in confirmSiteIdentity', () => {
+    const verdict = confirmSiteIdentity({
+      unit: {
+        id: 'census:123701',
+        name: 'Sonoma County Junior College District',
+        kind: 'school_district',
+        state: 'CA',
+        city: 'Santa Rosa',
+        county: 'Sonoma',
+        zip: '95401',
+      },
+      finalUrl: 'https://www.santarosa.edu/',
+      homeHtml: page(
+        'Home | Santa Rosa Junior College',
+        'Santa Rosa Junior College',
+        'Board of Trustees agendas, minutes, and budgets in Santa Rosa, California 95401.',
+      ),
+    });
+    expect(verdict.accept).toBe(true);
+    expect(verdict.by).toContain('engine name and place');
+
+    // Northern Wyoming CCD accepts Sheridan College, NOT Gillette College.
+    const sheridanVerdict = confirmSiteIdentity({
+      unit: {
+        id: 'census:115591',
+        name: 'Northern Wyoming Community College District',
+        kind: 'school_district',
+        state: 'WY',
+        city: 'Sheridan',
+        zip: '82801',
+      },
+      finalUrl: 'https://www.sheridan.edu/',
+      homeHtml: page(
+        'Sheridan College, Wyoming',
+        'Sheridan College',
+        'Board of Trustees agendas, minutes, and budgets in Wyoming 82801.',
+      ),
+    });
+    expect(sheridanVerdict.accept).toBe(true);
+
+    const gilletteOnSheridan = confirmSiteIdentity({
+      unit: {
+        id: 'census:251630',
+        name: 'Gillette Community College District',
+        kind: 'school_district',
+        state: 'WY',
+        city: 'Gillette',
+        zip: '82718',
+      },
+      finalUrl: 'https://www.sheridan.edu/',
+      homeHtml: page(
+        'Sheridan College, Wyoming',
+        'Sheridan College',
+        'Board of Trustees agendas, minutes, and budgets in Wyoming 82801.',
+      ),
+    });
+    expect(gilletteOnSheridan.accept).toBe(false);
+  });
+});

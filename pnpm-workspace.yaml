@@ -43,6 +43,8 @@ overrides:
   'cross-spawn@>=7.0.0 <7.1.0': ^7.1.2
   # GHSA-2756-j7rr-9464: exceljs' streaming reader asks for the 0.10 line of unzipper.
   'exceljs>unzipper': ^0.12.5
+  # GHSA-9qhm-wq3j-j774, GHSA-q5xr-2c22-5qfr: node-forge 1.4.3 reaches the tree through @expo/cli.
+  'node-forge@<1.6.0': ^1.6.0
   react: 'catalog:'
   react-dom: 'catalog:'
   # eslint-config-expo registers its own @typescript-eslint plugin; ESLint refuses two instances.
@@ -56,8 +58,6 @@ overrides:
   'parse5@>=7.0.0 <8.1.1': ^8.1.1
   # GHSA-rwwr-mcmf-whxp: xcode's simple-plist asks for the 3 line. The 5 line keeps parse and build; it is ESM and loads through require.
   'plist@<5.0.1': ^5.0.1
-  # GHSA-9qhm-wq3j-j774 and GHSA-q5xr-2c22-5qfr: Expo's command line and its code signing ask for the 1 line.
-  'node-forge@<1.5.0': ~1.5.0
 
 engineStrict: true
 
@@ -78,3 +78,6 @@ auditConfig:
   ignoreGhsas:
     - GHSA-42h4-gpjh-8xhf
     - GHSA-67qx-9g9r-35qr
+
+minimumReleaseAgeExclude:
+  - node-forge@1.6.0

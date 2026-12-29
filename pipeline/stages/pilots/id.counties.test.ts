@@ -98,13 +98,33 @@ function unitOffices(key: string): Row[] {
     .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 
-/** The officers 31-2001 enumerates, each elected countywide. */
-function countyOffices(county: string, geoid: string): Row[] {
+/** The officers 31-2001 enumerates: three commissioner districts plus six countywide officers. */
+function countyOffices(county: string, geoid: string, unitKey: string): Row[] {
   const district = `tiger:county:${geoid}`;
   return [
     [`${county} Assessor`, 'county-assessor', 1, false, district],
-    [`${county} Board of County Commissioners`, 'county-commission', 3, false, district],
     [`${county} Clerk of the District Court`, 'county-clerk', 1, false, district],
+    [
+      `${county} Commissioner, District 1`,
+      'county-commission',
+      1,
+      false,
+      `parent_fallback:${unitKey}:district-1`,
+    ],
+    [
+      `${county} Commissioner, District 2`,
+      'county-commission',
+      1,
+      false,
+      `parent_fallback:${unitKey}:district-2`,
+    ],
+    [
+      `${county} Commissioner, District 3`,
+      'county-commission',
+      1,
+      false,
+      `parent_fallback:${unitKey}:district-3`,
+    ],
     [`${county} Coroner`, 'county-row-other', 1, false, district],
     [`${county} Prosecuting Attorney`, 'district-attorney', 1, false, district],
     [`${county} Sheriff`, 'sheriff', 1, false, district],
@@ -184,16 +204,15 @@ describe('Idaho counties fragment', () => {
     expect(idCountiesPart.countyPay).toBeUndefined();
     expect(offices.every((o) => o.applies_to === null && o.district === null)).toBe(true);
     expect(offices.every((o) => o.partisan?.value === true)).toBe(true);
-    // 31-703: at each biennial election one seat for two years and one for four, so the board's
-    // groups are the two-year seat and the two four-year seats in alternate elections.
+    // 31-701 and 31-703: three residency districts (Districts 1-3) whose two- and four-year terms
+    // rotate on the six-year schedule in id/counties.ts.
     const [commission, ...officers] = offices;
     expect(commission?.body_size?.value).toBe(3);
+    expect(commission?.seats.arrangement).toBe('by_district');
+    expect(commission?.seats.district_count?.value).toBe(3);
+    expect(commission?.seats.label_pattern).toBe('District {n}');
     expect(commission?.term_years).toBeNull();
-    expect(commission?.stagger).toEqual([
-      { group: 'A', seats: 1, every: 2, first: 2022 },
-      { group: 'B', seats: 1, every: 4, first: 2022 },
-      { group: 'C', seats: 1, every: 4, first: 2024 },
-    ]);
+    expect(commission?.stagger).toEqual([]);
     expect(officers.every((o) => o.term_years?.value === 4 && o.stagger.length === 0)).toBe(true);
     expect(whole.template.county_sets).toEqual([]);
     expect(whole.template.calendar_pages.filter((p) => p.scope === 'county')).toEqual([
@@ -207,25 +226,39 @@ describe('Idaho counties fragment', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    expect(unitOffices(ADA)).toEqual(countyOffices('Ada County', '16001'));
-    expect(unitOffices(CLARK)).toEqual(countyOffices('Clark County', '16033'));
-    expect(unitOffices(KOOTENAI)).toEqual(countyOffices('Kootenai County', '16055'));
+    expect(unitOffices(ADA)).toEqual(countyOffices('Ada County', '16001', ADA));
+    expect(unitOffices(CLARK)).toEqual(countyOffices('Clark County', '16033', CLARK));
+    expect(unitOffices(KOOTENAI)).toEqual(countyOffices('Kootenai County', '16055', KOOTENAI));
   });
 
-  it('commissioners alternate terms: two seats at each general election', () => {
-    const commission = officeByTitle(ADA, 'Ada County Board of County Commissioners');
-    expect([commission.body_size, commission.term_years, commission.partisan]).toEqual([
-      3,
-      null,
-      true,
+  it('commissioners rotate by district under Idaho Code 31-703', () => {
+    const d1 = officeByTitle(ADA, 'Ada County Commissioner, District 1');
+    const d2 = officeByTitle(ADA, 'Ada County Commissioner, District 2');
+    const d3 = officeByTitle(ADA, 'Ada County Commissioner, District 3');
+    expect([d1.slug, d2.slug, d3.slug]).toEqual([
+      'id-ada-county-commissioner-district-1',
+      'id-ada-county-commissioner-district-2',
+      'id-ada-county-commissioner-district-3',
     ]);
-    // The window of 2026-12-07 reaches back to the 2026 elections and ahead to 2028's.
-    expect(electionDates(ADA, 'Ada County Board of County Commissioners')).toEqual([
+    expect([d1.body_size, d1.seats, d1.term_years, d1.partisan]).toEqual([3, 1, null, true]);
+    const ELECTED_2030: [string, string, string | null][] = [
+      ['2030-05-21', 'primary', 'democratic'],
+      ['2030-05-21', 'primary', 'libertarian'],
+      ['2030-05-21', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
+    // 31-703 rotation: 2026 elects D1 (4-yr to Jan 2031) and D2 (2-yr to Jan 2029);
+    // 2028 elects D2 (4-yr) and D3 (2-yr); 2030 elects D3 (4-yr) and D1 (2-yr).
+    expect(electionDates(ADA, 'Ada County Commissioner, District 1')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2030,
+    ]);
+    expect(electionDates(ADA, 'Ada County Commissioner, District 2')).toEqual([
       ...ELECTED_2026,
       ...ELECTED_2028,
     ]);
-    // Next up in 2028: group A (every two years) and group C (the four-year seat of 2024 and 2028).
-    expect(commission.seats_up_next).toBe(2);
+    expect(electionDates(ADA, 'Ada County Commissioner, District 3')).toEqual(ELECTED_2028);
+    expect([d1.seats_up_next, d2.seats_up_next, d3.seats_up_next]).toEqual([1, 1, 1]);
   });
 
   it('elections follow the schedules', () => {
@@ -252,7 +285,7 @@ describe('Idaho counties fragment', () => {
 
   it('county pay is left to the county', () => {
     const offices = [ADA, CLARK, KOOTENAI].flatMap((key) => officesOf(run, key));
-    expect(offices).toHaveLength(21);
+    expect(offices).toHaveLength(27);
     expect(offices.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
   });
 });
@@ -334,7 +367,7 @@ describe('Idaho statute pass, county', () => {
     const cases: [string, string, string, PowerRow[]][] = [
       [
         ADA,
-        'Ada County Board of County Commissioners',
+        'Ada County Commissioner, District 1',
         'county-commissioners',
         [
           ['assessment-appeals', 2, URL.equalization],
@@ -390,8 +423,8 @@ describe('Idaho statute pass, county', () => {
       }
     }
     // Every county carries the same rows: 31-2001 gives each county the same officers.
-    expect(rowsOf(CLARK, 'Clark County Board of County Commissioners')).toEqual(
-      rowsOf(ADA, 'Ada County Board of County Commissioners'),
+    expect(rowsOf(CLARK, 'Clark County Commissioner, District 2')).toEqual(
+      rowsOf(ADA, 'Ada County Commissioner, District 1'),
     );
     // The sheriff's quote is the jail clause of 31-2202(6).
     expect(powersOf(CLARK, 'Clark County Sheriff')[0]?.quote).toBe(
@@ -401,7 +434,7 @@ describe('Idaho statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // The commission's national default that no Idaho section quoted is not carried.
-    const commission = rowsOf(KOOTENAI, 'Kootenai County Board of County Commissioners').map(
+    const commission = rowsOf(KOOTENAI, 'Kootenai County Commissioner, District 3').map(
       ([id]) => id,
     );
     expect(commission).not.toContain('local-wage-labor-standards');
@@ -409,7 +442,7 @@ describe('Idaho statute pass, county', () => {
     const clerk = rowsOf(ADA, 'Ada County Clerk of the District Court').map(([id]) => id);
     expect(clerk).not.toContain('election-rules-enforcement');
     // A default kept by its id takes the statute's relevance: the board fixes its own levy.
-    expect(rowsOf(ADA, 'Ada County Board of County Commissioners')).toContainEqual([
+    expect(rowsOf(ADA, 'Ada County Commissioner, District 1')).toContainEqual([
       'property-tax-levy',
       3,
       URL.budget,

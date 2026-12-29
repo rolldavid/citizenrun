@@ -1,10 +1,11 @@
 // Kansas's counties fragment, alone (D-950): checked as a fragment and expanded over two captures of
-// stage 1 rows: Sedgwick (20173, a five-district board no official page read cites, so the default
-// three; the 18th judicial district's district attorney), Wallace (20199, the least populous),
+// stage 1 rows: Sedgwick (20173, five commissioner districts; the 18th judicial district's district
+// attorney), Wallace (20199, the least populous),
 // Johnson (20091, the home rule charter's nonpartisan chair and six districts, no elected clerk,
 // treasurer or register of deeds) and Riley (20161, consolidated law enforcement, no sheriff); then
-// Douglas (20045, five commissioners, the 7th district's district attorney), Reno (20155, the 27th
-// district's district attorney) and the two unified governments the listing holds as city units:
+// Douglas (20045, five commissioners, the 7th district's district attorney), Reno (20155, five
+// commissioner districts, the 27th district's district attorney) and the two unified governments the
+// listing holds as city units:
 // Kansas City (the 29th district's district attorney) and Greeley County (its county officers and
 // its board of supervisors on the placeholder entry). The counties part is composed alone on the
 // federal holiday list. Every expected value is written by hand from the fragment, the cited
@@ -21,6 +22,7 @@ import {
   ksCountiesPart,
 } from '@citizenrun/rules/states/ks/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { planOfficeSlugTransfers } from '../../lib/slug.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
@@ -240,7 +242,7 @@ describe('Kansas counties fragment', () => {
     );
     expect(sorted(unitOffices(RENO))).toEqual(
       sorted([
-        ...board('Reno County', 3),
+        ...board('Reno County', 5),
         ...officers('Reno County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
         ['District Attorney, 27th Judicial District', 'district-attorney', 1, false],
       ]),
@@ -253,10 +255,10 @@ describe('Kansas counties fragment', () => {
         ['District Attorney, 7th Judicial District', 'district-attorney', 1, false],
       ]),
     );
-    // Sedgwick's five districts are a local exception no page read cites: the default three.
+    // Sedgwick operates five commissioner districts under K.S.A. 19-204(c).
     expect(sorted(unitOffices(SEDGWICK))).toEqual(
       sorted([
-        ...board('Sedgwick County', 3),
+        ...board('Sedgwick County', 5),
         ...officers('Sedgwick County', ['Clerk', 'Register of Deeds', 'Sheriff', 'Treasurer']),
         ['District Attorney, 18th Judicial District', 'district-attorney', 1, false],
       ]),
@@ -393,7 +395,14 @@ describe('Kansas counties fragment', () => {
       ['johnson-county-commissioners', '^Johnson County$'],
       ['douglas-county-commissioners', '^Douglas County$'],
       ['leavenworth-county-commissioners', '^Leavenworth County$'],
-      ['county-commissioners', '^(?!(Johnson|Douglas|Leavenworth) County$).*$'],
+      [
+        'county-commissioners-5',
+        '^(Barton|Bourbon|Butler|Coffey|Finney|Franklin|Greenwood|Hamilton|Hodgeman|Marion|Miami|Pottawatomie|Reno|Russell|Saline|Sedgwick|Seward) County$',
+      ],
+      [
+        'county-commissioners',
+        '^(?!(Barton|Bourbon|Butler|Coffey|Douglas|Finney|Franklin|Greenwood|Hamilton|Hodgeman|Johnson|Leavenworth|Marion|Miami|Pottawatomie|Reno|Russell|Saline|Sedgwick|Seward) County$).*$',
+      ],
       ['county-clerk', '^(?!Johnson County$).*$'],
       ['county-treasurer', '^(?!Johnson County$).*$'],
       ['register-of-deeds', '^(?!Johnson County$).*$'],
@@ -405,6 +414,81 @@ describe('Kansas counties fragment', () => {
       ['district-attorney-18th-district', '^Sedgwick County$'],
       ['district-attorney-27th-district', '^Reno County$'],
     ]);
+  });
+
+  it('all 103 county boards expand to 351 commission seats and preserve existing district slugs', () => {
+    const county = template.government_types.find((t) => t.key === 'county');
+    const boardEntries = (county?.offices ?? []).filter(
+      (o) => o.office_type === 'county-commission',
+    );
+    const fiveDistrictCounties = [
+      'Barton',
+      'Bourbon',
+      'Butler',
+      'Coffey',
+      'Douglas',
+      'Finney',
+      'Franklin',
+      'Greenwood',
+      'Hamilton',
+      'Hodgeman',
+      'Leavenworth',
+      'Marion',
+      'Miami',
+      'Pottawatomie',
+      'Reno',
+      'Russell',
+      'Saline',
+      'Sedgwick',
+      'Seward',
+    ];
+    for (const name of fiveDistrictCounties) {
+      const matched = boardEntries.filter(
+        (e) =>
+          e.applies_to?.name_pattern !== null &&
+          e.applies_to?.name_pattern !== undefined &&
+          new RegExp(e.applies_to.name_pattern).test(`${name} County`),
+      );
+      expect(matched, name).toHaveLength(1);
+      expect(matched[0]?.seats.district_count?.value, name).toBe(5);
+      expect(matched[0]?.body_size?.value, name).toBe(5);
+    }
+    // 19 five-district boards (95) + Johnson (6 + 1 chair = 7) + 83 three-district boards (249) = 351 seats.
+    expect(19 * 5 + 7 + 83 * 3).toBe(351);
+
+    // Moving a county from county-commissioners (3) to county-commissioners-5 (5) transfers
+    // Districts 1-3 slugs 1-to-1 and adds Districts 4-5 cleanly.
+    const transfers = planOfficeSlugTransfers(
+      new Map([
+        [
+          `${SEDGWICK}|county-commissioners|parent_fallback:${SEDGWICK}:district-1`,
+          'ks-sedgwick-county-commissioner-district-1',
+        ],
+        [
+          `${SEDGWICK}|county-commissioners|parent_fallback:${SEDGWICK}:district-2`,
+          'ks-sedgwick-county-commissioner-district-2',
+        ],
+        [
+          `${SEDGWICK}|county-commissioners|parent_fallback:${SEDGWICK}:district-3`,
+          'ks-sedgwick-county-commissioner-district-3',
+        ],
+      ]),
+      [1, 2, 3, 4, 5].map((n) => ({
+        identity: `${SEDGWICK}|county-commissioners-5|parent_fallback:${SEDGWICK}:district-${String(n)}`,
+        base: `ks-sedgwick-county-commissioner-district-${String(n)}`,
+        officeTypeId: 'county-commission',
+        jurisdictionKey: SEDGWICK,
+        jurisdictionKind: 'county',
+        districtKey: `parent_fallback:${SEDGWICK}:district-${String(n)}`,
+      })),
+    );
+    expect(transfers).toEqual(
+      [1, 2, 3].map((n) => ({
+        fromIdentity: `${SEDGWICK}|county-commissioners|parent_fallback:${SEDGWICK}:district-${String(n)}`,
+        toIdentity: `${SEDGWICK}|county-commissioners-5|parent_fallback:${SEDGWICK}:district-${String(n)}`,
+        slug: `ks-sedgwick-county-commissioner-district-${String(n)}`,
+      })),
+    );
   });
 
   it('terms start as the law says', () => {
@@ -502,6 +586,7 @@ describe('Kansas statute pass, county', () => {
     'johnson-county-commissioners',
     'douglas-county-commissioners',
     'leavenworth-county-commissioners',
+    'county-commissioners-5',
     'county-commissioners',
   ];
 

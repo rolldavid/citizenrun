@@ -13,6 +13,14 @@
     {
       "finder": "line",
       "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/ia-clarity-townships.ts",
+      "state": "IA",
+      "status": "review",
+      "notes": "Static readOn metadata date for Iowa Clarity township results source terms."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
       "state": "MA",
       "status": "review",
@@ -28,51 +36,19 @@
     },
     {
       "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Wisconsin WCMEA county coroner reader baseline start date."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-29",
       "target": "packages/rules/src/states/mo/municipal.ts",
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -283,6 +259,46 @@
       "notes": "Statutory effective or election calendar date in state rules."
     },
     {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
       "finder": "line",
       "day": "2026-12-31",
       "target": "pipeline/pay/appropriations.ts",
@@ -389,6 +405,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code \u00a7 6.0301."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/tx-courts.ts",
       "state": "TX",
       "status": "review",
@@ -433,478 +457,6 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/local/oh-courts.ts (2026-12-31)."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-01",
-      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-01",
-      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/finance/states/la.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/az/courts.ts",
-      "state": "AZ",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ca/base.ts",
-      "state": "CA",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ct/courts.ts",
-      "state": "CT",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ct/municipal.ts",
-      "state": "CT",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ct/nomination.ts",
-      "state": "CT",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ct/statewide.ts",
-      "state": "CT",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ga/courts.ts",
-      "state": "GA",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/hi/municipal.ts",
-      "state": "HI",
-      "status": "law",
-      "notes": "Hawaii Honolulu municipal contest schedule boundary starting 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ia/special-districts.ts",
-      "state": "IA",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ia/statewide.ts",
-      "state": "IA",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/in/counties.ts",
-      "state": "IN",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/in/holidays.ts",
-      "state": "IN",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/in/municipal.ts",
-      "state": "IN",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ky/courts.ts",
-      "state": "KY",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ms/candidate-guide.ts",
-      "state": "MS",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ms/qualifying.ts",
-      "state": "MS",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ny/local-petitions.ts",
-      "state": "NY",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ny/party.ts",
-      "state": "NY",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ny/town-laws.ts",
-      "state": "NY",
-      "status": "law",
-      "notes": "New York statutory January 1 town office term start."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/oh/base.ts",
-      "state": "OH",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/sc/counties.ts",
-      "state": "SC",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/sc/courts.ts",
-      "state": "SC",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/sc/municipal.ts",
-      "state": "SC",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/sc/schools.ts",
-      "state": "SC",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/sc/statewide.ts",
-      "state": "SC",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/tn/counties.ts",
-      "state": "TN",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/tn/statewide.ts",
-      "state": "TN",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/ut/holidays.ts",
-      "state": "UT",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/va.run-plan.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Virginia 2027 candidate bulletin effective start date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "packages/rules/src/states/va.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/pay/appropriations.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/pay/arizona-salary.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/pay/arizona-salary.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/pay/mississippi-salary.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/pay/mississippi-salary.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/pay/pennsylvania-salary.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/pay/pennsylvania-salary.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/pay/service-schedule.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/pay/service-schedule.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/navajo-chapters.ts",
-      "state": "US",
-      "status": "expected",
-      "notes": "Reviewed hardcoded date in pipeline/sources/navajo-chapters.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/ar-aac-county-officers.ts",
-      "state": "AR",
-      "status": "law",
-      "notes": "Arkansas statutory county tax collector/sheriff office split effective January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/ar-county-unopposed-notices.ts",
-      "state": "AR",
-      "status": "law",
-      "notes": "Arkansas statutory county officer term start date January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/az-maricopa-newly-elected-boards.ts",
-      "state": "AZ",
-      "status": "law",
-      "notes": "Arizona statutory January 1 school and district board term start."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/az-mohave-school-boards.ts",
-      "state": "AZ",
-      "status": "law",
-      "notes": "Arizona statutory minimum term-end filter for active Mohave school board members."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
-      "state": "DC",
-      "status": "law",
-      "notes": "District of Columbia Advisory Neighborhood Commission term boundary."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/il-clerk-feed.ts",
-      "state": "IL",
-      "status": "law",
-      "notes": "Minimum 2027 next-vote boundary for Illinois county clerk feed."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/in-gateway-bonds.ts",
-      "state": "IN",
-      "status": "law",
-      "notes": "Indiana post-2026 surety bond cycle start date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/la-judges.ts",
-      "state": "LA",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/la-judges.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/mi-manual.ts",
-      "state": "MI",
-      "status": "law",
-      "notes": "Michigan statutory 8-year university/state board term rollover date January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/mi-wi-county-books.ts",
-      "state": "MI",
-      "status": "law",
-      "notes": "Michigan statutory school board handover date January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/mn-townships.ts",
-      "state": "MN",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mn-townships.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/nd-ndaco-commissioners.ts",
-      "state": "ND",
-      "status": "law",
-      "notes": "North Dakota county officer January 2027 handover date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
-      "state": "NJ",
-      "status": "law",
-      "notes": "New Jersey municipal reorganization and turnover boundary January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/sc-ec-winners.ts",
-      "state": "SC",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-ec-winners.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/tx-jp.ts",
-      "state": "TX",
-      "status": "law",
-      "notes": "Texas Justice of the Peace new term start January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/stages/deadlines/ohio-municipal.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/stages/deadlines/ohio-municipal.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/stages/expand/offices.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/stages/local/maine.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Maine statutory county officer term start date January 1, 2027."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/stages/local/roster-retention.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "New York Clinton and Warren county 2027 edition effective date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/stages/s09-local.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Reviewed hardcoded date in pipeline/stages/s09-local.ts (2027-01-01)."
     },
     {
       "finder": "reader",
@@ -1507,6 +1059,502 @@
       "notes": "Arkansas county officials reader stops on 2027-01-01 after the 2026 county term end; reviewed for turnover handling."
     },
     {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/finance/states/la.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/az/courts.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ca/base.ts",
+      "state": "CA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/courts.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/municipal.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/nomination.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ct/statewide.ts",
+      "state": "CT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ga/courts.ts",
+      "state": "GA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/hi/municipal.ts",
+      "state": "HI",
+      "status": "law",
+      "notes": "Hawaii Honolulu municipal contest schedule boundary starting 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ia/special-districts.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ia/statewide.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/counties.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/holidays.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/in/municipal.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ky/courts.ts",
+      "state": "KY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ms/candidate-guide.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ms/qualifying.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/local-petitions.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/party.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/town-laws.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "New York statutory January 1 town office term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/oh/base.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/counties.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/courts.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/municipal.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/schools.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/sc/statewide.ts",
+      "state": "SC",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/tn/counties.ts",
+      "state": "TN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/tn/statewide.ts",
+      "state": "TN",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ut/holidays.ts",
+      "state": "UT",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/va.run-plan.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Virginia 2027 candidate bulletin effective start date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/va.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-01",
+      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-01",
+      "target": "pay.payWindowLines:https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/appropriations.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/arizona-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/arizona-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/mississippi-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/mississippi-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/pennsylvania-salary.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/pennsylvania-salary.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/pay/service-schedule.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/pay/service-schedule.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/navajo-chapters.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Reviewed hardcoded date in pipeline/sources/navajo-chapters.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/ar-aac-county-officers.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Arkansas statutory county tax collector/sheriff office split effective January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/ar-county-unopposed-notices.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Arkansas statutory county officer term start date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/az-maricopa-newly-elected-boards.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Arizona statutory January 1 school and district board term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/az-mohave-school-boards.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Arizona statutory minimum term-end filter for active Mohave school board members."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
+      "state": "DC",
+      "status": "law",
+      "notes": "District of Columbia Advisory Neighborhood Commission term boundary."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/il-clerk-feed.ts",
+      "state": "IL",
+      "status": "law",
+      "notes": "Minimum 2027 next-vote boundary for Illinois county clerk feed."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/in-gateway-bonds.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Indiana post-2026 surety bond cycle start date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/la-judges.ts",
+      "state": "LA",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/la-judges.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mi-manual.ts",
+      "state": "MI",
+      "status": "law",
+      "notes": "Michigan statutory 8-year university/state board term rollover date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mi-wi-county-books.ts",
+      "state": "MI",
+      "status": "law",
+      "notes": "Michigan statutory school board handover date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mn-townships.ts",
+      "state": "MN",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mn-townships.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nd-ndaco-commissioners.ts",
+      "state": "ND",
+      "status": "law",
+      "notes": "North Dakota county officer January 2027 handover date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
+      "state": "NJ",
+      "status": "law",
+      "notes": "New Jersey municipal reorganization and turnover boundary January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/sc-ec-winners.ts",
+      "state": "SC",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-ec-winners.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-jp.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Texas Justice of the Peace new term start January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/deadlines/ohio-municipal.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/deadlines/ohio-municipal.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/expand/offices.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory end date for the 2022-2026 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/maine.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Maine statutory county officer term start date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/roster-retention.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "New York Clinton and Warren county 2027 edition effective date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/s09-local.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Reviewed hardcoded date in pipeline/stages/s09-local.ts (2027-01-01)."
+    },
+    {
       "finder": "reader",
       "day": "2027-01-01",
       "target": "sc-democratic-county-chairs",
@@ -1521,6 +1569,14 @@
       "state": "TX",
       "status": "review",
       "notes": "Directory reader stops on 2027-01-01 (TX); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-02",
+      "target": "dc-oanc",
+      "state": "DC",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-02 (DC); reviewed in fixed-days audit."
     },
     {
       "finder": "line",
@@ -1563,12 +1619,12 @@
       "notes": "DC Council statutory 2027 term handover date January 2, 2027."
     },
     {
-      "finder": "reader",
+      "finder": "line",
       "day": "2027-01-02",
-      "target": "dc-oanc",
-      "state": "DC",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-02 (DC); reviewed in fixed-days audit."
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory start date for the 2027-2031 township term cycle."
     },
     {
       "finder": "function",
@@ -1661,10 +1717,74 @@
     {
       "finder": "line",
       "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner 2023-2026 term end prior to first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
       "target": "pipeline/stages/local/roster-retention.ts",
       "state": "US",
       "status": "law",
       "notes": "Charleston WV prior municipal term end date January 3, 2027."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ca-boe-assessors",
+      "state": "CA",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (CA); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-ag-attorneys",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-eec-executives",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-election-clerks",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ms/candidate-guide.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ms/qualifying.ts",
+      "state": "MS",
+      "status": "law",
+      "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/va.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Virginia statutory 2027 candidate filing opening date (first business day of January)."
     },
     {
       "finder": "function",
@@ -1697,54 +1817,6 @@
       "state": "US",
       "status": "review",
       "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "sd.inSouthDakotaManualPeriod:RegisterOfDeeds",
-      "state": "SD",
-      "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "sd.inSouthDakotaManualPeriod:Sheriff",
-      "state": "SD",
-      "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "wi.inWisconsinCircuitPeriod",
-      "state": "WI",
-      "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "packages/rules/src/states/ms/candidate-guide.ts",
-      "state": "MS",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "packages/rules/src/states/ms/qualifying.ts",
-      "state": "MS",
-      "status": "law",
-      "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "packages/rules/src/states/va.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Virginia statutory 2027 candidate filing opening date (first business day of January)."
     },
     {
       "finder": "line",
@@ -1845,6 +1917,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner statutory term start first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-results/wi-county-canvass.ts",
       "state": "WI",
       "status": "law",
@@ -1867,36 +1947,20 @@
       "notes": "Charleston WV new municipal term handover date January 4, 2027."
     },
     {
-      "finder": "reader",
+      "finder": "function",
       "day": "2027-01-04",
-      "target": "ca-boe-assessors",
-      "state": "CA",
+      "target": "sd.inSouthDakotaManualPeriod:RegisterOfDeeds",
+      "state": "SD",
       "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (CA); reviewed in fixed-days audit."
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
     },
     {
-      "finder": "reader",
+      "finder": "function",
       "day": "2027-01-04",
-      "target": "ky-ag-attorneys",
-      "state": "KY",
+      "target": "sd.inSouthDakotaManualPeriod:Sheriff",
+      "state": "SD",
       "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
-      "target": "ky-eec-executives",
-      "state": "KY",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
-      "target": "ky-election-clerks",
-      "state": "KY",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
     },
     {
       "finder": "reader",
@@ -1905,6 +1969,14 @@
       "state": "WI",
       "status": "review",
       "notes": "Directory reader stops on 2027-01-04 (WI); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "wi.inWisconsinCircuitPeriod",
+      "state": "WI",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
     },
     {
       "finder": "function",
@@ -2027,6 +2099,14 @@
       "notes": "Nevada ethics acknowledgment seasonal watch window starting January 5, 2027."
     },
     {
+      "finder": "reader",
+      "day": "2027-01-06",
+      "target": "ct-sots-registrars",
+      "state": "CT",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-06 (CT); reviewed in fixed-days audit."
+    },
+    {
       "finder": "line",
       "day": "2027-01-06",
       "target": "packages/rules/src/states/in/municipal.ts",
@@ -2081,14 +2161,6 @@
       "state": "US",
       "status": "law",
       "notes": "Default statutory January turnover round start date for county list seat guard."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-06",
-      "target": "ct-sots-registrars",
-      "state": "CT",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-06 (CT); reviewed in fixed-days audit."
     },
     {
       "finder": "line",
@@ -2181,6 +2253,14 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-ike-lab-county-officers.ts",
+      "state": "KS",
+      "status": "law",
+      "notes": "Kansas November 2026 county officer handover on the second Monday of January 2027 under K.S.A. 19-202(d) and 25-313(a)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/state-local-rosters/ks-townships.ts",
       "state": "KS",
       "status": "review",
@@ -2211,20 +2291,20 @@
       "notes": "Expected end of unexpired term."
     },
     {
-      "finder": "function",
-      "day": "2027-01-12",
-      "target": "pay.payWindowLines:https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
       "finder": "line",
       "day": "2027-01-12",
       "target": "packages/rules/src/states/mo/municipal.ts",
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-12",
+      "target": "pay.payWindowLines:https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -2280,7 +2360,7 @@
       "target": "co-courts",
       "state": "CO",
       "status": "law",
-      "notes": "Pauses on this one day, on which the terms of Colorado's judges change (second Tuesday of January), and reads again from the next day."
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
     },
     {
       "finder": "reader",
@@ -2288,7 +2368,7 @@
       "target": "co-denver-county-court",
       "state": "CO",
       "status": "law",
-      "notes": "Pauses on this one day, on which the terms of Colorado's judges change (second Tuesday of January), and reads again from the next day."
+      "notes": "Denver County Court judicial terms begin on the second Tuesday of January; reader holds for that single swear-in transition day."
     },
     {
       "finder": "line",
@@ -2411,14 +2491,6 @@
       "notes": "Alabama judges elected in November 2026 take office on the first Monday after the second Tuesday of January."
     },
     {
-      "finder": "function",
-      "day": "2027-01-19",
-      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
       "finder": "line",
       "day": "2027-01-19",
       "target": "packages/rules/src/states/in/holidays.ts",
@@ -2433,6 +2505,14 @@
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-19",
+      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -2825,6 +2905,14 @@
       "state": "MS",
       "status": "review",
       "notes": "Mississippi county officials roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2029-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
     }
   ]
 }

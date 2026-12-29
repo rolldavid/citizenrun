@@ -2,6 +2,8 @@ import type { InfiniteData, Query, QueryFunctionContext } from '@tanstack/react-
 
 import { headOf } from './list-head';
 import type { Head } from './list-head';
+import { takeWhole } from './page-reads-holder';
+import { isOlderPageRead } from './thread-history';
 
 // L-realtime-dispatch, "List heads": a list ordered by what happened last, which an event changes at
 // its top. The event reads the first page; the rows further down stay, each once.
@@ -45,15 +47,18 @@ export function listPageFn<Item extends { id: string }, Page extends ListPage<It
     };
 
     if (pageParam !== undefined) {
+      if (isOlderPageRead(query as unknown as Query)) return rules.read(pageParam, signal);
       const at = query.state.data?.pageParams.indexOf(pageParam) ?? -1;
       const page = query.state.data?.pages[at];
-      if (page === undefined) return rules.read(pageParam, signal);
-      if (head.settle !== null) return { ...page, items: head.settle(page.items) as Item[] };
+      if (page !== undefined && head.settle !== null)
+        return { ...page, items: head.settle(page.items) as Item[] };
       return readForWhole(() => rules.read(pageParam, signal));
     }
 
     // A try again of the same read reads the same part.
-    const isHead = head.want === 'head' || (head.want === null && head.signal === signal);
+    const isWhole = takeWhole(query as unknown as Query);
+    const isHead =
+      !isWhole && (head.want === 'head' || (head.want === null && head.signal === signal));
     head.want = null;
     head.signal = null;
     const named = [...head.named];
