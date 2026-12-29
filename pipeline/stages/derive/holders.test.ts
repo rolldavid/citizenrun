@@ -5150,4 +5150,80 @@ describe('derived holders', () => {
       expect(out.officeholders).toEqual([]);
     }
   });
+
+  it('a seat-labeled short-term contest ends only the older holder of its own seat on a multi-seat board', () => {
+    const boardSlug = 'mn-acoma-township-board-of-supervisors';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[boardSlug, jan1]]);
+
+    const seatA2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-a`,
+      candidates: [{ name: 'Alex Mercer', party: null, votes: 410, winner: true }],
+    });
+    const seatB2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-b`,
+      candidates: [{ name: 'Blair Hollis', party: null, votes: 390, winner: true }],
+    });
+    const seatC2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-c`,
+      candidates: [{ name: 'Casey Rowan', party: null, votes: 375, winner: true }],
+    });
+    const seatCSpecial2026 = result(boardSlug, '2026-11-03', {
+      source_key: `${boardSlug}|2026-11-03|special||seat-c`,
+      kind: 'special',
+      candidates: [{ name: 'Dana Vance', party: null, votes: 430, winner: true }],
+    });
+    const contestTerms = new Map([
+      [
+        seatA2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat A' },
+      ],
+      [
+        seatB2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat B' },
+      ],
+      [
+        seatC2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat C' },
+      ],
+      [
+        seatCSpecial2026.source_key,
+        {
+          kind: 'short' as const,
+          years: null,
+          start: '2027-01-01',
+          end: '2029-01-01',
+          end_year: 2029,
+          seat_label: 'Seat C',
+        },
+      ],
+    ]);
+
+    const out = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2027-01-10',
+        offices: [office(boardSlug, { seats: 3, term_years: 4 })],
+        termStarts,
+        results: [seatA2024, seatB2024, seatC2024, seatCSpecial2026],
+        contestTerms,
+      }),
+    );
+
+    // Seat C's older holder (Casey Rowan) is replaced by Dana Vance; Seat A and Seat B stay seated.
+    expect(out.people.map((p) => p.name).sort()).toEqual([
+      'Alex Mercer',
+      'Blair Hollis',
+      'Dana Vance',
+    ]);
+    const seatByName = new Map(
+      out.officeholders.map((h) => [
+        out.people.find((p) => p.source_key === h.person_key)?.name ?? '',
+        h.seat_label,
+      ]),
+    );
+    expect(seatByName.get('Alex Mercer')).toBe('Seat A');
+    expect(seatByName.get('Blair Hollis')).toBe('Seat B');
+    expect(seatByName.get('Dana Vance')).toBe('Seat C');
+  });
 });

@@ -1230,6 +1230,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         checkedAt: ctx.now.toISOString(),
         today: ctx.today,
         electedMayorUnits,
+        template,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.planned === 0 && boardSized.removed === 0

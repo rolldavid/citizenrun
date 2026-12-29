@@ -44,7 +44,10 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const NOTE_TAIL =
-  /(?:\s*\((?:multi-county|\d+-year term|unexpired term|special|retention)\)|\s*(?:-|\u2013|\u2014)?\s*(?:seat [a-z0-9]+|unexpired term|special(?: election)?|to fill (?:a )?vacancy|retention))+$/u;
+  /(?:\s*\((?:multi-county|\d+[- ]?(?:year|yr)s?(?:\s+(?:unexpired|short|partial))?(?:\s+term)?|unexpired(?:\s+term)?|short(?:\s+term)?|partial(?:\s+term)?|special(?:\s+election)?|retention)\)|\s*(?:-|\u2013|\u2014)?\s*(?:\d+[- ]?(?:year|yr)s?(?:\s+(?:unexpired|short|partial))?(?:\s+term)?|seat [a-z0-9]+|unexpired(?:\s+term)?|short(?:\s+term)?|partial(?:\s+term)?|special(?: election)?|to fill (?:a |the )?vacancy|retention))+$/u;
+
+const SEAT_TAIL_FROM_RAW =
+  /\b(?:(?:municipal\s+|council\s+|school\s+board\s+)?(?<kind>district|dist\.?|ward|precinct|pct\.?|area|seat|position|pos\.?)\s*(?:#|no\.?\s*)?(?<val>[a-z0-9]+)|citywide(?:\s+(?<cw>[a-z0-9]+))?|at[- ]large(?:\s+(?:seat\s+)?(?<al>[a-z0-9]+))?)\b/iu;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
@@ -174,12 +177,18 @@ function utCity(
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const cleanedNamed = normaliseOfficeText(named);
+  const genericNamed =
+    cleanedNamed === '' ||
+    cleanedNamed === 'city' ||
+    cleanedNamed === 'town' ||
+    cleanedNamed === 'municipal';
+  const raw = !genericNamed ? named : (row.jurisdiction_text ?? '');
   const rawNorm = normaliseOfficeText(raw)
-    .replace(/^(?:city|town) of /u, '')
+    .replace(/^(?:the )?(?:city|town|municipality) of /u, '')
     .trim();
-  const stripped = rawNorm.replace(/ (?:city|town)$/u, '').trim();
-  if (rawNorm === '') return null;
+  if (rawNorm === '' || /\bcounty$/u.test(rawNorm)) return null;
+  const stripped = rawNorm.replace(/ (?:city|town|municipal|municipality)$/u, '').trim();
   const names = new Set([rawNorm, `${rawNorm} city`, `${rawNorm} town`]);
   if (stripped !== '') {
     names.add(stripped);
@@ -192,19 +201,104 @@ function utCity(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
-function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
-  const slugLabel = `${label}-${String(num)}`;
-  if (
-    office.districtKey === `parent_fallback:${unitKey}:${slugLabel}` ||
-    office.districtKey.endsWith(`:${slugLabel}`)
-  ) {
-    return true;
+function utSchoolDistrict(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const rawNorm = normaliseOfficeText(raw)
+    .replace(/\b(?:board of education|school board)\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (rawNorm === '' || /\bcounty$/u.test(rawNorm)) return null;
+  const stripped = rawNorm
+    .replace(/\b(?:county )?(?:school district|schools|district)\b$/u, '')
+    .trim();
+  const names = new Set([
+    rawNorm,
+    `${rawNorm} school district`,
+    `${rawNorm} county school district`,
+  ]);
+  if (stripped !== '') {
+    names.add(stripped);
+    names.add(`${stripped} school district`);
+    names.add(`${stripped} county school district`);
+    names.add(`${stripped} city school district`);
   }
-  const normTitle = normaliseOfficeText(office.title);
-  return (
-    normTitle.endsWith(`, ${label} ${String(num)}`) ||
-    normTitle.endsWith(` ${label} ${String(num)}`)
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'school_district' && names.has(normaliseOfficeText(unit.name)),
   );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function isWholeBodyOffice(office: ContestOffice): boolean {
+  if (office.districtKey.startsWith('parent_fallback:')) return false;
+  if (office.districtKey.startsWith('ward:')) return false;
+  const norm = normaliseOfficeText(office.title);
+  return !/\b(?:district|ward|precinct|seat|area|position)\s+[a-z0-9]+$/u.test(norm);
+}
+
+function seatMatches(
+  office: ContestOffice,
+  unitKey: string,
+  labels: readonly string[],
+  value: string,
+): boolean {
+  const val = value.toLowerCase();
+  const normTitle = normaliseOfficeText(office.title);
+  for (const label of labels) {
+    const slugLabel = `${label}-${val}`;
+    if (
+      office.districtKey === `parent_fallback:${unitKey}:${slugLabel}` ||
+      office.districtKey.endsWith(`:${slugLabel}`)
+    ) {
+      return true;
+    }
+    if (normTitle.endsWith(`, ${label} ${val}`) || normTitle.endsWith(` ${label} ${val}`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractSeatSelector(
+  m: RegExpExecArray,
+  row: AllowedFilingRow,
+): { readonly labels: readonly string[]; readonly value: string } | null {
+  const directNum = readNumber(m, row);
+  if (directNum !== null) {
+    return {
+      labels: ['district', 'ward', 'seat', 'precinct', 'area', 'position'],
+      value: String(directNum),
+    };
+  }
+  const rawMatch = SEAT_TAIL_FROM_RAW.exec(normaliseOfficeText(row.office_text));
+  const rawVal = rawMatch?.groups?.['val']?.trim() ?? '';
+  if (rawVal !== '') {
+    const parsed = parseOrdOrNum(rawVal);
+    const val = parsed !== null ? String(parsed) : rawVal.toLowerCase();
+    return {
+      labels: ['district', 'ward', 'seat', 'precinct', 'area', 'position'],
+      value: val,
+    };
+  }
+  if (row.district_text !== null) {
+    const norm = normaliseOfficeText(row.district_text);
+    const seatMatch =
+      /^(?:(?:council |school board |municipal )?(?:district|dist|ward|precinct|pct|area|seat|position|pos) )?([a-z0-9]+)$/u.exec(
+        norm,
+      );
+    const v = seatMatch?.[1];
+    if (v !== undefined) {
+      const parsed = parseOrdOrNum(v);
+      return {
+        labels: ['district', 'ward', 'seat', 'precinct', 'area', 'position'],
+        value: parsed !== null ? String(parsed) : v.toLowerCase(),
+      };
+    }
+  }
+  return null;
 }
 
 const COUNTY_ROLES: Readonly<
@@ -456,7 +550,7 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?mayor(?: (?:city|town) of (?<city2>[a-z .'-]+))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:municipal )?mayor(?: (?:(?:city|town) of |of )?(?<city2>[a-z .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = utCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
@@ -476,10 +570,10 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?council(?: member)?(?: (?:district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:council(?: ?members?|man|woman|person)?|town board)(?: (?:(?:city|town) of |of )?(?<city2>[a-z .'-]+?))?(?: (?:at[- ]large|citywide)(?: [a-z0-9]+)?)?(?: (?:municipal |council )?(?:district|dist\.?|ward|area|precinct|pct\.?|position|pos\.?|seat) (?<n>[a-z0-9]+))?(?: (?:at[- ]large|citywide)(?: [a-z0-9]+)?)?`,
     ),
     resolve: (m, row, parse) => {
-      const city = utCity(m.groups?.['city'] ?? '', row, parse);
+      const city = utCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -487,13 +581,60 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
-      const n = readNumber(m, row);
-      if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+      if (seats.length === 0) return null;
+      const selector = extractSeatSelector(m, row);
+      if (selector !== null) {
+        const matched = pickOne(
+          seats.filter((office) => seatMatches(office, city.key, selector.labels, selector.value)),
           row,
           parse,
         );
+        if (matched !== null) return matched;
+        // When a city is modeled as a single whole-body council (e.g. graduated from verified
+        // board sizes without per-district office rows), district/ward/seat contests land on it.
+        const wholeBody = seats.filter(isWholeBodyOffice);
+        if (seats.length === 1 && wholeBody.length === 1) {
+          return wholeBody[0]?.slug ?? null;
+        }
+        return null;
+      }
+      const wholeBody = seats.filter(isWholeBodyOffice);
+      if (wholeBody.length === 1) {
+        return wholeBody[0]?.slug ?? null;
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'local-school-board',
+    test: rx(
+      String.raw`(?:(?<district>[a-z .'-]+?) )?(?:school board|board of education)(?: member)?(?: (?:(?:school board |local )?(?:district|dist\.?|precinct|pct\.?|seat|area) (?<n>[a-z0-9]+)))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const district = utSchoolDistrict(m.groups?.['district'] ?? '', row, parse);
+      if (district === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === district.key &&
+          office.officeTypeId === 'school-board',
+      );
+      if (seats.length === 0) return null;
+      const selector = extractSeatSelector(m, row);
+      if (selector !== null) {
+        const matched = pickOne(
+          seats.filter((office) =>
+            seatMatches(office, district.key, selector.labels, selector.value),
+          ),
+          row,
+          parse,
+        );
+        if (matched !== null) return matched;
+        const wholeBody = seats.filter(isWholeBodyOffice);
+        if (seats.length === 1 && wholeBody.length === 1) {
+          return wholeBody[0]?.slug ?? null;
+        }
+        return null;
       }
       return pickOne(seats, row, parse);
     },

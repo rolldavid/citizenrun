@@ -730,6 +730,135 @@ describe('certifiedOf', () => {
       }),
     ).toBe(true);
   });
+
+  it('consults state rules immediately for a 2026-11-03 NC county contest without a stage-4 election row', () => {
+    const ncContest = {
+      officeSlug: 'nc-cumberland-county-clerk-of-superior-court',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    const ncCountyCanvass = () => '2026-11-13';
+    // Before canvass day: not certified.
+    expect(
+      certifiedOf({
+        today: '2026-11-13',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-13T18:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // Export fetched before canvass day: still not certified even once today > canvass day.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-04T06:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // Export fetched after canvass day: certified immediately without waiting 400 days.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-25T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(true);
+  });
+
+  it('falls back to the latest statutory certification date of the same ballot except in AK, AR, CO, CT, and ID', () => {
+    const ballotCertification = new Map([
+      ['nc-wake-county-sheriff|2026-11-03|general|', '2026-11-13'],
+      ['nc-governor|2026-11-03|general|', '2026-11-24'],
+      ['nc-other-date|2026-03-03|primary|', '2026-03-13'],
+    ]);
+    const ncUnruled = {
+      officeSlug: 'nc-unscheduled-board',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    // Before the latest same-ballot statutory date (2026-11-24): not certified.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncUnruled,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-15T12:00:00.000Z',
+        certifiedStated: false,
+        certification: ballotCertification,
+        archivedCertification: () => null,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // After the latest same-ballot statutory date (2026-11-24): certified.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncUnruled,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-25T12:00:00.000Z',
+        certifiedStated: false,
+        certification: ballotCertification,
+        archivedCertification: () => null,
+        state: 'NC',
+      }),
+    ).toBe(true);
+    // Never borrows another contest's certification day in AK, AR, CO, CT, or ID.
+    for (const excluded of ['AK', 'AR', 'CO', 'CT', 'ID']) {
+      const slug = `${excluded.toLowerCase()}-unruled-office`;
+      const stateCerts = new Map([
+        [`${excluded.toLowerCase()}-other|2026-11-03|general|`, '2026-11-13'],
+      ]);
+      expect(
+        certifiedOf({
+          today: '2026-12-29',
+          contest: { officeSlug: slug, kind: 'general', party: null, electionKey: null },
+          date: '2026-11-03',
+          fetchedAt: '2026-12-01T12:00:00.000Z',
+          certifiedStated: false,
+          certification: stateCerts,
+          archivedCertification: () => null,
+          state: excluded,
+        }),
+        excluded,
+      ).toBe(false);
+    }
+    // Colorado 7 April 2026 municipal winners certify via Colorado's own municipal rule (2026-04-22)
+    // both with and without a stage-4 election row, without borrowing another contest's day.
+    const coTown = {
+      officeSlug: 'co-silverthorne-town-council',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: coTown,
+        date: '2026-04-07',
+        fetchedAt: '2026-08-31T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: () => '2026-04-22',
+        state: 'CO',
+      }),
+    ).toBe(true);
+  });
 });
 
 describe('post-certification polling and verification', () => {
