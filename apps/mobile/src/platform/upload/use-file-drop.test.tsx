@@ -90,10 +90,10 @@ describe('useWindowFileDrop', () => {
     const onDrop = vi.fn<(outcome: PickOutcome) => void>();
     const onFile = vi.fn();
     const remember = vi.fn();
+    const withFiles: { onFile?: typeof onFile } = { onFile };
     const { rerender } = renderHook(
-      (opts: { onFile?: typeof onFile }) =>
-        useWindowFileDrop({ enabled: true, onDrop, ...opts }, remember),
-      { initialProps: { onFile } as { onFile?: typeof onFile } },
+      (opts: typeof withFiles) => useWindowFileDrop({ enabled: true, onDrop, ...opts }, remember),
+      { initialProps: withFiles },
     );
     const agenda = new File(['fixture'], 'Agenda.pdf', { type: 'application/pdf' });
     fire(dragEvent('drop', { types: ['Files'], files: [agenda] }));

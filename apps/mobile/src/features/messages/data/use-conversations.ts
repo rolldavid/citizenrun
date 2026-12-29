@@ -65,7 +65,7 @@ export function useConversations(
   const client = useQueryClient();
   const queryFn = useMemo(() => conversationPageFn(client, box), [client, box]);
   const allowed = (): boolean => !isLimited(client);
-  return useListConversationsInfinite<InfiniteData<ConversationPage, string | undefined>>(
+  const query = useListConversationsInfinite(
     { box },
     {
       query: {
@@ -79,4 +79,5 @@ export function useConversations(
       },
     },
   );
+  return query;
 }

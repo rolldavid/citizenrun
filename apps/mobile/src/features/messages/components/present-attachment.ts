@@ -118,23 +118,15 @@ export function problemText(
   problem: AttachmentProblem | null,
   t: TFunction,
 ): string {
-  switch (problem) {
-    case null:
-      return t('messages:attachment.failed');
-    case 'tooLarge':
-    case 'upload_too_large':
-      return tooLarge(kind, t);
-    case 'tooLong':
-      return t('messages:attachment.tooLong');
-    case 'fileType':
-      return t('messages:attachment.fileType');
-    case 'unreadable':
-    // The server's own sentence speaks of a photo.
-    case 'upload_invalid':
-      return t('messages:attachment.unreadable');
-    default:
-      return errorSentence(problem, t);
+  if (problem === null) return t('messages:attachment.failed');
+  if (problem === 'tooLarge' || problem === 'upload_too_large') return tooLarge(kind, t);
+  if (problem === 'tooLong') return t('messages:attachment.tooLong');
+  if (problem === 'fileType') return t('messages:attachment.fileType');
+  // The server's own sentence for the second one speaks of a photo.
+  if (problem === 'unreadable' || problem === 'upload_invalid') {
+    return t('messages:attachment.unreadable');
   }
+  return errorSentence(problem, t);
 }
 
 /** What is said beside the bar, because nothing stands in it. */

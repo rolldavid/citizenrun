@@ -169,7 +169,7 @@ export function VideoClip({
   const theme = useTheme();
   const { t } = useInboxT();
   const reduced = useReducedMotion();
-  const { muted, setMuted } = video.useMuted();
+  const sound = video.useMuted();
   const clip = useClip(clipKey);
   const isOn = clip !== null && clip.state !== 'failed';
   const plays = clip?.state === 'playing';
@@ -232,9 +232,9 @@ export function VideoClip({
                 attachmentId={attachment.id}
                 localUri={local?.uri ?? null}
                 paused={!plays}
-                muted={muted}
+                muted={sound.muted}
                 onSound={() => {
-                  setMuted(false);
+                  sound.setMuted(false);
                 }}
                 onAskVideo={onAskVideo}
               />
@@ -262,16 +262,16 @@ export function VideoClip({
         <View style={MUTE_PLACE}>
           <Pressable
             role="button"
-            label={muted ? t('common:ui.video.unmute') : t('common:ui.video.mute')}
+            label={sound.muted ? t('common:ui.video.unmute') : t('common:ui.video.mute')}
             drawn={{ width: size.mediaControl, height: size.mediaControl }}
             radius={radius.full}
             onPress={() => {
-              setMuted(!muted);
+              sound.setMuted(!sound.muted);
             }}
             testID="messages.video-mute"
           >
             <View style={[MUTE, { backgroundColor: theme.color.mediaControlBg }]}>
-              <Icon name={muted ? 'mute' : 'sound'} size="medium" tone="onMedia" />
+              <Icon name={sound.muted ? 'mute' : 'sound'} size="medium" tone="onMedia" />
             </View>
           </Pressable>
         </View>

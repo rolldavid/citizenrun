@@ -359,7 +359,6 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
         break;
     }
     const [first, ...others] = 'item' in outcome ? [outcome.item] : outcome.items;
-    if (first === undefined) return;
     if (others.length > 0) {
       upload.release(others);
       onNotice('onlyOne');

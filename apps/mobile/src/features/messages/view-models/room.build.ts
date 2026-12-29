@@ -171,8 +171,8 @@ export function pictureOf(
 }
 
 /** The pictures on screen and close to it, whose addresses are needed. */
-export function picturesOf<T extends { key: string; picture: AttachmentLinkInput | null }>(
-  entries: readonly T[],
+export function picturesOf(
+  entries: readonly { key: string; picture: AttachmentLinkInput | null }[],
   visible: ReadonlySet<string>,
 ): AttachmentLinkInput[] {
   const first = entries.findIndex(({ key }) => visible.has(key));
