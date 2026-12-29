@@ -10,7 +10,6 @@ import {
   formatMoney,
   formatNumber,
   partyLabel,
-  disputedWindow,
 } from '@citizenrun/shared';
 import type {
   BallotLine,
@@ -145,24 +144,6 @@ export function stepDateDisputed(
   conflict: RunPlan['deadlineConflict'],
 ): boolean {
   return conflict?.some((entry) => entry.field === step.deadlineSource?.field) === true;
-}
-
-/** The plan's dates that can be said: a day sources give two values for is left out (D-1175). */
-export function sureEvents(
-  events: readonly RunCalendarEvent[],
-  conflict: RunPlan['deadlineConflict'],
-): readonly RunCalendarEvent[] {
-  const disputed = disputedWindow(conflict);
-  return events
-    .filter(
-      ({ kind }) =>
-        !(kind === 'opens' && disputed.opens) &&
-        !(kind === 'deadline' && disputed.closes) &&
-        !(kind === 'petition' && conflict?.some(({ field }) => field === 'petition_due') === true),
-    )
-    .map((event) =>
-      event.kind === 'deadline' && disputed.hour ? { ...event, closesTime: null } : event,
-    );
 }
 
 /**
@@ -605,7 +586,7 @@ export function presentTrackFacts(
   t: TFunction,
   ctx: PresentCtx,
 ): readonly TrackFact[] {
-  const { fieldMeta, timezone } = track;
+  const { timezone } = track;
   const closes = (date: string): string => {
     const day = deadlineDate(date, timezone, ctx);
     return track.closesTime !== null && timezone !== null

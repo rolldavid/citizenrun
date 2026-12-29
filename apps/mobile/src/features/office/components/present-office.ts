@@ -214,13 +214,13 @@ export function presentSignUpSubject(
   ctx: CardContext,
 ): SignUpSubject {
   const place = placeLine(office, t);
-  const election = office.nextElectionDetail;
-  const window = election === null ? null : deadlineInputOfElection(election, office).window;
+  // The office's own day: null while its sources give two.
+  const due = office.filingDeadline;
   const closes =
-    window === null || window.closesOn === null || office.filingStatus !== 'open'
+    due === null || office.filingStatus !== 'open'
       ? null
       : t('common:ui.closingPart.closes', {
-          date: deadlineDate(window.closesOn, window.zone, ctx),
+          date: deadlineDate(due.date, due.timezone ?? office.jurisdiction.timezone, ctx),
         });
   return {
     kind: 'office',

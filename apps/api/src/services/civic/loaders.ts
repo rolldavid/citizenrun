@@ -32,6 +32,7 @@ import {
   toFieldMeta,
   toPartyLabel,
   soleRunOf,
+  sureWindow,
 } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
@@ -526,11 +527,23 @@ function toOfficeSummary(
     },
     input.now,
   );
-  const filingDeadline =
-    next?.filingDeadline == null
-      ? null
-      : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
   const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
+  // Every card, row, picture and list says what stands here: no day or hour two sources differ on.
+  const sure =
+    next === null
+      ? null
+      : sureWindow(
+          {
+            opensOn: next.filingOpens,
+            closesOn: next.filingDeadline,
+            closesTime: next.filingDeadlineTime,
+          },
+          headline?.deadline_conflict,
+        );
+  const filingDeadline =
+    sure === null || sure.closesOn === null
+      ? null
+      : { date: sure.closesOn, time: sure.closesTime, timezone: zone };
   const status = officeFilingStatus(
     {
       next:
@@ -712,7 +725,7 @@ function toOfficeSummary(
             kind: nextVote.kind,
             expected: nextVote.electionDateMeta?.derived !== undefined,
           },
-    filingOpens: next === null ? null : next.filingOpens,
+    filingOpens: sure === null ? null : sure.opensOn,
     filingDeadline,
     filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,

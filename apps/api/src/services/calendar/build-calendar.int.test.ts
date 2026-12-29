@@ -352,6 +352,27 @@ describe('buildCalendarBody', () => {
     });
   });
 
+  it('a closing day two sources give differently has no entry', async () => {
+    const { declaration, trackId } = await nonpartisanDeclaration();
+    const { db } = testApp.deps;
+    const uids = async () =>
+      unfold(await bodyOf([declaration]))
+        .split('\r\n')
+        .filter((line) => line.startsWith('UID:'))
+        .map((line) => line.slice(`UID:${declaration.id}-`.length).split('@')[0]);
+    expect(await uids()).toContain('deadline');
+    await db.execute(
+      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+              'track', 'nonpartisan', 'field', 'closes_on',
+              'computed', jsonb_build_object('value', '2027-03-05', 'rule_citation', 'Fixture Code 1-2'),
+              'scraped', jsonb_build_object('value', '2027-03-08')))
+          where id = (select election_id from filing_tracks where id = ${trackId}::uuid)`,
+    );
+    const kinds = await uids();
+    expect(kinds).not.toContain('deadline');
+    expect(kinds).toEqual(expect.arrayContaining(['opens', 'petition', 'election']));
+  });
+
   it('nothing private', async () => {
     const { db } = testApp.deps;
     const party = marker().toLowerCase();

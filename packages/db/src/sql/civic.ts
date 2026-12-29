@@ -22,6 +22,7 @@ import type {
   PayKind,
   PayMaxPeriod,
   PayPeriod,
+  WindowConflicts,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { createFlagReader } from '../flags.ts';
@@ -96,6 +97,8 @@ export type OfficeElectionCandidateRow = {
   filing_deadline: string | null;
   /** 'HH:MM'. */
   filing_deadline_time: string | null;
+  /** What the election's sources disagree on, as stored. */
+  deadline_conflict: WindowConflicts;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
   /** The headline track's opens_on; null with no headline track. */
@@ -766,6 +769,7 @@ export async function officeSummaryRows(
                    'filing_opens', c.filing_opens,
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
+                   'deadline_conflict', c.deadline_conflict,
                    'proof', hp.proof,
                    'headline_opens_on', hp.opens_on,
                    'headline_opening_not_set', hp.opening_not_set,
@@ -774,20 +778,20 @@ export async function officeSummaryRows(
                    'headline_where_to_file', hp.where_to_file)) as candidates
           from (
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                   e.filing_deadline_time
+                   e.filing_deadline_time, e.deadline_conflict
             from elections e
             where o.next_election_id is not null and e.id = o.next_election_id
               and ${electionStandsSql('e', 'j')}
             union all
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                   e.filing_deadline_time
+                   e.filing_deadline_time, e.deadline_conflict
             from elections e
             where o.next_election_id is null and e.office_id = o.id and e.retired_at is null
               and ${stillOpen}
               and coalesce(e.filing_deadline, e.election_date) <= ${today} + 1
             union all
             (select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                    e.filing_deadline_time
+                    e.filing_deadline_time, e.deadline_conflict
              from elections e
              where o.next_election_id is null and e.office_id = o.id and e.retired_at is null
                and ${stillOpen}

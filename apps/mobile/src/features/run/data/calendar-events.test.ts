@@ -192,6 +192,39 @@ describe('calendarEventsOf', () => {
     });
   });
 
+  it('a day or an hour two sources give differently is no event', () => {
+    const conflict = (field: string, computed: string, scraped: string) => [
+      {
+        track: TRACK.track,
+        field,
+        computed: { value: computed, ruleCitation: null },
+        scraped: { value: scraped, sourceUrl: SOURCE, quote: null, checkedAt: CHECKED_AT },
+      },
+    ];
+    const closing = conflict('closes_on', '2027-01-16', '2027-01-18');
+    const kinds = (plan: RunPlan) => calendarEventsOf(plan).map(({ kind }) => kind);
+    expect(kinds({ ...BASE, deadlineConflict: closing })).toEqual([
+      'opens',
+      'petition',
+      'election',
+    ]);
+    const headline = {
+      ...ELECTION,
+      filingDeadline: { date: '2027-01-16', time: '17:00', timezone: 'America/Chicago' },
+    };
+    const alone = { ...BASE, track: null, election: headline };
+    expect(kinds(alone)).toEqual(['deadline', 'election']);
+    expect(kinds({ ...alone, deadlineConflict: closing })).toEqual(['election']);
+    expect(
+      kinds({ ...BASE, deadlineConflict: conflict('petition_due', '2027-01-11', '2027-01-12') }),
+    ).toEqual(['opens', 'deadline', 'election']);
+    // Only the hour is in dispute: the day stays, without it.
+    const hour = conflict('closes_time', '17:00', '12:00');
+    expect(
+      calendarEventsOf({ ...BASE, deadlineConflict: hour }).find(({ kind }) => kind === 'deadline'),
+    ).toMatchObject({ date: TRACK.closesOn, closesTime: null });
+  });
+
   it('dates are never moved', async () => {
     await eachZone(() => {
       const events = calendarEventsOf({ ...BASE, track: { ...TRACK, closesOn: '2027-01-01' } });

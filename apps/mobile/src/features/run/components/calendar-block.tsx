@@ -14,7 +14,7 @@ import { showToast } from '@/ui/components/toast';
 import { space } from '@/ui/tokens';
 
 import type { RunCalendarRepeat } from '../view-models/run-plan.types';
-import { presentCalendarMonths, presentCalendarTexts, sureEvents } from './present-run-plan';
+import { presentCalendarMonths, presentCalendarTexts } from './present-run-plan';
 import { UNDER } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
 
@@ -220,7 +220,7 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
       <SectionHeader label={t('run:section.calendar')} />
       <GroupCard>
         <CalendarList
-          months={presentCalendarMonths(sureEvents(calendar.events, data.plan.deadlineConflict), t)}
+          months={presentCalendarMonths(calendar.events, t)}
           footer={footer}
           testID="run.calendar"
         />

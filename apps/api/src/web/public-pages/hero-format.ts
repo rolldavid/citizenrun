@@ -185,15 +185,15 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
 function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factDeadline');
   const deadline = detail.filingDeadline;
+  const disputed = disputedWindow(detail.nextElectionDetail?.deadlineConflict ?? null);
+  if (disputed.closes) {
+    return [];
+  }
   if (deadline === null) {
     const why =
       noDeadlineText(detail, t) ??
       (detail.filingStatus === 'closed' ? t('cards:deadline.closed') : null);
     return why === null ? [] : [{ term, definition: escapeHtml(why) }];
-  }
-  const disputed = disputedWindow(detail.nextElectionDetail?.deadlineConflict ?? null);
-  if (disputed.closes) {
-    return [];
   }
   const date = formatDate(deadline.date, LOCALE, 'weekday');
   const when =

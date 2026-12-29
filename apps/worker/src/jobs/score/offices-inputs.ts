@@ -28,6 +28,7 @@ import {
   targetElection,
   toFieldMeta,
   scoredContested,
+  disputedWindow,
 } from '@citizenrun/shared';
 import type {
   CashBenchmark,
@@ -42,6 +43,7 @@ import type {
   ScoringHolder,
   ScoringResult,
   TurnoutClass,
+  WindowConflicts,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -109,6 +111,7 @@ const ElectionRowSchema = z.strictObject({
   filing_opens: IsoDate.nullable(),
   filing_deadline: IsoDate.nullable(),
   filing_deadline_time: TimeOfDay.nullable(),
+  deadline_conflict: z.custom<WindowConflicts>(),
   turnout_class: TurnoutClassSchema,
   elects_outright: z.boolean().nullable(),
   track_id: z.uuid().nullable(),
@@ -280,6 +283,7 @@ function toElection(row: ElectionRow): ScoringElection {
     filingOpens: row.filing_opens,
     filingDeadline: row.filing_deadline,
     filingDeadlineTime: row.filing_deadline_time,
+    closingDisputed: disputedWindow(row.deadline_conflict).closes,
     turnoutClass: row.turnout_class,
   };
 }
@@ -529,7 +533,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
                to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
                to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               e.turnout_class, e.elects_outright,
+               e.deadline_conflict, e.turnout_class, e.elects_outright,
                hp.id as track_id, hp.closes_on_meta, hp.source_url as track_source_url,
                to_char(hp.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
                  as track_checked_at

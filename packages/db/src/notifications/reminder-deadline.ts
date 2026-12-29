@@ -1,5 +1,6 @@
 // The deadline a stored reminder names when it is sent or listed, read from current rows.
-import { filingWindowState, isTrackKind, trackSelected } from '@citizenrun/shared';
+import { filingWindowState, isTrackKind, sureWindow, trackSelected } from '@citizenrun/shared';
+import type { WindowConflicts } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 
@@ -37,7 +38,10 @@ function isConfidence(value: string): value is Confidence {
   return value === 'high' || value === 'medium' || value === 'low';
 }
 
-/** The elections of the reminders, by id, in one statement. */
+/**
+ * The elections of the reminders, by id, in one statement. A closing day or hour the election's
+ * sources differ on is left out of it and of its tracks, so no reminder is sent for that day.
+ */
 export async function loadReminderElections(
   db: Db | Tx,
   electionIds: readonly string[],
@@ -46,10 +50,11 @@ export async function loadReminderElections(
     return new Map();
   }
   // index: elections_pkey, offices_pkey, filing_tracks_track_key
-  const rows = await db.execute<ReminderElection>(
+  const rows = await db.execute<ReminderElection & { conflict: WindowConflicts }>(
     sql`select e.id, e.retired_at is not null as retired, o.partisan,
                e.filing_deadline::text as "filingDeadline",
                to_char(e.filing_deadline_time, 'HH24:MI') as "filingDeadlineTime",
+               e.deadline_conflict as conflict,
                coalesce((select json_agg(json_build_object(
                            'track', t.track,
                            'closesOn', t.closes_on::text,
@@ -61,7 +66,25 @@ export async function loadReminderElections(
         where e.id = any(${sql.param(electionIds)}::uuid[])`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.id, row]));
+  return new Map(
+    rows.map(({ conflict, ...row }) => {
+      const sure = (closesOn: string | null, closesTime: string | null) =>
+        sureWindow({ opensOn: null, closesOn, closesTime }, conflict);
+      const headline = sure(row.filingDeadline, row.filingDeadlineTime);
+      return [
+        row.id,
+        {
+          ...row,
+          filingDeadline: headline.closesOn,
+          filingDeadlineTime: headline.closesTime,
+          tracks: row.tracks.map((track) => {
+            const { closesOn, closesTime } = sure(track.closesOn, track.closesTime);
+            return { ...track, closesOn, closesTime };
+          }),
+        },
+      ];
+    }),
+  );
 }
 
 function compareText(a: string, b: string): number {

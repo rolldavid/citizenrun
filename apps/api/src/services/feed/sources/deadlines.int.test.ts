@@ -302,6 +302,23 @@ describe('deadlineCards', () => {
     });
   });
 
+  it('a closing day two sources give differently makes no deadline card', async () => {
+    const home = await placeIn();
+    const viewerId = await viewerWith([home]);
+    const closes = plusDays(TODAY, 10);
+    const sure = await officeWithWindow(home, { closes });
+    const disputed = await officeWithWindow(home, { closes });
+    await db.execute(
+      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+              'track', 'nonpartisan', 'field', 'closes_on',
+              'computed', jsonb_build_object('value', ${closes}::text, 'rule_citation', 'Fixture Code 1-2'),
+              'scraped', jsonb_build_object('value', ${plusDays(closes, 2)}::text)))
+          where id = ${disputed.electionId}::uuid`,
+    );
+    const cards = await cardsFor(viewerId);
+    expect(cards.map((card) => card.officeId)).toEqual([sure.officeId]);
+  });
+
   it('retired and placeholder offices are never deadline cards', async () => {
     const home = await placeIn();
     const viewerId = await viewerWith([home]);

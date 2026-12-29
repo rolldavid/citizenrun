@@ -39,7 +39,6 @@ import {
   stepRuleUrl,
   stepTestId,
   stepTitle,
-  sureEvents,
   toFillValues,
 } from './present-run-plan';
 
@@ -832,27 +831,6 @@ describe('the run plan presenters', () => {
     if (first === undefined || file === undefined) throw new Error('two steps');
     expect(stepHolds(first, { plan })).toMatchObject({ office: false, instructions: false });
     expect(stepHolds(file, { plan })).toMatchObject({ office: true, instructions: true });
-  });
-
-  it('a day two sources give differently is not in the list of dates', () => {
-    const event = (kind: RunCalendarEvent['kind'], date: string): RunCalendarEvent => ({
-      kind,
-      date,
-      closesTime: kind === 'deadline' ? '17:00' : null,
-      timezone: ZONE,
-      sourceUrl: null,
-    });
-    const events = [event('opens', '2026-11-02'), event('deadline', '2026-11-20')];
-    expect(sureEvents(events, null)).toEqual(events);
-    expect(sureEvents(events, CONFLICT).map(({ kind }) => kind)).toEqual(['opens']);
-    const hour = CONFLICT.map((entry) => ({
-      ...entry,
-      field: 'closes_time',
-      computed: { ...entry.computed, value: '17:00' },
-      scraped: { ...entry.scraped, value: '12:00' },
-    }));
-    // Only the hour is in dispute: the day stays, without it.
-    expect(sureEvents(events, hour).map(({ closesTime }) => closesTime)).toEqual([null, null]);
   });
 
   it('counts days to file only while filing is open on its line, and closes at its hour', () => {

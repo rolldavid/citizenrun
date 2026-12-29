@@ -1,4 +1,4 @@
-import { notifications, offices } from '@citizenrun/db';
+import { currentDeadline, loadReminderElections, notifications, offices } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDb,
@@ -629,6 +629,41 @@ describe('J-notify.deadlines', () => {
         closes_time: '12:00',
       },
     ]);
+  });
+
+  it('a closing day two sources give differently is announced to nobody', async () => {
+    const fixture = await fixtureOffice();
+    const { userId } = await declarer(fixture);
+    const followerId = await follower(fixture);
+    const rows = [userId, followerId];
+    const dispute = (field: string, computed: string, scraped: string) =>
+      getTestDb().execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+              'track', 'nonpartisan', 'field', ${field}::text,
+              'computed', jsonb_build_object('value', ${computed}::text),
+              'scraped', jsonb_build_object('value', ${scraped}::text)))
+            where id = ${fixture.electionIds[0] ?? null}::uuid`,
+      );
+    await dispute('closes_on', CLOSES_ON, addDays(CLOSES_ON, 2));
+    await run(at(7));
+    for (const id of rows) {
+      expect(await remindersOf(id)).toEqual([]);
+    }
+    // A reminder written before the sources differed is not sent either.
+    const now = (await loadReminderElections(getTestDb(), fixture.electionIds)).get(
+      fixture.electionIds[0] ?? '',
+    );
+    const stored = { closesOn: CLOSES_ON, closesTime: '17:00' };
+    expect(now).toMatchObject({ filingDeadline: null, tracks: [{ closesOn: null }] });
+    expect(currentDeadline(now, stored, null, addDays(CLOSES_ON, -7))).toBeNull();
+    // Only the hour is in dispute: the day is announced, without it.
+    await dispute('closes_time', '17:00', '12:00');
+    await run(at(7));
+    for (const id of rows) {
+      expect((await remindersOf(id)).map((row) => row.target)).toMatchObject([
+        { closes_on: CLOSES_ON, closes_time: null },
+      ]);
+    }
   });
 
   it('a later track keeps its own date', async () => {

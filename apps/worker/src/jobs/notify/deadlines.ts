@@ -15,8 +15,10 @@ import {
   localDateTimeIn,
   newId,
   resolveNotificationSetting,
+  sureWindow,
   trackSelected,
 } from '@citizenrun/shared';
+import type { WindowConflicts } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -52,6 +54,8 @@ type ReminderPair = {
   again: boolean;
   closesOn: string;
   closesTime: string | null;
+  /** What the election's sources disagree on. */
+  conflict: WindowConflicts;
   timezone: string | null;
   settings: unknown;
 };
@@ -109,6 +113,7 @@ type DeclaredRow = {
   election_tracks: string[] | null;
   closes_on: string;
   closes_time: string | null;
+  conflict: WindowConflicts;
 };
 
 type ElectionRow = {
@@ -165,7 +170,7 @@ async function declaredPairs(
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
                 where ft.election_id = e.id) as election_tracks,
                t.closes_on::text as closes_on,
-               to_char(t.closes_time, 'HH24:MI') as closes_time
+               to_char(t.closes_time, 'HH24:MI') as closes_time, e.deadline_conflict as conflict
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
@@ -230,9 +235,16 @@ async function declaredPairs(
     again: row.again,
     closesOn: row.closes_on,
     closesTime: row.closes_time,
+    conflict: row.conflict,
     timezone: row.timezone,
     settings: row.notification_settings,
   }));
+}
+
+// A closing day the election's sources differ on is announced to nobody, and neither is such an hour.
+function surePair(pair: ReminderPair): ReminderPair[] {
+  const { closesOn, closesTime } = sureWindow({ ...pair, opensOn: null }, pair.conflict);
+  return closesOn === null ? [] : [{ ...pair, closesOn, closesTime }];
 }
 
 function compareText(a: string, b: string): number {
@@ -247,6 +259,7 @@ type FollowedRow = {
   filing_deadline_time: string | null;
   timezone: string | null;
   notification_settings: unknown;
+  conflict: WindowConflicts;
 };
 
 // One batch of one state's followed offices whose headline deadline is in the window, keyset by
@@ -262,7 +275,8 @@ async function followedPairs(
     sql`select f.follower_id as user_id, o.id as office_id, o.next_election_id as election_id,
                e.filing_deadline::text as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               ${officeZoneSql('j')} as timezone, u.notification_settings
+               ${officeZoneSql('j')} as timezone, u.notification_settings,
+               e.deadline_conflict as conflict
         from offices o
         join elections e on e.id = o.next_election_id and e.retired_at is null
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -288,6 +302,7 @@ async function followedPairs(
     again: false,
     closesOn: row.filing_deadline,
     closesTime: row.filing_deadline_time,
+    conflict: row.conflict,
     timezone: row.timezone,
     settings: row.notification_settings,
   }));
@@ -300,7 +315,7 @@ type DueRow = { insert: NotificationInsert; pair: ReminderPair; threshold: Remin
 function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
   const seen = new Set<string>();
   const due: DueRow[] = [];
-  for (const pair of pairs) {
+  for (const pair of pairs.flatMap(surePair)) {
     const d = daysUntil(pair.closesOn, pair.timezone, now);
     const threshold = dueThreshold(d);
     if (threshold === null) {

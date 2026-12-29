@@ -770,6 +770,41 @@ describe('J-score.offices', () => {
     expect(await snapshots()).toEqual(expected);
   });
 
+  it('a closing day two sources give differently is not stored as the next one', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const spec = e3Spec(days);
+    const closes = days.daysAhead(20);
+    spec.elections = [
+      {
+        date: days.daysAhead(90),
+        turnoutClass: 'standalone_local',
+        window: { opens: days.daysAgo(10), closes },
+      },
+    ];
+    const { officeId, electionIds } = await insertScoredOffice(db, spec);
+    const nextDay = async () => {
+      await runJob(scoreOffices, NIGHTLY, { clock });
+      const [row] = await db.execute<{ id: string; day: string | null; ease: number }>(
+        sql`select next_election_id as id, next_filing_deadline::text as day, ease
+            from offices where id = ${officeId}::uuid`,
+        'objects',
+      );
+      return row;
+    };
+    const sure = await nextDay();
+    expect(sure).toMatchObject({ id: electionIds[0], day: closes });
+    await db.execute(
+      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+              'track', 'nonpartisan', 'field', 'closes_on',
+              'computed', jsonb_build_object('value', ${closes}::text, 'rule_citation', 'Fixture Code 1-2'),
+              'scraped', jsonb_build_object('value', ${days.daysAhead(22)}::text)))
+          where id = ${electionIds[0] ?? null}::uuid`,
+    );
+    expect(await nextDay()).toEqual({ ...sure, day: null });
+  });
+
   it('a snapshot is taken on the deadline day itself', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

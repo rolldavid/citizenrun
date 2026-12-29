@@ -160,6 +160,7 @@ describe('loadScoringBatch', () => {
           filingOpens: '2027-11-01',
           filingDeadline: '2027-12-05',
           filingDeadlineTime: '17:00',
+          closingDisputed: false,
           turnoutClass: 'presidential_general',
         },
       ],

@@ -2,12 +2,12 @@ import {
   assertNever,
   deadlineFlag,
   deadlineLabel,
-  disputedWindow,
   filingStanding,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
   sentOrNull,
+  sureWindow,
 } from '@citizenrun/shared';
 import type {
   ElectionView,
@@ -170,13 +170,7 @@ export function presentDeadlineBlock(
   t: TFunction,
   ctx: CardContext,
 ): DeadlineBlockProps {
-  const disputed = disputedWindow(input.conflict);
-  const window: FilingStandingInput = {
-    ...input.window,
-    opensOn: disputed.opens ? null : input.window.opensOn,
-    closesOn: disputed.closes ? null : input.window.closesOn,
-    closesTime: disputed.closes || disputed.hour ? null : input.window.closesTime,
-  };
+  const window: FilingStandingInput = sureWindow(input.window, input.conflict);
   const { itemKey, testID } = input;
   const standing = filingStanding(window, ctx.now);
   const state = stateOf(standing);
