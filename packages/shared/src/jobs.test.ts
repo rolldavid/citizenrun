@@ -1492,6 +1492,11 @@ describe('the moderation and compliance payloads', () => {
     };
     expect(ReplayLogPayloadSchema.safeParse(replay).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: null }).success).toBe(true);
+    for (const kind of ['post_deleted', 'comment_deleted']) {
+      expect(ReplayLogPayloadSchema.safeParse({ ...replay, kind, reason: null }).success).toBe(
+        true,
+      );
+    }
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: 'legal_hold' }).success).toBe(
       false,
     );

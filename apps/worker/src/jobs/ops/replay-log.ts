@@ -9,10 +9,10 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
-// J-replay.log (OPS-replay-log; D-421, D-433): each removal, restoration, suspension and
-// reinstatement is written as it happens to an append-only object in `backups`, which a restore
-// does not touch, so the restore reconciliation can replay it. A user id never appears in clear
-// (INV-50): a user entry carries its keyed hash.
+// J-replay.log (OPS-replay-log; D-421, D-433): each removal, restoration, deletion at an author's
+// request, suspension and reinstatement is written as it happens to an append-only object in
+// `backups`, which a restore does not touch, so the restore reconciliation can replay it. A user id
+// never appears in clear (INV-50): a user entry carries its keyed hash.
 
 type ReplayKind = JobPayload<'replay.log'>['kind'];
 
@@ -20,9 +20,11 @@ function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
   switch (kind) {
     case 'post_removed':
     case 'post_restored':
+    case 'post_deleted':
       return 'post';
     case 'comment_removed':
     case 'comment_restored':
+    case 'comment_deleted':
       return 'comment';
     case 'user_suspended':
     case 'user_restored':

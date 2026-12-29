@@ -206,13 +206,19 @@ const USER_KINDS: ReadonlySet<ModerationReplayEntry['kind']> = new Set([
 ]);
 
 function targetTypeOf(kind: ModerationReplayEntry['kind']): 'post' | 'comment' | 'user' {
-  if (kind === 'post_removed' || kind === 'post_restored') {
-    return 'post';
+  switch (kind) {
+    case 'post_removed':
+    case 'post_restored':
+    case 'post_deleted':
+      return 'post';
+    case 'comment_removed':
+    case 'comment_restored':
+    case 'comment_deleted':
+      return 'comment';
+    case 'user_suspended':
+    case 'user_restored':
+      return 'user';
   }
-  if (kind === 'comment_removed' || kind === 'comment_restored') {
-    return 'comment';
-  }
-  return 'user';
 }
 
 // A moderation entry whose target fields fit its kind: a user kind names a hash, the others an id.

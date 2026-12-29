@@ -45,7 +45,7 @@ async function readEntry(key: string): Promise<{ text: string; entry: unknown }>
 }
 
 describe('J-replay.log', () => {
-  it('each of the six kinds writes one object of the moderation entry shape', async () => {
+  it('each of the eight kinds writes one object of the moderation entry shape', async () => {
     const actionAt = new Date('2027-03-04T21:15:00.000Z');
     const actionId = await adminActionAt(actionAt);
     const user = await insertUser(getTestDb());
@@ -63,11 +63,19 @@ describe('J-replay.log', () => {
         expected: { targetType: 'post', targetId, userHash: null, reason: null },
       },
       {
+        payload: { kind: 'post_deleted', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'post', targetId, userHash: null, reason: null },
+      },
+      {
         payload: { kind: 'comment_removed', targetId, adminActionId: actionId, reason: null },
         expected: { targetType: 'comment', targetId, userHash: null, reason: null },
       },
       {
         payload: { kind: 'comment_restored', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'comment', targetId, userHash: null, reason: null },
+      },
+      {
+        payload: { kind: 'comment_deleted', targetId, adminActionId: actionId, reason: null },
         expected: { targetType: 'comment', targetId, userHash: null, reason: null },
       },
       {
@@ -123,7 +131,7 @@ describe('J-replay.log', () => {
       });
       expect(text).not.toContain(user.id);
     }
-    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(6);
+    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(8);
   });
 
   it('no user id appears in clear in any object or log line', async () => {
