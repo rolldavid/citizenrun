@@ -56,6 +56,23 @@ const SERVER_FOLDER = 'server';
 const ON_DEMAND_FOLDER = 'on-demand';
 /** The code that loads with those words: any other of the app would draw the key itself. */
 const ON_DEMAND_READERS = [
+  // The browser tests read the full catalogs.
+  'apps/mobile/e2e/',
+  'apps/mobile/src/features/office/components/field-report-sheet.tsx',
+  'apps/mobile/src/features/office/components/office-filing.tsx',
+  'apps/mobile/src/features/office/components/office-missing.tsx',
+  'apps/mobile/src/features/office/components/office-past-holders.tsx',
+  'apps/mobile/src/features/office/components/office-past-list.tsx',
+  'apps/mobile/src/features/office/components/office-pay-years.tsx',
+  'apps/mobile/src/features/office/components/office-pay.tsx',
+  'apps/mobile/src/features/office/components/office-sheets.tsx',
+  'apps/mobile/src/features/office/components/office-sources.tsx',
+  'apps/mobile/src/features/office/components/present-office-next-states.ts',
+  'apps/mobile/src/features/office/components/present-office-scores.ts',
+  'apps/mobile/src/features/office/components/present-office-states.ts',
+  'apps/mobile/src/features/office/components/present-office-win.ts',
+  'apps/mobile/src/features/office/components/present-office.ts',
+  'apps/mobile/src/features/office/components/present-past-holders.ts',
   'apps/mobile/src/features/run/components/calendar-block.tsx',
   'apps/mobile/src/features/run/screens/left-dates-host.tsx',
   'apps/mobile/src/features/share/components/share-sheet.tsx',
@@ -65,6 +82,7 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/dev/',
   'packages/cards/src/model/shared-card.ts',
   'packages/cards/src/model/shared-words.ts',
+  'packages/shared/src/text/no-date.ts',
   CATALOG_DIR,
 ] as const;
 /** The code the app is built from: none of it reads a word only the server holds. */

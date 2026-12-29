@@ -170,7 +170,9 @@ describe('deadline checks', () => {
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 30 }).share).toBe(1);
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 29 }).arc).not.toBeNull();
 
-    const none = layoutDeadline({ ...modelOf('twelveDays'), days: 0 });
+    const none = layoutDeadline({ ...modelOf('twelveDays'), days: 0, today: 'Today' });
+    // The word fits the ring whole.
+    expect(none.count).toMatchObject({ text: 'Today', size: 76 });
     expect(none.share).toBe(0);
     expect(none.arc).toBeNull();
   });
@@ -232,6 +234,12 @@ describe('deadline checks', () => {
         expect(fact.kind === 'figure' && fact.flag, name).toBe(false);
       }
     }
+    // Nor is a closing day five days off, where filing is not known to be open.
+    expect(layoutDeadline(modelOf('fiveDaysOpeningUnknown')).caption).toMatchObject({
+      text: 'days to go',
+      flag: null,
+    });
+    expect(markupOf('fiveDaysOpeningUnknown', 'light')).not.toContain(`fill="${colors.highlight}"`);
     // At eight days and over the caption is plain text, and nothing on the canvas is coral.
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 7 }).caption.flag).not.toBeNull();
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 8 }).caption.flag).toBeNull();

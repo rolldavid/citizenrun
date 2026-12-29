@@ -153,6 +153,7 @@ const openSeat: OfficeSummary = {
     party: null,
   },
   nextVote: { electionDate: '2027-11-02', kind: 'general', expected: false },
+  filingOpens: null,
   filingDeadline: { date: '2027-03-05', time: '12:00', timezone: 'America/Chicago' },
   filingStatus: 'open',
   openSeat: 'not_running',

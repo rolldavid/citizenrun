@@ -430,6 +430,7 @@ export function presentSheet(
     focusHeading,
   };
   const retryLabel = t('explore:map.retry');
+  const moreFailed = { label: retryLabel, failed: t('explore:map.placeMoreFailed') };
   const emptyWords = sheet.filtered
     ? t('explore:map.placeNoMatch')
     : sheet.level === null
@@ -473,13 +474,15 @@ export function presentSheet(
       more:
         group.more === null
           ? null
-          : {
-              label:
-                group.more === 'all'
-                  ? t('explore:map.placeShowAll', { count: group.count })
-                  : t('explore:map.placeShowMore'),
-              onPress: group.onMore,
-            },
+          : group.moreFailed
+            ? { ...moreFailed, onPress: group.onRetry }
+            : {
+                label:
+                  group.more === 'all'
+                    ? t('explore:map.placeShowAll', { count: group.count })
+                    : t('explore:map.placeShowMore'),
+                onPress: group.onMore,
+              },
     }));
     return {
       ...shared,
@@ -524,10 +527,13 @@ export function presentSheet(
       ? null
       : {
           title,
-          countLabel: t('explore:map.sheetCount', {
-            position: sheet.place.position,
-            count: sheet.place.of,
-          }),
+          countLabel:
+            sheet.place.of === null
+              ? null
+              : t('explore:map.sheetCount', {
+                  position: sheet.place.position,
+                  count: sheet.place.of,
+                }),
         };
 
   let status: MapSheetProps['status'] = 'ready';
@@ -552,7 +558,20 @@ export function presentSheet(
         ? null
         : { label: retryLabel, onPress: sheet.onRetry };
 
-  return { ...shared, place, offices: rows, status, emptyText, retry };
+  const { listTotal = null } = sheet;
+  const shown =
+    listTotal === null
+      ? null
+      : t('explore:map.placeShown', { shown: rows.length, count: listTotal });
+  const busy = offices.status === 'loadingMore';
+  const more: MapSheetProps['more'] =
+    status !== 'ready' || offices.status === 'end'
+      ? null
+      : offices.status === 'moreFailed'
+        ? { ...moreFailed, shown, busy, onPress: offices.onRetryMore }
+        : { label: t('explore:map.placeShowMore'), shown, busy, onPress: offices.onEndReached };
+
+  return { ...shared, place, offices: rows, more, status, emptyText, retry };
 }
 
 /** Why "Near me" did not move the map. */

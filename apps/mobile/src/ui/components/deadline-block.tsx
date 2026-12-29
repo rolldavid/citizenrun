@@ -19,11 +19,11 @@ import { Tag } from './tag';
 import { Text } from './text';
 
 export type DeadlineBlockProps = {
-  /** Where the filing window stands (L-filing-window-state). */
-  state: 'unknown' | 'not_open' | 'open' | 'closed';
+  /** Where filing stands. `closes`: a closing day is known, and not whether filing is open. */
+  state: 'unknown' | 'not_open' | 'closes' | 'open' | 'closed';
   /** Open: the days until the window closes, in the jurisdiction's zone. */
   daysLeft: number | null;
-  /** "12 days left to file"; "Filing opens in 9 days"; "Filing closed". */
+  /** "Filing closes in 12 days"; "Filing opens in 9 days"; "Closes Fri, Nov 27."; "Filing closed". */
   headline: string;
   /** "5 days to file": takes the headline's place when open with seven days left or fewer. */
   flagLabel: string | null;
@@ -105,7 +105,8 @@ export function DeadlineBlock({
 
   // A window nobody knows has no date to print: its headline stands alone.
   const shown = state === 'unknown' ? [] : lines;
-  const counted = open && daysLeft !== null && daysLeft <= COUNTED_DAYS;
+  // The last day has nothing left to count: its flag says it, and no ring stands beside a zero.
+  const counted = open && daysLeft !== null && daysLeft > 0 && daysLeft <= COUNTED_DAYS;
   const words = (
     <>
       {flagged ? (

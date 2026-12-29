@@ -28,3 +28,10 @@ export function deadlineLabel(state: FilingWindowState, zone: string | null, t: 
       return assertNever(state);
   }
 }
+
+/** The flag of the last days of open filing: "5 days to file", and on the last day no count. */
+export function deadlineFlag(daysLeft: number, t: TFunction): string {
+  return daysLeft === 0
+    ? t('common:deadline.flagToday')
+    : t('common:deadline.flag', { count: daysLeft });
+}

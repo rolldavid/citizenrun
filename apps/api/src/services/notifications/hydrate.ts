@@ -8,6 +8,7 @@ import {
   governmentEndSourceSql,
   listedNotificationSql,
   loadReminderElections,
+  officeZoneSql,
   ownComment,
   ownPost,
   posts,
@@ -304,7 +305,7 @@ async function readOffices(db: Db | Tx, ids: readonly string[]): Promise<Map<str
   // index: offices_pkey; jurisdictions_pkey
   const rows = await db.execute<OfficeDbRow>(
     sql`select o.id, o.slug, o.title, o.office_type_id as "officeTypeId",
-               o.retired_at as "retiredAt", j.name as "jurisdictionName", j.timezone,
+               o.retired_at as "retiredAt", j.name as "jurisdictionName", ${officeZoneSql('j')} as timezone,
                j.ended_on::text as "governmentEndsOn",
                ${governmentEndSourceSql('j')} as "governmentEndSource"
         from offices o join jurisdictions j on j.id = o.jurisdiction_id

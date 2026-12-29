@@ -90,6 +90,7 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     votesEstimated: null,
     nextElection: null,
     nextVote: null,
+    filingOpens: null,
     filingDeadline: null,
     filingStatus: 'dates_not_known',
     headlineIssueId: null,

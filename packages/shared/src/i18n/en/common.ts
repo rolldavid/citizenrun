@@ -67,9 +67,15 @@ export const common = {
   deadline: {
     flag_one: '{{count}} day to file',
     flag_other: '{{count}} days to file',
+    /** The last day is said, never counted. */
+    flagToday: 'Closes today',
     closesOn: 'Closes {{date}}.',
     closesOnAt: 'Closes {{date}} at {{time}}.',
+    /** On the last day, where no source states the closing hour. */
+    closesOnNoHour: 'Closes {{date}}, hour not known.',
     opensOn: 'Opens {{date}}.',
+    /** Under a closing day where nobody knows the day filing opens. */
+    opensUnknown: 'The day filing opens is not known yet.',
     closedOn: 'Closed {{date}}.',
     conflict:
       'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
@@ -467,6 +473,7 @@ export const common = {
     closing: {
       closes: 'Filing closes {{date}}. Confirm with your election office.',
       closesAt: 'Filing closes {{date}} at {{time}}. Confirm with your election office.',
+      closesNoHour: 'Filing closes {{date}}, hour not known. Confirm with your election office.',
       opens: 'Filing opens {{date}}. Confirm with your election office.',
       closed: 'Filing closed {{date}}.',
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
@@ -476,6 +483,7 @@ export const common = {
     closingRow: {
       closes: 'Closes {{date}}',
       closesAt: 'Closes {{date}} at {{time}}',
+      closesNoHour: 'Closes {{date}}, hour not known',
       opens: 'Opens {{date}}',
       closed: 'Closed {{date}}',
       unknown: 'Filing deadline not known yet',
@@ -489,6 +497,7 @@ export const common = {
     closingPart: {
       closes: 'closes {{date}}',
       closesAt: 'closes {{date}} at {{time}}',
+      closesNoHour: 'closes {{date}}, hour not known',
       opens: 'opens {{date}}',
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
@@ -645,11 +654,11 @@ export const common = {
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
     ledger: {
-      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
-      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+      row_one: '{{office}}, {{line}}. {{count}} day from now.',
+      row_other: '{{office}}, {{line}}. {{count}} days from now.',
       today: '{{office}}, {{line}}. Today.',
-      left_one: '{{count}} day left',
-      left_other: '{{count}} days left',
+      left_one: 'Closes in {{count}} day',
+      left_other: 'Closes in {{count}} days',
       leftToday: 'Closes today',
       see: 'See this seat',
     },

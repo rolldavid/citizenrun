@@ -203,6 +203,7 @@ export * from './filingStatus.ts';
 export * from './filingTrack.ts';
 export * from './filingTrackConfidence.ts';
 export * from './filingTrackFieldMeta.ts';
+export * from './filingTrackOpeningBasis.ts';
 export * from './financeReportView.ts';
 export * from './financeReportViewConfidence.ts';
 export * from './financeReportViewFiledWith.ts';

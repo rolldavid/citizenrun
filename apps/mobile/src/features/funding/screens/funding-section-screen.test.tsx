@@ -1771,4 +1771,10 @@ describe('what of a period can be shared', () => {
     expect(canShareMoney({ cents: 100, conflict: true }, '2026-09-30')).toBe(false);
     expect(canShareMoney({ cents: 100, conflict: false }, null)).toBe(false);
   });
+
+  it('no total of a person with several campaigns, which may leave some of them out', () => {
+    openSharing();
+    draw(fixtures.fundingSeveralCampaigns);
+    expect(screen.queryByTestId('funding.share')).toBeNull();
+  });
 });

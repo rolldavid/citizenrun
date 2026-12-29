@@ -287,6 +287,7 @@ const DEADLINE_TRACK: FilingTrack = {
   id: fixtureUuid(701),
   track: 'nonpartisan',
   opensOn: '2026-10-01',
+  openingBasis: null,
   closesOn: CLOSES_IN_TWELVE,
   closesTime: null,
   timezone: ZONE,

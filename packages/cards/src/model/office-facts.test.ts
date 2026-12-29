@@ -198,6 +198,40 @@ describe('officeFigures', () => {
     expect(factMoneyText(999900, t, FIXTURE_CTX)).toBe('$9,999');
   });
 
+  it('counts days to file only while filing is open', () => {
+    const near = { filingDeadline: deadlineOn('2026-11-19') };
+    // Two days before it opens, the last days before the deadline are no days to file.
+    expect(days({ ...near, filingStatus: 'not_open_yet', filingOpens: '2026-11-17' })).toEqual({
+      kind: 'figure',
+      value: 'Nov 17',
+      aboutWord: null,
+      label: 'Filing opens',
+      flag: false,
+      dateLine: 'closes Thu, Nov 19',
+    });
+    const closes = {
+      kind: 'figure',
+      value: 'Nov 19',
+      aboutWord: null,
+      label: 'Filing closes',
+      flag: false,
+      dateLine: 'Thu, Nov 19, 2026',
+    };
+    expect(days({ ...near, filingStatus: 'opens_not_known' })).toEqual(closes);
+    // A server that does not send the opening day yet.
+    expect(days({ ...near, filingStatus: 'not_open_yet' })).toEqual(closes);
+    // The law sets no opening day.
+    expect(days({ ...near, filingStatus: 'open', filingOpens: null })).toMatchObject({
+      value: '4',
+      label: 'Days to file',
+      flag: true,
+    });
+    // The big slot never counts to a closing day either.
+    const unknown = { ...NO_PAY, ...NO_VOTES, ...near, filingStatus: 'opens_not_known' } as const;
+    expect(figures(unknown).big).toMatchObject({ kind: 'unknown', caption: 'pay' });
+    expect(figures(unknown).facts[1]).toEqual(closes);
+  });
+
   it('days facts', () => {
     expect(days({ filingDeadline: deadlineOn('2026-11-20') })).toEqual({
       kind: 'figure',
@@ -288,9 +322,10 @@ describe('officeFigures', () => {
       dateLine: null,
     });
     expect(days({ filingDeadline: deadlineOn('2026-11-15') })).toMatchObject({
-      value: '0',
+      value: 'Nov 15',
       flag: true,
-      label: 'Days to file',
+      label: 'Closes today',
+      dateLine: 'hour not known',
     });
     expect(days({ filingDeadline: deadlineOn('2026-11-16') })).toMatchObject({
       value: '1',
@@ -307,16 +342,27 @@ describe('officeFigures', () => {
     const before = { ...FIXTURE_CTX, now: new Date('2026-11-15T16:59:59Z') };
     const late = { ...FIXTURE_CTX, now: new Date('2026-11-16T07:59:59Z') };
 
-    expect(daysToFileFact(office, t, before)).toMatchObject({ value: '0', flag: true });
-    expect(deadlineAltSentence(office, t, before)).toBe('Filing closes today.');
+    // The last day is its date and its hour, never a count of none.
+    expect(daysToFileFact(office, t, before)).toMatchObject({
+      value: 'Nov 15',
+      label: 'Closes today',
+      dateLine: '9:00 am Pacific',
+      flag: true,
+    });
+    expect(deadlineAltSentence(office, t, before)).toBe('Filing closes today at 9:00 am Pacific.');
     for (const ctx of [FIXTURE_CTX, late]) {
       expect(daysToFileFact(office, t, ctx)).toMatchObject({ phrase: 'closed', dateLine: null });
       expect(deadlineAltSentence(office, t, ctx)).toBe('Filing is closed.');
     }
 
     const untimed = officeWith({ filingDeadline: deadline });
-    expect(daysToFileFact(untimed, t, late)).toMatchObject({ value: '0', flag: true });
-    expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today.');
+    expect(daysToFileFact(untimed, t, late)).toMatchObject({
+      value: 'Nov 15',
+      label: 'Closes today',
+      dateLine: 'hour not known',
+      flag: true,
+    });
+    expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today, hour not known.');
   });
 
   it('the sentence says the count the card shows, and the day alone where it shows none', () => {

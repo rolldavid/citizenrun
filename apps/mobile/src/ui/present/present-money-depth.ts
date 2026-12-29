@@ -60,6 +60,8 @@ export type HistoryEntryShape = {
   raisedCents: number | null;
   raisedNotKnown: RenderedLine | null;
   totalsConflict: boolean;
+  /** The total may not hold every campaign of the person; an older answer does not say. */
+  severalCampaigns?: boolean | undefined;
   smallDonors: { cents: number; shareBp: number | null } | null;
   gifts: { giftCount: number; averageCents: number; covered: RenderedLine } | null;
   outside: readonly Omit<OutsideTotalShape, 'line'>[];
@@ -567,6 +569,9 @@ function presentEntry(
             },
       lines: [
         ...(first === null ? [] : [first]),
+        ...(amount !== null && entry.severalCampaigns === true
+          ? [t('funding:ui.glance.someMissing')]
+          : []),
         ...(covered && entry.totalsConflict ? [t('funding:ui.history.conflict')] : []),
       ],
       figures,

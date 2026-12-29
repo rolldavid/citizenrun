@@ -1,4 +1,4 @@
-import { declarations, jurisdictions, offices } from '@citizenrun/db';
+import { declarations, jurisdictions, offices, officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PlanStateSchema, newId } from '@citizenrun/shared';
 import type {
@@ -154,7 +154,7 @@ export async function runForOffice(
           retiredAt: offices.retiredAt,
           placeholder: offices.placeholder,
           governmentEndsOn: jurisdictions.endedOn,
-          timezone: jurisdictions.timezone,
+          timezone: sql<string | null>`${officeZoneSql('jurisdictions')}`,
         })
         .from(offices)
         .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))

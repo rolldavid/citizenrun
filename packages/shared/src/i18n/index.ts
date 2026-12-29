@@ -31,6 +31,7 @@ import { office as serverOffice } from './en/server/office.ts';
 import { profile as serverProfile } from './en/server/profile.ts';
 import * as onDemand from './share-catalogs.ts';
 import { common as calendarCommon } from './device-calendar-catalog.ts';
+import { office as officePage } from './office-page-catalog.ts';
 import { joinWords } from './join-words.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
@@ -49,7 +50,7 @@ export const RESOURCES = {
     onboarding,
     settings,
     profile: joinWords(profile, serverProfile),
-    office: joinWords(office, serverOffice),
+    office: joinWords(joinWords(office, serverOffice), officePage),
     desks,
     feed,
     explore,
@@ -139,5 +140,10 @@ export function loadShareCatalogs(): Promise<void> {
 
 /** The words of the phone's calendar are here from the start too; the app's entry loads them. */
 export function loadCalendarWords(): Promise<void> {
+  return Promise.resolve();
+}
+
+/** The words of the office page's parts are here from the start too; the app's entry loads them. */
+export function loadOfficePageWords(): Promise<void> {
   return Promise.resolve();
 }
