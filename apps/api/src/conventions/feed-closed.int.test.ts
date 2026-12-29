@@ -39,21 +39,12 @@ import {
   PostViewPageSchema,
   SharePreviewSchema,
   UserProfileSchema,
+  apiFetch,
   configureApiClient,
   encodeFeedCursor,
   newId,
 } from '@citizenrun/shared';
-import type { ErrorCode } from '@citizenrun/shared';
-import {
-  getFeed,
-  getPost,
-  listComments,
-  listOfficePosts,
-  listPersonPosts,
-  listSuggestions,
-  listUserPosts,
-  recordFeedEvents,
-} from '@citizenrun/shared/api';
+import type { ErrorCode, FeedPage } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../testing/app.ts';
@@ -142,7 +133,7 @@ async function countOf(table: 'posts' | 'comments' | 'likes' | 'uploads'): Promi
   return row?.n ?? -1;
 }
 
-/** The generated client of an installed app, signed in as `viewer`, against the test app; what it asked. */
+/** The client of an installed app, which every generated operation asks through, signed in as `viewer`, against the test app; what it asked. */
 function installedApp(viewer: Member): { readonly asked: string[] } {
   const asked: string[] = [];
   if (viewer.auth.kind !== 'bearer') {
@@ -171,14 +162,16 @@ function installedApp(viewer: Member): { readonly asked: string[] } {
 }
 
 /** Reads a list as the app does: the next page is asked for as long as an answer names one. */
-async function readToEnd<T>(
-  page: (cursor: string | undefined) => Promise<{ items: readonly T[]; nextCursor: string | null }>,
-): Promise<{ items: T[]; requests: number }> {
-  const items: T[] = [];
+async function readToEnd(path: string): Promise<{ items: unknown[]; requests: number }> {
+  const items: unknown[] = [];
   let cursor: string | undefined;
   let requests = 0;
   do {
-    const answer = await page(cursor);
+    const next = cursor === undefined ? '' : `&cursor=${encodeURIComponent(cursor)}`;
+    const answer = await apiFetch<{ items: unknown[]; nextCursor: string | null }>(
+      `${path}${next}`,
+      { method: 'GET' },
+    );
     requests += 1;
     items.push(...answer.items);
     cursor = answer.nextCursor ?? undefined;
@@ -342,17 +335,11 @@ describe('without the feed', () => {
     const app = installedApp(viewer);
     const one = { items: [], requests: 1 };
     // With pages of one, an open feed would name a next page each time.
-    expect(await readToEnd((cursor) => getFeed({ cursor, limit: 5 }))).toEqual(one);
-    expect(await readToEnd((cursor) => listUserPosts(author.handle, { cursor, limit: 1 }))).toEqual(
-      one,
-    );
-    expect(await readToEnd((cursor) => listOfficePosts(office.id, { cursor, limit: 1 }))).toEqual(
-      one,
-    );
-    expect(await readToEnd((cursor) => listPersonPosts(person.id, { cursor, limit: 1 }))).toEqual(
-      one,
-    );
-    expect(await readToEnd(() => listSuggestions({ limit: 3 }))).toEqual(one);
+    expect(await readToEnd('/v1/feed?limit=5')).toEqual(one);
+    expect(await readToEnd(`/v1/users/${author.handle}/posts?limit=1`)).toEqual(one);
+    expect(await readToEnd(`/v1/offices/${office.id}/posts?limit=1`)).toEqual(one);
+    expect(await readToEnd(`/v1/people/${person.id}/posts?limit=1`)).toEqual(one);
+    expect(await readToEnd('/v1/suggestions?limit=3')).toEqual(one);
     expect(app.asked).toEqual([
       'GET /v1/feed',
       `GET /v1/users/${author.handle}/posts`,
@@ -362,25 +349,36 @@ describe('without the feed', () => {
     ]);
     // A pull to refresh asks once more and gets the same answer, and a page of a feed read before
     // the end of the feed ends it instead of failing with a snapshot that is over.
-    expect((await getFeed({ refresh: '1' })).items).toEqual([]);
+    const feed = (query: string) => apiFetch<FeedPage>(`/v1/feed?${query}`, { method: 'GET' });
+    expect((await feed('refresh=1')).items).toEqual([]);
     const old = encodeFeedCursor({ s: newId(), o: 5 });
-    expect(await getFeed({ cursor: old })).toMatchObject({ nextCursor: null, endOfFeed: true });
+    expect(await feed(`cursor=${encodeURIComponent(old)}`)).toMatchObject({
+      nextCursor: null,
+      endOfFeed: true,
+    });
     // The events it still holds are taken, so it does not send them again.
     const batch = {
       sessionId: newId(),
-      events: [
-        { snapshotId: newId(), position: 0, itemKey: `post:${newId()}`, event: 'open' as const },
-      ],
+      events: [{ snapshotId: newId(), position: 0, itemKey: `post:${newId()}`, event: 'open' }],
     };
-    expect(await recordFeedEvents(batch)).toEqual({ accepted: 0, dropped: 1 });
+    const events = { method: 'POST', body: JSON.stringify(batch) };
+    const headers = { 'Content-Type': 'application/json' };
+    expect(await apiFetch('/v1/feed/events', { ...events, headers })).toEqual({
+      accepted: 0,
+      dropped: 1,
+    });
   });
 
   it('an installed app that opens an old post is told not found, which it does not ask again', async () => {
     const viewer = await member();
     const live = await insertPost(db());
     installedApp(viewer);
-    await expect(getPost(live.id)).rejects.toMatchObject({ code: 'not_found', status: 404 });
-    await expect(listComments(live.id)).rejects.toMatchObject({ code: 'not_found', status: 404 });
+    for (const path of [`/v1/posts/${live.id}`, `/v1/posts/${live.id}/comments`]) {
+      await expect(apiFetch(path, { method: 'GET' })).rejects.toMatchObject({
+        code: 'not_found',
+        status: 404,
+      });
+    }
   });
 
   it('shows a post in no list, and to its author alone', async () => {

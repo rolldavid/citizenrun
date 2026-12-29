@@ -1477,19 +1477,18 @@ async function tellFollowers(
   }
 }
 
+const FEED_EVENTS: ReadonlySet<NotifyEventPayload['event']> = new Set([
+  'like',
+  'comment_live',
+  'repost',
+  'post_live',
+]);
+
 /** Whether the event tells of a post, or of what was done with one: of none while the feed is not part of the app. */
 function isOfTheFeed(payload: NotifyEventPayload): boolean {
-  switch (payload.event) {
-    case 'like':
-    case 'comment_live':
-    case 'repost':
-    case 'post_live':
-      return true;
-    case 'account_notice':
-      return payload.kind === 'post_failed';
-    default:
-      return false;
-  }
+  return payload.event === 'account_notice'
+    ? payload.kind === 'post_failed'
+    : FEED_EVENTS.has(payload.event);
 }
 
 /**
