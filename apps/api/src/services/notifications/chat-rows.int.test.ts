@@ -11,7 +11,7 @@ import type { NotificationRowInput } from '@citizenrun/db';
 import { captureOsEvents, insertConversation, insertMessage } from '@citizenrun/db/testing';
 import { MeSchema, NotificationsPageSchema, newId } from '@citizenrun/shared';
 import type { NotificationView } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -39,9 +39,9 @@ beforeEach(async () => {
   await followPerson(testApp, me, other);
 });
 
-async function write(row: NotificationRowInput): Promise<string> {
+async function write(row: NotificationRowInput, userId = me.id): Promise<string> {
   const id = newId();
-  await db().transaction((tx) => insertNotificationRows(tx, [{ ...row, id, userId: me.id }]));
+  await db().transaction((tx) => insertNotificationRows(tx, [{ ...row, id, userId }]));
   return id;
 }
 
@@ -210,6 +210,26 @@ describe('reading a chat reads its rows', () => {
     const { items, unread } = await activity();
     expect(unread).toBe(1);
     expect(items.map((item) => item.read)).toEqual([false, true]);
+  });
+
+  it('two who read at one moment settle their own answers, each up to their own place', async () => {
+    const { roomId } = await discussionOf(testApp, [me, other]);
+    const first = await answered(roomId);
+    testApp.deps.clock.advance(1000);
+    const second = await answered(roomId);
+    for (const { messageId, position } of [first, second]) {
+      await write(roomReplyRow({ messageId, roomId, position, senderId: me.id }), other.id);
+    }
+    const read = ({ auth }: Person, position: number) =>
+      ask(testApp.request.post(`/v1/rooms/${roomId}/read`, { auth, body: { epoch: 1, position } }));
+    await Promise.all([read(me, first.position), read(other, second.position)]);
+    const unread = await db()
+      .select({ userId: notifications.userId, target: notifications.target })
+      .from(notifications)
+      .where(isNull(notifications.readAt));
+    expect(unread).toEqual([
+      { userId: me.id, target: expect.objectContaining({ position: second.position }) },
+    ]);
   });
 
   it('reading the row leaves the chat unread', async () => {
