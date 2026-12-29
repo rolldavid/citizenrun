@@ -64,8 +64,9 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
     void (async () => {
       setSessionPresence('absent');
       clearRememberedNext();
-      await session.endLocal('account_deleted');
+      const cleared = session.endLocal('account_deleted');
       replaceWith('/');
+      await cleared;
       setSessionEnding(false);
     })();
   }, [status]);

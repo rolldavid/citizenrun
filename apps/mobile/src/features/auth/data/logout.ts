@@ -10,13 +10,16 @@ import { session } from '@/platform/session';
 import { confirmNewLogout, LOGOUT_TIMEOUT_MS } from './confirm-logouts';
 
 /**
- * Forgets the session on this device at once (PM-session-tokens; CTL-11; CTL-18), then tells the server
- * (E-AUTH-09). Resolves when this device is done; nobody waits for the server.
+ * Forgets the session on this device at once and opens Home (PM-session-tokens; CTL-11; CTL-18), then
+ * tells the server (E-AUTH-09). Resolves when this device is done; nobody waits for the server.
  */
 export async function logout(): Promise<void> {
   setSessionPresence('absent');
   clearRememberedNext();
-  await session.endLocal('logout');
+  const ended = session.endLocal('logout');
+  // In the same moment, so the page the person was on is not drawn once more for nobody.
+  replaceWith('/');
+  await ended;
   void confirmNewLogout();
 }
 
@@ -39,7 +42,6 @@ export function useLogout(): { status: 'idle' | 'sending'; run: () => void } {
     setStatus('sending');
     void (async () => {
       await logout();
-      replaceWith('/');
       sending.current = false;
       if (mounted.current) setStatus('idle');
     })();
@@ -66,7 +68,9 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   }
   setSessionPresence('absent');
   clearRememberedNext();
-  await session.endLocal('logout_all');
+  const ended = session.endLocal('logout_all');
+  replaceWith('/');
+  await ended;
   return { ok: true };
 }
 
@@ -97,9 +101,7 @@ export function useLogoutEverywhere(): {
     void (async () => {
       const result = await logoutEverywhere();
       sending.current = false;
-      if (result.ok) {
-        replaceWith('/');
-      } else if (result.code !== 'unauthenticated' && mounted.current) {
+      if (!result.ok && result.code !== 'unauthenticated' && mounted.current) {
         // A 401 has already taken the app's 401 path.
         setErrorCode(result.code);
       }

@@ -10,7 +10,7 @@ import {
 } from 'expo-router';
 import { ctx as routeContext } from 'expo-router/_ctx';
 import * as SplashScreen from 'expo-splash-screen';
-import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import { FinishedActionSlot } from '@/features/auth/root';
@@ -47,6 +47,7 @@ import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
+import { useSessionEnds } from '@/lib/session-generation';
 import { head } from '@/platform/head';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
@@ -94,6 +95,7 @@ export default function RootLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const vm = useRootViewModel();
+  const ends = useSessionEnds();
   const route = routePattern(segments);
   useScreenRestart(pathname, route, vm.boot === 'ready');
   // The mark comes first: the stack asks the new route for its animation as soon as it is pushed.
@@ -154,13 +156,17 @@ export default function RootLayout() {
                       banner={banner}
                     >
                       <NavigationGuard />
-                      <RootStack />
-                      {vm.createDialogOpen ? (
-                        <CreateDialogHost
-                          behind={vm.createDialogBehind}
-                          onClose={vm.onCloseCreateDialog}
-                        />
-                      ) : null}
+                      {/* What a person wrote or chose on a screen that stays mounted goes with
+                          their session: the screens start new for whoever is next. */}
+                      <Fragment key={ends}>
+                        <RootStack />
+                        {vm.createDialogOpen ? (
+                          <CreateDialogHost
+                            behind={vm.createDialogBehind}
+                            onClose={vm.onCloseCreateDialog}
+                          />
+                        ) : null}
+                      </Fragment>
                       <SignUpHost onPost={openPost} />
                       <ShareHost />
                       <FinishedActionSlot />

@@ -285,7 +285,6 @@ async function logOut(): Promise<void> {
   try {
     const { endSession } = await import('../data/end-session');
     await endSession();
-    replaceWith('/');
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
     reportOptimisticFailure({ action: 'logOut', code: 'internal' });

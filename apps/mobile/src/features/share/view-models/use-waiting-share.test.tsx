@@ -16,10 +16,10 @@ import {
 } from './share-store';
 import { useWaitingShare } from './use-waiting-share';
 
-const where = vi.hoisted(() => ({ path: '/', step: null as string | null }));
+const where = vi.hoisted(() => ({ path: '/', step: null as string | null, id: 'first' }));
 vi.mock('expo-router', () => ({ usePathname: () => where.path }));
 vi.mock('@/features/system', () => ({
-  useMe: () => ({ me: where.step === null ? null : { onboardingStep: where.step } }),
+  useMe: () => ({ me: where.step === null ? null : { id: where.id, onboardingStep: where.step } }),
 }));
 
 const OFFICE: ShareTarget = { type: 'office', key: 'one' };
@@ -27,6 +27,7 @@ const OFFICE: ShareTarget = { type: 'office', key: 'one' };
 beforeEach(() => {
   where.path = '/office/fixture';
   where.step = null;
+  where.id = 'first';
   showSharesOpen(true);
   setSessionPresence('absent');
 });
@@ -112,6 +113,39 @@ describe('useWaitingShare', () => {
     page.go('/office/fixture');
     page.go('/office/fixture', 'done');
     expect(shareWindow().open).toBe(false);
+  });
+
+  it("the words that stayed in an open window are never the next person's", () => {
+    const page = mount();
+    page.go('/office/fixture', 'done');
+    keepWords(OFFICE, 'Worth a look.');
+    act(() => {
+      openShare(OFFICE);
+      setSessionPresence('absent');
+    });
+    where.step = null;
+    page.go('/office/fixture', null);
+    expect(keptWords(OFFICE)).toBe('Worth a look.');
+    where.id = 'second';
+    page.go('/office/fixture', 'done');
+    expect(keptWords(OFFICE)).toBe('');
+    expect(shareWindow().open).toBe(false);
+  });
+
+  it("a visitor's share waits for them, whoever was here before", () => {
+    const page = mount();
+    page.go('/office/fixture', 'done');
+    act(() => {
+      setSessionPresence('absent');
+    });
+    page.go('/office/fixture', null);
+    keepWords(OFFICE, 'Worth a look.');
+    waitForAccount(OFFICE);
+    page.go('/sign-in', null);
+    where.id = 'second';
+    page.go('/office/fixture', 'done');
+    expect(shareWindow()).toMatchObject({ open: true, opening: { target: OFFICE } });
+    expect(keptWords(OFFICE)).toBe('Worth a look.');
   });
 
   it('signing out forgets the words, and a session that ends under the open window keeps them', () => {

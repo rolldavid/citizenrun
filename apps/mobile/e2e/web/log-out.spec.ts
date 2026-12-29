@@ -6,24 +6,31 @@ import { SELECTORS } from '../selectors.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
+import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 
 // CTL-11: logging out is over on the device at once, in every tab, and stays so while the server has not
 // heard of it; the server is told again until it has, and a later sign-in is never ended by that.
 
-const { settings } = SELECTORS;
+const { auth, explore, landing, post, profile, settings, shell } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 const LOGOUT = '**/v1/auth/logout';
 const DRAFT_NAME = 's1:draft:post';
 const DRAFT_TEXT = 'fixture private words';
+const WORDS = 'quiet river';
+const MARK = 'data-first-person';
+
+function emailOf(handle: string): string {
+  return `${handle}@example.test`;
+}
 
 async function signUp(context: BrowserContext): Promise<string> {
   const runId = newRunId();
   const handle = `out${runId}`;
   const address = clientAddress(runId);
   await context.setExtraHTTPHeaders({ 'x-real-ip': address });
-  await signUpThroughApi(context, { email: `out_${runId}@example.test`, handle, address });
+  await signUpThroughApi(context, { email: emailOf(handle), handle, address });
   return handle;
 }
 
@@ -119,7 +126,79 @@ test('a late try never ends the session of whoever signed in since', async ({ co
   const told = page.waitForResponse(LOGOUT);
   await page.reload();
   const answer = await told;
-  expect(answer.status()).toBe(204);
+  // It ended nothing, and says so.
+  expect(answer.status()).toBe(200);
   expect(await answer.headerValue('set-cookie')).toBeNull();
   expect(await handleOnServer(page)).toBe(next);
+});
+
+test('the next person stands in no screen of the one before', async ({
+  context,
+  page,
+}, testInfo) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const isWide = testInfo.project.name.startsWith('desktop');
+  const open = (item: string): Promise<void> =>
+    page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+  const search = page.getByTestId(explore.searchField);
+  const typing = page.getByTestId(post.canvasTyping.id('typing'));
+  const second = await signUp(context);
+  await signUp(context);
+
+  // The first person leaves words on the screens the app keeps, and opens more of them. No page is
+  // loaded again from here on, which would end them all by itself.
+  await page.goto('/');
+  await open('explore');
+  await search.fill(WORDS);
+  if (!isWide) {
+    await open('post');
+    await page.getByTestId(post.starter.id('1')).click();
+    await typing.fill(WORDS);
+    await page.goBack();
+  }
+  await open('activity');
+  if (isWide) await open('messages');
+  await open('profile');
+  if (isWide) {
+    await page.getByTestId(shell.account).click();
+  } else {
+    await page.getByTestId(profile.settings).click();
+    await expect(page.getByTestId(settings.logout)).toBeVisible();
+  }
+  await page.evaluate(
+    ([mark]) => {
+      for (const part of document.querySelectorAll('[data-testid]')) part.setAttribute(mark, '');
+    },
+    [MARK] as const,
+  );
+  const sentLater: string[] = [];
+  page.on('request', (request) => {
+    sentLater.push(decodeURIComponent(`${request.url()} ${request.postData() ?? ''}`));
+  });
+  const told = page.waitForResponse(LOGOUT);
+  if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
+  else await page.getByTestId(settings.logout).click();
+  expect((await told).status()).toBe(204);
+  await page.getByTestId(landing.logIn).click();
+  await expect(page.getByTestId(auth.signIn)).toBeVisible();
+
+  const email = emailOf(second);
+  await page.getByTestId(auth.emailField).fill(email);
+  await page.getByTestId(auth.emailContinue).click();
+  await expect(page.getByTestId(auth.codeField)).toBeVisible();
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
+  await open('explore');
+  await expect(search).toHaveValue('');
+  if (!isWide) {
+    await open('post');
+    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
+    await expect(page.getByText(WORDS)).toHaveCount(0);
+  }
+  expect(await handleOnServer(page)).toBe(second);
+  // Nothing of a screen stands from before; the frame around them, which holds nobody's words, may.
+  const kept = await page
+    .locator(`[${MARK}]`)
+    .evaluateAll((parts) => parts.map((part) => part.getAttribute('data-testid') ?? ''));
+  expect(kept.filter((id) => !/^(shell|appbar)\./.test(id))).toEqual([]);
+  expect(sentLater.filter((request) => request.includes(WORDS))).toEqual([]);
 });
