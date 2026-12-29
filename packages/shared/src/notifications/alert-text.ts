@@ -129,27 +129,22 @@ export function newMoneySentence(
     cycle: number;
     asOf: string | null;
     before?: MoneyBefore | null | undefined;
-    /** The total is of several campaigns of the person together, and is said so (D-1169). */
-    together?: boolean | undefined;
   },
   t: TFunction,
   locale: string,
 ): string {
-  const together = total.together === true;
   const said = {
     person: total.person,
     amount: wholeDollars(total.totalReceiptsCents, locale),
     cycle: total.cycle,
   };
   if (total.asOf === null) {
-    return together
-      ? t('notifications:newMoney.rowTogetherNoDay', said)
-      : t('notifications:newMoney.rowNoDay', said);
+    return t('notifications:newMoney.rowNoDay', said);
   }
-  const dated = { ...said, date: formatDate(total.asOf, locale, 'medium') };
-  const now = together
-    ? t('notifications:newMoney.rowTogether', dated)
-    : t('notifications:newMoney.row', dated);
+  const now = t('notifications:newMoney.row', {
+    ...said,
+    date: formatDate(total.asOf, locale, 'medium'),
+  });
   const before = total.before ?? null;
   return before === null ? now : `${now} ${moneyBeforeSentence(before, t, locale)}`;
 }

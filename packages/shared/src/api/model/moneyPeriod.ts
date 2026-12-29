@@ -62,11 +62,8 @@ export interface MoneyPeriod {
   sourcesWithheld?: MoneyPeriodSourcesWithheld;
   ownMoney?: OwnMoney | null;
   totals?: CampaignTotals | null;
-  /**
-   * @minimum 2
-   * @nullable
-   */
-  campaignsTogether?: number | null;
+  /** @nullable */
+  severalCampaigns?: boolean | null;
   summary?: MoneyPeriodSummary;
   groups: MoneyGroup[];
   ownSpending: OwnSpending | null;

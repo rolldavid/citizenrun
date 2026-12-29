@@ -1025,19 +1025,12 @@ describe('the gift figures, small-donor money and history', () => {
       from: null,
       to: null,
       through: '2026-06-30',
-      campaignsTogether: null,
       raisedCents: 100,
       smallDonorShareBp: null,
       giftCount: null,
       averageGiftCents: null,
     };
     expect(TrackRecordFundingSchema.safeParse({ status: 'known', period }).success).toBe(true);
-    const of = (campaignsTogether: number) =>
-      TrackRecordFundingSchema.safeParse({
-        status: 'known',
-        period: { ...period, campaignsTogether },
-      });
-    expect([of(1).success, of(2).success]).toEqual([false, true]);
     for (const status of ['not_known', 'off'] as const) {
       expect(TrackRecordFundingSchema.safeParse({ status, period: null }).success).toBe(true);
       expect(TrackRecordFundingSchema.safeParse({ status, period }).success).toBe(false);

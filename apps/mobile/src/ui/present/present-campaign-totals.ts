@@ -45,7 +45,8 @@ export function factGroup(
 
 /**
  * The money of one campaign at a glance: what was raised, what was spent and what was left, the debts
- * only where there are any, and the day once. Everything else is behind it, by what a person asks:
+ * only where there are any, and the day of the reports once; a state's list has none, for its day is
+ * the one of the last gift. Everything else is behind it, by what a person asks:
  * where the money came from, the person's own money, what is owed; then the sentences and pages it was
  * read from. What was spent is the campaign's own total, or, where that is not known, what its
  * itemized payments add up to, which says so. Nothing is added up here.
@@ -54,8 +55,8 @@ export function presentCampaignTotals(
   period: CampaignMoneyShape & {
     through: string | null;
     totals?: CampaignTotalsShape | null | undefined;
-    /** How many campaigns, or accounts, of the person the money is of; null for one. */
-    campaignsTogether?: number | null | undefined;
+    /** The person has several campaigns, and nothing says which of them the money is of. */
+    severalCampaigns?: boolean | null | undefined;
   },
   t: FundingT,
   ctx: PresentCtx,
@@ -82,6 +83,7 @@ export function presentCampaignTotals(
   const share = (bp: number): string => formatShare(bp, ctx.locale, t as unknown as TFunction);
   const totals = period.totals ?? null;
   const { through } = period;
+  const reportDay = bind.level === 'federal' ? through : null;
 
   const itemized = period.ownSpending ?? null;
   const spentWhole = totals?.spentCents ?? null;
@@ -135,14 +137,14 @@ export function presentCampaignTotals(
                   'cash',
                   t('funding:ui.campaign.cash'),
                   cashCents,
-                  cashDay === null || cashDay === through
+                  cashDay === null || cashDay === reportDay
                     ? null
                     : t('funding:ui.campaign.on', { date: day(cashDay) }),
                 ),
               ]),
         ];
 
-  const together = period.campaignsTogether ?? null;
+  const several = period.severalCampaigns === true;
   const debts = totals?.debtsCents ?? null;
   const own = period.ownMoney ?? null;
   const ownLine = own === null ? null : presentLine(own.line, t);
@@ -214,7 +216,7 @@ export function presentCampaignTotals(
     ...bind.lines,
     ...(ofItemized ? bind.spendingLines : []),
     ...(ownLine === null ? [] : [ownLine]),
-    ...(together === null ? [] : [t('funding:ui.glance.movedBetween')]),
+    ...(several ? [t('funding:ui.glance.someMissing')] : []),
     ...(coveredFrom === null ? [] : [t('funding:ui.glance.begins', { date: day(coveredFrom) })]),
   ];
   const sources = [
@@ -225,27 +227,21 @@ export function presentCampaignTotals(
   ].filter((source) => source !== null);
   return {
     raised: bind.raised,
-    together:
-      together === null || (bind.raised?.value == null && beside.length === 0 && (debts ?? 0) === 0)
-        ? null
-        : bind.level === 'federal'
-          ? t('funding:ui.glance.together', { count: together })
-          : t('funding:ui.glance.accountsTogether', { count: together }),
     beside,
     lines: [
       ...(bind.conflict === null ? [] : [bind.conflict]),
       ...(debts === null || debts === 0
         ? []
         : [
-            together === null
-              ? t('funding:ui.glance.owes', { amount: money(debts) })
-              : t('funding:ui.glance.owesTogether', { amount: money(debts) }),
+            several
+              ? t('funding:ui.glance.owesSeveral', { amount: money(debts) })
+              : t('funding:ui.glance.owes', { amount: money(debts) }),
           ]),
       ...(beside.length > 0 || bind.raised === null || bind.raised.value === null
         ? []
         : [overdrawn ? t('funding:ui.glance.spendingNotKnown') : t('funding:ui.glance.notKnown')]),
     ],
-    day: through === null ? null : t('funding:ui.glance.day', { date: day(through) }),
+    day: reportDay === null ? null : t('funding:ui.glance.day', { date: day(reportDay) }),
     detail:
       groups.length === 0 && lines.length === 0 && sources.length === 0
         ? null

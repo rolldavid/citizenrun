@@ -1297,8 +1297,8 @@ export const fundingCampaignTotals: FundingSectionModel = (() => {
   };
 })();
 
-/** The money of two campaigns of one person, whose cash was filed below zero. */
-export const fundingCampaignsTogether: FundingSectionModel = (() => {
+/** The money of a person with several campaigns, whose cash was filed below zero. */
+export const fundingSeveralCampaigns: FundingSectionModel = (() => {
   const { data } = fundingCampaignTotals;
   return {
     ...fundingCampaignTotals,
@@ -1308,7 +1308,7 @@ export const fundingCampaignsTogether: FundingSectionModel = (() => {
         ...data.money,
         periods: data.money.periods.map((period) => ({
           ...period,
-          campaignsTogether: 2,
+          severalCampaigns: true,
           raised:
             period.raised === null
               ? null

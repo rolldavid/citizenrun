@@ -1059,7 +1059,6 @@ export async function hydrateGroups(
           totalReceiptsCents: total.totalReceiptsCents,
           asOf: total.asOf,
           before: total.before,
-          together: total.together,
           sourceUrl: moneySourceUrl(ref, total, office.officeTypeId),
         });
         break;

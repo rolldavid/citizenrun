@@ -386,8 +386,9 @@ export const MoneyPeriodSchema = z
     ownMoney: OwnMoneySchema.nullable().optional(),
     // What was spent, held and owed, and the home shares; null with none of them known.
     totals: CampaignTotalsSchema.nullable().optional(),
-    // How many campaigns, or accounts, of the person the period's money is of; null for one (D-1169).
-    campaignsTogether: CountSchema.min(2).nullable().optional(),
+    // True where the person has several campaigns, or accounts, in the period, and nothing says which
+    // of them the totals hold (D-1169).
+    severalCampaigns: z.boolean().nullable().optional(),
     // The sentence `stateSummary` is for the default period, for each covered period of a state.
     summary: RenderedLineSchema.nullable().optional(),
     groups: z.array(MoneyGroupSchema),

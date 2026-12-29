@@ -752,7 +752,6 @@ export async function loadPushRows(
             cycle: row.cycle,
             asOf: total.asOf,
             before: total.before,
-            together: total.together,
           });
         }
         break;

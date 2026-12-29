@@ -197,7 +197,7 @@ export const STATES = {
     showAll: 'Show all 10 people',
     testID: 'gallery.race-money-ten',
   },
-  // A sum of two campaigns, someone who no longer runs, and reasons why there is no amount.
+  // A person with several campaigns, someone who no longer runs, and reasons why there is no amount.
   truth: {
     ...HEAD,
     people: [
@@ -219,26 +219,7 @@ export const STATES = {
         },
       ),
       person('truth', 2, 'Sam Placeholder', null, 5_000_000, {
-        words: '2 campaigns together: $6.5M',
-        detail: {
-          groups: [
-            {
-              id: 'totals',
-              heading: null,
-              facts: [
-                {
-                  id: 'together',
-                  label: 'Raised, 2025-26',
-                  value: '$6,500,000',
-                  note: '2 campaigns together',
-                },
-              ],
-            },
-          ],
-          lines: ['Money moved from one to another may be counted twice.'],
-          sources: [],
-          link: null,
-        },
+        words: 'Not known yet for this race alone',
       }),
       person('truth', 3, 'Alex Specimen', null, 5_000_000, {
         words: 'The law asks for no report from this office.',

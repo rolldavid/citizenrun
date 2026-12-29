@@ -31,10 +31,8 @@ export type RaceCampaignsShape = {
     to: string | null;
     coverage: string;
     coverageLine: RenderedLine | null;
-    /** Whose the money on file is: of this race, of several campaigns together, or of another one. */
-    basis: 'this_race' | 'together' | 'other_race' | null;
-    togetherCount: number | null;
-    togetherCents: number | null;
+    /** Whose the money on file is: of this race, of any of the person's several, or of another one. */
+    basis: 'this_race' | 'several' | 'other_race' | null;
     through: string | null;
     raisedCents: number | null;
     committeeShareBp: number | null;
@@ -89,10 +87,7 @@ function shortMoney(cents: number, t: FundingT, ctx: PresentCtx): string {
 
 function hasAmount(campaign: Campaign): boolean {
   return (
-    campaign.raisedCents !== null ||
-    campaign.togetherCents !== null ||
-    campaign.spentCents !== null ||
-    campaign.cashCents !== null
+    campaign.raisedCents !== null || campaign.spentCents !== null || campaign.cashCents !== null
   );
 }
 
@@ -121,11 +116,12 @@ function commonPeriodOf(campaigns: readonly Campaign[]): Campaign | null {
 
 /**
  * Everyone in a race side by side: those who run with an amount of this race and its period, the
- * largest first; then those with an amount that is not one of this race alone, those nothing is known
- * of, and last those who no longer run, each in the order sent. The bars compare the first of these,
- * two or more of them, and nobody else: a sum of two campaigns has no bar and no place among them
- * (D-1169). The period and the newest day of the reports are said once, over the people, and by a
- * person whose own is another. Null when the race lists nobody or is switched off.
+ * largest first; then those with another amount, those nothing is known of, and last those who no
+ * longer run, each in the order sent. The bars compare the first of these, two or more of them, and
+ * nobody else. Of a person with several campaigns no amount is said: it may be of any of them
+ * (D-1169). The period is said once, over the people, and by a person whose own is another; so is the
+ * newest day of the reports, of campaigns that report all they raised: the day of a state's list is
+ * the one of its last gift. Null when the race lists nobody or is switched off.
  */
 export function presentRaceMoney(
   race: RaceCampaignsShape,
@@ -154,7 +150,7 @@ export function presentRaceMoney(
     !race.campaigns.some(hasAmount) &&
     (sameReason !== null ||
       (reasons.every((each) => each === null) &&
-        race.campaigns.every((each) => each.basis !== 'other_race')))
+        race.campaigns.every(({ basis }) => basis !== 'other_race' && basis !== 'several')))
   ) {
     return {
       title,
@@ -207,34 +203,26 @@ export function presentRaceMoney(
     const { name, raisedCents, spentCents, cashCents } = campaign;
     const row = `${testID}-${String(index)}`;
     const known = hasAmount(campaign);
-    const together =
-      campaign.togetherCents === null || campaign.togetherCount === null
-        ? null
-        : { count: campaign.togetherCount, cents: campaign.togetherCents };
-    const togetherWords = (amount: string, count: number): string =>
-      raisedIs
-        ? t('funding:ui.raceMoney.together', { count, amount })
-        : t('funding:ui.raceMoney.accountsTogether', { count, amount });
     // Nothing raised is not nothing spent: only a spending reported as zero is said to be one.
     const none = raisedCents === 0;
     const zero = none && spentCents === 0 && (cashCents ?? 0) === 0;
     const words = !known
       ? campaign.basis === 'other_race'
         ? t('funding:ui.raceMoney.otherRace')
-        : (reasonOf(campaign, t) ?? t('funding:ui.raceMoney.unknown'))
-      : together !== null
-        ? togetherWords(short(together.cents), together.count)
-        : zero
-          ? t('funding:ui.raceMoney.zero')
-          : none
+        : campaign.basis === 'several'
+          ? t('funding:ui.raceMoney.several')
+          : (reasonOf(campaign, t) ?? t('funding:ui.raceMoney.unknown'))
+      : zero
+        ? t('funding:ui.raceMoney.zero')
+        : none
+          ? raisedIs
+            ? t('funding:ui.raceMoney.zeroRaised')
+            : t('funding:ui.raceMoney.zeroContributions')
+          : raisedCents === null
             ? raisedIs
-              ? t('funding:ui.raceMoney.zeroRaised')
-              : t('funding:ui.raceMoney.zeroContributions')
-            : raisedCents === null
-              ? raisedIs
-                ? t('funding:ui.raceMoney.raisedUnknown')
-                : t('funding:ui.raceMoney.contributionsUnknown')
-              : null;
+              ? t('funding:ui.raceMoney.raisedUnknown')
+              : t('funding:ui.raceMoney.contributionsUnknown')
+            : null;
     const beside: RaceMoneyPerson['beside'][number][] = zero
       ? []
       : [
@@ -269,14 +257,18 @@ export function presentRaceMoney(
     const ownDay = !known
       ? null
       : !inPeriod(campaign) && period !== null
-        ? campaign.through === null
-          ? t('funding:ui.raceMoney.otherPeriodNoDay', { period })
-          : t('funding:ui.raceMoney.otherPeriod', { period, date: day(campaign.through) })
-        : campaign.through === null
-          ? t('funding:ui.raceMoney.noDay')
-          : campaign.through === through
-            ? null
-            : t('funding:ui.raceMoney.day', { date: day(campaign.through) });
+        ? !raisedIs
+          ? period
+          : campaign.through === null
+            ? t('funding:ui.raceMoney.otherPeriodNoDay', { period })
+            : t('funding:ui.raceMoney.otherPeriod', { period, date: day(campaign.through) })
+        : !raisedIs
+          ? null
+          : campaign.through === null
+            ? t('funding:ui.raceMoney.noDay')
+            : campaign.through === through
+              ? null
+              : t('funding:ui.raceMoney.day', { date: day(campaign.through) });
     const raisedLabel = raisedIs
       ? period === null
         ? t('funding:ui.raceMoney.raised')
@@ -300,63 +292,54 @@ export function presentRaceMoney(
           };
     const groups = !known
       ? []
-      : together !== null
-        ? factGroup('totals', null, [
-            {
-              ...fact('together', raisedLabel, together.cents),
-              note: raisedIs
-                ? t('funding:ui.glance.together', { count: together.count })
-                : t('funding:ui.glance.accountsTogether', { count: together.count }),
-            },
-          ])
-        : [
-            ...factGroup('totals', null, [
-              fact('raised', raisedLabel, raisedCents),
-              fact('spent', t('funding:ui.glance.spent'), spentCents),
-              campaign.cashBelowZero
-                ? null
-                : {
-                    ...fact('cash', t('funding:ui.campaign.cash'), cashCents),
-                    note:
-                      cashCents === null ||
-                      campaign.balancesAsOf === null ||
-                      campaign.balancesAsOf === campaign.through
-                        ? null
-                        : t('funding:ui.campaign.on', { date: day(campaign.balancesAsOf) }),
-                  },
-              (campaign.debtsCents ?? 0) === 0
-                ? null
-                : fact('debts', t('funding:ui.glance.debts'), campaign.debtsCents),
-            ]),
-            ...factGroup('from', t('funding:ui.glance.from'), [
-              campaign.committeeShareBp === null
-                ? null
-                : {
-                    id: 'committees',
-                    label: t('funding:ui.glance.committees'),
-                    value: share(campaign.committeeShareBp),
-                    note: t('funding:ui.raceMoney.ofTotal'),
-                  },
-              campaign.smallDonorShareBp === null
-                ? null
-                : {
-                    id: 'small',
-                    label: t('funding:ui.raceMoney.smallDonors'),
-                    value: share(campaign.smallDonorShareBp),
-                    note: t('funding:ui.raceMoney.ofIndividuals'),
-                  },
-            ]),
-            ...(zero
-              ? []
-              : factGroup('own', t('funding:ui.glance.own'), [
-                  campaign.givenCents === null
-                    ? null
-                    : fact('given', t('funding:ui.glance.given'), campaign.givenCents),
-                  campaign.lentCents === null
-                    ? null
-                    : fact('lent', t('funding:ui.glance.lent'), campaign.lentCents),
-                ])),
-          ];
+      : [
+          ...factGroup('totals', null, [
+            fact('raised', raisedLabel, raisedCents),
+            fact('spent', t('funding:ui.glance.spent'), spentCents),
+            campaign.cashBelowZero
+              ? null
+              : {
+                  ...fact('cash', t('funding:ui.campaign.cash'), cashCents),
+                  note:
+                    cashCents === null ||
+                    campaign.balancesAsOf === null ||
+                    (raisedIs && campaign.balancesAsOf === campaign.through)
+                      ? null
+                      : t('funding:ui.campaign.on', { date: day(campaign.balancesAsOf) }),
+                },
+            (campaign.debtsCents ?? 0) === 0
+              ? null
+              : fact('debts', t('funding:ui.glance.debts'), campaign.debtsCents),
+          ]),
+          ...factGroup('from', t('funding:ui.glance.from'), [
+            campaign.committeeShareBp === null
+              ? null
+              : {
+                  id: 'committees',
+                  label: t('funding:ui.glance.committees'),
+                  value: share(campaign.committeeShareBp),
+                  note: t('funding:ui.raceMoney.ofTotal'),
+                },
+            campaign.smallDonorShareBp === null
+              ? null
+              : {
+                  id: 'small',
+                  label: t('funding:ui.raceMoney.smallDonors'),
+                  value: share(campaign.smallDonorShareBp),
+                  note: t('funding:ui.raceMoney.ofIndividuals'),
+                },
+          ]),
+          ...(zero
+            ? []
+            : factGroup('own', t('funding:ui.glance.own'), [
+                campaign.givenCents === null
+                  ? null
+                  : fact('given', t('funding:ui.glance.given'), campaign.givenCents),
+                campaign.lentCents === null
+                  ? null
+                  : fact('lent', t('funding:ui.glance.lent'), campaign.lentCents),
+              ])),
+        ];
     // A row is read as what it draws, in its order; the one amount with no word gets it at the end.
     const amount = raisedCents === null || none ? null : short(raisedCents);
     const said = [
@@ -395,7 +378,7 @@ export function presentRaceMoney(
           ? null
           : {
               groups,
-              lines: together === null ? [] : [t('funding:ui.glance.movedBetween')],
+              lines: [],
               sources: source === null ? [] : [source],
               link,
             },
@@ -412,9 +395,7 @@ export function presentRaceMoney(
           ? through === null
             ? t('funding:ui.raceMoney.noteNoDay', { period })
             : t('funding:ui.raceMoney.note', { period, date: day(through) })
-          : through === null
-            ? t('funding:ui.lead.contributionsIn', { period })
-            : t('funding:ui.raceMoney.noteContributions', { period, date: day(through) }),
+          : t('funding:ui.lead.contributionsIn', { period }),
     notKnown: null,
     people,
     first: FIRST,
@@ -444,7 +425,8 @@ function electionName(
       return t('funding:ui.seatMoney.special', { date });
     case 'general_runoff':
       return t('funding:ui.seatMoney.runoff', { date });
-    default:
+    case 'general':
+    case null:
       return t('funding:ui.seatMoney.election', { date });
   }
 }
@@ -497,8 +479,9 @@ export function presentSeatMoney(
   return {
     line: line ?? t('funding:ui.seatMoney.plain'),
     day: line === null || last === undefined ? null : electionOf(last),
-    groups: seat.races.flatMap((race) =>
-      factGroup(`${race.electionDate}-${race.kind ?? ''}`, electionOf(race), [
+    groups: seat.races.flatMap((race, at) =>
+      // Two races of one day may both be of a kind that is not known.
+      factGroup(`${race.electionDate}-${String(at)}`, electionOf(race), [
         ...race.campaigns.map((each, index): MoneyFact | null => {
           const cents = each.spentCents ?? each.raisedCents;
           const notes = [

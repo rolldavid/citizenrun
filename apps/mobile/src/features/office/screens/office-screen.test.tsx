@@ -5079,7 +5079,7 @@ describe('campaign money on the office page', () => {
       .map((row) => row.textContent);
     expect(rows[0]).toMatch(/Carol Wynn.*\$4\.3M/u);
     expect(rows[1]).toMatch(/Dana Okafor.*The day of the report is not known/u);
-    expect(rows[2]).toMatch(/Luis Marrero.*2 campaigns together: \$6\.5M/u);
+    expect(rows[2]).toMatch(/Luis Marrero.*Not known yet for this race alone/u);
     expect(rows[3]).toContain('The law asks for no report from this office.');
     for (const row of rows.slice(4)) expect(row).toContain('No longer running');
     expect(race.textContent).toContain('Raised in 2025-26, in reports through Sep 30, 2026');

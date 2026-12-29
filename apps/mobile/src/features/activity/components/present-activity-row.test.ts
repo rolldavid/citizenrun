@@ -533,7 +533,6 @@ describe('presentActivityRow', () => {
       totalReceiptsCents: 4_321_049,
       asOf: '2026-09-30',
       before: null,
-      together: false,
       sourceUrl: 'https://www.filings.example.test/6',
       ...over,
     });

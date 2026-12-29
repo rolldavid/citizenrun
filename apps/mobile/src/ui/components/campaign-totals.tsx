@@ -25,8 +25,6 @@ export type CampaignTotalsProps = {
     /** Null reads "not known yet". */
     value: string | null;
   } | null;
-  /** That the amounts are of several campaigns of the person together; null for one. */
-  together?: string | null;
   /** What was spent and what was left, side by side; none where the block has the first amount alone. */
   beside: readonly SetFigure[];
   /** What the campaign owes, only where it owes something; and which amounts nobody knows. */
@@ -80,7 +78,6 @@ const LARGE_MAX_LARGER_TEXT = 9;
  */
 export function CampaignTotals({
   raised,
-  together = null,
   beside,
   lines,
   day,
@@ -118,14 +115,8 @@ export function CampaignTotals({
             </View>
           </>
         )}
-        {together === null ? null : (
-          <>
-            <WordSpace />
-            <Text role="body">{together}</Text>
-          </>
-        )}
         {beside.length === 0 ? null : (
-          <View style={raised === null && together === null ? FIRST : BESIDE}>
+          <View style={raised === null ? FIRST : BESIDE}>
             <FigureSet figures={beside} />
           </View>
         )}

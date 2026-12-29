@@ -791,7 +791,6 @@ describe('renderPush, registrations, votes and money', () => {
       cycle: 2026,
       asOf: '2027-01-31',
       before: null,
-      together: false,
       ...overrides,
     };
   }

@@ -69,7 +69,7 @@ import { loadMoneyChanges } from './changes.ts';
 import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import type { DisputedPeriods } from './disputed.ts';
 import {
-  campaignsTogetherOf,
+  hasSeveralCampaigns,
   campaignTotalsOf,
   coverageFieldsOf,
   coverageOf,
@@ -424,7 +424,7 @@ function emptyPeriod(
     ...sourcesOf(null, null),
     ownMoney: null,
     totals: null,
-    campaignsTogether: null,
+    severalCampaigns: null,
     summary: null,
     groups: rows.length === 0 ? [] : groupsOf(personName, sorted(rows), ['others']),
     ownSpending: null,
@@ -502,7 +502,7 @@ async function coveredPeriod(
       coverage: 'covered',
       totalReceiptsCents: pc.totalReceiptsCents,
       committeeMoneyCents: pc.committeeMoneyCents,
-      campaignCandidateIds: Math.max(campaignCandidates.size, campaignsTogetherOf(pc) ?? 0),
+      campaignCandidateIds: hasSeveralCampaigns(pc) ? 2 : campaignCandidates.size,
       typeBreakdown: typeBreakdownOf(pc.typeBreakdown),
       lobbyistPacCents: pc.lobbyistPacCents,
       individualItemisedCents: pc.individualItemisedCents,
@@ -554,7 +554,7 @@ async function coveredPeriod(
     ...sourcesOf(sources, lines.individualsTotal === null ? null : pc.individualItemisedCents),
     ownMoney: ownMoneyOf(person.name, pc),
     totals: campaignTotalsOf(pc),
-    campaignsTogether: campaignsTogetherOf(pc),
+    severalCampaigns: hasSeveralCampaigns(pc),
     summary: null,
     groups: groupsOf(person.name, sorted(passedOn.rows)),
     ...periodSpendingOf(
@@ -746,7 +746,7 @@ async function coveredStatePeriod(
     // A state's file keeps the person's own money in its total and in no figure of its own.
     ownMoney: null,
     totals: campaignTotalsOf(pc),
-    campaignsTogether: campaignsTogetherOf(pc),
+    severalCampaigns: hasSeveralCampaigns(pc),
     summary: stateSummaryOf(person, input.scope, pc),
     groups: groupsOf(person.name, sorted(built.rows), STATE_GROUP_ORDER),
     ...periodSpendingOf(
@@ -904,7 +904,7 @@ async function officeLettersOf(
   kept: readonly MoneyPersonCycleRow[],
 ): Promise<Map<string, string | null>> {
   const officeIds = kept.flatMap((pc) =>
-    pc.officeId === null || campaignsTogetherOf(pc) === null ? [] : [pc.officeId],
+    pc.officeId === null || !hasSeveralCampaigns(pc) ? [] : [pc.officeId],
   );
   if (officeIds.length === 0) {
     return new Map();

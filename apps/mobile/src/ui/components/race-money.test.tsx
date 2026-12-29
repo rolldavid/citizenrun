@@ -104,7 +104,7 @@ describe('RaceMoney, CampaignTotals and SeatMoney', () => {
       ).length;
     const drawn = rows.map((row) => bars(row) > 0);
     expect(drawn.slice(2)).toEqual([false, false, false]);
-    expect(rows[2]?.textContent).toContain('2 campaigns together: $6.5M');
+    expect(rows[2]?.textContent).toContain('Not known yet for this race alone');
     expect(rows[4]?.textContent).toContain('No longer running');
   });
 

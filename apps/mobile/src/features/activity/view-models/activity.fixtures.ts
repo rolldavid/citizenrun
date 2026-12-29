@@ -510,7 +510,6 @@ function newMoney(
       fields.beforeCents === undefined
         ? null
         : { totalReceiptsCents: fields.beforeCents, asOf: fixtureDate(-110) },
-    together: false,
     sourceUrl: 'https://filings.example.test/fixture/6',
   };
 }

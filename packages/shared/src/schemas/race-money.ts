@@ -45,8 +45,6 @@ const TrackRecordPeriodSchema = z.object({
   from: Day.nullable(),
   to: Day.nullable(),
   through: Day.nullable(),
-  /** How many campaigns, or accounts, of the person the money is of; null for one (D-1169). */
-  campaignsTogether: z.number().int().min(2).nullable(),
   raisedCents: Cents,
   /** The share of the money from individuals that came from donors who gave $200 or less. */
   smallDonorShareBp: z.number().int().min(0).max(10_000).nullable(),
@@ -147,14 +145,12 @@ export const RaceCampaignsSchema = z
         /** Why nothing is said of the campaign; null for a covered period. */
         coverageLine: RenderedLineSchema.nullable(),
         /**
-         * Whose the money on file is (D-1169): `this_race` the campaign in this race; `together` the sum
-         * of several campaigns of the person, which is in `togetherCents` alone; `other_race` a
-         * campaign for something else, of which no amount is sent. Null with no covered period.
+         * Whose the money on file is (D-1169): `this_race` the campaign in this race; `several` that of
+         * a person with several campaigns, or accounts, in the period, and nothing says which of them
+         * the total holds; `other_race` a campaign for something else. An amount is sent for
+         * `this_race` alone. Null with no covered period.
          */
-        basis: z.enum(['this_race', 'together', 'other_race']).nullable(),
-        /** How many campaigns, or accounts of a campaign, the sum is of; null for any other basis. */
-        togetherCount: z.number().int().min(2).nullable(),
-        togetherCents: Amount.nullable(),
+        basis: z.enum(['this_race', 'several', 'other_race']).nullable(),
         /** The last day the amounts cover. */
         through: Day.nullable(),
         raisedCents: Amount.nullable(),
@@ -198,7 +194,7 @@ export const SeatCampaignsSchema = z
         tied: z.boolean(),
         campaigns: z.array(
           z.object({
-            /** Null where no certified result says so. */
+            /** Null where no certified result says so; a runner-up is its second-placed person too. */
             finish: z.enum(['winner', 'runner_up']).nullable(),
             /** Null for a campaign whose person is not known here. */
             name: z.string().nullable(),

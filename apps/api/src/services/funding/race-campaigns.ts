@@ -3,9 +3,9 @@ import type { RaceCampaigns } from '@citizenrun/shared';
 import { shareBp, smallDonorFigures } from '@citizenrun/shared/funding';
 import {
   campaignFiguresOf,
-  campaignsTogetherOf,
   candidatePageUrl,
   coverageFieldsOf,
+  hasSeveralCampaigns,
   httpsOrNull,
   NO_FIGURES,
   spendingSpanOf,
@@ -13,8 +13,8 @@ import {
 import type { ScopeFacts } from './scopes.ts';
 
 // Everyone in a race side by side, each from their own period of the election after the race rule,
-// the disputed periods and the five rule. A period may hold the money of several campaigns of one
-// person, so an amount is the race's only where the finance id says whose it is (D-1169). The order is
+// the disputed periods and the five rule. A person may have several campaigns in one period, so an
+// amount is the race's only where one finance id says whose it is (D-1169). The order is
 // the candidate list's: nobody is ranked here.
 
 type Campaign = RaceCampaigns['campaigns'][number];
@@ -27,8 +27,6 @@ export const NO_CAMPAIGNS: Omit<RaceCampaigns, 'status' | 'measure'> = { campaig
 const NOTHING = {
   ...NO_FIGURES,
   basis: null,
-  togetherCount: null,
-  togetherCents: null,
   raisedCents: null,
   committeeShareBp: null,
   smallDonorShareBp: null,
@@ -64,32 +62,27 @@ function isOwnId(id: string, own: NonNullable<OwnCampaign>): boolean {
 type Basis = {
   /** Null with no finance id on file, so nobody can tell. */
   basis: Campaign['basis'];
-  /** How many campaigns or accounts the stored totals add up; null for one. */
-  count: number | null;
   sourceUrl: string | null;
 };
 
 /** Whose money the totals of a covered period are, seen from one race. */
 function basisOf(pc: MoneyPersonCycleRow, own: OwnCampaign, stateSiteUrl: string | null): Basis {
-  const count = campaignsTogetherOf(pc);
+  const several = hasSeveralCampaigns(pc);
   if (own === null) {
     return {
-      basis: count === null ? 'this_race' : 'together',
-      count,
+      basis: several ? 'several' : 'this_race',
       sourceUrl: httpsOrNull(stateSiteUrl),
     };
   }
   const [first, ...more] = [...new Set(pc.candidateIds)].filter((id) => isOwnId(id, own));
   return {
-    basis:
-      count !== null
-        ? 'together'
-        : pc.candidateIds.length === 0
-          ? null
-          : first === undefined
-            ? 'other_race'
-            : 'this_race',
-    count,
+    basis: several
+      ? 'several'
+      : pc.candidateIds.length === 0
+        ? null
+        : first === undefined
+          ? 'other_race'
+          : 'this_race',
     // Of two campaigns for the race's own office neither page is the one.
     sourceUrl: first === undefined || more.length > 0 ? null : candidatePageUrl(first, pc.cycle),
   };
@@ -126,19 +119,9 @@ function campaignOf(
   if (coverage !== 'covered') {
     return { ...said, through: null, ...NOTHING, sourceUrl: coverageUrl };
   }
-  const { basis, count, sourceUrl } = basisOf(pc, own, scope.stateSiteUrl);
-  // Two sums that disagree say nothing beside other people's.
-  const total = pc.totalsAgreement === 'conflict' ? null : notBelowZero(pc.totalReceiptsCents);
+  const { basis, sourceUrl } = basisOf(pc, own, scope.stateSiteUrl);
   if (basis !== 'this_race') {
-    return {
-      ...said,
-      through: pc.through,
-      ...NOTHING,
-      basis,
-      togetherCount: count,
-      togetherCents: basis === 'together' ? total : null,
-      sourceUrl,
-    };
+    return { ...said, through: pc.through, ...NOTHING, basis, sourceUrl };
   }
   return {
     ...said,
@@ -146,7 +129,8 @@ function campaignOf(
     ...NOTHING,
     basis,
     ...campaignFiguresOf(pc),
-    raisedCents: total,
+    // Two sums that disagree say nothing beside other people's.
+    raisedCents: pc.totalsAgreement === 'conflict' ? null : notBelowZero(pc.totalReceiptsCents),
     committeeShareBp: pc.totalsAgreement === 'conflict' ? null : committeeShareOf(pc),
     smallDonorShareBp: smallDonorFigures(pc)?.shareBp ?? null,
     givenCents: notBelowZero(pc.candidateContributionsCents),
@@ -169,11 +153,7 @@ export function raceCampaignsOf(input: {
     campaignOf(person, input.periods.get(person.personId), input.scope, input.own),
   );
   const known = campaigns.some(
-    (each) =>
-      each.raisedCents !== null ||
-      each.togetherCents !== null ||
-      each.spentCents !== null ||
-      each.cashCents !== null,
+    (each) => each.raisedCents !== null || each.spentCents !== null || each.cashCents !== null,
   );
   return {
     status: known ? 'known' : 'not_known',

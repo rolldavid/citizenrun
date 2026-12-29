@@ -22,8 +22,6 @@ export function raceCampaign(id: number, name: string, over: Partial<Campaign> =
     coverageLine: null,
     // An amount is of this race unless a case says otherwise.
     basis: 'this_race',
-    togetherCount: null,
-    togetherCents: null,
     through: '2026-09-30',
     raisedCents: null,
     spentCents: null,
@@ -90,18 +88,14 @@ export const CAMPAIGNS_KNOWN: RaceCampaigns = {
 };
 
 /**
- * A race whose amounts are not all of this race alone: a sum of two campaigns, a report whose day is
+ * A race in which not every amount is known: a person with several campaigns, a report whose day is
  * not known, spending without cash, a reason why there is none, and two who no longer run.
  */
 export const CAMPAIGNS_MIXED: RaceCampaigns = {
   status: 'known',
   measure: 'raised',
   campaigns: [
-    raceCampaign(2, 'Luis Marrero', {
-      basis: 'together',
-      togetherCount: 2,
-      togetherCents: 650_000_000,
-    }),
+    raceCampaign(2, 'Luis Marrero', { basis: 'several' }),
     raceCampaign(1, 'Carol Wynn', {
       raisedCents: 428_250_000,
       spentCents: 320_411_800,

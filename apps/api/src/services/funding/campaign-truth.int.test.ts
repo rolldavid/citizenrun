@@ -98,9 +98,7 @@ describe('the money of a race', () => {
     const detail = await page();
     expect(detail.raceCampaigns.measure).toBe('raised');
     expect(of(detail, 'Two Offices')).toMatchObject({
-      basis: 'together',
-      togetherCount: 2,
-      togetherCents: 650_000_000,
+      basis: 'several',
       raisedCents: null,
       spentCents: null,
       cashCents: null,
@@ -110,10 +108,10 @@ describe('the money of a race', () => {
       lentCents: null,
       sourceUrl: `https://www.fec.gov/data/candidate/${ownId(1)}/?cycle=2026`,
     });
+    // The stored total may hold one of the two campaigns alone, and nothing on file says which.
+    expect(JSON.stringify(detail.raceCampaigns)).not.toContain('650000000');
     expect(of(detail, 'One Office')).toMatchObject({
       basis: 'this_race',
-      togetherCount: null,
-      togetherCents: null,
       raisedCents: 500_000_000,
       spentCents: 100_000_000,
     });
@@ -139,7 +137,6 @@ describe('the money of a race', () => {
       expect(of(detail, name)).toMatchObject({
         basis,
         raisedCents: null,
-        togetherCents: null,
         sourceUrl: null,
       });
     }
@@ -154,8 +151,7 @@ describe('the money of a race', () => {
       totalReceiptsCents: 650_000_000,
     });
     expect(of(await page(), 'Twice Filed')).toMatchObject({
-      basis: 'together',
-      togetherCount: 2,
+      basis: 'several',
       sourceUrl: null,
     });
   });
@@ -255,9 +251,7 @@ describe('the money of a race', () => {
       sourceUrl: 'https://money.example.gov/',
     });
     expect(of(detail, 'Two Accounts')).toMatchObject({
-      basis: 'together',
-      togetherCount: 2,
-      togetherCents: 70_000_000,
+      basis: 'several',
       raisedCents: null,
     });
   });
@@ -419,6 +413,82 @@ describe('the last races of a seat', () => {
     ]);
   });
 
+  /** The same contest with the second-placed person named too, of 2,100 votes. */
+  const contested = (winner: Person, second: Person, third: Person) =>
+    result(winner, {
+      totalVotes: 2_100,
+      candidates: [
+        { name: winner.name, party: null, votes: 1_000, winner: true, person_key: winner.key },
+        { name: third.name, party: null, votes: 300, winner: false, person_key: third.key },
+        { name: second.name, party: null, votes: 800, winner: false, person_key: second.key },
+      ],
+    });
+
+  it('names the runner-up only where the result and the money row name one person', async () => {
+    const winner = await person('True Winner');
+    const second = await person('Vote Second');
+    const third = await person('Money Second');
+    await contested(winner, second, third);
+    await campaign(winner, '2024-11-05', 'winner');
+    await campaign(second, '2024-11-05', 'runner_up', 400_000);
+    expect((await page()).seatCampaigns.races).toMatchObject([
+      {
+        last: true,
+        campaigns: [
+          { finish: 'winner', votes: 1_000 },
+          { finish: 'runner_up', name: 'Vote Second', votes: 800, spentPerVoteCents: 500 },
+        ],
+      },
+    ]);
+  });
+
+  it('gives a campaign that came third its name and its money alone', async () => {
+    const winner = await person('True Winner');
+    const second = await person('Vote Second');
+    const third = await person('Money Second');
+    await contested(winner, second, third);
+    await campaign(winner, '2024-11-05', 'winner');
+    await campaign(third, '2024-11-05', 'runner_up');
+    // It is the one contest of the day, so the campaign stands in the same race.
+    expect((await page()).seatCampaigns.races).toMatchObject([
+      {
+        last: true,
+        marginBp: 952,
+        campaigns: [
+          { finish: 'winner', name: 'True Winner', votes: 1_000 },
+          { ...UNPROVEN, name: 'Money Second' },
+        ],
+      },
+    ]);
+  });
+
+  it('names no runner-up where the result gives the second place no person, or two of them', async () => {
+    const winner = await person('True Winner');
+    const second = await person('Vote Second');
+    await campaign(winner, '2024-11-05', 'winner');
+    await campaign(second, '2024-11-05', 'runner_up');
+    const of = (name: string, votes: number, key?: string) => ({
+      name,
+      party: null,
+      votes,
+      winner: false,
+      ...(key === undefined ? {} : { person_key: key }),
+    });
+    const first = { ...of(winner.name, 1_000, winner.key), winner: true };
+    for (const others of [
+      [of(second.name, 800)],
+      [of(second.name, 800, second.key), of('Level With Them', 800)],
+      // The listed votes are not those of the contest's own margin.
+      [of(second.name, 700, second.key)],
+    ]) {
+      await db.execute(sql`delete from results where office_id = ${office.id}::uuid`);
+      await result(winner, { totalVotes: 3_000, candidates: [first, ...others] });
+      expect((await page()).seatCampaigns.races).toMatchObject([
+        { campaigns: [{ finish: 'winner' }, { ...UNPROVEN, name: 'Vote Second' }] },
+      ]);
+    }
+  });
+
   it('says no winner, votes or margin of an office with several seats', async () => {
     const top = await person('Top Of Three');
     // One seat of a larger body, and the one seat a placeholder is stored with, are no single seat.
@@ -526,7 +596,7 @@ async function moneyOf(personId: string) {
 }
 
 describe('the person page', () => {
-  it('says that a total is of two campaigns, and opens the one for the period’s office', async () => {
+  it('says that the person has several campaigns, and opens the one for the period’s office', async () => {
     const official = await insertOfficial(db, 'House Member', 'house-member', {
       officeId: office.id,
     });
@@ -545,7 +615,7 @@ describe('the person page', () => {
     });
     const [period] = (await moneyOf(official.person.id)).periods;
     expect(period).toMatchObject({
-      campaignsTogether: 2,
+      severalCampaigns: true,
       raised: { template: 'money.raised_campaigns' },
       sourceUrl: `https://www.fec.gov/data/candidate/${ownId(61)}/?cycle=2026`,
     });

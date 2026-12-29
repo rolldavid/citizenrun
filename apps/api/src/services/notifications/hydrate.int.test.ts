@@ -223,7 +223,6 @@ describe('hydration of registrations, votes and money', () => {
       totalReceiptsCents: 4_321_000,
       asOf: '2026-09-30',
       before: null,
-      together: false,
       sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026',
     });
 
@@ -382,7 +381,6 @@ describe('hydration of registrations, votes and money', () => {
         }),
       );
       const [view] = await items(me.auth);
-      if (view?.type !== 'new_money') throw new Error('no money row');
       return view;
     }
 
@@ -446,7 +444,16 @@ describe('hydration of registrations, votes and money', () => {
           [A, '2026-04-01', '2026-06-30', -5_000],
         ],
         15_000,
-        { totalReceiptsCents: 2_000_000, asOf: '2026-03-31' },
+        null,
+      ],
+      [
+        'a newest report of nothing, which leaves the total as it was',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 0],
+        ],
+        20_000,
+        null,
       ],
       [
         'earlier reports that come to less than nothing',
@@ -470,6 +477,7 @@ describe('hydration of registrations, votes and money', () => {
       ],
     ])('%s', async (_, reports, dollars, before) => {
       const view = await row(reports, dollars);
+      if (view?.type !== 'new_money') throw new Error('no money row');
       expect(view.before).toEqual(before);
       // The words of the row say the earlier total only with it.
       const total = {
@@ -483,10 +491,12 @@ describe('hydration of registrations, votes and money', () => {
       expect(words.includes('Mar 31, 2026')).toBe(before !== null);
     });
 
-    it('says that a total is of two campaigns, and opens the one for the office', async () => {
-      const view = await row([], 6_500_000, ['S6ZZ00001', 'H6ZZ00001']);
-      expect(view.together).toBe(true);
-      expect(view.sourceUrl).toBe('https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026');
+    it('leaves out the row of a person with several campaigns in the period', async () => {
+      expect(await row([], 6_500_000, ['S6ZZ00001', 'H6ZZ00001'])).toBeUndefined();
+    });
+
+    it('keeps the row where one campaign is listed twice', async () => {
+      expect(await row([], 6_500_000, ['H6ZZ00001', 'H6ZZ00001'])).toBeDefined();
     });
   });
 

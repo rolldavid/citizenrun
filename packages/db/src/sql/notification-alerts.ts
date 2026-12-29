@@ -30,11 +30,9 @@ export type AlertMoney = {
   totalReceiptsCents: number;
   /** The period's `through`; null where the reports state none. The day they were read is no such day. */
   asOf: string | null;
-  /** The total before the newest report, and its day; null where the reports do not say it. */
+  /** The lower total before the newest report, and its day; null where the reports do not say it. */
   before: { totalReceiptsCents: number; asOf: string } | null;
   candidateIds: readonly string[];
-  /** True where the total is of several campaigns of the person, or several accounts, together. */
-  together: boolean;
   stateSiteUrl: string | null;
 };
 
@@ -114,11 +112,14 @@ export async function readAlertVotes(
 /**
  * Each cycle total still shown, by alertMoneyKey, as the Funding section shows it (fundingShown):
  * `funding_on`, the scope with a loaded cycle, the period covered, no finance link of the person
- * held and none of the period withdrawn. The total before the newest report is said only where every
- * report of the person's campaign states what it took in and they add up to the total to the cent, the
- * newest of them ending on the total's own day: a gap or a transfer between two committees of the
- * person would make it another number. Every committee's reports before that day must end on one day
- * and none may cover a day of another of its own: else the earlier total is of no one day (D-1169).
+ * held and none of the period withdrawn, and the person with one campaign, or account, in the period:
+ * of several nothing says which of them the total holds (D-1169). The total before the newest report
+ * is said only where every report of the person's campaign states what it took in and they add up to
+ * the total to the cent, the newest of them ending on the total's own day: a gap or a transfer
+ * between two committees of the person would make it another number. Every committee's reports before
+ * that day must end on one day and none may cover a day of another of its own: else the earlier total
+ * is of no one day (D-1169).
+ * Where it is not lower than the total nothing was raised since, and it is left out.
  */
 export async function readAlertMoney(
   db: Db | Tx,
@@ -139,17 +140,13 @@ export async function readAlertMoney(
     before_total: number | string | null;
     before_as_of: string | null;
     candidate_ids: string[];
-    together: boolean;
     state_site_url: string | null;
   }>(
     sql`/* alert-new-money */
         select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
                pc.through::text as as_of,
                earlier.total::float8 as before_total, earlier.through::text as before_as_of,
-               pc.candidate_ids, ms.state_site_url,
-               case when pc.scope = 'federal'
-                    then (select count(distinct id) > 1 from unnest(pc.candidate_ids) id)
-                    else jsonb_array_length(pc.linked_committees) > 1 end as together
+               pc.candidate_ids, ms.state_site_url
         from unnest(${sql.param(refs.map((ref) => ref.personId))}::uuid[],
                     ${sql.param(refs.map((ref) => ref.scope))}::text[],
                     ${sql.param(refs.map((ref) => ref.cycle))}::int[]) as w(person, scope, cycle)
@@ -183,8 +180,12 @@ export async function readAlertMoney(
           having bool_and(f.whole) and sum(f.total) = pc.total_receipts_cents
              and max(f.through) = pc.through
              and count(*) = count(f.earlier_through)
-             and min(f.earlier_through) = max(f.earlier_through)) earlier on earlier.total >= 0
-        where not exists (
+             and min(f.earlier_through) = max(f.earlier_through)) earlier
+          on earlier.total >= 0 and earlier.total < pc.total_receipts_cents
+        where case when pc.scope = 'federal'
+                   then (select count(distinct id) from unnest(pc.candidate_ids) id)
+                   else coalesce(jsonb_array_length(pc.linked_committees), 0) end <= 1
+          and not exists (
           select 1 from record_holds h
           where h.status = 'active' and h.target_type = 'finance_link'
             and h.person_id = pc.person_id)
@@ -202,7 +203,6 @@ export async function readAlertMoney(
             ? null
             : { totalReceiptsCents: Number(row.before_total), asOf: row.before_as_of },
         candidateIds: row.candidate_ids,
-        together: row.together,
         stateSiteUrl: row.state_site_url,
       },
     ]),

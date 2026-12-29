@@ -198,11 +198,9 @@ export const NotificationViewSchema = z
       asOf: z.iso.date().nullable(),
       /**
        * What the reports before the newest one add up to and the last day they cover; null where the
-       * reports on file do not add up to the total.
+       * reports on file do not add up to the total, and where they add up to no less than it.
        */
       before: z.object({ totalReceiptsCents: z.number().int(), asOf: z.iso.date() }).nullable(),
-      /** True where the total is of several campaigns of the person together (D-1169). */
-      together: z.boolean(),
       sourceUrl: z.string().nullable(),
     }),
     // The day and its source are read when the row is listed. Without both the row is left out, so

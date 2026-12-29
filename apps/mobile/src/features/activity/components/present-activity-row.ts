@@ -464,7 +464,6 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
                 totalReceiptsCents,
                 cycle,
                 asOf,
-                together: n.together,
               },
               t,
               ctx.locale,

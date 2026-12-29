@@ -86,19 +86,20 @@ export function periodSourceUrl(
 }
 
 /**
- * How many campaigns, or accounts, of one person the totals of a period add up (D-1169): the FEC
- * candidate ids of a federal period, the filers of a state's; null for one.
+ * Whether a person has several campaigns, or accounts, in a period: several FEC candidate ids in a
+ * federal one, several filers in a state's. The totals may hold any of them, so they are the money of
+ * no one campaign (D-1169).
  */
-export function campaignsTogetherOf(
+export function hasSeveralCampaigns(
   pc: Pick<MoneyPersonCycleRow, 'scope' | 'candidateIds' | 'linkedCommittees'>,
-): number | null {
+): boolean {
   const count =
     pc.scope === FEDERAL
       ? new Set(pc.candidateIds).size
       : Array.isArray(pc.linkedCommittees)
         ? pc.linkedCommittees.length
         : 0;
-  return count > 1 ? count : null;
+  return count > 1;
 }
 
 /** The FEC's page of one campaign of a person in a period. */

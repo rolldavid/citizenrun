@@ -39,16 +39,6 @@ export type RaceCampaignsCampaignsItem = {
   coverageLine: RaceCampaignsCampaignsItemCoverageLine;
   /** @nullable */
   basis: RaceCampaignsCampaignsItemBasis;
-  /**
-   * @minimum 2
-   * @nullable
-   */
-  togetherCount: number | null;
-  /**
-   * @minimum 0
-   * @nullable
-   */
-  togetherCents: number | null;
   /** @nullable */
   through: string | null;
   /**

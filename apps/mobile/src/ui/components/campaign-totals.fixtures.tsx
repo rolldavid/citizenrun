@@ -83,7 +83,7 @@ export const STATES = {
   // A state's label with its days, beside the share control.
   longLabel: {
     raised: {
-      label: 'Contributions reported, Sun, Jan 1, 2017 to Thu, Dec 31, 2020',
+      label: 'Contributions reported, Jan 1, 2017 to Dec 31, 2020',
       value: '$1,842,300',
     },
     share: (
@@ -97,19 +97,23 @@ export const STATES = {
     ),
     beside: [SPENT],
     lines: [],
-    day: DAY,
+    day: null,
     detail: null,
     testID: 'gallery.campaign-totals-long-label',
   },
-  // Two campaigns of one person, whose cash was filed below zero, so nothing is said of it.
-  together: {
+  // A person with several campaigns, whose cash was filed below zero, so nothing is said of it.
+  several: {
     raised: { label: 'Raised, 2025-26', value: '$6,500,000' },
-    together: '2 campaigns together',
     beside: [SPENT],
-    lines: [],
+    lines: ['Debts reported: $120,000.'],
     day: DAY,
-    detail: null,
-    testID: 'gallery.campaign-totals-together',
+    detail: {
+      labels: LABELS,
+      groups: [],
+      lines: ['Some of their campaigns in this period may not be in these amounts.'],
+      sources: [source('several')],
+    },
+    testID: 'gallery.campaign-totals-several',
   },
   // The cash is of a later day than the rest, and nothing is owed.
   otherDay: {
@@ -140,7 +144,7 @@ export const STATES = {
     raised: { label: 'Contributions reported', value: '$86,250' },
     beside: [],
     lines: ['Spending and cash on hand are not known yet.'],
-    day: 'From reports through Tue, Jun 30, 2026',
+    day: null,
     detail: null,
     testID: 'gallery.campaign-totals-raised-alone',
   },

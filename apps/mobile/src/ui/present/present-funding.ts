@@ -143,8 +143,8 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   summary?: RenderedLine | null | undefined;
   /** What the campaign's own summary says; an older answer does not send it. */
   totals?: CampaignTotalsShape | null | undefined;
-  /** How many campaigns of the person the money is of together; null for one. */
-  campaignsTogether?: number | null | undefined;
+  /** The person has several campaigns, and nothing says which of them the money is of. */
+  severalCampaigns?: boolean | null | undefined;
 } & GiftsShape &
   CampaignMoneyShape;
 

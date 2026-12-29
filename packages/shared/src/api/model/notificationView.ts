@@ -342,7 +342,6 @@ export type NotificationView =
         totalReceiptsCents: number;
         asOf: string;
       } | null;
-      together: boolean;
       /** @nullable */
       sourceUrl: string | null;
     }

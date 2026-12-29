@@ -1060,7 +1060,7 @@ describe('FundingSectionScreenView', () => {
     expect(within(sources).queryByTestId('funding.sources-table')).toBeNull();
     openAmounts();
     expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
-      'Dana Fixture reported putting no money of their own into the campaign.',
+      'Dana Fixture reported putting in no money of their own.',
     );
   });
 

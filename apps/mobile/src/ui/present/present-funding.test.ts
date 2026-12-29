@@ -592,23 +592,31 @@ describe('presentFundingPeriod', () => {
       expect(glanceOf({ raised: null, noCommitteeMoney: HELD, totals: totals() })).toBeNull();
     });
 
-    it('say in the open that they are of two campaigns together', () => {
-      const known = totals({ spentCents: 100 });
-      expect(glanceOf({ campaignsTogether: 2, totals: known })?.together).toBe(
-        '2 campaigns together',
-      );
-      expect(glanceOf({ campaignsTogether: 2, totals: known })?.detail?.lines).toContain(
-        'Money moved from one to another may be counted twice.',
-      );
-      expect(glanceOf({ campaignsTogether: 2 }, { level: 'state' })?.together).toBe(
-        '2 campaign accounts together',
-      );
-      expect(
-        glanceOf({ campaignsTogether: 2, totals: totals({ debtsCents: 12_300 }) })?.lines[0],
-      ).toBe('The campaigns together owe $123.');
-      expect(glanceOf({ campaignsTogether: null, totals: known })?.together).toBeNull();
-      // An older answer does not send it.
-      expect(glanceOf({ totals: known })?.together).toBeNull();
+    it('say in the detail alone that some of the campaigns of a person may not be in them', () => {
+      const some = 'Some of their campaigns in this period may not be in these amounts.';
+      const known = totals({ spentCents: 100, debtsCents: 12_300 });
+      for (const level of ['federal', 'state'] as const) {
+        const glance = glanceOf({ severalCampaigns: true, totals: known }, { level });
+        expect(glance?.detail?.lines.filter((words) => words === some)).toHaveLength(1);
+        expect(glance?.lines).toEqual(['Debts reported: $123.']);
+      }
+      for (const over of [{ severalCampaigns: false }, { severalCampaigns: null }, {}]) {
+        const glance = glanceOf({ ...over, totals: known });
+        expect(glance?.detail?.lines ?? []).not.toContain(some);
+        expect(glance?.lines).toEqual(['The campaign owes $123.']);
+      }
+    });
+
+    it('say the day of the reports for a federal campaign alone', () => {
+      const known = totals({ spentCents: 100, cashCents: 200, balancesAsOf: '2026-09-30' });
+      const over = { through: '2026-09-30', totals: known };
+      const federal = glanceOf(over);
+      expect(federal?.day).toBe('From reports through Sep 30, 2026');
+      expect(federal?.beside.map(({ detail }) => detail ?? null)).toEqual([null, null]);
+      // A state's day is the one of the last gift listed; the cash keeps the day it is of.
+      const state = glanceOf(over, { level: 'state' });
+      expect(state?.day).toBeNull();
+      expect(state?.beside.map(({ detail }) => detail ?? null)).toEqual([null, 'On Sep 30, 2026']);
     });
 
     it('say nothing of a cash filed below zero', () => {
@@ -1368,7 +1376,7 @@ describe('funding scopes', () => {
           value: '$98,700',
         },
         lines: ['Spending and cash on hand are not known yet.'],
-        day: 'From reports through Dec 31, 2024',
+        day: null,
       });
       expect(older.total).toEqual({ cents: 9_870_000, conflict: false });
       // Nothing is sent in its place where the period has no total.

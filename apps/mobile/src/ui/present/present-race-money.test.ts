@@ -186,45 +186,33 @@ describe('presentRaceMoney', () => {
     });
     const other = raceCampaign(2, 'Second Office', { raisedCents: 250_000_000 });
 
-    it('says that a sum is of two campaigns, with no bar and no place among the others', () => {
-      const sum = raceCampaign(3, 'Two Offices', {
-        basis: 'together',
-        togetherCount: 2,
-        togetherCents: 650_000_000,
-      });
-      const { people, note } = present(race([sum, other, own]));
+    it('says that a person with several campaigns has no amount for this race alone', () => {
+      const several = raceCampaign(3, 'Two Offices', { basis: 'several' });
+      const { people, note } = present(race([several, other, own]));
       expect(people.map(({ name, raised, words }) => [name, raised?.share ?? null, words])).toEqual(
         [
           ['One Office', 1, null],
           ['Second Office', 0.5, null],
-          ['Two Offices', null, '2 campaigns together: $6.5M'],
+          ['Two Offices', null, 'Not known yet for this race alone'],
         ],
       );
       expect(note).toBe('Raised in 2025-26, in reports through Sep 30, 2026');
       expect(people[2]).toMatchObject({
         raised: null,
         beside: [],
-        said: 'Two Offices. 2 campaigns together: $6.5M.',
+        day: null,
+        said: 'Two Offices. Not known yet for this race alone.',
       });
-      expect(people[2]?.detail?.groups).toEqual([
-        {
-          id: 'totals',
-          heading: null,
-          facts: [
-            {
-              id: 'together',
-              label: 'Raised, 2025-26',
-              value: '$6,500,000',
-              note: '2 campaigns together',
-            },
-          ],
-        },
+      expect(people[2]?.detail).toMatchObject({
+        groups: [],
+        lines: [],
+        link: { href: '/c/two-offices/funding' },
+      });
+      // Beside one other person there is still nothing to compare, and alone the reason is said.
+      expect(present(race([several, own])).people[0]?.raised?.share).toBeNull();
+      expect(present(race([several])).people.map(({ words }) => words)).toEqual([
+        'Not known yet for this race alone',
       ]);
-      expect(people[2]?.detail?.lines).toEqual([
-        'Money moved from one to another may be counted twice.',
-      ]);
-      // Beside one other person there is still nothing to compare.
-      expect(present(race([sum, own])).people[0]?.raised?.share).toBeNull();
     });
 
     it('says that the reports are of another campaign, and no amount', () => {
@@ -357,22 +345,32 @@ describe('presentRaceMoney', () => {
       raceCampaign(2, 'No Money', { ...span, raisedCents: 0 }),
       raceCampaign(3, 'Two Accounts', {
         ...span,
-        basis: 'together',
-        togetherCount: 2,
-        togetherCents: 9_000_000,
+        basis: 'several',
       }),
       raceCampaign(4, 'Only Cash', { ...span, cashCents: 100_000 }),
+      // The day of a state's file is the one of the last gift it lists, and no report ends on it.
+      raceCampaign(5, 'Earlier Gift', { ...span, raisedCents: 5_000_000, through: '2026-08-02' }),
+      raceCampaign(6, 'No Day', { ...span, raisedCents: 4_000_000, through: null }),
+      raceCampaign(7, 'Other Years', {
+        from: '2021-01-01',
+        to: '2022-12-31',
+        cycle: 2022,
+        raisedCents: 3_000_000,
+        through: '2022-11-02',
+      }),
     ];
     const props = present(race(campaigns, 0, 'contributions'), { level: 'state' });
-    expect(props.note).toBe(
-      'Contributions reported, Jan 1, 2025 to Dec 31, 2026, in reports through Sep 30, 2026',
-    );
-    expect(props.people.map(({ words }) => words)).toEqual([
-      null,
-      'Reported no contributions',
-      '2 campaign accounts together: $90K',
-      'Contributions: not known yet',
+    expect(props.note).toBe('Contributions reported, Jan 1, 2025 to Dec 31, 2026');
+    expect(props.people.map(({ name, day, words }) => [name, day, words])).toEqual([
+      ['One Account', null, null],
+      ['Earlier Gift', null, null],
+      ['No Day', null, null],
+      ['No Money', null, 'Reported no contributions'],
+      ['Only Cash', null, 'Contributions: not known yet'],
+      ['Other Years', 'Jan 1, 2021 to Dec 31, 2022', null],
+      ['Two Accounts', null, 'Not known yet for this race alone'],
     ]);
+    expect(JSON.stringify(props)).not.toMatch(/through|day of the report/u);
     expect(props.people[0]?.detail?.groups[0]?.facts[0]?.label).toBe(
       'Contributions reported, Jan 1, 2025 to Dec 31, 2026',
     );
@@ -459,6 +457,19 @@ describe('presentSeatMoney', () => {
     });
     expect(JSON.stringify(props)).not.toContain('Won by');
     expect(seat({ kind: 'general_runoff' })?.day).toBe('Runoff election of Nov 5, 2024');
+  });
+
+  it('names a third campaign in the race of its winner, and no runner-up', () => {
+    const [winner, runnerUp] = SEAT_KNOWN.races[0]?.campaigns ?? [];
+    if (winner === undefined || runnerUp === undefined) throw new Error('two campaigns');
+    const third = { ...runnerUp, finish: null, votes: null, spentPerVoteCents: null };
+    const props = seat({ campaigns: [winner, third] });
+    expect(props?.line).toBe('The last winner spent $1.9M');
+    expect(props?.groups[0]?.facts.map(({ label }) => label)).toEqual([
+      'Winner',
+      'Tomas Reyes',
+      'Won by',
+    ]);
   });
 
   it('keeps two elections of one day apart', () => {

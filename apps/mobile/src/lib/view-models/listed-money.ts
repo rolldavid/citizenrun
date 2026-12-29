@@ -44,7 +44,6 @@ export function saysCampaignMoney(race: RaceCampaigns): boolean {
       each.coverage === 'no_report' ||
       each.coverage === 'no_registration' ||
       each.raisedCents !== null ||
-      each.togetherCents !== null ||
       each.spentCents !== null ||
       each.cashCents !== null,
   );

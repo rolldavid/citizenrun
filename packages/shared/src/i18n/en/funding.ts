@@ -1,8 +1,8 @@
 export const funding = {
   money: {
     raised: "{{name}}'s campaign reported raising {{totalCents, money}} in {{cycle, cycle}}.",
-    raised_campaigns:
-      "{{name}}'s campaigns together reported raising {{totalCents, money}} in {{cycle, cycle}}.",
+    // Of a person with several campaigns, whose total may not hold every one of them.
+    raised_campaigns: '{{name}} reported raising {{totalCents, money}} in {{cycle, cycle}}.',
     direct:
       '{{committee}} gave {{amountCents, money}} to {{recipientCommittee}} in {{cycle, cycle}}, net of refunds and voided contributions.',
     limit_multicandidate:
@@ -220,8 +220,8 @@ export const funding = {
     sources_few: 'Too few donors in any one industry to show this.',
     sources_no_count:
       'The reports do not say how many donors gave, so their industries are not shown.',
-    own_money: "{{name}}'s own money in the campaign, as reported. A loan may be paid back later.",
-    own_money_none: '{{name}} reported putting no money of their own into the campaign.',
+    own_money: "{{name}}'s own money, as reported. A loan may be paid back later.",
+    own_money_none: '{{name}} reported putting in no money of their own.',
     cash_on_hand: "{{name}}'s campaign had {{amountCents, money}} on {{asOf, date}}.",
     gifts_donors:
       'About {{donorCount, number}} donors gave {{giftCount, number}} itemized gifts, in reports through {{through, date}}.',
@@ -403,15 +403,11 @@ export const funding = {
     glance: {
       spent: 'Spent',
       owes: 'The campaign owes {{amount}}.',
-      owesTogether: 'The campaigns together owe {{amount}}.',
+      // Of a person with several campaigns.
+      owesSeveral: 'Debts reported: {{amount}}.',
       notKnown: 'Spending and cash on hand are not known yet.',
       spendingNotKnown: 'Spending is not known yet.',
-      // Where one person has several campaigns in the period, under their one sum.
-      together_one: '{{count}} campaign',
-      together_other: '{{count}} campaigns together',
-      accountsTogether_one: '{{count}} campaign account',
-      accountsTogether_other: '{{count}} campaign accounts together',
-      movedBetween: 'Money moved from one to another may be counted twice.',
+      someMissing: 'Some of their campaigns in this period may not be in these amounts.',
       day: 'From reports through {{date}}',
       open: 'What is behind these amounts',
       close: 'Hide what is behind these amounts',
@@ -435,7 +431,6 @@ export const funding = {
       title: 'Campaign money',
       note: 'Raised in {{period}}, in reports through {{date}}',
       noteNoDay: 'Raised in {{period}}',
-      noteContributions: 'Contributions reported, {{period}}, in reports through {{date}}',
       amount: '${{amount}}',
       holder: 'Holds the seat',
       holderOfSeveral: 'Holds a seat',
@@ -452,10 +447,8 @@ export const funding = {
       zeroContributions: 'Reported no contributions',
       unknown: 'Not known yet',
       otherRace: 'The reports on file are of another campaign',
-      together_one: '{{count}} campaign: {{amount}}',
-      together_other: '{{count}} campaigns together: {{amount}}',
-      accountsTogether_one: '{{count}} campaign account: {{amount}}',
-      accountsTogether_other: '{{count}} campaign accounts together: {{amount}}',
+      // Of a person with several campaigns, whose money on file may be of any of them.
+      several: 'Not known yet for this race alone',
       raisedUnknown: 'Raised: not known yet',
       contributionsUnknown: 'Contributions: not known yet',
       raised: 'Raised',
@@ -630,7 +623,7 @@ export const funding = {
       topics: 'Topic lists',
       sources: 'Where money comes from',
       campaignOf:
-        "This is a campaign committee of {{name}}. The whole campaign's money is shown together on their page.",
+        'This is a campaign committee of {{name}}. Campaign money is shown on their page.',
       campaignLink: "{{name}}'s funding",
       lobbying: 'State lobbying',
       lobbyingBy: 'As {{employer}} reported to {{state}}',

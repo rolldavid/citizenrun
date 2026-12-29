@@ -80,10 +80,6 @@ export const notifications = {
     rowBefore: 'It was {{amount}} as of {{date}}.',
     // Where the reports state no last day.
     rowNoDay: '{{person}} has raised {{amount}} in {{cycle, cycle}}.',
-    // The total of several campaigns of one person.
-    rowTogether:
-      "{{person}}'s campaigns together have raised {{amount}} in {{cycle, cycle}}, as of {{date}}.",
-    rowTogetherNoDay: "{{person}}'s campaigns together have raised {{amount}} in {{cycle, cycle}}.",
     rowMore_one: '{{count}} more person with a new report for this office.',
     rowMore_other: '{{count}} more people with new reports for this office.',
   },

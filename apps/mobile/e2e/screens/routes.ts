@@ -7458,7 +7458,7 @@ export const SCREENS: ScreenEntry[] = [
   },
   {
     id: 'funding-section-funding-campaigns-together',
-    path: '/dev/screens/funding-section/fundingCampaignsTogether',
+    path: '/dev/screens/funding-section/fundingSeveralCampaigns',
     auth: 'none',
   },
   {

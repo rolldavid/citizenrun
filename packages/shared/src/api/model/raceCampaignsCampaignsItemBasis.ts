@@ -10,6 +10,6 @@ export type RaceCampaignsCampaignsItemBasis =
 
 export const RaceCampaignsCampaignsItemBasis = {
   this_race: 'this_race',
-  together: 'together',
+  several: 'several',
   other_race: 'other_race',
 } as const;

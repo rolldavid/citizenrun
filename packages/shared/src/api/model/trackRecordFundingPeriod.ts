@@ -18,11 +18,6 @@ export type TrackRecordFundingPeriod = {
   to: string | null;
   /** @nullable */
   through: string | null;
-  /**
-   * @minimum 2
-   * @nullable
-   */
-  campaignsTogether: number | null;
   raisedCents: number;
   /**
    * @minimum 0
