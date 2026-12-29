@@ -1,0 +1,11 @@
+{
+  "url": "https://results.enr.clarityelections.com/WRC/Winnebago/123547/357594/reports/detailxml.zip",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "f87a5a6a8362ab3d040a3f51a06bdb935d1ce87c90d9898e5bdcad6031174898",
+  "contentType": "application/zip",
+  "originalSha256": "59fb85abde0c336d6a0fbe80553cd5bdc5f959f10ab8ce90f036ef291e1e01eb",
+  "transformations": [
+    "detail.xml cut to 6 of 148 contests (keys 0301, 0304, 0330, 0336, 0400, 0412)",
+    "omitted precinct-level turnout and VoteType children; re-zipped holding only detail.xml"
+  ]
+}

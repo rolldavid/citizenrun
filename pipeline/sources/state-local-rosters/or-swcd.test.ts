@@ -86,6 +86,64 @@ describe('Oregon ODA SWCD directory parser', () => {
     }
   });
 
+  it('resets the active district on a DIRECTORS page without a standard heading and recovers the district from the SWCD Office header', () => {
+    const pageWithOfficeHead: PdfItem[] = [
+      cell(37, 31, 'SWCD DIRECTORY'),
+      cell(570, 31, '14'),
+      cell(37, 740, 'Meadow Creek SWCD (1)'),
+      cell(37, 720, 'Meadow Creek SWCD Office'),
+      cell(37, 708, '200 River Road'),
+      cell(37, 688, 'Website:'),
+      cell(82, 688, 'www.meadowcreekswcd.org'),
+      cell(139, 622, 'DIRECTORS'),
+      cell(40, 595, 'Chair'),
+      cell(99, 595, 'Zone 1'),
+      cell(185, 602, 'Jordan Ellis'),
+      cell(185, 588, 'Term Expires 2028'),
+      cell(418, 621, 'DIRECTORS'),
+      cell(378, 594, 'At Large 1'),
+      cell(455, 601, 'Taylor Quinn'),
+      cell(455, 587, 'Term Expires 2028'),
+    ];
+    const unheadedDirectorsPage: PdfItem[] = [
+      cell(37, 31, 'SWCD DIRECTORY'),
+      cell(570, 31, '24'),
+      cell(37, 740, 'Unrecognized Header (2)'),
+      cell(139, 622, 'DIRECTORS'),
+      cell(40, 595, 'Chair'),
+      cell(99, 595, 'Zone 1'),
+      cell(185, 602, 'Orphaned Director'),
+      cell(185, 588, 'Term Expires 2028'),
+    ];
+
+    const res = parseOrSwcdPages(
+      [tocPage, districtPage, pageWithOfficeHead, unheadedDirectorsPage],
+      '2026-12-29',
+    );
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+
+    const byDistrict = new Map<string, string[]>();
+    for (const row of res.rows) {
+      if (row.holder === null) continue;
+      const list = byDistrict.get(row.unit.name) ?? [];
+      list.push(row.holder.full);
+      byDistrict.set(row.unit.name, list);
+    }
+
+    expect(byDistrict.get('Cedar Valley Soil and Water Conservation District')).toEqual([
+      'Casey Patel',
+      'Alex Rivera',
+      'Morgan Lee',
+    ]);
+    expect(byDistrict.get('Meadow Creek Soil and Water Conservation District')).toEqual([
+      'Taylor Quinn',
+      'Jordan Ellis',
+    ]);
+    expect(byDistrict.size).toBe(2);
+    expect(JSON.stringify(res.rows)).not.toContain('Orphaned Director');
+  });
+
   it('returns format when no SWCD blocks are found', () => {
     expect(parseOrSwcdPages([[cell(40, 740, 'Unrelated PDF')]], '2026-12-22')).toEqual({
       kind: 'format',

@@ -3,6 +3,8 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   LA_NEW_ORLEANS_COUNCIL,
   LA_NOLA_COUNCIL_URL,
+  LA_NOLA_HOME_URL,
+  discoverNewOrleansCouncilMembersUrl,
   parseLaNewOrleansCouncilHtml,
   readLaNewOrleansCouncil,
 } from './la-new-orleans-council.ts';
@@ -83,6 +85,56 @@ describe('New Orleans City Council adapter', () => {
     if (read.kind === 'ok') {
       expect(read.directory).toBe(LA_NEW_ORLEANS_COUNCIL.key);
       expect(read.counts.holders).toBe(3);
+    }
+  });
+
+  it('discovers the current councilmembers link from the front page when the default path fails', async () => {
+    const homeHtml = `
+      <html><body>
+        <nav>
+          <a href="/meetings/">Meetings</a>
+          <a href="/councilmembers">Councilmembers</a>
+        </nav>
+      </body></html>
+    `;
+    const membersHtml = `
+      <div class="card-group card-group-council">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">At-Large</h5>
+            <h4 class="card-title">Avery Brooks</h4>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">District B</h5>
+            <h4 class="card-title">Casey Reid</h4>
+          </div>
+        </div>
+      </div>
+    `;
+    expect(discoverNewOrleansCouncilMembersUrl(homeHtml, LA_NOLA_HOME_URL)).toBe(
+      'https://council.nola.gov/councilmembers',
+    );
+    expect(
+      discoverNewOrleansCouncilMembersUrl(
+        '<a href="https://evil.example/councilmembers">Councilmembers</a>',
+        LA_NOLA_HOME_URL,
+      ),
+    ).toBeNull();
+
+    const ctx = mockContext({
+      [LA_NOLA_HOME_URL]: { status: 200, body: homeHtml },
+      'https://council.nola.gov/councilmembers': { status: 200, body: membersHtml },
+    });
+    const read = await readLaNewOrleansCouncil(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.rows[0]?.sourceUrl).toBe('https://council.nola.gov/councilmembers');
+      expect(read.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+        ['At Large', 'Avery Brooks'],
+        ['District B', 'Casey Reid'],
+      ]);
     }
   });
 

@@ -33,7 +33,7 @@ const TAIL = String.raw`(?: (?:${LOCAL_DISTRICT}|[^()]+?))?`;
 const NOTE = String.raw`(?: \([^()]*\)|\s+-\s+(?:dem|rep|lib|grn|cst))?`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

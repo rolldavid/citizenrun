@@ -1,0 +1,11 @@
+{
+  "url": "https://resultsnd.sos.nd.gov/#election=346",
+  "fetchedAt": "2026-12-27T13:29:00.000Z",
+  "sha256": "151fabb89ee90e0ac496dbf905b63efcc1fb24e4812c209d180e5c5b230c4a67",
+  "contentType": "application/json",
+  "originalSha256": "7f3a5c1a3ab29374a8bdd74b107e24af8544802bd2fbf95481d98e4140cb6b26",
+  "transformations": [
+    "cut to ElectionData and 28 June 2026 contests (cities, parks, schools, water, nominees)",
+    "stripped nested precinct breakdowns, TurnoutData, and WriteinChoices; values unchanged"
+  ]
+}

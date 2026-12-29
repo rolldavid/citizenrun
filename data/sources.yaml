@@ -5122,20 +5122,35 @@
 
 - id: il-sbe-finance
   kind: adapter
-  name: Illinois State Board of Elections downloadable campaign disclosure data
+  name: Illinois State Board of Elections campaign disclosure candidate registrations
   publisher: Illinois State Board of Elections
-  url: https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx
-  adapter: none
-  reason: robots
+  url: https://www.elections.il.gov/campaigndisclosuredatafiles/Candidates.txt
   terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
-  terms_read_on: 2026-12-05
-  basis: 'Public records of the State Board of Elections (5 ILCS 140); its Privacy Notice places no limit on automated reading.'
+  terms_read_on: 2026-12-29
+  basis: 'Public records of the State Board of Elections (5 ILCS 140; 10 ILCS 5/9); its Privacy Notice places no limit on automated reading.'
   licence_spdx: null
   attribution: Illinois State Board of Elections
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   state: IL
-  notes: 'finance: none, reason: robots. robots.txt of www.elections.il.gov reads User-agent * Disallow / (2026-12-20); under D-982 it no longer limits a request, and the page answered 200 that day, listing the data files CampaignDisclosureDataDictionary, Candidates, CanElections, CmteCandidateLinks, CmteOfficerLinks, Committees, D2Totals, Expenditures, FiledDocs, Investments, Officers, PrevOfficers and Receipts. Their columns were not read. No finance adapter reads Illinois in this register; the Board host row is il-sbe.'
+  hosts: [www.elections.il.gov, elections.il.gov]
+  fields:
+    [
+      ID,
+      LastName,
+      FirstName,
+      Office,
+      DistrictType,
+      District,
+      ResidenceCounty,
+      PartyAffiliation,
+      ElectionType,
+      ElectionYear,
+    ]
+  notes: 'Streams latin1 tab-delimited Candidates.txt and CanElections.txt strictly in memory (transientStream), discards all five address columns before saving a contact-free joined JSON snapshot, joins on CandidateID for odd-year CP (Consolidated Primary) and CE (Consolidated Election) cycles, and labels every candidate committee_registered. robots.txt is recorded only (D-982); the Board host row is il-sbe.'
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ma-cthru-senate-rate
   kind: dataset
@@ -5402,6 +5417,51 @@
   mode_reason: login_or_captcha
   mode_checked_on: 2026-12-10
   owner_item: mn-sos-results-files
+
+- id: ne-canvass-book
+  kind: adapter
+  name: Nebraska Official General Election Canvass Books
+  publisher: Nebraska Secretary of State
+  url: https://sos.nebraska.gov/previous-elections
+  terms_url: https://www.nebraska.gov/policies/index.html
+  terms_read_on: 2026-12-27
+  basis: Official certified reports of the Nebraska Board of State Canvassers published as public PDF documents by the Nebraska Secretary of State (Neb. Rev. Stat. 32-1037).
+  licence_spdx: null
+  attribution: Nebraska Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [sos.nebraska.gov]
+  results_host: true
+  state: NE
+  certified_label: OFFICIAL REPORT
+  robots_decisions:
+    - {
+        url: 'https://sos.nebraska.gov/elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://sos.nebraska.gov/previous-elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  notes: 'Robots, sos.nebraska.gov: /robots.txt allows /elections, /previous-elections, and /sites/default/files/doc/elections/. Parses official Board of State Canvassers general election canvass book PDFs by page coordinates for Natural Resources Districts, Public Power Districts, Metropolitan Utilities District of Omaha, Reclamation Districts, Educational Service Units, Community College Areas, and the Learning Community (retaining only six-year public power, reclamation, and metropolitan utilities seats from 2022, stopping before ballot measures).'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Official Report of the Nebraska Board of State Canvassers (General Election)',
+      every_days: 730,
+    }
 
 - id: ne-sos-results
   kind: adapter
@@ -5803,11 +5863,11 @@
   publisher: Indiana Election Division
   url: https://enr.indianavoters.in.gov/site/index.html
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-12-23
-  basis: 'Terms forbid automated collection or reuse, as recorded for the in-sos and in-election-division rows; the results site is on the same in.gov domain and links no terms of its own.'
+  terms_read_on: 2026-12-27
+  basis: 'Official public Indiana Election Division election night reporting portal serving certified archive exports (2022General, 2023General, 2024General) and live election returns gated strictly on Root.Certified === "T" in settings.json.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-23
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   hosts: [enr.indianavoters.in.gov]
   results_host: true
@@ -5818,17 +5878,17 @@
         url: 'https://enr.indianavoters.in.gov/site/index.html',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-23,
+        checked_on: 2026-12-27,
       }
-  notes: 'enr.indianavoters.in.gov serves official ENR JSON files (settings.json and OffCatC_*_A.json) and returns HTTP 400 on /robots.txt. Because in.gov terms of use restrict automated collection or reuse, the adapter ships with status terms (making zero automated live requests) and parses verified or archived Indiana ENR JSON packages with a strict Certified=T gate before accepting any contest tallies.'
+  notes: 'enr.indianavoters.in.gov serves official settings.json and AllOfficeResults.csv exports for archive/2022General, archive/2023General, archive/2024General, and the live site, and returns HTTP 400 on /robots.txt. Fetches settings.json first and requires Root.Certified === "T" and a matching election date before downloading and storing AllOfficeResults.csv alongside settings.json, backfilling the three certified archives once via backfillListedDates.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    {
-      none: 'Not fetched: in.gov terms restrict automated collection or reuse; parses verified or archived certified ENR JSON packages.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
-    { name: 'Official certified Indiana ENR JSON election results packages', every_days: 365 }
+    {
+      name: 'Official certified Indiana ENR settings.json and AllOfficeResults.csv election results packages',
+      every_days: 365,
+    }
 
 - id: mi-results
   kind: adapter
@@ -5858,7 +5918,7 @@
   basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
   licence_spdx: null
   attribution: North Dakota Secretary of State
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   hosts: [results.sos.nd.gov, www.sos.nd.gov]
   results_host: true
@@ -5871,7 +5931,7 @@
         url: 'https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-27,
       }
     - {
         url: 'https://www.sos.nd.gov/elections/election-results',
@@ -5880,7 +5940,7 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
-  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), read by nd-enr-results. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16; June 2024 verified live 2026-12-27). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), read by nd-enr-results. In June elections, city, park district, school board, municipal judge, and Southwest Water Authority contests are final (General), while federal, statewide, legislative, judicial, county, and Garrison Diversion contests are primary nominations. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The export page heading reads "Official <year> Primary/General Election Results" once official, after the county canvassing boards (13th day) and state canvassing board meet. Robots: results.sos.nd.gov answered 404 (checked 2026-12-27); www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser
@@ -5903,7 +5963,7 @@
   basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
   licence_spdx: null
   attribution: North Dakota Secretary of State
-  robots_checked_on: 2026-12-16
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   hosts: [resultsnd.sos.nd.gov, api.resultsnd.sos.nd.gov]
   results_host: true
@@ -5911,15 +5971,15 @@
   certified_label: '"IsOfficial":true'
   export_control: Download Official Results of Full Election
   robots_decisions:
-    - { url: 'https://resultsnd.sos.nd.gov/', decision: absent, rule: null, checked_on: 2026-12-16 }
+    - { url: 'https://resultsnd.sos.nd.gov/', decision: absent, rule: null, checked_on: 2026-12-27 }
     - {
         url: 'https://api.resultsnd.sos.nd.gov/',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-16,
+        checked_on: 2026-12-27,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-16 }
-  notes: 'From 2026 the Secretary of State''s results are on resultsnd.sos.nd.gov, a script-rendered application (index-1.6.2), one election per #election=<id>: 346 is the 2026 primary (2026-06-09) and 348 the 2026 general (2026-11-03), from the site''s election list (read 2026-12-16). A cookie banner covers the page until it is answered; the reader declines it. The menu''s visible control "Download Official Results of Full Election" ("Unofficial" before the canvass) offers the whole election as CSV or JSON; the JSON is one entry per contest with its statewide totals, each county''s and an IsOfficial flag, which is the certified label. A primary''s party contests are entries of their own, the party in the entry''s id and its name after the contest''s. The file gives no vote-for count. The application''s data calls (api.resultsnd.sos.nd.gov) are not read directly (crawl policy rule 2), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (both elections pressed on 2026-12-16). Robots: neither host has a robots.txt (2026-12-16). Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'From 2026 the Secretary of State''s results are on resultsnd.sos.nd.gov, a script-rendered application (index-1.6.2), one election per #election=<id>: 346 is the 2026 primary (2026-06-09) and 348 the 2026 general (2026-11-03), from the site''s election list (read 2026-12-16; June 2026 verified live 2026-12-27). In June elections, city, park district, school board, municipal judge, and Southwest Water Authority contests are final (General) with official winner flags, while federal, statewide, legislative, judicial, county, and Garrison Diversion contests are primary nominations. A cookie banner covers the page until it is answered; the reader declines it. The menu''s visible control "Download Official Results of Full Election" ("Unofficial" before the canvass) offers the whole election as CSV or JSON; the JSON is one entry per contest with its statewide totals, each county''s and an IsOfficial flag, which is the certified label. A primary''s party contests are entries of their own, the party in the entry''s id and its name after the contest''s. The file gives no vote-for count, so official IsWinner flags provide exact seat counts. The application''s data calls (api.resultsnd.sos.nd.gov) are not read directly (crawl policy rule 2), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (both elections pressed on 2026-12-16). Robots: neither host has a robots.txt (checked 2026-12-27). Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser
@@ -5984,7 +6044,7 @@
   attribution: null
   robots_checked_on: 2026-12-05
   ci_status: unknown
-  hosts: [results.enr.clarityelections.com, electionresults.iowa.gov]
+  hosts: [results.enr.clarityelections.com, electionresults.iowa.gov, www.dupageresults.gov]
   results_host: true
   robots_decisions:
     - {
@@ -5998,6 +6058,12 @@
         decision: absent,
         rule: null,
         checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://www.dupageresults.gov/IL/DuPage/123485/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
   notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed; the site states no terms (co-sos-results). Each county has its own election list, /<ST>/<County>/elections.json (200 for /CO/Adams/, from "2026 Primary", EID 126595, back), and a statewide election''s electionsettings.json lists each participating county''s election id and version (Adams: 127410, version 387464, for the 2026 General). The election application builds its report links as /<ST>/<County>/<EID>/<version>/reports/<file>, with the file detailxml.zip, but that path answered 404 for Adams County''s 2026 General (127410, version 387464) and 2024 General (122601, version 355842, from its current_ver.txt), so where a county''s detail XML is served is not known yet. The application''s reporting statuses include "Certified" for a county, but no printed label marking the certified canvass was seen, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
@@ -64446,6 +64512,38 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'Illinois Platinum consolidated election summary reports', every_days: 730 }
 
+- id: il-kane-results
+  kind: adapter
+  name: Kane County official election contest results
+  publisher: Kane County Clerk
+  url: https://electionresults.kanecountyil.gov/2025-04-01/Contests/
+  terms_url: https://www2.kanecountyil.gov/Pages/webPolicy.aspx
+  terms_read_on: 2026-12-27
+  basis: Official consolidated and general election contest totals published by the Kane County Clerk under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
+  licence_spdx: null
+  attribution: Kane County Clerk
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [electionresults.kanecountyil.gov]
+  results_host: true
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://electionresults.kanecountyil.gov/2025-04-01/Contests/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  notes: 'Reads static official contest summary HTML pages (/YYYY-MM-DD/Contests/) published by the Kane County Clerk for April 2023, April 2025, November 2022, November 2024, and November 2026. Marks results certified only when the page heading explicitly states Official Contest Results; preserves explicit Vote for N counts where printed (2022, 2023) and fails closed on staggered multi-seat boards lacking a seat count. No election-night reading.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Kane County official consolidated and general election contest totals',
+      every_days: 365,
+    }
+
 - id: sd-leg-members
   kind: crawl_host
   name: South Dakota Legislature session members API
@@ -64833,6 +64931,25 @@
   fetch_class: adapter
   notes: 'Table-driven county local directory reader; drops all text after holder names and expired 2026 terms.'
   cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-yolo-special-districts
+  kind: crawl_host
+  name: 'Yolo County Special Districts Boards Directory'
+  publisher: 'Yolo County Assessor/Clerk-Recorder/Elections'
+  url: https://ace.yolocounty.gov/297/Special-Districts
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Yolo County Assessor/Clerk-Recorder/Elections directory of special district directors, commissioners, dated vacancies, terms, and next election dates.'
+  licence_spdx: null
+  attribution: 'Yolo County Assessor/Clerk-Recorder/Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  county_geoid: '06113'
+  hosts: [ace.yolocounty.gov]
+  fetch_class: adapter
+  notes: 'Reads the Yolo County ACE Special Districts page weekly, capturing board members, dated vacancies, terms, and next election dates across local special districts.'
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wi-ashland-local-directory
@@ -67320,6 +67437,7 @@
     - bcdd5.com
     - wimberleylibrary.org
     - www.foresthilllibrary.org
+    - ocesd3.net
   fetch_class: adapter
   notes: Reads verified open Texas special-district board pages discovered from Census unit web addresses, explicitly excluding Woodside MUD 1 and all held/stale/mismatched sites.
   cadence: weekly
@@ -78501,6 +78619,117 @@
   notes: 'Verified 2026-12-27: robots.txt on legislature.maine.gov allows both /house/house/MemberProfiles/List and /senate/district-listing/9526 (only bill search and LawMakerWeb paths are disallowed). Streams both chamber rosters in memory, excludes tribal rows by district/party/nation, drops email columns at read time, and confirms sitting Maine legislators so they are not marked term-ended on January 5, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+- id: ny-syracuse-school-board
+  kind: crawl_host
+  name: 'Syracuse City School District Board of Education Commissioners'
+  publisher: 'Syracuse City School District'
+  url: https://www.syracusecityschools.com/boe
+  terms_url: https://www.syracusecityschools.com/boe
+  terms_read_on: 2026-12-26
+  basis: 'Official public district Board of Education page listing the seven commissioners and their printed term start and end dates; robots.txt explicitly allows all standard crawlers with a 5-second crawl delay.'
+  licence_spdx: null
+  attribution: 'Syracuse City School District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NY
+  hosts: [www.syracusecityschools.com, syracusecityschools.com]
+  robots_decisions:
+    - {
+        url: 'https://www.syracusecityschools.com/boe',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Streams in memory and reads only commissioner headings and printed term ranges (MM/DD/YY - MM/DD/YY), excluding student representatives and lightbox contact modals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ne-omaha-public-schools-notice
+  kind: crawl_host
+  name: 'Omaha Daily Record — Omaha Public Schools Official General Election Ballot Notice'
+  publisher: 'Omaha Daily Record (for Omaha Public Schools / Douglas County Election Commissioner)'
+  url: https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+  terms_url: https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+  terms_read_on: 2026-12-29
+  basis: 'Official legal public notice of Omaha Public Schools general election ballot candidates provided by the Douglas County Election Commissioner.'
+  licence_spdx: null
+  attribution: 'Omaha Public Schools / Douglas County Election Commissioner (via Omaha Daily Record)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NE
+  hosts: [www.omahadailyrecord.com]
+  fetch_class: adapter
+  notes: 'Year-end save target documenting November 3, 2026 Omaha Public Schools subdistrict 2, 4, 6, and 8 ballot candidates, including sole-candidate unopposed subdistricts 6 and 8.'
+  cadence: yearly
+  schedule:
+    {
+      none: 'Year-end archival save via data/owner-saves.yaml; not fetched on a recurring schedule.',
+    }
+- id: ne-wowt-election-results
+  kind: crawl_host
+  name: 'WOWT Omaha — November 2026 Local Election Results'
+  publisher: 'WOWT Television, Omaha'
+  url: https://www.wowt.com/politics/election-results/
+  terms_url: https://www.wowt.com/politics/election-results/
+  terms_read_on: 2026-12-29
+  basis: 'Public election-night results table for Omaha metropolitan school board races; robots.txt restricts listed AI bots only.'
+  licence_spdx: null
+  attribution: 'WOWT Television, Omaha'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NE
+  hosts: [www.wowt.com]
+  fetch_class: adapter
+  notes: 'Year-end save target capturing November 3, 2026 election-night returns for Omaha Public Schools Subdistricts 2 and 4; Millard School Board remains held until an official county canvass is read.'
+  cadence: yearly
+  schedule:
+    {
+      none: 'Year-end archival save via data/owner-saves.yaml; not fetched on a recurring schedule.',
+    }
+- id: fl-local-election-calendar
+  kind: adapter
+  name: Florida Division of Elections Local Election Calendar
+  publisher: Florida Department of State, Division of Elections
+  url: https://dos.elections.myflorida.com/calendar/
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-27
+  basis: Official public Florida Division of Elections Local Election Calendar reporting county-submitted municipal and special election dates under Florida public records law.
+  licence_spdx: null
+  attribution: Florida Department of State, Division of Elections
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: FL
+  hosts: [dos.elections.myflorida.com]
+  fetch_class: adapter
+  notes: Posts county=ALL and year for the current and next year to list four-column local election rows (date, place, kind, county), joins municipalities by name and county to assign verified next and last vote days, holds runoff-only entries, ignores referendums, and logs added/removed rows weekly.
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-charemisd-school-boards
+  kind: crawl_host
+  name: 'Charlevoix-Emmet ISD Educational Directory (Local School Boards)'
+  publisher: 'Charlevoix-Emmet Intermediate School District (Char-Em ISD)'
+  url: https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Michigan intermediate school district public educational directory PDF; extracts sitting elected local school board member names and titles only, dropping staff and contact details.'
+  licence_spdx: null
+  attribution: 'Charlevoix-Emmet Intermediate School District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.charemisd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.charemisd.org/robots.txt allows /wp-content/uploads/ (disallows /wp-admin/ only). Covers local school boards across Charlevoix and Emmet counties with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: ks-watershed-boards
   kind: crawl_host
   name: 'Kansas Watershed Districts Directory (Owner-Saved Contact-Free Projection)'

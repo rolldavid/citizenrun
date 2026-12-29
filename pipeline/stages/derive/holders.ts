@@ -4,6 +4,7 @@
 // the sourced term ended, and the sourced evidence predates handover. Pure.
 import { novemberElectionDay } from '@citizenrun/rules';
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
+import { nhCountyCommissionerTermYearsForOffice } from '@citizenrun/rules/states/nh/counties';
 import { AR_MUNICIPAL_RUNOFF_OFFICE_TYPES } from '../../sources/state-results/aggregate.ts';
 import {
   alSeatNextRegularElectionDate,
@@ -1665,7 +1666,7 @@ function termYearsOfResult(office: BOffice, officeState: string, cycleYear: numb
       office.term_years,
     ),
   );
-  return alSeatTermYearsForOffice(
+  const alTermYears = alSeatTermYearsForOffice(
     {
       state: officeState,
       officeTypeId: office.office_type_id,
@@ -1673,6 +1674,16 @@ function termYearsOfResult(office: BOffice, officeState: string, cycleYear: numb
       slug: office.slug,
     },
     mnTermYears,
+  );
+  return nhCountyCommissionerTermYearsForOffice(
+    {
+      state: officeState,
+      officeTypeId: office.office_type_id,
+      slug: office.slug,
+      title: office.title,
+    },
+    cycleYear,
+    alTermYears,
   );
 }
 
@@ -3957,5 +3968,107 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     conflicts,
     replacedSourcedKeys,
     counts,
+  };
+}
+
+export type VanishedHolderVerification = {
+  readonly officeKey: string;
+  readonly personKey: string;
+  readonly status: 'unconfirmed';
+  readonly unconfirmedSince: string;
+  readonly lastSeenOn: string;
+};
+
+export type VanishedQuestionResolutionReason = 'replacement_named' | 'stated_vacant' | 'term_ended';
+
+export type ResolvedVanishedQuestion = {
+  readonly officeKey: string;
+  readonly personKey: string;
+  readonly reason: VanishedQuestionResolutionReason;
+};
+
+/**
+ * Applies vanished-name questions to sitting officeholders:
+ * - Never drops a sitting officeholder solely because their name vanished from a board page.
+ *   Their row stays visible with its `lastSeenOn` date recorded in `verificationByHolder`.
+ * - Resolves (clears) an open question only when a source names a replacement for the seat,
+ *   explicitly states the seat is vacant, or the holder's printed `term_end < today`.
+ * - Returns `unconfirmedOffices` (`office_key -> earliest unconfirmedSince`) so the collection
+ *   ledger puts those seats first in the work list.
+ */
+export function applyVanishedNameQuestions<
+  T extends Pick<BOfficeholder, 'office_key' | 'person_key' | 'term_end' | 'until'>,
+>(input: {
+  readonly holders: readonly T[];
+  readonly questions: readonly {
+    readonly officeKey: string;
+    readonly personKey: string;
+    readonly unconfirmedSince: string;
+    readonly lastSeenOn: string;
+  }[];
+  readonly today: string;
+  readonly replacedHolderKeys?: ReadonlySet<string>;
+  readonly vacantOffices?: ReadonlySet<string>;
+}): {
+  readonly holders: readonly T[];
+  readonly verificationByHolder: ReadonlyMap<string, VanishedHolderVerification>;
+  readonly unconfirmedOffices: ReadonlyMap<string, string>;
+  readonly resolvedQuestions: readonly ResolvedVanishedQuestion[];
+} {
+  const holderByKey = new Map<string, T>();
+  for (const row of input.holders) {
+    if (row.until !== null) continue;
+    holderByKey.set(`${row.office_key}|${row.person_key}`, row);
+  }
+
+  const verificationByHolder = new Map<string, VanishedHolderVerification>();
+  const unconfirmedOffices = new Map<string, string>();
+  const resolvedQuestions: ResolvedVanishedQuestion[] = [];
+
+  for (const q of input.questions) {
+    const key = `${q.officeKey}|${q.personKey}`;
+    const holder = holderByKey.get(key);
+    if (input.replacedHolderKeys?.has(key) === true) {
+      resolvedQuestions.push({
+        officeKey: q.officeKey,
+        personKey: q.personKey,
+        reason: 'replacement_named',
+      });
+      continue;
+    }
+    if (input.vacantOffices?.has(q.officeKey) === true) {
+      resolvedQuestions.push({
+        officeKey: q.officeKey,
+        personKey: q.personKey,
+        reason: 'stated_vacant',
+      });
+      continue;
+    }
+    if (holder === undefined || (holder.term_end !== null && holder.term_end < input.today)) {
+      resolvedQuestions.push({
+        officeKey: q.officeKey,
+        personKey: q.personKey,
+        reason: 'term_ended',
+      });
+      continue;
+    }
+    verificationByHolder.set(key, {
+      officeKey: q.officeKey,
+      personKey: q.personKey,
+      status: 'unconfirmed',
+      unconfirmedSince: q.unconfirmedSince,
+      lastSeenOn: q.lastSeenOn,
+    });
+    const prior = unconfirmedOffices.get(q.officeKey);
+    if (prior === undefined || q.unconfirmedSince < prior) {
+      unconfirmedOffices.set(q.officeKey, q.unconfirmedSince);
+    }
+  }
+
+  return {
+    holders: [...input.holders],
+    verificationByHolder,
+    unconfirmedOffices,
+    resolvedQuestions,
   };
 }

@@ -1481,7 +1481,7 @@ government_types:
       - key: town-selectboard-floor-1
         office_type: township-board
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
         title: Selectboard member, {jurisdiction}
@@ -2330,7 +2330,7 @@ government_types:
       - key: town-moderator-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
         title: Town moderator, {jurisdiction}
@@ -3074,7 +3074,7 @@ government_types:
       - key: town-clerk-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
         title: Town clerk, {jurisdiction}
@@ -3818,7 +3818,7 @@ government_types:
       - key: town-treasurer-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
         title: Town treasurer, {jurisdiction}
@@ -4688,7 +4688,7 @@ government_types:
       - key: town-listers-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -5613,7 +5613,7 @@ government_types:
       - key: town-auditors-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -6387,7 +6387,7 @@ government_types:
       - key: town-first-constable-floor-1
         office_type: township-officer
         applies_to:
-          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
+          name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
         title: First constable, {jurisdiction}
@@ -6655,6 +6655,206 @@ government_types:
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
         powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the town
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
+            citation: 17 V.S.A. § 2646
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: barre-town-selectboard
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Barre town$
+          population_min: null
+          population_max: null
+        title: Selectboard member, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00010
+            quote: '(a) The following officers shall be elected by the legal voters of the Town of Barre and voting for the officers shall be by Australian ballot: (1) five Selectboard members;'
+            citation: 24 V.S.A. App. ch. 101, § 10(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00011
+          quote: Except as otherwise provided in this charter, all the powers of the Town shall be entrusted to and exercised by a Selectboard composed of five members chosen by the voters of the Town of Barre.
+          citation: 24 V.S.A. App. ch. 101, § 11(a)
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00011
+          quote: Three members shall be elected for terms of three years, and two members shall be elected for terms of two years.
+          citation: 24 V.S.A. App. ch. 101, § 11(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00002
+          quote: The second Tuesday in May shall be the date for the annual election of Town officers and for voting upon all questions to be decided by Australian ballot.
+          citation: 24 V.S.A. App. ch. 101, § 2(a)
+        schedule: vt_muni_barre_town_may
+        track_set: vt_muni_australian
+        partisan:
+          value: false
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02681
+          quote: Nominations of the municipal officers shall be by petition.
+          citation: 17 V.S.A. § 2681(a)(1)(A)
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the town
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
+            citation: 17 V.S.A. § 2646
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00011
+          quote: Three members shall be elected for terms of three years, and two members shall be elected for terms of two years.
+          citation: 24 V.S.A. App. ch. 101, § 11(a)
+      - key: barre-town-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: ^Barre town$
+          population_min: null
+          population_max: null
+        title: Town clerk, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00010
+            quote: '(a) The following officers shall be elected by the legal voters of the Town of Barre and voting for the officers shall be by Australian ballot: ... (3) one Clerk; and'
+            citation: 24 V.S.A. App. ch. 101, § 10(a)(3)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00016
+          quote: The Clerk shall be elected for a period of three years.
+          citation: 24 V.S.A. App. ch. 101, § 16(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00002
+          quote: The second Tuesday in May shall be the date for the annual election of Town officers and for voting upon all questions to be decided by Australian ballot.
+          citation: 24 V.S.A. App. ch. 101, § 2(a)
+        schedule: vt_muni_barre_town_may
+        track_set: vt_muni_australian
+        partisan:
+          value: false
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02681
+          quote: Nominations of the municipal officers shall be by petition.
+          citation: 17 V.S.A. § 2681(a)(1)(A)
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the town
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
+            citation: 17 V.S.A. § 2646
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: barre-town-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: ^Barre town$
+          population_min: null
+          population_max: null
+        title: Town moderator, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00010
+            quote: '(a) The following officers shall be elected by the legal voters of the Town of Barre and voting for the officers shall be by Australian ballot: ... (4) one Moderator.'
+            citation: 24 V.S.A. App. ch. 101, § 10(a)(4)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00014
+          quote: A Moderator shall be elected for a term of one year and shall perform all duties required by this charter and, to the extent not in conflict with this charter, all duties required by the laws of Vermont.
+          citation: 24 V.S.A. App. ch. 101, § 14
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/101/00002
+          quote: The second Tuesday in May shall be the date for the annual election of Town officers and for voting upon all questions to be decided by Australian ballot.
+          citation: 24 V.S.A. App. ch. 101, § 2(a)
+        schedule: vt_muni_barre_town_may
+        track_set: vt_muni_australian
+        partisan:
+          value: false
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02681
+          quote: Nominations of the municipal officers shall be by petition.
+          citation: 17 V.S.A. § 2681(a)(1)(A)
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.
+            citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
         pay_range: null

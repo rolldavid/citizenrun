@@ -1,0 +1,11 @@
+{
+  "url": "https://www.dupageresults.gov/IL/DuPage/117398/317563/json/en/summary.json",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "db8c93f52c71873bca88a181ac0b29af0962900d3bba310a5c5fefb162fb6b35",
+  "contentType": "application/json",
+  "originalSha256": "37b45d7ed13cd3cf7f525215f309da0df5d409f4d0761ab2af2b756784320def",
+  "transformations": [
+    "summary.json cut to 6 of 267 contests keeping CAT, C, K, VF, CH, P, V fields",
+    "formatted with LF line endings; no personal contact fields present"
+  ]
+}

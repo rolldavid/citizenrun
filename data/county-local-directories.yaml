@@ -14,7 +14,7 @@
     direct_url: https://alamedacountyca.gov/rov_app/electedofficials
     pick: direct
   format: html
-  shape: block
+  shape: table
   term_date_order: after_name
   skip_words:
     - federal
@@ -322,7 +322,7 @@
     direct_url: https://elections.yolocounty.gov/330/All-Elected-Officials
     pick: direct
   format: html
-  shape: block
+  shape: table
   term_date_order: after_name
   skip_words:
     - federal
@@ -349,7 +349,35 @@
     - special_district
   column_split: false
   name_order: first_last
-  notes: Yolo County All Elected Officials page; rows with terms ending in 2026 expired in December 2026 and are filtered per row.
+  notes: Yolo County All Elected Officials table page; rows with terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: ca-yolo-special-districts
+  state: CA
+  county: Yolo
+  county_geoid: '06113'
+  publisher: Yolo County Assessor/Clerk-Recorder/Elections
+  landing_url: https://ace.yolocounty.gov/297/Special-Districts
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ace.yolocounty.gov/297/Special-Districts
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - advisory
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Weekly Yolo County ACE Special Districts page listing board members and dated vacancies with terms and next election dates across 9 local districts.
 
 - directory: wi-ashland-local-directory
   state: WI
@@ -878,10 +906,12 @@
     - town
     - village
     - city
-  county_board: null
+  county_board:
+    expected_districts: 30
+    term_end: '2028-04'
   column_split: false
   name_order: first_last
-  notes: Jefferson County directory PDF covering towns, villages, and cities.
+  notes: Jefferson County directory PDF covering towns, villages, cities, and 30 county supervisory districts.
 
 - directory: wi-juneau-local-directory
   state: WI
@@ -9787,6 +9817,533 @@
   name_order: first_last
   max_bytes: 12000000
   notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+
+- directory: mi-charemisd-school-boards
+  state: MI
+  county: Charlevoix
+  county_geoid: '26029'
+  publisher: Charlevoix-Emmet Intermediate School District (Char-Em ISD)
+  landing_url: https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words:
+    - superintendent
+    - principal
+    - administrative
+    - teaching staff
+    - appointed
+    - charter
+    - concord academy
+  expected_refresh_by: '2027-03-31'
+  turnover_hold_on: '2027-01-01'
+  edition_date: '2025-10'
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: Charlevoix-Emmet ISD Educational Directory PDF covering Board of Education members across constituent Charlevoix, Emmet, and Antrim County public school districts (excluding the appointed ISD board, charter academies, and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+
+- directory: wi-barron-county-board
+  state: WI
+  county: Barron
+  county_geoid: '55005'
+  publisher: Barron County Clerk
+  landing_url: https://www.co.barron.wi.us/board.cfm
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.barron.wi.us/board.cfm
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Barron County Board of Supervisors page (29 supervisory districts); reads district and supervisor name columns only, stripping addresses, phones, and emails.
+
+- directory: wi-crawford-county-board
+  state: WI
+  county: Crawford
+  county_geoid: '55023'
+  publisher: Crawford County Clerk
+  landing_url: https://www.crawfordcountywi.gov/boardsupervisors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crawfordcountywi.gov/boardsupervisors
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 17
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Crawford County Board of Supervisors page covering 17 supervisory districts.
+
+- directory: wi-douglas-county-board
+  state: WI
+  county: Douglas
+  county_geoid: '55031'
+  publisher: Douglas County Clerk
+  landing_url: https://www.douglascountywi.gov/647/Members-by-District
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.douglascountywi.gov/647/Members-by-District
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Douglas County Board of Supervisors Members by District page (21 supervisory districts); reads district and supervisor name columns only, dropping printed home addresses and phones.
+
+- directory: wi-dunn-county-board
+  state: WI
+  county: Dunn
+  county_geoid: '55033'
+  publisher: Dunn County Clerk
+  landing_url: https://dunncountywi.gov/supervisors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dunncountywi.gov/supervisors
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Dunn County Board of Supervisors page covering 29 supervisory districts (preserving any vacant seat as vacant).
+
+- directory: wi-eau-claire-county-board
+  state: WI
+  county: Eau Claire
+  county_geoid: '55035'
+  publisher: Eau Claire County Clerk
+  landing_url: https://www.eauclairecounty.gov/board_of_supervisors/district_representatives
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.eauclairecounty.gov/board_of_supervisors/district_representatives
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Eau Claire County Board of Supervisors district representatives page covering 29 supervisory districts.
+
+- directory: wi-green-county-board
+  state: WI
+  county: Green
+  county_geoid: '55045'
+  publisher: Green County Clerk
+  landing_url: https://www.greencountywi.org/DocumentCenter/View/4243/Spring-Election-04-07-2026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.greencountywi.org/DocumentCenter/View/4243/Spring-Election-04-07-2026
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-14'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 31
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Green County April 7, 2026 Spring Election canvass PDF covering 31 county supervisory districts.
+
+- directory: wi-iron-county-board
+  state: WI
+  county: Iron
+  county_geoid: '55051'
+  publisher: Iron County Clerk
+  landing_url: https://www.co.iron.wi.gov/190/County-Board
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.iron.wi.gov/190/County-Board
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 15
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: 'Iron County Board of Supervisors page (15 supervisory districts); emits any printed VACANT seat as vacant (holder null).'
+
+- directory: wi-langlade-county-board
+  state: WI
+  county: Langlade
+  county_geoid: '55067'
+  publisher: Langlade County Clerk
+  landing_url: https://www.co.langlade.wi.us/government/board_and_committees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.langlade.wi.us/government/board_and_committees/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: last_first
+  notes: Langlade County Board of Supervisors page (21 supervisory districts, Last, First - District # N layout).
+
+- directory: wi-lincoln-county-board
+  state: WI
+  county: Lincoln
+  county_geoid: '55069'
+  publisher: Lincoln County Clerk
+  landing_url: https://www.co.lincoln.wi.us/government/boards_and_committees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.lincoln.wi.us/government/boards_and_committees/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 22
+    term_end: '2028-04'
+  column_split: false
+  name_order: last_first
+  notes: Lincoln County Board of Supervisors page (22 supervisory districts, Last, First - District # N layout).
+
+- directory: wi-marinette-county-board
+  state: WI
+  county: Marinette
+  county_geoid: '55075'
+  publisher: Marinette County Clerk
+  landing_url: https://www.marinettecountywi.gov/county_board/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.marinettecountywi.gov/county_board/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 30
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Marinette County Board of Supervisors page covering 30 supervisory districts.
+
+- directory: wi-marquette-county-board
+  state: WI
+  county: Marquette
+  county_geoid: '55077'
+  publisher: Marquette County Clerk
+  landing_url: https://www.marquettecountywi.gov/government/county-board-supervisors/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.marquettecountywi.gov/government/county-board-supervisors/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 17
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Marquette County Board of Supervisors page covering 17 supervisory districts.
+
+- directory: wi-menominee-county-board
+  state: WI
+  county: Menominee
+  county_geoid: '55078'
+  publisher: Menominee County Clerk
+  landing_url: https://www.co.menominee.wi.us/county-board/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.menominee.wi.us/county-board/
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 7
+    term_end: '2028-04'
+  column_split: false
+  name_order: last_first
+  notes: Menominee County Board of Supervisors page (7 ward/at-large supervisors, Last, First layout; the same seven members serve as the Menominee Town Board).
+
+- directory: wi-milwaukee-county-board
+  state: WI
+  county: Milwaukee
+  county_geoid: '55079'
+  publisher: Milwaukee County Board of Supervisors
+  landing_url: https://county.milwaukee.gov/EN/Board-of-Supervisors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://county.milwaukee.gov/EN/Board-of-Supervisors
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 18
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Milwaukee County Board of Supervisors page covering 18 supervisory districts.
+
+- directory: wi-rock-county-board
+  state: WI
+  county: Rock
+  county_geoid: '55105'
+  publisher: Rock County Clerk
+  landing_url: https://elections.co.rock.wi.us/20260407.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.co.rock.wi.us/20260407.html
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-07'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Rock County April 7, 2026 official election results HTML covering 29 county supervisory districts.
+
+- directory: wi-sawyer-county-board
+  state: WI
+  county: Sawyer
+  county_geoid: '55113'
+  publisher: Sawyer County Clerk
+  landing_url: https://www.sawyercounty.gov/DocumentCenter/View/73839/2026-04-07-Summary
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sawyercounty.gov/DocumentCenter/View/73839/2026-04-07-Summary
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-14'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 15
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Sawyer County April 7, 2026 Spring Election summary PDF covering 15 county supervisory districts.
+
+- directory: wi-vilas-county-board
+  state: WI
+  county: Vilas
+  county_geoid: '55125'
+  publisher: Vilas County Clerk
+  landing_url: https://www.vilascountywi.gov/departments/administration___officials/county_board_members/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.vilascountywi.gov/departments/administration___officials/county_board_members/index.php
+    pick: direct
+  format: html
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Vilas County Board of Supervisors members page covering 21 supervisory districts.
+
+- directory: wi-walworth-county-board
+  state: WI
+  county: Walworth
+  county_geoid: '55127'
+  publisher: Walworth County Clerk
+  landing_url: https://www.co.walworth.wi.us/DocumentCenter/View/19681/04-07-2026-Summary-Report-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.walworth.wi.us/DocumentCenter/View/19681/04-07-2026-Summary-Report-PDF
+    pick: direct
+  format: pdf
+  shape: mi_wi_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-05-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-07'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - county
+  county_board:
+    expected_districts: 11
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Walworth County April 7, 2026 election-night summary PDF covering 11 county supervisory districts (unofficial night report; replace upon certified canvass refresh).
 
 - directory: nd-williams-townships-directory
   state: ND

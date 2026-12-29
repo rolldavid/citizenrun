@@ -5292,4 +5292,49 @@ describe('derived holders', () => {
       expect(replaced.conflicts).toEqual([]);
     }
   });
+
+  it('derives statutory 2-year and 4-year rotating terms for New Hampshire county commissioners when term_years is null', () => {
+    const firstWedJan: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'wed' },
+      year_offset: 1,
+    };
+    // RSA 653:1, VI(f): Belknap base 1992 cycle [2, 3, 1]. In 2026 (((2026-1992)/2)%3 = 2),
+    // District 1 takes the 4-year term (2027-01-06 to 2031-01-01, first Wed of Jan 2031) and
+    // District 2 takes the 2-year term (2027-01-06 to 2029-01-03, first Wed of Jan 2029).
+    const d1 = 'nh-belknap-county-commissioner-district-1';
+    const d2 = 'nh-belknap-county-commissioner-district-2';
+    const out = deriveHolders(
+      input({
+        today: '2027-01-07',
+        offices: [office(d1, { term_years: null }), office(d2, { term_years: null })],
+        results: [
+          result(d1, '2026-11-03', {
+            candidates: [{ name: 'Jordan Fouryear', party: null, votes: 4500, winner: true }],
+          }),
+          result(d2, '2026-11-03', {
+            candidates: [{ name: 'Alex Twoyear', party: null, votes: 4200, winner: true }],
+          }),
+        ],
+        termStarts: new Map([
+          [d1, firstWedJan],
+          [d2, firstWedJan],
+        ]),
+      }),
+    );
+
+    expect(out.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: d1,
+        since: '2027-01-06',
+        term_end: '2031-01-01',
+      }),
+      expect.objectContaining({
+        office_key: d2,
+        since: '2027-01-06',
+        term_end: '2029-01-03',
+      }),
+    ]);
+  });
 });

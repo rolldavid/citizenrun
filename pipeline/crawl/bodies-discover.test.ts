@@ -2077,4 +2077,45 @@ describe('page-table proof words', () => {
       directoryProofWords: 'north san joaquin water conservation district',
     });
   });
+
+  it('discovers a governing board page from sitemap.xml when home links omit it', async () => {
+    const base = 'https://www.sampletown.example.gov';
+    const homeUrl = `${base}/`;
+    const sitemapUrl = `${base}/sitemap.xml`;
+    const boardUrl = `${base}/school-board`;
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      `  <url><loc>${homeUrl}</loc></url>`,
+      `  <url><loc>${base}/news/holiday-schedule</loc></url>`,
+      `  <url><loc>${boardUrl}</loc><lastmod>2027-01-12</lastmod></url>`,
+      '</urlset>',
+    ].join('\n');
+    const unit: BodyUnit = {
+      key: 'census:000999',
+      kind: 'school_district',
+      name: 'Sampletown School District',
+      population: 12_000,
+      officeTypeIds: ['school-board'],
+      candidates: [{ url: homeUrl, found_via: 'unit_website' }],
+      legistarPages: [],
+    };
+    const { ctx } = harness(
+      {
+        [homeUrl]: page('Sampletown School District', '<p>Welcome to our schools.</p>'),
+        [sitemapUrl]: {
+          contentType: 'application/xml',
+          body: xml,
+        },
+        [boardUrl]: page(
+          'Board of Education Members',
+          '<h1>School Board Members</h1><p>Sampletown School District Board of Education</p>',
+        ),
+      },
+      NOW,
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.unit.outcome).toBe('body');
+    expect(result.body?.pages.some((p) => p.url === boardUrl && p.role === 'members')).toBe(true);
+  });
 });

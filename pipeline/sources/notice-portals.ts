@@ -14,6 +14,7 @@ import { load } from 'cheerio';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
+import type { ParsedListingRow } from './census-gus.ts';
 import {
   extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
@@ -26,6 +27,7 @@ import {
   extractWisconsinNoncandidacyNotices,
   extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
+  matchMnTownshipFilingNotice,
 } from './statutory-notices.ts';
 import type {
   CountyElectionNoticeHeld,
@@ -33,6 +35,8 @@ import type {
   ExtractStatutoryNoticeOptions,
   ExtractStatutoryNoticeResult,
   GaQualifyingFeeNotice,
+  MatchedMnTownshipFilingNotice,
+  MnTownshipCensusUnit,
   MnTownshipFilingNotice,
   NyFireDistrictNotice,
   NyVillageNotice,
@@ -175,7 +179,7 @@ export const PA_WEEKLY_VACANCY_QUERIES: readonly {
   },
 ]);
 
-/** Checked seasonal Column queries covering WI incumbents/caucus, NY fire/villages, MO, and ID. */
+/** Checked seasonal Column queries covering WI, NY, MO, MN, and ID. */
 export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze([
   {
     id: 'wi-type-a-incumbents',
@@ -226,6 +230,22 @@ export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze
     season: '20 Nov to 5 Jan',
   },
   {
+    id: 'mn-township-candidacy',
+    words: 'township candidacy',
+    stateName: 'Minnesota',
+    stateCode: 'MN',
+    purpose: 'full Minnesota March township filing notices (seats up, terms, filing window)',
+    season: '1 Dec to 15 Jan',
+  },
+  {
+    id: 'mn-township-filing',
+    words: 'township filing',
+    stateName: 'Minnesota',
+    stateCode: 'MN',
+    purpose: 'full Minnesota March township filing notices without the word candidacy',
+    season: '1 Dec to 15 Jan',
+  },
+  {
     id: 'id-election-calendar',
     words: 'election calendar',
     stateName: 'Idaho',
@@ -234,6 +254,11 @@ export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze
     season: 'Nov to Jan',
   },
 ]);
+
+/** Returns the standard Minnesota township Column queries (`mn-township-candidacy` and `mn-township-filing`). */
+export function buildMnTownshipColumnQueries(): readonly ColumnQuerySpec[] {
+  return COLUMN_STANDARD_QUERIES.filter((query) => query.stateCode === 'MN');
+}
 
 export type ColumnSearchBody = {
   readonly search: string;
@@ -1149,5 +1174,221 @@ export function processPortalNoticeBatch(
       officialRecords,
       countyElectionHolders: countyElectionHolders.length,
     },
+  };
+}
+
+export type MnTownshipFilingRunResult = {
+  readonly ok: boolean;
+  readonly targetElectionYear: number;
+  readonly queriesRun: number;
+  readonly queriesSucceeded: number;
+  readonly rawFetched: number;
+  readonly uniqueRaw: number;
+  readonly parsed: number;
+  readonly matched: readonly MatchedMnTownshipFilingNotice[];
+  readonly missingCounty: number;
+  readonly unmatched: number;
+  readonly piiTokensStripped: number;
+  readonly storageKey: string;
+};
+
+const MnTownshipStoredNoticeSchema = z.strictObject({
+  census_id: z.string().min(1),
+  township_name: z.string().min(1).max(200),
+  county: z.string().min(1).max(100),
+  election_date: z.iso.date(),
+  filing_open_date: z.iso.date().nullable(),
+  filing_close_date: z.iso.date().nullable(),
+  printed_dates_match_statute: z.boolean(),
+  seats: z.array(
+    z.strictObject({
+      office: z.enum(['Supervisor', 'Clerk', 'Treasurer', 'Clerk-Treasurer']),
+      seat_count: z.int().min(1),
+      seat_label: z.string().max(40).nullable(),
+      term_years: z.int().min(1).max(6).nullable(),
+      is_short_term: z.boolean(),
+    }),
+  ),
+  place_to_file: z.string().max(100).nullable(),
+  published_date: z.iso.date().nullable(),
+  source_url: z.string().max(1000).nullable(),
+});
+
+const MnTownshipStoredStateSchema = z.strictObject({
+  version: z.literal(1),
+  target_election_year: z.int().min(2024).max(2100),
+  read_on: z.iso.date(),
+  rows: z.array(MnTownshipStoredNoticeSchema).max(3000),
+});
+
+/** Converts a Census Governments listing row into a Minnesota township matching unit. */
+export function censusListingRowToMnTownshipUnit(
+  row: ParsedListingRow,
+): MnTownshipCensusUnit | null {
+  if (row.state !== 'MN' && row.fips_state !== '27') return null;
+  if (!row.active || row.tab !== 'General Purpose') return null;
+  const upperType = (row.unit_type ?? '').toUpperCase();
+  const upperName = row.unit_name.toUpperCase();
+  if (!/TOWNSHIP/u.test(upperType) && !/\bTOWNSHIP\b/u.test(upperName)) return null;
+  const county = row.county_area_name?.trim() ?? '';
+  if (county === '') return null;
+  return {
+    censusId: `census:${row.pid6}`,
+    name: row.unit_name,
+    county,
+  };
+}
+
+/** Bucket key storing sanitized Minnesota township filing notices for `year`. */
+export function mnTownshipFilingNoticesKey(year: number): string {
+  return `pipeline-state/notices/mn-township-filings-${String(year)}.json`;
+}
+
+/**
+ * Fetches full-text Minnesota township filing notices from the Column feed (`mn-township-candidacy`
+ * and `mn-township-filing`), extracts seats and filing dates while stripping clerk PII in memory,
+ * matches strictly on `(township, county)` together, and persists sanitized rows without removing
+ * prior rows on a failed read.
+ */
+export async function runMnTownshipFilingNotices(
+  deps: { readonly fetcher: Fetcher; readonly bucket: DataBucket },
+  options: {
+    readonly censusUnits: readonly MnTownshipCensusUnit[];
+    readonly targetElectionYear?: number;
+    readonly today: string;
+    readonly since?: string;
+    readonly dryRun?: boolean;
+  },
+): Promise<MnTownshipFilingRunResult> {
+  const targetElectionYear = options.targetElectionYear ?? Number(options.today.slice(0, 4));
+  const sinceIso = options.since ?? `${String(targetElectionYear - 1)}-11-15`;
+  const startMs = Date.parse(`${sinceIso}T00:00:00.000Z`);
+  const endMs = Date.parse(`${options.today}T23:59:59.999Z`);
+  const queries = buildMnTownshipColumnQueries();
+  const storageKey = mnTownshipFilingNoticesKey(targetElectionYear);
+
+  let queriesSucceeded = 0;
+  let rawFetched = 0;
+  const deduped = new Map<string, NormalizedPortalNotice>();
+
+  for (const query of queries) {
+    const res = await fetchColumnNotices(deps, {
+      words: query.words,
+      stateName: query.stateName,
+      startMs,
+      endMs,
+      stateCode: 'MN',
+    });
+    if (!res.ok) continue;
+    queriesSucceeded += 1;
+    rawFetched += res.notices.length;
+    for (const notice of res.notices) {
+      const key =
+        notice.noticeId ??
+        `${notice.newspaper ?? ''}|${notice.publishedDate ?? ''}|${notice.body.slice(0, 120)}`;
+      const existing = deduped.get(key);
+      if (existing === undefined || notice.body.length > existing.body.length) {
+        deduped.set(key, notice);
+      }
+    }
+  }
+
+  let parsedCount = 0;
+  let missingCounty = 0;
+  let unmatched = 0;
+  let piiTokensStripped = 0;
+  const matchedByUnit = new Map<string, MatchedMnTownshipFilingNotice>();
+
+  for (const notice of deduped.values()) {
+    const parsed = extractMnTownshipFilingNotice(
+      {
+        noticeId: notice.noticeId ?? null,
+        newspaper: notice.newspaper,
+        countyHint: notice.county ?? null,
+        publishedDate: notice.publishedDate ?? null,
+        text: notice.body,
+        sourceUrl: notice.url ?? null,
+      },
+      { targetElectionYear },
+    );
+    if (parsed === null) continue;
+    parsedCount += 1;
+    piiTokensStripped += parsed.piiTokensStripped;
+    const matched = matchMnTownshipFilingNotice(parsed, options.censusUnits);
+    if (!matched.matched) {
+      if (matched.reason === 'missing_county_disambiguation') missingCounty += 1;
+      else unmatched += 1;
+      continue;
+    }
+    const existing = matchedByUnit.get(matched.unit.censusId);
+    if (existing === undefined || matched.notice.seats.length > existing.notice.seats.length) {
+      matchedByUnit.set(matched.unit.censusId, matched);
+    }
+  }
+
+  const matchedList = [...matchedByUnit.values()].sort((a, b) =>
+    a.unit.censusId.localeCompare(b.unit.censusId),
+  );
+
+  if (options.dryRun !== true && queriesSucceeded > 0 && matchedList.length > 0) {
+    const prior = await deps.bucket.getJson(storageKey, MnTownshipStoredStateSchema);
+    const merged = new Map<string, z.infer<typeof MnTownshipStoredNoticeSchema>>(
+      (prior?.rows ?? []).map((row) => [row.census_id, row]),
+    );
+    for (const item of matchedList) {
+      const safePlace =
+        item.notice.placeToFile !== null && !looksPersonal(item.notice.placeToFile)
+          ? item.notice.placeToFile
+          : null;
+      const safeUrl =
+        item.notice.sourceUrl !== null && !looksPersonal(item.notice.sourceUrl)
+          ? item.notice.sourceUrl
+          : null;
+      merged.set(item.unit.censusId, {
+        census_id: item.unit.censusId,
+        township_name: item.unit.name,
+        county: item.unit.county,
+        election_date: item.notice.electionDate ?? item.notice.statutoryElectionDate,
+        filing_open_date: item.notice.filingOpenDate,
+        filing_close_date: item.notice.filingCloseDate,
+        printed_dates_match_statute: item.notice.printedDatesMatchStatute,
+        seats: item.notice.seats.map((seat) => ({
+          office: seat.office,
+          seat_count: seat.seatCount,
+          seat_label: seat.seatLabel,
+          term_years: seat.termYears,
+          is_short_term: seat.isShortTerm,
+        })),
+        place_to_file: safePlace,
+        published_date: item.notice.publishedDate,
+        source_url: safeUrl,
+      });
+    }
+    const rows = [...merged.values()].sort((a, b) => a.census_id.localeCompare(b.census_id));
+    await deps.bucket.putJson(
+      storageKey,
+      {
+        version: 1 as const,
+        target_election_year: targetElectionYear,
+        read_on: options.today,
+        rows,
+      },
+      MnTownshipStoredStateSchema,
+    );
+  }
+
+  return {
+    ok: queriesSucceeded > 0,
+    targetElectionYear,
+    queriesRun: queries.length,
+    queriesSucceeded,
+    rawFetched,
+    uniqueRaw: deduped.size,
+    parsed: parsedCount,
+    matched: matchedList,
+    missingCounty,
+    unmatched,
+    piiTokensStripped,
+    storageKey,
   };
 }

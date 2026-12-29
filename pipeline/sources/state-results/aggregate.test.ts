@@ -370,13 +370,15 @@ describe('tallyToResult', () => {
       ['Third', 230],
     ]);
 
-    // TX, GA, LA, MS cities and Collierville TN hold the leader when under 50%.
+    // TX, GA, LA, MS cities, Collierville TN, and Idaho runoff-ordinance cities (Idaho Falls, Pocatello) hold the leader when under 50%.
     for (const [slug, officeTypeId] of [
       ['tx-el-paso-city-representative-district-6', 'city-council'],
       ['ga-atlanta-city-mayor', 'mayor'],
       ['la-baton-rouge-city-council-district-1', 'city-council'],
       ['ms-jackson-city-mayor', 'mayor'],
       ['tn-collierville-town-alderman-position-1', 'city-council'],
+      ['id-idaho-falls-city-mayor', 'mayor'],
+      ['id-pocatello-city-mayor', 'mayor'],
     ] as const) {
       expect(isCityMajorityRunoffOffice(slug, officeTypeId), slug).toBe(true);
       const held = row(
@@ -1045,7 +1047,8 @@ describe('resolveContestMagnitude', () => {
       }),
     ).toBe(2);
 
-    // Stand-in 1-seat count (`seatCountKnown: false` or placeholder) is not treated as a known 1.
+    // Stand-in 1-seat count (`seatCountKnown: false` or placeholder) is not treated as a known 1,
+    // and never clamps an explicit multi-seat vote-for magnitude from an official results export.
     expect(
       resolveContestMagnitude({
         tally: { contestName: 'City Council', magnitude: null },
@@ -1054,6 +1057,14 @@ describe('resolveContestMagnitude', () => {
         seatCountKnown: false,
       }),
     ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Park Board Member', magnitude: 3 },
+        seatsUpNext: null,
+        officeSeats: 1,
+        seatCountKnown: false,
+      }),
+    ).toBe(3);
     expect(
       resolveContestMagnitude({
         tally: { contestName: 'City Council', magnitude: null },

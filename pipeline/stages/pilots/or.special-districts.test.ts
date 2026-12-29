@@ -284,7 +284,10 @@ describe('Oregon special districts', () => {
       [
         'peoples-utility-district',
         true,
-        [['public-power-board', 5, 4, 'or_district_general_even', 'or_district_pud']],
+        [
+          ['public-power-board', 5, 4, 'or_district_general_even', 'or_district_pud'],
+          ['public-power-board', null, 4, 'or_district_general_even', 'or_district_pud'],
+        ],
       ],
       [
         'transportation-district',
@@ -346,7 +349,7 @@ describe('Oregon special districts', () => {
       'cemetery-maintenance-district active': 65,
       'county-service-district active': 3,
       'district-improvement-company active': 14,
-      'domestic-water-supply-district active': 109,
+      'domestic-water-supply-district active': 108,
       'drainage-district active': 36,
       'health-district active': 30,
       'housing-authority active': 18,
@@ -359,7 +362,7 @@ describe('Oregon special districts', () => {
       'metropolitan-service-district active': 1,
       'none active': 11,
       'park-and-recreation-district active': 54,
-      'peoples-utility-district active': 11,
+      'peoples-utility-district active': 12,
       'port active': 22,
       'port-of-portland active': 1,
       'road-assessment-district active': 4,

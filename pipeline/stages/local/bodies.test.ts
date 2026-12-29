@@ -1936,6 +1936,73 @@ describe('post-election undated-page guard', () => {
         today: '2027-01-05',
       }),
     ).toBe(false);
+
+    // Michigan school boards require a post-January-meeting text change or a printed term past 2026,
+    // even when no pre-handover baseline was captured yet.
+    const miSchoolTermStart: RecentOfficeTermStart = {
+      electionDate: '2026-11-03',
+      termStartsOn: '2027-01-01',
+      enforcedOn: '2027-01-01',
+      changeAfter: '2027-01-11',
+      requirePostMeetingChangeOrTerm: true,
+    };
+    const miMemberUndated = {
+      name: {
+        full: 'Morgan Linden',
+        first: 'Morgan',
+        middle: null,
+        last: 'Linden',
+        suffix: null,
+        nickname: null,
+      },
+      termEnd: null,
+    };
+    // First-time read on Jan 12 with no change proof and no printed term -> HELD
+    expect(
+      shouldHoldPostElectionPageMember({
+        member: miMemberUndated,
+        page: { url: quietUrl, html: quietHtml, checkedAt: '2027-01-12T06:00:00.000Z' },
+        recentTermStart: miSchoolTermStart,
+        today: '2027-01-12',
+      }),
+    ).toBe(true);
+    // Page changed before Jan 11 (e.g. Jan 3) -> still HELD until after the January meeting
+    expect(
+      shouldHoldPostElectionPageMember({
+        member: miMemberUndated,
+        page: {
+          url: quietUrl,
+          html: quietHtml,
+          checkedAt: '2027-01-12T06:00:00.000Z',
+          lastChangedAt: '2027-01-03T06:00:00.000Z',
+        },
+        recentTermStart: miSchoolTermStart,
+        today: '2027-01-12',
+      }),
+    ).toBe(true);
+    // Page changed on/after Jan 11 -> LOADS
+    expect(
+      shouldHoldPostElectionPageMember({
+        member: miMemberUndated,
+        page: {
+          url: quietUrl,
+          html: quietHtml,
+          checkedAt: '2027-01-15T06:00:00.000Z',
+          lastChangedAt: '2027-01-12T06:00:00.000Z',
+        },
+        recentTermStart: miSchoolTermStart,
+        today: '2027-01-15',
+      }),
+    ).toBe(false);
+    // Printed term past 2026 (e.g. 2028) -> LOADS even without a page change
+    expect(
+      shouldHoldPostElectionPageMember({
+        member: { ...miMemberUndated, termEnd: '2028' },
+        page: { url: quietUrl, html: quietHtml, checkedAt: '2027-01-12T06:00:00.000Z' },
+        recentTermStart: miSchoolTermStart,
+        today: '2027-01-12',
+      }),
+    ).toBe(false);
   });
 
   it('wires priorIndex snapshots through readBodyPages so unchanged vs changed pages flow into bodyFacts', async () => {

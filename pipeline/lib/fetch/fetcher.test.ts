@@ -945,16 +945,53 @@ describe('a long Retry-After on a crawl request (D-884)', () => {
     expect(transport.pages()).toHaveLength(2);
   });
 
-  it('a dataset request still waits out a long Retry-After', async () => {
-    let calls = 0;
-    const { fetcher, clock } = await makeFetcher({
-      handler: site(() => {
-        calls += 1;
-        return calls === 1 ? { status: 503, headers: { 'retry-after': '120' } } : ok();
-      }),
+  it('a non-crawl request with a long Retry-After rests the busy host for the whole run without sleeping', async () => {
+    const { fetcher, transport, clock } = await makeFetcher({
+      handler: site(() => ({ status: 503, headers: { 'retry-after': '300' } })),
     });
-    expect((await fetcher.fetch({ url: PAGE, class: 'dataset' })).kind).toBe('ok');
-    expect(clock.sleeps.filter((ms) => ms > MIN_GAP_MS)).toEqual([120_000]);
+    expect(await fetcher.fetch({ url: PAGE, class: 'adapter' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+    expect(transport.pages()).toHaveLength(1);
+    expect(clock.sleeps.filter((ms) => ms > MIN_GAP_MS)).toEqual([]);
+
+    // Later adapter (forms guard) and dataset (snapshot list) requests skip the host for this run.
+    clock.set(clock.now() + 600_000);
+    expect(await fetcher.fetch({ url: `https://${HOST}/form-2.pdf`, class: 'adapter' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+    expect(await fetcher.fetch({ url: `https://${HOST}/list.csv`, class: 'dataset' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+    expect(transport.pages()).toHaveLength(1);
+  });
+
+  it('a host whose 503 retries are spent rests for the remainder of the run across forms and lists', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(() => ({ status: 503 })),
+    });
+    // First form spends one series of tries (initial + 3 retries = 4 requests).
+    expect(await fetcher.fetch({ url: `https://${HOST}/form-1.pdf`, class: 'adapter' })).toEqual({
+      kind: 'error',
+      status: 503,
+      reason: 'http_status',
+    });
+    expect(transport.pages()).toHaveLength(4);
+    expect(fetcher.stoppedHosts()).toEqual([]);
+
+    // Remaining forms and snapshot lists rest the host immediately with zero additional hits.
+    expect(await fetcher.fetch({ url: `https://${HOST}/form-2.pdf`, class: 'adapter' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+    expect(await fetcher.fetch({ url: `https://${HOST}/roster.csv`, class: 'dataset' })).toEqual({
+      kind: 'disallowed',
+      reason: 'retry_later',
+    });
+    expect(transport.pages()).toHaveLength(4);
   });
 
   it('a crawl request still retries after a short Retry-After', async () => {

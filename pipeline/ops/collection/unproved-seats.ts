@@ -68,6 +68,8 @@ export const UnprovedSeatReportSchema = z.strictObject({
     plannedStopSeats: z.int().nonnegative(),
     unprovedSeats: z.int().nonnegative(),
     alarmOffices: z.int().nonnegative(),
+    unknownTermStartOffices: z.int().nonnegative().optional(),
+    unknownTermStartSeats: z.int().nonnegative().optional(),
   }),
   byState: z.array(UnprovedGroupCountSchema),
   byOfficeType: z.array(UnprovedGroupCountSchema),
@@ -154,7 +156,11 @@ function toSortedGroups(
 export function evaluateUnprovedSeats(
   seats: readonly MonitoredSeat[],
   day: string,
-  options: { readonly thresholdDays?: number } = {},
+  options: {
+    readonly thresholdDays?: number;
+    readonly unknownTermStartOffices?: number;
+    readonly unknownTermStartSeats?: number;
+  } = {},
 ): UnprovedSeatReport {
   IsoDateSchema.parse(day);
   const thresholdDays = options.thresholdDays ?? DEFAULT_UNPROVED_THRESHOLD_DAYS;
@@ -312,6 +318,12 @@ export function evaluateUnprovedSeats(
       plannedStopSeats: totalPlannedStop,
       unprovedSeats: totalUnproved,
       alarmOffices: alarms.length,
+      ...(options.unknownTermStartOffices !== undefined
+        ? { unknownTermStartOffices: options.unknownTermStartOffices }
+        : {}),
+      ...(options.unknownTermStartSeats !== undefined
+        ? { unknownTermStartSeats: options.unknownTermStartSeats }
+        : {}),
     },
     byState: toSortedGroups(byState),
     byOfficeType: toSortedGroups(byOfficeType),
@@ -322,13 +334,18 @@ export function evaluateUnprovedSeats(
 /** Formats the unproved-seat alarm summary as Markdown lines for the daily operations report. */
 export function unprovedSeatLines(report: UnprovedSeatReport, maxStates = 15): string[] {
   const { totals } = report;
-  if (totals.monitoredSeats === 0) return [];
+  const unknownOffices = totals.unknownTermStartOffices ?? 0;
+  const unknownSeats = totals.unknownTermStartSeats ?? 0;
+  if (totals.monitoredSeats === 0 && unknownOffices === 0) return [];
   const fmt = (n: number) => n.toLocaleString('en-US');
   const lines = [
     '',
     `### Post-term-start unproved seats (> ${String(report.thresholdDays)} days after start, as of ${report.day})`,
     '',
-    `Monitored: ${fmt(totals.monitoredSeats)} seats across ${fmt(totals.monitoredOffices)} offices. Proved post-start: ${fmt(totals.provedSeats)}. In grace window: ${fmt(totals.inGraceWindowSeats)}. Planned reader pauses: ${fmt(totals.plannedStopSeats)}. **Unproved alarms: ${fmt(totals.unprovedSeats)} seats across ${fmt(totals.alarmOffices)} offices.**`,
+    `Monitored: ${fmt(totals.monitoredSeats)} seats across ${fmt(totals.monitoredOffices)} offices. Proved post-start: ${fmt(totals.provedSeats)}. In grace window: ${fmt(totals.inGraceWindowSeats)}. Planned reader pauses: ${fmt(totals.plannedStopSeats)}. **Unproved alarms: ${fmt(totals.unprovedSeats)} seats across ${fmt(totals.alarmOffices)} offices.**` +
+      (unknownOffices > 0
+        ? ` Counted apart without a known term start date: ${fmt(unknownSeats)} seats across ${fmt(unknownOffices)} offices (never guessed).`
+        : ''),
   ];
 
   const flaggedStates = report.byState.filter((g) => g.unprovedSeats > 0).slice(0, maxStates);

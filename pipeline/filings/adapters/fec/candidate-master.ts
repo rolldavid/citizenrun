@@ -12,7 +12,7 @@ import type {
   RawSnapshot,
 } from '../../types.ts';
 import { bulkLines } from './bulk-zip.ts';
-import { bulkZipUrl, downloadCycleZip } from './bulk-fetch.ts';
+import { bulkZipUrl, downloadCycleZip, storedBody } from './bulk-fetch.ts';
 import { parseCycle, runCycle } from './cycle.ts';
 import { LOADED_STATES, byteOrder, fecCandidateRow, sameCandidacy } from './row.ts';
 import { fecParty } from './status-map.ts';
@@ -201,14 +201,76 @@ export function candidateIndex(
 }
 
 /**
+ * True when a newly downloaded cycle candidate master would abruptly drop an existing cycle roster
+ * (e.g. an empty or almost-empty early file when switching from the prior period's file).
+ */
+export function shouldHoldEarlyCycleMaster(input: {
+  readonly previousUrl: string;
+  readonly currentUrl: string;
+  readonly cycle: number;
+  readonly previousCandidates: number;
+  readonly currentCandidates: number;
+}): boolean {
+  if (input.previousCandidates <= 0) return false;
+  if (input.currentCandidates === 0) return true;
+  const switchedToNewCycleFile =
+    input.previousUrl === bulkZipUrl('cn', input.cycle - 2) &&
+    input.currentUrl === bulkZipUrl('cn', input.cycle);
+  if (switchedToNewCycleFile && input.currentCandidates * 2 < input.previousCandidates) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * The fetch of the candidate master: the run's cycle file, or the current period's while the
- * cycle's is not posted, downloaded with the stored validators.
+ * cycle's is not posted, downloaded with the stored validators. Holds removals when an early
+ * cycle file is empty or drops over half of the prior cycle roster so existing registrations are
+ * preserved.
  */
 export async function fetchCandidateMaster(ctx: AdapterContext): Promise<RawSnapshot | null> {
-  return downloadCycleZip(ctx.run, {
+  const cycle = runCycle(ctx.run.now);
+  const snapshot = await downloadCycleZip(ctx.run, {
     source: FEC_SOURCE_ID,
     prefix: 'cn',
-    cycle: runCycle(ctx.run.now),
+    cycle,
     previous: ctx.previous,
   });
+  if (snapshot === null || ctx.previous === null) {
+    return snapshot;
+  }
+  const previousBytes = await storedBody(ctx.run.bucket, ctx.previous.rawKey);
+  const currentBytes = await storedBody(ctx.run.bucket, snapshot.bodyKey);
+  if (previousBytes === null || currentBytes === null) {
+    return snapshot;
+  }
+  let previousCandidates: number;
+  let currentCandidates: number;
+  try {
+    previousCandidates = candidateIndex(readCandidateMaster(previousBytes), cycle).size;
+    currentCandidates = candidateIndex(readCandidateMaster(currentBytes), cycle).size;
+  } catch (error) {
+    if (error instanceof FilingFormatError) {
+      return snapshot;
+    }
+    throw error;
+  }
+  if (
+    shouldHoldEarlyCycleMaster({
+      previousUrl: ctx.previous.url,
+      currentUrl: snapshot.url,
+      cycle,
+      previousCandidates,
+      currentCandidates,
+    })
+  ) {
+    ctx.run.log.warn('fec.early_cycle_file_held', {
+      cycle,
+      previousCandidates,
+      currentCandidates,
+      holdDays: 1,
+    });
+    return null;
+  }
+  return snapshot;
 }
