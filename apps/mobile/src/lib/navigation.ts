@@ -333,6 +333,21 @@ export function dismissTo(path: string): void {
   request('dismissTo', path);
 }
 
+// The page a session ended on, until the router has left it.
+let leftPath: string | null = null;
+
+/** Opens Home for a person whose session ends here. Nobody is asked to sign in for the page they leave. */
+export function leaveForHome(): void {
+  leftPath = currentPath();
+  replaceWith('/');
+}
+
+/** Whether the app still shows the page `leaveForHome` is leaving: the router goes a moment later. */
+export function isLeaving(path: string): boolean {
+  if (path === '/' || path !== leftPath) leftPath = null;
+  return leftPath !== null;
+}
+
 // SCR-office-slug-run: the office path under the plan while the plan is a sheet. Memory only.
 let sheetOver: string | null = null;
 
@@ -633,6 +648,7 @@ export function useFeedOriginReporter(path: string): {
  */
 export function resetNavigationState(): void {
   sheetOver = null;
+  leftPath = null;
   pendingOrigin = null;
   revealShowing = false;
   searchFocusRequested = false;

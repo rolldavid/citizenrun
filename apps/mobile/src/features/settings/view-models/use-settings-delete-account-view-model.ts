@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useReauth } from '@/features/auth';
 import { readMeFromCache, useMe } from '@/features/system';
-import { clearRememberedNext, replaceWith } from '@/lib/navigation';
+import { clearRememberedNext, leaveForHome } from '@/lib/navigation';
 import { setSessionEnding, setSessionPresence } from '@/lib/session-state';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
@@ -65,7 +65,7 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
       setSessionPresence('absent');
       clearRememberedNext();
       const cleared = session.endLocal('account_deleted');
-      replaceWith('/');
+      leaveForHome();
       await cleared;
       setSessionEnding(false);
     })();

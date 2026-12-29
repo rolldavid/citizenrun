@@ -22,7 +22,7 @@ import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, routerModule, setRoute } from '@/test/router-mock';
 import { FIXTURE_POSTER_OFFICE } from '@/ui/components/__fixtures__/feed-items';
 
 import RootLayout from '../../../../app/_layout';
@@ -163,6 +163,30 @@ it('starts every kept screen new once a person has logged out, and for the next 
   expect(kept().value).toBe('');
   await signIn(SECOND);
   expect(kept().value).toBe('');
+});
+
+it('goes Home and nowhere else, though the router takes a moment to leave the page', async () => {
+  act(() => {
+    setRoute('/settings');
+  });
+  await renderRoot();
+  await seen(FIRST);
+  // The router keeps what it is asked for and goes there after the app has drawn again.
+  const asked: string[] = [];
+  const router = vi.spyOn(routerModule.router, 'replace').mockImplementation((path) => {
+    asked.push(path);
+  });
+  await act(logout);
+  expect(asked).toEqual(['/']);
+  router.mockRestore();
+  act(() => {
+    setRoute('/');
+  });
+  // From here on a page that needs an account asks for one again.
+  act(() => {
+    setRoute('/settings');
+  });
+  expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fsettings' });
 });
 
 it('starts them new where another person signs in while one is still here', async () => {
