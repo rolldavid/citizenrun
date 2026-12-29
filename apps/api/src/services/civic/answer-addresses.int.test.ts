@@ -38,6 +38,7 @@ import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import type { z } from 'zod';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { addNoVoteColumn } from '../../testing/no-vote-column.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { loadPersonDetail } from '../people/get-person.ts';
 import { resetRecordContextCache } from '../records/context.ts';
@@ -671,11 +672,7 @@ const SHAPES = { office: OfficeDetailSchema, person: PersonDetailSchema } as con
 
 describe('the addresses of an office answer and a person answer', () => {
   it('are sent where they are clean, and never where they hold personal data', async () => {
-    // The proof of a race without a vote, which the answers read and no migration has made yet.
-    await db.execute(sql`alter table results add column if not exists no_vote jsonb`);
-    onTestFinished(async () => {
-      await db.execute(sql`alter table results drop column no_vote`);
-    });
+    onTestFinished(await addNoVoteColumn(db));
     const made = await world();
     const clean = await answers(made);
     for (const kind of ['office', 'person'] as const) {

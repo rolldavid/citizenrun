@@ -73,6 +73,14 @@ describe('the statement of a share', () => {
       values: { winner: null },
     });
   });
+
+  it('says of a race with one name whether the votes bear out that nobody else ran', () => {
+    const only = [{ ...candidate('Fixture One', true), votes: 900 }];
+    const alone = (totalVotes: number): ResultView =>
+      result({ contested: false, winnerVotes: 900, totalVotes, candidates: only });
+    expect(resultStatement(ONE_SEAT, alone(900)).values).toMatchObject({ nobodyElseRan: true });
+    expect(resultStatement(ONE_SEAT, alone(940)).values).toMatchObject({ nobodyElseRan: false });
+  });
 });
 
 describe('whether a result was corrected', () => {

@@ -295,6 +295,26 @@ describe('the office facts', () => {
     ).toContain('Ada Fixture, Bo Fixture');
   });
 
+  it('says why the next vote has no date, with the law, as the app does', () => {
+    const url = 'https://legislature.example/statutes/33.30';
+    const window = { reason: 'window' as const, from: '05-22', to: '09-08' };
+    const proof = { ...fixtureProof('high'), sourceUrl: url };
+    expect(
+      fact('Next vote', {
+        filingStatus: 'no_election',
+        upcomingElections: [],
+        noDate: window,
+        fieldMeta: { noDate: proof },
+      }),
+    ).toBe(
+      'Yearly election, usually between May 22 and September 8 ' +
+        `<a class="os-hero__source" href="${url}" rel="nofollow noopener noreferrer">legislature.example</a>`,
+    );
+    expect(fact('Next vote', { upcomingElections: [], noDate: window, fieldMeta: {} })).toBe(
+      'Yearly election, usually between May 22 and September 8',
+    );
+  });
+
   it('says that the next vote is not known yet, whatever the status is', () => {
     expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('not known yet');
     expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');
@@ -537,7 +557,11 @@ describe('the office facts', () => {
     expect(rest).toContain('<li>Runner 32, filed</li></ul></details>');
     expect(said(20, 20)).not.toContain('<details');
     // More than the page reads, or one it cannot read: counted, and not named.
-    expect(said(32, 40)).toContain('</details><span class="os-hero__group">And 8 more</span>');
+    // The page read fewer than there are: 20 it names, 12 in the list below and 8 more are the 40.
+    const cut = said(32, 40);
+    expect(cut).toContain('<summary>The next 12 of 40</summary>');
+    expect(cut.split('</summary>')[1]?.match(/<li>/gu)).toHaveLength(12);
+    expect(cut).toContain('</details><span class="os-hero__group">And 8 more</span>');
     expect(said(19, 20)).toMatch(/<\/ul><span class="os-hero__group">And 1 more<\/span>$/u);
   });
 

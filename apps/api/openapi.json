@@ -12140,6 +12140,9 @@
               },
               "filingDeadline": {
                 "$ref": "#/components/schemas/FieldMeta"
+              },
+              "noDate": {
+                "$ref": "#/components/schemas/FieldMeta"
               }
             }
           },
@@ -13266,6 +13269,40 @@
             },
             "minItems": 1
           },
+          "noDate": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "set_locally",
+                  "window",
+                  "year_unknown",
+                  "part_unknown"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "reason",
+              "from",
+              "to"
+            ]
+          },
           "incomingWinners": {
             "type": [
               "object",
@@ -13702,6 +13739,7 @@
           "pastHolders",
           "holdersNotKnown",
           "unnamedSeats",
+          "noDate",
           "incomingWinners",
           "lastBallot",
           "payYears",
@@ -13789,6 +13827,9 @@
               "boolean",
               "null"
             ]
+          },
+          "nobodyElseRan": {
+            "type": "boolean"
           },
           "certified": {
             "type": "boolean"
@@ -13891,6 +13932,7 @@
           "marginVotes",
           "marginPoints",
           "contested",
+          "nobodyElseRan",
           "certified",
           "sourceUrl",
           "checkedAt",
@@ -14681,6 +14723,9 @@
                   "year": {
                     "type": "integer"
                   },
+                  "nobodyElseRan": {
+                    "type": "boolean"
+                  },
                   "certified": {
                     "type": "boolean"
                   }
@@ -14688,6 +14733,7 @@
                 "required": [
                   "kind",
                   "year",
+                  "nobodyElseRan",
                   "certified"
                 ]
               },
@@ -22205,6 +22251,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "nobodyElseRan": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -22212,7 +22261,8 @@
                   "place",
                   "electionDate",
                   "certified",
-                  "winner"
+                  "winner",
+                  "nobodyElseRan"
                 ]
               }
             },

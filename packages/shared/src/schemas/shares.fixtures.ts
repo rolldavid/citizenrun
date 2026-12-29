@@ -744,7 +744,8 @@ export const sharedFixtures = {
     subject: COUNTY_SUBJECT,
     statement: {
       template: 'share.result_unopposed',
-      values: { ...RESULT_VALUES, certified: true, winner: null },
+      // The names are not on file, and the winner's votes are not all of them.
+      values: { ...RESULT_VALUES, certified: true, winner: null, nobodyElseRan: false },
     },
     details: {
       office: resultOffice,

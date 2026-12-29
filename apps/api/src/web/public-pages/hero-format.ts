@@ -15,6 +15,7 @@ import {
   incomingDayText,
   isAbout,
   localDateTimeIn,
+  noDateText,
   officePlace,
   partyLabel,
   payMinimum,
@@ -130,6 +131,19 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
   return parts.join(' ');
 }
 
+/** Why the next vote has no date, with the law or the source that proves it, or that it is not known. */
+function noDateFact(detail: OfficeDetail, t: TFunction): string {
+  const why = noDateText(detail, t, LOCALE);
+  if (why === null) {
+    return escapeHtml(t('common:notKnownYet'));
+  }
+  const url = detail.fieldMeta.noDate?.sourceUrl ?? null;
+  const domain = url === null ? null : sourceDomain(url);
+  return url === null || domain === null
+    ? escapeHtml(why.line)
+    : `${escapeHtml(why.line)} ${heroLink(url, domain, 'os-hero__source')}`;
+}
+
 /** The next vote, where one is looked for: its kind and day, the same rule and words as the app's page, with its source. */
 function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factNextVote');
@@ -138,9 +152,7 @@ function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFac
   const [vote] = votes;
   if (vote === undefined) {
     // No day is looked for where none is to come: the deadline's fact says why.
-    return noDeadlineText(detail, t) === null
-      ? [{ term, definition: escapeHtml(t('common:notKnownYet')) }]
-      : [];
+    return noDeadlineText(detail, t) === null ? [{ term, definition: noDateFact(detail, t) }] : [];
   }
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;
@@ -473,10 +485,12 @@ function candidatesFact(
   const rest = candidates.slice(FIRST_CANDIDATES);
   const parts = [candidateGroups(candidates.slice(0, FIRST_CANDIDATES), detail, t)];
   if (rest.length > 0) {
-    const summary = t('office:publicPage.candidatesRest', {
-      rest: formatNumber(total - FIRST_CANDIDATES, LOCALE),
-      total: formatNumber(total, LOCALE),
-    });
+    // The number of the names below it: they are the others only where the page read everyone.
+    const count = { rest: formatNumber(rest.length, LOCALE), total: formatNumber(total, LOCALE) };
+    const summary =
+      total > candidates.length
+        ? t('office:publicPage.candidatesNext', count)
+        : t('office:publicPage.candidatesRest', count);
     parts.push(
       `<details class="os-hero__more"><summary>${escapeHtml(summary)}</summary>${candidateGroups(rest, detail, t)}</details>`,
     );

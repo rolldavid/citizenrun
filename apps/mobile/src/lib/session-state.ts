@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { links } from '@/platform/links';
+import { session } from '@/platform/session';
 import type { SessionPresence } from '@/platform/session';
 
 const DEFAULT_PRESENCE: SessionPresence = 'unknown';
@@ -96,4 +97,9 @@ export function resetSessionPresence(): void {
   ending = false;
   setSessionCheckFailed(false);
   setSessionPresence(DEFAULT_PRESENCE);
+}
+
+/** Whether this is the app on a phone, which can reach the phone's calendar. The website cannot. */
+export function isPhoneApp(): boolean {
+  return session.credential === 'bearer';
 }

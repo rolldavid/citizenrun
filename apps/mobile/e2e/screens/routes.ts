@@ -4068,6 +4068,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-no-date-window',
+    path: '/dev/screens/office-slug/officeNoDateWindow',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-placeholder',
     path: '/dev/screens/office-slug/officePlaceholder',
     auth: 'none',
@@ -4583,6 +4588,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-calendar-blocked',
     path: '/dev/screens/office-slug-run/runPlanCalendarBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-partial',
+    path: '/dev/screens/office-slug-run/runPlanCalendarPartial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-unchecked',
+    path: '/dev/screens/office-slug-run/runPlanCalendarUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-changed',
+    path: '/dev/screens/office-slug-run/runPlanCalendarChanged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-already',
+    path: '/dev/screens/office-slug-run/runPlanCalendarAlready',
     auth: 'none',
   },
   {

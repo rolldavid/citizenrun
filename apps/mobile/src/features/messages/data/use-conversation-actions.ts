@@ -1,4 +1,4 @@
-import type { ConversationView } from '@citizenrun/shared';
+import type { ConversationView, MessageView } from '@citizenrun/shared';
 import {
   acceptConversation,
   declineConversation,
@@ -8,10 +8,16 @@ import {
   updateConversation,
 } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
-import type { QueryClient, QueryKey } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { liveSocket } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import {
+  refreshConversation,
+  refreshConversationLists,
+  refreshThread,
+} from '@/lib/realtime/refresh';
 
 import { invalidateConversationLists } from './use-send-message';
 
@@ -31,8 +37,43 @@ function invalidate(client: QueryClient, queryKey: QueryKey): void {
   void client.invalidateQueries({ queryKey, refetchType: 'active' });
 }
 
-function invalidateMessages(client: QueryClient, conversationId: string): void {
-  for (const queryKey of liveKeys.messages(conversationId)) invalidate(client, queryKey);
+function markStale(client: QueryClient, queryKey: QueryKey): void {
+  void client.invalidateQueries({ queryKey, refetchType: 'none' });
+}
+
+type Pages<Item> = Partial<InfiniteData<{ items: Item[] }>>;
+
+/** Changes one row wherever the pages under a key hold it. */
+function patchRow<Item extends { id: string }>(
+  client: QueryClient,
+  queryKey: QueryKey,
+  id: string,
+  change: (row: Item) => Item,
+): void {
+  client.setQueriesData<Pages<Item>>({ queryKey }, (data) => {
+    if (data?.pages?.some((page) => page.items.some((row) => row.id === id)) !== true) return data;
+    const pages = data.pages.map((page) => ({
+      ...page,
+      items: page.items.map((row) => (row.id === id ? change(row) : row)),
+    }));
+    return { ...data, pages };
+  });
+}
+
+/** A conversation the viewer has read up to a message, as the server now has it. */
+function readUpTo(conversation: ConversationView, messageId: string): ConversationView {
+  const { lastReadId, lastMessage, unread } = conversation;
+  if (lastReadId !== null && lastReadId >= messageId) return conversation;
+  return {
+    ...conversation,
+    lastReadId: messageId,
+    unread: unread && lastMessage !== null && lastMessage.id > messageId,
+  };
+}
+
+/** A removed message, as both members see it (E-MSG-04). */
+function asRemoved(message: MessageView): MessageView {
+  return { ...message, removed: true, body: null, photo: null, shared: null };
 }
 
 /** Drops the conversation's E-MSG-03 and E-MSG-04 queries: it is no longer the viewer's to read. */
@@ -66,7 +107,7 @@ export function useConversationActions(conversationId: string | null): Conversat
         writeConversation(client, answer);
         invalidateConversationLists(client);
         invalidate(client, liveKeys.unreadCounts());
-        invalidateMessages(client, id);
+        refreshThread(client, id, null);
       },
       decline: async () => {
         await declineConversation(id);
@@ -77,7 +118,7 @@ export function useConversationActions(conversationId: string | null): Conversat
       setMuted: async (muted) => {
         const answer: ConversationView = await updateConversation(id, { muted });
         writeConversation(client, answer);
-        invalidateConversationLists(client);
+        refreshConversationLists(client, id);
       },
       deleteConversation: async () => {
         await deleteConversation(id);
@@ -87,15 +128,32 @@ export function useConversationActions(conversationId: string | null): Conversat
       },
       removeMessage: async (messageId) => {
         await removeMessage(messageId);
-        invalidateMessages(client, id);
-        invalidate(client, liveKeys.conversation(id));
-        invalidateConversationLists(client);
+        const [, pages] = liveKeys.messages(id);
+        if (pages !== undefined) patchRow(client, pages, messageId, asRemoved);
+        // While the socket is open the removal's own event reads the rest.
+        if (liveSocket.isOpen()) return;
+        refreshThread(client, id, messageId);
+        refreshConversation(client, id);
+        refreshConversationLists(client, id);
       },
       markRead: async (messageId) => {
         await markConversationRead(id, { messageId });
-        invalidate(client, liveKeys.conversation(id));
+        // A read under way may be older than the mark, and would take it back: once more after it.
+        const isRead = (queryKey: QueryKey): boolean => client.isFetching({ queryKey }) > 0;
+        const readsConversation = isRead(liveKeys.conversation(id));
+        const readsLists = liveKeys.conversationLists().some(isRead);
+        // The answer says all that changed, so nothing is read for it.
+        client.setQueryData<ConversationView>(liveKeys.conversation(id), (held) =>
+          held === undefined ? held : readUpTo(held, messageId),
+        );
+        markStale(client, liveKeys.conversation(id));
+        for (const queryKey of liveKeys.conversationLists()) {
+          patchRow<ConversationView>(client, queryKey, id, (row) => readUpTo(row, messageId));
+          markStale(client, queryKey);
+        }
+        if (readsConversation) refreshConversation(client, id);
+        if (readsLists) refreshConversationLists(client, id);
         invalidate(client, liveKeys.unreadCounts());
-        invalidateConversationLists(client);
       },
     };
   }, [client, conversationId]);
