@@ -8408,7 +8408,7 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
           : false;
       };
       const contentDayOfRow = (row: BOfficeholder): string | null => {
-        const nk = keyOf(row.person_key);
+        const nk = keyOf(office, row.person_key);
         if (nk === null) return null;
         let best: string | null = null;
         for (const list of officeLists.get(office)?.values() ?? []) {
@@ -8552,7 +8552,7 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
         const lists = [...(officeLists.get(office)?.values() ?? [])];
         if (lists.length >= 3) {
           const countsByRow = remainingRows.map((row) => {
-            const nk = keyOf(row.person_key);
+            const nk = keyOf(office, row.person_key);
             const count = nk === null ? 0 : lists.filter((list) => list.members.has(nk)).length;
             return { row, count };
           });
