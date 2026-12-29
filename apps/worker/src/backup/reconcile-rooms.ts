@@ -28,7 +28,7 @@ async function messageRemoved(tx: Tx, messageId: string, at: Date): Promise<Mode
 }
 
 async function messageRestored(tx: Tx, messageId: string, now: Date): Promise<ModerationOutcome> {
-  const outcome = await bringBackRoomMessage(tx, { messageId, now });
+  const outcome = await bringBackRoomMessage(tx, { messageId, now, decided: 'before' });
   if (outcome === 'not_found') {
     return 'target_missing';
   }

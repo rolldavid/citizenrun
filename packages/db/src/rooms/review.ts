@@ -13,6 +13,7 @@ import { readRoomReportContext, selectHeldRoomMessages } from '../room-body-revi
 import type { HeldRoomMessage } from '../room-body-review.ts';
 import { isoInstant, readRoomNames } from '../room-body.ts';
 import { emitRoomChange } from './live.ts';
+import { shownByRoomReport } from './report-copies.ts';
 import type { AdminCall } from './sanctions.ts';
 import { changeRoomMessage, lockRoom, takeAwayRoomMessage } from './send.ts';
 import { readDiscussionRecords, readRecordRooms, subjectKey, uuidArray } from './subjects.ts';
@@ -393,12 +394,34 @@ export async function removeRoomMessage(
   return 'removed';
 }
 
-/** Shows a message again that the platform took away, as long as nothing of it was deleted. */
+/** Whether a report of child abuse is open on a message, or on its whole chat with a copy of it. */
+async function isChildSafetyOpen(tx: Tx, messageId: string): Promise<boolean> {
+  // index: room_messages_pkey, reports_target
+  const [row] = await tx.execute<{ open: boolean }>(
+    sql`select exists (
+              select 1 from reports p
+              where p.target_type = 'room_message' and p.target_id = m.id
+                and p.reason = 'child_safety' and p.status = 'open')
+            or exists (
+              select 1 from reports p
+              where ${shownByRoomReport(sql`p`, sql`m`)} and p.status = 'open') as open
+        from room_messages m where m.id = ${messageId}::uuid`,
+    'objects',
+  );
+  return row?.open === true;
+}
+
+/**
+ * Shows a message again that the platform took away, as long as nothing of it was deleted. A decision
+ * of an admin is refused while a report of child abuse shows it; one made before a restore is not.
+ */
 export async function bringBackRoomMessage(
   tx: Tx,
-  input: { messageId: string; now: Date },
-): Promise<{ roomId: string } | 'not_removed' | 'taken_back' | 'gone' | 'not_found'> {
-  const { messageId, now } = input;
+  input: { messageId: string; now: Date; decided: 'now' | 'before' },
+): Promise<
+  { roomId: string } | 'not_removed' | 'taken_back' | 'gone' | 'still_reported' | 'not_found'
+> {
+  const { messageId, now, decided } = input;
   const message = await lockMessage(tx, messageId);
   if (message === null) {
     return 'not_found';
@@ -412,6 +435,10 @@ export async function bringBackRoomMessage(
   }
   if (!whole || status === 'processing' || status === 'blocked') {
     return 'gone';
+  }
+  // A report is stored under the lock of the room, so none comes in after this.
+  if (decided === 'now' && (await isChildSafetyOpen(tx, messageId))) {
+    return 'still_reported';
   }
   await changeRoomMessage(tx, {
     messageId,
@@ -427,14 +454,15 @@ export async function bringBackRoomMessage(
 /**
  * Undoes a removal by the platform. `taken_back`: its author or an admin of the group took it away as
  * well, and that stands. `gone`: its text or its file is deleted, or a legal hold took it.
+ * `still_reported`: a report of child abuse on it, or on the whole chat with a copy of it, is open.
  */
 export async function restoreRoomMessage(
   tx: Tx,
   admin: AdminCall,
   messageId: string,
-): Promise<'restored' | 'not_removed' | 'taken_back' | 'gone' | 'not_found'> {
+): Promise<'restored' | 'not_removed' | 'taken_back' | 'gone' | 'still_reported' | 'not_found'> {
   const { adminId, now, enqueue } = admin;
-  const outcome = await bringBackRoomMessage(tx, { messageId, now });
+  const outcome = await bringBackRoomMessage(tx, { messageId, now, decided: 'now' });
   if (typeof outcome === 'string') {
     return outcome;
   }

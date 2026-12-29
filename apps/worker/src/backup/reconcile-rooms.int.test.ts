@@ -11,6 +11,7 @@ import {
   createTestBoss,
   getTestBucket,
   getTestDb,
+  insertReport,
   insertRoom,
   insertRoomMessageRow,
   insertUser,
@@ -115,6 +116,8 @@ describe('a restore of the rooms', () => {
     await write({ kind: 'room_message_removed', ...target, targetId: back.id });
     await write({ kind: 'room_message_restored', ...target, targetId: back.id });
     await write({ kind: 'room_message_removed', ...target, targetId: newId() });
+    // Open in the backup, and decided before the platform gave the message back.
+    await insertReport(db(), { ...target, targetId: back.id, reason: 'child_safety' });
 
     // A look at it changes nothing.
     expect((await reconcile(false)).moderation).toMatchObject({ entries: 4, targetMissing: 1 });

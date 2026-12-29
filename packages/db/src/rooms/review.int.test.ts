@@ -26,6 +26,7 @@ import {
 } from '../testing/index.ts';
 import { enterDiscussion } from './enter.ts';
 import { acceptInvitation, handOnOneGroup, inviteToGroup, transferGroup } from './groups.ts';
+import { attachRoomReportContext } from '../room-body-review.ts';
 import { flagRoomMessage } from './held.ts';
 import {
   findRooms,
@@ -335,6 +336,67 @@ describe('the messages that wait to be looked at', () => {
 });
 
 describe('a removal by the platform', () => {
+  it('does not end while a report of child abuse shows the message', async () => {
+    const { roomId, held } = await heldMessage();
+    await tx((t) => release(t, held.id));
+    const report = async (
+      targetType: 'room' | 'room_message',
+      reason: 'child_safety' | 'spam',
+    ): Promise<string> => {
+      const targetId = targetType === 'room' ? roomId : held.id;
+      const { id: reportId } = await insertReport(db(), { targetType, targetId, reason });
+      await tx(async (t) => {
+        await lockRoom(t, roomId);
+        const anchor = targetType === 'room' ? null : { position: held.position };
+        await attachRoomReportContext(t, { reportId, roomId, floor: 0, anchor });
+      });
+      return reportId;
+    };
+    const close = (id: string) =>
+      db().update(reports).set({ status: 'actioned', decidedAt: NOW }).where(eq(reports.id, id));
+    const restore = () => tx((t) => restoreRoomMessage(t, admin(), held.id));
+    const input = { messageId: held.id, reason: 'child_safety' as const };
+    // One for another reason, and one on the chat without a copy of this message, are in nobody's way.
+    await report('room_message', 'spam');
+    await report('room', 'spam');
+    await insertReport(db(), { targetType: 'room', targetId: roomId, reason: 'child_safety' });
+    const onChat = await report('room', 'child_safety');
+    const onMessage = await report('room_message', 'child_safety');
+    await tx((t) => removeRoomMessage(t, admin(), input));
+    jobs = [];
+    const written = (await actions()).length;
+
+    expect(await restore()).toBe('still_reported');
+    await close(onChat);
+    expect(await restore()).toBe('still_reported');
+    expect(await messageRow(held.id)).toMatchObject({ removedBy: 'platform', deletedAt: NOW });
+    expect(await actions()).toHaveLength(written);
+    expect(jobs).toEqual([]);
+    await close(onMessage);
+    expect(await restore()).toBe('restored');
+  });
+
+  it('does not end when such a report comes while the message is being restored', async () => {
+    const { roomId, held } = await heldMessage();
+    const input = { messageId: held.id, reason: 'harassment' as const };
+    await tx((t) => removeRoomMessage(t, admin(), input));
+    const sent: Promise<string>[] = [];
+    await tx(async (t) => {
+      // As a report is stored: under the lock of the room.
+      await lockRoom(t, roomId);
+      sent.push(tx((other) => restoreRoomMessage(other, admin(), held.id)));
+      await untilWaiting();
+      await t.insert(reports).values({
+        id: newId(),
+        targetType: 'room_message',
+        targetId: held.id,
+        reason: 'child_safety',
+      });
+    });
+    expect(await Promise.all(sent)).toEqual(['still_reported']);
+    expect(await messageRow(held.id)).toMatchObject({ removedBy: 'platform' });
+  });
+
   it('takes the message away for all, and comes back with a restore', async () => {
     const { roomId, first, held } = await heldMessage();
     await tx((t) => release(t, held.id));

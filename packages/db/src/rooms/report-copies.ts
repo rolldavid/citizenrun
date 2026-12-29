@@ -12,16 +12,25 @@ function at(instant: Date): SQL {
   return sql`${instant.toISOString()}::timestamptz`;
 }
 
-/**
- * SQL: report `p` is one of child abuse on the whole room of message `m` (these are their names in the
- * query), and copied a photo, video or file with it.
- */
-export function copiedByRoomReport(p: SQL, m: SQL): SQL {
+/** SQL: report `p` is one of child abuse on the whole room of `m`, and a message in its copy is so. */
+function copyHas(p: SQL, m: SQL, message: SQL): SQL {
   // index: reports_target
   return sql`(${p}.target_type = 'room' and ${p}.target_id = ${m}.room_id
     and ${p}.reason = 'child_safety'
-    and ${p}.context @> jsonb_build_object('messages', jsonb_build_array(
-          jsonb_build_object('id', ${m}.id::text, 'attachment', '{}'::jsonb))))`;
+    and ${p}.context @> jsonb_build_object('messages', jsonb_build_array(${message})))`;
+}
+
+/**
+ * SQL: report `p` is one of child abuse on the whole room of message `m` (these are their names in the
+ * query), and has a copy of the message.
+ */
+export function shownByRoomReport(p: SQL, m: SQL): SQL {
+  return copyHas(p, m, sql`jsonb_build_object('id', ${m}.id::text)`);
+}
+
+/** SQL: as shownByRoomReport, and a photo, video or file was copied with the message. */
+export function copiedByRoomReport(p: SQL, m: SQL): SQL {
+  return copyHas(p, m, sql`jsonb_build_object('id', ${m}.id::text, 'attachment', '{}'::jsonb)`);
 }
 
 /** SQL: message `m` stands, or was taken away so short ago that such a report still keeps it. */
