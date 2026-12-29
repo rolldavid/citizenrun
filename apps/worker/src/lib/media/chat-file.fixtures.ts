@@ -104,6 +104,8 @@ export function pdfFile(
   options: {
     objects?: readonly (string | Buffer)[];
     packed?: readonly string[];
+    /** Where the last packed object is said to begin: this far into the text of it. */
+    into?: number;
     dictionary?: string;
     trailer?: string;
   } = {},
@@ -118,7 +120,8 @@ export function pdfFile(
   if (packed.length > 0) {
     let at = 0;
     const places = packed.map((text, n) => {
-      const place = `${String(n + 100)} ${String(at)}`;
+      const into = n === packed.length - 1 ? (options.into ?? 0) : 0;
+      const place = `${String(n + 100)} ${String(at + into)}`;
       at += text.length + 1;
       return place;
     });

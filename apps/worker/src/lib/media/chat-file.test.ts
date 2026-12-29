@@ -447,6 +447,96 @@ describe('what a file in a chat is', () => {
     }
   });
 
+  it('refuses a name in an address too, as an object can begin in the middle of one', () => {
+    for (const [name, reason] of [
+      ['JavaScript', 'macros'],
+      ['Launch', 'macros'],
+      ['SubmitForm', 'outside_link'],
+      ['FileAttachment', 'embedded'],
+    ] as const) {
+      const address = `(http://example.test/${name} is here)`;
+      const packed = ['<</Subtype/Link/A<</S 101 0 R/F(a)>>>>', address];
+      const bytes = pdfFile({ packed, into: address.indexOf(`/${name}`) });
+      expect(refusalOfChatFile(bytes, PDF), name).toBe(reason);
+      const link = `<</S/URI/URI(https://example.test/docs/${name})>>`;
+      expect(refusalOfChatFile(pdfFile({ objects: [link] }), PDF), name).toBe(reason);
+      // Outside an object stream, where the list of all objects can point into a text.
+      const text = `(http://example.test/9 0 obj/${name} endobj)`;
+      expect(refusalOfChatFile(pdfFile({ objects: [text] }), PDF), name).toBe(reason);
+    }
+    const uri = '(<</S/URI/URI(https://example.test/)>>)';
+    const packed = ['<</OpenAction 101 0 R>>', uri];
+    expect(refusalOfChatFile(pdfFile({ packed, into: 1 }), PDF)).toBe('outside_link');
+  });
+
+  it('refuses an object stream with a short name for how it is packed, or a key that stands twice', () => {
+    const packed = ['<</Type/Font>>'];
+    const start = '<</Type/ObjStm/N 1/First 6';
+    for (const rest of [
+      '/Filter/FlateDecode/DP<</Predictor 12/Columns 4>>',
+      '/Filter/FlateDecode/DecodeParms null/DP<</Predictor 12/Columns 4>>',
+      '/Filter/FlateDecode/DecodeParms<<>>/DP<</Predictor 12/Columns 4>>',
+      '/Filter/FlateDecode/DecodeParms[<<>>]/D#50 null',
+      '/Filter/FlateDecode/DecodeParms<<>>/DecodeParms<<>>',
+      '/F/FlateDecode',
+      '/Filter/FlateDecode/F/ASCIIHexDecode',
+      '/Filter/FlateDecode/Filter/FlateDecode',
+      '/Filter/FlateDecode/First 6',
+      '/Filter/FlateDecode/N 1',
+      '/Filter/FlateDecode/Type/ObjStm',
+    ]) {
+      const bytes = pdfFile({ packed, dictionary: `${start}${rest}>>` });
+      expect(refusalOfChatFile(bytes, PDF), rest).toBe('broken');
+    }
+    const fine = `${start}/Filter/FlateDecode/DecodeParms null>>`;
+    expect(refusalOfChatFile(pdfFile({ packed, dictionary: fine }), PDF)).toBeNull();
+  });
+
+  it('refuses a PDF whose first action can be read in two ways', () => {
+    const uri = '<</S/URI/URI(https://example.test/)>>';
+    for (const objects of [
+      ['<</OpenAction<</S/URI/S/GoTo/URI(https://example.test/)>>>>'],
+      ['<</OpenAction<</S/GoTo/Next 4 0 R/Next null>>>>', uri],
+      ['<</OpenAction 000000000000000000004 0 R>>', uri],
+      ['<</OpenAction 4 000000000000000000000 R>>', uri],
+      ['<</OpenAction +4 0 R>>', uri],
+      ['<</OpenAction 4\xff0\xffR>>', uri],
+      ['<</OpenAction%\n%a\n4 0 R>>', uri],
+      // The later of two with one number only leads on to another.
+      ['<</OpenAction 4 0 R>>', '<</S/GoTo>>', uri, 'endobj 4 0 obj 5 0 R'],
+      ['<</OpenAction 4 0 R>>', '<</S/GoTo>>', `endobj 4.0 0 obj${uri}`],
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ objects }), PDF), objects[0]).toMatch(
+        /^(?:outside_link|broken)$/u,
+      );
+    }
+    for (const object of [
+      `<</A${'['.repeat(70)}${']'.repeat(70)}/B(\xff)/OpenAction\xff${uri}>>`,
+      `<</A endobj/B(\xff)/OpenAction ${uri}>>`,
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ objects: [object] }), PDF)).toBe('broken');
+    }
+  });
+
+  it('refuses a PDF that takes a part of itself from an address', () => {
+    const file = '<</FS/URL/F(https://example.test/a)>>';
+    for (const objects of [
+      [`<</Subtype/Image/Filter/DCTDecode/F${file}/Length 0>>stream\n\nendstream`],
+      [`<</S/Rendition/OP 0/R<</S/MR/C<</S/MCD/D${file}>>>>>>`],
+      ['<</F<</FS%\n/U#52L/F(https://example.test/a)>>>>'],
+      ['<</F<</FS 4 0 R/F(https://example.test/a)>>>>', '/URL'],
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ objects }), PDF), objects[0]).toBe('outside_link');
+      expect(refusalOfChatFile(pdfFile({ packed: objects }), PDF), objects[0]).toBe('outside_link');
+    }
+  });
+
+  it('refuses another file in a PDF beside bytes that are no text', () => {
+    const object = '<</F(\xfe\xff\x00a)/EF<</F 9 0 R>>/UF(\xfe\xff\x00a)>>';
+    expect(refusalOfChatFile(pdfFile({ objects: [object] }), PDF)).toBe('embedded');
+    expect(refusalOfChatFile(pdfFile({ packed: [object] }), PDF)).toBe('embedded');
+  });
+
   it('refuses an object stream whose dictionary hides behind something that is no key', () => {
     const packed = ['<</S/JavaScript/JS(a)>>'];
     const rest = '/N 1/First 6/Filter/FlateDecode>>';
@@ -508,8 +598,10 @@ describe('what a file in a chat is', () => {
   it('takes a PDF that only looks like one of these', () => {
     const packed = [
       '<</Type/Font/BaseFont/JSans>>',
-      '<</S/URI/URI(https://example.test/docs/JavaScript)>>',
-      '<</S/URI/URI(https://example.test/Launch)>>',
+      '<</S/URI/URI(https://example.test/docs/JavaScript-guide)>>',
+      '<</S/URI/URI(https://example.test/Launch.html)>>',
+      '<</S/URI/URI(https://example.test/?a=JavaScript)>>',
+      '<</FS/Win/AA(a)>>',
       '<</Type/Outlines/First 5 0 R/Last 6 0 R>>',
       '<</Title(JavaScript and JS)>>',
     ];
@@ -605,6 +697,8 @@ describe('what a file in a chat is', () => {
     for (const text of [
       '/'.repeat(large),
       '/#'.repeat(large / 2),
+      '/AA%'.repeat(large / 4),
+      `${'/AA%'.repeat(large / 8)}\n9${' '.repeat(large / 2)}`,
       `(https://${'/JS'.repeat(large / 3)}`,
       'obj<<'.repeat(large / 5),
       'obj%'.repeat(large / 4),

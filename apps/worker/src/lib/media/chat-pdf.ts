@@ -27,11 +27,12 @@ const REFUSED: ReadonlyMap<string, PdfRefusal> = new Map([
   ['FileAttachment', 'embedded'],
   ['Encrypt', 'encrypted'],
 ]);
-/** Names so short that the bytes of a picture spell them now and then. */
-const SHORT: ReadonlyMap<string, PdfRefusal> = new Map([
-  ['JS', 'macros'],
-  ['EF', 'embedded'],
-]);
+/** A name so short that the bytes of a picture spell it now and then. */
+const SCRIPT = 'JS';
+/** What leads to a file that is carried along. */
+const CARRIED = 'EF';
+/** What says of a file that it lies at an address. */
+const [FILE_SYSTEM, ADDRESS] = ['FS', 'URL'];
 /** What must stand somewhere for a script that is not called by its name. */
 const RENDITION = 'Rendition';
 /** What every object stream has, and what leads to something a viewer does by itself. */
@@ -60,9 +61,9 @@ const ITEMS_MAX = 64;
 const OBJECTS_MAX = 100_000;
 /** A name read here is shorter, each of its characters written with three. */
 const NAME_MAX = 16 * 3;
-/** So far back a web address is looked for. */
-const ADDRESS_MAX = 200;
 const BEFORE = 16;
+/** So much of a number or a word is kept; a longer one is none. */
+const WORD_MAX = 64;
 const AFTER = 8;
 
 const SLASH = 0x2f;
@@ -111,12 +112,20 @@ function hex(byte: number | undefined): number {
   return Number.isNaN(value) ? -1 : value;
 }
 
-/** The name that begins after the slash at `at`; null for one longer than any that matters. */
+/** Two bytes that some viewers take for a space and others for a letter. */
+function isDoubtful(byte: number): boolean {
+  return byte === 0x80 || byte === 0xff;
+}
+
+/**
+ * The name that begins after the slash at `at`, up to the first byte that ends it for any viewer; null
+ * for one longer than any that matters.
+ */
 function nameAt(bytes: Buffer, at: number): string | null {
   let name = '';
   for (let i = at + 1; i < bytes.length; i += 1) {
     const byte = bytes[i] ?? 0;
-    if (!isRegular(byte)) {
+    if (!isRegular(byte) || isDoubtful(byte)) {
       return name;
     }
     if (i - at > NAME_MAX) {
@@ -131,19 +140,6 @@ function nameAt(bytes: Buffer, at: number): string | null {
     }
   }
   return name;
-}
-
-/** Whether the slash at `at` belongs to a web address, which stands in brackets without a space. */
-function inAddress(bytes: Buffer, at: number): boolean {
-  let from = at;
-  while (from > 0 && at - from < ADDRESS_MAX) {
-    const byte = bytes[from - 1] ?? 0;
-    if (byte !== SLASH && !isRegular(byte)) {
-      break;
-    }
-    from -= 1;
-  }
-  return bytes[from - 1] === 0x28 && /^https?:\/\//u.test(bytes.toString('latin1', from, at + 1));
 }
 
 function isText(bytes: Buffer, at: number): boolean {
@@ -167,28 +163,113 @@ type Marks = {
   opens: number[];
 };
 
-/** Whether what follows the name at `at` can be what is done: a dictionary, or a reference to one. */
-function leadsOn(bytes: Buffer, at: number): boolean {
-  let next = at + 1;
-  while (isRegular(bytes[next] ?? SLASH)) {
+function behindSpaces(bytes: Buffer, at: number): number {
+  let next = at;
+  while (next < bytes.length && (isSpace(bytes[next] ?? 0) || isDoubtful(bytes[next] ?? 0))) {
     next += 1;
   }
-  while (isSpace(bytes[next] ?? SLASH)) {
+  return next;
+}
+
+/** Behind the sign, digits and point of a number. */
+function behindNumber(bytes: Buffer, at: number): number {
+  let next = at;
+  while (next < bytes.length && '+-.0123456789'.includes(String.fromCharCode(bytes[next] ?? 0))) {
     next += 1;
   }
-  const byte = bytes[next] ?? 0;
-  return isText(bytes, at) && (byte === 0x3c || byte === 0x25 || (byte >= 0x30 && byte <= 0x39));
+  return next;
+}
+
+/** Looks at what follows a name. The last answers are kept: many names can stand in one comment. */
+class Ahead {
+  private readonly bytes: Buffer;
+  private from = 0;
+  private to = 0;
+  private asked = -1;
+  private leads = false;
+
+  constructor(bytes: Buffer) {
+    this.bytes = bytes;
+  }
+
+  /** Behind the name at `at`, and the spaces and comments after it. */
+  behindName(at: number): number {
+    const { bytes } = this;
+    let next = at + 1;
+    while (next < bytes.length && isRegular(bytes[next] ?? 0) && !isDoubtful(bytes[next] ?? 0)) {
+      next += 1;
+    }
+    next = behindSpaces(bytes, next);
+    if (bytes[next] !== 0x25 || (next >= this.from && next < this.to)) {
+      return bytes[next] === 0x25 ? this.to : next;
+    }
+    this.from = next;
+    while (bytes[next] === 0x25) {
+      while (next < bytes.length && bytes[next] !== 0x0a && bytes[next] !== 0x0d) {
+        next += 1;
+      }
+      next = behindSpaces(bytes, next);
+    }
+    this.to = next;
+    return next;
+  }
+
+  /** Whether a dictionary stands at `at`, or a reference to something, or what may hide one. */
+  leadsOn(at: number): boolean {
+    if (at !== this.asked) {
+      this.asked = at;
+      this.leads = this.isDictionary(at) || this.isReference(at);
+    }
+    return this.leads;
+  }
+
+  private isDictionary(at: number): boolean {
+    return this.bytes[at] === 0x3c && this.bytes[at + 1] === 0x3c;
+  }
+
+  private isReference(at: number): boolean {
+    let next = at;
+    for (let numbers = 0; numbers < 2; numbers += 1) {
+      const end = behindNumber(this.bytes, next);
+      if (end === next) {
+        return this.bytes[next] === 0x25;
+      }
+      next = behindSpaces(this.bytes, end);
+    }
+    return this.bytes[next] === 0x25 || this.bytes[next] === 0x52;
+  }
 }
 
 /** Refuses these bytes for a name in them, and notes where those stand that alone do not say enough. */
 function readNames(bytes: Buffer, seen: Seen): Marks {
   const marks: Marks = { objectStreams: [], firsts: [], mayOpen: false, opens: [] };
+  const ahead = new Ahead(bytes);
   for (let at = bytes.indexOf(SLASH); at >= 0; at = bytes.indexOf(SLASH, at + 1)) {
     const name = nameAt(bytes, at);
     if (name === null) {
       continue;
     }
-    if (name === RENDITION) {
+    const reason = REFUSED.get(name);
+    if (reason !== undefined) {
+      // Wherever it stands: an object can begin in the middle of a text or of an address.
+      throw new Refused(reason);
+    }
+    if (name === SCRIPT) {
+      if (isText(bytes, at)) {
+        throw new Refused('macros');
+      }
+      seen.doubtful = true;
+    } else if (name === CARRIED) {
+      if (isText(bytes, at) || ahead.leadsOn(ahead.behindName(at))) {
+        throw new Refused('embedded');
+      }
+    } else if (name === FILE_SYSTEM) {
+      const next = ahead.behindName(at);
+      const isAddress = bytes[next] === SLASH && nameAt(bytes, next) === ADDRESS;
+      if (isAddress || (bytes[next] !== 0x3c && ahead.leadsOn(next))) {
+        throw new Refused('outside_link');
+      }
+    } else if (name === RENDITION) {
       seen.rendition = true;
     } else if (name === OBJECT_STREAM) {
       marks.objectStreams.push(at);
@@ -196,19 +277,10 @@ function readNames(bytes: Buffer, seen: Seen): Marks {
       marks.firsts.push(at);
     } else if (OPENS.has(name)) {
       marks.mayOpen = true;
-      if (leadsOn(bytes, at)) {
+      if (ahead.leadsOn(ahead.behindName(at))) {
         marks.opens.push(at);
       }
     }
-    const short = SHORT.get(name);
-    const reason = REFUSED.get(name) ?? short;
-    if (reason === undefined || inAddress(bytes, at)) {
-      continue;
-    }
-    if (short === undefined || isText(bytes, at)) {
-      throw new Refused(reason);
-    }
-    seen.doubtful ||= name === 'JS';
   }
   return marks;
 }
@@ -405,6 +477,9 @@ class Reader {
 
   private numberOrWord(): Value | null {
     const text = this.word();
+    if (text.length === WORD_MAX) {
+      return STRAY;
+    }
     if (INTEGER.test(text)) {
       const from = this.at;
       if (this.isReference()) {
@@ -435,7 +510,7 @@ class Reader {
     while (this.peek() !== -1 && isRegular(this.peek())) {
       this.at += 1;
     }
-    return this.bytes.toString('latin1', from, Math.min(this.at, from + BEFORE));
+    return this.bytes.toString('latin1', from, Math.min(this.at, from + WORD_MAX));
   }
 
   private string(): Value | null {
@@ -497,7 +572,7 @@ function unpack(
   limit: number,
 ): Buffer {
   const filter = single(keys.get('Filter'));
-  const settings = single(keys.get('DecodeParms') ?? keys.get('DP'));
+  const settings = single(keys.get('DecodeParms'));
   const plain =
     settings === undefined ||
     (settings.is === 'word' && settings.text === 'null') ||
@@ -507,7 +582,9 @@ function unpack(
     filter?.is !== 'name' ||
     (filter.name !== 'FlateDecode' && filter.name !== 'Fl') ||
     !plain ||
-    keys.has('F')
+    // The short names of `Filter` and `DecodeParms`, which some viewers read first; or another file.
+    keys.has('F') ||
+    keys.has('DP')
   ) {
     throw new Refused('broken');
   }
@@ -552,7 +629,7 @@ function areCovered(places: readonly number[], spans: readonly Span[]): boolean 
 /** The number of the object whose word `obj` stands at `at`; -1 when it cannot be told. */
 function numberBefore(file: Buffer, at: number): number {
   const before = file.toString('latin1', Math.max(0, at - 40), at);
-  return Number(/(\d{1,15})[\s\0]+\d+[\s\0]*$/u.exec(before)?.[1] ?? -1);
+  return Number(/(?<![\d.])0*(\d{1,15})[\s\0]+\d+[\s\0]*$/u.exec(before)?.[1] ?? -1);
 }
 
 /** Reads the objects of a file, and counts what that costs. */
@@ -598,8 +675,9 @@ class Objects {
       reader.skip();
       const from = reader.at;
       const isDictionary = reader.isDictionary();
-      if (isDictionary || reader.isList()) {
-        this.put(numberBefore(file, at), { source: this.source, at: from });
+      const number = numberBefore(file, at);
+      if (number >= 0 || isDictionary || reader.isList()) {
+        this.put(number, { source: this.source, at: from });
       }
       const dictionary = isDictionary ? reader.dictionary() : null;
       const span = { from, to: reader.at };
@@ -654,8 +732,10 @@ class Objects {
     if (count > OBJECTS_MAX) {
       throw new Refused('too_large');
     }
-    const head = bytes.toString('latin1', 0, first).split(/[\s\0]+/u, count * 2 + 2);
-    const numbers = head.filter((text) => text !== '').map(Number);
+    const head = bytes.toString('latin1', 0, first).split(/[ \t\r\n\f\0]+/u, count * 2 + 2);
+    const numbers = head
+      .filter((text) => text !== '')
+      .map((text) => (INTEGER.test(text) ? Number(text) : NaN));
     const source = new Source(bytes);
     this.inside.push(source);
     const spans: Span[] = [];
@@ -689,6 +769,10 @@ class Objects {
     const seen = new Set<string>();
     for (let step = steps.pop(); step !== undefined; step = steps.pop()) {
       const { value, by } = step;
+      if (value.is === 'stray' || (value.is === 'word' && value.text !== 'null')) {
+        // Perhaps a reference, written as only some viewers read it.
+        return true;
+      }
       if (value.is === 'reference') {
         const known = `${by} ${String(value.number)}`;
         if (!seen.has(known)) {
@@ -706,7 +790,8 @@ class Objects {
         steps.push(...items.map((item) => ({ value: item, by })));
       } else if (value.is === 'dictionary') {
         const kind = value.entries.get('S');
-        if (kind?.is === 'reference' || (kind?.is === 'name' && kind.name === 'URI')) {
+        const isNamed = kind === undefined || (kind.is === 'name' && kind.name !== 'URI');
+        if (!isNamed || value.twice || value.odd) {
           return true;
         }
         const next = kind === undefined && by === 'AA' ? OCCASIONS : ['Next'];
@@ -732,6 +817,9 @@ class Objects {
         throw new Refused('broken');
       }
       values.push(value);
+    }
+    if (values.length === 0) {
+      throw new Refused('broken');
     }
     return values;
   }
