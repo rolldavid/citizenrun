@@ -4045,6 +4045,7 @@ describe('the API privacy suite', () => {
 
   it('the words and names of a chat go nowhere but its members', async () => {
     const testApp = await createTestApp();
+    await turn(testApp, 'room_joins_open', true);
     await turn(testApp, 'room_sends_open', true);
     const db = getTestDb();
     const [owner, member, stranger] = [
