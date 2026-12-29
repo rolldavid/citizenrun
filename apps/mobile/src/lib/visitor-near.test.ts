@@ -29,7 +29,7 @@ async function settle(): Promise<void> {
 
 beforeEach(() => {
   configureTestApiClient({});
-  stub = installApiStub();
+  stub = installApiStub([]);
   answer(json(200, { zip: '00034' }));
   locationFake.reset();
   locationFake.scriptPosition({
