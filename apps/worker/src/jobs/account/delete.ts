@@ -13,6 +13,7 @@ import {
   isHeldIdentity,
   isHeldIdentitySql,
   isInAnyRoom,
+  legalHoldMade,
   postTags,
   posts,
   rateLimits,
@@ -239,28 +240,45 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
   return row?.emptied === true;
 }
 
-// True while J-legal.hold has a queued or running job on anything this deletion removes, the user's
-// or another person's: its snapshot reads the account and the text and its copies read the objects,
-// so nothing is deleted under it.
-async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
-  // The queue holds a few of these jobs, and with none the items are not read.
-  const [row] = await ctx.db.execute<{ running: boolean }>(
-    sql`select exists (
-          select 1 from pgboss.job j
-          where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
-            and (j.data ->> 'targetId')::uuid in ${removedItems(userId)}) as running`,
+// True while a legal hold on anything this deletion removes, the user's or another person's, is asked
+// for and not made: its snapshot reads the account and the text and its copies read the objects, so
+// nothing is deleted under it. The job of one may be waiting, running or failed for good; the queue
+// forgets a failed one after a day, and the request of the admin stays.
+async function legalHoldUnmade(ctx: JobContext, userId: string): Promise<boolean> {
+  // The queue holds a few of these jobs and the log a few of these requests, and with none unmade the
+  // items are not read. The log is read whole: a run of this job is rare. index: none
+  const [row] = await ctx.db.execute<{ unmade: boolean }>(
+    sql`with asked as materialized (
+          select j.data ->> 'targetId' as id from pgboss.job j
+          where j.name = 'legal.hold' and j.state <> 'completed'
+            and (j.state in ('created', 'retry', 'active') or not ${legalHoldMade({
+              holdId: sql`j.data ->> 'holdId'`,
+              type: sql`j.data ->> 'targetType'`,
+              id: sql`j.data ->> 'targetId'`,
+              at: sql`j.created_on`,
+            })})
+          union
+          select a.target ->> 'id' from admin_actions a
+          where a.action = 'legal_hold.request' and not ${legalHoldMade({
+            holdId: sql`a.target ->> 'hold_id'`,
+            type: sql`a.target ->> 'type'`,
+            id: sql`a.target ->> 'id'`,
+            at: sql`a.created_at`,
+          })}
+        )
+        select exists (select 1 from asked where asked.id::uuid in ${removedItems(userId)}) as unmade`,
     'objects',
   );
-  return row?.running === true;
+  return row?.unmade === true;
 }
 
-// Step 0's wait: true, with the next look queued, while a legal hold is being made. The wait ends
-// with the hold's job, which is retried twice and then fails for good.
+// Step 0's wait: true, with the next look queued, while a legal hold is asked for and not made. After a
+// failure for good an admin asks for the hold again; J-reports.sla reports the account meanwhile.
 async function waitsForLegalHold(
   ctx: JobContext,
   payload: JobPayload<'account.delete'>,
 ): Promise<boolean> {
-  if (!(await legalHoldRunning(ctx, payload.userId))) {
+  if (!(await legalHoldUnmade(ctx, payload.userId))) {
     return false;
   }
   await ctx.db.transaction((tx) => enqueueNextRun(ctx, tx, payload, LEGAL_HOLD_WAIT_SECONDS));

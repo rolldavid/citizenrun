@@ -2341,6 +2341,54 @@ describe('J-account.delete', () => {
     expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
+  it('waits for a legal hold whose job failed for good, until one is made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const target = kind.social.postIds[0] ?? '';
+    const enqueue = createEnqueue(await createTestBoss());
+    const ask = async (): Promise<string> => {
+      const holdId = newId();
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType: 'post',
+        targetId: target,
+        adminId: kind.other.id,
+      });
+      await db.insert(adminActions).values({
+        id: newId(),
+        adminId: kind.other.id,
+        action: 'legal_hold.request',
+        target: { type: 'post', id: target, reason: 'ncmec_report', hold_id: holdId },
+        createdAt: clock.now(),
+      });
+      return holdId;
+    };
+    await ask();
+    const before = await postObjectsOf([target]);
+    await db.execute(sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`);
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    // A day later the queue has forgotten the job.
+    await db.execute(sql`delete from pgboss.job where name = 'legal.hold'`);
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(2);
+    expect(await postObjectsOf([target])).toEqual(before);
+    expect(await signInsOf(kind.user.id)).toHaveLength(3);
+
+    clock.advance(1000);
+    const holdId = await ask();
+    await runQueued({ queues: ['legal.hold'], clock });
+    // The first request stays in the log, and the hold that was made stands for it.
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await db.select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys.length).toBeGreaterThan(0);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
   it('waits for a legal hold asked for while the run was already looking', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { insertAdminAction } from '../admin-actions.ts';
 import type { Tx } from '../client.ts';
+import { legalHoldMade } from '../legal-hold-made.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { eraseComment, erasePost } from './erase.ts';
 
@@ -134,8 +135,12 @@ async function neededFor(tx: Tx, target: AuthorDeletionTarget): Promise<Needed |
           select 1, 'legal_hold', i.itself from held i
             join admin_actions a on a.target ->> 'type' = i.type and a.target ->> 'id' = i.id::text
               and a.action = 'legal_hold.request'
-              and not exists (
-                select 1 from legal_holds h where h.id::text = a.target ->> 'hold_id')
+              and not ${legalHoldMade({
+                holdId: sql`a.target ->> 'hold_id'`,
+                type: sql`a.target ->> 'type'`,
+                id: sql`a.target ->> 'id'`,
+                at: sql`a.created_at`,
+              })}
           union all
           select 2, 'open_report', i.itself from gone i
             join reports r on r.target_type = i.type and r.target_id = i.id and r.status = 'open'

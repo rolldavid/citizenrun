@@ -358,6 +358,18 @@ describe('deleteForAuthor', () => {
     },
   );
 
+  it('takes a hold asked for again and over by now for the one that was never made', async () => {
+    const w = await world();
+    const target = { type: 'post', id: w.postId } as const;
+    await db().transaction((tx) => askForHold(tx, 'post', w.postId));
+    const made = { targetType: 'post', targetId: w.postId, status: 'destroyed' } as const;
+    // One from before the request does not stand for it.
+    await insertLegalHold(db(), { ...made, createdAt: new Date(Date.now() - 60_000) });
+    expect(await deleteAs(w.authorId, target)).toMatchObject({ reason: 'legal_hold' });
+    await insertLegalHold(db(), { ...made, createdAt: new Date(Date.now() + 60_000) });
+    expect(await deleteAs(w.authorId, target)).toMatchObject({ deleted: true });
+  });
+
   it('keeps a post whose hold failed for good', async () => {
     const w = await world();
     await enqueue('legal.hold', {

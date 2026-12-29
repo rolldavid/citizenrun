@@ -124,6 +124,7 @@ export * from './rooms/index.ts';
 export * from './room-body.ts';
 export * from './room-body-review.ts';
 export * from './room-body-end.ts';
+export { legalHoldMade } from './legal-hold-made.ts';
 export * from './schema/index.ts';
 export * from './schema/partitioned.ts';
 export {
