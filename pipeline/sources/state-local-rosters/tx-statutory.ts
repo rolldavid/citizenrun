@@ -24,10 +24,140 @@ import {
 export const TX_STATUTORY = 'tx-oca-statutory-judges';
 const TX_STATUTORY_PENDING_KEY = 'pipeline-state/local-rosters/TX/tx-statutory-pending.json';
 
-export function txStatutorySeat(seat: string) {
+export type TxStatutorySeatSpec = {
+  readonly type: string;
+  readonly key: string;
+  readonly n: number | null;
+  /** Exact template key when the seat belongs to a county-specific or multicounty template. */
+  readonly templateKey?: string;
+  /** Exact expected office title in `data/templates/tx/courts.yaml`. */
+  readonly officeTitle?: string;
+  /** Exact expected district key for multicounty statutory courts. */
+  readonly districtKey?: string;
+  /** True for multicounty statutory courts that span several counties in the OCA register. */
+  readonly multicounty?: boolean;
+};
+
+function countySlugOf(county: string): string {
+  return words(county).toLowerCase().replaceAll(' ', '-');
+}
+
+export function txStatutorySeat(seat: string, county?: string): TxStatutorySeatSpec | null {
+  const trimmed = words(seat);
+  const countyNorm = county ? words(county).toLowerCase() : '';
+
+  // Multicounty statutory courts at law (span multiple counties in the OCA register).
+  if (/^1st Multicounty Court at Law$/u.test(trimmed)) {
+    return {
+      type: 'Multicounty Court at Law',
+      key: 'multicounty-court-at-law',
+      n: 1,
+      templateKey: 'multicounty-court-at-law-judge-1',
+      officeTitle: 'Judge, 1st Multicounty Court at Law',
+      districtKey: 'county_union:TX:judicial-district-32',
+      multicounty: true,
+    };
+  }
+  if (/^2nd Multicounty Court at Law$/u.test(trimmed)) {
+    return {
+      type: 'Multicounty Court at Law',
+      key: 'multicounty-court-at-law',
+      n: 2,
+      templateKey: 'multicounty-court-at-law-judge-2',
+      officeTitle: 'Judge, 2nd Multicounty Court at Law',
+      districtKey: 'county_union:TX:multicounty-court-at-law-2',
+      multicounty: true,
+    };
+  }
+
+  // Brazoria County combined CCL & Probate Courts map to county-court-at-law-brazoria.
+  const brazoria = /^CCL No\. ([1-9]\d?) & Probate Court$/u.exec(trimmed);
+  if (brazoria?.[1] && (countyNorm === '' || countyNorm === 'brazoria')) {
+    return {
+      type: 'County Court at Law',
+      key: 'county-court-at-law',
+      n: Number(brazoria[1]),
+      templateKey: 'county-court-at-law-brazoria',
+      officeTitle: 'Brazoria County Court at Law Judge',
+    };
+  }
+
+  // Dallas County Criminal Courts of Appeals.
+  const crimAppeals = /^County Crim(?:inal|\.)? Court of Appeals(?: No\. ([1-9]\d?))?$/u.exec(
+    trimmed,
+  );
+  if (crimAppeals && (countyNorm === '' || countyNorm === 'dallas')) {
+    return {
+      type: 'County Criminal Court of Appeals',
+      key: 'county-criminal-court-of-appeals',
+      n: crimAppeals[1] ? Number(crimAppeals[1]) : null,
+      templateKey: 'county-criminal-court-of-appeals-dallas',
+      officeTitle: 'Dallas County Criminal Court of Appeals Judge',
+    };
+  }
+
+  // County Criminal Court at Law (Harris: dedicated criminal office; El Paso: combined county-court-at-law office).
+  const crimAtLaw = /^County Crim(?:inal|\.)? Court at Law(?: No\. ([1-9]\d?))?$/u.exec(trimmed);
+  if (crimAtLaw) {
+    const n = crimAtLaw[1] ? Number(crimAtLaw[1]) : null;
+    if (countyNorm === 'harris') {
+      return {
+        type: 'County Criminal Court at Law',
+        key: 'county-criminal-court',
+        n,
+        templateKey: 'county-criminal-court-harris',
+        officeTitle: 'Harris County Criminal Court at Law Judge',
+      };
+    }
+    if (countyNorm === 'el paso') {
+      return {
+        type: 'County Court at Law',
+        key: 'county-court-at-law',
+        n,
+        templateKey: 'county-court-at-law-el-paso',
+        officeTitle: 'El Paso County Court at Law Judge',
+      };
+    }
+    return null;
+  }
+
+  // County Criminal Court (Dallas & Tarrant: dedicated criminal offices; Denton: combined county-court-at-law office).
+  const crimCourt = /^County Criminal Court(?: No\. ([1-9]\d?))?$/u.exec(trimmed);
+  if (crimCourt) {
+    const n = crimCourt[1] ? Number(crimCourt[1]) : null;
+    if (countyNorm === 'dallas') {
+      return {
+        type: 'County Criminal Court at Law',
+        key: 'county-criminal-court',
+        n,
+        templateKey: 'county-criminal-court-dallas',
+        officeTitle: 'Dallas County Criminal Court at Law Judge',
+      };
+    }
+    if (countyNorm === 'tarrant') {
+      return {
+        type: 'County Criminal Court at Law',
+        key: 'county-criminal-court',
+        n,
+        templateKey: 'county-criminal-court-tarrant',
+        officeTitle: 'Tarrant County Criminal Court at Law Judge',
+      };
+    }
+    if (countyNorm === 'denton') {
+      return {
+        type: 'County Court at Law',
+        key: 'county-court-at-law',
+        n,
+        templateKey: 'county-court-at-law-denton',
+        officeTitle: 'Denton County Court at Law Judge',
+      };
+    }
+    return null;
+  }
+
   const m =
     /^(County Court at Law|County Civil Court at Law|Probate Court)(?: No\. ([1-9]\d?))?$/u.exec(
-      seat,
+      trimmed,
     );
   if (!m?.[1]) return null;
   const type = m[1];
@@ -37,7 +167,18 @@ export function txStatutorySeat(seat: string) {
       : type === 'County Civil Court at Law'
         ? 'county-civil-court-at-law'
         : 'county-court-at-law';
-  return { type, key, n: m[2] ? Number(m[2]) : null };
+  const spec: TxStatutorySeatSpec = {
+    type,
+    key,
+    n: m[2] ? Number(m[2]) : null,
+    ...(county
+      ? {
+          templateKey: `${key}-${countySlugOf(county)}`,
+          officeTitle: `${words(county)}${type === 'Probate Court' ? ' County ' : ' '}${type} Judge`,
+        }
+      : {}),
+  };
+  return spec;
 }
 
 export function txStatutoryQuote(seat: string, county: string, holder: string) {
@@ -104,8 +245,8 @@ export type ReconcileTexasStatutoryResult = {
   readonly preservedPrevious: number;
 };
 
-function seatKeyOf(county: string, seat: string): string {
-  return `${county}|${seat}`;
+function seatKeyOf(county: string, seat: string, multicounty = false): string {
+  return multicounty ? `multicounty|${seat}` : `${county}|${seat}`;
 }
 
 /**
@@ -122,9 +263,10 @@ export function reconcileTexasStatutoryJudges(
 
   const liveBySeat = new Map<string, LiveStatutorySeat>();
   for (const [type, seat, county, name, title] of cells) {
-    if (type !== 'County' || title !== 'Judge' || !seat || !txStatutorySeat(seat)) continue;
-    if (!county) continue;
-    const key = seatKeyOf(county, seat);
+    if (type !== 'County' || title !== 'Judge' || !seat || !county) continue;
+    const spec = txStatutorySeat(seat, county);
+    if (!spec) continue;
+    const key = seatKeyOf(county, seat, spec.multicounty === true);
     if (name && isTxVacantName(name)) {
       const existing = liveBySeat.get(key);
       if (existing !== undefined) {
@@ -153,8 +295,10 @@ export function reconcileTexasStatutoryJudges(
 
   const prevBySeat = new Map<string, DirectoryRow>();
   for (const row of input.previous ?? []) {
-    if (!row.seat || !txStatutorySeat(row.seat)) continue;
-    const key = seatKeyOf(row.unit.name, row.seat);
+    if (!row.seat) continue;
+    const spec = txStatutorySeat(row.seat, row.unit.name);
+    if (!spec) continue;
+    const key = seatKeyOf(row.unit.name, row.seat, spec.multicounty === true);
     if (!prevBySeat.has(key)) prevBySeat.set(key, row);
   }
 

@@ -1177,6 +1177,260 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+      - key: town-planning-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106081
+            - census:106083
+            - census:106087
+            - census:106089
+            - census:106093
+            - census:106094
+            - census:106096
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106135
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106157
+            - census:106166
+            - census:106168
+            - census:106172
+            - census:106180
+            - census:128112
+            - census:128113
+            - census:128114
+            - census:128115
+            - census:128116
+            - census:128118
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128125
+            - census:128127
+            - census:128129
+            - census:128131
+            - census:128134
+            - census:128135
+            - census:128136
+            - census:128137
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128142
+            - census:128143
+            - census:128144
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128150
+            - census:128151
+            - census:128152
+            - census:128153
+            - census:128155
+            - census:128156
+            - census:128157
+            - census:128158
+            - census:128159
+            - census:128160
+            - census:128162
+            - census:166457
+            - census:166458
+            - census:166461
+            - census:166466
+            - census:166467
+            - census:166468
+            - census:166470
+            - census:166471
+            - census:166472
+            - census:166473
+            - census:166474
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166478
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166484
+            - census:166485
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166493
+            - census:166495
+            - census:166497
+            - census:166498
+            - census:166500
+            - census:166502
+            - census:166503
+            - census:166504
+            - census:166505
+            - census:166507
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166512
+            - census:166513
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166533
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166550
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166556
+            - census:166557
+            - census:166558
+            - census:166561
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166565
+            - census:166566
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166578
+            - census:183893
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183908
+            - census:183911
+            - census:183912
+            - census:183913
+            - census:183914
+            - census:183915
+            - census:183916
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:183921
+            - census:185826
+            - census:185828
+            - census:185830
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190444
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193469
+            - census:193470
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193479
+            - census:193480
+            - census:193481
+            - census:193482
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208259
+            - census:208260
+            - census:208262
+            - census:208263
+            - census:208265
+            - census:208266
+            - census:208267
+            - census:208268
+            - census:208269
+            - census:208270
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Planning Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1205,6 +1459,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1248,6 +1506,223 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-board-of-assessors
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106089
+            - census:106094
+            - census:106096
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106122
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106135
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106159
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128112
+            - census:128116
+            - census:128117
+            - census:128118
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128125
+            - census:128126
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128134
+            - census:128135
+            - census:128136
+            - census:128137
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128151
+            - census:128152
+            - census:128153
+            - census:128155
+            - census:128156
+            - census:128157
+            - census:128158
+            - census:128160
+            - census:166465
+            - census:166466
+            - census:166467
+            - census:166468
+            - census:166470
+            - census:166472
+            - census:166474
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166493
+            - census:166494
+            - census:166495
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166503
+            - census:166505
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166512
+            - census:166513
+            - census:166514
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166531
+            - census:166532
+            - census:166536
+            - census:166537
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166556
+            - census:166558
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166565
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166578
+            - census:183895
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183908
+            - census:183912
+            - census:183913
+            - census:183917
+            - census:183920
+            - census:185826
+            - census:185828
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190444
+            - census:190445
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193470
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193479
+            - census:193481
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208260
+            - census:208262
+            - census:208263
+            - census:208265
+            - census:208266
+            - census:208267
+            - census:208268
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Board of Assessors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1276,6 +1751,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1319,6 +1798,191 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-board-of-health
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106098
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:106182
+            - census:128114
+            - census:128117
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128131
+            - census:128135
+            - census:128136
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128146
+            - census:128152
+            - census:128155
+            - census:128158
+            - census:128160
+            - census:128163
+            - census:166457
+            - census:166458
+            - census:166462
+            - census:166465
+            - census:166466
+            - census:166470
+            - census:166471
+            - census:166472
+            - census:166474
+            - census:166475
+            - census:166477
+            - census:166478
+            - census:166479
+            - census:166483
+            - census:166484
+            - census:166485
+            - census:166488
+            - census:166489
+            - census:166492
+            - census:166493
+            - census:166494
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166505
+            - census:166508
+            - census:166510
+            - census:166511
+            - census:166513
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166543
+            - census:166548
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166557
+            - census:166558
+            - census:166561
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166577
+            - census:166578
+            - census:183893
+            - census:183895
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183908
+            - census:183912
+            - census:183916
+            - census:183917
+            - census:185828
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190445
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193472
+            - census:193473
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193480
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208259
+            - census:208260
+            - census:208265
+            - census:208266
+            - census:208267
+            - census:208268
+            - census:208270
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:212031
+            - census:212033
+            - census:212880
+        title: '{jurisdiction} Board of Health'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1347,6 +2011,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1390,6 +2058,226 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-library-trustees
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106081
+            - census:106083
+            - census:106087
+            - census:106089
+            - census:106093
+            - census:106094
+            - census:106098
+            - census:106102
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106166
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:128111
+            - census:128114
+            - census:128116
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128131
+            - census:128135
+            - census:128138
+            - census:128141
+            - census:128143
+            - census:128145
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128150
+            - census:128152
+            - census:128153
+            - census:128158
+            - census:128162
+            - census:128163
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166466
+            - census:166470
+            - census:166472
+            - census:166473
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166494
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166505
+            - census:166507
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166520
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166533
+            - census:166534
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166557
+            - census:166558
+            - census:166559
+            - census:166560
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166569
+            - census:166570
+            - census:166571
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166576
+            - census:166577
+            - census:166578
+            - census:183893
+            - census:183896
+            - census:183897
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183908
+            - census:183911
+            - census:183912
+            - census:183913
+            - census:183914
+            - census:183916
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:183921
+            - census:185828
+            - census:185830
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190440
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190445
+            - census:190446
+            - census:190448
+            - census:193468
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193480
+            - census:193482
+            - census:194951
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:208257
+            - census:208263
+            - census:208265
+            - census:208268
+            - census:208270
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Library Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1418,6 +2306,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1461,6 +2353,122 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-constables
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106089
+            - census:106093
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106143
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128110
+            - census:128111
+            - census:128115
+            - census:128118
+            - census:128121
+            - census:128124
+            - census:128125
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128131
+            - census:128135
+            - census:128137
+            - census:128141
+            - census:128146
+            - census:128152
+            - census:166457
+            - census:166458
+            - census:166462
+            - census:166465
+            - census:166466
+            - census:166471
+            - census:166475
+            - census:166483
+            - census:166485
+            - census:166490
+            - census:166492
+            - census:166495
+            - census:166497
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166508
+            - census:166510
+            - census:166511
+            - census:166515
+            - census:166516
+            - census:166518
+            - census:166523
+            - census:166526
+            - census:166528
+            - census:166532
+            - census:166533
+            - census:166534
+            - census:166536
+            - census:166539
+            - census:166540
+            - census:166552
+            - census:166553
+            - census:166555
+            - census:166558
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:183893
+            - census:183897
+            - census:183899
+            - census:183906
+            - census:183914
+            - census:185826
+            - census:185828
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190445
+            - census:190448
+            - census:193468
+            - census:193472
+            - census:193480
+            - census:201898
+            - census:204626
+            - census:204629
+            - census:204630
+            - census:208257
+            - census:208263
+            - census:208265
+            - census:208272
+            - census:208276
+            - census:211224
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1489,6 +2497,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1532,6 +2544,97 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-park-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106096
+            - census:106117
+            - census:106122
+            - census:106150
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128116
+            - census:128118
+            - census:128119
+            - census:128130
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128147
+            - census:128151
+            - census:128158
+            - census:166457
+            - census:166458
+            - census:166474
+            - census:166477
+            - census:166482
+            - census:166485
+            - census:166489
+            - census:166497
+            - census:166498
+            - census:166505
+            - census:166508
+            - census:166511
+            - census:166516
+            - census:166517
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166531
+            - census:166536
+            - census:166538
+            - census:166540
+            - census:166541
+            - census:166543
+            - census:166552
+            - census:166555
+            - census:166557
+            - census:166563
+            - census:166564
+            - census:166573
+            - census:166576
+            - census:183896
+            - census:183898
+            - census:183902
+            - census:183903
+            - census:183908
+            - census:183912
+            - census:183917
+            - census:185826
+            - census:185832
+            - census:185844
+            - census:190442
+            - census:190443
+            - census:190447
+            - census:193468
+            - census:193475
+            - census:204627
+            - census:204629
+            - census:208260
+            - census:208265
+            - census:208268
+            - census:208270
+            - census:208273
+            - census:208276
+            - census:211227
+            - census:212880
+        title: '{jurisdiction} Park Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1560,6 +2663,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1603,6 +2710,98 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-cemetery-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106083
+            - census:106089
+            - census:106093
+            - census:106096
+            - census:106107
+            - census:106122
+            - census:106127
+            - census:106143
+            - census:106155
+            - census:106172
+            - census:106180
+            - census:128111
+            - census:128113
+            - census:128116
+            - census:128128
+            - census:128131
+            - census:128135
+            - census:128138
+            - census:128139
+            - census:128158
+            - census:166466
+            - census:166470
+            - census:166475
+            - census:166476
+            - census:166479
+            - census:166483
+            - census:166485
+            - census:166488
+            - census:166489
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166507
+            - census:166508
+            - census:166515
+            - census:166516
+            - census:166518
+            - census:166520
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166536
+            - census:166540
+            - census:166552
+            - census:166558
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166575
+            - census:166576
+            - census:183896
+            - census:183899
+            - census:183904
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:185826
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:193468
+            - census:201898
+            - census:204627
+            - census:208258
+            - census:208268
+            - census:208270
+            - census:208275
+            - census:208276
+            - census:211351
+        title: '{jurisdiction} Cemetery Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1631,6 +2830,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1674,6 +2877,59 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-water-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106107
+            - census:106154
+            - census:106155
+            - census:106172
+            - census:128143
+            - census:128155
+            - census:166487
+            - census:166496
+            - census:166501
+            - census:166507
+            - census:166508
+            - census:166511
+            - census:166516
+            - census:166523
+            - census:166525
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166573
+            - census:166578
+            - census:183912
+            - census:183917
+            - census:183920
+            - census:185828
+            - census:185830
+            - census:193473
+            - census:208258
+            - census:208268
+            - census:208270
+            - census:208272
+            - census:208273
+            - census:211351
+            - census:212880
+        title: '{jurisdiction} Water Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1702,6 +2958,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1745,6 +3005,48 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-sewer-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106094
+            - census:106096
+            - census:106143
+            - census:106154
+            - census:106159
+            - census:106180
+            - census:128119
+            - census:128143
+            - census:128155
+            - census:128158
+            - census:166485
+            - census:166507
+            - census:166522
+            - census:166528
+            - census:166532
+            - census:166544
+            - census:166564
+            - census:166573
+            - census:166575
+            - census:183898
+            - census:190440
+            - census:190447
+            - census:190448
+            - census:208260
+            - census:208273
+        title: '{jurisdiction} Sewer Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1773,6 +3075,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1816,6 +3122,35 @@ government_types:
           source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
           quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
           citation: 'Natick Home Rule Charter Art. 2'
+        seat_count_known: false
+      - key: town-water-and-sewer-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106122
+            - census:128149
+            - census:166474
+            - census:166479
+            - census:166482
+            - census:166488
+            - census:166489
+            - census:166517
+            - census:185844
+            - census:193470
+            - census:193476
+            - census:193477
+        title: '{jurisdiction} Water and Sewer Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1844,6 +3179,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1887,6 +3226,54 @@ government_types:
           source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
           quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
           citation: 'Chelmsford Town Charter Art. 2'
+        seat_count_known: false
+      - key: town-municipal-light-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106093
+            - census:106107
+            - census:106172
+            - census:128121
+            - census:128131
+            - census:128143
+            - census:128145
+            - census:128146
+            - census:128151
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166495
+            - census:166500
+            - census:166507
+            - census:166511
+            - census:166520
+            - census:166549
+            - census:166574
+            - census:166575
+            - census:183919
+            - census:190442
+            - census:190447
+            - census:193469
+            - census:193472
+            - census:193473
+            - census:193474
+            - census:193481
+            - census:208263
+            - census:208268
+            - census:208274
+        title: '{jurisdiction} Municipal Light Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1915,6 +3302,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1958,6 +3349,32 @@ government_types:
           source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
           quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
           citation: 'Chelmsford Town Charter Art. 2'
+        seat_count_known: false
+      - key: town-public-works-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106166
+            - census:128118
+            - census:166478
+            - census:166527
+            - census:166531
+            - census:166543
+            - census:166554
+            - census:166574
+            - census:208271
+        title: '{jurisdiction} Board of Public Works'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -1986,6 +3403,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2029,6 +3450,56 @@ government_types:
           source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
           quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
           citation: 'Chelmsford Town Charter Art. 2'
+        seat_count_known: false
+      - key: town-trust-funds-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106098
+            - census:128124
+            - census:128127
+            - census:128138
+            - census:128141
+            - census:128143
+            - census:128147
+            - census:128158
+            - census:166457
+            - census:166478
+            - census:166486
+            - census:166501
+            - census:166511
+            - census:166513
+            - census:166517
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166531
+            - census:166536
+            - census:166558
+            - census:166572
+            - census:166576
+            - census:183898
+            - census:183902
+            - census:183908
+            - census:183917
+            - census:193480
+            - census:193481
+            - census:204627
+            - census:204629
+            - census:208268
+            - census:208271
+        title: '{jurisdiction} Commissioners of Trust Funds'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -2057,6 +3528,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2100,6 +3575,50 @@ government_types:
           source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
           quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
           citation: 'Chelmsford Town Charter Art. 2'
+        seat_count_known: false
+      - key: town-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106107
+            - census:106180
+            - census:128118
+            - census:128119
+            - census:128134
+            - census:128135
+            - census:128146
+            - census:128156
+            - census:166466
+            - census:166470
+            - census:166475
+            - census:166500
+            - census:166510
+            - census:166516
+            - census:166532
+            - census:166537
+            - census:166552
+            - census:166554
+            - census:166555
+            - census:166558
+            - census:166565
+            - census:166570
+            - census:166573
+            - census:183904
+            - census:193468
+            - census:208273
+            - census:212881
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -2128,6 +3647,10 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2171,6 +3694,35 @@ government_types:
           source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
           quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
           citation: 'Chelmsford Town Charter Art. 2'
+        seat_count_known: false
+      - key: town-highway-surveyor
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106107
+            - census:106122
+            - census:106180
+            - census:166479
+            - census:166499
+            - census:166500
+            - census:166502
+            - census:166523
+            - census:166551
+            - census:166552
+            - census:193477
+            - census:208273
+        title: '{jurisdiction} Highway Surveyor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start:
           value:
@@ -2625,10 +4177,15 @@ government_types:
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
             quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+            value: registered voter of the town
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
+        seat_count_known: false
 calendar_pages:
   - url: https://www.boston.gov/departments/elections
     scope: city

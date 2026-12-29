@@ -620,6 +620,35 @@ class CollectLedger {
     this.settledMicroUsd += res.entry.micro_usd;
   }
 
+  /**
+   * Frees an open pre-booking (`batch_id: null`) at 0 micro-USD when a timed-out or failed send
+   * never produced a batch after a day. Returns true when a reservation was freed.
+   */
+  async freeOpenPreBooking(
+    manifest: Pick<CollectManifest, 'created_at'>,
+    customId: string,
+  ): Promise<boolean> {
+    const manifestMonth = ledgerMonth(new Date(manifest.created_at));
+    await this.load(manifestMonth);
+    const preBooked = this.#reservations.get(JSON.stringify([null, customId]));
+    if (
+      preBooked === undefined ||
+      preBooked.settled ||
+      this.#settledNow.has(preBooked.entry.reservation_id)
+    ) {
+      return false;
+    }
+    this.#settledNow.add(preBooked.entry.reservation_id);
+    (await this.session(preBooked.month)).settle(
+      preBooked.entry.reservation_id,
+      { microUsd: 0, usage: ZERO_USAGE },
+      preBooked.entry.line,
+      preBooked.entry.model,
+      preBooked.entry.key,
+    );
+    return true;
+  }
+
   /** Writes pending ledger objects for the current batch and resets sessions for the next batch. */
   async flushBatch(): Promise<readonly string[]> {
     const written: string[] = [];
@@ -677,12 +706,15 @@ async function officeRefsOf(
 
 /**
  * Collect step 1: a pending manifest whose custom ids are exactly an ended, recent, unmanifested
- * batch's result ids is adopted; one older than 30 days that matches nothing is deleted. Returns
- * the results read from the adopted batches, by batch id.
+ * batch's result ids is adopted; an unmatched pending manifest older than 1 day with no matching
+ * in-progress batch frees its open pre-booking (`batch_id: null`) at 0 so key budget is not
+ * blocked for the rest of the month; one older than 30 days is deleted. Returns the results read
+ * from the adopted batches, by batch id.
  */
 async function adoptOrphans(
   ctx: RunContext,
   ai: AiClient,
+  ledger: CollectLedger,
 ): Promise<{ readonly adopted: number; readonly results: Map<string, AiBatchResult[]> }> {
   const { bucket, log } = ctx;
   const results = new Map<string, AiBatchResult[]>();
@@ -705,7 +737,8 @@ async function adoptOrphans(
   }
   let adopted = 0;
   const now = ctx.now.getTime();
-  for (const batch of await ai.listBatches({ limit: ORPHAN_LIST_LIMIT })) {
+  const listedBatches = await ai.listBatches({ limit: ORPHAN_LIST_LIMIT });
+  for (const batch of listedBatches) {
     if (pending.size === 0) break;
     const age = now - Date.parse(batch.createdAt);
     if (batch.status !== 'ended' || !(age <= ORPHAN_BATCH_MAX_DAYS * MS_PER_DAY)) continue;
@@ -755,6 +788,48 @@ async function adoptOrphans(
     adopted += 1;
     log.info('ai_collect.orphan_adopted', { batchId: batch.batchId });
   }
+
+  // Free open pre-bookings (`batch_id: null`) for unmatched pending manifests once a full day has
+  // passed and no matching in-progress batch exists (e.g. a plain 429/500/timeout that never
+  // created a batch).
+  const inProgressBatches = listedBatches.filter((b) => b.status === 'in_progress');
+  let freedBookings = 0;
+  for (const [, manifest] of pending) {
+    const manifestCreatedMs = Date.parse(manifest.created_at);
+    if (!Number.isFinite(manifestCreatedMs) || now - manifestCreatedMs < MS_PER_DAY) {
+      continue;
+    }
+    const maybeStillInProgress = inProgressBatches.some((b) => {
+      if (b.requestCount !== manifest.items.length) return false;
+      const bCreatedMs = Date.parse(b.createdAt);
+      return (
+        Number.isFinite(bCreatedMs) && Math.abs(bCreatedMs - manifestCreatedMs) <= 2 * 3_600_000
+      );
+    });
+    if (maybeStillInProgress) continue;
+    for (const item of manifest.items) {
+      if (await ledger.freeOpenPreBooking(manifest, item.custom_id)) {
+        freedBookings += 1;
+      }
+    }
+  }
+  if (freedBookings > 0) {
+    const months = await ledger.flushBatch();
+    for (const month of months) {
+      await writeMonthTotal(
+        bucket,
+        month,
+        ctx.now,
+        labelsCapOf(ctx.env),
+        log,
+        donorsCapOf(ctx.env),
+        minutesCapOf(ctx.env),
+        summariesCapOf(ctx.env),
+      );
+    }
+    log.info('ai_collect.pending_bookings_freed', { reservations: freedBookings });
+  }
+
   const stale = [...pending]
     .filter(([, manifest]) => now - Date.parse(manifest.created_at) > PENDING_MAX_DAYS * MS_PER_DAY)
     .map(([key]) => key);
@@ -1065,7 +1140,6 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   const pageConcurrency = Math.max(1, deps.pageConcurrency ?? PAGE_COLLECT_CONCURRENCY);
 
   await mergeIncoming(bucket, log);
-  const orphans = await adoptOrphans(ctx, ai);
 
   const ledger = new CollectLedger(
     ctx,
@@ -1078,6 +1152,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   );
   await ledger.load(thisMonth);
   await ledger.load(lastMonth);
+
+  const orphans = await adoptOrphans(ctx, ai, ledger);
 
   const officeRefs = new Map<string, Promise<ReadonlyMap<string, OfficeRefRow>>>();
   const officeRefsFor = (state: string) => {

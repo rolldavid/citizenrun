@@ -214,7 +214,12 @@ describe('verified board sizes', () => {
       expect(council?.mayor_in_number, unitKey).toBeUndefined();
     }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
-    expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
+    expect(
+      file.sources.some((src) => {
+        const host = new URL(src.url).hostname.toLowerCase();
+        return host === 'mma.org' || host.endsWith('.mma.org');
+      }),
+    ).toBe(false);
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);

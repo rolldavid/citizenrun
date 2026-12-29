@@ -123,6 +123,7 @@ describe('Massachusetts municipal family', () => {
     // selectmen": no general-law count).
     expect(rows(NANTUCKET_TOWN)).toEqual([
       ['Nantucket town Moderator', 'township-officer', 1, null, false],
+      ['Nantucket town Planning Board', 'township-officer', 1, null, false],
       ['Nantucket town Select Board', 'township-board', 1, null, true],
       ['Nantucket town Town Clerk', 'township-officer', 1, null, false],
       ['Nantucket town Town Treasurer', 'township-officer', 1, null, false],
@@ -496,6 +497,7 @@ describe('Massachusetts statute pass, municipal', () => {
         .sort(),
     ).toEqual([
       ['Nantucket town Moderator', 1, false],
+      ['Nantucket town Planning Board', 1, false],
       ['Nantucket town Town Clerk', 1, false],
       ['Nantucket town Town Treasurer', 1, false],
       ['Nantucket town Tree Warden', 1, false],

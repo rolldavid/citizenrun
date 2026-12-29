@@ -8257,4 +8257,87 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ).toBeNull();
     }
   });
+
+  it('places Massachusetts elected town boards onto their own offices and never onto the Select Board', () => {
+    const unitKey = 'census:166540';
+    const unitName = 'Milton town';
+    const makeBoard = (slug: string, title: string, seats: number, type = 'township-officer') =>
+      rowOffice(slug, {
+        jurisdiction_key: unitKey,
+        office_type_id: type,
+        title,
+        seats,
+        body_size: seats,
+      });
+
+    const recordsList = [
+      makeBoard('ma-milton-select-board', 'Milton town Select Board', 5, 'township-board'),
+      makeBoard('ma-milton-planning-board', 'Milton town Planning Board', 5),
+      makeBoard('ma-milton-board-of-assessors', 'Milton town Board of Assessors', 3),
+      makeBoard('ma-milton-board-of-health', 'Milton town Board of Health', 3),
+      makeBoard('ma-milton-library-trustees', 'Milton town Library Trustees', 9),
+      makeBoard('ma-milton-constable', 'Milton town Constable', 4),
+      makeBoard('ma-milton-park-commission', 'Milton town Park Commission', 3),
+      makeBoard('ma-milton-cemetery-commission', 'Milton town Cemetery Commission', 5),
+      makeBoard('ma-milton-water-commission', 'Milton town Water Commission', 3),
+      makeBoard('ma-milton-sewer-commission', 'Milton town Sewer Commission', 5),
+      makeBoard('ma-milton-light-board', 'Milton town Municipal Light Board', 3),
+      makeBoard('ma-milton-dpw', 'Milton town Board of Public Works', 3),
+      makeBoard('ma-milton-trust-funds', 'Milton town Commissioners of Trust Funds', 3),
+      makeBoard('ma-milton-tax-collector', 'Milton town Tax Collector', 1),
+      makeBoard('ma-milton-highway-surveyor', 'Milton town Highway Surveyor', 1),
+    ];
+    const unitOffices = recordsList.map((o) => ({
+      slug: o.slug,
+      jurisdictionKey: o.jurisdiction_key,
+      officeTypeId: o.office_type_id,
+      seats: o.seats,
+      label: null,
+      seatOrder: null,
+    }));
+    const records = new Map(recordsList.map((o) => [o.slug, o]));
+
+    const cases: readonly (readonly [string, string])[] = [
+      ['Planning Board Member', 'ma-milton-planning-board'],
+      ['Assessor', 'ma-milton-board-of-assessors'],
+      ['Board of Assessors Member', 'ma-milton-board-of-assessors'],
+      ['Board of Health Member', 'ma-milton-board-of-health'],
+      ['Public Library Trustee', 'ma-milton-library-trustees'],
+      ['Constable', 'ma-milton-constable'],
+      ['Park Commissioner', 'ma-milton-park-commission'],
+      ['Recreation and Parks Commissioner', 'ma-milton-park-commission'],
+      ['Cemetery Trustee', 'ma-milton-cemetery-commission'],
+      ['Water Commissioner', 'ma-milton-water-commission'],
+      ['Sewer Commissioner', 'ma-milton-sewer-commission'],
+      ['Municipal Light Board Member', 'ma-milton-light-board'],
+      ['Board of Public Works Member', 'ma-milton-dpw'],
+      ['Commissioner of Trust Funds', 'ma-milton-trust-funds'],
+      ['Tax Collector', 'ma-milton-tax-collector'],
+      ['Highway Surveyor', 'ma-milton-highway-surveyor'],
+    ];
+
+    for (const [officeTitle, expectedSlug] of cases) {
+      // Never classified onto Select Board.
+      expect(
+        classifyDirectoryRole(
+          { office_title: officeTitle, body_name: null, role: null },
+          'township',
+          'MA',
+          unitName,
+        ),
+        officeTitle,
+      ).toBeNull();
+      // Matches the exact modeled town board office.
+      const matched = matchCanonicalRowOfficer({
+        officeTitle,
+        role: null,
+        seat: null,
+        unitName,
+        unitKind: 'township',
+        unitOffices,
+        records,
+      });
+      expect(matched?.slug, officeTitle).toBe(expectedSlug);
+    }
+  });
 });
