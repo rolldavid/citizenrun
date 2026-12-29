@@ -180,14 +180,12 @@ describe('LandingScreenView', () => {
     const page = draw(landingSample, DESKTOP).textContent;
     expect(page).toContain('Pay on record, and a filing deadline coming up.');
     expect(page).not.toMatch(/licen[cs]e/i);
-    // A pay of the row may name no document here: its office page lists the sources.
+    // A pay of the row may name no document here.
     expect(page).not.toContain('Each figure names its document');
     // Nor is every pay from a budget, a charter or a statute: some stand on a government's page.
     expect(page).not.toMatch(/budget|charter|statute/i);
     expect(page).toContain('Only pay that is on record');
-    expect(page).toContain(
-      'Each office page lists its sources, with the date we checked each one.',
-    );
+    expect(page).toContain('Where no pay is on record, the office page shows none.');
   });
 
   it('a section with no rows is left out, and the page still says what it is', () => {
@@ -229,14 +227,10 @@ describe('LandingScreenView', () => {
     expect(screen.getByTestId('landing.footer')).toBeTruthy();
   });
 
-  it('claims sources only for the figures that have them, and leads to them', () => {
-    const page = draw(landingSample, DESKTOP).textContent;
-    expect(page).not.toContain('Every figure');
-    expect(screen.getByTestId('landing.office-sources').getAttribute('href')).toBe(
-      landingSample.featured?.href,
+  it('promises no list of sources', () => {
+    expect(draw(landingSample, DESKTOP).textContent).not.toMatch(
+      /sources(?! disagree)|every figure/i,
     );
-    draw(everyFixture.landingAllUnknown, DESKTOP);
-    expect(screen.queryByTestId('landing.office-sources')).toBeNull();
   });
 
   it('the header: Log in, Sign up and Explore, and nothing about how we count', () => {

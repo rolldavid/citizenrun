@@ -60,25 +60,7 @@ describe('presentPromise', () => {
       '$52,900',
       '2,100',
     ]);
-    // No source is recorded for its pay, so none is claimed.
-    expect(promise.source).toEqual([
-      { text: 'That is County Treasurer, Fixture County, ZZ.', tag: null },
-    ]);
-    expect(promise.sourcesPath).toBeNull();
-  });
-
-  it('keeps the way to its sources on one line', () => {
-    const proof = {
-      sourceUrl: 'https://example.test/pay',
-      sourceLabel: null,
-      confidence: 'high',
-      verified: true,
-      asOf: '2026-11-09',
-      quote: null,
-    } as unknown as NonNullable<OfficeSummary['fieldMeta']['payAnnualCents']>;
-    const office = { ...TREASURER, fieldMeta: { payAnnualCents: proof, filingDeadline: proof } };
-    const link = presentPromise(office, t, 'en').source?.find((run) => run.tag !== null);
-    expect(link?.text).toBe('See\u00a0pay\u00a0and\u00a0deadline\u00a0sources');
+    expect(promise.about).toBe('That is County Treasurer, Fixture County, ZZ.');
   });
 
   it('leaves out the clause of each part that is not known', () => {
@@ -134,8 +116,7 @@ describe('presentPromise', () => {
     ]) {
       expect(promise).toEqual({
         sentence: [{ text: plain, tag: null }],
-        source: null,
-        sourcesPath: null,
+        about: null,
       });
     }
   });
