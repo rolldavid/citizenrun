@@ -5,6 +5,8 @@ export const office = {
       ended: 'Government ended',
       retired: 'No longer listed',
       noElection: 'No date yet',
+      caucus: 'Filled at a caucus',
+      partyMeeting: 'Filled at a meeting',
       closed: 'Filing closed',
     },
     nextStep: 'Next step',
@@ -340,6 +342,8 @@ export const office = {
       partShortTerm: '{{seat}}, short term',
     },
     uncontested: 'Nobody else ran',
+    // Some votes went to nobody on the list, so more than that is not known.
+    noneListed: 'No other candidate listed',
     unofficial: 'Unofficial',
     // The sheet of one result: everyone who ran.
     election: '{{kind}}, {{date}}',
@@ -355,6 +359,17 @@ export const office = {
     othersNotKnown: 'The votes of everyone else who ran are not known yet.',
     allNotKnown: 'The votes of everyone who ran are not known yet.',
     listOver: 'These votes add up to more than the total, so no shares are shown.',
+    // A race that the law decides without a vote.
+    noVote: {
+      votes: 'No vote held',
+      one: 'Only one person filed. The law declares the winner without a vote.',
+      full: 'As many people filed as there are seats. The law declares the winners without a vote.',
+      fewer:
+        'Fewer people filed than there are seats. The law declares them the winners without a vote.',
+      law: 'The law that says so',
+      paper: 'The paper that names the winner',
+      paperMany: 'The paper that names the winners',
+    },
   },
   electoral: {
     ofTotal: 'of {{total}} electoral votes win it',
@@ -362,7 +377,7 @@ export const office = {
     a11y: '{{count}} of {{total}} electoral votes win it.',
     jointTicket: 'Elected on one ticket with the President.',
     states: {
-      show: 'State by state, {{year}}',
+      show: 'How each state voted, {{year}}',
       hide: 'Hide the states',
       caption: 'State results of the {{year}} presidential election',
       state: 'State',
@@ -380,6 +395,13 @@ export const office = {
       winnerNotKnown: 'Winner not known yet',
       missing: 'No result on file yet for {{states}}.',
       notKnown: 'State results are not known yet.',
+    },
+    // The election to come: how many electoral votes each state has in it.
+    nextStates: {
+      show: 'Electoral votes by state, {{year}}',
+      hide: 'Hide the electoral votes',
+      caption: 'Electoral votes of each state in the {{year}} presidential election',
+      missing: 'The electoral votes of {{states}} are not known yet.',
     },
   },
   lean: {
@@ -680,7 +702,8 @@ export const office = {
     fewer: 'Show fewer',
   },
   running: {
-    none: 'Nobody has filed yet.',
+    // Nothing on file proves that nobody did.
+    none: 'Who has filed is not known yet.',
     showAll: 'Show all {{count}}',
     says: "Says they're running",
     declared: "Says they're running, not verified",

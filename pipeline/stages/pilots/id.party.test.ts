@@ -218,7 +218,7 @@ describe('Idaho party family', () => {
             'party-committee',
             1,
             false,
-            'primary_ballot',
+            'party_meeting',
             `county_approx:${key}`,
           ],
           [
@@ -382,7 +382,7 @@ describe('Idaho statute pass, party', () => {
         expect(
           countyOffices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
         ).toEqual([
-          ['party-committee', 'primary_ballot', null],
+          ['party-committee', 'party_meeting', null],
           ['party-precinct-committee', 'primary_ballot', 2],
         ]);
         const precinctOffice = countyOffices.find(

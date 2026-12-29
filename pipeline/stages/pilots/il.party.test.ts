@@ -224,7 +224,7 @@ describe('Illinois party family', () => {
         'party-committee',
         1,
         null,
-        'primary_ballot',
+        'party_meeting',
         'county_approx:party:IL:17031:democratic',
       ],
       [
@@ -242,7 +242,7 @@ describe('Illinois party family', () => {
         'party-committee',
         1,
         null,
-        'primary_ballot',
+        'party_meeting',
         'county_approx:party:IL:17031:republican',
       ],
       [
@@ -261,7 +261,7 @@ describe('Illinois party family', () => {
         'party-committee',
         1,
         null,
-        'primary_ballot',
+        'party_meeting',
         'county_approx:party:IL:17037:democratic',
       ],
       [
@@ -279,7 +279,7 @@ describe('Illinois party family', () => {
         'party-committee',
         1,
         null,
-        'primary_ballot',
+        'party_meeting',
         'county_approx:party:IL:17037:republican',
       ],
       [

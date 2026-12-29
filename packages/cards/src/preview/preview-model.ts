@@ -4,7 +4,12 @@ import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { clipText, fitTitle, layoutText, measureText } from '../layout-text.ts';
 import { filingCount, officePay } from '../model/office-facts.ts';
-import { altText, buildRunAgainstModel, payAltSentence } from '../model/run-against.ts';
+import {
+  altText,
+  buildRunAgainstModel,
+  deadlineAltSentence,
+  payAltSentence,
+} from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
 import { displayLink } from '../text/display-link.ts';
 import type { BrandNames } from '../text/display-link.ts';
@@ -96,7 +101,10 @@ function votesSentence(data: RunAgainstData, t: TFunction): string | null {
     : t('cards:alt.votes', { count: votesToWin });
 }
 
-/** The pay and votes sentences of the card's alt text and the short closing sentence, each null when not known. */
+/**
+ * The pay and votes sentences of the card's alt text, each null when not known, and the short closing
+ * sentence, or why none is to come: a party fills the seat itself, or the office is no longer listed.
+ */
 export function previewDealSentences(
   data: RunAgainstData,
   t: TFunction,
@@ -111,7 +119,9 @@ export function previewDealSentences(
     closes:
       filing.kind === 'countable'
         ? t('cards:alt.closesShort', { date: formatDate(filing.date, ctx.locale, 'short') })
-        : null,
+        : filing.kind === 'filledAt' || filing.kind === 'retired'
+          ? deadlineAltSentence(office, t, ctx)
+          : null,
   };
 }
 

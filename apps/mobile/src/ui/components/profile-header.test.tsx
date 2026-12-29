@@ -407,13 +407,27 @@ describe('ProfileHeader', () => {
           .map((button) => button.textContent),
       ).toEqual(['Edit profile', 'Settings']);
     }
-    // A candidacy stands beside the name.
-    const tagged = draw(STATES.ownProfileTagged);
-    const tag = within(tagged).getByText('Qualified');
-    const heading = within(tagged).getByRole('heading');
-    expect(precedes(heading, tag)).toBe(true);
-    expect(heading.parentElement?.parentElement?.contains(tag)).toBe(true);
-    expect(heading.parentElement?.parentElement?.style.flexWrap).toBe('wrap');
+    // A candidacy stands beside the name on a phone. Elsewhere it stands beside the handle, so that
+    // the buttons after the name keep their place when it comes.
+    for (const viewport of VIEWPORTS) {
+      setViewport(viewport[0], viewport[1]);
+      const tagged = draw(STATES.ownProfileTagged);
+      const tag = within(tagged).getByText('Qualified');
+      const heading = within(tagged).getByRole('heading');
+      const besideName = heading.parentElement?.parentElement;
+      expect(precedes(heading, tag)).toBe(true);
+      expect(besideName?.style.flexWrap).toBe('wrap');
+      const compact = viewport[0] < breakpoints.medium;
+      expect(besideName?.contains(tag)).toBe(compact);
+      if (!compact) {
+        const line = within(tagged).getByText('@jomarsh').parentElement;
+        expect(line?.contains(tag)).toBe(true);
+        expect(line?.style.flexWrap).toBe('wrap');
+        for (const button of within(tagged).getAllByRole('button')) {
+          expect(precedes(button, tag)).toBe(true);
+        }
+      }
+    }
   });
 
   it('the note', () => {

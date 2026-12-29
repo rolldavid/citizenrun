@@ -1,10 +1,12 @@
 import {
   assertNever,
+  filledAt,
   filingWindowState,
   formatDate,
   formatLocalTime,
   formatMoney,
   isAbout,
+  issuesOnFile,
   payMinimum,
   payMinimumSentence,
   sentOrNull,
@@ -71,8 +73,13 @@ function easePhrase(office: OfficeSummary, t: TFunction): string | null {
   return about ? t('office:meter.ease.low_about') : t('office:meter.ease.low');
 }
 
+/** The Impact of an office; null, not known, while no issue on file says what it decides. */
+function impactOf(office: OfficeSummary): number | null {
+  return issuesOnFile(office) ? office.impact : null;
+}
+
 function impactPhrase(office: OfficeSummary, t: TFunction): string | null {
-  const { impact } = office;
+  const impact = impactOf(office);
   if (impact === null) {
     return null;
   }
@@ -143,6 +150,17 @@ function closingAndCost(
   // Nor of an office that is no longer listed, which the Run button says.
   if (closing.state === 'none' && office.retiredAt !== null) {
     return { closingLine: null, costLine: cost };
+  }
+  // A party seat that no one files for has no closing date to know.
+  const filled = office.filingDeadline === null ? filledAt(office) : null;
+  if (filled !== null) {
+    return {
+      closingLine:
+        filled === 'caucus'
+          ? t('office:partySelection.caucus')
+          : t('office:partySelection.partyMeeting'),
+      costLine: cost,
+    };
   }
   if (closing.state !== 'open' || canvasCloses === undefined || canvasCloses === null) {
     return { closingLine: closingLineText(closing, t), costLine: cost };
@@ -273,8 +291,9 @@ export function presentOfficeCard(
   card: OfficeCardContext,
 ): OfficeCardProps {
   const { office, actions, itemKey } = entry;
-  // Scores arrive for both meters together; before scoring the card has no meter row.
-  const scored = office.ease !== null || office.impact !== null;
+  const impact = impactOf(office);
+  // A card with neither score has no meter row.
+  const scored = office.ease !== null || impact !== null;
   const meter = (name: string, score: number | null, phrase: string | null): MeterInput => ({
     name,
     score,
@@ -302,9 +321,7 @@ export function presentOfficeCard(
       testID: `${card.testID}-actions`,
     },
     ease: scored ? meter(t('office:meter.easeName'), office.ease, easePhrase(office, t)) : null,
-    impact: scored
-      ? meter(t('office:meter.impactName'), office.impact, impactPhrase(office, t))
-      : null,
+    impact: scored ? meter(t('office:meter.impactName'), impact, impactPhrase(office, t)) : null,
     ...closingAndCost(office, t, ctx, card.canvasCloses),
     winLine: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.card),
     source: {

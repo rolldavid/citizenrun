@@ -19,6 +19,7 @@ const RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: 9800,
   turnoutPct: 41,
@@ -39,6 +40,14 @@ const RESULT: ResultView = {
 function data(result: Partial<ResultView> = {}, office: Partial<OfficeSummary> = {}): ResultsData {
   return { office: { ...FIXTURE_OFFICE, ...office }, result: { ...RESULT, ...result } };
 }
+
+/** One name with every vote. */
+const ALONE: Partial<ResultView> = {
+  contested: false,
+  totalVotes: 5502,
+  marginVotes: null,
+  candidates: [{ ...CANDIDATE, name: 'Fixture Winner', votes: 5502, winner: true }],
+};
 
 function model(result: Partial<ResultView> = {}, office: Partial<OfficeSummary> = {}) {
   return buildResultsModel(data(result, office), t, FIXTURE_CTX);
@@ -78,16 +87,20 @@ describe('buildResultsModel', () => {
   });
 
   it('the statement per result', () => {
-    expect(model({ contested: false, marginVotes: null }).statement).toBe('Won with no opponent.');
+    expect(model(ALONE).statement).toBe('Won with no opponent.');
+    // Votes went to nobody on the list: more than that is not known.
+    expect(model({ ...ALONE, totalVotes: 5600 }).statement).toBe('No other candidate listed.');
+    // A total of 0 is no count.
+    expect(model({ totalVotes: 0, marginVotes: 0, candidates: [] }).statement).toBe(
+      'The results are in.',
+    );
     expect(model({ marginVotes: 1 }).statement).toBe('Won by 1 vote.');
     expect(model({ marginVotes: null }).statement).toBe('The results are in.');
     // With the number of seats not known, nobody is said to have won alone (D-1111).
     expect(model({ marginVotes: 12 }, { seatsKnown: false }).statement).toBe(
       'Decided by 12 votes.',
     );
-    expect(model({ contested: false, marginVotes: null }, { seatsKnown: false }).statement).toBe(
-      'Nobody else ran.',
-    );
+    expect(model(ALONE, { seatsKnown: false }).statement).toBe('Nobody else ran.');
     expect(model({ contested: null, marginVotes: null }).statement).toBe('The results are in.');
   });
 
@@ -110,6 +123,24 @@ describe('buildResultsModel', () => {
       label: 'Turnout',
       dateLine: null,
     });
+  });
+
+  it('a race without a vote has no turnout to miss', () => {
+    const noVote = { seats: 1, law: 'Fixture Election Code 10.515', lawUrl: null };
+    const declared: Partial<ResultView> = {
+      ...ALONE,
+      totalVotes: null,
+      winnerVotes: null,
+      turnoutPct: null,
+      candidates: [{ ...CANDIDATE, votes: 0, winner: true }],
+      noVote,
+    };
+    expect(model(declared)).toMatchObject({
+      statement: 'Won with no opponent.',
+      facts: [{ kind: 'phrase', phrase: 'No vote held', label: 'Turnout' }, { value: '1' }],
+    });
+    expect(altTextSentences(data(declared), t, FIXTURE_CTX)).toContain('No vote was held.');
+    expect(altText(data(), t, FIXTURE_CTX)).not.toContain('No vote');
   });
 
   it('candidates one, other and unknown', () => {
@@ -165,7 +196,7 @@ describe('results alt text', () => {
       'About 41 percent turnout.',
       '3 candidates.',
     ]);
-    expect(altText(data({ candidates: [CANDIDATE], contested: false }), t, FIXTURE_CTX)).toBe(
+    expect(altText(data(ALONE), t, FIXTURE_CTX)).toBe(
       'County Treasurer, Fixture Wren County, ZZ. Won with no opponent. About 41 percent turnout. ' +
         '1 candidate.',
     );

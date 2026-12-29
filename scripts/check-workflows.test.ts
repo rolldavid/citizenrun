@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   CLOSED_TEST_PROFILE,
   EAS_DISPATCH_PROFILES,
@@ -8,10 +9,12 @@ import {
   EAS_WORKFLOW_FILE,
   PERF_WORKFLOW_FILE,
   checkActionText,
+  checkEasPlan,
   checkEasProfiles,
   checkPerfDispatch,
   checkWorkflowText,
   cronMinutes,
+  migrationBuilds,
   workflowFiles,
 } from './check-workflows.ts';
 import type { Violation } from './check-workflows.ts';
@@ -296,9 +299,10 @@ describe('checkWorkflowText', () => {
   it('the whole secrets context outside an Environment fails', () => {
     const steps = [CHECKOUT, '      - run: echo "${{ toJSON(secrets) }}" > all.json'];
     const text = workflow({ job: job(BASE_JOB, steps) });
-    expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['secrets']);
+    expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['secrets', 'eas-token']);
     const inEnvironment = workflow({ job: job([...BASE_JOB, 'environment: staging'], steps) });
-    expect(checkWorkflowText('sample.yml', inEnvironment)).toEqual([]);
+    // All secrets at once hold the build service's token, in an Environment too.
+    expect(rules(checkWorkflowText('sample.yml', inEnvironment))).toEqual(['eas-token']);
     const plainWords = workflow({
       job: job(BASE_JOB, [
         CHECKOUT,
@@ -342,10 +346,31 @@ describe('checkWorkflowText', () => {
   });
 
   it('ci.yml may use no secret', () => {
-    const steps = [CHECKOUT, '      - run: echo ${{ secrets.EXPO_TOKEN }}'];
+    const steps = [CHECKOUT, '      - run: echo ${{ secrets.RAILWAY_TOKEN_STAGING }}'];
     const text = workflow({ job: job([...BASE_JOB, 'environment: staging'], steps) });
     expect(rules(checkWorkflowText('.github/workflows/ci.yml', text))).toEqual(['ci-secrets']);
     expect(checkWorkflowText('.github/workflows/eas.yml', text)).toEqual([]);
+  });
+
+  it('a job that builds the migration tool more than once fails', () => {
+    const building = (...runs: string[]): string =>
+      workflow({ job: job(BASE_JOB, [CHECKOUT, ...runs.map((run) => `      - run: ${run}`)]) });
+    for (const text of [
+      building('pnpm build:api', 'pnpm build:worker'),
+      building('pnpm build:web && pnpm build:api && pnpm build:worker'),
+      building('pnpm build:services', 'pnpm build:worker'),
+      building('pnpm --filter @citizenrun/db run build', 'pnpm build:api'),
+    ]) {
+      expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['service-builds']);
+    }
+    for (const text of [
+      building('pnpm build:services'),
+      building('pnpm build:web && pnpm build:services'),
+      building('pnpm build:api'),
+      building('pnpm build:worker'),
+    ]) {
+      expect(checkWorkflowText('sample.yml', text)).toEqual([]);
+    }
   });
 
   it('a file that does not parse or lacks a section fails', () => {
@@ -399,6 +424,28 @@ describe('cronMinutes', () => {
 });
 
 describe('the repository', () => {
+  it('builds every service on its own, and both with one migration tool', () => {
+    const root = repoRoot();
+    const { scripts } = z
+      .object({ scripts: z.record(z.string(), z.string()) })
+      .parse(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')));
+    const built = (name: string): string[] =>
+      [...(scripts[name] ?? '').matchAll(/@citizenrun\/(\w+) run build/g)].map(
+        (match) => match[1] ?? '',
+      );
+    expect(built('build:api')).toEqual(['db', 'api']);
+    expect(built('build:worker')).toEqual(['db', 'worker']);
+    expect(built('build:services')).toEqual(['db', 'api', 'worker']);
+  });
+
+  it('every image that holds a service builds the migration tool once', () => {
+    const root = repoRoot();
+    for (const name of ['api', 'worker', 'backup', 'e2e']) {
+      const text = readFileSync(join(root, `docker/${name}.Dockerfile`), 'utf8');
+      expect(migrationBuilds(text), name).toBe(1);
+    }
+  });
+
   it("the repository's workflows and actions pass", () => {
     const root = repoRoot();
     const { workflows, actions } = workflowFiles(root);
@@ -414,16 +461,8 @@ describe('the repository', () => {
   });
 });
 
-const GUARD_STEP = [
-  '      - name: Closed-test builds are Android only',
-  "        if: inputs.profile == 'closed-test'",
-  '        env:',
-  '          PLATFORM: ${{ inputs.platform }}',
-  '        run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }',
-];
-
-/** An eas.yml with the given profile options, and the Android-only guard unless `guard` is false. */
-function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES, guard = true): string {
+/** An eas.yml with the given profile options. */
+function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES): string {
   return [
     'name: eas',
     'on:',
@@ -443,7 +482,6 @@ function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES, guard =
     '    timeout-minutes: 20',
     '    steps:',
     CHECKOUT,
-    ...(guard ? GUARD_STEP : []),
     '      - name: Start the EAS build',
     '        run: eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait',
     '',
@@ -515,6 +553,137 @@ function closedTest(profiles: Profiles): Record<string, unknown> {
   }
   return profile;
 }
+
+const ORDER = 'node ../../scripts/release/build-status.ts order';
+
+describe('checkEasPlan', () => {
+  const text = readFileSync(join(repoRoot(), EAS_WORKFLOW_FILE), 'utf8');
+  const changed = (from: string, to: string): string => {
+    expect(text).toContain(from);
+    return text.replace(from, to);
+  };
+
+  it("the repository's workflow builds only what was planned", () => {
+    expect(checkEasPlan(text)).toEqual([]);
+  });
+
+  it('a way round the plan fails', () => {
+    const cases: Record<string, string> = {
+      'no plan': changed('run: node scripts/release/plan-build.ts', 'run: echo planned'),
+      'a plan with an environment': changed('  plan:\n', '  plan:\n    environment: production\n'),
+      'a plan with a secret': changed(
+        '          REF: ${{ github.ref }}\n',
+        '          REF: ${{ github.ref }}\n          TOKEN: ${{ secrets.EXPO_TOKEN }}\n',
+      ),
+      'a plan whose refusal is passed over': changed(
+        '      - id: plan\n',
+        '      - id: plan\n        continue-on-error: true\n',
+      ),
+      'a job that does not need the plan': changed('    needs: plan\n', ''),
+      'a job that runs after a refusal': changed(
+        '    needs: plan\n',
+        '    needs: plan\n    if: always()\n',
+      ),
+      'an environment of its own': changed(
+        'environment: ${{ needs.plan.outputs.environment }}',
+        'environment: production',
+      ),
+      'the profile of the request': changed(
+        'PROFILE: ${{ needs.plan.outputs.profile }}',
+        'PROFILE: ${{ inputs.profile }}',
+      ),
+      'no second look': changed(
+        '      - name: Check that the plan still holds\n',
+        '      - name: Check that the plan still holds\n        if: false\n',
+      ),
+      'an order after a failed second look': changed(
+        '      - name: Ask for the builds\n',
+        '      - name: Ask for the builds\n        if: always()\n',
+      ),
+      'an order whose failure is passed over': changed(
+        '      - name: Ask for the builds\n',
+        '      - name: Ask for the builds\n        continue-on-error: true\n',
+      ),
+      'a second order': changed(
+        '      - name: Ask for the builds\n',
+        `      - run: ${ORDER}\n      - name: Ask for the builds\n`,
+      ),
+      'no order': changed(`run: ${ORDER}`, 'run: echo ordered'),
+      'an order in the job that may run after a failure': changed(
+        'build-status.ts outcome',
+        'build-status.ts order',
+      ),
+      'a wider condition of the last job': changed(
+        "if: ${{ !cancelled() && needs.build.outputs.builds != '' }}",
+        'if: ${{ !cancelled() }}',
+      ),
+    };
+    for (const [name, workflowText] of Object.entries(cases)) {
+      expect(rules(checkEasPlan(workflowText)), name).toContain('eas-plan');
+    }
+  });
+
+  it('an empty file fails', () => {
+    expect(rules(checkEasPlan(''))).toContain('eas-plan');
+  });
+});
+
+describe('the build service', () => {
+  const job = (step: string): string =>
+    [
+      'name: other',
+      'on: { workflow_dispatch: {} }',
+      'permissions: { contents: read }',
+      'jobs:',
+      '  one:',
+      '    runs-on: ubuntu-24.04',
+      '    timeout-minutes: 5',
+      '    steps:',
+      step,
+      '',
+    ].join('\n');
+  const OTHER = '.github/workflows/other.yml';
+  const eas = readFileSync(join(repoRoot(), EAS_WORKFLOW_FILE), 'utf8');
+
+  it('is called by no other workflow or action', () => {
+    expect(checkWorkflowText(OTHER, job('      - run: echo "see eas.yml"'))).toEqual([]);
+    const cases = [
+      '      - run: eas build --profile preview --platform ios',
+      '      - run: npx eas-cli build --profile preview',
+      '      - run: pnpm dlx eas-cli@27.11.0 build',
+      '      - run: |\n          cd apps/mobile\n          node_modules/.bin/eas \\\n            build',
+      '      - run: echo hi\n        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets.EXPO_TOKEN }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets[\'EXPO_TOKEN\'] }}" }',
+      '      - run: echo hi\n        env: { T: "${{ toJSON(secrets) }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets[inputs.name] }}" }',
+    ];
+    for (const step of cases) {
+      expect(rules(checkWorkflowText(OTHER, job(step))), step).toContain('eas-token');
+    }
+    const action = 'name: a\nruns:\n  using: composite\n  steps:\n    - run: npx eas-cli build\n';
+    expect(rules(checkActionText('.github/actions/a/action.yml', action))).toContain('eas-token');
+  });
+
+  it('gets its token in two steps of eas.yml only', () => {
+    expect(checkWorkflowText(EAS_WORKFLOW_FILE, eas)).toEqual([]);
+    const token = 'EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}';
+    const cases = [
+      eas.replace('\njobs:\n', `\nenv:\n  ${token}\njobs:\n`),
+      eas.replace(
+        '          eas-version: 27.11.0\n',
+        '$&          token: ${{ secrets.EXPO_TOKEN }}\n',
+      ),
+      eas.replace(`run: ${ORDER}`, 'run: eas build --profile "$PROFILE" --platform "$PLATFORM"'),
+      eas.replace(`run: ${ORDER}`, 'run: npx eas-cli build'),
+      eas.replace(`run: ${ORDER}`, `run: ${ORDER} && npx eas-cli build`),
+    ];
+    for (const text of cases) {
+      expect(text).not.toBe(eas);
+      expect(rules(checkWorkflowText(EAS_WORKFLOW_FILE, text))).toContain('eas-token');
+    }
+  });
+});
 
 describe('checkEasProfiles', () => {
   it('eas profiles match the build profiles', () => {
@@ -608,18 +777,6 @@ describe('checkEasProfiles', () => {
     );
     expect(violations).toHaveLength(1);
     expect(violations[0]?.message).not.toContain('staging');
-  });
-
-  it('the Android-only guard is required', () => {
-    const violations = checkEasProfiles(easWorkflow(EAS_DISPATCH_PROFILES, false), easJson());
-    expect(violations).toHaveLength(1);
-    expect(violations[0]).toMatchObject({ file: EAS_WORKFLOW_FILE, rule: 'eas-profiles' });
-  });
-
-  it('a guard without an if naming closed-test does not count', () => {
-    const unguarded = easWorkflow().replace("        if: inputs.profile == 'closed-test'\n", '');
-    expect(unguarded).not.toContain("if: inputs.profile == 'closed-test'");
-    expect(rules(checkEasProfiles(unguarded, easJson()))).toEqual(['eas-profiles']);
   });
 
   it('invalid JSON is a violation', () => {

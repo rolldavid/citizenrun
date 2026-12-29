@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { DistrictRef, TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
@@ -58,14 +58,6 @@ function levelLabelOf(level: DistrictRef['level'], t: TFunction): string {
     default:
       return assertNever(level);
   }
-}
-
-/** A numbered body's own numbered district: "Public Utility District 1, District 2". */
-const NUMBER_THEN_DISTRICT = /(\d) (?=District \d+$)/u;
-
-/** A district's name as its card draws it: the body's number and the district's are told apart. */
-export function districtTitle(name: string): string {
-  return name.replace(NUMBER_THEN_DISTRICT, '$1, ');
 }
 
 /** The words of a district's card, and what a screen reader says of its map (MAP-strings). */

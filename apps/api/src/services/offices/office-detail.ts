@@ -64,7 +64,6 @@ export type OfficeDetailRow = {
   whereToFile: string | null;
   bodyPageUrl: string | null;
   contactUrl: string | null;
-  partySelection: OfficeDetail['partySelection'];
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
   decidedIn: OfficeDetail['decidedIn'];
@@ -554,7 +553,7 @@ export function buildOfficeDetail(
       ['termYears', 'term_years', row.termYears],
       ['termLimitTerms', 'term_limit_terms', row.termLimitTerms],
       ['partisan', 'partisan', summary.partisan],
-      ['partySelection', 'party_selection', row.partySelection],
+      ['partySelection', 'party_selection', summary.partySelection],
       ['electorateCount', 'electorate', row.electorate],
     ],
     { table: 'offices', ...read },
@@ -601,7 +600,6 @@ export function buildOfficeDetail(
     contactPoints: input.contactPoints,
     electionOffice: input.electionOffice,
     voterInfoUrl: votingPageOf(summary),
-    partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
         ? null

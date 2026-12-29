@@ -1276,6 +1276,48 @@ describe('expandState', () => {
     expect(none.offices.some((o) => o.office_type_id === 'party-precinct-committee')).toBe(false);
   });
 
+  it("a party entry's own selection stands in place of the block's, and null for none stated", async () => {
+    const own = {
+      value: 'party_meeting' as const,
+      source_url: 'https://example.test/zz/code',
+      quote: 'The members of the committee shall be elected at the county convention of the party.',
+      citation: 'ZZ Fixture Code 25',
+    };
+    const chosenBy = async (
+      selection: typeof own | null,
+      block: 'primary_ballot' | 'caucus' = 'caucus',
+    ) => {
+      const out = await expandState(
+        await input({
+          templateEdit: (t) => {
+            t.party_committee.selection.value = block;
+            const [entry] = t.party_committee.offices;
+            if (entry === undefined) throw new Error('the ZZ party block has an entry');
+            delete entry.per_precinct;
+            entry.selection = selection;
+          },
+        }),
+      );
+      const offices = out.offices.filter((o) => o.office_type_id === 'party-precinct-committee');
+      expect(offices).toHaveLength(6);
+      const slugs = new Set(offices.map((o) => o.slug));
+      expect(out.elections.filter((e) => slugs.has(e.office_key))).toEqual([]);
+      const refs = out.officeRefs.filter((r) => slugs.has(r.slug));
+      expect(refs.map((r) => r.party_selection)).toEqual(offices.map((o) => o.party_selection));
+      return offices;
+    };
+    for (const o of [...(await chosenBy(own)), ...(await chosenBy(own, 'primary_ballot'))]) {
+      expect(o.party_selection).toBe('party_meeting');
+      expect(o.field_meta['party_selection']).toMatchObject({
+        rule_citation: 'ZZ Fixture Code 25',
+      });
+    }
+    for (const o of await chosenBy(null)) {
+      expect(o.party_selection).toBeNull();
+      expect(o.field_meta).not.toHaveProperty('party_selection');
+    }
+  });
+
   it("stage 2's offices get their elections", async () => {
     const out = await expandState(await input());
     const of = (slug: string) =>

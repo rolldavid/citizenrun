@@ -291,6 +291,7 @@ describe('session', () => {
       resolvePhoneApiOrigin({
         extraApiOrigin: 'http://api.example.test:9000',
         variant: 'development',
+        apiVariant: undefined,
         hostUri: DEV_HOST_URI,
       }),
     ).toBe('http://api.example.test:9000');
@@ -305,8 +306,31 @@ describe('session', () => {
     );
     vi.mocked(shared.siteOrigin).mockImplementation(() => 'https://example.test');
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: null, variant: 'staging', hostUri: DEV_HOST_URI }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: null,
+        variant: 'staging',
+        apiVariant: undefined,
+        hostUri: DEV_HOST_URI,
+      }),
     ).toBe('https://example.test');
+    // A blank origin is none, and a build for another variant's API asks that variant's site.
+    expect(
+      resolvePhoneApiOrigin({
+        extraApiOrigin: ' ',
+        variant: 'production',
+        apiVariant: 'staging',
+        hostUri: DEV_HOST_URI,
+      }),
+    ).toBe('https://example.test');
+    expect(shared.siteOrigin).toHaveBeenLastCalledWith('staging');
+    expect(
+      resolvePhoneApiOrigin({
+        extraApiOrigin: '',
+        variant: 'production',
+        apiVariant: 'fixture',
+        hostUri: DEV_HOST_URI,
+      }),
+    ).toBeNull();
     vi.mocked(shared.siteOrigin).mockRestore();
 
     // From here no variant has a host, whatever brand.json holds.
@@ -320,6 +344,7 @@ describe('session', () => {
       resolvePhoneApiOrigin({
         extraApiOrigin: null,
         variant: 'development',
+        apiVariant: undefined,
         hostUri: DEV_HOST_URI,
       }),
     ).toBe(DEV_ORIGIN);
@@ -327,27 +352,58 @@ describe('session', () => {
       resolvePhoneApiOrigin({
         extraApiOrigin: undefined,
         variant: 'development',
+        apiVariant: undefined,
         hostUri: 'exp://localhost:8081/--/x',
       }),
     ).toBe('http://localhost:8080');
     // the evaluated config can carry an unset value as {}
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: {}, variant: 'development', hostUri: DEV_HOST_URI }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: {},
+        variant: 'development',
+        apiVariant: undefined,
+        hostUri: DEV_HOST_URI,
+      }),
     ).toBe(DEV_ORIGIN);
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: '', variant: 'development', hostUri: DEV_HOST_URI }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: '',
+        variant: 'development',
+        apiVariant: undefined,
+        hostUri: DEV_HOST_URI,
+      }),
     ).toBe(DEV_ORIGIN);
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: null, variant: 'staging', hostUri: DEV_HOST_URI }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: null,
+        variant: 'staging',
+        apiVariant: undefined,
+        hostUri: DEV_HOST_URI,
+      }),
     ).toBeNull();
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: null, variant: 'development', hostUri: 'exp://' }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: null,
+        variant: 'development',
+        apiVariant: undefined,
+        hostUri: 'exp://',
+      }),
     ).toBeNull();
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: null, variant: 'toString', hostUri: DEV_HOST_URI }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: null,
+        variant: 'toString',
+        apiVariant: undefined,
+        hostUri: DEV_HOST_URI,
+      }),
     ).toBeNull();
     expect(
-      resolvePhoneApiOrigin({ extraApiOrigin: undefined, variant: undefined, hostUri: undefined }),
+      resolvePhoneApiOrigin({
+        extraApiOrigin: undefined,
+        variant: undefined,
+        apiVariant: undefined,
+        hostUri: undefined,
+      }),
     ).toBeNull();
 
     const phone = await load('native');

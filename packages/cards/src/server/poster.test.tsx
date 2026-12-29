@@ -171,8 +171,8 @@ describe('poster checks', () => {
       size: 150,
       x: 63,
       lines: [
-        { text: 'Nobody ran', baseline: 283.8 },
-        { text: 'last time.', baseline: 427.8 },
+        { text: 'Nobody else', baseline: 283.8 },
+        { text: 'ran.', baseline: 427.8 },
       ],
       cut: false,
     });
@@ -180,12 +180,7 @@ describe('poster checks', () => {
     const statement = textsOf(markupOf('sleeperUncontested', 'light')).filter((text) =>
       text.attributes.includes('font-weight="800"'),
     );
-    expect(statement.map((text) => text.content)).toEqual([
-      'Nobody ran',
-      'last time.',
-      '$52.9K',
-      '12',
-    ]);
+    expect(statement.map((text) => text.content)).toEqual(['Nobody else', 'ran.', '$52.9K', '12']);
   });
 
   it('at most three numbers', () => {
@@ -277,8 +272,8 @@ describe('poster checks', () => {
     }
     expect(linesOf('sleeperUncontested')).toEqual([
       'DATA CENTERS',
-      'Nobody ran',
-      'last time.',
+      'Nobody else',
+      'ran.',
       'The 2023 winner',
       'had no opponent.',
       'County Treasurer',

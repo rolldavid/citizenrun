@@ -794,6 +794,8 @@ export const OfficeSummarySchema = z
     placeholder: z.boolean(),
     completeness: z.enum(['complete', 'partial', 'minimal']).nullable(),
     partisan: z.boolean().nullable(),
+    /** offices.party_selection: how a party seat is filled; null for every other office. */
+    partySelection: PartySelectionSchema.nullable(),
     seats: z.number().int(),
     /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
     seatsKnown: z.boolean(),
@@ -989,6 +991,19 @@ export const ElectionViewSchema = z
 
 export type ElectionView = z.infer<typeof ElectionViewSchema>;
 
+/** A race that no vote decided: the law that declares whoever filed the winner. */
+export const ResultNoVoteSchema = z
+  .object({
+    /** How many seats were to be filled; never fewer than the names of the result. */
+    seats: z.number().int().min(1),
+    /** The law as its state cites it. */
+    law: z.string(),
+    lawUrl: nullableText,
+  })
+  .meta({ id: 'ResultNoVote' });
+
+export type ResultNoVote = z.infer<typeof ResultNoVoteSchema>;
+
 /** One past result of an office. */
 export const ResultViewSchema = z
   .object({
@@ -1026,6 +1041,8 @@ export const ResultViewSchema = z
         retained: z.boolean().nullable(),
       })
       .nullable(),
+    /** Set only where a law on file and a paper (`sourceUrl`) prove that no vote was held; null says nothing of whether one was. */
+    noVote: ResultNoVoteSchema.nullable(),
   })
   .superRefine((view, ctx) => {
     if ((view.kind === 'retention') !== (view.retention !== null)) {
@@ -1505,7 +1522,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * and for a state whose page is not confirmed.
    */
   voterInfoUrl: nullableText,
-  partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(
       z.object({
@@ -1723,14 +1739,17 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    */
   incomingWinners: IncomingDaySchema.extend({ earlier: z.array(IncomingDaySchema) }).nullable(),
   /**
-   * The people of the office's newest past ballot while no result of it is on file, by party and name;
-   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * The people of the office's newest past ballot while no result of it is on file, by party and name:
+   * of each election of that day whose day a source states. Null when there are none. A status of `won`, `lost` or `advanced` is
    * no result and is never worded as one here.
    */
   lastBallot: z
     .object({
       electionDate: IsoDateSchema,
+      /** Of the election of the first of `people`. */
       electionDateMeta: FieldMetaSchema,
+      /** What states the day of the other elections of that day, each page once; `[]` for no other page. */
+      otherDateMetas: z.array(FieldMetaSchema),
       /** At most 60. */
       people: z.array(
         z.object({

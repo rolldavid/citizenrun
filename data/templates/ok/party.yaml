@@ -38,6 +38,8 @@ party_committee:
   offices:
     - key: 'county-central-committee-chair'
       office_type: 'party-committee'
+      # § 2-111 is about nominees to the county election board; no section says how this seat is filled.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Chair'
       seats:
@@ -75,6 +77,8 @@ party_committee:
     # The number of members is the party's to set: no count is written.
     - key: 'county-central-committee-member'
       office_type: 'party-committee'
+      # § 2-111 is about nominees to the county election board; no section says how this seat is filled.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Central Committee Member'
       seats:

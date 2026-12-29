@@ -33,6 +33,7 @@ const RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: null,
   turnoutPct: null,
@@ -69,17 +70,17 @@ describe('run-against status', () => {
       'Likely open seat',
     );
     // The holder sentence already says "Open seat."; the status adds no sentence.
-    expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('Nobody ran in 2024.');
+    expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('The 2024 race was uncontested.');
   });
 
-  it('nobody ran', () => {
+  it('an uncontested race', () => {
     const data = dataWith({ openSeat: null }, { contested: false, electionDate: '2023-11-07' });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
-      'Nobody ran in 2023',
+      'Uncontested 2023',
     );
     const sentences = altTextSentences(data, t, FIXTURE_CTX);
     expect(sentences[1]).toBe(HOLDER);
-    expect(sentences[2]).toBe('Nobody ran in 2023.');
+    expect(sentences[2]).toBe('The 2023 race was uncontested.');
     expect(sentences[3]).toBe('Pays $52,900 a year.');
   });
 
@@ -164,7 +165,7 @@ describe('run-against status', () => {
       { contested: false, electionDate: '2023-11-07' },
     );
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
-      'Nobody ran in 2023',
+      'Uncontested 2023',
     );
     expect(buildOfficeHeroModel(data, t, FIXTURE_CTX, STICKER).sticker).toBeNull();
   });

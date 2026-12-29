@@ -356,7 +356,7 @@ describe('feed item renders to PNG', () => {
 describe('feed item checks', () => {
   /** The sticker each fixture draws, in capitals; a fixture left out draws none. */
   const STICKERS: Partial<Record<FeedFixtureName, string>> = {
-    stickerInHolderSlot: 'NOBODY RAN IN 2023',
+    stickerInHolderSlot: 'UNCONTESTED 2023',
     longestKickerAndSticker: 'WON BY 9,999 VOTES',
   };
 
@@ -405,7 +405,7 @@ describe('feed item checks', () => {
     const model = feedModelOf(FEED_RUN_AGAINST_FIXTURES.photo);
     expect(model.top.photoHref).toBe(PHOTO_DATA_URI);
     // The card has a status its item may draw, and the photo keeps it off the canvas.
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     for (const theme of THEMES) {
       const markup = feedMarkupOf('photo', theme);
       expect(markup.split('<image').length - 1, theme).toBe(1);
@@ -415,7 +415,7 @@ describe('feed item checks', () => {
     }
     const lines = feedLinesOf('photo');
     expect(lines).toContain('Carol Wynn');
-    expect(lines).not.toContain('NOBODY RAN IN 2023');
+    expect(lines).not.toContain('UNCONTESTED 2023');
     // No other feed fixture draws a photo.
     for (const name of FEED_FIXTURE_NAMES) {
       if (name !== 'photo') {
