@@ -13,7 +13,13 @@ import {
   words,
   withoutContact,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, FetchFailure, HolderName } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryReadAudit,
+  DirectoryRow,
+  FetchFailure,
+  HolderName,
+} from './types.ts';
 import { pdfItems } from './va.ts';
 import type { PdfItem } from './va.ts';
 
@@ -345,7 +351,11 @@ export function finalizeDirectoryRead(
   rows: readonly DirectoryRow[],
   documents: number,
   unread: readonly string[] = [],
-  issues?: { readonly failed?: readonly string[]; readonly refused?: readonly string[] },
+  issues?: {
+    readonly failed?: readonly string[];
+    readonly refused?: readonly string[];
+    readonly audit?: DirectoryReadAudit;
+  },
 ): DirectoryRead {
   const seen = new Set<string>();
   const unique: DirectoryRow[] = [];
@@ -375,5 +385,6 @@ export function finalizeDirectoryRead(
     refused: [...(issues?.refused ?? [])],
     failed: [...(issues?.failed ?? [])],
     unreadLines,
+    ...(issues?.audit !== undefined ? { audit: issues.audit } : {}),
   };
 }

@@ -20,6 +20,10 @@ import {
   streamTransient,
 } from './batch23-shared.ts';
 import {
+  unitBelongsToCounty,
+  type CountyScopedJurisdiction,
+} from './county-directory-block-readers.ts';
+import {
   directoryRow,
   holderName,
   officialUrl,
@@ -285,18 +289,17 @@ export function getMnCountyTownPageProfile(directory: string): MnCountyTownPageP
 export function isMnNovemberTown(
   profile: MnCountyTownPageProfile,
   townName: string,
-  units: readonly BJurisdiction[] = [],
+  units: readonly CountyScopedJurisdiction[] = [],
 ): boolean {
   const norm = normalizeTownKey(townName);
   if (norm === '') return false;
   if (units.length > 0) {
-    const countyParent = `county:${profile.countyGeoid}`;
     const matched = units.find(
       (u) =>
         u.state === 'MN' &&
         u.census_active &&
         u.kind === 'township' &&
-        u.parent_key === countyParent &&
+        unitBelongsToCounty(u, profile.countyGeoid) &&
         normalizeTownKey(u.name) === norm,
     );
     if (matched !== undefined) {

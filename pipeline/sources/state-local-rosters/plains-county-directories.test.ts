@@ -95,7 +95,7 @@ describe('plains county directories register wiring', () => {
 });
 
 describe('proven freshness guard and stale CMS date trap', () => {
-  it('refuses to emit any names when a directory lacks a proven freshness day', async () => {
+  it('emits undated pages with asOf null and undated note before turnover, and holds them once turnover passes', async () => {
     const entry = makeEntry({
       directory: 'ks-marshall-townships-directory',
       state: 'KS',
@@ -103,20 +103,34 @@ describe('proven freshness guard and stale CMS date trap', () => {
       county_geoid: '20117',
       edition_date: null,
       last_election_date: '2024-11-05',
+      turnover_hold_on: '2027-01-11',
     });
     const html = `
       <table>
         <tr><th>Township</th><th>Trustee</th><th>Treasurer</th><th>Clerk</th></tr>
-        <tr><td>Balderson</td><td>Fred Gee</td><td>Lindsey Hornung</td><td>Kelly Fitzgerald</td></tr>
+        <tr><td>Balderson</td><td>Alice Mercer</td><td>Brian Foster</td><td>Clara Hayes</td></tr>
       </table>`;
-    const result = await parsePlainsCountyDirectoryBytes({
+    const beforeTurnover = await parsePlainsCountyDirectoryBytes({
       entry,
       bytes: Buffer.from(html, 'utf8'),
       sourceUrl: entry.landing_url,
       readOn: '2026-12-27',
     });
-    expect(result.freshnessBlocked).toBe('unproven_freshness');
-    expect(result.rows).toHaveLength(0);
+    expect(beforeTurnover.freshnessBlocked).toBeNull();
+    expect(beforeTurnover.rows).toHaveLength(3);
+    expect(beforeTurnover.rows.every((r) => r.asOf === null)).toBe(true);
+    expect(
+      beforeTurnover.rows.every((r) => r.quote.includes('[undated page; read 2026-12-27]')),
+    ).toBe(true);
+
+    const afterTurnover = await parsePlainsCountyDirectoryBytes({
+      entry,
+      bytes: Buffer.from(html, 'utf8'),
+      sourceUrl: entry.landing_url,
+      readOn: '2027-01-15',
+    });
+    expect(afterTurnover.freshnessBlocked).toBe('unproven_freshness');
+    expect(afterTurnover.rows).toHaveLength(0);
   });
 
   it('refuses stale editions predating the last election', () => {

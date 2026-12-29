@@ -519,6 +519,14 @@ export type PersonKeyChange = {
   readonly newNameKey: string;
 };
 
+/** Optional read-level audit counters emitted by county directory readers. */
+export type DirectoryReadAudit = {
+  /** Distinct local places printed in the source file. */
+  readonly placesPrinted: number;
+  /** Rows held or filtered out during reading (turnover holds, expired terms, over-seat drops). */
+  readonly rowsHeld: number;
+};
+
 /** What one read of a directory came to. */
 export type DirectoryRead =
   | {
@@ -533,6 +541,8 @@ export type DirectoryRead =
       readonly unreadLines: readonly string[];
       /** Old-to-new name-key transitions so renamed people keep a single roster key and page. */
       readonly personKeyChanges?: readonly PersonKeyChange[];
+      /** Optional read-level audit numbers for per-list coverage reporting. */
+      readonly audit?: DirectoryReadAudit;
     }
   /** The directory's terms forbid automated collection: no request is made (D-331 rule 6). */
   | { readonly kind: 'terms_refused'; readonly directory: string; readonly sentence: string }

@@ -57,6 +57,20 @@ import { readMoLocalDirectory } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
+  BLOCK_HEADING_READER_EXCLUDED_DIRECTORIES,
+  DISTRICT_TABLE_READER_DIRECTORIES,
+  DYNAMIC_CLOCK_DATE_DIRECTORIES,
+  OLD_EDITION_PARTIAL_READ_DIRECTORIES,
+  extractEmbeddedDocumentDate,
+  formatUndatedProvenanceNote,
+  isSeatNotVotedSinceEdition,
+  parseCensusAnchoredBlockDirectory,
+  parseDistrictTableDirectory,
+  unitBelongsToCounty,
+  type BlockExpectedUnit,
+  type CountyScopedJurisdiction,
+} from './county-directory-block-readers.ts';
+import {
   directoryRow,
   holderName,
   isNonPersonDirectoryPhrase,
@@ -945,7 +959,7 @@ export type ExpectedCensusPlace = {
 /** Builds both the place-name refusal set and expected Census unit list from jurisdictions. */
 export function buildCountyPlaceIndex(
   entry: Pick<CountyLocalDirectoryEntry, 'state' | 'county' | 'county_geoid' | 'expected_kinds'>,
-  units: readonly BJurisdiction[] = [],
+  units: readonly CountyScopedJurisdiction[] = [],
   extraPlaceNames: readonly string[] = [],
   extraCensusPlaces: readonly ExpectedCensusPlace[] = [],
 ): {
@@ -969,7 +983,6 @@ export function buildCountyPlaceIndex(
   const expectedPlaces: ExpectedCensusPlace[] = [];
   const seenExpected = new Set<string>();
 
-  const countyParent = `county:${entry.county_geoid}`;
   const stateUnits = units.filter((u) => u.state === entry.state && u.census_active);
   for (const u of stateUnits) {
     addPlace(u.name);
@@ -985,7 +998,7 @@ export function buildCountyPlaceIndex(
       mappedKind = 'village';
     }
     if (mappedKind === null || !expectedKinds.has(mappedKind)) continue;
-    const inCounty = u.parent_key === countyParent;
+    const inCounty = unitBelongsToCounty(u, entry.county_geoid);
     if (!inCounty) continue;
     const norm = normalizePlaceKey(u.name);
     const dedupKey = `${mappedKind}|${norm}`;
@@ -1164,7 +1177,7 @@ export function matchCountyBodyToCensusUnit(
     readonly printedName: string;
     readonly unitKind: DirectoryUnitKind | null;
   },
-  units: readonly BJurisdiction[] = [],
+  units: readonly CountyScopedJurisdiction[] = [],
   aliases: readonly CountyDirectoryUnitAliasEntry[] = unitAliasesCache(),
 ): CountyBodyCensusMatch | null {
   if (input.unitKind === null) return null;
@@ -1178,13 +1191,12 @@ export function matchCountyBodyToCensusUnit(
   }
 
   const st = input.state.toUpperCase();
-  const countyParent = `county:${input.countyGeoid}`;
   const targetNorm = normalizePrintedBodyName(input.printedName, st);
   const targetPlace = normalizePlaceKey(input.printedName);
 
   for (const u of units) {
     if (u.state !== st || !u.census_active) continue;
-    if (u.parent_key !== countyParent) continue;
+    if (!unitBelongsToCounty(u, input.countyGeoid)) continue;
     const mappedKind = mapJurisdictionKind(u.kind);
     if (!areUnitKindsCompatibleForMatch(mappedKind, input.unitKind)) continue;
 
@@ -2486,16 +2498,29 @@ export type ParseCountyDirectoryOptions = {
   readonly lines: readonly string[];
   readonly sourceUrl: string;
   readonly readOn: string;
-  readonly units?: readonly BJurisdiction[] | undefined;
+  readonly units?: readonly CountyScopedJurisdiction[] | undefined;
   readonly extraPlaceNames?: readonly string[] | undefined;
   readonly expectedPlaces?: readonly ExpectedCensusPlace[] | undefined;
   readonly seatLimits?: ReadonlyMap<string, number> | undefined;
+  /** Embedded file date (PDF metadata or HTML modified date) when no printed edition date exists. */
+  readonly embeddedDocumentDate?: string | null | undefined;
+  /** Last known modification date of an undated page, used to reject pages predating an election. */
+  readonly lastPageChangeDate?: string | null | undefined;
   /**
-   * When true, drop only the bodies flagged by `overSeatBodies` instead of failing the whole
-   * county directory. Used strictly for directories verified to have clean rows outside the one
-   * over-seat body (e.g. Barry County, MI).
+   * When true (default), drop only the units flagged by `overSeatBodies` instead of failing the
+   * whole county directory. Set explicitly to `false` to fail closed on any over-seat body.
    */
   readonly dropOverSeatBodiesOnly?: boolean | undefined;
+  /**
+   * When true, fail the entire list if any expected Census place in text yielded zero rows.
+   * Defaults to `false` so missing places are logged as alarms without emptying valid places.
+   */
+  readonly failOnMissingPlaces?: boolean | undefined;
+  /**
+   * When true (or for directories in `OLD_EDITION_PARTIAL_READ_DIRECTORIES`), read editions older
+   * than `last_election_date` and emit ONLY seats proven not voted since `editionDate`.
+   */
+  readonly allowPartialOldEdition?: boolean | undefined;
 };
 
 const MUNICIPAL_TURNOVER_KINDS: ReadonlySet<DirectoryUnitKind> = new Set([
@@ -2587,7 +2612,18 @@ export function parseCountyLocalDirectory(
   const { entry, lines, sourceUrl, readOn, units, extraPlaceNames, expectedPlaces, seatLimits } =
     options;
   const rawText = lines.join('\n');
-  const editionDate = resolveEditionDate(entry.edition_date, extractEditionDateFromText(rawText));
+  const rawTextDate = extractEditionDateFromText(rawText);
+  const textDate =
+    rawTextDate !== null &&
+    DYNAMIC_CLOCK_DATE_DIRECTORIES.has(entry.directory) &&
+    rawTextDate === readOn
+      ? null
+      : rawTextDate;
+  const editionDate = resolveEditionDate(
+    entry.edition_date,
+    textDate ?? options.embeddedDocumentDate ?? null,
+  );
+  const isUndated = editionDate === null;
 
   const diagnosticsMut = {
     refusedPlaceNames: [] as string[],
@@ -2616,12 +2652,47 @@ export function parseCountyLocalDirectory(
     };
   }
 
-  // Refuse editions strictly older than the configured last election date (`CDM-09`).
+  // Unified undated-page guard: if the page carries no date and its last known modification
+  // predates the configured last election, refuse to emit stale seats.
   if (
+    isUndated &&
+    entry.last_election_date !== null &&
+    options.lastPageChangeDate !== undefined &&
+    options.lastPageChangeDate !== null &&
+    options.lastPageChangeDate < entry.last_election_date
+  ) {
+    return {
+      rows: [],
+      unreadLines: [],
+      diagnostics: {
+        editionDate: null,
+        refusedPreElectionEdition: true,
+        heldFutureEdition: false,
+        turnoverHoldActive: false,
+        heldTurnoverRows: 0,
+        expiredTermRows: 0,
+        refusedPlaceNames: [],
+        rejectedFirms: [],
+        missingPlacesInText: [],
+        overSeatBodies: [],
+        countyBoard: null,
+        guardFailed: true,
+      },
+    };
+  }
+
+  // Refuse editions strictly older than the configured last election date, except for verified
+  // staggered old editions where we read the file and emit ONLY seats proven NOT voted since
+  // `editionDate`.
+  const editionPredatesElection =
     entry.last_election_date !== null &&
     editionDate !== null &&
-    !isDirectoryEditionCurrent(editionDate, entry.last_election_date)
-  ) {
+    !isDirectoryEditionCurrent(editionDate, entry.last_election_date);
+  const oldEditionMode =
+    editionPredatesElection &&
+    (options.allowPartialOldEdition === true ||
+      OLD_EDITION_PARTIAL_READ_DIRECTORIES.has(entry.directory));
+  if (editionPredatesElection && !oldEditionMode) {
     return {
       rows: [],
       unreadLines: [],
@@ -2823,6 +2894,21 @@ export function parseCountyLocalDirectory(
       return;
     }
 
+    if (
+      oldEditionMode &&
+      !isSeatNotVotedSinceEdition({
+        editionDate,
+        lastElectionDate: entry.last_election_date,
+        termEnd,
+        readOn,
+        state: entry.state,
+        unitKind: unit.kind,
+      })
+    ) {
+      expiredTermRows += 1;
+      return;
+    }
+
     const holder = parseGuardedHolder(fields.nameText, placeNames, diagnosticsMut);
     if (holder === null) {
       if (
@@ -2879,6 +2965,7 @@ export function parseCountyLocalDirectory(
       holder.full,
       party,
       termEnd ? `term ends ${termEnd}` : null,
+      isUndated ? formatUndatedProvenanceNote(readOn) : null,
     ].filter((part): part is string => part !== null && part !== '');
 
     const built = directoryRow({
@@ -3426,6 +3513,127 @@ export function parseCountyLocalDirectory(
     }
   }
 
+  // Supplement silent/partial municipal lists via the Census-anchored block/column/dotted-title
+  // reader (strictly excluding the 16 mixed-column / old-edition lists and broken-parser counties).
+  if (!oldEditionMode && !BLOCK_HEADING_READER_EXCLUDED_DIRECTORIES.has(entry.directory)) {
+    const countyMunicipalUnits: BlockExpectedUnit[] =
+      units !== undefined && units.length > 0
+        ? units
+            .filter(
+              (u) =>
+                u.state === entry.state &&
+                u.census_active &&
+                unitBelongsToCounty(u, entry.county_geoid),
+            )
+            .map((u) => {
+              const mapped = mapJurisdictionKind(u.kind);
+              if (mapped === null) return null;
+              return { source_key: u.source_key, name: u.name, kind: mapped };
+            })
+            .filter((u): u is BlockExpectedUnit => u !== null)
+        : censusPlaces.map((p) => ({
+            source_key: `place:${p.kind}:${normalizePlaceKey(p.name)}`,
+            name: p.name,
+            kind: p.kind,
+          }));
+
+    if (countyMunicipalUnits.length > 0) {
+      const blockParsed = parseCensusAnchoredBlockDirectory({
+        entry,
+        lines,
+        countyUnits: countyMunicipalUnits,
+        placeNames,
+        sourceUrl,
+        readOn,
+        editionDate,
+        undated: isUndated,
+      });
+      const existingOfficeKeys = new Set(
+        rows.flatMap((r) =>
+          r.holder !== null && r.officeTitle !== null
+            ? [
+                `${normalizePlaceKey(r.unit.name)}|${r.unit.kind ?? ''}|${r.officeTitle.toLowerCase()}`,
+              ]
+            : [],
+        ),
+      );
+      for (const bRow of blockParsed.rows) {
+        if (bRow.holder === null || bRow.officeTitle === null || bRow.unit.kind === null) continue;
+        if (mnCityHoldActive && bRow.unit.kind === 'city') {
+          heldTurnoverRows += 1;
+          continue;
+        }
+        if (
+          entry.state === 'IL' &&
+          isHeldByIlMunicipalTurnover({
+            unitKind: bRow.unit.kind,
+            termEnd: bRow.termEnd,
+            readOn,
+            turnoverHoldOn,
+            editionDate,
+          })
+        ) {
+          heldTurnoverRows += 1;
+          continue;
+        }
+        if (
+          entry.state !== 'IL' &&
+          turnoverHoldActive &&
+          MUNICIPAL_TURNOVER_KINDS.has(bRow.unit.kind)
+        ) {
+          heldTurnoverRows += 1;
+          continue;
+        }
+        const officeKey = `${normalizePlaceKey(bRow.unit.name)}|${bRow.unit.kind}|${bRow.officeTitle.toLowerCase()}`;
+        if (existingOfficeKeys.has(officeKey)) continue;
+        rows.push(bRow);
+      }
+    }
+  }
+
+  // Supplement school/special-district and county district tables (Skagit, Stanislaus, Ventura,
+  // Sacramento, Brazoria, and other multi-district directories) using county-scoped unit matching.
+  if (
+    units !== undefined &&
+    units.length > 0 &&
+    (DISTRICT_TABLE_READER_DIRECTORIES.has(entry.directory) ||
+      entry.expected_kinds.includes('school_district') ||
+      entry.expected_kinds.includes('special_district'))
+  ) {
+    const countyDistrictUnits = units.filter(
+      (u) =>
+        u.state === entry.state && u.census_active && unitBelongsToCounty(u, entry.county_geoid),
+    );
+    if (countyDistrictUnits.length > 0) {
+      const districtParsed = parseDistrictTableDirectory({
+        entry,
+        lines,
+        countyUnits: countyDistrictUnits,
+        sourceUrl,
+        readOn,
+        editionDate,
+        undated: isUndated,
+      });
+      expiredTermRows += districtParsed.expiredTermRows;
+      const existingDistrictKeys = new Set(
+        rows.flatMap((r) =>
+          r.holder !== null && r.officeTitle !== null
+            ? [
+                `${normalizePlaceKey(r.unit.name)}|${r.unit.kind ?? ''}|${r.officeTitle.toLowerCase()}|${(r.seat ?? '').toLowerCase()}|${r.holder.full.toLowerCase()}`,
+              ]
+            : [],
+        ),
+      );
+      for (const dRow of districtParsed.rows) {
+        if (dRow.holder === null || dRow.officeTitle === null) continue;
+        const dKey = `${normalizePlaceKey(dRow.unit.name)}|${dRow.unit.kind ?? ''}|${dRow.officeTitle.toLowerCase()}|${(dRow.seat ?? '').toLowerCase()}|${dRow.holder.full.toLowerCase()}`;
+        if (existingDistrictKeys.has(dKey)) continue;
+        existingDistrictKeys.add(dKey);
+        rows.push(dRow);
+      }
+    }
+  }
+
   const effectiveExpectedPlaces = censusPlaces.filter((p) => {
     if (entry.state === 'IL') {
       if (
@@ -3476,31 +3684,65 @@ export function parseCountyLocalDirectory(
     }
   }
 
-  const dropOverSeatOnly = options.dropOverSeatBodiesOnly === true;
+  const dropOverSeatOnly = options.dropOverSeatBodiesOnly !== false;
   let finalRows: readonly DirectoryRow[] = dropConflictingSingleSeatRows(rows, entry.state);
-  if (dropOverSeatOnly && overSeatBodies.length > 0 && missingPlacesInText.length === 0) {
-    const blockedBodies = new Set(
-      overSeatBodies.map(
-        (alarm) =>
-          `${normalizePlaceKey(alarm.unitName)}|${alarm.unitKind ?? ''}|${alarm.officeTitle.toLowerCase()}`,
-      ),
-    );
+  if (dropOverSeatOnly && overSeatBodies.length > 0) {
+    const blockedBodies = new Set<string>();
+    const blockedTownBoards = new Set<string>();
+    const blockedCityCouncils = new Set<string>();
+    const blockedWholeUnits = new Set<string>();
+    for (const alarm of overSeatBodies) {
+      const unitKey = `${normalizePlaceKey(alarm.unitName)}|${alarm.unitKind ?? ''}`;
+      const lowerTitle = alarm.officeTitle.toLowerCase();
+      if (lowerTitle === 'town board') {
+        blockedTownBoards.add(unitKey);
+      } else if (lowerTitle === 'city council') {
+        blockedCityCouncils.add(unitKey);
+      } else if (lowerTitle === 'township') {
+        blockedWholeUnits.add(unitKey);
+      } else {
+        blockedBodies.add(`${unitKey}|${lowerTitle}`);
+      }
+    }
     finalRows = finalRows.filter((row) => {
       if (row.holder === null || row.officeTitle === null) return true;
-      const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
-      return !blockedBodies.has(key);
+      const unitKey = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}`;
+      const lowerTitle = row.officeTitle.toLowerCase();
+      if (blockedWholeUnits.has(unitKey)) return false;
+      if (
+        blockedTownBoards.has(unitKey) &&
+        (lowerTitle === 'town board chair' ||
+          lowerTitle === 'supervisor' ||
+          row.bodyName === 'Town Board')
+      ) {
+        return false;
+      }
+      if (
+        blockedCityCouncils.has(unitKey) &&
+        (lowerTitle === 'mayor' ||
+          lowerTitle === 'councilmember' ||
+          lowerTitle === 'alderperson' ||
+          row.bodyName === 'City Council')
+      ) {
+        return false;
+      }
+      return !blockedBodies.has(`${unitKey}|${lowerTitle}`);
     });
   }
 
+  const refusedPreElectionEdition = oldEditionMode && finalRows.length === 0;
   const guardFailed =
-    missingPlacesInText.length > 0 || (!dropOverSeatOnly && overSeatBodies.length > 0);
+    refusedPreElectionEdition ||
+    (options.failOnMissingPlaces === true && missingPlacesInText.length > 0) ||
+    (!dropOverSeatOnly && overSeatBodies.length > 0) ||
+    (overSeatBodies.length > 0 && finalRows.length === 0);
 
   return {
     rows: guardFailed ? [] : finalRows,
     unreadLines: withoutContact(unreadLines),
     diagnostics: {
       editionDate,
-      refusedPreElectionEdition: false,
+      refusedPreElectionEdition,
       heldFutureEdition: false,
       turnoverHoldActive,
       heldTurnoverRows,
@@ -5619,20 +5861,27 @@ export function parseWasecaDirectoryPages(options: {
 // --- Networked reader entry point ---
 
 export type ReadCountyDirectoryOptions = {
-  readonly units?: readonly BJurisdiction[] | undefined;
+  readonly units?: readonly CountyScopedJurisdiction[] | undefined;
   readonly previousRows?: readonly DirectoryRow[] | undefined;
   readonly seatLimits?: ReadonlyMap<string, number> | undefined;
   readonly dropOverSeatBodiesOnly?: boolean | undefined;
 };
 
 /**
- * County local directories held until a newer edition or reader cleanup lands:
+ * County local directories held until a newer edition or dedicated parser cleanup lands:
  * - `nd-richland-townships-directory`: March 2024 edition predating the March 2026 annual meeting.
  * - `wi-pierce-local-directory`: held pending layout verification.
+ * - `mi-oakland-county-directory`: joined multi-person names require a dedicated two-column reader.
+ * - `wi-jefferson-local-directory`: trailing `PH` phone markers on names require dedicated cleaning.
+ * - `mi-shiawassee-directory`: clerk and treasurer rows misalign onto supervisor seats without a
+ *   dedicated column reader.
  */
 export const HELD_COUNTY_LOCAL_DIRECTORIES: ReadonlySet<string> = new Set([
   'nd-richland-townships-directory',
   'wi-pierce-local-directory',
+  'mi-oakland-county-directory',
+  'wi-jefferson-local-directory',
+  'mi-shiawassee-directory',
 ]);
 
 /**
@@ -5810,7 +6059,39 @@ export async function readCountyLocalDirectory(
             readOn,
             ...(options.units !== undefined ? { units: options.units } : {}),
           });
-    if (parsedReport.diagnostics.guardFailed) {
+    let reportRows: readonly DirectoryRow[] = parsedReport.rows;
+    let reportPlacesPrinted = new Set(
+      reportRows.map((r) => `${r.unit.kind ?? ''}|${normalizePlaceKey(r.unit.name)}`),
+    ).size;
+    let reportRowsHeld = parsedReport.diagnostics.expiredTermRows;
+    if (
+      entry.voter_report_kind === 'ca_oimr011' &&
+      options.units !== undefined &&
+      options.units.length > 0
+    ) {
+      const countyUnits = options.units.filter(
+        (u) =>
+          u.state === entry.state && u.census_active && unitBelongsToCounty(u, entry.county_geoid),
+      );
+      if (countyUnits.length > 0) {
+        const tableLines = extractPdfTextLines(pages, false, true);
+        const districtFallback = parseDistrictTableDirectory({
+          entry,
+          lines: tableLines,
+          countyUnits,
+          sourceUrl: fetched.finalUrl,
+          readOn,
+          editionDate: parsedReport.diagnostics.editionDate,
+          undated: parsedReport.diagnostics.editionDate === null,
+        });
+        if (districtFallback.rows.length > reportRows.length) {
+          reportRows = districtFallback.rows;
+          reportPlacesPrinted = Math.max(reportPlacesPrinted, districtFallback.placesPrinted);
+          reportRowsHeld += districtFallback.expiredTermRows;
+        }
+      }
+    }
+    if (parsedReport.diagnostics.guardFailed && reportRows.length === 0) {
       ctx.log.warn('county_local_directory_stopped', {
         directory: entry.directory,
         reason: 'voter_report_guard_failed',
@@ -5819,8 +6100,8 @@ export async function readCountyLocalDirectory(
     }
     const finalRows =
       options.previousRows !== undefined && options.previousRows.length > 0
-        ? compareCountyDirectoryEditions(options.previousRows, parsedReport.rows).merged
-        : parsedReport.rows;
+        ? compareCountyDirectoryEditions(options.previousRows, reportRows).merged
+        : reportRows;
     if (finalRows.length === 0) {
       ctx.log.warn('county_local_directory_empty', {
         directory: entry.directory,
@@ -5833,6 +6114,7 @@ export async function readCountyLocalDirectory(
       finalRows,
       documents,
       parsedReport.unreadLines,
+      { audit: { placesPrinted: reportPlacesPrinted, rowsHeld: reportRowsHeld } },
     );
   }
 
@@ -5854,17 +6136,37 @@ export async function readCountyLocalDirectory(
     lines = extractHtmlLines(fetched.bytes.toString('utf8'));
   }
 
+  const embeddedDocumentDate = extractEmbeddedDocumentDate({
+    format: entry.format,
+    bytes: fetched.bytes,
+    readOn,
+    directory: entry.directory,
+  });
+
   const parsed = parseCountyLocalDirectory({
     entry,
     lines,
     sourceUrl: fetched.finalUrl,
     readOn,
+    embeddedDocumentDate,
     ...(options.units !== undefined ? { units: options.units } : {}),
     ...(options.seatLimits !== undefined ? { seatLimits: options.seatLimits } : {}),
     ...(options.dropOverSeatBodiesOnly !== undefined
       ? { dropOverSeatBodiesOnly: options.dropOverSeatBodiesOnly }
       : {}),
   });
+
+  if (parsed.diagnostics.missingPlacesInText.length > 0) {
+    ctx.log.warn('county_local_directory_missing_places', {
+      directory: entry.directory,
+      missingCount: parsed.diagnostics.missingPlacesInText.length,
+      places: parsed.diagnostics.missingPlacesInText.slice(0, 20).map((m) => ({
+        place: m.place,
+        kind: m.kind,
+        precedingUnit: m.precedingUnit,
+      })),
+    });
+  }
 
   if (parsed.diagnostics.guardFailed) {
     ctx.log.warn('county_local_directory_stopped', {
@@ -5889,11 +6191,21 @@ export async function readCountyLocalDirectory(
     });
   }
 
+  const distinctUnits = new Set(
+    finalRows.map((r) => `${r.unit.kind ?? ''}|${normalizePlaceKey(r.unit.name)}`),
+  );
+  const placesPrinted = distinctUnits.size + parsed.diagnostics.missingPlacesInText.length;
+  const rowsHeld =
+    parsed.diagnostics.heldTurnoverRows +
+    parsed.diagnostics.expiredTermRows +
+    parsed.diagnostics.overSeatBodies.reduce((sum, alarm) => sum + alarm.count, 0);
+
   return finalizeDirectoryRead(
     entry.directory,
     fetched.finalUrl,
     finalRows,
     documents,
     parsed.unreadLines,
+    { audit: { placesPrinted, rowsHeld } },
   );
 }

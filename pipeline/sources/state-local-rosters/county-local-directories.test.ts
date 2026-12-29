@@ -732,9 +732,20 @@ describe('Beaver list fault guard & CDR-16 fail-closed alarms', () => {
       expectedPlaces,
     });
 
-    // Fail closed!
-    expect(parsed.diagnostics.guardFailed).toBe(true);
-    expect(parsed.rows).toHaveLength(0);
+    // Missing places raise alarms without emptying valid places by default; strict mode fails closed.
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.length).toBeGreaterThan(0);
+
+    const strictParsed = parseCountyLocalDirectory({
+      entry: beaverEntry,
+      lines,
+      sourceUrl: 'https://www.beavercountypa.gov/2026-Final-Beaver-County-Government-Directory.pdf',
+      readOn: '2026-12-26',
+      expectedPlaces,
+      failOnMissingPlaces: true,
+    });
+    expect(strictParsed.diagnostics.guardFailed).toBe(true);
+    expect(strictParsed.rows).toHaveLength(0);
 
     // All 7 faulty Beaver places caught, and NO pension plan or municipal authority false alarm!
     const missingNames = parsed.diagnostics.missingPlacesInText.map((m) => m.place);

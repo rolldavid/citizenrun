@@ -234,7 +234,18 @@ import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
-import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
+import {
+  COUNTY_LOCAL_DIRECTORY_KEYS,
+  countyLocalDirectories,
+} from '../sources/state-local-rosters/county-local-directories.ts';
+import {
+  isSeatNotVotedSinceEdition,
+  type CountyScopedJurisdiction,
+} from '../sources/state-local-rosters/county-directory-block-readers.ts';
+import type {
+  DirectoryReadAudit,
+  DirectoryUnitKind,
+} from '../sources/state-local-rosters/types.ts';
 import {
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
@@ -3126,6 +3137,219 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
+/**
+ * Attaches each place's county GEOID from the office inventory (`refs`) onto jurisdiction rows
+ * before county directory readers compare `parent_key` / county membership. Multi-county places
+ * retain all county GEOIDs in `county_geoids` so every county directory in which they appear
+ * recognizes them cleanly.
+ */
+export function enrichUnitsWithCountyKey(
+  units: readonly BJurisdiction[],
+  refs: readonly Pick<OfficeRefRow, 'jurisdiction_key' | 'county_geoid'>[],
+): readonly CountyScopedJurisdiction[] {
+  const unitCountyGeoids = new Map<string, Set<string>>();
+  for (const ref of refs) {
+    if (ref.county_geoid === null) continue;
+    let set = unitCountyGeoids.get(ref.jurisdiction_key);
+    if (set === undefined) {
+      set = new Set<string>();
+      unitCountyGeoids.set(ref.jurisdiction_key, set);
+    }
+    set.add(ref.county_geoid);
+  }
+
+  return units.map((unit): CountyScopedJurisdiction => {
+    if (unit.kind === 'county' || unit.kind === 'state' || unit.kind === 'nation') {
+      return unit;
+    }
+    const geoids = unitCountyGeoids.get(unit.source_key);
+    if (geoids === undefined || geoids.size === 0) return unit;
+    const sorted = [...geoids].sort();
+    const primary = sorted[0] ?? null;
+    const parentKey =
+      unit.parent_key !== null && unit.parent_key.startsWith('county:')
+        ? unit.parent_key
+        : primary !== null
+          ? `county:${primary}`
+          : unit.parent_key;
+    return {
+      ...unit,
+      parent_key: parentKey,
+      county_geoid: primary,
+      county_geoids: sorted,
+    };
+  });
+}
+
+/** Six-number per-list coverage summary emitted for every configured county directory. */
+export type CountyDirectoryAuditRow = {
+  readonly directory: string;
+  readonly state: string;
+  readonly county: string;
+  readonly outcome: string;
+  readonly seats: number;
+  readonly places_printed: number;
+  readonly rows_read: number;
+  readonly rows_held: number;
+  readonly rows_placed: number;
+  readonly seats_without_name: number;
+};
+
+function matchesExpectedDirectoryKind(
+  jurisdictionKind: string,
+  expectedKinds: readonly string[],
+): boolean {
+  if (expectedKinds.includes(jurisdictionKind)) return true;
+  if (jurisdictionKind === 'township' && expectedKinds.includes('town')) return true;
+  if (jurisdictionKind === 'city' && expectedKinds.includes('village')) return true;
+  if (jurisdictionKind === 'city' && expectedKinds.includes('borough')) return true;
+  if (jurisdictionKind === 'city' && expectedKinds.includes('municipality')) return true;
+  return false;
+}
+
+/**
+ * Computes the structured six-number diagnostic report (`seats`, `places_printed`, `rows_read`,
+ * `rows_held`, `rows_placed`, `seats_without_name`) for every configured county directory in a
+ * state, including runner-only lists whose outcome is `refused` or `deferred`.
+ */
+export function buildCountyDirectoryAuditReport(input: {
+  readonly state: string;
+  readonly entries?: readonly Pick<
+    ReturnType<typeof countyLocalDirectories>[number],
+    'directory' | 'state' | 'county' | 'county_geoid' | 'expected_kinds'
+  >[];
+  readonly refs: readonly Pick<
+    OfficeRefRow,
+    'slug' | 'county_geoid' | 'jurisdiction_kind' | 'seats'
+  >[];
+  readonly outcomes: Readonly<Record<string, string>>;
+  readonly rows: readonly Pick<DirectoryHolder, 'directory' | 'unit_name' | 'unit_kind'>[];
+  readonly placedHoldings: readonly Pick<RosterHolding, 'directory' | 'officeKey'>[];
+  readonly telemetry?: readonly {
+    readonly directory: string;
+    readonly dropReasons: Readonly<Record<string, number>>;
+  }[];
+  readonly readAudits?: ReadonlyMap<string, DirectoryReadAudit>;
+}): readonly CountyDirectoryAuditRow[] {
+  const entries = input.entries ?? countyLocalDirectories(input.state);
+  if (entries.length === 0) return [];
+
+  const rowsByDir = new Map<string, number>();
+  const printedUnitsByDir = new Map<string, Set<string>>();
+  for (const r of input.rows) {
+    rowsByDir.set(r.directory, (rowsByDir.get(r.directory) ?? 0) + 1);
+    let unitSet = printedUnitsByDir.get(r.directory);
+    if (unitSet === undefined) {
+      unitSet = new Set<string>();
+      printedUnitsByDir.set(r.directory, unitSet);
+    }
+    unitSet.add(`${r.unit_kind ?? ''}|${r.unit_name.trim().toLowerCase()}`);
+  }
+
+  const placedByDir = new Map<string, number>();
+  const placedCountByOffice = new Map<string, number>();
+  for (const h of input.placedHoldings) {
+    if (h.directory !== undefined) {
+      placedByDir.set(h.directory, (placedByDir.get(h.directory) ?? 0) + 1);
+    }
+    placedCountByOffice.set(h.officeKey, (placedCountByOffice.get(h.officeKey) ?? 0) + 1);
+  }
+
+  const placementDropsByDir = new Map<string, number>();
+  for (const t of input.telemetry ?? []) {
+    const dropSum = Object.values(t.dropReasons).reduce((sum, n) => sum + n, 0);
+    placementDropsByDir.set(t.directory, dropSum);
+  }
+
+  const refsByCounty = new Map<
+    string,
+    Pick<OfficeRefRow, 'slug' | 'county_geoid' | 'jurisdiction_kind' | 'seats'>[]
+  >();
+  for (const ref of input.refs) {
+    if (ref.county_geoid === null) continue;
+    let list = refsByCounty.get(ref.county_geoid);
+    if (list === undefined) {
+      list = [];
+      refsByCounty.set(ref.county_geoid, list);
+    }
+    list.push(ref);
+  }
+
+  return entries.map((entry): CountyDirectoryAuditRow => {
+    const countyRefs = (refsByCounty.get(entry.county_geoid) ?? []).filter((ref) =>
+      matchesExpectedDirectoryKind(ref.jurisdiction_kind, entry.expected_kinds),
+    );
+    let seats = 0;
+    let coveredSeats = 0;
+    for (const ref of countyRefs) {
+      const seatCount = Math.max(0, ref.seats);
+      seats += seatCount;
+      const placed = placedCountByOffice.get(ref.slug) ?? 0;
+      coveredSeats += Math.min(seatCount, placed);
+    }
+    const readAudit = input.readAudits?.get(entry.directory);
+    const placesPrinted =
+      readAudit?.placesPrinted ?? printedUnitsByDir.get(entry.directory)?.size ?? 0;
+    const rowsRead = rowsByDir.get(entry.directory) ?? 0;
+    const rowsHeld = (readAudit?.rowsHeld ?? 0) + (placementDropsByDir.get(entry.directory) ?? 0);
+    const rowsPlaced = placedByDir.get(entry.directory) ?? 0;
+
+    return {
+      directory: entry.directory,
+      state: entry.state,
+      county: entry.county,
+      outcome: input.outcomes[entry.directory] ?? 'not_run',
+      seats,
+      places_printed: placesPrinted,
+      rows_read: rowsRead,
+      rows_held: rowsHeld,
+      rows_placed: rowsPlaced,
+      seats_without_name: Math.max(0, seats - coveredSeats),
+    };
+  });
+}
+
+const COUNTY_DIR_LAST_ELECTION_BY_KEY = new Map<string, string>(
+  countyLocalDirectories()
+    .filter(
+      (e): e is typeof e & { readonly last_election_date: string } => e.last_election_date !== null,
+    )
+    .map((e) => [e.directory, e.last_election_date]),
+);
+
+/** True when `row` is from an older county directory edition and targets an office voted since `as_of`. */
+function isOldEditionPostVoteTarget(
+  row: Pick<DirectoryHolder, 'directory' | 'as_of' | 'term_end'>,
+  targetSlug: string,
+  today: string,
+  state: string,
+  unitKind: DirectoryUnitKind,
+  certifiedWinners?: CertifiedWinnersByOffice,
+): boolean {
+  const asOf = row.as_of;
+  if (!COUNTY_LOCAL_DIRECTORY_KEYS.has(row.directory) || asOf === undefined) return false;
+  const lastElection = COUNTY_DIR_LAST_ELECTION_BY_KEY.get(row.directory) ?? null;
+  if (lastElection === null || asOf >= lastElection) return false;
+
+  const winners = certifiedWinners?.get(targetSlug);
+  if (winners !== undefined && winners.some((w) => w.electionDate > asOf)) {
+    return true;
+  }
+  if (
+    !isSeatNotVotedSinceEdition({
+      editionDate: asOf,
+      lastElectionDate: lastElection,
+      termEnd: row.term_end,
+      readOn: today,
+      state,
+      unitKind,
+    })
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /** True while the printed end year of the row's term is not over. */
 const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): boolean =>
   row.term_end !== null && row.term_end.slice(0, 4) >= today.slice(0, 4);
@@ -5256,7 +5480,7 @@ export function placeDirectoryRows(input: {
       !countySeat && !fallbackExactMatched && canonicalRowTargets !== null
         ? canonicalRowTargets
         : [placement];
-    const resolvedTargets = isCityClerkOrTreasurerTitle(row.office_title, kind)
+    const cityFilteredTargets = isCityClerkOrTreasurerTitle(row.office_title, kind)
       ? rawResolvedTargets.filter((target) => {
           const officeTitle =
             input.records?.get(target.slug)?.title ??
@@ -5265,7 +5489,7 @@ export function placeDirectoryRows(input: {
           return /\b(?:clerk|treasurer)\b/iu.test(officeTitle);
         })
       : rawResolvedTargets;
-    if (resolvedTargets.length === 0) {
+    if (cityFilteredTargets.length === 0) {
       noteDrop(row, 'no_office');
       listed.push({
         source: 'directory',
@@ -5276,6 +5500,22 @@ export function placeDirectoryRows(input: {
         reason: 'no_office',
         source_url: row.source_url,
       });
+      continue;
+    }
+    const targetState = unit?.state ?? input.units[0]?.state ?? '';
+    const resolvedTargets = cityFilteredTargets.filter(
+      (target) =>
+        !isOldEditionPostVoteTarget(
+          row,
+          target.slug,
+          input.today,
+          targetState,
+          kind as DirectoryUnitKind,
+          input.certifiedWinners,
+        ),
+    );
+    if (resolvedTargets.length === 0) {
+      noteDrop(row, 'not_current');
       continue;
     }
     const sharedPersonOfficeKey = resolvedTargets.length > 1 ? resolvedTargets[0]?.slug : undefined;
@@ -9277,6 +9517,7 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[AZ_MARICOPA_JUSTICES.key] ?? stored?.read_at;
     return isAzMaricopaJusticesTermRefreshDue(checked, ctx.today);
   };
+  const liveReadAudits = new Map<string, DirectoryReadAudit>();
   const directories = await refreshed(
     ctx,
     state,
@@ -9793,11 +10034,12 @@ async function runRosters(
         txWaterReader !== undefined &&
         txWaterTargets.length > 0 &&
         !skip.has(TX_TCEQ_WATER_REPORTS.key);
+      const readerUnits = enrichUnitsWithCountyKey(units, input.refs);
       const reads = await deps.directories(
         ctx,
         state,
         skip,
-        units,
+        readerUnits,
         state === 'TX' ? txTaxTargets({ units, refs: input.refs, records: titles }) : [],
         state === 'MI' ? mtaTargets({ units, refs: input.refs, records: titles }) : [],
         state === 'IA' || state === 'SC'
@@ -9863,6 +10105,9 @@ async function runRosters(
         if (check) readerChecks[key] = check;
         attemptedAt[key] = ctx.now.toISOString();
         outcomes[key] = outcomeOf(read);
+        if (read.kind === 'ok' && read.audit !== undefined) {
+          liveReadAudits.set(key, read.audit);
+        }
         const previous = prior.get(key) ?? [];
         if (read.kind !== 'ok') {
           const status = stored?.payload.outcomes[key];
@@ -10359,6 +10604,21 @@ async function runRosters(
       ctx.log.info('local.directory_match_telemetry', {
         state,
         directories: actionableTelemetry,
+      });
+    }
+    const countyDirectoryAudit = buildCountyDirectoryAuditReport({
+      state,
+      refs: input.refs,
+      outcomes: directories.read.payload.outcomes,
+      rows: directories.read.payload.rows,
+      placedHoldings: placed.holdings,
+      telemetry: placed.telemetry,
+      readAudits: liveReadAudits,
+    });
+    if (countyDirectoryAudit.length > 0) {
+      ctx.log.info('local.county_directory_audit', {
+        state,
+        lists: countyDirectoryAudit,
       });
     }
     appendAll(holdings, placed.holdings);
