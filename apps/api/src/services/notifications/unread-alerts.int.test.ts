@@ -184,6 +184,29 @@ describe('the unread count behind hidden alerts', () => {
     expect(recorded.statements()).toHaveLength(7);
   });
 
+  it('each step reads its own unread alerts by the index, and none of the rows read before', async () => {
+    const { db } = recorded;
+    const { held } = await voteAlerts(db);
+    const user = await insertUser(db);
+    const ids = await write(db, user.id, [...times(6000, LIKE), ...times(2500, alert(held))]);
+    await db
+      .update(notifications)
+      .set({ readAt: NOW })
+      .where(inArray(notifications.id, ids.slice(0, 6000)));
+    await db.execute(sql`analyze notifications`);
+    expect(await counted(user.id)).toBe(0);
+    const steps = recorded.statements().filter(({ query }) => query.includes('order by n.id desc'));
+    expect(steps).toHaveLength(3);
+    for (const [index, step] of steps.entries()) {
+      const plan = await recorded.planOf(step);
+      expect(plan).toMatch(/Index Scan using notifications_unread on notifications n/);
+      expect(plan).not.toMatch(/Sort Key/);
+      if (index > 0) {
+        expect(plan).toMatch(/Index Cond: \(\(user_id = [^)]*\) AND \(id < /);
+      }
+    }
+  });
+
   it('alerts whose switch is off are neither counted nor read', async () => {
     const { db } = recorded;
     const { visible } = await voteAlerts(db);

@@ -16,7 +16,8 @@ const ALERT_STEP = UNREAD_NOTIFICATIONS_CAP;
 /**
  * Rows of the user with read_at null that Activity lists, counted up to UNREAD_NOTIFICATIONS_CAP.
  * The vote and money rows are read newest first, ALERT_STEP at a time, past those that are hidden,
- * until the cap is reached or none is left; when the other rows reach it, none of them is read. In a transaction, `switches` is what `readAhead` read before it opened.
+ * until the cap is reached or none is left; when the other rows reach it, none of them is read. In a
+ * transaction, `switches` is what `readAhead` read before it opened.
  */
 export async function countUnreadNotifications(
   db: Db | Tx,
@@ -39,7 +40,7 @@ export async function countUnreadNotifications(
   let before: string | null = null;
   let more = types.length > 0;
   while (more && shown < UNREAD_NOTIFICATIONS_CAP) {
-    // index: notifications_unread, notifications_user
+    // index: notifications_unread
     const alerts: AlertDbRow[] = await db.execute<AlertDbRow>(
       sql`select n.id, n.type, n.target from notifications n
           where n.user_id = ${userId}::uuid and n.read_at is null
