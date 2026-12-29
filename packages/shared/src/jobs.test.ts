@@ -478,7 +478,8 @@ describe('the job list', () => {
     const schema = JOB_PAYLOADS['cleanup.retention'];
     expect(schema.safeParse({ scope: 'hourly' }).success).toBe(true);
     expect(schema.safeParse({ scope: 'nightly' }).success).toBe(true);
-    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'monthly' }).success).toBe(false);
     expect(schema.safeParse({}).success).toBe(false);
     expect(schema.safeParse({ scope: 'hourly', rule: 'H1' }).success).toBe(false);
   });
