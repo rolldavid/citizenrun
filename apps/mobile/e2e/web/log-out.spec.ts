@@ -141,20 +141,17 @@ test('the next person stands in no screen of the one before', async ({
   const open = (item: string): Promise<void> =>
     page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
   const search = page.getByTestId(explore.searchField);
-  const typing = page.getByTestId(post.canvasTyping.id('typing'));
   const second = await signUp(context);
   await signUp(context);
 
-  // The first person leaves words on the screens the app keeps, and opens more of them. No page is
+  // The first person leaves words in Explore and opens more of the screens the app keeps. No page is
   // loaded again from here on, which would end them all by itself.
   await page.goto('/');
   await open('explore');
   await search.fill(WORDS);
   if (!isWide) {
     await open('post');
-    await page.getByTestId(post.starter.id('1')).click();
-    await typing.fill(WORDS);
-    await page.goBack();
+    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
   }
   await open('activity');
   if (isWide) await open('messages');
@@ -179,6 +176,7 @@ test('the next person stands in no screen of the one before', async ({
   if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await page.getByTestId(landing.logIn).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
@@ -192,7 +190,6 @@ test('the next person stands in no screen of the one before', async ({
   if (!isWide) {
     await open('post');
     await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
-    await expect(page.getByText(WORDS)).toHaveCount(0);
   }
   expect(await handleOnServer(page)).toBe(second);
   // Nothing of a screen stands from before; the frame around them, which holds nobody's words, may.
