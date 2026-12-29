@@ -244,19 +244,25 @@ async function lockMessage(tx: Tx, messageId: string): Promise<MessageState | nu
 }
 
 /**
- * The open reports on a message, dismissed: whoever made one hears what they hear of any report that
- * is dismissed, and only a report made after this counts again. One that is being decided just now is
- * left to that decision.
+ * Of these reports the open ones on a message, dismissed: whoever made one hears what they hear of any
+ * report that is dismissed, and only a report made after this counts again. One that is being decided
+ * just now is left to that decision.
  */
-async function dismissReports(tx: Tx, admin: AdminCall, messageId: string): Promise<string[]> {
-  // index: reports_target
+async function dismissReports(
+  tx: Tx,
+  admin: AdminCall,
+  messageId: string,
+  reportIds: readonly string[],
+): Promise<string[]> {
+  // index: reports_pkey
   const dismissed = await tx.execute<{ id: string }>(
     sql`update reports
         set status = 'dismissed', decided_by = ${admin.adminId}::uuid, decided_at = ${at(admin.now)},
             reporter_addr_hash = null
         where id in (
           select id from reports
-          where target_type = 'room_message' and target_id = ${messageId}::uuid and status = 'open'
+          where id = any(${uuidArray(reportIds)}) and target_type = 'room_message'
+            and target_id = ${messageId}::uuid and status = 'open'
           for update skip locked)
         returning id`,
     'objects',
@@ -268,16 +274,31 @@ async function dismissReports(tx: Tx, admin: AdminCall, messageId: string): Prom
   return ids;
 }
 
+async function hasOpenReport(tx: Tx, messageId: string): Promise<boolean> {
+  // index: reports_target
+  const [row] = await tx.execute<{ open: boolean }>(
+    sql`select exists (
+          select 1 from reports
+          where target_type = 'room_message' and target_id = ${messageId}::uuid and status = 'open')
+          as open`,
+    'objects',
+  );
+  return row?.open === true;
+}
+
 /**
- * Shows a held message to the room at the place it was sent, and settles why it was held: its flags,
- * and the reports on it.
+ * Closes these reports on a held message, the ones the admin has seen, and shows the message to the
+ * room at the place it was sent, with its flags settled. `still_reported`: another report on it is
+ * open, such as one that came while the admin was looking. The named ones are closed all the same, and
+ * the message stays held with its flags. `not_held` and `not_found` change nothing, reports included.
  */
 export async function releaseRoomMessage(
   tx: Tx,
   admin: AdminCall,
-  messageId: string,
-): Promise<'released' | 'not_held' | 'not_found'> {
+  input: { messageId: string; reportIds: readonly string[] },
+): Promise<'released' | 'still_reported' | 'not_held' | 'not_found'> {
   const { adminId, now, enqueue } = admin;
+  const { messageId } = input;
   // The reports before the room, as a decision on one of them takes them. index: reports_target
   await tx.execute<never>(
     sql`select 1 from reports
@@ -289,16 +310,36 @@ export async function releaseRoomMessage(
     return 'not_found';
   }
   const { roomId } = message;
-  const released = await changeRoomMessage(tx, {
+  if (message.status !== 'held' || message.removedBy !== null) {
+    return 'not_held';
+  }
+  const reportIds = await dismissReports(tx, admin, messageId, input.reportIds);
+  // A report is stored under the lock of the room, so none comes in after this.
+  if (await hasOpenReport(tx, messageId)) {
+    const [first] = reportIds;
+    if (first !== undefined) {
+      await insertAdminAction(tx, {
+        adminId,
+        action: 'report.decide',
+        target: {
+          type: 'report',
+          id: first,
+          target_type: 'room_message',
+          target_id: messageId,
+          report_ids: reportIds,
+          outcome: 'dismiss',
+        },
+      });
+    }
+    return 'still_reported';
+  }
+  await changeRoomMessage(tx, {
     messageId,
     roomId,
     set: sql`status = 'sent', sent_revision = coalesce(m.sent_revision, r.revision + 1)`,
     when: sql`m.status = 'held' and m.deleted_at is null`,
     now,
   });
-  if (!released) {
-    return 'not_held';
-  }
   // index: moderation_flags_target
   await tx.execute<never>(
     sql`update moderation_flags
@@ -312,7 +353,6 @@ export async function releaseRoomMessage(
         from room_messages m
         where m.id = ${messageId}::uuid and me.room_id = m.room_id and me.user_id = m.sender_id`,
   );
-  const reportIds = await dismissReports(tx, admin, messageId);
   await insertAdminAction(tx, {
     adminId,
     action: 'room_message.release',

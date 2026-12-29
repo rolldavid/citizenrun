@@ -41,7 +41,7 @@ import {
 } from './review.ts';
 import type { AdminCall } from './sanctions.ts';
 import { liftSanction, listSanctions, sanctionMember } from './sanctions.ts';
-import { takeAwayRoomMessage } from './send.ts';
+import { lockRoom, takeAwayRoomMessage } from './send.ts';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 const HOUR_MS = 60 * 60 * 1000;
@@ -97,6 +97,25 @@ async function activeCount(roomId: string): Promise<number | undefined> {
   const [row] = await db().select().from(roomSeats).where(eq(roomSeats.roomId, roomId));
   return row?.activeCount;
 }
+
+/** Until a statement of another transaction waits for a lock, or for two seconds. */
+async function untilWaiting(): Promise<void> {
+  for (let round = 0; round < 200; round += 1) {
+    const [row] = await db().execute<{ waiting: boolean }>(
+      sql`select exists (select 1 from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock') as waiting`,
+      'objects',
+    );
+    if (row?.waiting === true) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
+/** A release that closes these reports. */
+const release = (t: Tx, messageId: string, reportIds: readonly string[] = []) =>
+  releaseRoomMessage(t, admin(), { messageId, reportIds });
 
 /** The actions written so far, the first one first; none holds a word of a message or a name. */
 async function actions() {
@@ -170,7 +189,7 @@ describe('the messages that wait to be looked at', () => {
     const { roomId, author, held } = await heldMessage();
     const before = await roomRow(roomId);
 
-    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('released');
+    expect(await tx((t) => release(t, held.id))).toBe('released');
     const [room, message] = [await roomRow(roomId), await messageRow(held.id)];
     expect(room.revision).toBe(before.revision + 1);
     expect(room).toMatchObject({ lastMessageId: held.id, lastPosition: 2, lastSenderId: author });
@@ -188,8 +207,8 @@ describe('the messages that wait to be looked at', () => {
       { name: 'notify.event', payload: { event: 'room_reply', messageId: held.id } },
     ]);
     // Twice changes nothing.
-    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('not_held');
-    expect(await tx((t) => releaseRoomMessage(t, admin(), newId()))).toBe('not_found');
+    expect(await tx((t) => release(t, held.id))).toBe('not_held');
+    expect(await tx((t) => release(t, newId()))).toBe('not_found');
     expect((await actions()).map(({ action }) => action)).toEqual(['room_message.release']);
     expect((await roomRow(roomId)).revision).toBe(room.revision);
   });
@@ -198,7 +217,7 @@ describe('the messages that wait to be looked at', () => {
     const { roomId, reader } = await heldMessage();
     const seen = await insertRoomMessageRow(db(), { roomId, senderId: reader });
     await db().update(roomMessages).set({ status: 'held' }).where(eq(roomMessages.id, seen.id));
-    await tx((t) => releaseRoomMessage(t, admin(), seen.id));
+    await tx((t) => release(t, seen.id));
     expect((await messageRow(seen.id)).sentRevision).toBe(seen.sentRevision);
     expect(jobs).toEqual([]);
   });
@@ -213,8 +232,9 @@ describe('the messages that wait to be looked at', () => {
     const actioned = await insertReport(db(), { ...about, status: 'actioned', decidedAt: NOW });
     const other = await insertRoomMessageRow(db(), { roomId, senderId: await user() });
     const elsewhere = await insertReport(db(), { ...about, targetId: other.id });
+    const named = [...open, actioned, elsewhere].map(({ id }) => id);
 
-    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('released');
+    expect(await tx((t) => release(t, held.id, named))).toBe('released');
     const later = await insertReport(db(), about);
 
     const rows = new Map((await db().select().from(reports)).map((row) => [row.id, row] as const));
@@ -240,16 +260,74 @@ describe('the messages that wait to be looked at', () => {
     expect((await actions())[0]?.target).toMatchObject({ report_ids: ids });
 
     // What is not held any more is not decided by a second release.
-    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('not_held');
+    expect(await tx((t) => release(t, held.id, [later.id]))).toBe('not_held');
     const [still] = await db().select().from(reports).where(eq(reports.id, later.id));
     expect(still?.status).toBe('open');
+  });
+
+  it('a message stays held while a report is open that the decision does not name', async () => {
+    const { roomId, held } = await heldMessage();
+    const about = { targetType: 'room_message' as const, targetId: held.id };
+    const seen = await insertReport(db(), about);
+    const later = await insertReport(db(), { ...about, reason: 'child_safety' });
+    const before = await roomRow(roomId);
+
+    expect(await tx((t) => release(t, held.id, [seen.id]))).toBe('still_reported');
+    const status = new Map(
+      (await db().select().from(reports)).map((row) => [row.id, row.status] as const),
+    );
+    expect(status.get(seen.id)).toBe('dismissed');
+    expect(status.get(later.id)).toBe('open');
+    expect(await messageRow(held.id)).toMatchObject({ status: 'held', sentRevision: null });
+    expect((await roomRow(roomId)).revision).toBe(before.revision);
+    expect(await flagsOf(held.id)).toMatchObject([{ resolvedAt: null }]);
+    expect(jobs).toEqual([
+      { name: 'notify.event', payload: { event: 'report_decided', reportId: seen.id } },
+    ]);
+    expect(await actions()).toEqual([
+      {
+        action: 'report.decide',
+        target: {
+          type: 'report',
+          id: seen.id,
+          target_type: 'room_message',
+          target_id: held.id,
+          report_ids: [seen.id],
+          outcome: 'dismiss',
+        },
+      },
+    ]);
+    // Without a name nothing is closed and nothing is written.
+    expect(await tx((t) => release(t, held.id))).toBe('still_reported');
+    expect(await actions()).toHaveLength(1);
+    expect(await tx((t) => release(t, held.id, [later.id]))).toBe('released');
+  });
+
+  it('a report that comes while the message is being released keeps it held', async () => {
+    const { roomId, held } = await heldMessage();
+    const seen = await insertReport(db(), { targetType: 'room_message', targetId: held.id });
+    const sent: Promise<string>[] = [];
+    await tx(async (t) => {
+      // As a report is stored: under the lock of the room.
+      await lockRoom(t, roomId);
+      await t.insert(reports).values({
+        id: newId(),
+        targetType: 'room_message',
+        targetId: held.id,
+        reason: 'child_safety',
+      });
+      sent.push(tx((other) => release(other, held.id, [seen.id])));
+      await untilWaiting();
+    });
+    expect(await Promise.all(sent)).toEqual(['still_reported']);
+    expect(await messageRow(held.id)).toMatchObject({ status: 'held' });
   });
 
   it('none is left after its author took it back', async () => {
     const { roomId, held } = await heldMessage();
     await tx((t) => takeAwayRoomMessage(t, { messageId: held.id, roomId, by: 'author', now: NOW }));
     expect(await flagsOf(held.id)).toMatchObject([{ resolution: 'removed', resolvedBy: null }]);
-    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('not_held');
+    expect(await tx((t) => release(t, held.id))).toBe('not_held');
     expect(
       await tx((t) => listHeldRoomMessages(t, admin(), { roomId: null, after: null, limit: 10 })),
     ).toEqual([]);
@@ -259,7 +337,7 @@ describe('the messages that wait to be looked at', () => {
 describe('a removal by the platform', () => {
   it('takes the message away for all, and comes back with a restore', async () => {
     const { roomId, first, held } = await heldMessage();
-    await tx((t) => releaseRoomMessage(t, admin(), held.id));
+    await tx((t) => release(t, held.id));
     jobs = [];
     const input = { messageId: held.id, reason: 'harassment' as const };
     expect(await tx((t) => removeRoomMessage(t, admin(), input))).toBe('removed');
