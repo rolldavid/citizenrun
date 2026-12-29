@@ -19,7 +19,7 @@ describe('AI config', () => {
     expect(AI_MODEL).toBe('claude-haiku-5-5');
     expect(ESCALATION_MODEL).toBe('claude-opus-5-6');
     expect(ESCALATION_ON).toBe(true);
-    expect(ESCALATION_MONTHLY_BUDGET_USD).toBe(150);
+    expect(ESCALATION_MONTHLY_BUDGET_USD).toBe(60);
     expect(ESCALATION_DAILY_BUDGET_USD).toBe(5);
     expect(ESCALATION_MAX_TOKENS).toBe(4096);
     expect(EXTRACTION_MAX_TOKENS).toBe(2500);

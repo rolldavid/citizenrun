@@ -216,7 +216,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
       citation: 'Nev. Const. art. 5, § 19(2)'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, sec. 2 and 19'
     schedule: 'nv_executive'
     track_set: 'nv_partisan'
     partisan:
@@ -297,7 +307,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
       citation: 'Nev. Const. art. 5, § 19(2)'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, sec. 2 and 19'
     schedule: 'nv_executive'
     track_set: 'nv_partisan'
     partisan:
@@ -373,7 +393,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
       citation: 'Nev. Const. art. 5, § 19(2)'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, sec. 2 and 19'
     schedule: 'nv_executive'
     track_set: 'nv_partisan'
     partisan:
@@ -449,7 +479,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
       citation: 'Nev. Const. art. 5, § 19(2)'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://www.leg.state.nv.us/const/nvconst.html'
+      quote: 'The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, sec. 2 and 19'
     schedule: 'nv_executive'
     track_set: 'nv_partisan'
     partisan:

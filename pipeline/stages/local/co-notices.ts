@@ -20,6 +20,7 @@ import {
   noticeQuote,
   noticeSeatHold,
   noticeSeatTermEnd,
+  noticeSigningDay,
   noticeUrl,
   parseCoNotice,
   parseCoNoticeLinks,
@@ -190,6 +191,8 @@ const entry = z.strictObject({
   office: SlugSchema,
   unit: z.string().regex(/^census:\d{6}$/u),
   checked: IsoInstantSchema,
+  evidenceChecked: IsoInstantSchema.optional(),
+  contentDay: z.iso.date().nullable().optional(),
   evidence: NoticeEvidence.nullable(),
 });
 type Entry = z.infer<typeof entry>;
@@ -199,6 +202,7 @@ const saved = z
     entries: z.array(entry).max(5000),
     stopped: z.boolean().optional(),
     unread: z.array(NoticeLink.shape.id).max(5000).optional(),
+    lastRefusals: z.int().nonnegative().optional(),
   })
   .refine(
     (r) =>
@@ -222,11 +226,13 @@ function matches(target: Target, row: Entry, day: string) {
 export function coNoticeHoldings(target: Target, row: Entry, day: string): RosterHolding[] {
   const n = row.evidence;
   const read = row.checked.slice(0, 10);
+  const evidenceChecked = row.evidenceChecked ?? row.checked;
+  const evidenceRead = evidenceChecked.slice(0, 10);
   if (
     !n ||
     !matches(target, row, day) ||
     Date.parse(day) - Date.parse(read) >= 10 * DAY ||
-    !isCurrentNotice(n, row.link, target.county, read) ||
+    !isCurrentNotice(n, row.link, target.county, evidenceRead) ||
     !isCurrentNotice(n, row.link, target.county, day)
   )
     return [];
@@ -243,7 +249,7 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
       source_url: url,
       quote,
       confidence: 'medium' as const,
-      checked_at: row.checked,
+      checked_at: evidenceChecked,
     };
     const termEnd = noticeSeatTermEnd(n, member);
     const beforeStatedElection = dates !== null && day <= dates.election;
@@ -272,13 +278,15 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
 export function coNoticeMeetingFact(target: Target, row: Entry, day: string): Fact | null {
   const n = row.evidence;
   const read = row.checked.slice(0, 10);
+  const evidenceChecked = row.evidenceChecked ?? row.checked;
+  const evidenceRead = evidenceChecked.slice(0, 10);
   if (
     !n?.meetingSchedule ||
     !n.meetingTimes ||
     n.meetingTimes.length === 0 ||
     !matches(target, row, day) ||
     Date.parse(day) - Date.parse(read) >= 10 * DAY ||
-    !isCurrentNotice(n, row.link, target.county, read) ||
+    !isCurrentNotice(n, row.link, target.county, evidenceRead) ||
     !isCurrentNotice(n, row.link, target.county, day)
   ) {
     return null;
@@ -298,7 +306,7 @@ export function coNoticeMeetingFact(target: Target, row: Entry, day: string): Fa
       rule_citation: null,
       source_url: url,
       quote,
-      checked_at: row.checked,
+      checked_at: evidenceChecked,
     },
     origin: 's09-local',
   };
@@ -332,6 +340,10 @@ export async function coloradoNotices(
     ok: 0,
     stopped: 0,
     prior: 0,
+    preserved: 0,
+    skippedSeats: 0,
+    refusals: 0,
+    refusalAlarm: false,
     offices: 0,
     holders: 0,
     next: 0,
@@ -344,6 +356,7 @@ export async function coloradoNotices(
   const old = new Map<string, Entry>();
   const unread = new Set<string>();
   let stopped = false;
+  let priorRefusals = 0;
   const now = ctx.now.toISOString();
   if (
     previous &&
@@ -351,6 +364,7 @@ export async function coloradoNotices(
     previous.state === state &&
     previous.read_at <= now
   ) {
+    priorRefusals = previous.payload.lastRefusals ?? 0;
     if (previous.read_on === ctx.today) {
       stopped = previous.payload.stopped === true;
       for (const id of previous.payload.unread ?? []) unread.add(id);
@@ -375,6 +389,7 @@ export async function coloradoNotices(
             version: 1 as const,
             stopped,
             unread: [...unread].sort(),
+            lastRefusals: counts.refusals,
             entries: [...active.values()].sort((a, b) => a.office.localeCompare(b.office)),
           },
         },
@@ -443,15 +458,59 @@ export async function coloradoNotices(
       }
       layoutFailures = 0;
       counts.checked++;
-      active.set(link.id, {
-        link,
-        unit: target.unit,
-        office: target.office,
-        checked: now,
-        evidence: result.kind === 'ok' ? result.data : null,
-      });
+      if (result.kind === 'ok') {
+        counts.skippedSeats += result.data.skippedSeats ?? 0;
+        active.set(link.id, {
+          link,
+          unit: target.unit,
+          office: target.office,
+          checked: now,
+          evidenceChecked: now,
+          contentDay: noticeSigningDay(result.data),
+          evidence: result.data,
+        });
+      } else if (result.kind === 'missing') {
+        active.set(link.id, {
+          link,
+          unit: target.unit,
+          office: target.office,
+          checked: now,
+          contentDay: null,
+          evidence: null,
+        });
+      } else {
+        counts.refusals++;
+        const prior = active.get(link.id);
+        // Never overwrite a valid earlier board with null when a renewed notice
+        // cannot be parsed; keep the last good board until it expires by rule.
+        if (
+          prior?.evidence &&
+          isCurrentNotice(prior.evidence, prior.link, target.county, ctx.today)
+        ) {
+          counts.preserved++;
+          active.set(link.id, {
+            link,
+            unit: target.unit,
+            office: target.office,
+            checked: now,
+            evidenceChecked: prior.evidenceChecked ?? prior.checked,
+            contentDay: prior.contentDay ?? noticeSigningDay(prior.evidence),
+            evidence: prior.evidence,
+          });
+        } else {
+          active.set(link.id, {
+            link,
+            unit: target.unit,
+            office: target.office,
+            checked: now,
+            contentDay: null,
+            evidence: null,
+          });
+        }
+      }
       if (counts.checked % CHECKPOINT === 0) await save();
     }
+    counts.refusalAlarm = counts.refusals - priorRefusals >= 20;
     counts.remaining = queue.length - counts.attempted;
     // Entries for dropped, changed, competing or now-ineligible links leave
     // the active set, including when a fully refreshed list requires no reads.
@@ -463,7 +522,7 @@ export async function coloradoNotices(
     const members = coNoticeHoldings(target, row, ctx.today);
     if (!members.length) continue;
     counts.offices++;
-    if (row.checked !== now) counts.prior++;
+    if ((row.evidenceChecked ?? row.checked) !== now) counts.prior++;
     counts.next += members.filter((m) => m.seatUpNext !== undefined).length;
     const meetingFact = coNoticeMeetingFact(target, row, ctx.today);
     if (meetingFact) {

@@ -131,12 +131,28 @@ function isWriteInMarker(
   return false;
 }
 
+function titleCaseCountyBase(raw: string): string {
+  const base = normalizeWhitespace(raw.replace(/\s+county$/iu, ''));
+  if (/^de\s*witt$/iu.test(base)) return 'DeWitt';
+  if (/^mc\s*culloch$/iu.test(base)) return 'McCulloch';
+  if (/^mc\s*lennan$/iu.test(base)) return 'McLennan';
+  if (/^mc\s*mullen$/iu.test(base)) return 'McMullen';
+  if (/^la\s*salle$/iu.test(base)) return 'La Salle';
+  if (base === base.toUpperCase() || base === base.toLowerCase()) {
+    return base
+      .toLowerCase()
+      .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+  }
+  return base;
+}
+
 function normalizeCountyName(raw: string): string {
   const cleaned = normalizeWhitespace(raw)
     .replace(/^county\s*[:=-]\s*/iu, '')
     .trim();
   if (cleaned === '') return '';
-  return /\bcounty$/iu.test(cleaned) ? cleaned : `${cleaned} County`;
+  const base = titleCaseCountyBase(cleaned);
+  return base === '' ? '' : `${base} County`;
 }
 
 function normalizeContestGroupingKey(office: string): {
@@ -369,14 +385,69 @@ const COUNTY_HEADING_RE = /^(?:county\s*[:=-]\s*)?([A-Za-z][A-Za-z .'-]{1,40})\s
 const OFFICE_HEADING_RE =
   /\b(?:county\s+commissioner|commissioner,?\s*(?:pct|precinct)|county\s+judge|county\s+clerk|district\s+clerk|sheriff|tax\s+assessor|county\s+treasurer|county\s+attorney|criminal\s+district\s+attorney|county\s+surveyor|constable|justice\s+of\s+the\s+peace|county\s+court\s+at\s+law|probate\s+court)\b/iu;
 
+const CARD_HEADING_COUNTY_OFFICE_RE = /^(.+?)\s+county\s*[-–—]\s*(.+)$/iu;
+
+function extractCardField(cardHtml: string, label: string): string {
+  const re = new RegExp(`(?:^|[>\\r\\n\\s])${label}:\\s*([^<\\r\\n]*)`, 'iu');
+  const match = re.exec(cardHtml);
+  return match?.[1] !== undefined ? normalizeWhitespace(match[1]) : '';
+}
+
+function parseBootstrapCandidateCards(html: string): readonly TxQualifiedCandidate[] {
+  const stripped = html.replace(/<!--[\s\S]*?-->/gu, '');
+  const sections = stripped.split(/<h3\b[^>]*>/iu);
+  if (sections.length <= 1) return [];
+
+  const out: TxQualifiedCandidate[] = [];
+  for (const section of sections.slice(1)) {
+    const closeH3 = section.search(/<\/h3>/iu);
+    if (closeH3 === -1) continue;
+    const headingHtml = section.slice(0, closeH3);
+    const headingText = normalizeWhitespace(load(`<div>${headingHtml}</div>`).text());
+    const headingMatch = CARD_HEADING_COUNTY_OFFICE_RE.exec(headingText);
+    if (headingMatch?.[1] === undefined || headingMatch[2] === undefined) continue;
+    const county = normalizeCountyName(headingMatch[1]);
+    const office = normalizeWhitespace(headingMatch[2]);
+    if (county === '' || office === '') continue;
+
+    const bodyHtml = section.slice(closeH3 + 5);
+    const blocks = bodyHtml.split(/<div\b[^>]*class="[^"]*\brow\b[^"]*\bmb-3\b[^"]*"[^>]*>/iu);
+    for (const block of blocks.slice(1)) {
+      const strongMatch = /<strong\b[^>]*>([\s\S]*?)<\/strong>/iu.exec(block);
+      if (strongMatch?.[1] === undefined) continue;
+      const rawName = normalizeWhitespace(load(`<span>${strongMatch[1]}</span>`).text());
+      if (rawName === '') continue;
+      const rawParty = extractCardField(block, 'PARTY');
+      const rawStatus = extractCardField(block, 'STATUS');
+      const partyInfo = normalizePartyText(rawParty);
+      const writeIn = isWriteInMarker(rawParty, rawStatus, office);
+      out.push({
+        county,
+        office,
+        name: stripIncumbentTag(rawName),
+        party: writeIn ? null : partyInfo.party,
+        writeIn,
+        active: isStatusActive(rawStatus),
+      });
+    }
+  }
+  return out;
+}
+
 /**
  * Parses the HTML response returned by `POST getQualifiedCandidatesInfo.do`
- * (`cdOfficeType=C&cdFlow=S&results=R`). Supports both flat tabular layouts with column headers
- * and heading-grouped report tables (`County` / `Office` section rows followed by candidate rows).
- * Reads ONLY allow-listed office, county, candidate name, party, and status cells; all address,
- * phone, and email cells are ignored.
+ * (`cdOfficeType=C&cdFlow=S&results=R`). Supports Bootstrap card layouts (`<h3><span>COUNTY -
+ * OFFICE</span></h3>` with `<div class="row mb-3">` candidate cards), flat tabular layouts with
+ * column headers, and heading-grouped report tables. Reads ONLY allow-listed office, county,
+ * candidate name, party, and status fields; all address, phone, email, and occupation fields are
+ * ignored.
  */
 export function parseTxQualifiedCandidatesHtml(html: string): readonly TxQualifiedCandidate[] {
+  const cardCandidates = parseBootstrapCandidateCards(html);
+  if (cardCandidates.length > 0) {
+    return cardCandidates;
+  }
+
   const $ = load(html);
   const tables = $('table').toArray();
   if (tables.length === 0) {
@@ -606,25 +677,32 @@ export function deriveTxUnopposedCountyTallies(
 }
 
 /**
- * Parses a stored Texas Secretary of State qualified county candidates export (HTML report, CSV
- * export, or Civix JSON/NDJSON) into unopposed `ContestTally[]` rows.
+ * Parses a stored Texas Secretary of State qualified county candidates export (Bootstrap card HTML,
+ * tabular HTML, CSV, or Civix JSON/NDJSON) into all parsed `TxQualifiedCandidate[]` rows (including
+ * both contested and unopposed races) while dropping all personal contact fields.
  */
-export function parseTxSosUnopposed(raw: Uint8Array, date: string): readonly ContestTally[] {
+export function parseTxQualifiedCandidates(raw: Uint8Array): readonly TxQualifiedCandidate[] {
   const text = stripBom(decodeText(raw)).trim();
   if (text === '') {
     throw new ResultsFormatError(SOURCE_ID, 'empty qualified candidate export');
   }
+  if (text.startsWith('[') || text.startsWith('{')) {
+    return parseTxQualifiedCandidatesJson(text);
+  }
+  if (text.startsWith('<') || /<(?:table|h3)\b/iu.test(text)) {
+    return parseTxQualifiedCandidatesHtml(text);
+  }
+  return parseTxQualifiedCandidatesCsv(text);
+}
+
+/**
+ * Parses a stored Texas Secretary of State qualified county candidates export (HTML report, CSV
+ * export, or Civix JSON/NDJSON) into unopposed `ContestTally[]` rows.
+ */
+export function parseTxSosUnopposed(raw: Uint8Array, date: string): readonly ContestTally[] {
   const year = date.slice(0, 4);
   const label = /^\d{4}$/u.test(year) ? `${year} General Election` : 'General Election';
-
-  let candidates: readonly TxQualifiedCandidate[];
-  if (text.startsWith('[') || text.startsWith('{')) {
-    candidates = parseTxQualifiedCandidatesJson(text);
-  } else if (text.startsWith('<') || /<table\b/iu.test(text)) {
-    candidates = parseTxQualifiedCandidatesHtml(text);
-  } else {
-    candidates = parseTxQualifiedCandidatesCsv(text);
-  }
+  const candidates = parseTxQualifiedCandidates(raw);
 
   if (candidates.length === 0) {
     throw new ResultsFormatError(

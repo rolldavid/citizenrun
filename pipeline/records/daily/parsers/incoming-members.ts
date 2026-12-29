@@ -4,6 +4,7 @@
 // into `RosterMember` entries for `NameIndex` while discarding personal contact fields (street
 // addresses, phones, emails) and failing closed without dropping existing members on read errors.
 import { load } from 'cheerio';
+import { novemberElectionDay } from '@citizenrun/rules';
 import type { StateCode } from '@citizenrun/shared';
 import { getDocumentProxy } from 'unpdf';
 import { appendAll } from '../../../lib/arrays.ts';
@@ -737,6 +738,219 @@ export function parseWyIncomingLegislators(
   return out;
 }
 
+const NV_MONTHS: Readonly<Record<string, number>> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function parseNvTermEnd(raw: string): string | null {
+  const clean = squash(raw);
+  if (clean === '') return null;
+  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/u.exec(clean);
+  if (iso !== null) return `${iso[1] ?? ''}-${iso[2] ?? ''}-${iso[3] ?? ''}`;
+  const slash = /\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/u.exec(clean);
+  if (slash !== null) {
+    const mm = String(Number(slash[1])).padStart(2, '0');
+    const dd = String(Number(slash[2])).padStart(2, '0');
+    return `${slash[3] ?? ''}-${mm}-${dd}`;
+  }
+  const monthDayYear =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+      clean,
+    );
+  if (monthDayYear !== null) {
+    const month = NV_MONTHS[(monthDayYear[1] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      const mm = String(month).padStart(2, '0');
+      const dd = String(Number(monthDayYear[2])).padStart(2, '0');
+      return `${monthDayYear[3] ?? ''}-${mm}-${dd}`;
+    }
+  }
+  // Nev. Const. art. 4, §§ 3-4: legislative terms run from the day next after the general election
+  // through the general election day two or four years later.
+  const novYear = /\b(?:nov(?:ember)?\.?\s+)?(20\d{2})\b/iu.exec(clean);
+  if (novYear !== null) {
+    const year = Number(novYear[1]);
+    if (Number.isInteger(year) && year >= 2024 && year <= 2040) {
+      return novemberElectionDay(year);
+    }
+  }
+  return null;
+}
+
+function parseNvDisplayName(raw: string): {
+  readonly name: string;
+  readonly givenName: string | null;
+  readonly familyName: string | null;
+} | null {
+  const clean = squash(raw).replace(/^(?:assembly(?:woman|man|member)|senator)\s+/iu, '');
+  if (clean === '' || /\bvacant\b/iu.test(clean)) return null;
+  if (clean.includes(',')) {
+    const [fam = '', rest = ''] = clean.split(',', 2);
+    const family = squash(fam);
+    const restClean = squash(rest);
+    if (family === '' || restClean === '') return null;
+    const first = restClean.split(/\s+/u)[0] ?? null;
+    return {
+      name: squash(`${restClean} ${family}`),
+      givenName: first,
+      familyName: family,
+    };
+  }
+  const tokens = clean.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 2) return null;
+  return {
+    name: clean,
+    givenName: tokens[0] ?? null,
+    familyName: tokens.at(-1) ?? null,
+  };
+}
+
+/**
+ * Parses Nevada Legislature `/App/Legislator/A/(Assembly|Senate)/84th2027` HTML pages into
+ * zero-PII incoming member records with `district`, `name`, `party`, and `Term Ends` (`end`).
+ * Discards email addresses, phone numbers, and street/mailing addresses on read.
+ */
+export function parseNvIncomingMembers(
+  html: string,
+  chamber: 'lower' | 'upper',
+  termStart = '2026-11-04',
+): IncomingMemberRecord[] {
+  const $ = load(html);
+  const out: IncomingMemberRecord[] = [];
+  const seenDistricts = new Set<string>();
+  const maxDistrict = chamber === 'upper' ? 21 : 42;
+
+  const pushRecord = (input: {
+    readonly rawName: string;
+    readonly rawDistrict: string;
+    readonly rawParty: string;
+    readonly rawTermEnd: string;
+    readonly sourceId: string | null;
+  }): void => {
+    const parsedName = parseNvDisplayName(input.rawName);
+    if (parsedName === null) return;
+    const distMatch = /(?:district\s*(?:no\.?|#)?\s*)?0*(\d{1,2})\b/iu.exec(input.rawDistrict);
+    if (distMatch === null) return;
+    const distNum = Number(distMatch[1]);
+    if (!Number.isInteger(distNum) || distNum < 1 || distNum > maxDistrict) return;
+    const district = String(distNum);
+    if (seenDistricts.has(district)) return;
+    seenDistricts.add(district);
+
+    out.push({
+      chamber,
+      sourceId: input.sourceId ?? `nv-${chamber === 'upper' ? 's' : 'a'}-${district}`,
+      name: parsedName.name,
+      givenName: parsedName.givenName,
+      familyName: parsedName.familyName,
+      district,
+      party: normaliseParty(input.rawParty),
+      start: termStart,
+      end: parseNvTermEnd(input.rawTermEnd),
+    });
+  };
+
+  // Layout 1: member cards/blocks linking to /App/Legislator/A/(Assembly|Senate)/<session>/<id>
+  $('a[href*="/App/Legislator/A/"]').each((_, anchor) => {
+    const $anchor = $(anchor);
+    const href = $anchor.attr('href') ?? '';
+    const idMatch = /\/App\/Legislator\/A\/(?:Assembly|Senate)\/[^/]+\/(\d+)/iu.exec(href);
+    const rawName = squash($anchor.text());
+    if (rawName === '') return;
+
+    // Walk up to the smallest container that holds District info (and Term Ends when present).
+    let container = $anchor.parent();
+    for (let depth = 0; depth < 5; depth += 1) {
+      const text = squash(container.text());
+      if (
+        /\bdistrict\b/iu.test(text) &&
+        container.find('a[href*="/App/Legislator/A/"]').length <= 2
+      ) {
+        break;
+      }
+      const next = container.parent();
+      if (next.length === 0) break;
+      container = next;
+    }
+    const blockText = squash(container.text());
+    const distMatch = /\bdistrict\s*(?:no\.?|#)?\s*0*(\d{1,2})\b/iu.exec(blockText);
+    if (distMatch === null) return;
+    const partyMatch =
+      /\bparty\s*[:-]?\s*(democrat(?:ic)?|republican|nonpartisan|independent)\b/iu.exec(
+        blockText,
+      ) ??
+      /\b(democrat(?:ic)?|republican|nonpartisan|independent)\b/iu.exec(blockText) ??
+      /\(([DRI])\)/u.exec(blockText);
+    const termEndMatch =
+      /\bterm\s+ends?\s*[:-]?\s*([A-Za-z0-9,/\s-]{4,24}?)(?=\s+(?:email|phone|telephone|address|office|room|county|district|party|biography|committee|$))/iu.exec(
+        blockText,
+      ) ?? /\bterm\s+ends?\s*[:-]?\s*([A-Za-z0-9,/\s-]{4,24})/iu.exec(blockText);
+
+    pushRecord({
+      rawName,
+      rawDistrict: distMatch[1] ?? '',
+      rawParty: partyMatch?.[1] ?? '',
+      rawTermEnd: termEndMatch?.[1] ?? '',
+      sourceId: idMatch?.[1] ?? null,
+    });
+  });
+
+  if (out.length > 0) return out;
+
+  // Layout 2: tabular directory listing (header row with Name, District, Party, Term Ends).
+  $('table').each((_, table) => {
+    const rows = $(table).find('tr');
+    if (rows.length < 2) return;
+    const headers = $(rows[0])
+      .find('th, td')
+      .toArray()
+      .map((cell) => squash($(cell).text()).toLowerCase());
+    const nameIdx = headers.findIndex((h) => h.includes('name') || h.includes('member'));
+    const distIdx = headers.findIndex((h) => h.includes('district'));
+    if (nameIdx < 0 || distIdx < 0) return;
+    const partyIdx = headers.findIndex((h) => h.includes('party'));
+    const termEndIdx = headers.findIndex((h) => h.includes('term end'));
+    rows.slice(1).each((__, tr) => {
+      const cells = $(tr).find('td');
+      if (cells.length <= Math.max(nameIdx, distIdx)) return;
+      const href = $(cells[nameIdx]).find('a').first().attr('href') ?? '';
+      const idMatch = /\/(\d+)(?:\/)?$/u.exec(href);
+      pushRecord({
+        rawName: squash($(cells[nameIdx]).text()),
+        rawDistrict: squash($(cells[distIdx]).text()),
+        rawParty: partyIdx >= 0 ? squash($(cells[partyIdx]).text()) : '',
+        rawTermEnd: termEndIdx >= 0 ? squash($(cells[termEndIdx]).text()) : '',
+        sourceId: idMatch?.[1] ?? null,
+      });
+    });
+  });
+
+  return out;
+}
+
 export type SessionMemberEndpoint = {
   readonly url: string;
   readonly parse: (body: string) => IncomingMemberRecord[];
@@ -754,6 +968,21 @@ export type SessionMemberSourceSpec = {
 export const JAN_2027_SESSION_SOURCES: Readonly<
   Partial<Record<StateCode, SessionMemberSourceSpec>>
 > = Object.freeze({
+  NV: {
+    state: 'NV',
+    termStart: '2026-11-04',
+    positionUnknownChambers: [],
+    endpoints: [
+      {
+        url: 'https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027',
+        parse: (body) => parseNvIncomingMembers(body, 'lower', '2026-11-04'),
+      },
+      {
+        url: 'https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027',
+        parse: (body) => parseNvIncomingMembers(body, 'upper', '2026-11-04'),
+      },
+    ],
+  },
   OK: {
     state: 'OK',
     termStart: '2026-11-18',

@@ -676,11 +676,24 @@ describe('Maryland statute pass, statewide', () => {
         '2027-01-13',
       );
     }
-    // The Comptroller's and the Attorney General's terms run from the election and qualification
-    // (art. VI, § 1(b); art. V, § 1; art. XVII, § 4), and § 21-104(d) states no start for the
-    // trustees: no rule is written.
-    expect(
-      ['comptroller', 'attorney-general', ...TRUSTEE_KEYS].map((key) => entry(key).term_start),
-    ).toEqual([null, null, null, null, null]);
+    // Md. Const. art. VI, § 5: Comptroller qualifies on the third Monday of January (2027-01-18).
+    // Attorney General and retirement trustees stay unset.
+    const comptrollerStart = entry('comptroller').term_start;
+    expect(comptrollerStart?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(comptrollerStart?.citation).toBe('Md. Const. art. VI, sec. 5');
+    expect(comptrollerStart === null ? null : termStartDate(comptrollerStart.value, 2026)).toBe(
+      '2027-01-18',
+    );
+    expect(['attorney-general', ...TRUSTEE_KEYS].map((key) => entry(key).term_start)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 });

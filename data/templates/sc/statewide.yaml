@@ -154,6 +154,16 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
       quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
       citation: 'S.C. Const. art. IV, §§ 3, 8(A)'
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'beginning at noon on the first Wednesday following the second Tuesday in January next after his election'
+      citation: 'S.C. Const. art. IV, sec. 4 and 8'
     schedule: 'sc_lieutenant_governor'
     track_set: 'sc_running_mate'
     partisan:
@@ -220,6 +230,16 @@ statewide:
       quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
       citation: 'S.C. Const. art. VI, § 7'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, sec. 7; art. IV, sec. 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:
@@ -281,6 +301,16 @@ statewide:
       quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
       citation: 'S.C. Const. art. VI, § 7'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, sec. 7; art. IV, sec. 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:
@@ -337,6 +367,16 @@ statewide:
       quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
       citation: 'S.C. Const. art. VI, § 7'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, sec. 7; art. IV, sec. 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:
@@ -398,6 +438,16 @@ statewide:
       quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
       citation: 'S.C. Const. art. VI, § 7'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, sec. 7; art. IV, sec. 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:
@@ -454,6 +504,16 @@ statewide:
       quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
       citation: 'S.C. Const. art. VI, § 7'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf'
+      quote: 'who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, sec. 7; art. IV, sec. 4'
     schedule: 'sc_state_officers'
     track_set: 'sc_partisan'
     partisan:

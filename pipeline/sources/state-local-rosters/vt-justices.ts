@@ -1,26 +1,63 @@
-// Secretary of State, Elections Division. A serving roster for 2025–26,
-// not the November 2026 election. 4 V.S.A. § 491 starts the next term Feb 1.
+// Secretary of State, Elections Division. Biennial Justice of the Peace roster.
+// 4 V.S.A. § 491 starts each two-year term on February 1 of odd-numbered years.
 import { createHash } from 'node:crypto';
 import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
   holderName,
+  parseSlashDate,
   readFailure,
   rowCarriesContact,
   type DirectoryRead,
   type DirectoryRow,
 } from './types.ts';
 import { pdfItems, type PdfItem } from './va.ts';
-export { justicePeriod, VT_JP_URL } from './vt-justice-scope.ts';
-import { justiceScope, justicePeriod, VT_JP_URL } from './vt-justice-scope.ts';
+export {
+  justicePeriod,
+  parseVtJusticeHeading,
+  VT_JP_TERM_END,
+  VT_JP_URL,
+  vtJusticeTermEndForQuote,
+} from './vt-justice-scope.ts';
+import {
+  justicePeriod,
+  justiceScope,
+  parseVtJusticeHeading,
+  VT_JP_BASELINE_DATE,
+  VT_JP_URL,
+} from './vt-justice-scope.ts';
 
 export const VT_JP = 'vt-sos-justices';
-export const VT_JP_DATE = '2025-12-04';
-const heading = '2025 - 2026 VERMONT JUSTICES OF THE PEACE';
+export const VT_JP_DATE = VT_JP_BASELINE_DATE;
+const BASELINE_HEADING = '2025 - 2026 VERMONT JUSTICES OF THE PEACE';
 const digest = '36fc111d57339b7eb84d3a9ff88844e34c7f6fded6ed22407f58d5dfe7d4c711';
+const BASELINE_TOWNS = 248;
+const BASELINE_PRINTED = 1898;
+
+export type VtJusticeEdition = {
+  readonly updated: string;
+  readonly asOf: string;
+  readonly heading: string;
+  readonly startYear: number;
+  readonly endYear: number;
+  readonly termStart: string;
+  readonly termEnd: string;
+};
+
+export const DEFAULT_VT_JP_EDITION: VtJusticeEdition = {
+  updated: '12/4/2025',
+  asOf: VT_JP_DATE,
+  heading: BASELINE_HEADING,
+  startYear: 2025,
+  endYear: 2026,
+  termStart: '2025-02-01',
+  termEnd: '2027-01-31',
+};
+
 const counties = [
   'Addison',
   'Bennington',
@@ -47,8 +84,8 @@ export function justiceClass(population: number | null) {
   return { floor: 5000, seats: 15 };
 }
 
-// The orange cells in this exact PDF mark information valid only in 2024.
-// They have no entry in the reviewed scope. Never reuse it for a new digest.
+// The reviewed non-orange cell counts apply only to the 2025-2026 PDF edition;
+// new-term editions (2027-2028+) validate each town against its constitutional seat cap.
 export const justiceUnits = justiceScope.flatMap(([geoid, name, population, label, cells]) => {
   const cap = justiceClass(population);
   const county = counties[(Number(geoid.slice(2, 5)) - 1) / 2];
@@ -72,10 +109,19 @@ type Unit = (typeof justiceUnits)[number];
 const rejected =
   /\b(?:vacan\w*|acting|interim|appoin\w*|unfilled|open|position|elect|pending|unknown|former|deceased|resigned|office|treasurer|clerk|justice|chair|contact|address|phone|email|none|tbd)\b/iu;
 
-export function justiceRow(unit: Unit, name: string, day: string) {
+export function justiceRow(
+  unit: Unit,
+  name: string,
+  day: string,
+  edition: VtJusticeEdition = DEFAULT_VT_JP_EDITION,
+) {
   const holder = holderName(name);
   if (
     !justicePeriod(day) ||
+    edition.asOf < VT_JP_DATE ||
+    edition.asOf > day ||
+    day < edition.termStart ||
+    day > edition.termEnd ||
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
@@ -90,39 +136,124 @@ export function justiceRow(unit: Unit, name: string, day: string) {
     holder,
     sourceUrl: VT_JP_URL,
     readOn: day,
-    asOf: VT_JP_DATE,
-    quote: ['Last Updated: 12/4/2025', heading, unit.county, unit.label, name].join(' … '),
+    asOf: edition.asOf,
+    quote: [
+      'Last Updated: ' + edition.updated,
+      edition.heading,
+      unit.county,
+      unit.label,
+      name,
+    ].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
 
 type Page = readonly PdfItem[];
+
+function parseJusticePageHeader(page: Page): {
+  readonly edition: VtJusticeEdition;
+  readonly headerY: number;
+  readonly countyX: number;
+  readonly townX: number;
+  readonly nameX: number;
+} | null {
+  const updatedLabels = page.filter((i) => i.str === 'Last Updated:' && i.y >= 550);
+  if (updatedLabels.length !== 1 || !updatedLabels[0]) return null;
+  const updatedLabel = updatedLabels[0];
+  const dateCells = page.filter(
+    (i) =>
+      Math.abs(i.y - updatedLabel.y) <= 1 && i.x > updatedLabel.x && i.x <= updatedLabel.x + 80,
+  );
+  if (dateCells.length !== 1 || !dateCells[0]) return null;
+  const updated = dateCells[0].str;
+  const asOf = parseSlashDate(updated);
+  if (!asOf) return null;
+
+  const headingCells = page.filter(
+    (i) => i.y >= 545 && /VERMONT JUSTICES OF THE PEACE$/u.test(i.str),
+  );
+  if (headingCells.length !== 1 || !headingCells[0]) return null;
+  const heading = headingCells[0].str;
+  const parsedHeading = parseVtJusticeHeading(heading);
+  if (!parsedHeading) return null;
+
+  const legends = page.filter((i) => i.str.startsWith('Orange highlight ='));
+  if (legends.some((i) => !/^Orange highlight = Information valid as of 20\d{2}$/u.test(i.str))) {
+    return null;
+  }
+
+  const countyHeaders = page.filter((i) => i.str === 'COUNTY');
+  const townHeaders = page.filter((i) => i.str === 'TOWN');
+  const nameHeaders = page.filter((i) => i.str === 'NAME');
+  if (countyHeaders.length !== 1 || townHeaders.length !== 1 || nameHeaders.length !== 1) {
+    return null;
+  }
+  const cH = countyHeaders[0];
+  const tH = townHeaders[0];
+  const nH = nameHeaders[0];
+  if (
+    !cH ||
+    !tH ||
+    !nH ||
+    Math.abs(cH.y - tH.y) > 1 ||
+    Math.abs(cH.y - nH.y) > 1 ||
+    !(cH.x < tH.x && tH.x < nH.x)
+  ) {
+    return null;
+  }
+
+  return {
+    edition: {
+      updated,
+      asOf,
+      heading,
+      ...parsedHeading,
+    },
+    headerY: cH.y,
+    countyX: cH.x,
+    townX: tH.x,
+    nameX: nH.x,
+  };
+}
+
 // COUNTY and TOWN appear together at the first row only. The next page can
 // continue a group. Every printed NAME cell counts, even a vacancy or note.
 export function justiceGroups(pages: readonly Page[], day: string) {
+  if (!pages.length) return null;
+  let edition: VtJusticeEdition | null = null;
   let current: string[] | undefined;
   const groups = new Map<string, string[]>();
   for (const page of pages) {
-    const header = (x: number, y: number, value: string) => {
-      const cells = page.filter((i) => i.x === x && i.y === y);
-      return cells.length === 1 && cells[0]?.str === value;
-    };
-    if (
-      !header(22, 579, 'Last Updated:') ||
-      !header(60, 579, '12/4/2025') ||
-      !header(261, 558, heading) ||
-      !header(593, 578, 'Orange highlight = Information valid as of 2024') ||
-      !header(24, 542, 'COUNTY') ||
-      !header(60, 542, 'TOWN') ||
-      !header(125, 542, 'NAME')
-    )
+    const header = parseJusticePageHeader(page);
+    if (!header) return null;
+    if (edition === null) {
+      edition = header.edition;
+      const dateCheck = acceptEdition({
+        today: day,
+        editionDate: edition.asOf,
+        minEditionDate: VT_JP_DATE,
+        requireEditionDate: true,
+      });
+      if (!dateCheck.ok) return null;
+    } else if (
+      header.edition.asOf !== edition.asOf ||
+      header.edition.heading !== edition.heading ||
+      header.edition.updated !== edition.updated
+    ) {
       return null;
-    const body = page.filter((i) => i.y < 542 && i.y > 33 && [23, 24, 60, 125].includes(i.x));
+    }
+    const { headerY, countyX, townX, nameX } = header;
+    const isCountyX = (x: number) => Math.abs(x - countyX) <= 2;
+    const isTownX = (x: number) => Math.abs(x - townX) <= 2;
+    const isNameX = (x: number) => Math.abs(x - nameX) <= 2;
+    const body = page.filter(
+      (i) => i.y < headerY && i.y > 33 && (isCountyX(i.x) || isTownX(i.x) || isNameX(i.x)),
+    );
     for (const y of [...new Set(body.map((i) => i.y))].sort((a, b) => b - a)) {
       const line = body.filter((i) => i.y === y);
-      const county = line.find((c) => c.x === 23 || c.x === 24)?.str;
-      const town = line.find((c) => c.x === 60)?.str;
-      const name = line.find((c) => c.x === 125)?.str;
+      const county = line.find((c) => isCountyX(c.x))?.str;
+      const town = line.find((c) => isTownX(c.x))?.str;
+      const name = line.find((c) => isNameX(c.x))?.str;
       if (!!county !== !!town || line.length !== Number(!!town) * 2 + Number(!!name)) return null;
       if (town && county) {
         const key = county + '|' + town;
@@ -134,11 +265,34 @@ export function justiceGroups(pages: readonly Page[], day: string) {
       if (name) current.push(name);
     }
   }
+  if (!edition) return null;
+  const isNewTermEdition = edition.startYear > 2025;
   const rows: DirectoryRow[] = [];
   for (const unit of justiceUnits) {
     const values = groups.get(unit.county + '|' + unit.label);
-    if (values?.length !== unit.cells) continue;
-    const accepted = values.map((n) => justiceRow(unit, n, day));
+    if (!values || values.length === 0) continue;
+    if (isNewTermEdition) {
+      // New-term editions drop the 2025-2026 per-town cell count pin and drop only bad cells.
+      if (values.length > unit.seats) continue;
+      const accepted: DirectoryRow[] = [];
+      const names = new Set<string>();
+      let duplicate = false;
+      for (const n of values) {
+        const row = justiceRow(unit, n, day, edition);
+        if (!row) continue;
+        const key = nameKey(row.holder?.first ?? null, row.holder?.last ?? null);
+        if (!key || names.has(key)) {
+          duplicate = true;
+          break;
+        }
+        names.add(key);
+        accepted.push(row);
+      }
+      if (!duplicate && accepted.length > 0) rows.push(...accepted);
+      continue;
+    }
+    if (values.length !== unit.cells) continue;
+    const accepted = values.map((n) => justiceRow(unit, n, day, edition));
     if (!accepted.every((row) => row !== null)) continue;
     const names = new Set(
       accepted.map((row) => nameKey(row.holder?.first ?? null, row.holder?.last ?? null)),
@@ -149,6 +303,7 @@ export function justiceGroups(pages: readonly Page[], day: string) {
     rows,
     towns: groups.size,
     printed: [...groups.values()].reduce((n, v) => n + v.length, 0),
+    edition,
   };
 }
 
@@ -194,9 +349,30 @@ export async function readVtJustices(
   } catch {
     return invalid;
   }
-  if (pages.length !== 43) return invalid;
+  if (!pages.length) return invalid;
   const form = justiceGroups(pages, ctx.today);
-  if (!form?.rows.length || form.towns !== 248 || form.printed !== 1898) return invalid;
+  if (!form?.rows.length) return invalid;
+  const townsCheck = acceptEdition({
+    today: ctx.today,
+    editionDate: form.edition.asOf,
+    minEditionDate: VT_JP_DATE,
+    requireEditionDate: true,
+    rowCount: form.towns,
+    expectedRowCount: BASELINE_TOWNS,
+    maxRowDeltaRatio: 0.1,
+  });
+  const printedCheck = acceptEdition({
+    today: ctx.today,
+    editionDate: form.edition.asOf,
+    minEditionDate: VT_JP_DATE,
+    requireEditionDate: true,
+    rows: form.rows,
+    rowCount: form.printed,
+    expectedRowCount: BASELINE_PRINTED,
+    maxRowDeltaRatio: 0.1,
+    knownOfficeTitles: new Set(['Justice of the peace']),
+  });
+  if (!townsCheck.ok || !printedCheck.ok) return invalid;
   return {
     kind: 'ok',
     directory,

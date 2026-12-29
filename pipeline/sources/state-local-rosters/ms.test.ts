@@ -9,8 +9,11 @@ import {
   MS_AS_OF,
   MS_DIRECTORY,
   msCounty,
+  msCountyPages,
   msCurrent,
   msHeld,
+  msJusticeCourtExceedsPopulationCap,
+  msJusticeCourtMaxByPopulation,
   msName,
   readMississippi,
   readMississippiPages,
@@ -18,7 +21,7 @@ import {
 import type { PdfItem } from './va.ts';
 const today = '2026-12-20',
   checkedAt = today + 'T10:00:00.000Z';
-const item = (x: number, y: number, str: string): PdfItem => ({ x, y, width: 25, str });
+const item = (x: number, y: number, str: string, width = 25): PdfItem => ({ x, y, width, str });
 const names = ['Avery Example', 'Jordan Sample', 'Casey Test', 'Finley Example', 'Riley Fixture'];
 function page() {
   return [
@@ -65,7 +68,7 @@ it('keeps only office evidence, requires complete numbered groups and ignores a 
     changed('District 1', 'District 5'),
     changed('District 1', 'Post 1'),
     changed('District 1', 'District 10'),
-    changed('Supervisors', 'Constables'),
+    changed('Supervisors', 'Board Attorney'),
     changed('Avery Example', 'Jordan Sample'),
     changed('Casey Test', 'Vacant Seat'),
     changed('Finley Example', 'Interim Officer'),
@@ -77,6 +80,22 @@ it('keeps only office evidence, requires complete numbered groups and ignores a 
   expect(
     parse(changed('Supervisors', 'Election Commissioners')).filter((r) => r.seat),
   ).toHaveLength(5);
+  expect(parse(changed('Supervisors', 'Constables')).filter((r) => r.seat)).toHaveLength(5);
+  expect(parse(changed('Supervisors', 'Justice Court Judges')).filter((r) => r.seat)).toHaveLength(
+    5,
+  );
+  // Separate Tax Assessor and Tax Collector emit both officers.
+  const splitTax = page().map((i) =>
+    i.y === 360 && i.x === 135 ? { ...i, str: 'Morgan Test' } : i,
+  );
+  expect(
+    parse(splitTax)
+      .filter((r) => r.officeTitle === 'Tax Assessor' || r.officeTitle === 'Tax Collector')
+      .map((r) => [r.officeTitle, r.holder?.full]),
+  ).toEqual([
+    ['Tax Assessor', 'Drew Sample'],
+    ['Tax Collector', 'Morgan Test'],
+  ]);
   for (const text of [
     'Appointed Member',
     'Prior Person, Other Person',
@@ -88,8 +107,130 @@ it('keeps only office evidence, requires complete numbered groups and ignores a 
   expect(msName('Alex Fixture, JR.')).toMatchObject({ full: 'Alex Fixture, JR.', suffix: 'jr' });
   expect(msHeld('JACKSON COUNTY', 'Chancery Clerk')).toBe(true);
   expect(msHeld('HINDS COUNTY', 'Supervisors')).toBe(true);
+  expect(msHeld('LEE COUNTY', 'Supervisors')).toBe(true);
+  expect(msHeld('RANKIN COUNTY', 'Supervisors')).toBe(false);
+  expect(msHeld('HARRISON COUNTY', 'Supervisors')).toBe(false);
   expect(msHeld('HINDS COUNTY', 'Circuit Clerk')).toBe(false);
-  expect(msHeld('WARREN COUNTY', 'Election Commissioners')).toBe(true);
+  expect(msHeld('WARREN COUNTY', 'Election Commissioners')).toBe(false);
+  expect(msHeld('WARREN COUNTY', 'Election Commissioners', 'District 1')).toBe(true);
+  expect(msHeld('WARREN COUNTY', 'Election Commissioners', 'District 2')).toBe(false);
+  expect(msHeld('NOXUBEE COUNTY', 'Constables', 'Southern District')).toBe(true);
+  expect(msHeld('NOXUBEE COUNTY', 'Constables', 'Northern District')).toBe(false);
+});
+it('joins Harrison County across pages 72 and 73, parses judicial-district single holders, holds Warren District 1 and enforces the justice court population cap', () => {
+  const harrison72 = [
+    item(149, 612, 'HARRISON COUNTY'),
+    item(138, 579, 'Area: 975.9 square miles • Population: 211,044'),
+    item(36, 548, 'Chancery Clerk'),
+    item(48, 541, 'First Judicial'),
+    item(135, 541, 'Skyler Example'),
+    item(48, 527, 'Second Judicial'),
+    item(135, 527, 'Skyler Example'),
+    item(36, 391, 'Constables'),
+    item(48, 384, 'District 1'),
+    item(135, 384, 'Avery Example'),
+    item(48, 377, 'District 2'),
+    item(135, 377, 'Jordan Sample'),
+    item(48, 370, 'District 3'),
+    item(135, 370, 'Casey Test'),
+    item(48, 363, 'District 4'),
+    item(135, 363, 'Finley Example'),
+    item(48, 356, 'District 5'),
+    item(135, 356, 'Riley Fixture'),
+    item(36, 180, 'Justice Court Judges'),
+    item(48, 173, 'Post 1'),
+    item(135, 173, 'Robin Example'),
+    item(48, 166, 'Post 2'),
+    item(135, 166, 'Quinn Sample'),
+    item(48, 159, 'Post 3'),
+    item(135, 159, 'Jamie Test'),
+    item(48, 152, 'Post 4'),
+    item(135, 152, 'Dakota Fixture'),
+    item(48, 145, 'Post 5'),
+    item(135, 145, 'Reese Example'),
+  ];
+  const harrison73 = [
+    item(149, 612, 'HARRISON COUNTY'),
+    item(188, 593, '(CONTINUED)'),
+    item(36, 579, 'Supervisors'),
+    item(48, 572, 'District 1'),
+    item(135, 572, 'Morgan Alpha'),
+    item(48, 558, 'District 2'),
+    item(135, 558, 'Taylor Beta'),
+    item(48, 544, 'District 3'),
+    item(135, 544, 'Cameron Gamma'),
+    item(48, 529, 'District 4'),
+    item(135, 529, 'Hayden Delta'),
+    item(48, 515, 'District 5'),
+    item(135, 515, 'Parker Epsilon'),
+    item(36, 501, 'Tax Assessor'),
+    item(48, 494, 'First Judicial'),
+    item(135, 494, 'Blair Sample'),
+    item(48, 480, 'Second Judicial'),
+    item(135, 480, 'Blair Sample'),
+    item(36, 466, 'Tax Collector'),
+    item(48, 458, 'First Judicial'),
+    item(135, 458, 'Rowan Example'),
+    item(48, 444, 'Second Judicial'),
+    item(135, 444, 'Rowan Example'),
+  ];
+  const harrisonRows = msCountyPages(
+    [
+      { page: harrison72, number: 72 },
+      { page: harrison73, number: 73 },
+    ],
+    'HARRISON COUNTY',
+    today,
+  );
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Supervisors')).toHaveLength(5);
+  expect(
+    harrisonRows
+      .filter((r) => r.officeTitle === 'Supervisors')
+      .every((r) => r.sourceUrl === MS_DIRECTORY.url + '#page=73'),
+  ).toBe(true);
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Constables')).toHaveLength(5);
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Justice Court Judges')).toHaveLength(5);
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Chancery Clerk')).toHaveLength(1);
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Tax Assessor')).toHaveLength(1);
+  expect(harrisonRows.filter((r) => r.officeTitle === 'Tax Collector')).toHaveLength(1);
+
+  // Warren Election Commissioners release Districts 2..5 while holding District 1.
+  const warrenPage = [
+    item(160, 611, 'WARREN COUNTY'),
+    item(36, 490, 'Election Commissioners'),
+    ...names.flatMap((name, i) => [
+      item(48, 480 - i * 15, 'District ' + String(i + 1)),
+      item(135, 480 - i * 15, name),
+    ]),
+  ];
+  const warrenRows = msCounty(warrenPage, 'WARREN COUNTY', 120, today);
+  expect(warrenRows.map((r) => r.seat)).toEqual([
+    'District 2',
+    'District 3',
+    'District 4',
+    'District 5',
+  ]);
+
+  // Statutory population cap check (Miss. Code Ann. § 9-11-2): 3 judges in a <= 35,000 county is held.
+  expect(msJusticeCourtMaxByPopulation(29_370)).toBe(2);
+  expect(msJusticeCourtMaxByPopulation(35_000)).toBe(2);
+  expect(msJusticeCourtMaxByPopulation(70_000)).toBe(3);
+  expect(msJusticeCourtMaxByPopulation(150_000)).toBe(4);
+  expect(msJusticeCourtMaxByPopulation(158_979)).toBe(5);
+  expect(msJusticeCourtExceedsPopulationCap(3, 29_370)).toBe(true);
+  expect(msJusticeCourtExceedsPopulationCap(4, 158_979)).toBe(false);
+  const overCapPage = [
+    item(155, 612, 'BOLIVAR COUNTY'),
+    item(140, 579, 'Area: 905.7 square miles • Population: 29,370'),
+    item(36, 300, 'Justice Court Judges'),
+    item(48, 290, 'District 1'),
+    item(135, 290, 'Avery Example'),
+    item(48, 275, 'District 2'),
+    item(135, 275, 'Jordan Sample'),
+    item(48, 260, 'District 3'),
+    item(135, 260, 'Casey Test'),
+  ];
+  expect(msCounty(overCapPage, 'BOLIVAR COUNTY', 54, today)).toEqual([]);
 });
 it('rejects incomplete or duplicate county headings and changes to the dated register', () => {
   const pages = Array.from({ length: 136 }, (_, i) => [
@@ -127,6 +268,7 @@ function model() {
     name: 'Alcorn County',
     state: 'MS',
     census_active: true,
+    population: 34_740,
   });
   const rows = parse(page())
     .map(directoryHolderOf)

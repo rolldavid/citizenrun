@@ -4,11 +4,13 @@
 import { createHash } from 'node:crypto';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
   hasUnsafeComma,
   holderName,
+  parseSlashDate,
   readFailure,
   rowCarriesContact,
   type DirectoryRead,
@@ -75,12 +77,23 @@ export function registerOfficer(
   election: string,
   end: string,
   day: string,
+  edition: { readonly date: string; readonly asOf: string } = {
+    date: book.date,
+    asOf: book.asOf,
+  },
 ) {
   const rule = registerRole(heading, title);
   const holder = holderName(name);
+  const minAsOf = (() => {
+    const parsedBookDate = parseSlashDate(book.date);
+    return parsedBookDate && parsedBookDate > book.asOf ? parsedBookDate : book.asOf;
+  })();
   if (
     !rule ||
     !registerPeriod(book, day, end) ||
+    edition.asOf < minAsOf ||
+    edition.asOf > day ||
+    parseSlashDate(edition.date) !== edition.asOf ||
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
@@ -99,9 +112,9 @@ export function registerOfficer(
     holder,
     sourceUrl: book.url,
     termEnd: end,
-    asOf: book.asOf,
+    asOf: edition.asOf,
     readOn: day,
-    quote: [heading, title, name, 'Elected', election, 'Term Up:', end, book.date].join(' … '),
+    quote: [heading, title, name, 'Elected', election, 'Term Up:', end, edition.date].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -114,6 +127,10 @@ export function registerPanel(
   page: readonly PdfItem[],
   right: boolean,
   day: string,
+  edition: { readonly date: string; readonly asOf: string } = {
+    date: book.date,
+    asOf: book.asOf,
+  },
 ) {
   const at = (x: number, y: number) => {
     const cells = page.filter((t) => Math.abs(t.x - x) <= 1 && Math.abs(t.y - y) <= 1);
@@ -156,7 +173,7 @@ export function registerPanel(
         election = at(pos + 31, dataY),
         term = at(pos + 50, dataY);
       if (!name || !election || !term) break;
-      const row = registerOfficer(book, heading, title, name, election, term, day);
+      const row = registerOfficer(book, heading, title, name, election, term, day, edition);
       if (!row) break;
       group.push(row);
     }
@@ -174,22 +191,51 @@ export function parseIllinoisRegister(
   pages: readonly (readonly PdfItem[])[],
   day: string,
 ) {
-  if (!registerPeriod(book, day) || pages.length !== book.pages) return null;
+  if (!registerPeriod(book, day) || !pages.length) return null;
+  const parsedBookDate = parseSlashDate(book.date);
+  const minAsOf = parsedBookDate && parsedBookDate > book.asOf ? parsedBookDate : book.asOf;
+  const expectedHeading = book.county.toUpperCase() + ' COUNTY - ELECTED OFFICIALS BY JURISDICTION';
+  let edition: { readonly date: string; readonly asOf: string } | null = null;
   const rows: DirectoryRow[] = [];
   for (const page of pages) {
-    if (
-      !page.some(
-        (i) =>
-          i.x === 30 &&
-          i.y === 19 &&
-          i.str === book.county.toUpperCase() + ' COUNTY - ELECTED OFFICIALS BY JURISDICTION',
-      ) ||
-      !page.some((i) => i.x === 591 && i.y === 19 && i.str === book.date)
-    )
+    if (!page.some((i) => i.x === 30 && i.y === 19 && i.str === expectedHeading)) return null;
+    const dateItems = page.filter(
+      (i) => Math.abs(i.x - 591) <= 2 && Math.abs(i.y - 19) <= 2 && parseSlashDate(i.str) !== null,
+    );
+    const printedDate = dateItems[0]?.str;
+    const parsedDate = printedDate ? parseSlashDate(printedDate) : null;
+    if (dateItems.length !== 1 || !printedDate || !parsedDate) return null;
+    if (edition === null) {
+      edition = { date: printedDate, asOf: parsedDate };
+      const dateCheck = acceptEdition({
+        today: day,
+        editionDate: edition.asOf,
+        minEditionDate: minAsOf,
+        requireEditionDate: true,
+        rowCount: pages.length,
+        expectedRowCount: book.pages,
+        maxRowDeltaRatio: book.pages > 1 ? 0.1 : 0,
+      });
+      if (!dateCheck.ok) return null;
+    } else if (edition.asOf !== parsedDate || edition.date !== printedDate) {
       return null;
-    rows.push(...registerPanel(book, page, false, day), ...registerPanel(book, page, true, day));
+    }
+    rows.push(
+      ...registerPanel(book, page, false, day, edition),
+      ...registerPanel(book, page, true, day, edition),
+    );
   }
-  return rows.length ? rows : null;
+  if (!edition || !rows.length) return null;
+  const check = acceptEdition({
+    today: day,
+    editionDate: edition.asOf,
+    minEditionDate: minAsOf,
+    requireEditionDate: true,
+    rows,
+    minRowCount: 1,
+    knownOfficeTitles: new Set(rules.map((r) => r[1])),
+  });
+  return check.ok ? rows : null;
 }
 
 export async function readIllinoisRegister(

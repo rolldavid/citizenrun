@@ -28,7 +28,7 @@ import {
   parseArEnrJson,
   parseArRows,
 } from './ar.ts';
-import { runoffThresholdRule, tallyToResult } from './aggregate.ts';
+import { arkansasWinnerThreshold, tallyToResult } from './aggregate.ts';
 import {
   AR_CONTEST_RULES,
   arContestRuleOf,
@@ -354,7 +354,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     expect(bucket.keys()).toEqual([]);
   });
 
-  it('applies majority (>50%) and Arkansas municipal 40%/20-pt rule on the live-shape 2026 fixture', async () => {
+  it('applies county >50% and municipal 40%+20pt runoff thresholds on the live-shape 2026 fixture', async () => {
     const list = await SOURCE.parse(enr2026Bytes(), DATE_2026);
     const build = (name: string, officeSlug: string, officeTypeId: string, place?: string) =>
       tallyToResult({
@@ -370,7 +370,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
         certified: true,
         sourceUrl: ENR_2026_URL,
         checkedAt: '2026-12-26T15:00:00.000Z',
-        requireMajority: runoffThresholdRule('AR', DATE_2026, 'general', officeTypeId),
+        winnerThreshold: arkansasWinnerThreshold('AR', DATE_2026, 'general', officeTypeId),
       });
 
     // Strict majority winners (>50%): winner is marked.
@@ -393,8 +393,8 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
       expect(ashleyJudge.candidates?.find((c) => c.winner)?.name).toBe('Jim Wells');
     }
 
-    // Municipal 40% + 20-pt lead rule (Ark. Code § 7-5-106): Blytheville CC leader has 481/969
-    // (49.6%) vs second place 251/969 (25.9%, +23.7 pts) -> wins outright without a runoff.
+    // Municipal 40%+20pt outright winner: Blytheville 481/969 (49.64%) vs 251/969 (25.90%),
+    // a 23.74-point lead (>=20pt) with >=40% share -> Tammy Swanson wins outright!
     const blytheville = build(
       'Blytheville City Council Ward 2, Position 2',
       'ar-blytheville-w2-p2',
@@ -404,11 +404,13 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     if (!('skipped' in blytheville)) {
       expect(blytheville.winner_votes).toBe(481);
       expect(blytheville.margin_votes).toBe(230);
-      expect(blytheville.candidates?.filter((c) => c.winner)).toHaveLength(1);
+      expect(blytheville.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Tammy Swanson',
+      ]);
     }
 
-    // Held for runoff: county races <=50% (Ouachita Judge 2732/6418 = 42.6%, Washington JP 15
-    // 3227/6594 = 48.9%) and municipal races without a 20-pt lead (Conway CC 8194/16941 = 48.4%).
+    // Held for runoff: Ouachita Judge 2732/6418 (42.6% county), Washington JP 15 3227/6594
+    // (48.9% county), Conway CC 8194/16941 (48.37% vs 30.28%, lead 18.09pt < 20pt municipal).
     for (const [name, slug, typeId] of [
       ['Ouachita County Judge', 'ar-ouachita-judge', 'county-executive'],
       ['Washington County Justice of the Peace District 15', 'ar-wash-jp-15', 'county-commission'],

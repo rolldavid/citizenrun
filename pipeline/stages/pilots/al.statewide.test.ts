@@ -658,6 +658,18 @@ describe('Alabama statute pass, statewide', () => {
       'state-auditor',
       'commissioner-of-agriculture-and-industries',
     ]);
+    const pscKeys = new Set([
+      'public-service-commission-president',
+      'public-service-commission-place-1',
+      'public-service-commission-place-2',
+      'public-service-commission-district-1',
+      'public-service-commission-district-2',
+      'public-service-commission-district-3',
+      'public-service-commission-district-4',
+      'public-service-commission-district-5',
+      'public-service-commission-district-6',
+      'public-service-commission-district-7',
+    ]);
     for (const key of ownKeys) {
       const start = mergedEntry(key).term_start;
       if (constitutionalExecutives.has(key)) {
@@ -669,6 +681,15 @@ describe('Alabama statute pass, statewide', () => {
           year_offset: 1,
         });
         expect(start?.citation, key).toBe('Ala. Const. § 116');
+      } else if (pscKeys.has(key)) {
+        expect(start?.value, key).toEqual({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 14,
+          weekday: 'mon',
+          year_offset: 1,
+        });
+        expect(start?.citation, key).toBe('Ala. Code 37-1-3(c)');
       } else {
         expect(start, key).toBeNull();
       }

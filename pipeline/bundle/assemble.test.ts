@@ -1645,6 +1645,472 @@ describe('derived facts', () => {
       true,
     );
   });
+
+  it('uses stage 10 turnover_evidence in assemble to replace unchanged re-fetched rosters, honor printed dates, keep genuinely new names, and match known short first names', () => {
+    const slug = 'zz-fixture-treasurer';
+    const derivedKey = `result:${slug}:dana fox`;
+    const staleSourced = holder(slug, 'roster:zz:bob', {
+      since: '2023-01-02',
+      term_end: '2027-01-04',
+      // Re-fetched AFTER handover on Jan 18, which previously blocked replacement without turnover_evidence.
+      field_meta: { person: proof({ checked_at: '2027-01-18T03:17:00.000Z' }) },
+    });
+    const derivedWinner = holder(slug, derivedKey, {
+      since: '2027-01-04',
+      term_end: '2031-01-06',
+    });
+
+    // 1. Unchanged Dec 31 baseline hash lets the certified winner replace the stale re-fetched incumbent.
+    const replacedViaBaseline = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [
+            person('roster:zz:bob', { name: 'Bob Prior', first_name: 'Bob', last_name: 'Prior' }),
+          ],
+          person_aliases: [],
+          officeholders: [staleSourced],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
+          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
+          person_aliases: [],
+          officeholders: [derivedWinner],
+          facts: [],
+          turnover_evidence: [
+            {
+              target_key: staleSourced.source_key,
+              office_key: slug,
+              printed_date: null,
+              text_changed_on: null,
+              baseline_text_hash: 'sha256:same',
+              current_text_hash: 'sha256:same',
+              baseline_captured_on: '2026-12-31',
+              baseline_holder_names: ['bob prior'],
+            },
+          ],
+        },
+      }),
+      '2027-01-18',
+    ).states[0];
+    expect(replacedViaBaseline?.rows.officeholders.map((h) => h.person_key)).toEqual([derivedKey]);
+    expect(replacedViaBaseline?.counts['derived_replaced_sourced']).toBe(1);
+
+    // 2. Printed date before term start (without baseline hash) also lets the certified winner in.
+    const replacedViaPrinted = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [
+            person('roster:zz:bob', { name: 'Bob Prior', first_name: 'Bob', last_name: 'Prior' }),
+          ],
+          person_aliases: [],
+          officeholders: [staleSourced],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
+          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
+          person_aliases: [],
+          officeholders: [derivedWinner],
+          facts: [],
+          turnover_evidence: [
+            {
+              target_key: staleSourced.source_key,
+              office_key: slug,
+              printed_date: '2026-12-15',
+              text_changed_on: null,
+              baseline_text_hash: null,
+              current_text_hash: null,
+              baseline_captured_on: null,
+              baseline_holder_names: [],
+            },
+          ],
+        },
+      }),
+      '2027-01-18',
+    ).states[0];
+    expect(replacedViaPrinted?.rows.officeholders.map((h) => h.person_key)).toEqual([derivedKey]);
+
+    // 3. Post-turnover text change to a genuinely new name keeps the new sourced person!
+    const keptNewPerson = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [
+            person('roster:zz:carol', {
+              name: 'Carol Appointee',
+              first_name: 'Carol',
+              last_name: 'Appointee',
+            }),
+          ],
+          person_aliases: [],
+          officeholders: [
+            holder(slug, 'roster:zz:carol', {
+              since: '2023-01-02',
+              term_end: '2027-01-04',
+              field_meta: staleSourced.field_meta,
+            }),
+          ],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
+          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
+          person_aliases: [],
+          officeholders: [derivedWinner],
+          facts: [],
+          turnover_evidence: [
+            {
+              target_key: `${slug}|roster:zz:carol|2023-01-02`,
+              office_key: slug,
+              printed_date: null,
+              text_changed_on: '2027-01-12',
+              baseline_text_hash: 'sha256:old',
+              current_text_hash: 'sha256:new',
+              baseline_captured_on: '2026-12-31',
+              baseline_holder_names: ['bob prior'],
+            },
+          ],
+        },
+      }),
+      '2027-01-18',
+    ).states[0];
+    expect(keptNewPerson?.rows.officeholders.map((h) => h.person_key)).toEqual(['roster:zz:carol']);
+
+    // 4. Re-elected incumbent matching by known short first name ("Bill Fox" vs "William Fox") preserves sourced row.
+    const nickDerivedKey = `result:${slug}:william fox`;
+    const reelectedNick = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [
+            person('roster:zz:bill', {
+              name: 'Bill Fox',
+              first_name: 'Bill',
+              last_name: 'Fox',
+              party: 'republican',
+            }),
+          ],
+          person_aliases: [],
+          officeholders: [
+            holder(slug, 'roster:zz:bill', {
+              since: '2023-01-02',
+              term_end: '2027-01-04',
+              term_ended_on: '2027-01-04',
+              field_meta: {
+                person: proof({ checked_at: '2027-01-18T03:17:00.000Z' }),
+                term_ended_on: proof({ checked_at: '2027-01-18T03:17:00.000Z' }),
+              },
+            }),
+          ],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
+          people: [
+            person(nickDerivedKey, {
+              name: 'William Fox',
+              first_name: 'William',
+              last_name: 'Fox',
+            }),
+          ],
+          person_aliases: [],
+          officeholders: [
+            holder(slug, nickDerivedKey, { since: '2027-01-04', term_end: '2031-01-06' }),
+          ],
+          facts: [],
+        },
+      }),
+      '2027-01-18',
+    ).states[0];
+    expect(reelectedNick?.rows.officeholders).toHaveLength(1);
+    expect(reelectedNick?.rows.officeholders[0]?.person_key).toBe('roster:zz:bill');
+    expect(reelectedNick?.rows.officeholders[0]?.term_end).toBe('2031-01-06');
+    expect(reelectedNick?.rows.officeholders[0]?.term_ended_on ?? null).toBeNull();
+  });
+
+  it('carries empty_since, leaves_on, and suspended seat states cleanly without touching vacant_seats_up_next', () => {
+    const leavingSlug = 'zz-fixture-mayor';
+    const suspendedSlug = 'zz-fixture-attorney';
+    const leavingPerson = person('roster:zz:pat', {
+      name: 'Pat Rivera',
+      first_name: 'Pat',
+      last_name: 'Rivera',
+    });
+    const suspendedPerson = person('roster:zz:morgan', {
+      name: 'Morgan Ellis',
+      first_name: 'Morgan',
+      last_name: 'Ellis',
+    });
+    const staleProof = { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) };
+
+    // Before leaves_on day (2027-01-05): both holders remain seated; seatStates carries leaves_on and suspended.
+    const beforeLeave = assemble(
+      inputs({
+        ...stateInputs({
+          expand: {
+            offices: [office(leavingSlug, { seats: 1 }), office(suspendedSlug, { seats: 1 })],
+          },
+        }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [leavingPerson, suspendedPerson],
+          person_aliases: [],
+          officeholders: [
+            holder(leavingSlug, leavingPerson.source_key, {
+              since: '2023-01-02',
+              field_meta: staleProof,
+            }),
+            holder(suspendedSlug, suspendedPerson.source_key, {
+              since: '2023-01-02',
+              field_meta: staleProof,
+            }),
+          ],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-05T06:00:00.000Z' }),
+          people: [],
+          person_aliases: [],
+          officeholders: [],
+          facts: [],
+          seat_states: [
+            {
+              office_key: leavingSlug,
+              seat_label: null,
+              state: 'leaves_on',
+              effective_on: '2027-01-15',
+              vacant_as_of: null,
+              vacant_until: null,
+              vacant_seats_count: null,
+              person_key: leavingPerson.source_key,
+              person_name: 'Patricia Rivera',
+              source: 'official-act',
+              basis: 'announced_resignation',
+              source_url: 'https://example.gov/resignations/mayor',
+              quote: 'Patricia Rivera leaves office January 15, 2027.',
+              checked_at: '2026-12-27T12:00:00.000Z',
+            },
+            {
+              office_key: suspendedSlug,
+              seat_label: null,
+              state: 'suspended',
+              effective_on: '2026-12-21',
+              vacant_as_of: null,
+              vacant_until: null,
+              vacant_seats_count: null,
+              person_key: suspendedPerson.source_key,
+              person_name: 'Morgan Ellis',
+              source: 'official-act',
+              basis: 'executive_suspension_order',
+              source_url: 'https://example.gov/orders/suspension',
+              quote: 'Suspends Morgan Ellis effective December 21, 2026.',
+              checked_at: '2026-12-27T12:00:00.000Z',
+            },
+          ],
+        },
+      }),
+      '2027-01-05',
+    ).states[0];
+    expect(beforeLeave?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      leavingPerson.source_key,
+      suspendedPerson.source_key,
+    ]);
+    expect(beforeLeave?.rows.offices.every((o) => o.vacant_seats_up_next === null)).toBe(true);
+    expect(beforeLeave?.seatStates?.map((s) => [s.office_key, s.state, s.vacant_as_of])).toEqual([
+      [leavingSlug, 'leaves_on', null],
+      [suspendedSlug, 'suspended', null],
+    ]);
+
+    // On/after departure day (2027-01-15): empty_since removes stale departed Pat Rivera while suspended Morgan Ellis stays.
+    const onLeave = assemble(
+      inputs({
+        ...stateInputs({
+          expand: {
+            offices: [office(leavingSlug, { seats: 1 }), office(suspendedSlug, { seats: 1 })],
+          },
+        }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [leavingPerson, suspendedPerson],
+          person_aliases: [],
+          officeholders: [
+            holder(leavingSlug, leavingPerson.source_key, {
+              since: '2023-01-02',
+              field_meta: staleProof,
+            }),
+            holder(suspendedSlug, suspendedPerson.source_key, {
+              since: '2023-01-02',
+              field_meta: staleProof,
+            }),
+          ],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-15T06:00:00.000Z' }),
+          people: [],
+          person_aliases: [],
+          officeholders: [],
+          facts: [],
+          seat_states: [
+            {
+              office_key: leavingSlug,
+              seat_label: null,
+              state: 'empty_since',
+              effective_on: '2027-01-15',
+              vacant_as_of: '2027-01-15',
+              vacant_until: null,
+              vacant_seats_count: 1,
+              person_key: leavingPerson.source_key,
+              person_name: 'Patricia Rivera',
+              source: 'official-act',
+              basis: 'announced_resignation',
+              source_url: 'https://example.gov/resignations/mayor',
+              quote: 'Patricia Rivera leaves office January 15, 2027.',
+              checked_at: '2026-12-27T12:00:00.000Z',
+            },
+            {
+              office_key: suspendedSlug,
+              seat_label: null,
+              state: 'suspended',
+              effective_on: '2026-12-21',
+              vacant_as_of: null,
+              vacant_until: null,
+              vacant_seats_count: null,
+              person_key: suspendedPerson.source_key,
+              person_name: 'Morgan Ellis',
+              source: 'official-act',
+              basis: 'executive_suspension_order',
+              source_url: 'https://example.gov/orders/suspension',
+              quote: 'Suspends Morgan Ellis effective December 21, 2026.',
+              checked_at: '2026-12-27T12:00:00.000Z',
+            },
+          ],
+        },
+      }),
+      '2027-01-15',
+    ).states[0];
+    expect(onLeave?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      suspendedPerson.source_key,
+    ]);
+    expect(onLeave?.rows.offices.every((o) => o.vacant_seats_up_next === null)).toBe(true);
+    expect(onLeave?.seatStates?.map((s) => [s.office_key, s.state, s.vacant_as_of])).toEqual([
+      [leavingSlug, 'empty_since', '2027-01-15'],
+      [suspendedSlug, 'suspended', null],
+    ]);
+  });
+
+  it('replaces only the stale outgoing cohort on a staggered multi-seat board while keeping continuing members', () => {
+    const slug = 'zz-fixture-staggered-board';
+    const p1 = person('roster:zz:1', {
+      name: 'Robert Old',
+      first_name: 'Robert',
+      last_name: 'Old',
+    });
+    const p2 = person('roster:zz:2', {
+      name: 'Patricia Out',
+      first_name: 'Patricia',
+      last_name: 'Out',
+    });
+    const p3 = person('roster:zz:3', {
+      name: 'Chris Stay',
+      first_name: 'Chris',
+      last_name: 'Stay',
+    });
+    const p4 = person('roster:zz:4', { name: 'Dana Stay', first_name: 'Dana', last_name: 'Stay' });
+    const p5 = person('roster:zz:5', {
+      name: 'Ellis Stay',
+      first_name: 'Ellis',
+      last_name: 'Stay',
+    });
+    const staleProof = { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) };
+
+    const out = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 5 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [p1, p2, p3, p4, p5],
+          person_aliases: [],
+          officeholders: [
+            holder(slug, p1.source_key, {
+              since: '2023-01-02',
+              term_end: '2027-01-04',
+              field_meta: staleProof,
+            }),
+            holder(slug, p2.source_key, {
+              since: '2023-01-02',
+              term_end: '2027-01-04',
+              field_meta: staleProof,
+            }),
+            holder(slug, p3.source_key, {
+              since: '2025-01-06',
+              term_end: '2029-01-01',
+              field_meta: staleProof,
+            }),
+            holder(slug, p4.source_key, {
+              since: '2025-01-06',
+              term_end: '2029-01-01',
+              field_meta: staleProof,
+            }),
+            holder(slug, p5.source_key, {
+              since: '2025-01-06',
+              term_end: '2029-01-01',
+              field_meta: staleProof,
+            }),
+          ],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-12T06:00:00.000Z' }),
+          people: [
+            person(`result:${slug}:sam new`, {
+              name: 'Sam New',
+              first_name: 'Sam',
+              last_name: 'New',
+            }),
+            person(`result:${slug}:robin new`, {
+              name: 'Robin New',
+              first_name: 'Robin',
+              last_name: 'New',
+            }),
+          ],
+          person_aliases: [],
+          officeholders: [
+            holder(slug, `result:${slug}:sam new`, { since: '2027-01-04', term_end: '2031-01-06' }),
+            holder(slug, `result:${slug}:robin new`, {
+              since: '2027-01-04',
+              term_end: '2031-01-06',
+            }),
+          ],
+          facts: [],
+        },
+      }),
+      '2027-01-12',
+    ).states[0];
+    expect(out?.rows.officeholders).toHaveLength(5);
+    expect(out?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
+      `result:${slug}:robin new`,
+      `result:${slug}:sam new`,
+      p3.source_key,
+      p4.source_key,
+      p5.source_key,
+    ]);
+    expect(out?.counts['derived_replaced_sourced']).toBe(2);
+  });
 });
 
 describe('finance report deadlines and campaign links', () => {
@@ -1994,5 +2460,162 @@ describe('assemble verified holder changes and unknown-size board protection', (
       '2027-01-02',
     );
     expect(out.states[0]?.rows.officeholders.map((h) => h.person_key)).toEqual(['p1', 'p2', 'p3']);
+  });
+
+  it('keeps a 2026 appointee across Dec 31, Jan 2, Jan 4, and Jan 6 even when the Dec 31 baseline copy exists and page text changes, while still replacing a 2022 incumbent with a 2026 winner on Jan 4', () => {
+    const appointedSeat = office('zz-county-recorder', { seats: 1, term_years: 4 });
+    const turnoverSeat = office('zz-county-auditor', { seats: 1, term_years: 4 });
+    const unknownBoard = office('zz-board-unknown-size', {
+      seats: 1,
+      seat_count_known: false,
+      placeholder: false,
+    });
+
+    const appointee = person('roster:zz:appointee', {
+      name: 'Jordan Appointee',
+      first_name: 'Jordan',
+      last_name: 'Appointee',
+    });
+    const old2024Winner = person('result:zz-county-recorder:alex-2024', {
+      name: 'Alex Departed',
+      first_name: 'Alex',
+      last_name: 'Departed',
+    });
+    const outgoing2022 = person('roster:zz:outgoing', {
+      name: 'Morgan Outgoing',
+      first_name: 'Morgan',
+      last_name: 'Outgoing',
+    });
+    const winner2026 = person('result:zz-county-auditor:riley-2026', {
+      name: 'Riley Newcomer',
+      first_name: 'Riley',
+      last_name: 'Newcomer',
+    });
+    const boardMembers = [1, 2, 3, 4, 5, 6].map((n) =>
+      person(`roster:zz:member-${String(n)}`, {
+        name: `Sam Member${String(n)}`,
+        first_name: 'Sam',
+        last_name: `Member${String(n)}`,
+      }),
+    );
+    const boardWinner2026 = person('result:zz-board-unknown-size:casey-2026', {
+      name: 'Casey Newmember',
+      first_name: 'Casey',
+      last_name: 'Newmember',
+    });
+
+    const runDay = (day: string) => {
+      const checkedAt = `${day}T12:00:00.000Z`;
+      const appointeeHolder = holder(appointedSeat.slug, appointee.source_key, {
+        since: null,
+        term_end: null,
+        field_meta: { person: proof({ checked_at: checkedAt }) },
+      });
+      const outgoingHolder = holder(turnoverSeat.slug, outgoing2022.source_key, {
+        since: null,
+        term_end: null,
+        field_meta: { person: proof({ checked_at: checkedAt }) },
+      });
+      const boardHolders = boardMembers.map((m) =>
+        holder(unknownBoard.slug, m.source_key, {
+          since: null,
+          term_end: null,
+          field_meta: { person: proof({ checked_at: checkedAt }) },
+        }),
+      );
+
+      const derived2024Winner = holder(appointedSeat.slug, old2024Winner.source_key, {
+        since: '2025-01-01',
+        term_end: '2029-01-01',
+      });
+      const derived2026Auditor = holder(turnoverSeat.slug, winner2026.source_key, {
+        since: '2027-01-04',
+        term_end: '2031-01-06',
+      });
+      const derived2026Board = holder(unknownBoard.slug, boardWinner2026.source_key, {
+        since: '2027-01-04',
+        term_end: '2031-01-06',
+      });
+
+      const out = assemble(
+        inputs({
+          ...stateInputs({
+            state: 'ZZ',
+            expand: { offices: [appointedSeat, turnoverSeat, unknownBoard] },
+          }),
+          local: {
+            meta: stageMeta('s09-local', 'ZZ'),
+            people: [appointee, outgoing2022, ...boardMembers],
+            person_aliases: [],
+            officeholders: [appointeeHolder, outgoingHolder, ...boardHolders],
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ'),
+            people: [old2024Winner, winner2026, boardWinner2026],
+            person_aliases: [],
+            officeholders: [derived2024Winner, derived2026Auditor, derived2026Board],
+            facts: [],
+            turnover_evidence: [
+              {
+                target_key: appointeeHolder.source_key,
+                office_key: appointedSeat.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-hash',
+                current_text_hash:
+                  day >= '2027-01-04' ? 'sha256:jan-changed-hash' : 'sha256:dec31-hash',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: ['Jordan Appointee'],
+              },
+              {
+                target_key: outgoingHolder.source_key,
+                office_key: turnoverSeat.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-auditor',
+                current_text_hash: 'sha256:dec31-auditor',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: ['Morgan Outgoing'],
+              },
+              {
+                target_key: unknownBoard.slug,
+                office_key: unknownBoard.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-board',
+                current_text_hash: 'sha256:dec31-board',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: boardMembers.map((m) => m.name),
+              },
+            ],
+          },
+        }),
+        day,
+      );
+      return out.states[0]?.rows.officeholders ?? [];
+    };
+
+    for (const day of ['2026-12-31', '2027-01-02', '2027-01-04', '2027-01-06']) {
+      const rows = runDay(day);
+      // 2026 appointee NEVER replaced by the departed 2024 winner.
+      expect(
+        rows.filter((h) => h.office_key === appointedSeat.slug).map((h) => h.person_key),
+        `appointee on ${day}`,
+      ).toEqual([appointee.source_key]);
+
+      // 2022 incumbent stays before Jan 4 and is replaced by 2026 winner on Jan 4 and Jan 6.
+      expect(
+        rows.filter((h) => h.office_key === turnoverSeat.slug).map((h) => h.person_key),
+        `turnover on ${day}`,
+      ).toEqual([day >= '2027-01-04' ? winner2026.source_key : outgoing2022.source_key]);
+
+      // Unknown-size board keeps all 6 sitting members on every day.
+      expect(
+        rows.filter((h) => h.office_key === unknownBoard.slug).map((h) => h.person_key),
+        `unknown-size board on ${day}`,
+      ).toEqual(boardMembers.map((m) => m.source_key));
+    }
   });
 });

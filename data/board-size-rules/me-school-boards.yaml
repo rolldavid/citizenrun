@@ -1,0 +1,703 @@
+# Maine verified Regional School Unit (RSU) and School Administrative District (MSAD)
+# school board sizes from the checked Maine Department of Education RSU/MSAD
+# weighted-voting and representation table (77 Census-matched districts, 840 seats;
+# RSU 48 awaits its Census unit and Great Salt Bay CSD is intentionally excluded).
+schema_version: 1
+sources:
+  - url: https://www.maine.gov/doe/schools/structure/sau-organization-costsharing/rsu
+    quote: 'Maine Department of Education Regional School Unit and Maine School Administrative District weighted voting and board representation table.'
+sizes:
+  - state: ME
+    unit_key: census:105960
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 52/MSAD 52: 9 directors (method B) (Greene: 3, Leeds: 2, Turner: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105961
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 86/MSAD 20: 5 directors (method D) (Fort Fairfield: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105963
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 32/MSAD 32: 8 directors (method D) (Ashland: 6, Aroostook and Masardis: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105964
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 45/MSAD 45: 11 directors (method D) (Perham: 2, Wade: 1, Washburn: 8)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105967
+    office_type_id: school-board
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 58/MSAD 58: 14 directors (method B) (Avon: 2, Kingfield: 4, Phillips: 4, Strong: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105970
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 28/MSAD 28: 8 directors (method D) (Camden: 5, Rockport: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105971
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 31/MSAD 31: 13 directors (method B) (Edinburg: 1, Enfield: 5, Howland: 4, Maxfield: 1, Passadumkeag: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105973
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 74/MSAD 74: 15 directors (method D) (Anson: 6, Embden: 3, New Portland: 3, Solon: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:105974
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 60/MSAD 60: 9 directors (method D) (Berwick: 3, Lebanon: 3, North Berwick: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:116755
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 72/MSAD 72: 15 directors (method B) (Brownfield: 2, Denmark: 2, Fryeburg: 6, Lovell: 2, Stoneham: 1, Stow: 1, Sweden: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:116759
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 82/MSAD 12: 7 directors (method D) (Jackman: 4, Moose River: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:116760
+    office_type_id: school-board
+    seats: 23
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 54/MSAD 54: 23 directors (method B) (Canaan: 2, Cornville: 2, Mercer: 2, Norridgewock: 4, Skowhegan: 11, Smithfield: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:116761
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 03/MSAD 03: 11 directors (method D) (Brooks: 1, Freedom: 1, Jackson: 1, Knox: 1, Liberty: 1, Monroe: 1, Montville: 1, Thorndike: 1, Troy: 1, Unity: 1, Waldo: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:116763
+    office_type_id: school-board
+    seats: 18
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 57/MSAD 57: 18 directors (method D) (Alfred: 3, Limerick: 3, Lyman: 3, Newfield: 3, Shapleigh: 3, Waterboro: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:128023
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 33/MSAD 33: 8 directors (method D) (Frenchville: 5, Saint Agatha: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:128024
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 87/MSAD 23: 6 directors (method D) (Carmel: 3, Levant: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:128025
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 06/MSAD 06: 11 directors (method D) (Buxton: 3, Frye Island: 1, Hollis: 2, Limington: 2, Standish: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179710
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 88/MSAD 24: 9 directors (method B) (Cyr Plt: 1, Hamlin: 1, Van Buren: 7)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179711
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 29/MSAD 29: 13 directors (method B) (Hammond: 1, Houlton: 8, Littleton: 2, Monticello: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179712
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 42/MSAD 42: 8 directors (Blaine: 3, Mars Hill: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179713
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 70/MSAD 70: 13 directors (method B) (Amity: 1, Haynesville: 1, Hodgdon: 5, Ludlow: 1, New Limerick: 2, Linneus: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179714
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 15/MSAD 15: 11 directors (method D) (Gray: 6, New Gloucester: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179715
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 51/MSAD 51: 9 directors (method D) (Cumberland: 6, North Yarmouth: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179716
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 61/MSAD 61: 11 directors (method B) (Bridgton: 5, Casco: 3, Naples: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179722
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 11/MSAD 11: 12 directors (method D) (Gardiner: 8, Pittston: 2, Randolph: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179725
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 07/MSAD 07: 5 directors (method D) (North Haven: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179726
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 08/MSAD 08: 5 directors (method D) (Vinalhaven: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179728
+    office_type_id: school-board
+    seats: 16
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 40/MSAD 40: 16 directors (method D) (Friendship: 2, Union: 3, Waldoboro: 5, Warren: 4, Washington: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179733
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 30/MSAD 30: 15 directors (method B) (Lee: 6, Springfield: 3, Webster Plt: 2, Winn: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179734
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 63/MSAD 63: 8 directors (method D) (Clifton: 1, Eddington: 3, Holden: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179735
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 83/MSAD 13: 10 directors (method D) (Bingham: 6, Moscow: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179736
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 49/MSAD 49: 13 directors (method B) (Albion: 2, Benton: 2, Clinton: 3, Fairfield: 6)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179739
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 84/MSAD 14: 5 directors (method D) (Danforth: 3, Weston: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:179741
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 35/MSAD 35: 6 directors (method D) (Eliot: 3, South Berwick: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:185792
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 44/MSAD 44: 15 directors (method D) (Bethel: 6, Greenwood: 3, Newry: 3, Woodstock: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:188283
+    office_type_id: school-board
+    seats: 16
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 09: 16 directors (method B) (Chesterville: 1, Farmington: 5, Industry: 1, New Sharon: 1, New Vineyard: 1, Starks: 1, Temple: 1, Vienna: 1, Weld: 1, Wilton: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:188285
+    office_type_id: school-board
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 22: 14 directors (method B) (Frankfort: 1, Hampden: 7, Newburgh: 2, Winterport: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:194321
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 55/MSAD 55: 15 directors (method D) (Baldwin: 3, Cornish: 3, Hiram: 3, Parsonsfield: 3, Porter: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:194322
+    office_type_id: school-board
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 75/MSAD 75: 14 directors (method B) (Bowdoin: 2, Bowdoinham: 2, Harpswell: 4, Topsham: 6)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:201885
+    office_type_id: school-board
+    seats: 22
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 17/MSAD 17: 22 directors (method B) (Harrison: 2, Hebron: 2, Norway: 4, Otisfield: 2, Oxford: 4, Paris: 4, Waterford: 2, West Paris: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:201886
+    office_type_id: school-board
+    seats: 18
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 80/MSAD 04: 18 directors (method B) (Abbot: 2, Cambridge: 2, Guilford: 5, Parkman: 3, Sangerville: 4, Wellington: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:203239
+    office_type_id: school-board
+    seats: 18
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 64/MSAD 64: 18 directors (method B) (Bradford: 3, Corinth: 5, Hudson: 4, Kenduskeag: 3, Stetson: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:203241
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 85/MSAD 19: 5 directors (method D) (Lubec: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:204618
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 41/MSAD 41: 10 directors (method D) (Brownville: 3, Lagrange: 2, Milo: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:210399
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 73: 13 directors (method D) (Jay: 6, Livermore: 3, Livermore Falls: 4)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:210400
+    office_type_id: school-board
+    seats: 17
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 79/MSAD 01: 17 directors (method A) (Aroostook and part of Mapleton: 2, Aroostook and part of Presque Isle: 2, Part of Presque Isle: 13)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:210403
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 68/MSAD 68: 9 directors (method B) (Charleston: 2, Foxcroft: 5, Monson: 1, Sebec: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:210404
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 53/MSAD 53: 11 directors (method B) (Burnham: 2, Detroit: 2, Pittsfield: 7)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:210405
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 37/MSAD 37: 12 directors (method B) (Addison: 3, Columbia: 2, Columbia Falls: 2, Harrington: 2, Milbridge: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:211541
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 59/MSAD 59: 7 directors (method C) (Madison: 7)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:213240
+    office_type_id: school-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 65/MSAD 65: 3 directors (method D) (Matinicus Isle Plt: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:221819
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 01 - LKRSU: 7 directors (method C) (Arrowsic: 1, Bath: 1, Phippsburg: 1, Woolwich: 1, at large: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224164
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 02: 9 directors (method D) (Dresden: 2, Farmingdale: 2, Hallowell: 2, Monmouth: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224165
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 04: 9 directors (method B) (Litchfield: 3, Sabattus: 4, Wales: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224166
+    office_type_id: school-board
+    seats: 19
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 19: 19 directors (method B) (Corinna: 3, Dixmont: 2, Etna: 2, Hartland: 2, Newport: 4, Palmyra: 2, Plymouth: 2, Saint Albans: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224167
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 16: 15 directors (method B) (Mechanic Falls: 5, Minot: 5, Poland: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224168
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 18: 10 directors (method B) (Belgrade: 2, China: 2, Oakland: 3, Rome: 1, Sidney: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224170
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 05: 11 directors (method B) (Durham: 3, Freeport: 6, Pownal: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224172
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 10: 13 directors (method B) (Buckfield: 2, Hanover: 1, Hartford: 1, Mexico: 3, Roxbury: 1, Rumford: 4, Sumner: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224176
+    office_type_id: school-board
+    seats: 17
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 12: 17 directors (method D) (Alna: 2, Chelsea: 3, Palermo: 2, Somerville: 2, Westport Island: 2, Whitefield: 3, Windsor: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224177
+    office_type_id: school-board
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 13: 10 directors (method B) (Cushing: 1, Owls Head: 1, Rockland: 5, South Thomaston: 1, Thomaston: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224179
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 14: 9 directors (method B) (Raymond: 3, Windham: 6)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224180
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 20: 5 directors (method D) (Searsport: 3, Stockton Springs: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224181
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 21: 12 directors (method B) (Arundel: 3, Kennebunk: 6, Kennebunkport: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224182
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 23: 5 directors (method B) (Old Orchard Beach: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224184
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 24: 9 directors (method D) (Eastbrook: 1, Franklin: 1, Gouldsboro: 1, Mariaville: 1, Sorrento: 1, Steuben: 1, Sullivan: 1, Waltham: 1, Winter Harbor: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224185
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 25: 8 directors (method D) (Bucksport: 4, Orland: 2, Prospect: 1, Verona Island: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224186
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 26: 5 directors (method B) (Orono: 5)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224187
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 34: 9 directors (method B) (Alton: 1, Bradley: 2, Old Town: 6)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224188
+    office_type_id: school-board
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 38: 13 directors (method B) (Manchester: 4, Mount Vernon: 3, Readfield: 4, Wayne: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224189
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 39: 5 directors (method B) (Caribou: 4, Stockholm: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224190
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 67: 12 directors (method D) (Chester: 2, Lincoln: 8, Mattawamkeag: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:224192
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 78: 11 directors (method B) (Dallas Plt: 2, Rangeley: 5, Rangeley Plt: 2, Sandy River Plt: 2)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:245767
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 50: 9 directors (method B) (Crystal: 1, Dyer Brook: 1, Hersey: 1, Island Falls: 2, Merrill: 1, Oakfield: 2, Smyrna: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:247522
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 71: 9 directors (method B) (Belfast: 5, Belmont: 1, Morrill: 1, Searsmont: 1, Swanville: 1)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:248962
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 56: 12 directors (method B) (Canton: 2, Carthage: 2, Dixfield: 5, Peru: 3)'
+    grade: A
+    as_of: 2026
+  - state: ME
+    unit_key: census:249527
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Maine DOE RSU/MSAD board table — RSU 89: 8 directors (method D) (Mount Chase: 2, Patten: 2, Sherman: 2, Stacyville: 2)'
+    grade: A
+    as_of: 2026
+removals: []
