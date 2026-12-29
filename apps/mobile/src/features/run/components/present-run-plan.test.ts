@@ -753,7 +753,7 @@ describe('the run plan presenters', () => {
     const dates = { closesOn: '2027-01-07', closesTime: '17:00', timezone: ZONE };
     const on = (over: Partial<typeof track>) => ({
       ...base,
-      plan: planWith({ phase: 'filing_open', track: { ...track, ...dates, ...over } }),
+      plan: planWith({ phase: 'open', track: { ...track, ...dates, ...over } }),
     });
     const opens = on({ opensOn: '2027-01-05', openingBasis: null });
     const noon = new Date('2027-01-03T17:00:00.000Z');
@@ -763,7 +763,7 @@ describe('the run plan presenters', () => {
     expect(planFilingOpen(on({ opensOn: null, openingBasis: null }), noon)).toBe(false);
     expect(planFilingOpen(on({ opensOn: null, openingBasis: 'not_set_by_law' }), noon)).toBe(true);
 
-    expect(planPhase(opens, new Date('2027-01-07T21:59:59.000Z'))).toBe('filing_open');
+    expect(planPhase(opens, new Date('2027-01-07T21:59:59.000Z'))).toBe('open');
     expect(planPhase(opens, new Date('2027-01-07T22:00:00.000Z'))).toBe('closed');
     expect(planFilingOpen(opens, new Date('2027-01-07T22:00:00.000Z'))).toBe(false);
   });
