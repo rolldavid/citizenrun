@@ -22,7 +22,7 @@ import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models
 
 import { ThreadScreenView } from './thread-screen';
 import { MessagesSplitPreview, ThreadScreenPreview } from './thread-screen-preview';
-import { loadInboxReady, loadThreadReady } from '../components/ready-parts';
+import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
 /** The three methods of the library's list that the screen's list calls. */
 type Handle = {
@@ -262,7 +262,7 @@ async function field(): Promise<HTMLTextAreaElement> {
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await Promise.all([loadThreadReady(), loadInboxReady()]);
+  await Promise.all([loadChatParts(), loadInboxParts()]);
 }, 60_000);
 
 beforeAll(() => {

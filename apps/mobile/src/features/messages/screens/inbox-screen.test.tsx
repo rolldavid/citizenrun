@@ -21,7 +21,7 @@ import * as threadFixtures from '../view-models/thread.fixtures';
 
 import { InboxScreenView, RequestsScreenView } from './inbox-screen';
 import { MessagesSplitPreview } from './thread-screen-preview';
-import { loadInboxReady, loadThreadReady } from '../components/ready-parts';
+import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -236,7 +236,7 @@ function expectFixture(name: string, viewport: readonly [number, number]): void 
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await Promise.all([loadInboxReady(), loadThreadReady()]);
+  await Promise.all([loadInboxParts(), loadChatParts()]);
 }, 60_000);
 
 beforeAll(() => {

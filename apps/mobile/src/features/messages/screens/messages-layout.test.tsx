@@ -15,7 +15,7 @@ import type { NewChatViewModel } from '../view-models/new-chat.types';
 
 import { InboxScreen } from './inbox-screen';
 import { MessagesLayout } from './messages-layout';
-import { loadInboxReady, loadListPane, loadNewChat } from '../components/ready-parts';
+import { loadInboxParts } from '../components/ready-parts';
 
 /** The two methods of the library's list that the pane's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -191,7 +191,7 @@ afterEach(() => {
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await Promise.all([loadInboxReady(), loadListPane(), loadNewChat()]);
+  await loadInboxParts();
 }, 60_000);
 
 describe('MessagesLayout', () => {

@@ -44,6 +44,7 @@ export function PersonLine({
         name={user?.name ?? null}
         handle={user?.handle ?? null}
         decorative
+        ground="tint"
       />
       <View style={WORDS}>
         <Text role="label" numberOfLines={1}>

@@ -125,9 +125,12 @@ export function GroupLetters({
 export function ChatPictureView({
   picture,
   inBar = false,
+  onTint = false,
 }: {
   picture: ChatPicture;
   inBar?: boolean;
+  /** It stands on the tint of the open chat's row. */
+  onTint?: boolean;
 }): JSX.Element {
   switch (picture.kind) {
     case 'person':
@@ -138,6 +141,7 @@ export function ChatPictureView({
           name={picture.name}
           handle={picture.handle}
           decorative={true}
+          ground={onTint ? 'surface' : 'tint'}
         />
       );
     case 'office':
@@ -187,7 +191,7 @@ export const ChatRow = memo(function ChatRow({
 
   const said = [detail, time, title, preview, ...(muted === null ? [] : [muted])].join(STOP);
   const lettered = isLettered(picture);
-  const drawn = <ChatPictureView picture={picture} />;
+  const drawn = <ChatPictureView picture={picture} onTint={selected} />;
 
   const target = (
     <Pressable

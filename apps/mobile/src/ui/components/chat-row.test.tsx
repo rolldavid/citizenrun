@@ -177,6 +177,19 @@ describe('ChatRow', () => {
     expect(draw(STATES.discussion).querySelector('svg')).not.toBeNull();
   });
 
+  it('letters lie flat, each kind on its own tint, and a person keeps the disc on the open row', () => {
+    const groundOf = (letters: string, props: ChatRowProps): string => {
+      const row = draw(props);
+      return (
+        within(row.parentElement ?? row).getByText(letters).parentElement?.style.backgroundColor ??
+        ''
+      );
+    };
+    expect(groundOf('DO', STATES.direct)).toBe(written(color.light.tintBlue));
+    expect(groundOf('DO', { ...STATES.direct, selected: true })).toBe(written(color.light.surface));
+    expect(groundOf('NB', STATES.group)).toBe(written(color.light.tintViolet));
+  });
+
   it('never moves under reduced motion', () => {
     for (const state of STATE_NAMES) {
       const row = draw(ALL[state], { reducedMotion: true }, { pressed: true });

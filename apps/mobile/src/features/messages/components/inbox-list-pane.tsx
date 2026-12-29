@@ -25,7 +25,7 @@ import { NewChatContext } from '../view-models/new-chat-start';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
 import type { Box } from './chat-filters';
-import { useInboxReady } from './ready-parts';
+import { useInboxParts } from './ready-parts';
 import { errorSentence, useInboxT } from './inbox-t';
 
 export type InboxListPaneProps = {
@@ -184,7 +184,7 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
   const { t } = useInboxT();
   const isInbox = box === 'inbox';
   // What draws the conversations arrives on demand: the loading rows keep their place until then.
-  const drawn = drawnState(vm, useInboxReady());
+  const drawn = drawnState(vm, useInboxParts());
   const ready = drawn.status === 'ready' ? drawn.vm : null;
 
   // A refusal reaches the screen as a toast: each new one is shown once.

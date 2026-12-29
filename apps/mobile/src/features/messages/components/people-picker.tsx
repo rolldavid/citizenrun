@@ -64,7 +64,14 @@ function PersonPick({
         size="regular"
         leading={
           // The name is printed beside it.
-          <Avatar size="sm" image={row.image} name={row.name} handle={row.handle} decorative />
+          <Avatar
+            size="sm"
+            image={row.image}
+            name={row.name}
+            handle={row.handle}
+            decorative
+            ground="tint"
+          />
         }
         title={row.name ?? written}
         {...(row.name === null
@@ -108,7 +115,14 @@ function PersonChoice({ entry, chosen }: { entry: UserEntry; chosen: ChosenPeopl
           accessibilityElementsHidden={true}
           importantForAccessibility="no-hide-descendants"
         >
-          <Avatar size="sm" image={row.image} name={row.name} handle={row.handle} decorative />
+          <Avatar
+            size="sm"
+            image={row.image}
+            name={row.name}
+            handle={row.handle}
+            decorative
+            ground="tint"
+          />
           <View style={WORDS}>
             <Text role="label" numberOfLines={1}>
               {row.name ?? written}

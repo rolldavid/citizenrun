@@ -9,7 +9,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 
-import { loadInboxReady, loadRoomReady } from '../components/ready-parts';
+import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import * as inboxFixtures from '../view-models/inbox.fixtures';
 import * as fixtures from '../view-models/room.fixtures';
 import type { RoomMember, RoomOutside, RoomViewModel } from '../view-models/room.types';
@@ -202,7 +202,7 @@ async function openMenuOf(words: string): Promise<void> {
 
 beforeAll(async () => {
   markNavigationReady();
-  await Promise.all([loadRoomReady(), loadInboxReady()]);
+  await Promise.all([loadChatParts(), loadInboxParts()]);
 });
 
 afterEach(() => {

@@ -13,20 +13,11 @@ async function withWords<P>(part: Promise<P>): Promise<P> {
   return parts;
 }
 
-export const { load: loadInboxReady, useParts: useInboxReady } = onDemand(() =>
-  withWords(import('./inbox-ready')),
+/** The loaded list, the pane it stands in beside an open chat, and New chat. */
+export const { load: loadInboxParts, useParts: useInboxParts } = onDemand(() =>
+  withWords(import('../screens/inbox-parts')),
 );
-export const { load: loadThreadReady, useParts: useThreadReady } = onDemand(() =>
-  withWords(import('./thread-ready')),
-);
-export const { load: loadRoomReady, useParts: useRoomReady } = onDemand(() =>
-  withWords(import('./room-ready')),
-);
-/** The list beside an open chat, which only a wide screen has. */
-export const { load: loadListPane, useParts: useListPane } = onDemand(
-  () => import('../screens/connected-list-pane'),
-);
-/** New chat, which comes with the first press on it. */
-export const { load: loadNewChat, useParts: useNewChat } = onDemand(() =>
-  withWords(import('../screens/new-chat')),
+/** An open chat of each kind. */
+export const { load: loadChatParts, useParts: useChatParts } = onDemand(() =>
+  withWords(import('./chat-parts')),
 );

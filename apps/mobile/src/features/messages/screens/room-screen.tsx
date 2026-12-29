@@ -5,7 +5,7 @@ import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
-import { useRoomReady } from '../components/ready-parts';
+import { useChatParts } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import { CHATS_PATH } from '../view-models/chat-paths';
@@ -24,7 +24,7 @@ function back(): void {
 export function RoomScreenView({ vm }: { vm: RoomViewModel }): JSX.Element {
   const { t } = useInboxT();
   const onBack = useMessagePanes() === null ? back : null;
-  const shown = drawnState(vm, useRoomReady());
+  const shown = drawnState(vm, useChatParts());
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('messages:title') })}</head.Title>

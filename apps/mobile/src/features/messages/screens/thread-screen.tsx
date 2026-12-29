@@ -5,7 +5,7 @@ import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
-import { useThreadReady } from '../components/ready-parts';
+import { useChatParts } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { ThreadViewModel } from '../view-models/thread.types';
@@ -29,7 +29,7 @@ export function ThreadScreenView({ vm }: { vm: ThreadViewModel }): JSX.Element {
   const panes = useMessagePanes();
   const onBack = panes === null ? leave : null;
   // What draws a ready thread arrives on demand: the loading blocks keep its place until then.
-  const shown = drawnState(vm, useThreadReady());
+  const shown = drawnState(vm, useChatParts());
 
   return (
     <>

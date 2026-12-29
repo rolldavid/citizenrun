@@ -7,14 +7,14 @@ import { showToast } from '@/ui/components/toast';
 
 import { errorSentence, useInboxT } from '../components/inbox-t';
 import { MessagesSplitView } from '../components/messages-split';
-import { useListPane, useNewChat } from '../components/ready-parts';
+import { useInboxParts } from '../components/ready-parts';
 import { useMessagePanes } from '../components/use-message-panes';
 import { NewChatContext } from '../view-models/new-chat-start';
 
 /** The list pane once its code is here. Until then its place stays empty, and says what went wrong. */
 function ListPane(): JSX.Element | null {
   const { t } = useInboxT();
-  const { parts, failed, retry } = useListPane();
+  const { parts, failed, retry } = useInboxParts();
   if (parts !== null) return <parts.ConnectedListPane />;
   if (!failed) return null;
   return (
@@ -33,7 +33,7 @@ type Opened = { seq: number; open: boolean; sharing: SharedItem | null };
 /** New chat once its code is here. Code that does not come closes it again, with a word on it. */
 function NewChatHost({ seq, open, sharing, onClose }: Opened & { onClose: () => void }) {
   const { t } = useInboxT();
-  const { parts, failed } = useNewChat();
+  const { parts, failed } = useInboxParts();
   useEffect(() => {
     if (!failed) return;
     showToast({ kind: 'error', text: errorSentence('internal', t) });

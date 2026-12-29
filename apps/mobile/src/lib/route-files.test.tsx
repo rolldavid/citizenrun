@@ -26,17 +26,9 @@ vi.mock('@/features/messages/screens/messages-layout', () => ({
   MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => children,
 }));
 vi.mock('@/features/messages/components/ready-parts', () => ({
-  loadThreadReady: (): Promise<void> => {
-    asked.push('thread-ready');
+  loadChatParts: (): Promise<void> => {
+    asked.push('chat-parts');
     return Promise.reject(new Error('the code did not come'));
-  },
-  loadRoomReady: (): Promise<void> => {
-    asked.push('room-ready');
-    return Promise.resolve();
-  },
-  loadNewChat: (): Promise<void> => {
-    asked.push('new-chat');
-    return Promise.resolve();
   },
 }));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
@@ -57,9 +49,7 @@ describe('the messages layout', () => {
         './messages/[id].tsx',
         './messages/discussion/[id].tsx',
         './messages/group/[id].tsx',
-        'new-chat',
-        'room-ready',
-        'thread-ready',
+        'chat-parts',
       ]);
     });
   });

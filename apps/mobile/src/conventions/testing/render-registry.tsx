@@ -7,11 +7,7 @@ import { loadActivityList } from '@/features/activity/components/activity-list-l
 import { loadExploreReady } from '@/features/explore/components/explore-ready-loader';
 import { loadCommitteePage } from '@/features/funding/components/committee-page-loader';
 import { loadPersonFundingPage } from '@/features/funding/components/person-funding-page-loader';
-import {
-  loadInboxReady,
-  loadRoomReady,
-  loadThreadReady,
-} from '@/features/messages/components/ready-parts';
+import { loadChatParts, loadInboxParts } from '@/features/messages/components/ready-parts';
 import { loadMethodPage } from '@/features/method/components/method-page-loader';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { loadPostReady } from '@/features/post/components/post-ready-loader';
@@ -94,9 +90,8 @@ export async function loadOnDemandPages(): Promise<void> {
     loadExploreReady(),
     loadCommitteePage(),
     loadPersonFundingPage(),
-    loadInboxReady(),
-    loadThreadReady(),
-    loadRoomReady(),
+    loadInboxParts(),
+    loadChatParts(),
     loadMethodPage(),
     loadOfficePage(),
     loadPostReady(),
