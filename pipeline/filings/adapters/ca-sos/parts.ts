@@ -6,6 +6,7 @@
 import { load } from 'cheerio';
 import { PdfUnreadable, extractPdfText } from '../../../crawlers/text-pdf.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { readParts } from '../../state-files.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext } from '../../types.ts';
@@ -15,6 +16,12 @@ export const CA_SOS_STATE = 'CA';
 /** The page of the current statewide election, which links its certified list (the snapshot entry's `discover_get` page). */
 export const CA_SOS_INDEX_URL =
   'https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026';
+/** Official California SOS upcoming-elections index used when the pinned election page moves (404). */
+export const CA_SOS_OFFICIAL_INDEX_URL = 'https://www.sos.ca.gov/elections/upcoming-elections';
+/** The host that serves the election index pages. */
+const CA_SOS_INDEX_HOST = 'www.sos.ca.gov';
+/** Pattern for statewide election pages linked from the official California SOS index. */
+const CA_SOS_ELECTION_PAGE_PATTERN = /^\/elections\/upcoming-elections\/[a-z0-9-]+$/u;
 /** The host that serves the lists. */
 export const CA_SOS_LIST_HOST = 'elections.cdn.sos.ca.gov';
 /** A certified list's path (the snapshot entry's `link_pattern`); the contact and write-in lists never match. */
@@ -126,7 +133,101 @@ export function caSosFetchError(
 }
 
 /**
- * The certified-list PDFs linked from the index page, plus every URL recorded in
+ * Pure. Election-page links under `https://www.sos.ca.gov/elections/upcoming-elections/<slug>`
+ * found on the official California SOS index, sorted deterministically.
+ */
+export function caSosElectionPageLinks(html: string, pageUrl: string): string[] {
+  const $ = load(html);
+  const found = new Set<string>();
+  for (const element of $('a[href]').toArray()) {
+    const href = $(element).attr('href');
+    if (href === undefined) {
+      continue;
+    }
+    let url: URL;
+    try {
+      url = new URL(href.trim(), pageUrl);
+    } catch {
+      continue;
+    }
+    url.hash = '';
+    const pathname = url.pathname.replace(/\/+$/u, '');
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname.toLowerCase() !== CA_SOS_INDEX_HOST ||
+      url.search !== '' ||
+      !CA_SOS_ELECTION_PAGE_PATTERN.test(pathname)
+    ) {
+      continue;
+    }
+    url.pathname = pathname;
+    found.add(url.href);
+  }
+  return [...found].sort(byteOrder);
+}
+
+async function resolveMovedCaSosParts(
+  ctx: AdapterContext,
+  fetcher: Fetcher,
+): Promise<Map<string, { url: string; label: string; electionDate: string }>> {
+  assertHostAvailable(ctx.run, CA_SOS_OFFICIAL_INDEX_URL);
+  const official = await fetcher.fetch({
+    url: CA_SOS_OFFICIAL_INDEX_URL,
+    class: 'adapter',
+    state: CA_SOS_STATE,
+  });
+  if (official.kind !== 'ok') {
+    throw official.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, CA_SOS_OFFICIAL_INDEX_URL, official);
+  }
+  const officialHtml = await ctx.run.bucket.getBytes(official.cacheKey);
+  if (officialHtml === null) {
+    throw new FilingFetchError('fetch_failed', 'the official index is not in the cache');
+  }
+  const officialText = Buffer.from(officialHtml).toString('utf8');
+  const parts = new Map<string, { url: string; label: string; electionDate: string }>();
+  for (const link of certifiedListLinks(officialText, official.finalUrl)) {
+    const electionDate = longDateOf(link.label);
+    if (electionDate !== null) {
+      parts.set(link.url, { ...link, electionDate });
+    }
+  }
+  for (const electionPageUrl of caSosElectionPageLinks(officialText, official.finalUrl)) {
+    if (electionPageUrl === CA_SOS_INDEX_URL) {
+      continue;
+    }
+    assertHostAvailable(ctx.run, electionPageUrl);
+    const page = await fetcher.fetch({
+      url: electionPageUrl,
+      class: 'adapter',
+      state: CA_SOS_STATE,
+    });
+    if (page.kind === 'error' && page.status === 404) {
+      continue;
+    }
+    if (page.kind !== 'ok') {
+      throw page.kind === 'not_modified'
+        ? new FilingFetchError('fetch_failed')
+        : recordHostFailure(ctx.run, electionPageUrl, page);
+    }
+    const pageHtml = await ctx.run.bucket.getBytes(page.cacheKey);
+    if (pageHtml === null) {
+      continue;
+    }
+    for (const link of certifiedListLinks(Buffer.from(pageHtml).toString('utf8'), page.finalUrl)) {
+      const electionDate = longDateOf(link.label);
+      if (electionDate !== null) {
+        parts.set(link.url, { ...link, electionDate });
+      }
+    }
+  }
+  return parts;
+}
+
+/**
+ * The certified-list PDFs linked from the index page (or resolved from the official SOS
+ * upcoming-elections index if the pinned election page returns 404), plus every URL recorded in
  * pipeline-state/filings/ca-sos.parts.json whose election date (read from its label) is on or after
  * 1 January of the previous year; sorted by URL. A recorded label with no date is not kept.
  */
@@ -135,23 +236,31 @@ export async function listCaSosParts(
   deps: CaSosDeps,
 ): Promise<readonly { url: string; label: string; electionDate: string }[]> {
   const fetcher = deps.fetcher ?? ctx.run.fetcher;
+  assertHostAvailable(ctx.run, CA_SOS_INDEX_URL);
   const index = await fetcher.fetch({
     url: CA_SOS_INDEX_URL,
     class: 'adapter',
     state: CA_SOS_STATE,
   });
-  if (index.kind !== 'ok') {
-    throw caSosFetchError(index.kind);
-  }
-  const html = await ctx.run.bucket.getBytes(index.cacheKey);
-  if (html === null) {
-    throw new FilingFetchError('fetch_failed', 'the index is not in the cache');
-  }
-  const parts = new Map<string, { url: string; label: string; electionDate: string }>();
-  for (const link of certifiedListLinks(Buffer.from(html).toString('utf8'), index.finalUrl)) {
-    const electionDate = longDateOf(link.label);
-    if (electionDate !== null) {
-      parts.set(link.url, { ...link, electionDate });
+  let parts: Map<string, { url: string; label: string; electionDate: string }>;
+  if (index.kind === 'error' && index.status === 404) {
+    ctx.run.log.warn('ca_sos.index_moved', { status: 404 });
+    parts = await resolveMovedCaSosParts(ctx, fetcher);
+  } else if (index.kind !== 'ok') {
+    throw index.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, CA_SOS_INDEX_URL, index);
+  } else {
+    const html = await ctx.run.bucket.getBytes(index.cacheKey);
+    if (html === null) {
+      throw new FilingFetchError('fetch_failed', 'the index is not in the cache');
+    }
+    parts = new Map();
+    for (const link of certifiedListLinks(Buffer.from(html).toString('utf8'), index.finalUrl)) {
+      const electionDate = longDateOf(link.label);
+      if (electionDate !== null) {
+        parts.set(link.url, { ...link, electionDate });
+      }
     }
   }
   if (parts.size === 0) {

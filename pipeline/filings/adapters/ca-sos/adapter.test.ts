@@ -13,7 +13,13 @@ import { PartsFileSchema, mergeParts } from '../../state-files.ts';
 import { FilingFormatError } from '../../types.ts';
 import { caParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { CA_SOS_NAME_FORMAT, caSos, combineCaSosRawParts, createCaSos } from './adapter.ts';
-import { CA_SOS_INDEX_URL, caSosTextLayer, combineCaSosParts, parseCaSosTitle } from './parts.ts';
+import {
+  CA_SOS_INDEX_URL,
+  CA_SOS_OFFICIAL_INDEX_URL,
+  caSosTextLayer,
+  combineCaSosParts,
+  parseCaSosTitle,
+} from './parts.ts';
 import { CA_SOS_PARTY_ALIASES, CA_SOS_PRESENCE, caSosParty } from './status-map.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
@@ -489,6 +495,106 @@ describe('ca-sos adapter', () => {
         name: 'FilingFetchError',
         reason: 'fetch_failed',
       });
+    });
+
+    it('resolves a moved certified list from the official CA SOS index when the pinned election page returns 404', async () => {
+      const bucket = memoryBucket();
+      const movedPageUrl =
+        'https://www.sos.ca.gov/elections/upcoming-elections/primary-election-june-6-2028';
+      const movedPdfUrl = `${CDN}/2028-primary/cert-list-candidates.pdf`;
+      const pdfBytes = await pdfOf([
+        [
+          'Statewide Direct Primary Election - June 6, 2028',
+          'Official Certified List of Candidates',
+          'Governor',
+          'Alex Sample Democratic',
+          'Public Servant',
+        ],
+      ]);
+      const calls: string[] = [];
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          calls.push(req.url);
+          if (req.url === CA_SOS_INDEX_URL) {
+            return { kind: 'error', status: 404, reason: 'http_status' };
+          }
+          if (req.url === CA_SOS_OFFICIAL_INDEX_URL) {
+            const key = 'cache/raw/official-index.html';
+            await bucket.putBytes(
+              key,
+              Buffer.from(
+                `<html><body><a href="${movedPageUrl}">June 6, 2028 Primary</a></body></html>`,
+              ),
+              'text/html',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: 'a'.repeat(64),
+              bytes: 100,
+              cacheKey: key,
+            };
+          }
+          if (req.url === movedPageUrl) {
+            const key = 'cache/raw/moved-page.html';
+            await bucket.putBytes(
+              key,
+              Buffer.from(
+                `<html><body><h1>Primary Election - June 6, 2028</h1><a href="${movedPdfUrl}">Certified List</a></body></html>`,
+              ),
+              'text/html',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: 'b'.repeat(64),
+              bytes: 100,
+              cacheKey: key,
+            };
+          }
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        },
+        async download(req, key) {
+          calls.push(req.url);
+          await bucket.putBytes(key, pdfBytes, 'application/pdf');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            sha256: 'c'.repeat(64),
+            bytes: pdfBytes.byteLength,
+            cacheKey: key,
+          };
+        },
+        stream() {
+          return Promise.resolve({ kind: 'error', status: 500, reason: 'network' });
+        },
+      };
+      const adapter = createCaSos({ fetcher, clock: () => new Date('2026-12-29T09:29:00.000Z') });
+      const run = filingsRunContext({ bucket, fetcher, now: '2026-12-29T09:29:00.000Z' });
+      const snapshot = await adapter.fetch({ run, parse: caParseContext, previous: null });
+      expect(calls).toEqual([
+        CA_SOS_INDEX_URL,
+        CA_SOS_OFFICIAL_INDEX_URL,
+        movedPageUrl,
+        movedPdfUrl,
+      ]);
+      const parsed = adapter.parse(
+        (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array(),
+        caParseContext,
+      );
+      expect(parsed.rows.map((r) => r.row.name)).toEqual(['Alex Sample']);
     });
   });
 });

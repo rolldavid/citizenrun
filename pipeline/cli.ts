@@ -73,10 +73,10 @@ import { publishRun } from './filings/publish.ts';
 import { runReplay } from './filings/replay.ts';
 import {
   mergeRunRecord,
-  planFilings,
+  openWindowsByState,
+  planAndPersistFilings,
   readRunPlan,
   runFilings,
-  writeRunPlan,
 } from './filings/run.ts';
 import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
@@ -2359,18 +2359,26 @@ function filingsCommand(deps: CliDeps): Command {
       const registry = await filingRegistry(deps);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
-        const plan = planFilings({
+        const windows = await openWindowsByState(ctx, ctx.now);
+        const localOnly = localOnlySources(
+          registry.adapters,
+          await loadSources(),
+          await readRecordedHostModes(ctx.bucket),
+        );
+        const { plan } = await planAndPersistFilings(ctx.bucket, {
           runId: ctx.runId,
           now: ctx.now,
           today: ctx.today,
           adapters: registry.adapters,
           jurisdictions: registry.jurisdictions,
           snapshots: await loadSnapshotSources(),
-          open: await openWindows(ctx, ctx.now),
+          open: windows.open,
+          openStates: windows.openStates,
+          parallelTracks: windows.parallelTracks,
+          localOnly,
           states: filingsStates(args),
           due: args.flags.has(DUE),
         });
-        await writeRunPlan(ctx.bucket, plan);
         writeFileSync(planOut, `${JSON.stringify({ states: plan.states })}\n`);
         console.log(`states=${JSON.stringify(plan.states)}`);
         return 0;
