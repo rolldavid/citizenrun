@@ -277,6 +277,7 @@ describe('DELETE /v1/users/:id/block', () => {
       expect(capture.events).toEqual([
         { u: viewer.id, t: 'unread' },
         { u: target.id, t: 'unread' },
+        { u: viewer.id, t: 'rooms_reset' },
       ]);
     } finally {
       await capture.stop();
