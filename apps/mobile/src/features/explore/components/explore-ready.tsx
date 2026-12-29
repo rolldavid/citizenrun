@@ -261,7 +261,7 @@ function PhoneBody({
                     ]}
                   >
                     <IconButton
-                      icon="layers"
+                      icon="alignLeft"
                       label={t('explore:topics.open')}
                       onPress={() => {
                         setTopicsOpen(true);
