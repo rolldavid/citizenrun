@@ -144,6 +144,11 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
+          citation: 'Minn. Stat. 103C.315, subd. 2'
       - key: 'swcd-supervisors-metro'
         office_type: 'soil-water-conservation-board'
         applies_to:

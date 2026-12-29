@@ -88,3 +88,813 @@
   quote: City of Vancouver Mayor
   citation: Clark County official results, 4 November 2025
   read_on: 2026-12-27
+- state: WA
+  unit_key: census:114606
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114606
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114606
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114607
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114607
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114607
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114608
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114608
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114608
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114610
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114610
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:114610
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136094
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136094
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136094
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136095
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136095
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136095
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136096
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136096
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136096
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136097
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136097
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136097
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136098
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136098
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:136098
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:140688
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:140688
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:140688
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176792
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176792
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176792
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176794
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176794
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176794
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176795
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176795
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176795
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176796
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176796
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176796
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176797
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176797
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176797
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176798
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176798
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176798
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176799
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176799
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176799
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176800
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176800
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176800
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176801
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176801
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176801
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176807
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176807
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176807
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176808
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176808
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:176808
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183782
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183782
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183782
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183785
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183785
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183785
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183786
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183786
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:183786
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:187880
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:187880
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:187880
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:191760
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:191760
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:191760
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194179
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194179
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194179
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194180
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194180
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:194180
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209714
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209714
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209714
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209715
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209715
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20241105/export/20241105_AllCounties.csv
+  quote: on the ballot in 2024
+  read_on: '2026-12-26'
+- state: WA
+  unit_key: census:209715
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://results.vote.wa.gov/results/20221108/export/20221108_AllCounties.csv
+  quote: on the ballot in 2022, not in 2024
+  read_on: '2026-12-26'

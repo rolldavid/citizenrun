@@ -356,12 +356,18 @@ function isMnMediaRow(cells: readonly string[]): boolean {
   );
 }
 
-function isMnLocalOfficeId(officeId: string): boolean {
-  return /^5\d{3}$/u.test(officeId);
+function isMnSchoolTitle(officeName: string): boolean {
+  return /\bschool\s+board\b/iu.test(officeName);
 }
 
-function isMnSchoolOfficeId(officeId: string): boolean {
-  return /^6\d{3}$/u.test(officeId);
+function isMnLocalOfficeId(officeId: string, officeName: string): boolean {
+  if (/^[14]\d{3}$/u.test(officeId)) return true;
+  return /^5\d{3}$/u.test(officeId) && !isMnSchoolTitle(officeName);
+}
+
+function isMnSchoolOfficeId(officeId: string, officeName: string): boolean {
+  if (/^5\d{3}$/u.test(officeId) && isMnSchoolTitle(officeName)) return true;
+  return /^6\d{3}$/u.test(officeId) && !/\bhospital\s+district\b/iu.test(officeName);
 }
 
 function isCountyOnlyRace(officeId: string, officeName: string): boolean {
@@ -447,16 +453,30 @@ function parseMnMediaLines(
     const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
     const contestParty = primary ? partyText : null;
 
-    const isLocalRow = fileKind === 'local' || isMnLocalOfficeId(officeId);
-    const isSchoolRow = fileKind === 'SDRace' || isMnSchoolOfficeId(officeId);
+    const isSchoolRow =
+      fileKind === 'SDRace' ||
+      (fileKind !== 'cntyRaces' && isMnSchoolOfficeId(officeId, officeName));
+    const isLocalRow =
+      !isSchoolRow && (fileKind === 'local' || isMnLocalOfficeId(officeId, officeName));
     const isCountyRow =
       fileKind === 'cntyRaces' ||
       (!isLocalRow && !isSchoolRow && isCountyOnlyRace(officeId, officeName));
 
     let explicitUnit: string | null = null;
     if (isLocalRow) {
-      explicitUnit =
-        lookupUnitName(unitNames, countyId, rawDistrict) ?? extractMnLocalityFromTitle(officeName);
+      const fromMap = lookupUnitName(unitNames, countyId, rawDistrict);
+      if (fromMap !== null) {
+        explicitUnit = fromMap;
+      } else {
+        const fromTitle = extractMnLocalityFromTitle(officeName);
+        explicitUnit =
+          fromTitle !== null &&
+          countyName !== null &&
+          /\b(?:twp\.?|township)\b/iu.test(fromTitle) &&
+          !fromTitle.toLowerCase().includes(countyName.toLowerCase())
+            ? `${fromTitle}, ${countyName}`
+            : fromTitle;
+      }
     } else if (isSchoolRow) {
       explicitUnit = lookupUnitName(unitNames, countyId, rawDistrict);
     } else if (isCountyRow) {
