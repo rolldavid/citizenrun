@@ -57,7 +57,8 @@ const so = alias(offices, 'so');
 /**
  * seatsUp of each nationwide story, keyed `<officeTypeId>:<electionYear>`, over the non-retired,
  * non-placeholder offices of the story's type in its states whose next election falls in its year. An
- * office whose number of seats up is not known is not in the sum (D-1111).
+ * office whose number of seats up is not known makes the sum null: the others would stand as if they were
+ * all (D-1111).
  */
 export async function storySeatsUp(
   tx: Tx,
@@ -79,13 +80,14 @@ export async function storySeatsUp(
     })),
   );
   // index: offices_office_type; elections_pkey
+  const seats = sql`coalesce(${so.seatsUpNext}, case when ${seatsKnownSql('so')} then ${so.seats} end)`;
   const rows = await tx.execute<{
     office_type_id: string;
     election_year: number;
     seats_up: number | string | null;
   }>(
     sql`select s.office_type_id, s.election_year,
-               sum(coalesce(${so.seatsUpNext}, case when ${seatsKnownSql('so')} then ${so.seats} end)) as seats_up
+               case when count(*) = count(${seats}) then sum(${seats}) end as seats_up
         from jsonb_to_recordset(${input}::jsonb)
              as s(office_type_id text, election_year int, states text[])
         join ${offices} ${so} on ${so.officeTypeId} = s.office_type_id and ${so.state} = any(s.states)

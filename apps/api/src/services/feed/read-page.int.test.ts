@@ -6,6 +6,7 @@ import {
   offices,
   people,
   posts,
+  results,
   suggestions,
   users,
 } from '@citizenrun/db';
@@ -414,6 +415,32 @@ describe('readFeedPage', () => {
     LONG_TIMEOUT_MS,
   );
 
+  it('a card of a race that nobody ran in against the winner goes once its row no longer bears it out', async () => {
+    const viewer = await insertUser(db);
+    const office = await insertOffice(db);
+    const result = await insertResult(db, {
+      officeId: office.id,
+      contested: false,
+      totalVotes: 900,
+      winnerVotes: 900,
+    });
+    const key = officeItemKey(office.id);
+    const snapshot = await storeSnapshot(viewer.id, [
+      {
+        ...stored(),
+        key,
+        type: 'sleeper_win',
+        ref: { office_id: office.id, result_id: result.id, sleeper: 'uncontested' },
+      },
+    ]);
+    expect(itemOf(await readPage(snapshot, 0, 12), key, 'sleeper_win').result.id).toBe(result.id);
+    await db
+      .update(results)
+      .set({ totalVotes: null, winnerVotes: null })
+      .where(eq(results.id, result.id));
+    expect(keysOf(await readPage(snapshot, 0, 12))).toEqual([]);
+  });
+
   it("a card of an office whose body's records are live names nobody, whatever was stored", async () => {
     const viewer = await insertUser(db);
     await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
@@ -547,8 +574,7 @@ describe('readFeedPage', () => {
       const a = await storyOffice('ZZ', { seats: 1 });
       const b = await storyOffice('ZX', { seats: 5, seatsUpNext: 3 });
       const c = await storyOffice('ZY', { seats: 2 });
-      // Not counted: a number of seats not known, retired, placeholder, next election in another year.
-      await storyOffice('ZZ', { seats: 1, seatsKnown: false });
+      // Not counted: retired, placeholder, next election in another year.
       await storyOffice('ZY', { seats: 4, retired: true });
       await storyOffice('ZZ', { seats: 3, placeholder: true });
       await storyOffice('ZX', { seats: 7 }, `${String(year + 2)}-11-03`);
@@ -608,6 +634,13 @@ describe('readFeedPage', () => {
       // Filing data in every state: a filing for one office says nothing of the lists of the others.
       await insertCandidacyFiling(db, { candidacyId: cWithdrawn.id });
       expect(await counts()).toStrictEqual([6, null, null, null]);
+
+      // One office whose number of seats is not known: a sum of the others would stand as if whole.
+      const unknown = await storyOffice('ZZ', { seats: 1, seatsKnown: false });
+      expect(await counts()).toStrictEqual([null, null, null, null]);
+      // The number of its seats up is known by itself.
+      await db.update(offices).set({ seatsUpNext: 2 }).where(eq(offices.id, unknown.officeId));
+      expect(await counts()).toStrictEqual([8, null, null, null]);
     },
     LONG_TIMEOUT_MS,
   );
