@@ -27,7 +27,13 @@ export type EnterSource = 'follow' | 'discuss' | 'fill_in';
 export type EnterState =
   'joined' | 'left' | 'full' | 'chat_limit' | 'paused' | 'closed' | 'unavailable' | 'inactive';
 
-export type EnterResult = { state: EnterState; roomId: string | null; epoch: number | null };
+/** `entered`: this call brought the person in; false for one who was in already. */
+export type EnterResult = {
+  state: EnterState;
+  roomId: string | null;
+  epoch: number | null;
+  entered: boolean;
+};
 
 /** The record moved between the look and the lock: the caller starts a new transaction. */
 export class RoomMovedError extends Error {
@@ -306,6 +312,7 @@ export async function enterDiscussion(
       state,
       roomId: own ? (situation.rooms[0]?.id ?? null) : null,
       epoch: own ? (row?.epoch ?? null) : null,
+      entered: false,
     });
   };
   for (const userId of userIds) {
@@ -365,7 +372,7 @@ export async function enterDiscussion(
     await write(tx, input, held.record.id, roomId, entering);
     for (const userId of entering) {
       const epoch = (held.people.get(userId)?.epoch ?? 0) + 1;
-      results.set(userId, { state: 'joined', roomId, epoch });
+      results.set(userId, { state: 'joined', roomId, epoch, entered: true });
     }
   } else if (standing === undefined && room.activeCount === 0) {
     // Nobody came in after all: a room without anybody is never left behind.

@@ -3748,6 +3748,27 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
   });
 });
 
+describe('J-notify.event of the chats', () => {
+  it('are taken and tell nobody yet', async () => {
+    const id = newId();
+    const events = [
+      { event: 'chat_started', conversationId: id, userId: id },
+      { event: 'discussion_added', userId: id, roomId: id },
+      { event: 'group_invited', invitationId: id },
+      { event: 'room_reply', messageId: id },
+      { event: 'group_active', roomId: id },
+    ] as const;
+    for (const event of events) {
+      await run(event);
+    }
+    expect(logLines('notify.event.dropped')).toEqual(
+      events.map(({ event }) =>
+        expect.objectContaining({ notifyEvent: event, reason: 'not_listed' }),
+      ),
+    );
+  });
+});
+
 describe('J-notify.event live events', () => {
   it('each recipient of an inserted row gets one notification event', async () => {
     const db = getTestDb();

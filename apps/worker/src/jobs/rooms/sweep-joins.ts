@@ -1,4 +1,4 @@
-import { expireJoinIntents, sweepJoinIntents } from '@citizenrun/db';
+import { expireJoinIntents, sweepJoinIntents, tellAdded } from '@citizenrun/db';
 import type { SweepCounts } from '@citizenrun/db';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
@@ -29,6 +29,10 @@ export const roomsSweepJoins: JobDefinition<'rooms.sweep-joins'> = {
       total.joined += counts.joined;
       total.settled += counts.settled;
       total.waiting += counts.waiting;
+      // After the join: hundreds of notices inside it would keep everybody else at the door.
+      for (const one of counts.added) {
+        await tellAdded(ctx.enqueue, one);
+      }
       await ctx.touch();
       open = await ctx.flags.isOn('room_joins_open');
     }

@@ -1,9 +1,9 @@
 import { randomInt } from 'node:crypto';
-import { RoomMovedError, enterDiscussion, subjectKey } from '@citizenrun/db';
+import { RoomMovedError, enterDiscussion, subjectKey, tellAdded } from '@citizenrun/db';
 import type { DiscussionSubjectRef, EnterInput, EnterResult, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { flagsOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { sqlStateOf } from '../../lib/sql-state.ts';
 import { RoomBusyError, roomGateOf } from './gate.ts';
@@ -65,7 +65,11 @@ export async function enterAs(
   const once = (): Promise<EnterResult | null> =>
     inRoom(deps, subjectKey(subject), lockMs, async (tx) => {
       const results = await enterDiscussion(tx, { subject, userIds: [userId], joinsOpen, ...rest });
-      return results?.get(userId) ?? null;
+      const result = results?.get(userId) ?? null;
+      if (rest.source === 'follow' && result?.entered === true && result.roomId !== null) {
+        await tellAdded(enqueueOf(deps), { userId, roomId: result.roomId }, tx);
+      }
+      return result;
     });
   try {
     return await once();

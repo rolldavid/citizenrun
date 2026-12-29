@@ -29,6 +29,7 @@ import { candidateIn, memberOf } from '../../services/people/testing/candidates.
 import { roomGateOf } from '../../services/rooms/gate.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
 const FLAG_CACHE_MS = 31_000;
@@ -186,6 +187,62 @@ describe('Discuss', () => {
     expect(waiting).toEqual({ state: 'pending', roomId: null });
     expect(await db().select().from(roomJoinIntents)).toHaveLength(1);
     expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('pending');
+  });
+});
+
+describe('a wait for the row of the room', () => {
+  it('ends before the statement does, so the answer says when to come back', async () => {
+    const { auth } = await memberOf(testApp);
+    const seat = await office();
+    const { roomId } = doorOf(await join((await memberOf(testApp)).auth, 'office', seat.id));
+    let release: () => void = () => undefined;
+    const until = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let started: () => void = () => undefined;
+    const begun = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    const holder = db().transaction(async (tx) => {
+      await tx.execute(
+        sql`select 1 from room_seats where room_id = ${roomId}::uuid for no key update`,
+      );
+      started();
+      await until;
+    });
+    await begun;
+    const refused = await join(auth, 'office', seat.id);
+    release();
+    await holder;
+    expect(errorOf(refused)).toEqual([503, 'unavailable']);
+    expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+  });
+
+  it('an id in capitals is the same id everywhere', async () => {
+    const { auth } = await memberOf(testApp);
+    const seat = await office();
+    const capitals = seat.id.toUpperCase();
+    expect(doorOf(await read(auth, 'office', capitals)).state).toBe('none');
+    expect(chatOf(await follow(auth, capitals))?.state).toBe('joined');
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
+    expect(doorOf(await join(auth, 'office', capitals)).state).toBe('joined');
+    expect(chatOf(await unfollow(auth, capitals))?.state).toBe('joined');
+  });
+});
+
+describe('what a join tells the notifications', () => {
+  it('a follow that adds a discussion, once in five minutes, and nothing else', async () => {
+    const [ann, ben] = [await memberOf(testApp), await memberOf(testApp)];
+    const [first, second] = [await office(), await office()];
+    const { roomId } = chatOf(await follow(ann.auth, first.id)) ?? {};
+    await follow(ann.auth, second.id);
+    await follow(ann.auth, first.id);
+    const told = async () => (await queuedJobs(db(), 'notify.event')).map((job) => job.data);
+    const once = [{ event: 'discussion_added', userId: ann.user.id, roomId }];
+    expect(await told()).toEqual(once);
+    // Discuss is the person's own press, and nobody in a room is told of somebody who came.
+    await join(ben.auth, 'office', first.id);
+    expect(await told()).toEqual(once);
   });
 });
 

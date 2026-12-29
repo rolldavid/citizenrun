@@ -162,7 +162,7 @@ describe('entering a discussion', () => {
     const a = await enter(subject, first);
     const b = await enter(subject, second);
 
-    expect(a).toEqual({ state: 'joined', roomId: b.roomId, epoch: 1 });
+    expect(a).toEqual({ state: 'joined', roomId: b.roomId, epoch: 1, entered: true });
     expect(b.state).toBe('joined');
     expect(a.roomId?.[14]).toBe('4');
     expect(Math.abs(idTime(a.roomId ?? '') - Date.now())).toBeGreaterThan(DAY_MS);
@@ -220,7 +220,7 @@ describe('entering a discussion', () => {
         ),
       );
       for (const answer of answers) {
-        expect(answer).toEqual({ state: 'joined', roomId, epoch: 1 });
+        expect(answer).toEqual({ state: 'joined', roomId, epoch: 1, entered: false });
       }
     }
 
@@ -346,6 +346,7 @@ describe('entering a discussion', () => {
         state: 'inactive',
         roomId: null,
         epoch: null,
+        entered: false,
       });
     },
   );
@@ -410,6 +411,7 @@ describe('leaving and coming back', () => {
         state: 'left',
         roomId,
         epoch: 1,
+        entered: false,
       });
     }
     expect(await stateOf(subject, viewer)).toMatchObject({ state: 'left', roomId, epoch: 1 });
@@ -431,6 +433,7 @@ describe('leaving and coming back', () => {
       state: 'joined',
       roomId,
       epoch: 2,
+      entered: true,
     });
     expect(await member(roomId, viewer)).toMatchObject({
       status: 'active',
@@ -501,6 +504,7 @@ describe('bans', () => {
         state: 'unavailable',
         roomId: null,
         epoch: null,
+        entered: false,
       });
     }
     expect(await stateOf(subject, viewer)).toMatchObject({ state: 'unavailable', roomId: null });
@@ -511,6 +515,7 @@ describe('bans', () => {
       state: 'joined',
       roomId,
       epoch: 2,
+      entered: true,
     });
   });
 });
@@ -725,7 +730,7 @@ describe('records that are joined and parted', () => {
       await close();
       expect(await stateOf(x, await user())).toMatchObject(closed);
       expect(await stateOf(x, ann)).toMatchObject(closed);
-      expect(await enter(x, ann)).toEqual({ ...closed });
+      expect(await enter(x, ann)).toEqual({ ...closed, entered: false });
       expect(await member(roomX, ann)).toMatchObject({ status: 'active', viaSubjectId: p.id });
     }
     expect(await seats(roomX)).toBe(2);

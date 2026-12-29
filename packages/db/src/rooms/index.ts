@@ -16,3 +16,4 @@ export {
   readViewerDiscussions,
 } from './state.ts';
 export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } from './state.ts';
+export { tellAdded } from './events.ts';
