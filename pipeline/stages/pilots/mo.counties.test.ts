@@ -415,18 +415,18 @@ describe('Missouri counties fragment', () => {
         })),
         fallbacks: baseUnits.fallbacks.map((f) => ({
           ...f,
-          jurisdiction_key: remapKey(f.jurisdiction_key),
+          source_key: remapKey(f.source_key),
         })),
         geometry: baseUnits.geometry.map((g) => ({
           ...g,
-          jurisdiction_key: remapKey(g.jurisdiction_key),
+          source_key: remapKey(g.source_key),
         })),
         listing: baseUnits.listing.map((row2) => {
-          if (row2.census_id === '129434') {
-            return { ...row2, census_id: '168729', name: 'CASS COUNTY' };
+          if (row2.pid6 === '129434') {
+            return { ...row2, pid6: '168729', unit_name: 'CASS COUNTY' };
           }
-          if (row2.census_id === '129441') {
-            return { ...row2, census_id: '193623', name: 'CHRISTIAN COUNTY' };
+          if (row2.pid6 === '129441') {
+            return { ...row2, pid6: '193623', unit_name: 'CHRISTIAN COUNTY' };
           }
           return row2;
         }),

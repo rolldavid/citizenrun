@@ -241,7 +241,7 @@ describe('Missouri State Auditor LocalGov AFR adapter', () => {
 
   it('preserves non-destructive failure reporting when the index read fails or returns empty JSON', async () => {
     const { ctx: errCtx } = scriptedRun(
-      () => ({ kind: 'http', status: 503 }),
+      () => ({ kind: 'error', status: 503, reason: 'http_status' }),
       new Date('2026-12-20T12:00:00Z'),
     );
     const failed = await readMoAuditorAfrs(errCtx, { districtSubtypes: ['e911'] });
