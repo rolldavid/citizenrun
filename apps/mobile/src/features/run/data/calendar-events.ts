@@ -1,4 +1,4 @@
-import { disputedWindow, sentOrNull, sureWindow } from '@citizenrun/shared';
+import { electionWindow, sentOrNull, sureWindow, trackDispute } from '@citizenrun/shared';
 import type { FieldMeta, RunPlan } from '@citizenrun/shared';
 
 import type { CalendarEventKind } from '@/platform/calendar';
@@ -25,7 +25,11 @@ function isExpected(proof: FieldMeta | null): boolean {
   return proof !== null && (proof.confidence === 'low' || sentOrNull(proof.derived) !== null);
 }
 
-/** The plan's four all-day dates in the order opens, deadline, petition, election, then its reports by due date; a null date is left out, and so is a day or an hour two sources give two values for (D-1175); no election gives []. */
+/**
+ * The plan's four all-day dates in the order opens, deadline, petition, election, then its reports by
+ * due date. A null date is left out, and so is a day or an hour two sources give two values for
+ * (D-1175). No election gives [].
+ */
 export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   // L-ics: the same dates the calendar file carries. No clock is read and no Date is built.
   const election = plan.election;
@@ -43,10 +47,10 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
     }
   };
   const track = plan.track;
-  const { petition: petitionDisputed } = disputedWindow(plan.deadlineConflict);
   if (track !== null) {
     const timezone = track.timezone;
-    const sure = sureWindow(track, plan.deadlineConflict);
+    const dispute = trackDispute(track, plan.deadlineConflict);
+    const sure = sureWindow(track, dispute);
     push('opens', sure.opensOn, {
       closesTime: null,
       timezone,
@@ -57,7 +61,7 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
       timezone,
       sourceUrl: track.fieldMeta.closesOn?.sourceUrl ?? track.sourceUrl,
     });
-    push('petition', petitionDisputed ? null : track.petitionDue, {
+    push('petition', dispute.petition ? null : track.petitionDue, {
       closesTime: null,
       timezone,
       sourceUrl: track.fieldMeta.petitionDue?.sourceUrl ?? null,
@@ -65,17 +69,14 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   } else {
     const deadline = election.filingDeadline;
     const timezone = deadline?.timezone ?? null;
-    const sure = sureWindow(
-      {
-        opensOn: election.filingOpens,
-        closesOn: deadline?.date ?? null,
-        closesTime: deadline?.time ?? null,
-      },
-      plan.deadlineConflict,
-    );
+    const { dispute, ...main } = electionWindow({
+      ...election,
+      deadlineConflict: plan.deadlineConflict,
+    });
+    const sure = sureWindow(main, dispute);
     push('opens', sure.opensOn, { closesTime: null, timezone, sourceUrl: null });
     push('deadline', sure.closesOn, { closesTime: sure.closesTime, timezone, sourceUrl: null });
-    push('petition', petitionDisputed ? null : election.petitionDue, {
+    push('petition', dispute.petition ? null : election.petitionDue, {
       closesTime: null,
       timezone,
       sourceUrl: null,

@@ -117,7 +117,7 @@ describe('presentRunningRow', () => {
       t,
       { locale: 'en', now: TWENTY_DAYS_BEFORE },
     );
-    expect(unknown.deadline).toBe('Filing deadline not known yet');
+    expect(unknown.deadline).toBe('Filing closes: date unavailable');
   });
 
   it('gives the filing deadline once, and leaves the fee to the plan', () => {

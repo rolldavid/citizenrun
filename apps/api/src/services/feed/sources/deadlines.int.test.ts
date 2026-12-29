@@ -308,13 +308,17 @@ describe('deadlineCards', () => {
     const closes = plusDays(TODAY, 10);
     const sure = await officeWithWindow(home, { closes });
     const disputed = await officeWithWindow(home, { closes });
-    await db.execute(
-      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
-              'track', 'nonpartisan', 'field', 'closes_on',
-              'computed', jsonb_build_object('value', ${closes}::text, 'rule_citation', 'Fixture Code 1-2'),
-              'scraped', jsonb_build_object('value', ${plusDays(closes, 2)}::text)))
-          where id = ${disputed.electionId}::uuid`,
-    );
+    const dispute = (track: string) =>
+      db.execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'track', ${track}::text, 'field', 'closes_on',
+                'computed', jsonb_build_object('value', ${closes}::text, 'rule_citation', 'Fixture Code 1-2'),
+                'scraped', jsonb_build_object('value', ${plusDays(closes, 2)}::text)))
+            where id = ${disputed.electionId}::uuid`,
+      );
+    await dispute('write_in');
+    expect(await cardsFor(viewerId)).toHaveLength(2);
+    await dispute('nonpartisan');
     const cards = await cardsFor(viewerId);
     expect(cards.map((card) => card.officeId)).toEqual([sure.officeId]);
   });

@@ -491,7 +491,7 @@ describe('presentOfficeCard', () => {
     ).toBe('Filing closed Mon, Nov 2.');
 
     expect(present({ filingStatus: 'dates_not_known', filingDeadline: null }).closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
+      'Filing closes: date unavailable.',
     );
     // A party seat says where it is filled, and only while no next election is known.
     const seat = {
@@ -502,9 +502,7 @@ describe('presentOfficeCard', () => {
     expect(present({ ...seat, nextElection: null }).closingLine).toBe(
       'Filled at a party meeting, not by filing.',
     );
-    expect(present(seat).closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
-    );
+    expect(present(seat).closingLine).toBe('Filing closes: date unavailable.');
     // A date in another year carries the year.
     expect(
       present({ filingDeadline: { date: '2027-02-05', time: null, timezone: null } }).closingLine,
@@ -526,9 +524,7 @@ describe('presentOfficeCard', () => {
     const president = present(OFFICE_DEPTH_FIXTURES.president);
     expect(president.costLine).toBeNull();
     expect(president.header.illustration).toBe('us-president');
-    expect(president.closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
-    );
+    expect(president.closingLine).toBe('Filing closes: date unavailable.');
   });
 
   it('the cost line of a pay maximum', () => {
@@ -607,7 +603,7 @@ describe('presentOfficeCard', () => {
       costLine: '$50 to file.',
     });
     expect(rows({ filingDeadline: null }, 'date').closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
+      'Filing closes: date unavailable.',
     );
   });
 

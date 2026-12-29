@@ -19,6 +19,7 @@ import {
   fieldFamily,
   fieldMetaEntries,
   freshnessOf,
+  headlineDispute,
   isElectoralOfficeType,
   isNearDeadline,
   localDateTimeIn,
@@ -32,6 +33,7 @@ import {
   toFieldMeta,
   toPartyLabel,
   soleRunOf,
+  standingWindow,
   sureWindow,
 } from '@citizenrun/shared';
 import type {
@@ -57,6 +59,7 @@ import type {
   PersonSummary,
   ResultView,
   TrackKind,
+  WindowDispute,
   TurnoutClass,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -141,7 +144,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // ---------------------------------------------------------------------------------------------------
 // OfficeSummary
 
-function toCandidate(row: OfficeSummaryRow['electionCandidates'][number]): ElectionCandidate {
+type StoredElection = OfficeSummaryRow['electionCandidates'][number];
+
+const storedWindow = (row: StoredElection) => ({
+  opensOn: row.filing_opens,
+  closesOn: row.filing_deadline,
+  closesTime: row.filing_deadline_time,
+});
+
+const storedDispute = (row: StoredElection): WindowDispute =>
+  headlineDispute(storedWindow(row), row.window_tracks ?? [], row.deadline_conflict);
+
+function toCandidate(row: StoredElection): ElectionCandidate {
   return {
     id: row.id,
     electionDate: row.election_date,
@@ -150,6 +164,7 @@ function toCandidate(row: OfficeSummaryRow['electionCandidates'][number]): Elect
     filingOpens: row.filing_opens,
     filingDeadline: row.filing_deadline,
     filingDeadlineTime: row.filing_deadline_time,
+    lastDay: standingWindow(storedWindow(row), storedDispute(row)).closesOn,
     proof: row.proof,
   };
 }
@@ -529,31 +544,22 @@ function toOfficeSummary(
   );
   const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
   // Every card, row, picture and list says what stands here: no day or hour two sources differ on.
+  const dispute = headline === undefined ? null : storedDispute(headline);
   const sure =
-    next === null
-      ? null
-      : sureWindow(
-          {
-            opensOn: next.filingOpens,
-            closesOn: next.filingDeadline,
-            closesTime: next.filingDeadlineTime,
-          },
-          headline?.deadline_conflict,
-        );
+    headline === undefined || dispute === null ? null : sureWindow(storedWindow(headline), dispute);
   const filingDeadline =
     sure === null || sure.closesOn === null
       ? null
       : { date: sure.closesOn, time: sure.closesTime, timezone: zone };
   const status = officeFilingStatus(
     {
+      // Never closed before the last of the days a source gives has passed.
       next:
-        next === null
+        headline === undefined || dispute === null
           ? null
           : {
-              opensOn: next.filingOpens,
-              openingBasis: headline?.headline_opening_not_set === true ? 'not_set_by_law' : null,
-              closesOn: next.filingDeadline,
-              closesTime: next.filingDeadlineTime,
+              ...standingWindow(storedWindow(headline), dispute),
+              openingBasis: headline.headline_opening_not_set === true ? 'not_set_by_law' : null,
               zone,
             },
       lastElectionDate: row.lastElectionDate,
@@ -1142,17 +1148,32 @@ export async function loadElectionViews(
   );
   for (const row of rows) {
     const zone = row.timezone;
+    const main = {
+      opensOn: row.filingOpens,
+      closesOn: row.filingDeadline,
+      closesTime: row.filingDeadlineTime,
+      petitionDue: row.petitionDue,
+    };
+    const dispute = headlineDispute(
+      main,
+      row.tracks.map((track) => ({
+        track: track.track,
+        opensOn: track.opens_on,
+        closesOn: track.closes_on,
+        closesTime: track.closes_time,
+        petitionDue: track.petition_due,
+      })),
+      row.deadlineConflict,
+    );
     const filingStatus = filingStatusFor(
       {
-        opensOn: row.filingOpens,
+        ...standingWindow(main, dispute),
         openingBasis: row.tracks.some(
           (track) =>
             track.closes_on === row.filingDeadline && track.opening_basis === 'not_set_by_law',
         )
           ? 'not_set_by_law'
           : null,
-        closesOn: row.filingDeadline,
-        closesTime: row.filingDeadlineTime,
         zone,
       },
       input.now,

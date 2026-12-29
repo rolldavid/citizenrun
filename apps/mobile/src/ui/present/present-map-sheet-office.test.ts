@@ -57,7 +57,7 @@ describe('presentMapSheetOffice', () => {
       issueId: 'wages-workers',
       issueName: 'Wages',
       line: 'Fixture Alder, ZZ · pays $18,400 a year',
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
     });
     // No headline issue: the first of the office's issues leads; with none, no tile.
     expect(
@@ -67,7 +67,7 @@ describe('presentMapSheetOffice', () => {
       issueId: null,
       issueName: null,
       line: 'Fixture Alder, ZZ · pay not known yet',
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
     });
     // An issue this build has no short name for keeps its tile and loses the label.
     expect(
@@ -100,7 +100,7 @@ describe('presentMapSheetOffice', () => {
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
       href: '/office/fixture-president',
     });
   });

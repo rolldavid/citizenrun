@@ -4,9 +4,10 @@ import {
   FALLBACK_TIME_ZONE,
   LIMITS,
   createI18n,
-  disputedWindow,
+  electionWindow,
   sendableAddress,
   sureWindow,
+  trackDispute,
 } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack } from '@citizenrun/shared';
 import { buildCalendar } from '@citizenrun/shared/calendar';
@@ -119,13 +120,13 @@ function isExpected(proof: FieldMeta | null | undefined): boolean {
 
 /** A day or an hour the election's sources differ on is no event (D-1175). */
 function datesFromTrack(election: ElectionView, track: FilingTrack): Dates {
-  const { opensOn, closesOn, closesTime } = sureWindow(track, election.deadlineConflict);
+  const dispute = trackDispute(track, election.deadlineConflict);
+  const { opensOn, closesOn, closesTime } = sureWindow(track, dispute);
   const deadline = dated(closesOn, track.fieldMeta.closesOn);
-  const { petition } = disputedWindow(election.deadlineConflict);
   return {
     opens: dated(opensOn, track.fieldMeta.opensOn),
     deadline: deadline === null ? null : { ...deadline, closesTime },
-    petition: petition ? null : dated(track.petitionDue, track.fieldMeta.petitionDue),
+    petition: dispute.petition ? null : dated(track.petitionDue, track.fieldMeta.petitionDue),
     election: dated(election.electionDate, election.electionDateMeta),
     electionExpected: isExpected(election.electionDateMeta),
   };
@@ -141,21 +142,13 @@ function datesFromHeadline(election: ElectionView): Dates {
     headline !== null && headline.petitionDue === election.petitionDue
       ? headline.fieldMeta.petitionDue
       : null;
-  const { opensOn, closesOn, closesTime } = sureWindow(
-    {
-      opensOn: election.filingOpens,
-      closesOn: election.filingDeadline?.date ?? null,
-      closesTime: election.filingDeadline?.time ?? null,
-    },
-    election.deadlineConflict,
-  );
+  const { dispute, ...main } = electionWindow(election);
+  const { opensOn, closesOn, closesTime } = sureWindow(main, dispute);
   const deadline = dated(closesOn, headline?.fieldMeta.closesOn ?? null);
   return {
     opens: dated(opensOn, opensProof),
     deadline: deadline === null ? null : { ...deadline, closesTime },
-    petition: disputedWindow(election.deadlineConflict).petition
-      ? null
-      : dated(election.petitionDue, petitionProof),
+    petition: dispute.petition ? null : dated(election.petitionDue, petitionProof),
     election: dated(election.electionDate, election.electionDateMeta),
     electionExpected: isExpected(election.electionDateMeta),
   };

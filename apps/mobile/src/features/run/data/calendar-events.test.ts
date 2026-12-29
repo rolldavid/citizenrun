@@ -203,6 +203,9 @@ describe('calendarEventsOf', () => {
     ];
     const closing = conflict('closes_on', '2027-01-16', '2027-01-18');
     const kinds = (plan: RunPlan) => calendarEventsOf(plan).map(({ kind }) => kind);
+    // A dispute about another track takes nothing from the plan's own dates.
+    const writeIn = closing.map((entry) => ({ ...entry, track: 'write_in' as const }));
+    expect(kinds({ ...BASE, deadlineConflict: writeIn })).toEqual(kinds(BASE));
     expect(kinds({ ...BASE, deadlineConflict: closing })).toEqual([
       'opens',
       'petition',
@@ -266,12 +269,12 @@ describe('calendarEventsOf', () => {
       'election',
       'report-zz_pre_general-general-2027',
     ]);
-    // A plan kept on the device from before the key existed gives no report event.
-    const { key: _key, ...old } = report;
-    const kept = { ...BASE, financeReports: [old] } as unknown as RunPlan;
     // A due day the agency's own calendar gives differently is no event.
     const disputed = { ...report, calendarAgrees: false };
     expect(calendarEventsOf({ ...BASE, financeReports: [disputed] })).toHaveLength(4);
+    // A plan kept on the device from before the key existed gives no report event.
+    const { key: _key, ...old } = report;
+    const kept = { ...BASE, financeReports: [old] } as unknown as RunPlan;
     expect(calendarEventsOf(kept)).toHaveLength(4);
   });
 

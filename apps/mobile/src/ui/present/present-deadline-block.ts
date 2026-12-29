@@ -2,12 +2,15 @@ import {
   assertNever,
   deadlineFlag,
   deadlineLabel,
+  electionWindow,
   filingStanding,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
   sentOrNull,
+  standingWindow,
   sureWindow,
+  trackDispute,
 } from '@citizenrun/shared';
 import type {
   ElectionView,
@@ -17,6 +20,8 @@ import type {
   FilingWindowInput,
   OfficeDetail,
   TFunction,
+  WindowConflicts,
+  WindowDispute,
 } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
@@ -27,7 +32,8 @@ import { COUNTED_DAYS } from './counted-days';
 export type DeadlineInput = {
   /** The window's dates, its closing time, the zone they are read in and what is known of its opening. */
   window: FilingStandingInput;
-  conflict: ElectionView['deadlineConflict'];
+  /** What the sources of these dates differ on. */
+  dispute: WindowDispute;
   itemKey: string;
   testID: string;
 };
@@ -50,12 +56,12 @@ export function deadlineInputOfElection(
       closesTime: election.filingDeadline?.time ?? null,
       zone: election.filingDeadline?.timezone ?? office.jurisdiction.timezone,
     },
-    conflict: election.deadlineConflict,
+    dispute: electionWindow(election).dispute,
   };
 }
 
-/** One filing track's window. */
-export function deadlineInputOfTrack(track: FilingTrack): DeadlineData {
+/** One filing track's window, with what the election's sources differ on for this very track. */
+export function deadlineInputOfTrack(track: FilingTrack, conflict: WindowConflicts): DeadlineData {
   return {
     window: {
       status: null,
@@ -65,7 +71,7 @@ export function deadlineInputOfTrack(track: FilingTrack): DeadlineData {
       closesTime: track.closesTime,
       zone: track.timezone,
     },
-    conflict: null,
+    dispute: trackDispute(track, conflict),
   };
 }
 
@@ -103,20 +109,19 @@ function linesOf(
   lastDay: boolean,
 ): string[] {
   const { opensOn, closesOn, zone } = window;
-  // A window with no closing date is `unknown`, and has no date to print.
+  // Only an opening is said of a window with no closing date to give.
+  const opening =
+    state !== 'not_open' || opensOn === null
+      ? []
+      : [t('common:deadline.opensOn', { date: deadlineDate(opensOn, zone, ctx) })];
   if (state === 'unknown' || closesOn === null) {
-    return [];
+    return opening;
   }
   switch (state) {
     case 'open':
       return [closesLine(closesOn, window, t, ctx, lastDay)];
     case 'not_open':
-      return [
-        ...(opensOn === null
-          ? []
-          : [t('common:deadline.opensOn', { date: deadlineDate(opensOn, zone, ctx) })]),
-        closesLine(closesOn, window, t, ctx),
-      ];
+      return [...opening, closesLine(closesOn, window, t, ctx)];
     case 'closes':
       return [closesLine(closesOn, window, t, ctx)];
     case 'closed':
@@ -170,10 +175,16 @@ export function presentDeadlineBlock(
   t: TFunction,
   ctx: CardContext,
 ): DeadlineBlockProps {
-  const window: FilingStandingInput = sureWindow(input.window, input.conflict);
-  const { itemKey, testID } = input;
-  const standing = filingStanding(window, ctx.now);
-  const state = stateOf(standing);
+  const { itemKey, testID, dispute } = input;
+  const window: FilingStandingInput = sureWindow(input.window, dispute);
+  // Closed only once the last day a source gives has passed.
+  const standing = filingStanding(
+    { ...standingWindow(input.window, dispute), opensOn: window.opensOn },
+    ctx.now,
+  );
+  const known = stateOf(standing);
+  const state =
+    dispute.closes !== null && (known === 'open' || known === 'closes') ? 'unknown' : known;
   if (state === 'unknown') {
     return {
       state,

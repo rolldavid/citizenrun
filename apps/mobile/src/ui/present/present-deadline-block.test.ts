@@ -1,4 +1,4 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, trackDispute } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
@@ -29,22 +29,23 @@ const PROOF: FieldMeta = {
   conflict: null,
 };
 
-function input(window: Partial<DeadlineInput['window']>, over: Partial<DeadlineInput> = {}) {
-  const whole: DeadlineInput = {
-    window: {
-      status: 'open',
-      opensOn: null,
-      closesOn: '2026-11-27',
-      closesTime: null,
-      zone: 'America/New_York',
-      ...window,
-    },
-    conflict: null,
+type Conflict = ElectionView['deadlineConflict'];
+
+function input(window: Partial<DeadlineInput['window']>, conflict: Conflict = null) {
+  const whole: DeadlineInput['window'] = {
+    status: 'open',
+    opensOn: null,
+    closesOn: '2026-11-27',
+    closesTime: null,
+    zone: 'America/New_York',
+    ...window,
+  };
+  return {
+    window: whole,
+    dispute: trackDispute({ ...whole, track: 'nonpartisan' }, conflict),
     itemKey: 'office:fixture',
     testID: 'probe.deadline',
-    ...over,
-  };
-  return whole;
+  } satisfies DeadlineInput;
 }
 
 const CONFLICT: NonNullable<ElectionView['deadlineConflict']> = [
@@ -197,7 +198,7 @@ describe('presentDeadlineBlock', () => {
   });
 
   it('a day two sources give differently is never said as certain, and neither is picked', () => {
-    const unsure = presentDeadlineBlock(input({}, { conflict: CONFLICT }), t, ctx);
+    const unsure = presentDeadlineBlock(input({}, CONFLICT), t, ctx);
     expect(unsure).toMatchObject({
       state: 'unknown',
       daysLeft: null,
@@ -212,15 +213,24 @@ describe('presentDeadlineBlock', () => {
       throw new Error('the fixture holds one conflict');
     }
     const other = [{ ...entry, field: 'something_new' }];
-    expect(presentDeadlineBlock(input({}, { conflict: other }), t, ctx).state).toBe('unknown');
+    expect(presentDeadlineBlock(input({}, other), t, ctx).state).toBe('unknown');
     // Nothing differs: no entry, a value that is missing, or the same value twice.
     const same = { ...entry, scraped: { ...entry.scraped, value: entry.computed.value } };
     const oneSided = { ...entry, scraped: { ...entry.scraped, value: null } };
     for (const conflict of [[], [oneSided], [same]]) {
-      expect(presentDeadlineBlock(input({}, { conflict }), t, ctx).headline).toBe(
+      expect(presentDeadlineBlock(input({}, conflict), t, ctx).headline).toBe(
         'Filing closes in 12 days',
       );
     }
+  });
+
+  it('a disputed window is closed only after the last of its days, and then without a day', () => {
+    const at = (now: string) =>
+      presentDeadlineBlock(input({}, CONFLICT), t, { ...ctx, now: new Date(now) });
+    expect(at('2026-11-29T17:00:00.000Z').state).toBe('unknown');
+    const after = at('2026-12-01T17:00:00.000Z');
+    expect(after.state).toBe('closed');
+    expect(JSON.stringify(after)).not.toMatch(/Nov (27|30)/u);
   });
 
   it('an hour in dispute is left out, and so is an opening day', () => {
@@ -241,15 +251,12 @@ describe('presentDeadlineBlock', () => {
       },
     ];
     const hour = about('closes_time', '17:00', '12:00');
-    expect(
-      presentDeadlineBlock(input({ closesTime: '17:00' }, { conflict: hour }), t, ctx).lines,
-    ).toEqual(['Closes Fri, Nov 27.']);
+    expect(presentDeadlineBlock(input({ closesTime: '17:00' }, hour), t, ctx).lines).toEqual([
+      'Closes Fri, Nov 27.',
+    ]);
     const opens = about('opens_on', '2026-12-01', '2026-12-04');
     const props = presentDeadlineBlock(
-      input(
-        { status: 'not_open_yet', opensOn: '2026-12-01', closesOn: '2026-12-15' },
-        { conflict: opens },
-      ),
+      input({ status: 'not_open_yet', opensOn: '2026-12-01', closesOn: '2026-12-15' }, opens),
       t,
       ctx,
     );
@@ -269,6 +276,7 @@ describe('presentDeadlineBlock', () => {
 });
 
 describe('the deadline inputs', () => {
+  const CALM = { opens: false, hour: false, petition: false, closes: null, lastHour: null };
   const TRACK: FilingTrack = {
     id: '01890000-0000-7000-8000-000000000105',
     track: 'nonpartisan',
@@ -327,7 +335,13 @@ describe('the deadline inputs', () => {
         closesTime: '17:00',
         zone: 'America/Chicago',
       },
-      conflict: CONFLICT,
+      // The hour goes with its day.
+      dispute: {
+        ...CALM,
+        closes: { first: '2026-11-27', last: '2026-11-30' },
+        hour: true,
+        lastHour: '17:00',
+      },
     });
     // With no deadline the zone is the jurisdiction's.
     expect(
@@ -343,7 +357,7 @@ describe('the deadline inputs', () => {
         closesTime: null,
         zone: 'America/New_York',
       },
-      conflict: null,
+      dispute: CALM,
     });
     // A deadline with no zone of its own is read in the jurisdiction's.
     expect(
@@ -354,8 +368,11 @@ describe('the deadline inputs', () => {
     ).toBe('America/New_York');
   });
 
-  it('a track gives its own window and no conflict', () => {
-    expect(deadlineInputOfTrack(TRACK)).toEqual({
+  it('a track gives its own window, and only what is disputed of it', () => {
+    const [entry] = CONFLICT;
+    if (entry === undefined) throw new Error('the fixture holds one conflict');
+    expect(deadlineInputOfTrack(TRACK, CONFLICT).dispute.closes?.last).toBe('2026-11-30');
+    expect(deadlineInputOfTrack(TRACK, [{ ...entry, track: 'write_in' }])).toEqual({
       window: {
         status: null,
         openingBasis: null,
@@ -364,7 +381,7 @@ describe('the deadline inputs', () => {
         closesTime: '17:00',
         zone: 'America/Chicago',
       },
-      conflict: null,
+      dispute: CALM,
     });
   });
 });

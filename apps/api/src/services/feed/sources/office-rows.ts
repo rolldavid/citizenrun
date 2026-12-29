@@ -1,8 +1,14 @@
-import { activeOffices, offices, officeZoneSql, personalImpactSql } from '@citizenrun/db';
+import {
+  activeOffices,
+  offices,
+  officeZoneSql,
+  personalImpactSql,
+  windowTracksSql,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
-  disputedWindow,
   filingWindowState,
+  headlineDispute,
   headlineIssue,
   opportunity,
   sureWindow,
@@ -12,6 +18,7 @@ import type {
   FilingWindowState,
   OfficeLevel,
   WindowConflicts,
+  WindowTrack,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -109,6 +116,7 @@ type FactsRow = {
   filing_deadline: string | null;
   filing_deadline_time: string | null;
   deadline_conflict: WindowConflicts;
+  window_tracks: WindowTrack[] | null;
 };
 
 /** One statement for the facts, one for office_issues; every id given is returned unless retired or a placeholder. */
@@ -135,7 +143,7 @@ export async function loadOfficeFacts(
                e.id as election_id, e.election_date::text as election_date,
                e.filing_opens::text as filing_opens, e.filing_deadline::text as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               e.deadline_conflict
+               e.deadline_conflict, ${windowTracksSql('e')} as window_tracks
         from ${offices} ${fo}
         join jurisdictions j on j.id = ${fo.jurisdictionId}
         join districts d on d.id = ${fo.districtId}
@@ -170,14 +178,13 @@ export async function loadOfficeFacts(
   }
 
   for (const row of rows) {
-    const sure = sureWindow(
-      {
-        opensOn: row.filing_opens,
-        closesOn: row.filing_deadline,
-        closesTime: row.filing_deadline_time,
-      },
-      row.deadline_conflict,
-    );
+    const main = {
+      opensOn: row.filing_opens,
+      closesOn: row.filing_deadline,
+      closesTime: row.filing_deadline_time,
+    };
+    const dispute = headlineDispute(main, row.window_tracks ?? [], row.deadline_conflict);
+    const sure = sureWindow(main, dispute);
     facts.set(row.id, {
       id: row.id,
       districtId: row.district_id,
@@ -200,7 +207,7 @@ export async function loadOfficeFacts(
               filingOpens: sure.opensOn,
               filingDeadline: sure.closesOn,
               filingDeadlineTime: sure.closesTime,
-              closingDisputed: disputedWindow(row.deadline_conflict).closes,
+              closingDisputed: dispute.closes !== null,
             },
       relevance: relevance.get(row.id) ?? new Map(),
     });

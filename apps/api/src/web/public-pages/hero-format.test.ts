@@ -357,7 +357,12 @@ describe('the office facts', () => {
   });
 
   it('never states a closing day or an hour its sources differ on', () => {
-    const said = (field: 'closes_on' | 'closes_time', computed: string, scraped: string) => {
+    const said = (
+      field: 'closes_on' | 'closes_time',
+      computed: string,
+      scraped: string,
+      status: OfficeDetail['filingStatus'] = 'open',
+    ) => {
       const claim = (value: string) => ({
         value,
         sourceUrl: null,
@@ -368,11 +373,13 @@ describe('the office facts', () => {
       ] as unknown as ElectionView['deadlineConflict'];
       return facts({
         filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
-        filingStatus: 'open',
+        filingStatus: status,
         nextElectionDetail: { ...electionFixture, deadlineConflict },
       }).get('Filing deadline');
     };
-    expect(said('closes_on', '2027-03-03', '2027-03-05')).toBeUndefined();
+    expect(said('closes_on', '2027-03-03', '2027-03-05')).toBe('Date unavailable');
+    // The last of the days has passed: closed, and still no day.
+    expect(said('closes_on', '2027-03-03', '2027-03-05', 'closed')).toBe('Filing closed');
     expect(said('closes_time', '12:00', '17:00')).toBe('Wednesday, March 3, 2027');
     expect(said('closes_on', '2027-03-03', '2027-03-03')).toBe(
       'Wednesday, March 3, 2027 at 12:00 noon Central',
@@ -470,22 +477,22 @@ describe('the office facts', () => {
   it('says that no candidate is listed while filing is open or a vote is coming, never that nobody filed', () => {
     for (const filingStatus of ['dates_not_known', 'closed', 'no_election'] as const) {
       expect(facts({ filingStatus }).has('Candidates'), filingStatus).toBe(false);
+      expect(
+        fact('Candidates', { filingStatus, upcomingElections: [electionFixture] }),
+        filingStatus,
+      ).toBe('Candidates not listed yet');
     }
+    expect(fact('Candidates', { filingStatus: 'open' })).toBe('Candidates not listed yet');
+    // Nobody runs against a judge who stands for a retention vote.
+    const retention = { ...electionFixture, kind: 'retention' } as const;
+    expect(facts({ upcomingElections: [retention] }).has('Candidates')).toBe(false);
     // Somebody is on file, but the row cannot be read.
     expect(facts({ candidatesCount: 1, filingStatus: 'open' }).has('Candidates')).toBe(false);
   });
 
   it('names each candidate under the election they stand in', () => {
     const primary = {
-      expect(
-        fact('Candidates', { filingStatus, upcomingElections: [electionFixture] }),
-        filingStatus,
-      ).toBe('Candidates not listed yet');
       ...electionFixture,
-    expect(fact('Candidates', { filingStatus: 'open' })).toBe('Candidates not listed yet');
-    // Nobody runs against a judge who stands for a retention vote.
-    const retention = { ...electionFixture, kind: 'retention' } as const;
-    expect(facts({ upcomingElections: [retention] }).has('Candidates')).toBe(false);
       id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f98',
       electionDate: '2027-05-04',
       kind: 'primary',

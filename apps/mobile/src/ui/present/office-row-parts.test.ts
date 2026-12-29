@@ -79,6 +79,10 @@ function cardClosingState(of: OfficeSummary): ClosingInput['state'] {
   // A closing day reads the same whether filing is known to be open or not.
   const states: ClosingInput['state'][] = ['open', 'opens', 'closed', 'unknown', 'none'];
   const matches = states.filter((state) => {
+    // Closed can be said without a day.
+    if (state === 'closed' && line === closingLineText({ state, date: null, time: null }, t)) {
+      return true;
+    }
     const [head = ''] = closingLineText({ state, date: DATE, time: null }, t).split(DATE);
     return line.startsWith(head);
   });
@@ -377,10 +381,13 @@ describe('officeRowClosing', () => {
         now,
       ),
     ).toEqual({ state: 'closed', text: 'Closed Fri, Nov 6', flagLabel: null });
-    // No date to name: the line says so, whatever the status says.
+    // Closed with no date to name, and no date to name while it is not closed.
     expect(
       officeRowClosing(office({ filingStatus: 'closed', filingDeadline: null }), t, now),
-    ).toEqual({ state: 'unknown', text: 'Filing deadline not known yet', flagLabel: null });
+    ).toEqual({ state: 'closed', text: 'Filing closed', flagLabel: null });
+    expect(
+      officeRowClosing(office({ filingStatus: 'open', filingDeadline: null }), t, now),
+    ).toEqual({ state: 'unknown', text: 'Filing closes: date unavailable', flagLabel: null });
   });
 
   it('closing states', () => {
@@ -397,12 +404,12 @@ describe('officeRowClosing', () => {
     });
     expect(closing(OFFICE_FIXTURES.noDeadline)).toEqual({
       state: 'unknown',
-      text: 'Filing deadline not known yet',
+      text: 'Filing closes: date unavailable',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.allUnknown)).toEqual({
       state: 'unknown',
-      text: 'Filing deadline not known yet',
+      text: 'Filing closes: date unavailable',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.noElection)).toEqual({

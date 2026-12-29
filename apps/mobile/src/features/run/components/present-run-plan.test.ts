@@ -1,4 +1,4 @@
-import { createI18n, RUN_STEP_IDS } from '@citizenrun/shared';
+import { createI18n, RUN_STEP_IDS, trackDispute } from '@citizenrun/shared';
 import type {
   DeclarationDetail,
   FormView,
@@ -747,7 +747,7 @@ describe('the run plan presenters', () => {
     expect(planDeadline({ ...data, plan: planWith({ election: null }) })).toBeNull();
     const own = planDeadline(data);
     expect(own?.window.closesOn).toBe(data.plan.track?.closesOn);
-    expect(own?.conflict).toBe(data.plan.deadlineConflict);
+    expect(own?.dispute.closes).toBeNull();
     // With no track of its own the plan counts to the election's window.
     const headline = planDeadline({ ...data, plan: planWith({ track: null }) });
     expect(headline?.window.closesOn).toBe(data.plan.election?.filingDeadline?.date ?? null);

@@ -25,6 +25,7 @@ import {
   planFilingOpen,
   planPhase,
   stepBody,
+  datesDisputed,
   stepDateDisputed,
   stepDeadline,
   stepRuleUrl,
@@ -121,14 +122,20 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
     plan.filed ||
     data.saving === 'ballotLine' ||
     plan.election === null ||
-    plan.deadlineConflict !== null ||
+    datesDisputed(planDeadline(data)?.dispute) ||
     (phase !== 'open' && phase !== 'not_open_yet') ||
     !plan.ballotLineOptions.some((option) => option.line === plan.ballotLine && option.available)
   ) {
     return null;
   }
   const title = stepTitle(current.id, t, plan.ballotLine);
-  const deadline = stepDeadline(current, planFilingOpen(data, ctx.now), t, ctx);
+  const deadline = stepDeadline(
+    current,
+    planFilingOpen(data, ctx.now),
+    t,
+    ctx,
+    planDeadline(data)?.dispute,
+  );
   // The card under this one counts the days to the day filing closes: they are not counted twice.
   const closes = planDeadline(data)?.window.closesOn ?? null;
   const due =
@@ -192,9 +199,9 @@ export function StepsBlock(props: StepsProps): JSX.Element {
     .map((step, index) => ({ step, number: index + 1 }))
     .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
-  const conflict = data.plan.deadlineConflict;
+  const dispute = planDeadline(data)?.dispute ?? null;
   const filingOpen = planFilingOpen(data, ctx.now);
-  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx, conflict);
+  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx, dispute);
   const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
   const rule = shown === undefined ? null : stepRuleUrl(shown);
 
@@ -244,7 +251,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 data.onToggleStep(step.id, !step.done);
               }
             }}
-            deadline={stepDeadline(step, filingOpen, t, ctx, conflict)}
+            deadline={stepDeadline(step, filingOpen, t, ctx, dispute)}
             amount={amountOf(step, props)}
             href={null}
             onOpen={() => {
@@ -303,7 +310,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
               ctx={ctx}
               dateUnsure={
                 shown.deadlineSource !== null &&
-                (shown.deadline === null || stepDateDisputed(shown, conflict))
+                (shown.deadline === null || stepDateDisputed(shown, dispute))
               }
               onFill={(formId) => {
                 // One sheet at a time: this one closes before the form sheet opens.

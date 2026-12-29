@@ -10,6 +10,7 @@ import {
   formatMoney,
   formatNumber,
   partyLabel,
+  standingWindow,
 } from '@citizenrun/shared';
 import type {
   BallotLine,
@@ -19,6 +20,7 @@ import type {
   RunPlan,
   RunPlanStep,
   TFunction,
+  WindowDispute,
 } from '@citizenrun/shared';
 
 import { calendarEventKey } from '@/features/run/view-models/calendar-event-key';
@@ -138,12 +140,24 @@ export function stepBody(stepId: string, t: TFunction, line: BallotLine | null =
   }
 }
 
+/** Whether sources give two values for any day of the plan's own window: what to do next is then not sure. */
+export function datesDisputed(dispute: WindowDispute | undefined): boolean {
+  return dispute !== undefined && (dispute.opens || dispute.petition || dispute.closes !== null);
+}
+
 /** Whether sources give two values for the date a step is due by: it is then not one to act on. */
-export function stepDateDisputed(
-  step: RunPlanStep,
-  conflict: RunPlan['deadlineConflict'],
-): boolean {
-  return conflict?.some((entry) => entry.field === step.deadlineSource?.field) === true;
+export function stepDateDisputed(step: RunPlanStep, dispute: WindowDispute | null): boolean {
+  switch (step.deadlineSource?.field) {
+    case 'opens_on':
+      return dispute?.opens === true;
+    case 'closes_on':
+      return (dispute?.closes ?? null) !== null;
+    case 'petition_opens':
+    case 'petition_due':
+      return dispute?.petition === true;
+    default:
+      return false;
+  }
 }
 
 /**
@@ -156,15 +170,19 @@ export function stepDeadline(
   filingOpen: boolean,
   t: TFunction,
   ctx: PresentCtx,
-  conflict: RunPlan['deadlineConflict'] = null,
+  dispute: WindowDispute | null = null,
 ): ChecklistStepProps['deadline'] {
   if (step.deadlineSource === null) {
     return null;
   }
-  const { deadline } = step;
-  if (deadline === null || stepDateDisputed(step, conflict)) {
+  if (step.deadline === null || stepDateDisputed(step, dispute)) {
     return { text: t('common:dateUnavailable'), flagLabel: null };
   }
+  // An hour two sources give differently is left out, as an hour nobody states is.
+  const deadline =
+    dispute?.hour === true && step.deadlineSource.field === 'closes_on'
+      ? { ...step.deadline, time: null }
+      : step.deadline;
   const date = deadlineDate(deadline.date, deadline.timezone, ctx);
   const window = {
     opensOn: null,
@@ -509,33 +527,29 @@ export function toFillValues(
 }
 
 /**
- * The filing window the plan counts to, with any conflict: the line's own track, else the election's
+ * The filing window the plan counts to, with what its sources differ on: the line's own track, else the election's
  * headline window. Null with no next election known.
  */
 export function planDeadline(
   data: Pick<PlanData, 'declaration' | 'plan'>,
-): Pick<DeadlineInput, 'window' | 'conflict'> | null {
+): Pick<DeadlineInput, 'window' | 'dispute'> | null {
   const { declaration, plan } = data;
   if (plan.election === null) {
     return null;
   }
-  if (plan.track !== null) {
-    return {
-      ...deadlineInputOfTrack(plan.track),
-      conflict: plan.deadlineConflict,
-    };
-  }
-  return {
-    ...deadlineInputOfElection(plan.election, declaration.office),
-    conflict: plan.deadlineConflict,
-  };
+  return plan.track === null
+    ? deadlineInputOfElection(
+        { ...plan.election, deadlineConflict: plan.deadlineConflict },
+        declaration.office,
+      )
+    : deadlineInputOfTrack(plan.track, plan.deadlineConflict);
 }
 
 /** Every day of the plan that can pass while it is open: the filing window's and each step's. */
 export function planWindows(data: Pick<PlanData, 'declaration' | 'plan'>): FilingWindowInput[] {
   const deadline = planDeadline(data);
   return [
-    ...(deadline === null ? [] : [deadline.window]),
+    ...(deadline === null ? [] : [standingWindow(deadline.window, deadline.dispute)]),
     ...data.plan.steps.flatMap((step) =>
       step.deadline === null
         ? []
@@ -557,7 +571,8 @@ export function planPhase(
   now: Date,
 ): RunPlan['phase'] {
   const deadline = planDeadline(data);
-  return deadline !== null && filingStanding(deadline.window, now).state === 'closed'
+  return deadline !== null &&
+    filingStanding(standingWindow(deadline.window, deadline.dispute), now).state === 'closed'
     ? 'closed'
     : data.plan.phase;
 }
@@ -565,7 +580,10 @@ export function planPhase(
 /** Whether filing is open on the plan's line: only then are days to file counted. */
 export function planFilingOpen(data: Pick<PlanData, 'declaration' | 'plan'>, now: Date): boolean {
   const deadline = planDeadline(data);
-  return deadline !== null && filingStanding(deadline.window, now).state === 'open';
+  return (
+    deadline !== null &&
+    filingStanding(standingWindow(deadline.window, deadline.dispute), now).state === 'open'
+  );
 }
 
 export type TrackFact = { key: string; label: string; value: string };

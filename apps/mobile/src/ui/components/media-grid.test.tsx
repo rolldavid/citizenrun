@@ -544,7 +544,7 @@ describe('MediaGrid', () => {
     const narrow = draw(STATES.allUnknown, 359);
     for (const cell of cellsOf(narrow, STATES.allUnknown)) {
       expect(within(cell).getByText('Fixture Alder, ZZ · pay not known yet')).toBeDefined();
-      expect(within(cell).getByText('Filing deadline not known yet')).toBeDefined();
+      expect(within(cell).getByText('Filing closes: date unavailable')).toBeDefined();
     }
   });
 

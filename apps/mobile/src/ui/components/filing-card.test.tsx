@@ -167,7 +167,7 @@ describe('FilingCard', () => {
     expect(STATES.unknown).toMatchObject({
       ease: { score: null, phrase: null },
       impact: { score: null, phrase: null },
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       source: { confidence: 'low' },
     });
     expect(PREVIEW).toEqual({});

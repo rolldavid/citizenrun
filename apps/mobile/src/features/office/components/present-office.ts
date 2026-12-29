@@ -7,7 +7,6 @@ import {
   capitalized,
   comingVoteLine,
   contactLinkLabel,
-  disputedWindow,
   filingStanding,
   filledAt,
   firstSentence,
@@ -23,6 +22,7 @@ import {
   partyLabel,
   payMinimum,
   roundDiv,
+  standingWindow,
   statesTermEnd,
   termHasRun,
   sentOrNull,
@@ -283,8 +283,8 @@ export type NextDate = {
 
 /**
  * The one date a person needs next (D-1175): the day filing closes while it can still be filed, or
- * the day it opens, and after that the next vote. A closing date whose sources differ is never said:
- * the vote takes its place, or the words that the date is not known. Null where there is no date.
+ * the day it opens, and after that the next vote. Where sources differ on the closing day, that the
+ * date is unavailable, with the vote under it. Null where there is no date.
  */
 export function presentNextDate(
   office: OfficeDetail,
@@ -296,11 +296,9 @@ export function presentNextDate(
   }
   const [vote] = officeComingVotes(office, ctx.now);
   const { days, state, date, time } = closingOf(office, t, ctx);
+  const voteLine = vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium');
   if (date !== null && (state === 'open' || state === 'closes' || state === 'opens')) {
-    const parts = [
-      time,
-      vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium'),
-    ].filter((part): part is string => part !== null);
+    const parts = [time, voteLine].filter((part): part is string => part !== null);
     return {
       label: state === 'opens' ? t('office:now.opens') : t('office:now.closes'),
       value: t('office:track.day', { date }),
@@ -309,21 +307,26 @@ export function presentNextDate(
       testID: OFFICE_TEST_IDS.nextDate,
     };
   }
+  if (state === 'disputed') {
+    return {
+      label: t('office:now.closes'),
+      value: t('common:dateUnavailable'),
+      line: voteLine,
+      daysLeft: null,
+      testID: OFFICE_TEST_IDS.nextDate,
+    };
+  }
   if (vote !== undefined) {
     return {
       label: comingVoteKind(vote, t),
       value: comingVoteDay(vote, t, ctx.locale, 'weekday'),
       // Why nobody can file for it any more.
-      line: state === 'closed' && date !== null ? t('common:ui.closing.closed', { date }) : null,
-      daysLeft: null,
-      testID: OFFICE_TEST_IDS.nextDate,
-    };
-  }
-  if (state === 'disputed') {
-    return {
-      label: t('office:now.closes'),
-      value: t('common:dateUnavailable'),
-      line: null,
+      line:
+        state !== 'closed'
+          ? null
+          : date === null
+            ? t('common:ui.closingRow.closedNoDay')
+            : t('common:ui.closing.closed', { date }),
       daysLeft: null,
       testID: OFFICE_TEST_IDS.nextDate,
     };
@@ -385,10 +388,10 @@ export function presentOpenSeat(
   t: TFunction,
   locale: string,
 ): OpenSeat | null {
+  const testID = OFFICE_TEST_IDS.openSeat;
   const [unnamed] =
     office.seats === 1 && officeholders.length === 0 && sentOrNull(office.endedOn) === null
       ? unnamedSeatLines(office, t, locale)
-  const testID = OFFICE_TEST_IDS.openSeat;
       : [];
   if (office.openSeat === 'vacant') {
     const { line1, line2 } = openSeatLines(t);
@@ -801,6 +804,8 @@ export type AboutProps = {
   filled: string | null;
   /** The pay and the term, as far as they are known. */
   facts: Fact[];
+  /** Who may vote, where that is not everybody; null elsewhere. */
+  members: string | null;
 };
 
 /** Below the first view: one sentence of what the office does, then its pay and its term. */
@@ -820,6 +825,7 @@ export function presentAbout(
   return {
     description: description ?? null,
     filled,
+    members: presentMembersLine(office, t),
     facts: [presentPayFact(office, t, ctx, depth), termFact(office, depth, t)].filter(
       (each): each is Fact => each !== null,
     ),
@@ -843,8 +849,6 @@ export function presentPay(
   const unpaid = office.payKind === 'none';
   const rows: Fact[] = [];
   /** `from`: the fields the value stands on; it is drawn where the sources of each agree. */
-  /** Who may vote, where that is not everybody; null elsewhere. */
-  members: string | null;
   const add = (
     field: string,
     value: DisplayValue,
@@ -864,7 +868,6 @@ export function presentPay(
       },
       ['payMaxCents'],
       t('office:pay.max'),
-    members: presentMembersLine(office, t),
     );
   }
   if (office.fullTime === true) {
@@ -941,6 +944,7 @@ export function presentControls(office: OfficeDetail, t: TFunction): PowerRow[] 
   return office.powers.map((power) => ({
     key: power.powerId,
     title: power.name,
+    share: shareText(power.relevance, t),
     description: power.description,
     testID: `${OFFICE_TEST_IDS.power}-${power.powerId}`,
   }));
@@ -983,7 +987,6 @@ export function presentBudget(
         label: budgetLabel(depth.budget.year, depth.budget.basis, t),
         value,
         testID: `${OFFICE_TEST_IDS.field}-budget`,
-    share: shareText(power.relevance, t),
       };
 }
 
@@ -1481,33 +1484,34 @@ const NO_CLOSING: Closing = { state: 'none', days: null, date: null, time: null 
 function closingOf(office: OfficeDetail, t: TFunction, ctx: CardContext): Closing {
   const election = office.nextElectionDetail;
   if (election === null || office.filingStatus === 'no_election') {
-    return NO_CLOSING;
+    // Closed for an election to come, with no day to say it of.
+    return office.filingStatus === 'closed' ? { ...NO_CLOSING, state: 'closed' } : NO_CLOSING;
   }
-  const { window, conflict } = deadlineInputOfElection(election, office);
+  const { window, dispute } = deadlineInputOfElection(election, office);
   // The office can have closed since its answer was read, and the election's own status not know it.
   const status = office.filingStatus === 'closed' ? 'closed' : window.status;
-  const standing = filingStanding({ ...window, status }, ctx.now);
+  // Closed only once the last day a source gives has passed.
+  const standing = filingStanding({ ...standingWindow(window, dispute), status }, ctx.now);
   if (window.closesOn === null || standing.state === 'none' || standing.state === 'unknown') {
     return NO_CLOSING;
   }
-  const disputed = disputedWindow(conflict);
   if (standing.state === 'closed') {
-    const date = disputed.closes ? null : deadlineDate(window.closesOn, window.zone, ctx);
+    const date = dispute.closes !== null ? null : deadlineDate(window.closesOn, window.zone, ctx);
     return { ...NO_CLOSING, state: 'closed', date };
   }
   if (standing.state === 'opens') {
-    const opensOn = disputed.opens ? null : window.opensOn;
+    const opensOn = dispute.opens ? null : window.opensOn;
     return {
       ...NO_CLOSING,
       state: 'opens',
       date: opensOn === null ? null : deadlineDate(opensOn, window.zone, ctx),
     };
   }
-  if (disputed.closes) {
+  if (dispute.closes !== null) {
     return { ...NO_CLOSING, state: 'disputed' };
   }
   const time =
-    disputed.hour || window.closesTime === null
+    dispute.hour || window.closesTime === null
       ? null
       : formatLocalTime(window.closesTime, window.zone, t);
   let days: DaysLeft | null = null;

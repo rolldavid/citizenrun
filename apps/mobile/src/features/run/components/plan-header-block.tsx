@@ -1,4 +1,4 @@
-import { filledAt, formatDate, sentOrNull } from '@citizenrun/shared';
+import { filledAt, formatDate, sentOrNull, sureWindow, trackDispute } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -64,7 +64,15 @@ export function PlanHeaderBlock({
   // The steps name the office to file with; it stands here only where the date is to be asked for.
   const electionOffice =
     block?.state === 'unknown' ? presentElectionOffice(plan.electionOffice, t) : null;
-  const track = plan.incumbentTrack === null ? [] : presentTrackFacts(plan.incumbentTrack, t, ctx);
+  const { incumbentTrack: own } = plan;
+  const track =
+    own === null
+      ? []
+      : presentTrackFacts(
+          { ...own, ...sureWindow(own, trackDispute(own, plan.deadlineConflict)) },
+          t,
+          ctx,
+        );
   const notices: { key: string; kind: 'info' | 'warning'; text: string }[] = [];
   if (ended) {
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });

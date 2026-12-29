@@ -246,7 +246,7 @@ describe('OfficeCard', () => {
     expect(STATES.president).toMatchObject({
       header: { illustration: 'us-president' },
       href: '/office/fixture-president',
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       costLine: null,
     });
     expect(STATES.president.altText).toContain('President, Fixture Nation, US.');
@@ -289,7 +289,7 @@ describe('OfficeCard', () => {
     });
     expect(STATES.unknown).toMatchObject({
       altText: FIXTURE_ALT_TEXT.allUnknown,
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       costLine: null,
       source: { confidence: 'low', text: 'Low confidence · Sources' },
     });

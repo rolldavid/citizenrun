@@ -23,6 +23,7 @@ import type {
   PayMaxPeriod,
   PayPeriod,
   WindowConflicts,
+  WindowTrack,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { createFlagReader } from '../flags.ts';
@@ -84,6 +85,21 @@ export function activePeople(p: PeopleTable): SQL {
     and not ${personTakenDown(sql`${p.id}`)})`;
 }
 
+/**
+ * The dates of the filing tracks of the election on row `e`, by which a dispute is told to be about
+ * the main day or not; null where its sources agree, which reads no track.
+ */
+export function windowTracksSql(e: string): SQL {
+  const row = sql.raw(e);
+  // index: filing_tracks_track_key
+  return sql`case when ${row}.deadline_conflict is not null then (
+    select jsonb_agg(jsonb_build_object('track', wt.track, 'opensOn', wt.opens_on,
+                                        'closesOn', wt.closes_on,
+                                        'closesTime', to_char(wt.closes_time, 'HH24:MI'),
+                                        'petitionDue', wt.petition_due) order by wt.track)
+    from filing_tracks wt where wt.election_id = ${row}.id) end`;
+}
+
 // ---------------------------------------------------------------------------------------------------
 // L-office-summary
 
@@ -99,6 +115,8 @@ export type OfficeElectionCandidateRow = {
   filing_deadline_time: string | null;
   /** What the election's sources disagree on, as stored. */
   deadline_conflict: WindowConflicts;
+  /** The dates of the election's tracks (windowTracksSql); null where its sources agree. */
+  window_tracks: WindowTrack[] | null;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
   /** The headline track's opens_on; null with no headline track. */
@@ -593,12 +611,14 @@ export async function officeSummaryRows(
   // election after its last day is one of its own.
   const governmentEndedOn = governmentEndedOnSql('j', officeToday);
   const stands = sql`(${governmentEndedOn}) is null`;
-  // The Pago Pago date keeps every deadline still open somewhere; the exact test is
-  // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
+  // The Pago Pago date keeps every deadline still open somewhere, and a day its sources differ on may
+  // be a later one; the exact test is pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).
   const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff', 'retention')
       and ${electionStandsSql('e', 'j')}
-      and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
+      and (e.filing_deadline >= ${today}
+           or ((e.filing_deadline is null or e.deadline_conflict is not null)
+               and e.election_date > ${today}))`;
   // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
   // index: declarations_one_open
   const viewerDeclaration =
@@ -770,6 +790,7 @@ export async function officeSummaryRows(
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
                    'deadline_conflict', c.deadline_conflict,
+                   'window_tracks', ${windowTracksSql('c')},
                    'proof', hp.proof,
                    'headline_opens_on', hp.opens_on,
                    'headline_opening_not_set', hp.opening_not_set,

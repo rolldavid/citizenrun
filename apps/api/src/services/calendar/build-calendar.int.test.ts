@@ -361,13 +361,18 @@ describe('buildCalendarBody', () => {
         .filter((line) => line.startsWith('UID:'))
         .map((line) => line.slice(`UID:${declaration.id}-`.length).split('@')[0]);
     expect(await uids()).toContain('deadline');
-    await db.execute(
-      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
-              'track', 'nonpartisan', 'field', 'closes_on',
-              'computed', jsonb_build_object('value', '2027-03-05', 'rule_citation', 'Fixture Code 1-2'),
-              'scraped', jsonb_build_object('value', '2027-03-08')))
-          where id = (select election_id from filing_tracks where id = ${trackId}::uuid)`,
-    );
+    const dispute = (track: string) =>
+      db.execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'track', ${track}::text, 'field', 'closes_on',
+                'computed', jsonb_build_object('value', '2027-03-05', 'rule_citation', 'Fixture Code 1-2'),
+                'scraped', jsonb_build_object('value', '2027-03-08')))
+            where id = (select election_id from filing_tracks where id = ${trackId}::uuid)`,
+      );
+    // A dispute about another track takes no entry away.
+    await dispute('write_in');
+    expect(await uids()).toContain('deadline');
+    await dispute('nonpartisan');
     const kinds = await uids();
     expect(kinds).not.toContain('deadline');
     expect(kinds).toEqual(expect.arrayContaining(['opens', 'petition', 'election']));

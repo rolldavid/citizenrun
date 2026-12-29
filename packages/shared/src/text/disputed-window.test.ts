@@ -1,73 +1,148 @@
 import { describe, expect, it } from 'vitest';
-import type { ElectionView } from '../schemas/civic.ts';
-import { disputedWindow, sureWindow } from './disputed-window.ts';
+import {
+  electionWindow,
+  headlineDispute,
+  standingWindow,
+  sureWindow,
+  trackDispute,
+} from './disputed-window.ts';
 
-type Conflict = NonNullable<ElectionView['deadlineConflict']>[number];
-
-const conflict = (field: string, computed: string | null, scraped: string | null) => {
-  const claim = (value: string | null) => ({
-    value,
-    sourceUrl: null,
-    checkedAt: '2026-11-15T09:00:00.000Z',
-  });
-  return { field, computed: claim(computed), scraped: claim(scraped) } as unknown as Conflict;
+const claim = (value: string | null) => ({ value });
+const conflict = (
+  track: string,
+  field: string,
+  computed: string | null,
+  scraped: string | null,
+) => ({
+  track,
+  field,
+  computed: claim(computed),
+  scraped: claim(scraped),
+});
+const CALM = { opens: false, hour: false, petition: false, closes: null, lastHour: null };
+const WINDOW = {
+  opensOn: '2027-01-04',
+  closesOn: '2027-03-03',
+  closesTime: '17:00',
 };
-const CALM = { opens: false, closes: false, hour: false, petition: false };
+const track = (kind: string, dates: Partial<typeof WINDOW> & { petitionDue?: string } = {}) => ({
+  ...WINDOW,
+  track: kind,
+  ...dates,
+});
+const DAYS = { first: '2027-03-01', last: '2027-03-05' };
 
-describe('disputedWindow', () => {
-  it('names the parts of a filing window that two sources state differently', () => {
-    expect(disputedWindow([conflict('opens_on', '2027-01-04', '2027-01-05')])).toEqual({
-      ...CALM,
-      opens: true,
+describe('trackDispute', () => {
+  const own = track('nonpartisan');
+
+  it('names the parts of a window that two sources give differently', () => {
+    const of = (field: string, a: string, b: string) =>
+      trackDispute(own, [conflict('nonpartisan', field, a, b)]);
+    expect(of('opens_on', '2027-01-04', '2027-01-05')).toEqual({ ...CALM, opens: true });
+    expect(of('petition_due', '2027-02-01', '2027-02-03')).toEqual({ ...CALM, petition: true });
+    expect(of('closes_time', '12:00', '17:00')).toEqual({ ...CALM, hour: true, lastHour: '17:00' });
+    // The first and the last of every day a source gives, the stored one among them.
+    expect(of('closes_on', '2027-03-05', '2027-03-01')).toEqual({ ...CALM, closes: DAYS });
+    expect(of('closes_on', '2027-03-04', '2027-03-05').closes).toEqual({
+      first: '2027-03-03',
+      last: '2027-03-05',
     });
-    expect(disputedWindow([conflict('closes_on', '2027-03-03', '2027-03-05')])).toEqual({
-      ...CALM,
-      closes: true,
-    });
-    expect(disputedWindow([conflict('closes_time', '12:00', '17:00')])).toEqual({
-      ...CALM,
+    // A field this build does not know is taken as the closing day.
+    expect(of('something_new', '2027-03-01', '2027-03-05').closes).toEqual(DAYS);
+  });
+
+  it('knows nothing of a dispute about another track', () => {
+    const writeIn = [conflict('write_in', 'closes_on', '2027-03-01', '2027-03-05')];
+    expect(trackDispute(own, writeIn)).toEqual(CALM);
+    expect(trackDispute(track('write_in'), writeIn).closes).toEqual(DAYS);
+    // An entry that names no track counts for every one.
+    const [{ field, computed, scraped }] = writeIn as [(typeof writeIn)[number]];
+    expect(trackDispute(own, [{ field, computed, scraped }]).closes).toEqual(DAYS);
+  });
+
+  it('finds none where the values agree, one of them is missing or there is no entry', () => {
+    const about = (a: string | null, b: string | null) =>
+      trackDispute(own, [conflict('nonpartisan', 'closes_on', a, b)]);
+    expect(trackDispute(own, null)).toEqual(CALM);
+    expect(about('2027-03-03', '2027-03-03')).toEqual(CALM);
+    expect(about(null, '2027-03-05')).toEqual(CALM);
+    expect(trackDispute(own, [{ field: 'closes_on', computed: null }])).toEqual(CALM);
+  });
+});
+
+describe('headlineDispute', () => {
+  const closing = (kind: string) => conflict(kind, 'closes_on', '2027-03-01', '2027-03-05');
+
+  it('leaves the main day alone while one track that closes on it is sure of it', () => {
+    const tracks = [track('nonpartisan'), track('write_in')];
+    expect(headlineDispute(WINDOW, tracks, [closing('write_in')])).toEqual(CALM);
+    expect(
+      headlineDispute(WINDOW, tracks, [closing('write_in'), closing('nonpartisan')]).closes,
+    ).toEqual(DAYS);
+  });
+
+  it('leaves it alone where the disputed track closes on another day', () => {
+    const tracks = [track('nonpartisan'), track('write_in', { closesOn: '2027-04-01' })];
+    expect(headlineDispute(WINDOW, tracks, [closing('write_in')])).toEqual(CALM);
+    expect(headlineDispute(WINDOW, tracks, [closing('nonpartisan')]).closes).toEqual(DAYS);
+  });
+
+  it('takes the hour, the opening and the petition from the tracks that give them', () => {
+    const tracks = [
+      track('nonpartisan', { petitionDue: '2027-02-01' }),
+      track('incumbent', { closesTime: '12:00' }),
+    ];
+    const main = { ...WINDOW, petitionDue: '2027-02-01' };
+    const of = (kind: string, field: string, a: string, b: string) =>
+      headlineDispute(main, tracks, [conflict(kind, field, a, b)]);
+    expect(of('nonpartisan', 'closes_time', '12:00', '17:00').hour).toBe(true);
+    expect(of('incumbent', 'closes_time', '12:00', '17:00').hour).toBe(false);
+    expect(of('nonpartisan', 'opens_on', '2027-01-04', '2027-01-05').opens).toBe(false);
+    expect(of('nonpartisan', 'petition_due', '2027-02-01', '2027-02-03').petition).toBe(true);
+    // The other track is sure of the day, but the hour was given for the disputed one alone.
+    expect(headlineDispute(main, tracks, [closing('nonpartisan')])).toMatchObject({
+      closes: null,
       hour: true,
     });
   });
 
-  it('takes a field it does not know as the closing day', () => {
-    expect(disputedWindow([conflict('something_new', 'a', 'b')]).closes).toBe(true);
+  it('counts every entry where the tracks are not known', () => {
+    expect(headlineDispute(WINDOW, [], [closing('write_in')]).closes).toEqual(DAYS);
   });
 
-  it('finds no dispute where the values agree, one of them is missing or there is none', () => {
-    expect(disputedWindow(null)).toEqual(CALM);
-    expect(disputedWindow([conflict('closes_on', '2027-03-03', '2027-03-03')])).toEqual(CALM);
-    expect(disputedWindow([conflict('closes_on', null, '2027-03-05')])).toEqual(CALM);
+  it('reads an election as it is sent', () => {
+    const election = {
+      filingOpens: WINDOW.opensOn,
+      filingDeadline: { date: WINDOW.closesOn, time: WINDOW.closesTime },
+      petitionDue: null,
+      tracks: [track('nonpartisan'), track('write_in')],
+      deadlineConflict: [closing('write_in')],
+    };
+    expect(electionWindow(election)).toEqual({ ...WINDOW, dispute: CALM });
   });
 });
 
-describe('sureWindow', () => {
-  const WINDOW = { opensOn: '2027-01-04', closesOn: '2027-03-03', closesTime: '17:00', zone: null };
-
-  it('leaves out each part two sources state differently, and the hour with its day', () => {
-    expect(sureWindow(WINDOW, [conflict('closes_on', '2027-03-03', '2027-03-05')])).toEqual({
+describe('what is said of a disputed window, and what it is called closed by', () => {
+  it('leaves out each disputed part, and the hour with its day', () => {
+    expect(sureWindow(WINDOW, { ...CALM, closes: DAYS })).toEqual({
       ...WINDOW,
       closesOn: null,
       closesTime: null,
     });
-    expect(sureWindow(WINDOW, [conflict('closes_time', '12:00', '17:00')])).toEqual({
+    expect(sureWindow(WINDOW, { ...CALM, hour: true })).toEqual({ ...WINDOW, closesTime: null });
+    expect(sureWindow(WINDOW, { ...CALM, opens: true })).toEqual({ ...WINDOW, opensOn: null });
+    expect(sureWindow(WINDOW, { ...CALM, petition: true })).toEqual(WINDOW);
+  });
+
+  it('stands open until the last day or the last hour a source gives', () => {
+    expect(standingWindow(WINDOW, { ...CALM, closes: DAYS })).toEqual({
       ...WINDOW,
+      closesOn: '2027-03-05',
       closesTime: null,
     });
-    expect(sureWindow(WINDOW, [conflict('opens_on', '2027-01-04', '2027-01-05')])).toEqual({
-      ...WINDOW,
-      opensOn: null,
-    });
-  });
-
-  it('a petition date in dispute takes nothing from the days to file', () => {
-    const petition = [conflict('petition_due', '2027-02-01', '2027-02-03')];
-    expect(disputedWindow(petition)).toEqual({ ...CALM, petition: true });
-    expect(sureWindow(WINDOW, petition)).toEqual(WINDOW);
-  });
-
-  it('keeps a window nobody disputes, and reads a stored entry with a part missing', () => {
-    expect(sureWindow(WINDOW, null)).toEqual(WINDOW);
-    expect(sureWindow(WINDOW, [{ field: 'closes_on', computed: null }])).toEqual(WINDOW);
+    expect(standingWindow(WINDOW, { ...CALM, hour: true, lastHour: '18:00' }).closesTime).toBe(
+      '18:00',
+    );
+    expect(standingWindow(WINDOW, CALM)).toEqual(WINDOW);
   });
 });

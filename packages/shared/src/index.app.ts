@@ -29,7 +29,13 @@ export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
 export { deadlineFlag, deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
-export { disputedWindow, sureWindow } from './text/disputed-window.ts';
+export {
+  electionWindow,
+  headlineDispute,
+  standingWindow,
+  sureWindow,
+  trackDispute,
+} from './text/disputed-window.ts';
 export { districtTitle } from './text/district-title.ts';
 export { filledAt } from './text/filled-at.ts';
 export { issuesOnFile } from './text/issues-on-file.ts';
@@ -46,7 +52,7 @@ export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-
 export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';
-export type { DisputedWindow, WindowConflicts } from './text/disputed-window.ts';
+export type { WindowConflicts, WindowDispute, WindowTrack } from './text/disputed-window.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import

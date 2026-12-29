@@ -118,8 +118,11 @@ export function presentItemReason(item: FeedItem, t: TFunction, ctx: CardContext
   if (item.type === 'confirm_districts') return t('feed:why.confirmLocation');
   if (item.type === 'deadline' && item.reason.labelKey === 'feed:why.deadline') {
     const due = item.election.filingDeadline;
-    if (due === null) return t('common:ui.closing.unknown');
-    if (filingStanding(electionWindow(item), ctx.now).state === 'closed') {
+    const isClosed = filingStanding(electionWindow(item), ctx.now).state === 'closed';
+    if (due === null) {
+      return isClosed ? t('common:ui.closing.closedNoDay') : t('common:ui.closing.unknown');
+    }
+    if (isClosed) {
       return t('common:ui.closing.closed', {
         date: deadlineDate(due.date, due.timezone ?? item.office.jurisdiction.timezone, ctx),
       });

@@ -725,7 +725,9 @@ describe('OwnProfileScreenView', () => {
     ).toHaveLength(7);
     expect(seven.querySelectorAll('svg text')).toHaveLength(0);
     // The last words of a line are kept together by a space that does not break.
-    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain('Filing deadline not known yet');
+    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain(
+      'Filing closes: date unavailable',
+    );
   });
 
   it('bookmarks as thumbnails on a wide grid', () => {

@@ -398,7 +398,7 @@ describe('SpotlightCarousel', () => {
     expect(STATES.officeUnknown.pages[1]?.office).toMatchObject({
       ease: { score: null, phrase: null },
       impact: { score: null, phrase: null },
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       costLine: null,
       source: { confidence: 'low' },
     });
@@ -533,7 +533,7 @@ describe('SpotlightCarousel', () => {
         ).toBeTruthy();
       }
       const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
-        'Filing deadline not known yet. Confirm with your election office.',
+        'Filing closes: date unavailable.',
       );
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');

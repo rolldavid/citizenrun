@@ -160,7 +160,9 @@ describe('presentLandingCard', () => {
       'Filing closes today, hour not known',
     );
     const unknown = { filingDeadline: null, filingStatus: 'dates_not_known' } as const;
-    expect(presentLandingCard({ ...TREASURER, ...unknown }, t, ctx).line).toMatch(/not known yet/);
+    expect(presentLandingCard({ ...TREASURER, ...unknown }, t, ctx).line).toMatch(
+      /date unavailable/u,
+    );
   });
 
   it('draws the run-against canvas with no photo and no sticker, named by its alt text', () => {

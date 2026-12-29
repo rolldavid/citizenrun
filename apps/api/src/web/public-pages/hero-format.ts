@@ -7,7 +7,7 @@ import {
   comingVotesOf,
   contactLinkLabel,
   dealLine,
-  disputedWindow,
+  electionWindow,
   filledAt,
   formatDate,
   formatLocalTime,
@@ -185,16 +185,18 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
 /**
  * The day filing closes, by the decision every row and card of the app takes: before filing opens also
  * the day it does, and once it has closed that it has, or why no one files. No row where the day is
- * not known or its sources differ on it; an hour or an opening they differ on is left out. No day is
- * counted.
+ * not known. Where its sources differ on it, that the date is unavailable, until the last of their
+ * days has passed; an hour or an opening they differ on is left out. No day is counted.
  */
 function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factDeadline');
-  const deadline = detail.filingDeadline;
-  const disputed = disputedWindow(detail.nextElectionDetail?.deadlineConflict ?? null);
-  if (disputed.closes) {
-    return [];
+  const election = detail.nextElectionDetail;
+  const disputed = election === null ? null : electionWindow(election).dispute;
+  const daysDiffer = (disputed?.closes ?? null) !== null;
+  if (daysDiffer && detail.filingStatus !== 'closed') {
+    return [{ term, definition: escapeHtml(t('common:dateUnavailable')) }];
   }
+  const deadline = daysDiffer ? null : detail.filingDeadline;
   if (deadline === null) {
     const why =
       noDeadlineText(detail, t) ??
@@ -203,14 +205,14 @@ function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact
   }
   const date = formatDate(deadline.date, LOCALE, 'weekday');
   const when =
-    deadline.time === null || disputed.hour
+    deadline.time === null || disputed?.hour === true
       ? date
       : t('office:publicPage.deadlineAt', {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),
         });
   const standing = officeFilingStanding(detail, now);
-  const opens = disputed.opens ? null : detail.filingOpens;
+  const opens = disputed?.opens === true ? null : detail.filingOpens;
   const said =
     standing.state === 'closed'
       ? t('common:ui.closing.closed', { date })
@@ -312,11 +314,11 @@ function holdersFact(
     if (parts.length === 0 && detail.openSeat === 'vacant') {
       parts.push(t('office:unnamed.vacant'));
     }
-  }
-  return parts.length === 0 ? [] : [{ term, definition: escapeHtml(parts.join(', ')) }];
     if (parts.length === 0 && detail.retiredAt === null && detail.featuredOfficeholder === null) {
       parts.push(t('office:unnamed.notListed'));
     }
+  }
+  return parts.length === 0 ? [] : [{ term, definition: escapeHtml(parts.join(', ')) }];
 }
 
 /**
@@ -424,9 +426,9 @@ function candidatesFact(
   detail: OfficeDetail,
   candidates: readonly CandidacyView[],
   t: TFunction,
+  now: Date,
 ): OfficeFact[] {
   const term = t('office:publicPage.factCandidates');
-  now: Date,
   const total = Math.max(detail.candidatesCount, candidates.length);
   if (candidates.length === 0) {
     return total === 0 && candidatesExpected(detail, now)

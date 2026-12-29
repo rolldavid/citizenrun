@@ -73,9 +73,9 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
   },
   noDeadline: {
     altText:
-      'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing deadline not known yet.',
+      'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing closes: date unavailable.',
     title: 'City Council, Ward 3',
-    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'Filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'Filing closes: date unavailable'],
   },
   estimate: {
     altText:
@@ -85,9 +85,9 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
   },
   allUnknown: {
     altText:
-      'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
+      'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing closes: date unavailable.',
     title: 'School Board',
-    lines: ['Fixture Alder, ZZ · pay not known yet', 'Filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ · pay not known yet', 'Filing closes: date unavailable'],
   },
 };
 

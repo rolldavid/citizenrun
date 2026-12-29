@@ -168,7 +168,7 @@ describe('the one date to come', () => {
       filingDeadline: null,
       filingStatus: 'closed',
     });
-    expect(presentNextDate(closed, t, ctx)).toMatchObject(votes);
+    expect(presentNextDate(closed, t, ctx)).toMatchObject({ ...votes, line: 'Filing closed' });
   });
 
   it('is the first of several votes', () => {
@@ -236,11 +236,53 @@ describe('the one date to come', () => {
 
   it('says that a closing day two sources differ on is unavailable, with the vote under it', () => {
     const { office } = dataOf(fixtures.officeDeadlineConflict);
-    const drawn = presentNextDate(office, t, ctx);
-    expect(drawn?.label).not.toBe('Filing closes');
+    expect(presentNextDate(office, t, ctx)).toMatchObject({
+      label: 'Filing closes',
+      value: 'Date unavailable',
+      line: expect.stringMatching(/, \w{3} \d{1,2}, 20\d\d$/u) as unknown,
+      daysLeft: null,
+    });
     expect(
       presentNextDate({ ...office, upcomingElections: [], nextElection: null }, t, ctx),
-    ).toMatchObject({ label: 'Filing closes', value: 'Date unavailable', daysLeft: null });
+    ).toMatchObject({ label: 'Filing closes', value: 'Date unavailable', line: null });
+  });
+
+  it('calls a disputed filing closed only once the later day has passed, and names no day', () => {
+    const { office } = dataOf(fixtures.officeDeadlineConflict);
+    const at = (now: string) => presentNextDate(office, t, { ...ctx, now: new Date(now) });
+    // The sources give November 27 and November 30.
+    expect(at('2026-11-29T17:00:00.000Z')).toMatchObject({
+      label: 'Filing closes',
+      value: 'Date unavailable',
+    });
+    const after = at('2026-12-01T17:00:00.000Z');
+    expect(after?.label).not.toBe('Filing closes');
+    expect(after?.line).toBe('Filing closed');
+  });
+
+  it('keeps the day where the sources differ on the write-in deadline alone', () => {
+    const { office } = dataOf(fixtures.officeDeadlineConflict);
+    const { nextElectionDetail: detail } = office;
+    const [own] = detail?.tracks ?? [];
+    const [entry] = detail?.deadlineConflict ?? [];
+    if (detail === null || own === undefined || entry === undefined) throw new Error('no dispute');
+    const drawn = presentNextDate(
+      {
+        ...office,
+        nextElectionDetail: {
+          ...detail,
+          tracks: [own, { ...own, track: 'write_in' }],
+          deadlineConflict: [{ ...entry, track: 'write_in' }],
+        },
+      },
+      t,
+      ctx,
+    );
+    expect(drawn).toMatchObject({
+      label: 'Filing closes',
+      daysLeft: { count: '12' },
+    });
+    expect(drawn?.value).not.toBe('Date unavailable');
   });
 
   it('says who sets the day, or when in the year it falls, where that is why there is no date', () => {
