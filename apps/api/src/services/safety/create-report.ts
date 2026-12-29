@@ -1,4 +1,4 @@
-import { attachReportContext, reports } from '@citizenrun/db';
+import { attachReportContext, lockItem, reports } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
 import type {
@@ -221,6 +221,13 @@ export async function createReport(
 
   const enqueue = enqueueOf(deps);
   const id = await deps.db.transaction(async (tx) => {
+    // The item first, so that no deletion takes it away from under the report.
+    if (
+      (target.type === 'post' || target.type === 'comment') &&
+      !(await lockItem(tx, { type: target.type, id: target.id }))
+    ) {
+      throw new ApiError('not_found');
+    }
     const reportId = await insertReportRow(tx, {
       reporter: viewer,
       targetType: target.type,

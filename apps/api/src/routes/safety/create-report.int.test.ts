@@ -1,4 +1,11 @@
-import { candidacies, comments, moderationFlags, posts, reports } from '@citizenrun/db';
+import {
+  candidacies,
+  comments,
+  eraseComment,
+  moderationFlags,
+  posts,
+  reports,
+} from '@citizenrun/db';
 import {
   getTestDb,
   insertBlock,
@@ -38,6 +45,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { duringChange } from '../../testing/held-writes.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
@@ -406,6 +414,33 @@ describe('POST /v1/reports', () => {
       }
     },
   );
+
+  it('a report waits for a deletion of the comment, and then finds nothing to report', async () => {
+    const author = await member();
+    const post = await insertPost(testApp.deps.db, { authorId: author.id });
+    const comment = await insertComment(testApp.deps.db, { postId: post.id });
+    const response = await duringChange(
+      (tx) => eraseComment(tx, comment),
+      () =>
+        report(
+          { targetType: 'comment', targetId: comment.id, reason: 'spam' },
+          { auth: author.auth },
+        ),
+    );
+    await expectEnvelope(response, 'not_found');
+    expect(await reportRows(author.id)).toHaveLength(0);
+  });
+
+  itWithFeedOpen('a report waits for a deletion of the post too', async () => {
+    const reporter = await member();
+    const post = await insertPost(testApp.deps.db);
+    const response = await duringChange(
+      (tx) => tx.delete(posts).where(eq(posts.id, post.id)),
+      () => report(onPost(post.id), { auth: reporter.auth }),
+    );
+    await expectEnvelope(response, 'not_found');
+    expect(await reportRows(reporter.id)).toHaveLength(0);
+  });
 
   itWithFeedOpen('a post the reporter cannot see is 404', async () => {
     const viewer = await member();
