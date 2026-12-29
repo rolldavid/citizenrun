@@ -51,11 +51,11 @@ function assertCleanRows(rows: readonly DirectoryRow[]): void {
   }
 }
 
-describe('Ohio 32 county local directory register', () => {
-  it('registers all 32 verified Ohio county lists with oh_county_book shape and 2028 turnover guard', () => {
+describe('Ohio 34 county local directory register', () => {
+  it('registers all 34 verified Ohio county lists with oh_county_book shape and 2028 turnover guard', () => {
     const ohEntries = countyLocalDirectories('OH');
-    expect(ohEntries).toHaveLength(32);
-    expect(countyLocalDirectoryReaders('OH')).toHaveLength(32);
+    expect(ohEntries).toHaveLength(34);
+    expect(countyLocalDirectoryReaders('OH')).toHaveLength(34);
 
     const counties = ohEntries.map((e) => e.county).sort();
     expect(counties).toEqual([
@@ -82,6 +82,7 @@ describe('Ohio 32 county local directory register', () => {
       'Ottawa',
       'Paulding',
       'Putnam',
+      'Putnam',
       'Sandusky',
       'Scioto',
       'Trumbull',
@@ -90,6 +91,7 @@ describe('Ohio 32 county local directory register', () => {
       'Warren',
       'Washington',
       'Wayne',
+      'Wyandot',
       'Wyandot',
     ]);
 
@@ -814,5 +816,167 @@ describe('readOhCountyDirectory freshness and turnover guards', () => {
 
     // finalizeOhioRows strips any over-seat township office cleanly
     expect(finalizeOhioRows([])).toEqual([]);
+  });
+});
+
+describe('Ohio county village officials sheets (Putnam & Wyandot)', () => {
+  it('parses Putnam County 2026 village officials sheet, strips contacts/appointed staff, and deduplicates mayor in council', async () => {
+    const { parsePutnamVillagesPdfPages } = await import('./oh-county-directories.ts');
+    const item = (x: number, y: number, str: string) => ({ x, y, str, width: str.length * 5 });
+    const page1 = [
+      [item(245, 562, '2026 PUTNAM COUNTY VILLAGE OFFICIALS')],
+      [
+        item(29, 543, 'VILLAGE'),
+        item(122, 543, 'MAYOR'),
+        item(217, 543, 'FISCAL OFFICER'),
+        item(325, 543, 'VILLAGE OFFICE'),
+        item(558, 543, 'COUNCIL'),
+      ],
+      [
+        item(8, 532, 'BELMORE'),
+        item(81, 532, 'Alex Rivera'),
+        item(189, 532, 'Sam Fiscal'),
+        item(303, 532, '123 Main St'),
+        item(498, 532, 'Blair Foster'),
+        item(566, 532, '555-010-1001'),
+        item(651, 532, 'blair@example.invalid'),
+      ],
+      [
+        item(81, 524, 'Ph: 555-010-1000'),
+        item(189, 524, 'Ph: 555-010-1099'),
+        item(303, 524, 'Belmore, OH 45815'),
+        item(498, 524, 'Casey Hayes'),
+      ],
+      [
+        item(81, 515, 'mayor@example.invalid'),
+        item(189, 515, 'clerk@example.invalid'),
+        item(498, 515, 'Devon Morris'),
+        item(566, 515, '555-010-1003'),
+      ],
+      [item(498, 507, 'Elena Ortiz'), item(566, 507, '555-010-1004')],
+      [item(498, 499, 'Frank Parker'), item(566, 499, '555-010-1005')],
+      [item(498, 491, 'Grace Brooks'), item(566, 491, '555-010-1006')],
+      [
+        item(8, 460, 'KALIDA'),
+        item(81, 460, 'Hannah Abbott'),
+        item(189, 460, 'Pat Clerk'),
+        item(405, 460, 'Village Administrator'),
+        item(498, 460, 'Hannah Abbott'),
+        item(566, 460, '555-010-2000'),
+      ],
+      [item(405, 452, 'Kim Admin'), item(498, 452, 'Isaac Reed'), item(566, 452, '555-010-2001')],
+      [item(498, 444, 'Jordan Lee'), item(566, 444, '555-010-2002')],
+      [item(498, 436, 'Vacant')],
+    ];
+
+    const rows = parsePutnamVillagesPdfPages(
+      [page1],
+      'https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf',
+      '2026-12-29',
+    );
+    assertCleanRows(rows);
+    expect(JSON.stringify(rows)).not.toContain('Sam Fiscal');
+    expect(JSON.stringify(rows)).not.toContain('Kim Admin');
+    expect(JSON.stringify(rows)).not.toContain('555-010');
+    expect(JSON.stringify(rows)).not.toContain('example.invalid');
+    expect(JSON.stringify(rows)).not.toContain('123 Main St');
+
+    const belmore = rows.filter((r) => r.unit.name === 'Belmore');
+    expect(belmore).toHaveLength(7);
+    expect(belmore.filter((r) => r.officeTitle === 'Mayor').map((r) => r.holder?.full)).toEqual([
+      'Alex Rivera',
+    ]);
+    expect(belmore.filter((r) => r.officeTitle === 'Village Council Member')).toHaveLength(6);
+
+    // Kalida mayor repeated in council column is NOT double-seated on council; Vacant is emitted.
+    const kalida = rows.filter((r) => r.unit.name === 'Kalida');
+    expect(kalida.filter((r) => r.officeTitle === 'Mayor').map((r) => r.holder?.full)).toEqual([
+      'Hannah Abbott',
+    ]);
+    expect(
+      kalida
+        .filter((r) => r.officeTitle === 'Village Council Member' && r.holder !== null)
+        .map((r) => r.holder?.full),
+    ).toEqual(['Isaac Reed', 'Jordan Lee']);
+    expect(kalida.filter((r) => r.vacant === true)).toHaveLength(1);
+    expect(normalizeOhioUnitName('Putnam', 'FT. JENNINGS')).toBe('Fort Jennings');
+    expect(normalizeOhioUnitName('Putnam', 'MILLER CITY')).toBe('Miller City');
+  });
+
+  it('parses Wyandot County Nov 23, 2026 city/village/school list with term start/end, VACANT lines, and deduplication', async () => {
+    const { parseWyandotVillagesPdfPages } = await import('./oh-county-directories.ts');
+    const item = (x: number, y: number, str: string) => ({ x, y, str, width: str.length * 5 });
+    const page1 = [
+      [item(20, 740, 'Wyandot County Board of Elections - Updated 11/23/2026')],
+      [item(20, 710, 'VILLAGE OF HARPSTER')],
+      [
+        item(20, 695, 'Mayor'),
+        item(180, 695, 'Alex Rivera, 123 Main St'),
+        item(420, 695, '1/1/2024 - 12/31/2027'),
+      ],
+      // Duplicated mayor line (as in the Harpster sheet) must deduplicate cleanly.
+      [
+        item(20, 680, 'Mayor'),
+        item(180, 680, 'Alex Rivera'),
+        item(420, 680, '1/1/2024 - 12/31/2027'),
+      ],
+      [
+        item(20, 665, 'Fiscal Officer'),
+        item(180, 665, 'Sam Appointed'),
+        item(420, 665, '4/1/2024 - 3/31/2028'),
+      ],
+      [
+        item(20, 650, 'Council'),
+        item(180, 650, 'Blair Foster'),
+        item(420, 650, '1/1/2026 - 12/31/2029'),
+      ],
+      [item(180, 635, 'Casey Hayes'), item(420, 635, '1/1/2026 - 12/31/2029')],
+      [item(180, 620, 'VACANT'), item(420, 620, '1/1/2026 - 12/31/2029')],
+      [item(180, 605, 'VACANT'), item(420, 605, '1/1/2026 - 12/31/2029')],
+      [item(180, 590, 'Expired Member'), item(420, 590, '1/1/2021 - 12/31/2024')],
+      [item(20, 560, 'CITY OF UPPER SANDUSKY')],
+      [
+        item(20, 545, 'Council'),
+        item(180, 545, 'Devon Morris'),
+        item(420, 545, '1/1/2026 - 12/31/2029'),
+      ],
+      [item(20, 515, 'CAREY EXEMPTED VILLAGE SCHOOL DISTRICT')],
+      [item(180, 500, 'Elena Ortiz'), item(420, 500, '1/1/2026 - 12/31/2029')],
+    ];
+
+    const rows = parseWyandotVillagesPdfPages(
+      [page1],
+      'https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf',
+      '2026-12-29',
+    );
+    assertCleanRows(rows);
+    expect(JSON.stringify(rows)).not.toContain('Sam Appointed');
+    expect(JSON.stringify(rows)).not.toContain('Expired Member');
+    expect(JSON.stringify(rows)).not.toContain('123 Main St');
+
+    const harpsterMayors = rows.filter(
+      (r) => r.unit.name === 'Harpster' && r.officeTitle === 'Mayor',
+    );
+    expect(harpsterMayors).toHaveLength(1);
+    expect(harpsterMayors[0]?.termStart).toBe('2024-01-01');
+    expect(harpsterMayors[0]?.termEnd).toBe('2027-12-31');
+    expect(harpsterMayors[0]?.asOf).toBe('2026-11-23');
+
+    const harpsterVacant = rows.filter((r) => r.unit.name === 'Harpster' && r.vacant === true);
+    expect(harpsterVacant).toHaveLength(2);
+    expect(
+      harpsterVacant.every(
+        (r) =>
+          r.holder === null &&
+          r.termStart === '2026-01-01' &&
+          r.termEnd === '2029-12-31' &&
+          r.asOf === '2026-11-23',
+      ),
+    ).toBe(true);
+
+    expect(
+      rows.find((r) => r.unit.name === 'Upper Sandusky' && r.unit.kind === 'city')?.holder?.full,
+    ).toBe('Devon Morris');
+    expect(rows.find((r) => r.unit.kind === 'school_district')?.holder?.full).toBe('Elena Ortiz');
   });
 });

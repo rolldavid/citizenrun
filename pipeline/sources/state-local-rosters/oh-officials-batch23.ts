@@ -18,7 +18,7 @@ import {
   streamTransient,
 } from './batch23-shared.ts';
 import type { PdfLine } from './batch23-shared.ts';
-import { directoryRow, readFailure, words } from './types.ts';
+import { directoryRow, isExplicitVacancyText, readFailure, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectoryUnitKind } from './types.ts';
 
 export const SOURCE_IDS = [
@@ -619,18 +619,43 @@ export function parseSenecaLines(
   return rows;
 }
 
+function detectColumbianaListDate(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+): string | null {
+  for (const page of pages.slice(0, 2)) {
+    for (const line of page.slice(0, 15)) {
+      const text = rangeX(line, 0, 620);
+      const updatedMatch =
+        /(?:updated|as\s+of|revised)\D{0,25}(\d{1,2}[./-]\d{1,2}[./-]20\d{2})/iu.exec(text);
+      if (updatedMatch?.[1] !== undefined) {
+        const parsed = parseTermDate(updatedMatch[1].replace(/[.-]/gu, '/'));
+        if (parsed !== null && /^\d{4}-\d{2}-\d{2}$/u.test(parsed)) return parsed;
+      }
+    }
+  }
+  const urlMatch = /(\d{1,2})\.(\d{1,2})\.(20\d{2})/u.exec(sourceUrl);
+  if (urlMatch?.[1] !== undefined && urlMatch[2] !== undefined && urlMatch[3] !== undefined) {
+    return parseTermDate(`${urlMatch[1]}/${urlMatch[2]}/${urlMatch[3]}`);
+  }
+  return null;
+}
+
 /**
  * Parses the Columbiana County BOE Elected Officials PDF (19 pages, updated 2026: County Officials,
  * Cities & Villages, 18 Townships, and 11 Boards of Education). Excludes federal/state officials,
- * resigned holders, and historical narrative pages (pp 16-19).
+ * resigned holders without replacements, and historical narrative pages (pp 16-19). Emits explicit
+ * `Vacant` lines as dated empty-seat rows (`holder: null, vacant: true, asOf`).
  */
 export function parseColumbianaLines(
   pages: readonly (readonly PdfLine[])[],
   sourceUrl: string,
   readOn: string,
+  asOfOverride?: string | null,
 ): DirectoryRow[] {
   const rows: DirectoryRow[] = [];
   const dirKey = SOURCE_IDS[3];
+  const listAsOf = asOfOverride ?? detectColumbianaListDate(pages, sourceUrl) ?? readOn;
 
   type Section = 'county' | 'muni' | 'township' | 'school' | 'stop';
   let section: Section = 'county';
@@ -744,22 +769,7 @@ export function parseColumbianaLines(
         if (currentUnit === null || currentOffice === '') continue;
         const termEnd = parseTermDate(colTerm.replace(/\s+/gu, ''));
         if (termEnd === null || !isTermActive(termEnd, readOn)) continue;
-        if (/\bResigned\b/iu.test(colLeft) && !/\(Appointed/iu.test(colLeft)) continue;
 
-        // If a resigned member was replaced inline (`Name1 (Resigned) Name2, ...`), take the replacement
-        let candidateStr = colLeft;
-        const replMatch = candidateStr.match(/\(Resigned\)\s*([^,]+)/iu);
-        if (replMatch?.[1] !== undefined) {
-          candidateStr = replMatch[1];
-        } else if (/\bResigned\b/iu.test(candidateStr)) {
-          continue;
-        }
-        const namePart = words((candidateStr.split(',')[0] ?? '').replace(/\(.*$/u, ''));
-        const holder = cleanHolder(namePart);
-        if (holder === null) continue;
-
-        const partyMatch = colLeft.match(/[-–]\s*(Rep\.?|Dem\.?|Ind\.?)\b/iu);
-        const party = normalizeParty(partyMatch?.[1]);
         let officeTitle = currentOffice;
         let bodyName: string | null = null;
         let seat: string | null = null;
@@ -772,6 +782,55 @@ export function parseColumbianaLines(
         } else if (/Board of Trustees of Public Affairs/iu.test(currentOffice)) {
           bodyName = 'Board of Trustees of Public Affairs';
         }
+
+        // Check for explicit Vacant line (either standalone `Vacant` or `Name (Resigned) Vacant`).
+        const postResignMatch = colLeft.match(/\(Resigned\)[,\s]+(.+)$/iu);
+        const leadingToken = words(
+          ((postResignMatch?.[1] ?? colLeft).split(',')[0] ?? '').replace(/\(.*$/u, ''),
+        );
+        if (isExplicitVacancyText(leadingToken)) {
+          rows.push(
+            directoryRow({
+              directory: dirKey,
+              unit: {
+                state: 'OH',
+                county: 'Columbiana',
+                kind: currentUnit.kind,
+                name: currentUnit.name,
+              },
+              officeTitle,
+              bodyName,
+              seat,
+              holder: null,
+              vacant: true,
+              termEnd,
+              selection: 'elected',
+              asOf: listAsOf,
+              sourceUrl,
+              quote: `${currentUnit.name} | ${officeTitle} | Vacant | Expires ${termEnd}`,
+              readOn,
+            }),
+          );
+          continue;
+        }
+
+        if (/\bResigned\b/iu.test(colLeft) && !/\((?:Appointed|Appt\.?)/iu.test(colLeft)) continue;
+
+        // If a resigned member was replaced inline (`Name1, (Resigned), Name2, (Appt.)` or
+        // `Name1 (Resigned) Name2, ...`), take the replacement name.
+        let candidateStr = colLeft;
+        const replMatch = candidateStr.match(/\(Resigned\)[,\s]+([^,]+)/iu);
+        if (replMatch?.[1] !== undefined) {
+          candidateStr = replMatch[1];
+        } else if (/\bResigned\b/iu.test(candidateStr)) {
+          continue;
+        }
+        const namePart = words((candidateStr.split(',')[0] ?? '').replace(/\(.*$/u, ''));
+        const holder = cleanHolder(namePart);
+        if (holder === null) continue;
+
+        const partyMatch = colLeft.match(/[-–]\s*(Rep\.?|Dem\.?|Ind\.?)\b/iu);
+        const party = normalizeParty(partyMatch?.[1]);
 
         rows.push(
           directoryRow({
@@ -788,7 +847,8 @@ export function parseColumbianaLines(
             holder,
             party,
             termEnd,
-            selection: /\(Appt/iu.test(colLeft) ? 'appointed' : 'elected',
+            selection: /\((?:Appt|Appointed)/iu.test(colLeft) ? 'appointed' : 'elected',
+            asOf: listAsOf,
             sourceUrl,
             quote: `${currentUnit.name} | ${officeTitle} | ${holder.full} | Expires ${termEnd}`,
             readOn,
@@ -810,8 +870,29 @@ export function parseColumbianaLines(
         if (currentUnit === null || currentOffice === '') continue;
         const termEnd = parseTermDate(colTerm.replace(/\s+/gu, ''));
         if (termEnd === null || !isTermActive(termEnd, readOn)) continue;
-        if (/\bResigned\b/iu.test(nameCol)) continue;
-        const holder = cleanHolder(nameCol.replace(/\(.*$/u, ''));
+        if (isExplicitVacancyText(nameCol.replace(/\(.*$/u, ''))) {
+          rows.push(
+            directoryRow({
+              directory: dirKey,
+              unit: { state: 'OH', county: 'Columbiana', kind: 'township', name: currentUnit.name },
+              officeTitle: currentOffice,
+              bodyName: /^Trustee$/iu.test(currentOffice) ? 'Board of Township Trustees' : null,
+              holder: null,
+              vacant: true,
+              termEnd,
+              selection: 'elected',
+              asOf: listAsOf,
+              sourceUrl,
+              quote: `${currentUnit.name} Township | ${currentOffice} | Vacant | Expires ${termEnd}`,
+              readOn,
+            }),
+          );
+          continue;
+        }
+        if (/\bResigned\b/iu.test(nameCol) && !/\((?:Appointed|Appt\.?)/iu.test(nameCol)) continue;
+        const twpRepl = nameCol.match(/\(Resigned\)[,\s]+([^,]+)/iu);
+        const twpCandidate = twpRepl?.[1] ?? nameCol;
+        const holder = cleanHolder(twpCandidate.replace(/\(.*$/u, ''));
         if (holder === null) continue;
 
         rows.push(
@@ -822,7 +903,8 @@ export function parseColumbianaLines(
             bodyName: /^Trustee$/iu.test(currentOffice) ? 'Board of Township Trustees' : null,
             holder,
             termEnd,
-            selection: /\(Appt/iu.test(nameCol) ? 'appointed' : 'elected',
+            selection: /\((?:Appt|Appointed)/iu.test(nameCol) ? 'appointed' : 'elected',
+            asOf: listAsOf,
             sourceUrl,
             quote: `${currentUnit.name} Township | ${currentOffice} | ${holder.full} | Expires ${termEnd}`,
             readOn,
@@ -842,8 +924,37 @@ export function parseColumbianaLines(
         const termEnd = parseTermDate(colTerm.replace(/\s+/gu, ''));
         if (termEnd === null || !isTermActive(termEnd, readOn)) continue;
 
+        const schoolPostResign = colLeft.match(/\(Resigned\)[,\s]+(.+)$/iu);
+        const schoolLeading = words(
+          ((schoolPostResign?.[1] ?? colLeft).split(',')[0] ?? '').replace(/\(.*$/u, ''),
+        );
+        if (isExplicitVacancyText(schoolLeading)) {
+          rows.push(
+            directoryRow({
+              directory: dirKey,
+              unit: {
+                state: 'OH',
+                county: 'Columbiana',
+                kind: 'school_district',
+                name: currentUnit.name,
+              },
+              officeTitle: 'Board of Education Member',
+              bodyName: 'Board of Education',
+              holder: null,
+              vacant: true,
+              termEnd,
+              selection: 'elected',
+              asOf: listAsOf,
+              sourceUrl,
+              quote: `${currentUnit.name} | Board of Education Member | Vacant | Expires ${termEnd}`,
+              readOn,
+            }),
+          );
+          continue;
+        }
+
         let candidateStr = colLeft;
-        const replMatch = candidateStr.match(/\(Resigned\)\s*([^,]+)/iu);
+        const replMatch = candidateStr.match(/\(Resigned\)[,\s]+([^,]+)/iu);
         if (replMatch?.[1] !== undefined) {
           candidateStr = replMatch[1];
         } else if (/\bResigned\b/iu.test(candidateStr)) {
@@ -872,6 +983,7 @@ export function parseColumbianaLines(
             holder,
             termEnd,
             selection: /\((?:Appt|Appointed)/iu.test(colLeft) ? 'appointed' : 'elected',
+            asOf: listAsOf,
             sourceUrl,
             quote: `${currentUnit.name} | Board of Education Member | ${holder.full} | Expires ${termEnd}`,
             readOn,

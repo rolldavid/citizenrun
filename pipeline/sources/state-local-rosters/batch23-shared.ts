@@ -354,6 +354,11 @@ export function finalizeDirectoryRead(
   const unique: DirectoryRow[] = [];
   for (const row of rows) {
     if (rowCarriesContact(row)) continue;
+    // Preserve every explicit unlabeled vacancy line (e.g. multiple Vacant council seats on one board).
+    if (row.vacant === true && row.holder === null && row.seat === null) {
+      unique.push(row);
+      continue;
+    }
     const key = [
       row.unit.state,
       row.unit.county ?? '',
@@ -362,6 +367,7 @@ export function finalizeDirectoryRead(
       (row.officeTitle ?? '').toLowerCase(),
       (row.seat ?? '').toLowerCase(),
       (row.holder?.full ?? '').toLowerCase(),
+      row.vacant === true ? 'vacant' : '',
     ].join('|');
     if (seen.has(key)) continue;
     seen.add(key);
