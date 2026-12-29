@@ -21,6 +21,10 @@ export function classifyAccess(status: string) {
 // without repeatedly hitting the host on consecutive days.
 const EMPTY_OK_RETRY_DAYS = 2;
 
+// Heavy PDF-backed directories that must strictly honor their weekly cadence
+// instead of retrying early on empty-row runs.
+const STRICT_WEEKLY_DIRECTORIES: ReadonlySet<string> = new Set(['co-osa-exemptions']);
+
 const recovery = new Map([
   ['pa-dced-local-officials', { state: 'PA', revision: 4, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
@@ -119,6 +123,7 @@ export function directorySchedule(
     }
     const emptyOkBackoff =
       emptyOk &&
+      !STRICT_WEEKLY_DIRECTORIES.has(key) &&
       checked <= now.toISOString() &&
       day < today &&
       payload.retried_on?.[key] !== today &&

@@ -267,8 +267,10 @@ describe('Montana municipal family', () => {
     expect(due('2027-11-02')).toBe('2027-08-04');
   });
 
-  it('no canvass date is given', () => {
-    expect(rules.certificationDate({ office: COUNCIL, contest: general('2027-11-02') })).toBeNull();
+  it('municipal canvass is 14 days after the election under MCA 13-15-401(1)', () => {
+    const cert = rules.certificationDate({ office: COUNCIL, contest: general('2027-11-02') });
+    expect(cert?.value).toBe('2027-11-16');
+    expect(cert?.citation.citation).toContain('13-15-401');
   });
 
   it('run plans pass the shared check', () => {

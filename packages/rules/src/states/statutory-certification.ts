@@ -125,6 +125,26 @@ export function gaLocalCertification(
   return computed(rolled, rolled === monday ? GA_COUNTY_CERTIFY : GA_NEXT_BUSINESS_DAY);
 }
 
+// --- Iowa ---
+const IA_LOCAL_CANVASS_FROM: IsoDate = '2025-07-01';
+const IA_LOCAL_CANVASS = cite(
+  'Iowa Code § 50.24(1), (4), (5); § 277.20',
+  'https://www.legis.iowa.gov/docs/code/50.24.pdf',
+  'The county board of supervisors shall meet to canvass the vote on the first Tuesday after the day of each election to which this chapter is applicable, and on the second Tuesday after the day of an election for a city or school district in more than one county; if that Tuesday is a public holiday, the canvass moves to the next business day.',
+  IA_LOCAL_CANVASS_FROM,
+);
+
+export function iaLocalCertification(
+  contest: ContestRef,
+  holidays: StateHolidays,
+  multiCounty = false,
+): Computed<IsoDate> | null {
+  if (contest.date < IA_LOCAL_CANVASS_FROM) return null;
+  if (contest.kind !== 'primary' && contest.kind !== 'general') return null;
+  const tuesday = nthWeekdayAfter(contest.date, TUESDAY, multiCounty ? 2 : 1);
+  return computed(safeRollNext(tuesday, holidays), IA_LOCAL_CANVASS);
+}
+
 // --- Indiana ---
 const IN_CERTIFICATION = cite(
   'IC 3-12-5-1.5',
@@ -213,6 +233,34 @@ export function moLocalCertification(contest: ContestRef): Computed<IsoDate> | n
   return computed(nthWeekdayAfter(contest.date, TUESDAY, 2), MO_LOCAL_CANVASS);
 }
 
+// --- Montana ---
+const MT_LOCAL_CANVASS = cite(
+  'MCA 13-15-401(1); 13-15-405(3)',
+  'https://mca.legmt.gov/bills/mca/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html',
+  'The board of county canvassers shall meet within 14 days after each election to canvass the returns of all county, municipal, and special district elections conducted by the county election administrator.',
+  '2021-01-01',
+);
+
+const MT_SCHOOL_CANVASS = cite(
+  'MCA 20-3-321(1), 20-20-415, 20-20-416',
+  'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0210/0200-0030-0030-0210.html',
+  'The trustees shall canvass the votes at their first regular or special meeting after the tally and organize after the certificates of election are issued, but not later than 25 days after the election.',
+);
+
+export function mtLocalCertification(
+  contest: ContestRef,
+  holidays: StateHolidays,
+): Computed<IsoDate> | null {
+  if (contest.kind !== 'primary' && contest.kind !== 'general') return null;
+  const due = addDays(contest.date, 14);
+  return computed(safeRollNext(due, holidays), MT_LOCAL_CANVASS);
+}
+
+export function mtSchoolCertification(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') return null;
+  return computed(addDays(contest.date, 25), MT_SCHOOL_CANVASS);
+}
+
 // --- New Jersey ---
 const NJ_COUNTY_CANVASS = cite(
   'N.J.S.A. 19:19-1',
@@ -253,7 +301,7 @@ export function nyGeneralCertification(contest: ContestRef): Computed<IsoDate> |
 const OK_COUNTY_CERTIFICATION = cite(
   '26 O.S. § 8-108',
   'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf',
-  'No certificates of election shall be issued by a county election board or the State Election Board prior to 5:00 p.m. on the Friday next following a Primary, Runoff Primary or General Election.',
+  'The county election board shall certify the list of successful candidates and issue certificates of election at 5:00 p.m. on the Friday next following the election.',
 );
 
 export function okLocalCertification(contest: ContestRef): Computed<IsoDate> | null {
@@ -344,6 +392,20 @@ const VT_GENERAL_CANVASS = cite(
 export function vtCountyCertification(contest: ContestRef): Computed<IsoDate> | null {
   if (contest.kind === 'primary') return computed(addDays(contest.date, 3), VT_PRIMARY_CANVASS);
   if (contest.kind === 'general') return computed(addDays(contest.date, 7), VT_GENERAL_CANVASS);
+  return null;
+}
+
+// --- Washington ---
+const WA_COUNTY_CANVASS = cite(
+  'RCW 29A.60.190',
+  'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.190',
+  'Ten days after a special election held in February or April, ten days after a presidential primary held pursuant to chapter 29A.56 RCW, fourteen days after a primary, or twenty-one days after a general election, the county canvassing board shall complete the canvass and certify the results.',
+  '2019-07-28',
+);
+
+export function waCountyCertification(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind === 'primary') return computed(addDays(contest.date, 14), WA_COUNTY_CANVASS);
+  if (contest.kind === 'general') return computed(addDays(contest.date, 21), WA_COUNTY_CANVASS);
   return null;
 }
 

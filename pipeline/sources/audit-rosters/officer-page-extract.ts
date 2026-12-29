@@ -16,8 +16,12 @@ import {
   type HolderName,
 } from '../state-local-rosters/types.ts';
 
-/** Maximum number of front-matter pages scanned in an audit or budget PDF. */
+/** Maximum number of front-matter pages scanned in an audit or budget PDF by default. */
 export const MAX_OFFICER_PAGES = 30;
+/** Front-matter window used when scanning full audit reports (including back-matter board pages). */
+export const AUDIT_FRONT_WINDOW = 45;
+/** Back-matter window used when scanning full audit reports (e.g. CA school audits pages 67–102). */
+export const AUDIT_BACK_WINDOW = 60;
 /** Default ceiling on distinct board holders extracted from a single filing. */
 export const DEFAULT_MAX_BOARD_SIZE = 25;
 
@@ -28,7 +32,8 @@ export type AuditRejectionReason =
   | 'stale_pre_election'
   | 'no_officer_page'
   | 'no_valid_officers'
-  | 'board_overflow';
+  | 'board_overflow'
+  | 'state_mismatch';
 
 export type AuditOfficerExtractOptions = {
   /** Source/directory key recorded on emitted DirectoryRow values. */
@@ -43,8 +48,12 @@ export type AuditOfficerExtractOptions = {
   readonly asOfDate?: string | null;
   /** Most recent election date for this unit/board (`YYYY-MM-DD`), required unless explicit `termEnd > today`. */
   readonly lastElectionDate: string | null;
-  /** Maximum pages scanned from the front of a PDF (clamped to `MAX_OFFICER_PAGES`). */
+  /** Maximum pages scanned from the front of a PDF (clamped to `MAX_OFFICER_PAGES` unless `scanTailPages` is true). */
   readonly maxPages?: number;
+  /** When true, scans both front-matter (45 pages) and back-matter (60 pages) to find organization/board pages. */
+  readonly scanTailPages?: boolean;
+  /** Known statutory or recorded board size; any extracted board list exceeding this count is refused. */
+  readonly boardSize?: number | null;
   /** Maximum governing-board members allowed before triggering an overflow rejection. */
   readonly maxBoardSize?: number;
   /** Optional default governing body name when the officer table does not state one. */
@@ -333,10 +342,172 @@ const ELECTED_SECTION_HEADING_RE =
   /^\s*(?:elected\s+(?:officials|officers|board|representatives|members|leaders)|governing\s+(?:board|body)|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|education)|(?:city|town|village|borough|township|county)\s+(?:council|board|commission|officials)|selectboard|roll\s+call|certificate\s+of\s+(?:adoption|budget|audit))\b/iu;
 
 const APPOINTED_SECTION_HEADING_RE =
-  /^\s*(?:appointed\s+(?:officials|officers|staff|management|board|members)|administrative\s+(?:officials|officers|staff)|management\s+(?:officials|staff|team)|key\s+(?:staff|personnel)|principal\s+administrative|independent\s+auditors?|department\s+heads?)\b/iu;
+  /^\s*(?:appointed\s+(?:officials|officers|staff|management|board|members)|administrative\s+(?:officials|officers|staff|personnel)|administration\b|administrators?\b|management\s+(?:officials|staff|team)|executive\s+(?:staff|management|officers|team)|key\s+(?:staff|personnel)|principal\s+administrative|independent\s+auditors?|certified\s+public\s+accountants?|department\s+heads?|(?:town|city)\s+departments?|central\s+office|cabinet\b|business\s+office|superintendent(?:\s+of\s+schools)?|district\s+administration|legal\s+counsel|consultants?|other\s+(?:officials|staff)|constitutional\s+officers|planning\s+(?:commission|board)|budget\s+committee|advisory\s+(?:board|committee))\s*(?:\([^)]{0,60}\))?:?$/iu;
 
 const OFFICER_PAGE_CUE_RE =
-  /\b(?:elected\s+officials|principal\s+officials|principal\s+officers|directory\s+of\s+officials|list\s+of\s+officials|roster\s+of\s+(?:officials|officers|board)|schedule\s+of\s+officials|municipal\s+officials|township\s+officials|village\s+officials|city\s+officials|county\s+officials|district\s+officials|governing\s+(?:board|body)|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|managers)|selectboard|officers\s+and\s+directors|certificate\s+of\s+(?:adoption|budget|audit)|roll\s+call)\b/iu;
+  /\b(?:elected\s+officials|principal\s+officials|principal\s+officers|directory\s+of\s+officials|list\s+of\s+officials|roster\s+of\s+(?:officials|officers|board)|schedule\s+of\s+officials|municipal\s+officials|township\s+officials|village\s+officials|city\s+officials|county\s+officials|district\s+officials|governing\s+(?:board|body)|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|managers|education)|school\s+board|organi[sz]ation\b|selectboard|officers\s+and\s+directors|certificate\s+of\s+(?:adoption|budget|audit)|roll\s+call)\b/iu;
+
+const COLUMN_HEADER_TOKEN_RE =
+  /^(?:board\s+of\s+(?:directors|education|trustees)|(?:board\s+)?names?|members?|trustees?|directors?|offices?|official\s+name|officer\s+name|title|position|role|area|trustee\s+area|seat|ward|district|zone|(?:date\s+)?(?:first\s+)?(?:elected|appointed)|(?:date\s+)?terms?(?:\s+of\s+office)?(?:\s+(?:expires?|expiration|ends?|ending))?(?:\s+date)?|expires?|expiration(?:\s+date)?)$/iu;
+
+const ADDRESS_LINE_RE =
+  /^(?:p\.?\s*o\.?\s*box\b|\d+[a-z]?\s+[a-z]|[a-z][a-z.' ]+,?\s+(?:[A-Z]{2}|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\.?\s+\d{5}\b|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b|https?:|www\.|\S+@\S+)/iu;
+
+const US_STATE_BY_NAME: ReadonlyMap<string, string> = new Map([
+  ['alabama', 'AL'],
+  ['alaska', 'AK'],
+  ['arizona', 'AZ'],
+  ['arkansas', 'AR'],
+  ['california', 'CA'],
+  ['colorado', 'CO'],
+  ['connecticut', 'CT'],
+  ['delaware', 'DE'],
+  ['district of columbia', 'DC'],
+  ['florida', 'FL'],
+  ['georgia', 'GA'],
+  ['hawaii', 'HI'],
+  ['idaho', 'ID'],
+  ['illinois', 'IL'],
+  ['indiana', 'IN'],
+  ['iowa', 'IA'],
+  ['kansas', 'KS'],
+  ['kentucky', 'KY'],
+  ['louisiana', 'LA'],
+  ['maine', 'ME'],
+  ['maryland', 'MD'],
+  ['massachusetts', 'MA'],
+  ['michigan', 'MI'],
+  ['minnesota', 'MN'],
+  ['mississippi', 'MS'],
+  ['missouri', 'MO'],
+  ['montana', 'MT'],
+  ['nebraska', 'NE'],
+  ['nevada', 'NV'],
+  ['new hampshire', 'NH'],
+  ['new jersey', 'NJ'],
+  ['new mexico', 'NM'],
+  ['new york', 'NY'],
+  ['north carolina', 'NC'],
+  ['north dakota', 'ND'],
+  ['ohio', 'OH'],
+  ['oklahoma', 'OK'],
+  ['oregon', 'OR'],
+  ['pennsylvania', 'PA'],
+  ['rhode island', 'RI'],
+  ['south carolina', 'SC'],
+  ['south dakota', 'SD'],
+  ['tennessee', 'TN'],
+  ['texas', 'TX'],
+  ['utah', 'UT'],
+  ['vermont', 'VT'],
+  ['virginia', 'VA'],
+  ['washington', 'WA'],
+  ['west virginia', 'WV'],
+  ['wisconsin', 'WI'],
+  ['wyoming', 'WY'],
+]);
+
+const VALID_STATE_CODES: ReadonlySet<string> = new Set(US_STATE_BY_NAME.values());
+
+/**
+ * Extracts all unambiguous U.S. state codes printed on an audit cover/title page (page 1).
+ * Recognizes full state names (such as "Greenwood, South Carolina" or "State of Indiana") and
+ * `City, ST 12345` postal patterns while avoiding false positives from street/school names like
+ * "Washington Street" or "Washington Elementary".
+ */
+export function extractPrintedStatesFromPage(pageText: string): readonly string[] {
+  const found = new Set<string>();
+  const lower = pageText.toLowerCase();
+
+  for (const [stateName, code] of US_STATE_BY_NAME) {
+    if (stateName === 'washington') {
+      if (/\bstate\s+of\s+washington\b|,\s*washington\b|\bwashington\s+state\b/iu.test(pageText)) {
+        found.add(code);
+      }
+      continue;
+    }
+    if (stateName === 'georgia' || stateName === 'virginia' || stateName === 'indiana') {
+      if (
+        new RegExp(
+          `\\bstate\\s+of\\s+${stateName}\\b|,\\s*${stateName}\\b|\\b${stateName}\\s+(?:\\d{5}|county|city|town|school|department|state)\\b|\\b(?:city|town|county|school\\s+district)\\s+of\\s+[a-z .'\\-]+,\\s*${stateName}\\b`,
+          'iu',
+        ).test(pageText)
+      ) {
+        found.add(code);
+      }
+      continue;
+    }
+    if (new RegExp(`\\b${stateName.replace(/ /gu, '\\s+')}\\b`, 'u').test(lower)) {
+      found.add(code);
+    }
+  }
+
+  for (const match of pageText.matchAll(/,\s*([A-Z]{2})\s+\d{5}(?:-\d{4})?\b/gu)) {
+    const code = match[1];
+    if (code !== undefined && VALID_STATE_CODES.has(code)) {
+      found.add(code);
+    }
+  }
+
+  return [...found].sort();
+}
+
+/**
+ * True when page 1 unambiguously prints a different U.S. state than `expectedState` (e.g. a
+ * Greenwood, South Carolina report mislabeled as Indiana in the federal audit index).
+ */
+export function hasPageOneStateMismatch(firstPage: string, expectedState: string): boolean {
+  const expected = expectedState.trim().toUpperCase();
+  if (!VALID_STATE_CODES.has(expected)) return false;
+  const printed = extractPrintedStatesFromPage(firstPage);
+  return printed.length > 0 && !printed.includes(expected);
+}
+
+/** Recovers text from PDFs whose embedded font table shifts every ASCII glyph down by 29 places. */
+export function unshiftPdfLine(line: string): string {
+  const decodeCell = (cell: string): string => {
+    if (cell.length < 4 || !/[0-9$%&\\/]/u.test(cell) || /^[\d$,.()/ -]+$/u.test(cell)) {
+      return cell;
+    }
+    let decoded = '';
+    for (const ch of cell.replaceAll('\u0003', ' ')) {
+      const cp = ch.charCodeAt(0);
+      decoded += cp > 0 && cp < 95 ? String.fromCharCode(cp + 29) : ch;
+    }
+    return /^[A-Za-z .,'-]+$/u.test(decoded) && /[a-z]{2}/u.test(decoded)
+      ? decoded.replace(/\s+/gu, ' ')
+      : cell;
+  };
+  return line
+    .split('\t')
+    .map((cell) => decodeCell(cell))
+    .join('\t');
+}
+
+function isTableOfContentsOrFinancialPage(pageText: string): boolean {
+  const dotLeaders = pageText.match(
+    /(?:\t|\.{3,}\s?)\s*(?:\d{1,3}|[ivx]+)(?:\s*[-–]\s*\d+)?\s*$/gmu,
+  );
+  if (
+    (dotLeaders?.length ?? 0) >= 6 &&
+    /\b(?:contents|statement\s+of\s+net\s+position|notes\s+to)\b/iu.test(pageText)
+  ) {
+    return true;
+  }
+  const moneyCounts = pageText.match(/\b\d{1,3},\d{3}\b/gu);
+  if ((moneyCounts?.length ?? 0) > 6) {
+    return true;
+  }
+  return false;
+}
+
+function isColumnHeaderLine(line: string): boolean {
+  const parts = line
+    .split(/\t|\s{2,}|\|/u)
+    .map((c) => words(c))
+    .filter(Boolean);
+  return parts.length >= 2 && parts.every((part) => COLUMN_HEADER_TOKEN_RE.test(part));
+}
 
 const APPOINTED_OR_STAFF_TITLE_RE =
   /\b(?:appointed|ex[-\s]?officio|interim|acting|city\s+manager|town\s+manager|village\s+manager|township\s+manager|county\s+manager|district\s+manager|general\s+manager|office\s+manager|business\s+manager|administrator|executive\s+director|finance\s+director|finance\s+officer|chief\s+financial\s+officer|cfo|cao|ceo|cpa|independent\s+auditor|auditor\s+firm|legal\s+counsel|general\s+counsel|district\s+counsel|city\s+attorney|town\s+attorney|village\s+attorney|county\s+counsel|solicitor|engineer|police\s+chief|chief\s+of\s+police|fire\s+chief|superintendent|public\s+works|human\s+resources|hr\s+director|building\s+inspector|zoning|planning\s+director|recording\s+secretary|deputy\s+clerk|assistant\s+clerk|bookkeeper|accountant|receiver|conservator)\b/iu;
@@ -464,6 +635,7 @@ type CandidateOfficer = {
   readonly termStart: string | null;
   readonly termEnd: string | null;
   readonly pageNumber: number;
+  readonly pageHasTerms?: boolean;
   readonly quote: string;
 };
 
@@ -698,11 +870,29 @@ function finalizeOfficers(
     readonly matchedPages: readonly number[];
     readonly detectedBodyName: string | null;
     readonly rejectedAppointed: boolean;
+    readonly rejectedStateMismatch?: boolean;
     readonly droppedAppointedRows: number;
     readonly piiTokensStripped: number;
   },
 ): AuditOfficerExtractionResult {
-  const maxBoardSize = options.maxBoardSize ?? DEFAULT_MAX_BOARD_SIZE;
+  const maxBoardSize =
+    options.boardSize !== undefined && options.boardSize !== null
+      ? options.boardSize
+      : (options.maxBoardSize ?? DEFAULT_MAX_BOARD_SIZE);
+  if (meta.rejectedStateMismatch === true) {
+    return {
+      rows: [],
+      asOfDate: meta.asOfDate,
+      pagesScanned: meta.pagesScanned,
+      matchedPages: meta.matchedPages,
+      rejectedAppointed: false,
+      rejectedReason: 'state_mismatch',
+      droppedStale: 0,
+      droppedAppointedRows: meta.droppedAppointedRows,
+      droppedPiiCount: 0,
+      piiTokensStripped: meta.piiTokensStripped,
+    };
+  }
   if (meta.rejectedAppointed) {
     return {
       rows: [],
@@ -733,20 +923,36 @@ function finalizeOfficers(
     };
   }
 
+  // Track which pages print explicit term expirations: on a page with terms, every line lacking
+  // a term or whose term already ended is held (never placed as an active member).
+  const pagesWithPrintedTerms = new Set<number>();
+  for (const candidate of candidates) {
+    if (candidate.pageHasTerms === true && candidate.termEnd !== null) {
+      pagesWithPrintedTerms.add(candidate.pageNumber);
+    }
+  }
+
   let droppedStale = 0;
   let droppedPiiCount = 0;
   const deduped = new Map<string, DirectoryRow>();
 
   for (const candidate of candidates) {
-    const freshness = checkOfficerFreshness({
-      asOfDate: meta.asOfDate,
-      lastElectionDate: options.lastElectionDate,
-      termEnd: candidate.termEnd,
-      today: options.today,
-    });
-    if (freshness === null) {
-      droppedStale += 1;
-      continue;
+    if (pagesWithPrintedTerms.has(candidate.pageNumber)) {
+      if (candidate.termEnd === null || !isTermEndAfterToday(candidate.termEnd, options.today)) {
+        droppedStale += 1;
+        continue;
+      }
+    } else {
+      const freshness = checkOfficerFreshness({
+        asOfDate: meta.asOfDate,
+        lastElectionDate: options.lastElectionDate,
+        termEnd: candidate.termEnd,
+        today: options.today,
+      });
+      if (freshness === null) {
+        droppedStale += 1;
+        continue;
+      }
     }
 
     const row = directoryRow({
@@ -831,8 +1037,31 @@ export function extractOfficersFromPdfPages(
   pages: readonly string[],
   options: AuditOfficerExtractOptions,
 ): AuditOfficerExtractionResult {
-  const limit = Math.min(options.maxPages ?? MAX_OFFICER_PAGES, MAX_OFFICER_PAGES);
-  const scanned = pages.slice(0, Math.max(0, limit));
+  const firstPage = pages[0] ?? '';
+  if (firstPage !== '' && hasPageOneStateMismatch(firstPage, options.unit.state)) {
+    return finalizeOfficers([], options, {
+      asOfDate: options.asOfDate ?? extractAsOfDateFromText(firstPage),
+      pagesScanned: Math.min(pages.length, 1),
+      matchedPages: [],
+      detectedBodyName: null,
+      rejectedAppointed: false,
+      rejectedStateMismatch: true,
+      droppedAppointedRows: 0,
+      piiTokensStripped: 0,
+    });
+  }
+
+  const pageIndices: number[] = [];
+  if (options.scanTailPages === true) {
+    const frontCount = Math.min(pages.length, options.maxPages ?? AUDIT_FRONT_WINDOW);
+    for (let i = 0; i < frontCount; i += 1) pageIndices.push(i);
+    const backStart = Math.max(frontCount, pages.length - AUDIT_BACK_WINDOW);
+    for (let i = backStart; i < pages.length; i += 1) pageIndices.push(i);
+  } else {
+    const limit = Math.min(options.maxPages ?? MAX_OFFICER_PAGES, MAX_OFFICER_PAGES);
+    const count = Math.min(pages.length, Math.max(0, limit));
+    for (let i = 0; i < count; i += 1) pageIndices.push(i);
+  }
 
   let asOfDate = options.asOfDate ?? null;
   let piiTokensStripped = 0;
@@ -842,15 +1071,15 @@ export function extractOfficersFromPdfPages(
   const candidates: CandidateOfficer[] = [];
   let boardRejectedAppointed = false;
 
-  for (let i = 0; i < scanned.length; i += 1) {
-    const rawPage = scanned[i] ?? '';
+  for (const i of pageIndices) {
+    const rawPage = pages[i] ?? '';
     const pageNumber = i + 1;
 
     if (asOfDate === null) {
       asOfDate = extractAsOfDateFromText(rawPage);
     }
 
-    if (!OFFICER_PAGE_CUE_RE.test(rawPage)) {
+    if (!OFFICER_PAGE_CUE_RE.test(rawPage) || isTableOfContentsOrFinancialPage(rawPage)) {
       continue;
     }
 
@@ -859,12 +1088,19 @@ export function extractOfficersFromPdfPages(
       detectedBodyName = detectBodyName(rawPage);
     }
 
+    const pageHasTerms = /\bterms?\b|\bexpir/iu.test(rawPage);
+
     // Strip PII from every line BEFORE inspecting or parsing the page.
     const rawLines = rawPage.split(/\r?\n/u);
     const cleanedLines: string[] = [];
     for (const rawLine of rawLines) {
+      const unshifted = unshiftPdfLine(rawLine);
+      if (ADDRESS_LINE_RE.test(unshifted.trim())) {
+        piiTokensStripped += 1;
+        continue;
+      }
       // Preserve multi-space column gaps while scrubbing inline PII tokens.
-      const segments = rawLine.split(/(\s{2,}|\t+)/u);
+      const segments = unshifted.split(/(\s{2,}|\t+)/u);
       const scrubbed = segments
         .map((seg) => {
           if (/^\s+$/u.test(seg)) return seg;
@@ -895,7 +1131,15 @@ export function extractOfficersFromPdfPages(
     for (const line of cleanedLines) {
       const rollCall = parseRollCallLine(line, pageNumber);
       if (rollCall.length > 0 && section !== 'appointed') {
-        candidates.push(...rollCall);
+        candidates.push(...rollCall.map((c) => ({ ...c, pageHasTerms })));
+        continue;
+      }
+
+      if (isColumnHeaderLine(line)) {
+        const detectedOrder = detectHeaderOrder(line);
+        if (detectedOrder !== null) {
+          columnOrder = detectedOrder;
+        }
         continue;
       }
 
@@ -934,7 +1178,7 @@ export function extractOfficersFromPdfPages(
         continue;
       }
       if (parsed.officer !== null) {
-        candidates.push(parsed.officer);
+        candidates.push({ ...parsed.officer, pageHasTerms });
       }
     }
 
@@ -943,7 +1187,7 @@ export function extractOfficersFromPdfPages(
 
   return finalizeOfficers(candidates, options, {
     asOfDate,
-    pagesScanned: scanned.length,
+    pagesScanned: pageIndices.length,
     matchedPages,
     detectedBodyName,
     rejectedAppointed: boardRejectedAppointed,

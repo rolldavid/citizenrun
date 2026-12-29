@@ -8,6 +8,7 @@
 // which each municipality fixes (13-10-202), so none is given. A municipality whose plan of
 // government elects on a partisan basis (7-3-219) is a local exception.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { mtLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   addDays,
@@ -299,9 +300,12 @@ function filingTracks(
   }
 }
 
-/** No canvass section was read for municipal contests: no computable date (D-322). */
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+/** County canvass of municipal elections: 14 days after the election, rolled off holidays (MCA 13-15-401(1), 13-15-405(3)). */
+function certificationDate(
+  input: { readonly contest: ContestRef },
+  holidays: StateHolidays,
+): Computed<IsoDate> | null {
+  return mtLocalCertification(input.contest, holidays);
 }
 
 // ---------------------------------------------------------------------------------------------

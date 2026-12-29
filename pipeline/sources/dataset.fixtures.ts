@@ -2,9 +2,10 @@
 // that answers from a script, storing bodies where the real fetcher would.
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import type { PipelineEnv } from '../env.ts';
 import { quietLogger } from '../lib/fetch/test-fakes.ts';
-import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
+import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../lib/fetch/types.ts';
 import { createRunContext } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -53,7 +54,12 @@ export type Answer =
   | Exclude<FetchResult, { kind: 'ok' }>;
 
 export type ScriptedFetcher = Fetcher & {
-  readonly requests: { url: string; mode: 'fetch' | 'download'; req: FetchRequest; key?: string }[];
+  readonly requests: {
+    url: string;
+    mode: 'fetch' | 'download' | 'stream';
+    req: FetchRequest;
+    key?: string;
+  }[];
 };
 
 function ext(contentType: string): string {
@@ -99,7 +105,37 @@ export function scriptedFetcher(
       requests.push({ url: req.url, mode: 'download', req, key });
       return answer(req, key);
     },
-    stream: () => Promise.reject(new Error('this fixture streams nothing')),
+    async stream(req, consume): Promise<StreamResult> {
+      requests.push({ url: req.url, mode: 'stream', req });
+      const scripted = script(req.url, req) ?? {
+        kind: 'error',
+        status: 404,
+        reason: 'http_status',
+      };
+      if (scripted.kind !== 'body') {
+        return scripted;
+      }
+      const bytes = typeof scripted.body === 'string' ? Buffer.from(scripted.body) : scripted.body;
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      const source = Readable.from([bytes]);
+      await consume(source, {
+        finalUrl: req.url,
+        status: scripted.status ?? 200,
+        contentType: scripted.contentType,
+        etag: scripted.etag ?? null,
+        lastModified: scripted.lastModified ?? null,
+      });
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: scripted.status ?? 200,
+        contentType: scripted.contentType,
+        etag: scripted.etag ?? null,
+        lastModified: scripted.lastModified ?? null,
+        sha256,
+        bytes: bytes.byteLength,
+      };
+    },
   };
 }
 

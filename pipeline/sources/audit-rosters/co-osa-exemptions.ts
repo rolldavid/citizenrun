@@ -5,13 +5,16 @@
 // to the attached board resolution when the signature/name block is blank, and strips all
 // personal contact details, preparer/CPA identities, and non-board staff in memory.
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { z } from 'zod';
 import { extractPdfLines, extractPdfText, PdfUnreadable } from '../../crawlers/text-pdf.ts';
+import { rosterDue } from '../../stages/local/state.ts';
 
 const execFileAsync = promisify(execFile);
 const OCR_TAIL_PAGES = 8;
@@ -42,6 +45,19 @@ export const CO_OSA_SEARCH_URL = 'https://apps.leg.co.gov/osa/lg/submissions/sea
 export const CO_OSA_BASE_URL = 'https://apps.leg.co.gov';
 export const CO_OSA_MAX_BATCH_SIZE = 80;
 export const CO_OSA_ACCEPTED_FISCAL_YEARS = [2025, 2026] as const;
+export const CO_OSA_CACHE_KEY = 'cache/co-osa-exemptions/parsed-forms-v1.json';
+export const CO_OSA_CACHE_VERSION = 1;
+export const CO_OSA_WEEKLY_CADENCE_DAYS = 7;
+/** Colorado towns deferred until after 31 March 2027 (except Starkville and Sawpit). */
+export const CO_OSA_TOWNS_UNLOCK_AFTER = '2027-03-31';
+
+const CO_OSA_IMMEDIATE_TOWNS: ReadonlySet<string> = new Set([
+  'town of starkville',
+  'starkville',
+  'town of sawpit',
+  'sawpit',
+]);
+const CO_OSA_CACHE_FLUSH_INTERVAL = 25;
 
 const ALLOWED_PORTAL_HOSTS: ReadonlySet<string> = new Set(['apps.leg.co.gov']);
 const ALLOWED_PDF_S3_HOSTS: ReadonlySet<string> = new Set([
@@ -121,6 +137,8 @@ export type CoOsaExtractedFrom = 'signature_page' | 'resolution';
 export type CoOsaRejectionReason =
   | 'refused_fiscal_year_2024'
   | 'excluded_county_recreation'
+  | 'town_deferred_until_april_2027'
+  | 'town_signed_before_april_election'
   | 'no_governing_body_names'
   | 'board_overflow';
 
@@ -345,12 +363,48 @@ export function parseCoOsaEntityOptions(html: string): readonly CoOsaEntityOptio
 }
 
 /**
+ * Returns the date (`YYYY-MM-DD`) of the most recent regular Colorado municipal election
+ * (first Tuesday in April of even-numbered years under C.R.S. § 31-10-108) on or before `today`.
+ */
+export function lastColoradoAprilMunicipalElection(today: string): string {
+  const year = Number.parseInt(today.slice(0, 4), 10);
+  const firstTuesdayOfApril = (y: number): string => {
+    const april1Dow = new Date(Date.UTC(y, 3, 1)).getUTCDay(); // 0=Sun..6=Sat; Tue=2
+    const day = 1 + ((2 - april1Dow + 7) % 7);
+    return `${String(y)}-04-${String(day).padStart(2, '0')}`;
+  };
+  let candidateYear = year % 2 === 0 ? year : year - 1;
+  let electionDate = firstTuesdayOfApril(candidateYear);
+  if (electionDate > today) {
+    candidateYear -= 2;
+    electionDate = firstTuesdayOfApril(candidateYear);
+  }
+  return electionDate;
+}
+
+/** True when a Colorado town is in the immediate allowlist (Starkville or Sawpit). */
+export function isImmediateCoOsaTown(entityName: string): boolean {
+  return CO_OSA_IMMEDIATE_TOWNS.has(normalizeCoEntityName(entityName));
+}
+
+/**
+ * True when a Colorado town is eligible to load on `today`.
+ * Starkville and Sawpit load immediately; all other Colorado towns wait until after 31 March 2027.
+ */
+export function isCoOsaTownEligibleOn(entityName: string, today: string): boolean {
+  return today > CO_OSA_TOWNS_UNLOCK_AFTER || isImmediateCoOsaTown(entityName);
+}
+
+/**
  * Unambiguously matches Colorado special districts and towns from pipeline units against the OSA
- * portal's entity dropdown options. Drops ambiguous names and excluded county recreation districts.
+ * portal's entity dropdown options. Drops ambiguous names, excluded county recreation districts,
+ * and (when `today` is supplied on or before 31 March 2027) Colorado towns outside Starkville and
+ * Sawpit.
  */
 export function matchCoOsaEntities(
   options: readonly CoOsaEntityOption[],
   units: readonly Pick<BJurisdiction, 'source_key' | 'state' | 'kind' | 'name'>[],
+  today?: string,
 ): readonly CoOsaEntityMatch[] {
   const portalByNorm = new Map<string, CoOsaEntityOption | null>();
   for (const option of options) {
@@ -379,14 +433,23 @@ export function matchCoOsaEntities(
     if (unit === null) continue;
     const option = portalByNorm.get(normKey);
     if (option === undefined || option === null || seenGovIds.has(option.localGovId)) continue;
+    const unitKind: DirectoryUnitKind =
+      unit.kind === 'special_district' ? 'special_district' : classifyCoOsaUnitKind(option.name);
+    if (
+      today !== undefined &&
+      unitKind === 'town' &&
+      !isCoOsaTownEligibleOn(option.name, today) &&
+      !isCoOsaTownEligibleOn(unit.name, today)
+    ) {
+      continue;
+    }
     seenGovIds.add(option.localGovId);
     matches.push({
       localGovId: option.localGovId,
       portalName: option.name,
       unitKey: unit.source_key,
       unitName: unit.name,
-      unitKind:
-        unit.kind === 'special_district' ? 'special_district' : classifyCoOsaUnitKind(option.name),
+      unitKind,
     });
   }
   return matches;
@@ -1552,8 +1615,41 @@ export function extractCoOsaExemptionPages(
 
   const unitKind = options.unitKind ?? classifyCoOsaUnitKind(options.entityName);
   const boundedPages = pages.slice(0, MAX_PDF_PAGES);
-  const asOfDate =
-    options.asOfDate ?? extractSigningDate(boundedPages) ?? `${String(options.fiscalYear)}-12-31`;
+  const signingDate = extractSigningDate(boundedPages);
+  const asOfDate = options.asOfDate ?? signingDate ?? `${String(options.fiscalYear)}-12-31`;
+
+  // Colorado statutory towns hold regular elections on the first Tuesday of April in even years:
+  // load only Starkville and Sawpit before 1 April 2027, and for every town refuse any form
+  // signed before the last April municipal election so pre-election rosters never overwrite
+  // post-election trustees.
+  if (unitKind === 'town') {
+    if (!isCoOsaTownEligibleOn(options.entityName, options.today)) {
+      return {
+        rows: [],
+        extractedFrom: null,
+        detectedFiscalYear,
+        asOfDate,
+        vacantSlots: 0,
+        rejectedReason: 'town_deferred_until_april_2027',
+        droppedExpired: 0,
+        droppedPiiCount: 0,
+      };
+    }
+    const lastAprilElection = lastColoradoAprilMunicipalElection(options.today);
+    const effectiveSignDate = signingDate ?? options.asOfDate ?? null;
+    if (effectiveSignDate === null || effectiveSignDate < lastAprilElection) {
+      return {
+        rows: [],
+        extractedFrom: null,
+        detectedFiscalYear,
+        asOfDate,
+        vacantSlots: 0,
+        rejectedReason: 'town_signed_before_april_election',
+        droppedExpired: 0,
+        droppedPiiCount: 0,
+      };
+    }
+  }
 
   const signaturePages = boundedPages.filter((page) => SIGNATURE_PAGE_RE.test(page));
   const resolutionPages = boundedPages.filter((page) => RESOLUTION_PAGE_RE.test(page));
@@ -1806,6 +1902,190 @@ export async function extractCoOsaExemptionPdf(
   return extractCoOsaExemptionPages(pages, options);
 }
 
+const CoOsaCachedMemberSchema = z.strictObject({
+  full: z.string(),
+  first: z.string().nullable(),
+  middle: z.string().nullable(),
+  last: z.string().nullable(),
+  suffix: z.string().nullable(),
+  role: z.string().nullable(),
+  termEnd: z.string().nullable(),
+  quote: z.string(),
+});
+
+const CoOsaCachedFormSchema = z.strictObject({
+  url: z.string(),
+  sha256: z.string(),
+  submissionId: z.string(),
+  entityName: z.string(),
+  unitKind: z.enum([
+    'county',
+    'city',
+    'town',
+    'village',
+    'borough',
+    'township',
+    'municipality',
+    'school_district',
+    'special_district',
+    'state',
+    'parish',
+  ]),
+  fiscalYear: z.union([z.literal(2025), z.literal(2026)]),
+  extractedFrom: z.enum(['signature_page', 'resolution']).nullable(),
+  detectedFiscalYear: z.number().int().nullable(),
+  asOfDate: z.string().nullable(),
+  vacantSlots: z.number().int().nonnegative(),
+  rejectedReason: z
+    .enum([
+      'refused_fiscal_year_2024',
+      'excluded_county_recreation',
+      'town_deferred_until_april_2027',
+      'town_signed_before_april_election',
+      'no_governing_body_names',
+      'board_overflow',
+    ])
+    .nullable(),
+  droppedExpired: z.number().int().nonnegative(),
+  droppedPiiCount: z.number().int().nonnegative(),
+  members: z.array(CoOsaCachedMemberSchema),
+  cachedOn: z.string(),
+});
+
+const CoOsaParsedCacheSchema = z.strictObject({
+  version: z.literal(CO_OSA_CACHE_VERSION),
+  lastCompletedOn: z.string().nullable(),
+  scopeKey: z.string().nullable(),
+  entries: z.record(z.string(), CoOsaCachedFormSchema),
+});
+
+type CoOsaCachedForm = z.infer<typeof CoOsaCachedFormSchema>;
+type CoOsaParsedCache = z.infer<typeof CoOsaParsedCacheSchema>;
+
+function emptyCoOsaCache(): CoOsaParsedCache {
+  return {
+    version: CO_OSA_CACHE_VERSION,
+    lastCompletedOn: null,
+    scopeKey: null,
+    entries: {},
+  };
+}
+
+async function loadCoOsaCache(ctx: RunContext): Promise<CoOsaParsedCache> {
+  try {
+    const stored = await ctx.bucket.getJson(CO_OSA_CACHE_KEY, CoOsaParsedCacheSchema);
+    return stored ?? emptyCoOsaCache();
+  } catch {
+    return emptyCoOsaCache();
+  }
+}
+
+async function saveCoOsaCache(ctx: RunContext, cache: CoOsaParsedCache): Promise<void> {
+  try {
+    await ctx.bucket.putJson(CO_OSA_CACHE_KEY, cache, CoOsaParsedCacheSchema);
+  } catch {
+    // Non-fatal: cache write errors never fail a directory read.
+  }
+}
+
+function materializeCachedFormRows(
+  entry: CoOsaCachedForm,
+  today: string,
+): { readonly rows: readonly DirectoryRow[]; readonly droppedPii: number } {
+  if (entry.rejectedReason !== null || entry.members.length === 0) {
+    return { rows: [], droppedPii: 0 };
+  }
+  if (entry.unitKind === 'town') {
+    if (!isCoOsaTownEligibleOn(entry.entityName, today)) {
+      return { rows: [], droppedPii: 0 };
+    }
+    const lastAprilElection = lastColoradoAprilMunicipalElection(today);
+    if (entry.asOfDate === null || entry.asOfDate < lastAprilElection) {
+      return { rows: [], droppedPii: 0 };
+    }
+  }
+  const activeMembers = entry.members.filter((m) => {
+    const parsed = parseCoTermEnd(m.termEnd, entry.unitKind);
+    return !isTermExpired(parsed.termEnd, parsed.rawYear, today);
+  });
+  if (activeMembers.length === 0 || activeMembers.length > MAX_BOARD_MEMBERS) {
+    return { rows: [], droppedPii: 0 };
+  }
+  const bodyName = entry.unitKind === 'town' ? 'Board of Trustees' : 'Board of Directors';
+  const officeTitle = entry.unitKind === 'town' ? 'Board of Trustees' : 'Board of Directors';
+  const totalSlots = activeMembers.length + entry.vacantSlots;
+  const inferredBodySize = totalSlots === 5 || totalSlots === 7 ? totalSlots : null;
+  const rawRows: DirectoryRow[] = activeMembers.map((member) =>
+    directoryRow({
+      directory: CO_OSA_EXEMPTIONS_KEY,
+      unit: {
+        state: 'CO',
+        name: entry.entityName,
+        kind: entry.unitKind,
+        county: null,
+      },
+      officeTitle,
+      bodyName,
+      holder: {
+        full: member.full,
+        first: member.first,
+        middle: member.middle,
+        last: member.last,
+        suffix: member.suffix,
+      },
+      role: member.role,
+      termEnd: member.termEnd,
+      bodySize: inferredBodySize,
+      sourceUrl: entry.url,
+      quote: member.quote,
+      readOn: today,
+      asOf: entry.asOfDate,
+    }),
+  );
+  const cleaned = cleanRows(rawRows);
+  return { rows: cleaned.rows, droppedPii: cleaned.droppedContact };
+}
+
+function cacheEntryFromResult(
+  pdfUrl: string,
+  sha256: string,
+  submissionId: string,
+  entityName: string,
+  unitKind: DirectoryUnitKind,
+  fiscalYear: 2025 | 2026,
+  extracted: CoOsaExtractionResult,
+  cachedOn: string,
+): CoOsaCachedForm {
+  return {
+    url: pdfUrl,
+    sha256,
+    submissionId,
+    entityName,
+    unitKind,
+    fiscalYear,
+    extractedFrom: extracted.extractedFrom,
+    detectedFiscalYear: extracted.detectedFiscalYear,
+    asOfDate: extracted.asOfDate,
+    vacantSlots: extracted.vacantSlots,
+    rejectedReason: extracted.rejectedReason,
+    droppedExpired: extracted.droppedExpired,
+    droppedPiiCount: extracted.droppedPiiCount,
+    members: extracted.rows
+      .filter((row) => row.holder !== null)
+      .map((row) => ({
+        full: row.holder?.full ?? '',
+        first: row.holder?.first ?? null,
+        middle: row.holder?.middle ?? null,
+        last: row.holder?.last ?? null,
+        suffix: row.holder?.suffix ?? null,
+        role: row.role,
+        termEnd: row.termEnd,
+        quote: row.quote,
+      })),
+    cachedOn,
+  };
+}
+
 export type ReadCoOsaExemptionsOptions = {
   /** Colorado jurisdiction units from s01-base, used to match portal board IDs when `localGovIds` is omitted. */
   readonly units?: readonly Pick<BJurisdiction, 'source_key' | 'state' | 'kind' | 'name'>[];
@@ -1819,6 +2099,8 @@ export type ReadCoOsaExemptionsOptions = {
   readonly maxSearchPages?: number;
   /** Optional ceiling on exemption PDFs fetched in one run. */
   readonly maxSubmissions?: number;
+  /** Skip the weekly cadence short-circuit and re-query the portal (per-PDF SHA-256 cache still applies). */
+  readonly forceRefresh?: boolean;
   /** Optional custom page-text extractor (e.g., OCR or unit-test stub). */
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
   /** Optional custom PDF extractor for testing. */
@@ -1830,8 +2112,10 @@ export type ReadCoOsaExemptionsOptions = {
 
 /**
  * Reads Colorado OSA audit exemption forms for fiscal years 2025 and 2026, batching up to 80
- * boards per request, refusing fiscal year 2024 forms, following verified submission links to
- * official PDFs, and reading the attached board resolution whenever the name page is blank.
+ * boards per request, refusing fiscal year 2024 forms, streaming PDFs in memory with
+ * `transientStream: true`, caching sanitized parsed form records per URL + SHA-256 hash so
+ * unchanged forms are never re-parsed or re-OCR'd, respecting weekly cadence, and reading the
+ * attached board resolution whenever the name page is blank.
  */
 export async function readCoOsaExemptions(
   ctx: RunContext,
@@ -1848,6 +2132,48 @@ export async function readCoOsaExemptions(
       directory,
       rows: [],
       counts: countsOf([], 0, 0, 0),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+  }
+
+  const cache = await loadCoOsaCache(ctx);
+  const scopeSignature = createHash('sha256')
+    .update(
+      JSON.stringify({
+        years: [...acceptedYears].sort(),
+        ids: options.localGovIds ? [...options.localGovIds].sort() : null,
+        unitCount: options.units?.length ?? null,
+      }),
+    )
+    .digest('hex')
+    .slice(0, 16);
+
+  // Respect the source's weekly cadence: if a completed run for this scope succeeded within the
+  // last 7 days, materialize current rows from the sanitized parsed-form cache without hitting
+  // the portal or re-reading 843 PDFs.
+  if (
+    options.forceRefresh !== true &&
+    cache.lastCompletedOn !== null &&
+    cache.scopeKey === scopeSignature &&
+    !rosterDue(cache.lastCompletedOn, ctx.today, CO_OSA_WEEKLY_CADENCE_DAYS)
+  ) {
+    const cachedRows: DirectoryRow[] = [];
+    let cachedDocuments = 0;
+    let cachedDroppedPii = 0;
+    for (const entry of Object.values(cache.entries)) {
+      if (!acceptedYears.includes(entry.fiscalYear)) continue;
+      cachedDocuments += 1;
+      const materialized = materializeCachedFormRows(entry, ctx.today);
+      cachedRows.push(...materialized.rows);
+      cachedDroppedPii += materialized.droppedPii;
+    }
+    return {
+      kind: 'ok',
+      directory,
+      rows: cachedRows,
+      counts: countsOf(cachedRows, cachedDocuments, cachedDroppedPii, 0),
       refused: [],
       failed: [],
       unreadLines: [],
@@ -1877,7 +2203,7 @@ export async function readCoOsaExemptions(
     }
     const landingHtml = Buffer.from(landingBytes).toString('utf8');
     const entityOptions = parseCoOsaEntityOptions(landingHtml);
-    const matched = matchCoOsaEntities(entityOptions, options.units);
+    const matched = matchCoOsaEntities(entityOptions, options.units, ctx.today);
     boardIds = matched.map((m) => m.localGovId);
     for (const m of matched) {
       unitKindByEntity.set(normalizeCoEntityName(m.portalName), m.unitKind);
@@ -1996,12 +2322,22 @@ export async function readCoOsaExemptions(
     ((bytes: Uint8Array, extractOpts: CoOsaExtractOptions) =>
       extractCoOsaExemptionPdf(bytes, extractOpts, options.extractPages));
 
+  const updatedEntries: Record<string, CoOsaCachedForm> = { ...cache.entries };
+  let cacheDirtyCount = 0;
+
   const rows: DirectoryRow[] = [];
   let documents = 0;
   let droppedPii = 0;
+  let cacheHits = 0;
 
   for (const entry of targets) {
     if (deferredHit) break;
+
+    const normName = normalizeCoEntityName(entry.entityName);
+    const unitKind = unitKindByEntity.get(normName) ?? classifyCoOsaUnitKind(entry.entityName);
+    if (unitKind === 'town' && !isCoOsaTownEligibleOn(entry.entityName, ctx.today)) {
+      continue;
+    }
 
     let pdfUrl = entry.pdfUrl;
     let effectiveFiscalYear = entry.fiscalYear;
@@ -2050,16 +2386,37 @@ export async function readCoOsaExemptions(
       continue;
     }
 
-    const pdfRes = await ctx.fetcher.fetch({
-      url: pdfUrl,
-      class: 'adapter',
-      state: 'CO',
-      maxBytes: MAX_PDF_BYTES,
-      expectedKind: 'pdf',
-      followRedirect: isAllowedCoOsaPdfUrl,
-    });
+    const priorCached = updatedEntries[pdfUrl];
+    // Stream each PDF strictly in memory (`transientStream: true`) so raw forms containing
+    // personal phone numbers and handwritten signatures are never written into the bucket.
+    const streamedChunks: Buffer[] = [];
+    const pdfRes = await ctx.fetcher.stream(
+      {
+        url: pdfUrl,
+        class: 'adapter',
+        state: 'CO',
+        maxBytes: MAX_PDF_BYTES,
+        expectedKind: 'pdf',
+        followRedirect: isAllowedCoOsaPdfUrl,
+        transientStream: true,
+      },
+      async (stream) => {
+        for await (const chunk of stream) {
+          streamedChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
+        }
+      },
+    );
+
     if (pdfRes.kind === 'not_modified') {
-      failed.push(pdfUrl);
+      if (priorCached !== undefined) {
+        documents += 1;
+        cacheHits += 1;
+        const materialized = materializeCachedFormRows(priorCached, ctx.today);
+        rows.push(...materialized.rows);
+        droppedPii += materialized.droppedPii;
+      } else {
+        failed.push(pdfUrl);
+      }
       continue;
     }
     if (pdfRes.kind !== 'ok') {
@@ -2073,15 +2430,19 @@ export async function readCoOsaExemptions(
       continue;
     }
 
-    const pdfBytes = await ctx.bucket.getBytes(pdfRes.cacheKey);
-    if (pdfBytes === null) {
-      failed.push(pdfUrl);
-      continue;
-    }
+    const pdfBytes = Buffer.concat(streamedChunks);
+    const sha256 = createHash('sha256').update(pdfBytes).digest('hex');
 
     documents += 1;
-    const normName = normalizeCoEntityName(entry.entityName);
-    const unitKind = unitKindByEntity.get(normName) ?? classifyCoOsaUnitKind(entry.entityName);
+
+    // Cache hit by exact URL + SHA-256 hash: skip PDF text extraction and OCR completely.
+    if (priorCached !== undefined && priorCached.sha256 === sha256) {
+      cacheHits += 1;
+      const materialized = materializeCachedFormRows(priorCached, ctx.today);
+      rows.push(...materialized.rows);
+      droppedPii += materialized.droppedPii;
+      continue;
+    }
 
     const extracted = await extractPdf(pdfBytes, {
       entityName: entry.entityName,
@@ -2092,8 +2453,48 @@ export async function readCoOsaExemptions(
       ...(effectiveFiledDate !== null ? { asOfDate: effectiveFiledDate } : {}),
     });
 
+    updatedEntries[pdfUrl] = cacheEntryFromResult(
+      pdfUrl,
+      sha256,
+      entry.submissionId,
+      entry.entityName,
+      unitKind,
+      effectiveFiscalYear,
+      extracted,
+      ctx.today,
+    );
+    cacheDirtyCount += 1;
+
     droppedPii += extracted.droppedPiiCount;
     rows.push(...extracted.rows);
+
+    if (cacheDirtyCount >= CO_OSA_CACHE_FLUSH_INTERVAL) {
+      await saveCoOsaCache(ctx, {
+        version: CO_OSA_CACHE_VERSION,
+        lastCompletedOn: cache.lastCompletedOn,
+        scopeKey: cache.scopeKey,
+        entries: updatedEntries,
+      });
+      cacheDirtyCount = 0;
+    }
+  }
+
+  const completed = !deferredHit && failed.length === 0;
+  if (cacheDirtyCount > 0 || completed) {
+    await saveCoOsaCache(ctx, {
+      version: CO_OSA_CACHE_VERSION,
+      lastCompletedOn: completed ? ctx.today : cache.lastCompletedOn,
+      scopeKey: completed ? scopeSignature : cache.scopeKey,
+      entries: updatedEntries,
+    });
+  }
+
+  if (cacheHits > 0) {
+    ctx.log.info('co_osa_exemptions.cache_reused', {
+      directory,
+      documents,
+      cacheHits,
+    });
   }
 
   return {
