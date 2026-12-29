@@ -5,7 +5,7 @@ import type { KeyboardEvent } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
 import { color, rule, size, space } from '@/ui/tokens';
@@ -295,6 +295,7 @@ describe('TabBar', () => {
   it('keeps every word whole with large text: cells as wide as their words, on one line', () => {
     const cells = (): (string | undefined)[] =>
       TABS.map((item) => tab(item).parentElement?.style.flexBasis);
+    setViewport(390, 844);
     drawState('exploreActive');
     expect(new Set(cells())).toEqual(new Set(['0%']));
     drawState('exploreActive', { textScale: 1.3 });
@@ -303,6 +304,16 @@ describe('TabBar', () => {
       const word = tab(item).querySelector<HTMLElement>('[style*="font-size"]');
       expect(window.getComputedStyle(word ?? tab(item)).whiteSpace, item).toBe('nowrap');
     }
+  });
+
+  it('gives each word its own room on a phone too narrow for five equal cells of the longest', () => {
+    const basis = (): string | undefined => tab('campaigns').parentElement?.style.flexBasis;
+    setViewport(360, 740);
+    drawState('campaignsActive');
+    expect(basis()).toBe('auto');
+    setViewport(390, 844);
+    drawState('campaignsActive');
+    expect(basis()).toBe('0%');
   });
 
   it('names an unread count', () => {

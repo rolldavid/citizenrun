@@ -64,10 +64,12 @@ const LABEL_ROOM: ViewStyle = { alignSelf: 'stretch', overflow: 'hidden' };
 const OUT_OF_ROOM: ViewStyle = { transform: [{ translateY: size.tabBar }] };
 
 /**
- * With larger text the five equal cells are too narrow for the longest word, while the short ones
- * leave room beside theirs: each cell then starts from what its own word takes.
+ * On a narrow phone and with larger text the five equal cells are too narrow for the longest word,
+ * while the short ones leave room beside theirs: each cell then starts from what its own word takes.
  */
 const CELL_BY_WORD: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' };
+/** What the longest word takes, on the tab where the person is, at the size of its role. */
+const LONGEST_WORD = size.target + space.x6 + space.x1;
 /** What the five words take side by side at the size of their role, with a little air between them. */
 const WORDS_WIDTH = 5 * size.target + space.x6;
 
@@ -97,8 +99,9 @@ export function TabBar({
   }
 
   // Past this the words no longer stand side by side, and a cut word says less than a smaller one.
-  const largest = (width - 2 * space.x2) / WORDS_WIDTH;
-  const large = theme.textScale * fontScale > 1;
+  const room = width - 2 * space.x2;
+  const largest = room / WORDS_WIDTH;
+  const isTight = room / NAV_ITEMS.length < LONGEST_WORD * theme.textScale * fontScale;
 
   const choose = (item: NavItemId): void => {
     if (item === active) {
@@ -135,7 +138,7 @@ export function TabBar({
           const label = words.label(item);
           const count = badgeOf(entry, unread);
           return (
-            <View key={item} style={large ? CELL_BY_WORD : CELL}>
+            <View key={item} style={isTight ? CELL_BY_WORD : CELL}>
               <Pressable
                 role="link"
                 current={isActive}

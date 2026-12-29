@@ -670,12 +670,14 @@ function exploreHeroRules(): string[] {
     '.os-explore__cell text{font-family:var(--font-sans)}',
     // What a person with an account has at the foot of a phone.
     `.os-explore__tabs{display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
-    '.os-explore__tabs a{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center}',
+    '.os-explore__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
     `.os-explore__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
     `.os-explore__tabs .os-explore__word{display:block;font:${cssFont('caption')}}`,
     '#os-hero .os-explore__tab--here{color:var(--brand-text)}',
     '.os-explore__tab--here i{background:var(--tint-blue)}',
     `.os-explore__tabs .os-explore__tab--here .os-explore__word{font:${cssFont('captionStrong')}}`,
+    // Five equal places from the window that leaves each as wide as the longest word.
+    from(5 * (size.target + space.x6 + space.x1) + 2 * space.x2, '.os-explore__tabs a{flex:1 1 0}'),
     from(
       gutter.narrowBelow,
       `#os-hero{--side:${px(gutter.regular)}}.os-explore__bar{padding-right:${px(space.x3)}}`,
