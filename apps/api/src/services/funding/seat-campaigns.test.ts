@@ -14,6 +14,7 @@ const contest = (over: Partial<SeatContest>): SeatContest => ({
   candidates: 2,
   winners: 1,
   winnerId: null,
+  secondId: null,
   ...over,
 });
 

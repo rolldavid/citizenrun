@@ -12,8 +12,9 @@ import { measureOf } from './race-campaigns.ts';
 
 // What the campaigns of the winner and the runner-up raised and spent in the last races of a seat.
 // Who won, the votes and the margin are said only where one contest proves them: a certified result
-// of an office with one seat, whose only winner is the person of the winner's row (D-1169). Any
-// other campaign stands with its name and its money alone.
+// of an office with one seat, whose only winner is the person of the winner's row; and who came
+// second only where that result places the person of the runner-up's row second (D-1169). Any other
+// campaign stands with its name and its money alone.
 
 /** The most races of a seat an office page tells of. */
 const SEAT_RACES_MAX = 5;
@@ -94,12 +95,10 @@ function racesOfDay(
   const contests = seat.contests.filter((each) => each.electionDate === rows[0]?.electionDate);
   const [only, ...others] = contests;
   const kindOfDay = only !== undefined && others.length === 0 ? only.kind : null;
-  // Two accounts of one winner are each a part of what the campaign raised, so neither is its money.
-  const winners = rows
-    .filter((row) => row.finish === 'winner')
-    .map((row) => names.get(row.personId ?? '')?.id);
+  const idOf = (row: SeatCampaignRow): string | undefined => names.get(row.personId ?? '')?.id;
+  // Two accounts of one person are each a part of what the campaign raised, so neither is its money.
   const alone = (row: SeatCampaignRow): boolean =>
-    winners.filter((id) => id === names.get(row.personId ?? '')?.id).length === 1;
+    rows.filter((each) => each.finish === row.finish && idOf(each) === idOf(row)).length === 1;
   const won: PlacedRace[] = [];
   const rest: SeatCampaignRow[] = [];
   for (const row of rows) {
@@ -120,22 +119,19 @@ function racesOfDay(
     }
   }
   const left: Placed[] = [];
-  const [first, ...more] = won;
-  // Beside a proven winner of the day's one contest stands its runner-up; of two contests nothing
-  // says which one a runner-up was in.
-  const runnersUp = rest.filter((row) => row.finish === 'runner_up');
+  const [first] = won;
+  // The day's one contest is the one every campaign of the day was in; of two nothing says which.
+  const proven = contests.length === 1 ? first : undefined;
+  const second = only?.secondId == null ? undefined : names.get(only.secondId)?.id;
   for (const row of rest) {
-    if (
-      first !== undefined &&
-      more.length === 0 &&
-      contests.length === 1 &&
-      runnersUp.length === 1 &&
-      row.finish === 'runner_up'
-    ) {
-      first.placed.push({ row, finish: 'runner_up' });
-    } else if (row.personId !== null && names.has(row.personId)) {
-      // With no name and no place in the race there is nothing to say of a campaign.
+    const own = idOf(row);
+    // With no name and no place in the race there is nothing to say of a campaign.
+    if (own === undefined) continue;
+    const isSecond = row.finish === 'runner_up' && own === second && alone(row);
+    if (proven === undefined) {
       left.push({ row, finish: null });
+    } else {
+      proven.placed.push({ row, finish: isSecond ? 'runner_up' : null });
     }
   }
   return left.length === 0 ? won : [...won, { kind: kindOfDay, votes: NO_VOTES, placed: left }];
@@ -174,15 +170,15 @@ export async function loadSeatCampaigns(
     seatContestsOf(tx, { ...which, today: input.today }),
   ]);
   const personIds = rows.flatMap((row) => (row.personId === null ? [] : [row.personId]));
-  const winnerIds = seat.contests.flatMap((each) =>
-    each.winnerId === null ? [] : [each.winnerId],
-  );
+  const placedIds = seat.contests
+    .flatMap((each) => [each.winnerId, each.secondId])
+    .filter((id) => id !== null);
   const [disputed, names] =
     personIds.length === 0
       ? [null, new Map<string, { id: string; name: string; slug: string }>()]
       : await Promise.all([
           loadDisputedPeriods(tx, { personIds, scopes: [scope] }),
-          personNames(tx, [...new Set([...personIds, ...winnerIds])]),
+          personNames(tx, [...new Set([...personIds, ...placedIds])]),
         ]);
   const byDay = new Map<string, SeatCampaignRow[]>();
   for (const row of rows) {

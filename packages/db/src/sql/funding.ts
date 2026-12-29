@@ -1292,6 +1292,11 @@ export type SeatContest = {
   winners: number;
   /** The person the result's only winner is, where the result names a person and not a name alone. */
   winnerId: string | null;
+  /**
+   * The person placed second: the one with the most votes of those who did not win, where the result
+   * names that person, nobody else has as many, and they are the winner's votes less the margin.
+   */
+  secondId: string | null;
 };
 
 /** What an office's results and elections say of its last races. */
@@ -1332,16 +1337,30 @@ export async function seatContestsOf(
                           'certified', r.certified, 'contested', r.contested,
                           'totalVotes', r.total_votes, 'winnerVotes', r.winner_votes,
                           'marginVotes', r.margin_votes, 'candidates', c.listed,
-                          'winners', c.winners, 'winnerId', c.winner_id)
+                          'winners', c.winners, 'winnerId', c.winner_id,
+                          'secondId', case when c.second_votes = r.winner_votes - r.margin_votes
+                                           then c.second_id end)
                         order by r.election_date desc, r.kind, r.source_key)
                  from results r
                  cross join lateral (
-                   select count(e)::int as listed,
-                          count(e) filter (where e -> 'winner' = 'true'::jsonb)::int as winners,
-                          max(p.id::text) filter (where e -> 'winner' = 'true'::jsonb) as winner_id
-                   from jsonb_array_elements(
-                     case when jsonb_typeof(r.candidates) = 'array' then r.candidates end) e
-                   left join people p on p.source_key = e ->> 'person_key') c
+                   select count(*)::int as listed,
+                          count(*) filter (where e.won)::int as winners,
+                          max(p.id::text) filter (where e.won) as winner_id,
+                          max(e.votes) filter (where e.place = 1) as second_votes,
+                          case when count(*) filter (where e.place = 1) = 1
+                               then max(p.id::text) filter (where e.place = 1) end as second_id
+                   from (
+                     select x ->> 'person_key' as person_key, w.won, w.votes,
+                            case when not w.won
+                                 then rank() over (partition by w.won order by w.votes desc nulls last)
+                            end as place
+                     from jsonb_array_elements(
+                       case when jsonb_typeof(r.candidates) = 'array' then r.candidates end) x
+                     cross join lateral (
+                       select coalesce(x -> 'winner' = 'true'::jsonb, false) as won,
+                              case when jsonb_typeof(x -> 'votes') = 'number'
+                                   then (x ->> 'votes')::numeric end as votes) w) e
+                   left join people p on p.source_key = e.person_key) c
                  where r.office_id = o.id and r.kind in ${deciding}
                    and r.election_date in (
                      select distinct s.election_date from money_seat_cycles s

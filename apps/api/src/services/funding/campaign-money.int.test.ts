@@ -236,7 +236,7 @@ describe('the last races of a seat', () => {
   });
 
   it('gives the winner first, with the margin and the spending for each vote', async () => {
-    const { massie } = w.people;
+    const { massie, gallrein } = w.people;
     const officeId = w.offices.ky4.id;
     await insertResult(db, {
       officeId,
@@ -253,13 +253,20 @@ describe('the last races of a seat', () => {
           winner: true,
           person_key: massie.person.sourceKey,
         },
-        { name: 'Somebody Else', party: null, votes: 136_000, winner: false },
+        {
+          name: gallrein.person.name,
+          party: null,
+          votes: 136_000,
+          winner: false,
+          person_key: gallrein.person.sourceKey,
+        },
       ],
     });
     await insertMoneySeatCycle(db, {
       officeId,
       electionDate: '2024-11-05',
       finish: 'runner_up',
+      personId: gallrein.person.id,
       fecCandidateId: 'H9ZZ00092',
       totalSpentCents: 27_200_000,
     });
@@ -293,7 +300,12 @@ describe('the last races of a seat', () => {
             spentPerVoteCents: 2_000,
             through: '2024-12-31',
           },
-          { finish: 'runner_up', name: null, slug: null, votes: 136_000, spentPerVoteCents: 200 },
+          {
+            finish: 'runner_up',
+            name: gallrein.person.name,
+            votes: 136_000,
+            spentPerVoteCents: 200,
+          },
         ],
       },
       // No result of that day says who won.
@@ -305,6 +317,9 @@ describe('the last races of a seat', () => {
         campaigns: [{ finish: null, name: massie.person.name, votes: null }],
       },
     ]);
+    // A campaign whose person is not known has neither a name nor a place to say.
+    await db.execute(sql`update money_seat_cycles set person_id = null where finish = 'runner_up'`);
+    expect((await seat()).races[0]?.campaigns.map((each) => each.finish)).toEqual(['winner']);
   });
 
   it('leaves out a campaign under review, and the office answer is never kept by a cache', async () => {
