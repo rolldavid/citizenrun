@@ -278,7 +278,7 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
       ],
       'rooms.read': [
-        { subject: 'user', action: 'roomr', limit: 240, window: '1m', store: 'db' },
+        { subject: 'user', action: 'roomr', limit: 480, window: '1m', store: 'memory' },
         {
           subject: 'ip',
           action: 'room_door',
@@ -399,12 +399,12 @@ describe('rate-limit policies', () => {
     }
   });
 
-  it('a user rule always counts in rate_limits, and memory holds only address rules', () => {
+  it('a user rule counts in rate_limits, but for reading rooms alone (D-1181)', () => {
     for (const [name, rules] of Object.entries(RATE_LIMIT_POLICIES)) {
       for (const rule of rules) {
         expect(['db', 'memory'], name).toContain(rule.store);
         if (rule.subject === 'user') {
-          expect(rule.store, name).toBe('db');
+          expect(rule.store, name).toBe(name === 'rooms.read' ? 'memory' : 'db');
         }
       }
     }
