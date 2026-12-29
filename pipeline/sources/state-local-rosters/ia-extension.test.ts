@@ -158,6 +158,21 @@ it('requires exact group, page, period, title, and matching current unoccupied c
   ])
     expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...input, today: '2026-12-30' }).holdings).toHaveLength(9);
+  // A failed read the next day keeps the council, with the day of the good read.
+  const failed = (day: string) =>
+    placeDirectoryRows({
+      ...input,
+      today: day,
+      checkedAt: day + 'T03:17:00.000Z',
+      outcomes: { [source.key]: 'fetch_error' },
+      attemptedAt: { [source.key]: day + 'T03:17:00.000Z' },
+      retainedChecks: { [source.key]: checkedAt },
+    }).holdings;
+  const kept = failed('2026-12-28');
+  expect(kept).toHaveLength(9);
+  expect(kept.every((h) => h.carried === true && h.proof.checked_at === checkedAt)).toBe(true);
+  // In the new year a council with members whose year is over is no longer whole.
+  expect(failed('2027-01-15')).toEqual([]);
 });
 it('skips fresh groups and stops the shared host on a refusal', async () => {
   const bucket = createMemoryBucket(),

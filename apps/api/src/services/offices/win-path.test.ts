@@ -263,7 +263,8 @@ describe('the shared arithmetic', () => {
     expect(turnoutRateBp(1, 16)).toBe(625);
   });
 
-  it('turnout is null when either count is not known or the base is 0', () => {
+  it('turnout is null when either count is not known or 0', () => {
+    expect(turnoutRateBp(0, 118000)).toBeNull();
     expect(turnoutRateBp(null, 118000)).toBeNull();
     expect(turnoutRateBp(52000, null)).toBeNull();
     expect(turnoutRateBp(52000, 0)).toBeNull();

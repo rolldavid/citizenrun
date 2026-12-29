@@ -212,13 +212,19 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     }
     if (
       entry.selection !== undefined &&
-      (scope !== 'party_committee' ||
-        !['caucus', 'party_meeting'].includes(template.party_committee.selection.value))
+      (scope !== 'party_committee' || template.party_committee.selection.value === 'none')
     ) {
       errors.push({
         path: `${path}.selection`,
-        message:
-          "selection belongs to an entry of a party committee chosen at the party's caucus or meeting",
+        message: 'selection belongs to an entry of a party committee whose seats the party fills',
+      });
+    } else if (
+      entry.selection?.value === 'primary_ballot' &&
+      template.party_committee.selection.value !== 'primary_ballot'
+    ) {
+      errors.push({
+        path: `${path}.selection`,
+        message: 'an entry is on the primary ballot only where its party committee is',
       });
     }
     if (entry.elected_in_part !== undefined && entry.stagger.length > 0) {
@@ -502,6 +508,36 @@ function singleTermStartErrors(path: string, rule: SingleTermStartRule): Templat
                 rule.not_before.day > rule.not_after.day))))
       ) {
         errors.push({ path, message: 'window not_before cannot follow not_after' });
+      }
+      return errors;
+    }
+    case 'dates': {
+      const errors: TemplateError[] = [];
+      const entries = Object.entries(rule.dates);
+      if (entries.length === 0) {
+        errors.push({
+          path: `${path}.dates`,
+          message: 'dates must list at least one election year',
+        });
+      }
+      for (const [yearKey, iso] of entries) {
+        const y = Number(iso.slice(0, 4));
+        const m = Number(iso.slice(5, 7));
+        const d = Number(iso.slice(8, 10));
+        const check = new Date(Date.UTC(y, m - 1, d));
+        if (
+          check.getUTCFullYear() !== y ||
+          check.getUTCMonth() + 1 !== m ||
+          check.getUTCDate() !== d
+        ) {
+          errors.push({
+            path: `${path}.dates.${yearKey}`,
+            message: 'dates entry is not a valid calendar date',
+          });
+        }
+      }
+      if (rule.fallback !== null) {
+        errors.push(...singleTermStartErrors(`${path}.fallback`, rule.fallback));
       }
       return errors;
     }

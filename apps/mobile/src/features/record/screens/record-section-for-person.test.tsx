@@ -110,13 +110,19 @@ describe('RecordSectionForPerson', () => {
     expect(onAnswered).not.toHaveBeenCalled();
     await pass(1_000);
     expect(screen.getByTestId(RETRY).textContent).toBe('Try again');
-    // What stands under the section waits no longer.
-    expect(onAnswered).toHaveBeenLastCalledWith(false);
+    // What stands under the section waits no longer, and the section is only late.
+    expect(onAnswered.mock.calls).toEqual([[true]]);
+    const said = screen.getByTestId('record.section-said');
+    expect(said.textContent).toContain("This isn't available right now.");
 
+    screen.getByTestId(RETRY).focus();
     fireEvent.click(screen.getByTestId(RETRY));
     await pass(100);
     expect(asked).toBe(2);
     expect(screen.queryByTestId(RETRY)).toBeNull();
+    // The button is gone, and the focus is still in the section it stood in.
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.contains(screen.getByTestId('record.section'))).toBe(true);
     await pass(5_000);
     fireEvent.click(screen.getByTestId(RETRY));
     await pass(100);
@@ -126,13 +132,22 @@ describe('RecordSectionForPerson', () => {
     expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
+  it('says that a record which failed did not come', async () => {
+    const onAnswered = await draw({ kind: 'hang' }, apiError(500, 'internal'));
+    expect(screen.getByTestId(RETRY)).toBeTruthy();
+    expect(onAnswered.mock.calls).toEqual([[false]]);
+  });
+
   it('shows a record that comes after the wait', async () => {
-    const late = Promise.withResolvers<undefined>();
+    let arrive = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
     const votes = json(200, { items: SENATOR_VOTES, nextCursor: null });
-    await draw(votes, { kind: 'held', ready: late.promise, reply: json(200, RECORD) });
+    await draw(votes, { kind: 'held', ready, reply: json(200, RECORD) });
     await pass(5_000);
     expect(screen.getByTestId(RETRY)).toBeTruthy();
-    late.resolve(undefined);
+    arrive();
     await pass(100);
     expect(screen.queryByTestId(RETRY)).toBeNull();
     expect(screen.getByTestId(FOOTERS)).toBeTruthy();

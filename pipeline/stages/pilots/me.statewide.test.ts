@@ -506,7 +506,19 @@ describe('Maine statute pass, statewide', () => {
       year_offset: 1,
     });
     expect(governor?.roster_url).toBe('https://www.maine.gov/governor/');
-    expect(chamber('state-senate').term_start).toBeNull();
-    expect(chamber('state-house').term_start).toBeNull();
+    expect(chamber('state-senate').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 11,
+      from_day: 30,
+      weekday: 'tue',
+      year_offset: 0,
+    });
+    expect(chamber('state-house').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 11,
+      from_day: 30,
+      weekday: 'tue',
+      year_offset: 0,
+    });
   });
 });

@@ -29,6 +29,12 @@ party_committee:
     # than the magisterial districts (§ 3-1-9(d)), so the count per county party is not stated.
     - key: 'county-executive-committee-member'
       office_type: 'party-committee'
+      # The block's sentence is about the state committee; this one is about the county's.
+      selection:
+        value: 'primary_ballot'
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee'
+        citation: 'W. Va. Code § 3-1-9(c)'
       applies_to: null
       title: '{jurisdiction} Executive Committee Member'
       seats:

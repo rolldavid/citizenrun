@@ -7,6 +7,7 @@ import { kebab } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { normalizeLaJusticeSeatLabel } from '../../lib/la-seat-label.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
+import { CONSOLIDATED_STATE_ALIASES } from '../../lib/consolidated-aliases.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { ContestGroup, Unplaced } from './inventory.ts';
 import { compileOfficePattern } from './rules.ts';
@@ -572,6 +573,20 @@ function findUnit(
         }
       }
     }
+    // Georgia consolidated city-counties (Richmond/Augusta, Muscogee/Columbus, Clarke/Athens,
+    // Bibb/Macon, Chattahoochee/Cusseta, Quitman/Georgetown) appear as county names on state
+    // results files while Census classifies the merged government as a `city` unit.
+    if (rule.state === 'GA' && rule.unit_kind === 'city') {
+      const compact = folded.replace(/\s+(?:county|city|town)$/u, '').replace(/[^a-z0-9]/gu, '');
+      const targets = GA_CONSOLIDATED_CITY_KEYS[compact];
+      if (targets !== undefined) {
+        const targetSet = new Set(targets);
+        const hits = units.filter(
+          (u) => u.active && u.kind === 'city' && targetSet.has(compactGaUnitKey(u.folded)),
+        );
+        if (hits.length === 1 && hits[0] !== undefined) return hits[0];
+      }
+    }
     // Louisiana consolidated city-parishes (East Baton Rouge, Lafayette, Terrebonne, Orleans)
     // are Census `city` units; resolve parish-level contests onto their consolidated city unit.
     if (rule.state === 'LA' && rule.unit_kind === 'county') {
@@ -622,6 +637,23 @@ export function isCountyScopedGroup(
 /** True when `unit` belongs to or crosses into `countyFips` (or carries no county metadata). */
 function unitInOrCrossesCounty(unit: UnitIndexEntry, countyFips: string): boolean {
   return unit.countyGeoids.length === 0 || unit.countyGeoids.includes(countyFips);
+}
+
+const GA_CONSOLIDATED_CITY_KEYS: Readonly<Record<string, readonly string[]>> = {
+  ...(CONSOLIDATED_STATE_ALIASES['GA'] ?? {}),
+  athens: ['athensclarke'],
+  augusta: ['augustarichmond'],
+  macon: ['maconbibb'],
+  cusseta: ['cussetachattahoochee'],
+  georgetown: ['georgetownquitman'],
+};
+
+function compactGaUnitKey(folded: string): string {
+  return folded
+    .replace(/\s+balance$/u, '')
+    .replace(/\s+(?:unified|consolidated)\s+government$/u, '')
+    .replace(/\s+(?:county|city|town)$/u, '')
+    .replace(/[^a-z0-9]/gu, '');
 }
 
 const LA_CONSOLIDATED_PARISH_CITY: Readonly<Record<string, string>> = {

@@ -164,3 +164,269 @@
   verified_on: 2026-12-27
   next_look: 2027-02-01
   notes: 'Retires effective January 5, 2027; person-level hold activates on retirement day while the Eighth Judicial District Department 6 seat awaits gubernatorial appointment.'
+
+# New Mexico: 2023 municipal winner who resigned before end of term.
+- id: nm-2023-moriarty-mayor
+  state: NM
+  office_slug: nm-moriarty-city-mayor
+  winner_name: 'BRANDON S WEBB'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://moriartynm.gov/info/city-council
+  quote: 'City Elected Officials: Steve Anaya, Mayor, TERM: 2028.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: '2023 mayoral winner left office in 2025; official Moriarty city council page lists Mayor Steve Anaya with term to 2028.'
+
+# Pennsylvania: 21 municipal winners verified not sitting from official town pages and 2026 county directories.
+- id: pa-2023-leechburg-auditor
+  state: PA
+  office_slug: pa-leechburg-borough-auditor
+  winner_name: 'Dina M Blake'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://leechburgborough.org
+  quote: 'Leechburg Borough Leadership Team lists Dina Blake as Council Member; three other officials serve on the board of auditors.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: '2023 auditor winner now serves on Leechburg Borough Council.'
+
+- id: pa-2025-millville-council
+  state: PA
+  office_slug: pa-millville-borough-council
+  winner_name: 'RONALD L. GIRTON'
+  election_date: 2025-11-04
+  reason: resigned
+  source_url: https://millvilleboro.org/
+  quote: 'Millville Borough Council: Mayor - Ronald Girton; council members Roy Bower, Jeff Reese, Jen Bodnar, Wendy Wagner, Michele Boone, Micah Felber, and Russ Rider.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: '2025 council winner serves as Mayor of Millville Borough rather than a council member.'
+
+- id: pa-2025-bern-auditor-ebundy
+  state: PA
+  office_slug: pa-bern-township-auditor
+  winner_name: 'Emily L. Bundy'
+  election_date: 2025-11-04
+  reason: voided
+  source_url: https://www.berntownship.org/newsite/township-of-bern/boards-commissions/
+  quote: 'Board of Auditors: This board is not active.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Official Bern Township boards page states the Board of Auditors is not active.'
+
+- id: pa-2025-bern-auditor-wbundy
+  state: PA
+  office_slug: pa-bern-township-auditor
+  winner_name: 'William Bundy'
+  election_date: 2025-11-04
+  reason: voided
+  source_url: https://www.berntownship.org/newsite/township-of-bern/boards-commissions/
+  quote: 'Board of Auditors: This board is not active.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Official Bern Township boards page states the Board of Auditors is not active.'
+
+- id: pa-2025-conemaugh-tax-collector
+  state: PA
+  office_slug: pa-conemaugh-township-tax-collector-3
+  winner_name: 'Peggy J. McClain'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://www.contwpsupers.us/officials/
+  quote: 'Tax Collector – Real Estate: Stephanie Crum.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Official Conemaugh Township officials page and state list name Stephanie Crum as Tax Collector.'
+
+- id: pa-2025-east-donegal-tax-collector
+  state: PA
+  office_slug: pa-east-donegal-township-tax-collector
+  winner_name: 'Sarah Slobozien'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://eastdonegaltwp.com
+  quote: 'East Donegal Township Tax Collector is listed as vacant with collection handled by the Lancaster County Treasurer.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Official township site records the elected tax collector office vacant and collected by the county treasurer.'
+
+- id: pa-2023-eaton-auditor
+  state: PA
+  office_slug: pa-eaton-township-auditor
+  winner_name: 'Bob Pitcavage'
+  election_date: 2023-11-07
+  reason: declined
+  source_url: https://eatontwp.com
+  quote: 'Wyoming County 2023 municipal return records the write-in winner declined; Eaton Township lists three other auditors.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'County election record notes the winner declined office and the township site lists three other sitting auditors.'
+
+- id: pa-2025-franklin-tax-collector
+  state: PA
+  office_slug: pa-franklin-township-tax-collector-15
+  winner_name: 'Raine K. Ohnmeiss'
+  election_date: 2025-11-04
+  reason: resigned
+  source_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  quote: 'Franklin Township Tax Collector: Lycoming County Treasurer (Appointed; Appointment Expires 12/31/2027). Raine K. Ohnmeiss resigned 1-5-2026. Office shall be placed onto the 2027 ballot as a 2-year term.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Lycoming County Office of Voter Services 2026 officials directory documents resignation effective January 5, 2026.'
+
+- id: pa-2025-greenwood-tax-collector
+  state: PA
+  office_slug: pa-greenwood-township-tax-collector-4
+  winner_name: 'DENNETTE FARR'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://greenwoodtwpcolumbiacopa.gov
+  quote: 'Property Tax Collector: Columbia County Tax Claim Bureau.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Official Greenwood Township page lists the Columbia County Tax Claim Bureau as Property Tax Collector.'
+
+- id: pa-2025-manor-tax-collector
+  state: PA
+  office_slug: pa-manor-township-tax-collector-2
+  winner_name: 'BRADLEY FUNK'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://manortownship.net/tax-collection/
+  quote: 'Manor Township tax collection is handled by the Lancaster County Treasurer Office.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Write-in winner did not take office; Manor Township official tax collection page names the Lancaster County Treasurer.'
+
+- id: pa-2025-mcintyre-auditor
+  state: PA
+  office_slug: pa-mcintyre-township-auditor
+  winner_name: 'Rosanne Medina Beck'
+  election_date: 2025-11-04
+  reason: resigned
+  source_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  quote: 'McIntyre Township Auditor: Roseanne M. Beck resigned 1-6-2026. Office shall be placed onto the 2027 ballot as a 2-year term. Vacant.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Lycoming County Office of Voter Services 2026 officials directory documents resignation effective January 6, 2026.'
+
+- id: pa-2023-montgomery-auditor
+  state: PA
+  office_slug: pa-montgomery-township-auditor-3
+  winner_name: 'Eric Pelletier'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://www.montgomerytwp.org/board-government/board-of-supervisors/
+  quote: 'Montgomery Township Board of Supervisors lists Eric Pelletier as a Township Supervisor.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: '2023 auditor winner now serves on the Montgomery Township Board of Supervisors.'
+
+- id: pa-2025-penn-auditor-maymi
+  state: PA
+  office_slug: pa-penn-township-auditor-2
+  winner_name: 'ROBYN G MAYMI'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://penntwplanco.org/board-of-auditors/
+  quote: 'Board of Auditors: the three elected positions are vacant at this time.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Write-in winner did not take office; official Penn Township Board of Auditors page states all three elected positions are vacant.'
+
+- id: pa-2025-penn-auditor-lefever
+  state: PA
+  office_slug: pa-penn-township-auditor-2
+  winner_name: 'LIANE LEFEVER'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://penntwplanco.org/board-of-auditors/
+  quote: 'Board of Auditors: the three elected positions are vacant at this time.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Write-in winner did not take office; official Penn Township Board of Auditors page states all three elected positions are vacant.'
+
+- id: pa-2025-sadsbury-auditor
+  state: PA
+  office_slug: pa-sadsbury-township-auditor-3
+  winner_name: 'ZACHARY VANDENBOSCH'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://sadsburytownshiplancaster.org/elected-auditors/
+  quote: 'Elected Board Members: Pamela Krueger, Kenneth Hess.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Write-in winner is not seated; official Sadsbury Township elected auditors page lists only Pamela Krueger and Kenneth Hess.'
+
+- id: pa-2025-washington-tax-collector
+  state: PA
+  office_slug: pa-washington-township-tax-collector-5
+  winner_name: 'Nancy J. Bashista'
+  election_date: 2025-11-04
+  reason: resigned
+  source_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  quote: 'Washington Township Tax Collector: Lycoming County Treasurer (Appointed; Appointment Expires 12/31/2027). Nancy J. Bashista resigned 1-1-2026. Office shall be placed onto the 2027 ballot as a 2-year term.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Lycoming County Office of Voter Services 2026 officials directory documents resignation effective January 1, 2026.'
+
+- id: pa-2023-cromwell-auditor
+  state: PA
+  office_slug: pa-cromwell-township-auditor
+  winner_name: 'Rachele Long'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf
+  quote: 'Cromwell Township Auditors: Cathy Painter, Tammy Gutshall, Pam McElroy (Huntingdon County 2026 Municipal Officials directory, updated September 18, 2026).'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Huntingdon County September 2026 municipal directory lists three other auditors filling the full three-member board.'
+
+- id: pa-2023-west-franklin-auditor
+  state: PA
+  office_slug: pa-west-franklin-township-auditor
+  winner_name: 'Jorn Jensen'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://www.co.armstrong.pa.us/images/departments/planning/planning/municipaldirectory.pdf
+  quote: 'West Franklin Township Auditors: Cheryl Claypoole, Donald Claypoole (Armstrong County Municipal Directory, updated October 22, 2026).'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Armstrong County October 2026 directory lists only the two other seated auditors and omits the 2023 winner.'
+
+- id: pa-2025-ogle-auditor
+  state: PA
+  office_slug: pa-ogle-township-auditor
+  winner_name: 'Donald E. Hollingshead, Sr'
+  election_date: 2025-11-04
+  reason: resigned
+  source_url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+  quote: 'Ogle Township Auditors: Donald E Hollingshead, Sr. (res 1/26); Harvey Weyandt, III (appt 1/26) 2031-2027.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Somerset County directory (updated June 2026) records resignation in January 2026 and appointment of successor.'
+
+- id: pa-2023-paint-auditor
+  state: PA
+  office_slug: pa-paint-township-auditor-2
+  winner_name: 'Robert M. Weaver'
+  election_date: 2023-11-07
+  reason: resigned
+  source_url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+  quote: 'Paint Township Auditors: Robert M. Weaver (res 11/2025); Joanne C. Wright (appt 11/25)(res 6/26) 2029-2027.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Somerset County directory (updated June 2026) records resignation in November 2025.'
+
+- id: pa-2025-union-tax-collector
+  state: PA
+  office_slug: pa-union-township-tax-collector
+  winner_name: 'Erika Pauley'
+  election_date: 2025-11-04
+  reason: declined
+  source_url: https://www.unionberks.org/
+  quote: 'At the January 15, 2026 Board of Supervisors meeting Resolution 2026-11 was adopted - Naming the Berks County Treasurer Office as the Tax Collector for Union Township.'
+  verified_on: 2026-12-28
+  next_look: 2027-12-01
+  notes: 'Union Township Resolution 2026-11 (January 15, 2026) appointed the Berks County Treasurer as municipal tax collector.'

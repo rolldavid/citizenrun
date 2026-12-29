@@ -593,7 +593,13 @@ describe('Iowa statute pass, merged', () => {
     // written. Const. art. III, sec. 22: no lucrative office, on both chambers.
     const [senate, house] = capture('statewide').template.template.legislature;
     expect(house?.term_start?.value).toEqual(JANUARY_1_AFTER);
-    expect(senate?.term_start ?? null).toBeNull();
+    expect(senate?.term_start?.value).toEqual({
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday',
+      year_offset: 1,
+    });
     for (const chamber of [senate, house]) {
       expect(
         chamber?.job_restrictions.map((r) => [r.kind, r.source_url, r.citation]),

@@ -15,8 +15,8 @@ export type ResultPersonRow = {
   party: string | null;
   /** "Won"; null for everyone else, of whom nothing is said. */
   outcome: string | null;
-  /** "18,204 votes". */
-  votes: string;
+  /** "18,204 votes"; null where nobody's votes are on file. */
+  votes: string | null;
   /** "52.8%"; null unless the votes of all are known. */
   share: string | null;
 };
@@ -75,17 +75,21 @@ export function OfficeResultPeople({
             )}
             {row.outcome === null ? null : <Tag variant="solid" label={row.outcome} />}
           </View>
-          <WordSpace />
-          <View style={COUNT}>
-            <Text role="body" tabular={true} align="end">
-              {row.votes}
-            </Text>
-            {row.share === null ? null : (
-              <Text role="meta" tone="secondary" tabular={true} align="end">
-                {row.share}
-              </Text>
-            )}
-          </View>
+          {row.votes === null ? null : (
+            <>
+              <WordSpace />
+              <View style={COUNT}>
+                <Text role="body" tabular={true} align="end">
+                  {row.votes}
+                </Text>
+                {row.share === null ? null : (
+                  <Text role="meta" tone="secondary" tabular={true} align="end">
+                    {row.share}
+                  </Text>
+                )}
+              </View>
+            </>
+          )}
         </View>
       ))}
       {note === null ? null : (

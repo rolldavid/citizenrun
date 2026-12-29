@@ -316,4 +316,208 @@ describe('verified post-election holder changes', () => {
     });
     expect(onMay4.vacantOffices.size).toBe(0);
   });
+
+  it('seats regular_winner rows for Los Angeles, Austin (only on Jan 6), Corpus Christi, and Grand Rapids and marks LA District 4 vacant', async () => {
+    const changes = await loadVerifiedHolderChanges();
+
+    // Los Angeles: Mayor, Attorney, Controller, Districts 3 & 9 seated Dec 14, 2026; District 4 vacant.
+    const laOffices = [
+      office('ca-los-angeles-city-mayor-of-los-angeles', {
+        office_type_id: 'mayor',
+        jurisdiction_key: 'census:160991',
+        district_key: 'tiger:place:0644000',
+        title: 'Mayor of Los Angeles',
+        seats: 1,
+        term_years: 4,
+      }),
+      office('ca-los-angeles-city-attorney', {
+        office_type_id: 'city-officer',
+        jurisdiction_key: 'census:160991',
+        district_key: 'tiger:place:0644000',
+        title: 'Los Angeles City Attorney',
+        seats: 1,
+        term_years: 4,
+      }),
+      office('ca-los-angeles-city-controller', {
+        office_type_id: 'city-officer',
+        jurisdiction_key: 'census:160991',
+        district_key: 'tiger:place:0644000',
+        title: 'Los Angeles City Controller',
+        seats: 1,
+        term_years: 4,
+      }),
+      office('ca-los-angeles-city-council-member-district-3', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:160991',
+        district_key: 'local:ca-la-cd3',
+        title: 'Los Angeles City Council Member, District 3',
+        seats: 1,
+        term_years: 4,
+      }),
+      office('ca-los-angeles-city-council-member-district-4', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:160991',
+        district_key: 'local:ca-la-cd4',
+        title: 'Los Angeles City Council Member, District 4',
+        seats: 1,
+        term_years: 4,
+      }),
+      office('ca-los-angeles-city-council-member-district-9', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:160991',
+        district_key: 'local:ca-la-cd9',
+        title: 'Los Angeles City Council Member, District 9',
+        seats: 1,
+        term_years: 4,
+      }),
+    ];
+    const priorMayor = person('roster:la-prior-mayor', { name: 'Jordan Sample' });
+    const priorCd4 = person('roster:la-prior-cd4', { name: 'Morgan Sample' });
+    const laPrepared = prepareVerifiedHolderChanges({
+      state: 'CA',
+      today: '2026-12-28',
+      offices: laOffices,
+      officeRefs: [],
+      sourced: [
+        holder('ca-los-angeles-city-mayor-of-los-angeles', priorMayor.source_key, {
+          since: '2022-12-12',
+        }),
+        holder('ca-los-angeles-city-council-member-district-4', priorCd4.source_key, {
+          since: '2022-12-12',
+        }),
+      ],
+      changes,
+    });
+    expect(laPrepared.sourced).toEqual([]);
+    expect([...laPrepared.vacantOffices]).toEqual([
+      'ca-los-angeles-city-council-member-district-4',
+    ]);
+    expect(laPrepared.activePlacements).toHaveLength(5);
+    expect(laPrepared.activePlacements.every((p) => p.entry.kind === 'regular_winner')).toBe(true);
+    const laCd4Entry = changes.find((c) => c.id === 'ca-2026-los-angeles-council-4-vacancy');
+    expect(laCd4Entry?.next_look).toBe('2027-01-08');
+
+    // Austin: 5 council seats stay unchanged on January 5 and activate on January 6, 2027.
+    const austinOffices = [1, 3, 5, 8, 9].map((d) =>
+      office(`tx-austin-city-council-member-district-${String(d)}`, {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:176394',
+        district_key: `local:tx-austin-d${String(d)}`,
+        title: `Austin City Council Member, District ${String(d)}`,
+        seats: 1,
+        term_years: 4,
+      }),
+    );
+    const austinJan5 = prepareVerifiedHolderChanges({
+      state: 'TX',
+      today: '2027-01-05',
+      offices: austinOffices,
+      officeRefs: [],
+      sourced: [],
+      changes,
+    });
+    expect(austinJan5.activePlacements).toHaveLength(0);
+    const austinJan6 = prepareVerifiedHolderChanges({
+      state: 'TX',
+      today: '2027-01-06',
+      offices: austinOffices,
+      officeRefs: [],
+      sourced: [],
+      changes,
+    });
+    expect(austinJan6.activePlacements).toHaveLength(5);
+
+    // Corpus Christi: Mayor + 8 multi-seat Governing Body winners activate on January 11, 2027.
+    const ccOffices = [
+      office('tx-corpus-christi-city-mayor', {
+        office_type_id: 'mayor',
+        jurisdiction_key: 'census:176325',
+        district_key: 'tiger:place:4817000',
+        title: 'Corpus Christi city Mayor',
+        seats: 1,
+        term_years: 2,
+      }),
+      office('tx-corpus-christi-city-governing-body', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:176325',
+        district_key: 'tiger:place:4817000',
+        title: 'Corpus Christi city Governing Body',
+        seats: 8,
+        term_years: 2,
+      }),
+    ];
+    const ccJan11 = prepareVerifiedHolderChanges({
+      state: 'TX',
+      today: '2027-01-11',
+      offices: ccOffices,
+      officeRefs: [],
+      sourced: [],
+      changes,
+    });
+    expect(ccJan11.activePlacements).toHaveLength(9);
+    const ccMerged = mergeVerifiedHolderPlacements({
+      today: '2027-01-11',
+      placements: ccJan11.activePlacements,
+      sourced: ccJan11.sourced,
+      sourcedPeople: new Map(),
+      derivedPeople: [],
+      derivedAliases: [],
+      derivedHolders: [],
+    });
+    expect(ccMerged.appliedCount).toBe(9);
+    expect(
+      ccMerged.officeholders.filter(
+        (h) => h.office_key === 'tx-corpus-christi-city-governing-body',
+      ),
+    ).toHaveLength(8);
+
+    // Grand Rapids: Comptroller, 3 Ward Commissioners, and 3 Public Library Commissioners on Jan 1, 2027.
+    const grOffices = [
+      office('mi-grand-rapids-city-comptroller', {
+        office_type_id: 'city-officer',
+        jurisdiction_key: 'census:185901',
+        district_key: 'tiger:place:2634000',
+        title: 'Grand Rapids city Comptroller',
+        seats: 1,
+        term_years: 4,
+      }),
+      ...[1, 2, 3].map((w) =>
+        office(`mi-grand-rapids-city-city-commissioner-ward-${String(w)}-gubernatorial-year-seat`, {
+          office_type_id: 'city-council',
+          jurisdiction_key: 'census:185901',
+          district_key: `local:mi-gr-w${String(w)}`,
+          title: `Grand Rapids city City Commissioner, Ward ${String(w)}`,
+          seats: 1,
+          term_years: 4,
+        }),
+      ),
+      office('mi-grand-rapids-city-public-library-commissioner', {
+        office_type_id: 'city-officer',
+        jurisdiction_key: 'census:185901',
+        district_key: 'tiger:place:2634000',
+        title: 'Grand Rapids city Public Library Commissioner',
+        seats: 7,
+        term_years: 6,
+      }),
+    ];
+    const grJan1 = prepareVerifiedHolderChanges({
+      state: 'MI',
+      today: '2027-01-01',
+      offices: grOffices,
+      officeRefs: [],
+      sourced: [],
+      changes,
+    });
+    expect(grJan1.activePlacements).toHaveLength(7);
+    const grMerged = mergeVerifiedHolderPlacements({
+      today: '2027-01-01',
+      placements: grJan1.activePlacements,
+      sourced: grJan1.sourced,
+      sourcedPeople: new Map(),
+      derivedPeople: [],
+      derivedAliases: [],
+      derivedHolders: [],
+    });
+    expect(grMerged.appliedCount).toBe(7);
+  });
 });

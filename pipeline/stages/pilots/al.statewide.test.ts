@@ -642,7 +642,11 @@ describe('Alabama statute pass, statewide', () => {
 
   it('term starts follow the constitution where statable and stay unset otherwise', () => {
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        kind: 'days_after_election',
+        days: 1,
+        nth_weekday: null,
+      });
     }
     expect(ownKeys).toHaveLength(21);
     const constitutionalExecutives = new Set([

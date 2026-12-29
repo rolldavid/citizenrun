@@ -1,4 +1,4 @@
-import { NAME_PARTICLES, nameKey, namesShareKey, nicknameHit, parseName } from '@citizenrun/shared';
+import { nameKey, namesShareKey, nicknameHit, parseName, surnamesAgree } from '@citizenrun/shared';
 import type { NameParts, NicknamePairs } from '@citizenrun/shared';
 
 export { namesNoPerson } from '@citizenrun/shared';
@@ -18,12 +18,6 @@ export type PersonNames = {
 
 /** Two running mates on one line of a result: "Jane Roe / John Doe". */
 const TICKET = /\s*(?:\/|&|\+|;)\s*|\s+and\s+/iu;
-
-/** Short words many surnames begin with, beside the parser's particles: sharing one says nothing. */
-const SURNAME_STARTS: ReadonlySet<string> = new Set([
-  ...NAME_PARTICLES,
-  ...['dela', 'el', 'las', 'los', 'mc', 'saint', 'san', 'santa'],
-]);
 
 /** One way to split a name into given names and surname, as lower-case words. */
 type Reading = { given: readonly string[]; surname: readonly string[] };
@@ -73,17 +67,6 @@ function formsOfPerson(person: PersonNames): Form[] {
       : [formOf({ ...parseName(person.name), first, middle, last }, false)]),
     ...person.aliases.flatMap(formsOfName),
   ];
-}
-
-/** One surname without its spaces, hyphens and apostrophes, or one whole word of it in both. */
-function surnamesAgree(a: readonly string[], b: readonly string[]): boolean {
-  if (a.length === 0 || b.length === 0) {
-    return false;
-  }
-  return (
-    a.join('') === b.join('') ||
-    a.some((word) => word.length > 1 && !SURNAME_STARTS.has(word) && b.includes(word))
-  );
 }
 
 /** Given names that may be one person's: one missing, an initial, a middle name or a nickname. */

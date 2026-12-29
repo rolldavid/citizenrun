@@ -544,12 +544,11 @@ describe('Iowa statute pass, statewide', () => {
       'Iowa Const. art. III, sec. 3',
     ]);
     expect(termStartDate(rule.value, 2026)).toBe('2027-01-01');
-    // Held, not written: the Governor's and Lieutenant Governor's "Tuesday after the second Monday
-    // of January" (Const. art. IV, sec. 15), and Code 39.8's "first day of January following the
-    // election which is not a Sunday or legal holiday" for the Senate, the Attorney General and
-    // the Secretary of Agriculture, are neither a fixed day nor an nth weekday. The trustees'
-    // statute states no start.
-    expect(senate?.term_start).toBeNull();
+    // Code 39.8: Senate starts on the first day of January that is not a Sunday or legal holiday
+    // (2 January 2027).
+    expect(senate?.term_start ? termStartDate(senate.term_start.value, 2026) : null).toBe(
+      '2027-01-02',
+    );
     for (const key of ['governor', 'lieutenant-governor']) {
       expect(entry(key).term_start?.value, key).toEqual({
         kind: 'on_or_after',

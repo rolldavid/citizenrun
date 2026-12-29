@@ -27,7 +27,7 @@ moneyUnderReview: [We are checking these money reports.~~~~~~~~~~~~~~~] Fixture 
 moneyGone: [No longer in the public record we hold.~~~~~~~~~~~~~~~~]
 resultWon: [Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
 resultChanged: [Fixture Holder won Treasurer, Fixture County, by 1 vote on November 3, 2026.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [These results are not final yet.~~~~~~~~~~~~~] [Corrected since this was shared.~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
-resultUnopposed: [Treasurer, Fixture County: nobody else ran on November 3, 2026.~~~~~~~~~~~~~~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
+resultUnopposed: [Treasurer, Fixture County: the race on November 3, 2026 was uncontested.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
 resultDecidedLong: [Fixture Consolidated Metropolitan Water and Sanitation District Board of Directors, Division 14, Fixture Unified Township of Upper Longmeadow-on-the-Marsh: decided by 1,048,576 votes on November 3, 2026.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
 resultRetention: [Treasurer, Fixture County: voters kept the holder in office on November 3, 2026, with [61%~~] yes.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [Source: example.test, Jan 15.~~~~~~~~~~~~]
 resultThin: [Treasurer, Fixture County: the results of the election on November 3, 2026 are in.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~] [These results are not final yet.~~~~~~~~~~~~~]

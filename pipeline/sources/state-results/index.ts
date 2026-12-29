@@ -36,9 +36,9 @@ import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import {
-  requiresMajorityWinner,
   resolveContestMagnitude,
   resultSourceKey,
+  runoffThresholdRule,
   tallyToResult,
   tallyTotalVotes,
 } from './aggregate.ts';
@@ -800,6 +800,50 @@ function isMnExportFile(stored: StoredExport, fileName: string): boolean {
   return keyBase.endsWith(target) || urlBase.endsWith(target);
 }
 
+const IN_COMMISSIONER_SHORT_TERM = /\b(?:unexpired|short|partial|vacancy|remainder)\b/iu;
+const IN_COMMISSIONER_DISTRICT = /\b(?:district|dist\.?)\s*0*(\d{1,2})\b/iu;
+const IN_COMMISSIONER_BARE_NUM = /^0*(\d{1,2})$/u;
+
+function indianaCommissionerDistrict(
+  tally: Pick<ReadExport['tallies'][number], 'contestName' | 'districtText'>,
+): string | null {
+  if (IN_COMMISSIONER_SHORT_TERM.test(tally.contestName)) return null;
+  const fromDistrict = tally.districtText?.trim() ?? '';
+  if (fromDistrict !== '') {
+    const bare = IN_COMMISSIONER_BARE_NUM.exec(fromDistrict)?.[1];
+    if (bare !== undefined) return bare;
+    const labeled = IN_COMMISSIONER_DISTRICT.exec(fromDistrict)?.[1];
+    if (labeled !== undefined) return labeled;
+  }
+  return IN_COMMISSIONER_DISTRICT.exec(tally.contestName)?.[1] ?? null;
+}
+
+function mergeDistinctDistrictRows(rows: readonly BResult[]): BResult | null {
+  const first = rows[0];
+  if (first === undefined) return null;
+  const candidates = rows
+    .flatMap((row) => row.candidates ?? [])
+    .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+  if (candidates.length === 0 || candidates.length > 50) return null;
+  const totals = rows.map((row) => row.total_votes);
+  const totalVotes = totals.every((v): v is number => v !== null)
+    ? totals.reduce((sum, v) => sum + v, 0)
+    : null;
+  const winnerVotesList = rows.map((row) => row.winner_votes);
+  const winnerVotes = winnerVotesList.every((v): v is number => v !== null)
+    ? Math.min(...winnerVotesList)
+    : null;
+  return BResultSchema.parse({
+    ...first,
+    total_votes: totalVotes,
+    winner_votes: winnerVotes,
+    margin_votes: null,
+    contested: rows.some((row) => row.contested === true),
+    candidates,
+    certified: rows.every((row) => row.certified),
+  });
+}
+
 /** Rows of one election date's exports (one per county site of a several-per-date source). */
 function rowsOfDate(input: {
   readonly ctx: RunContext;
@@ -845,6 +889,7 @@ function rowsOfDate(input: {
   }[] = [];
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
+  const unplacedMnMayors: { readonly contestName: string; readonly unitCode: string | null }[] = [];
   for (const item of dateExports) {
     const expanded = expandJointGovernorTallies(item.tallies);
     if (expanded.refused > 0) {
@@ -874,11 +919,30 @@ function rowsOfDate(input: {
         else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
         else counts.unplaced.unresolved++;
         counts.unmapped += 1;
+        if (
+          state === 'MN' &&
+          input.source.id === 'mn-sos-results' &&
+          /\bmayor\b/iu.test(tally.contestName)
+        ) {
+          unplacedMnMayors.push({
+            contestName: tally.contestName,
+            unitCode: tally.unitCode ?? null,
+          });
+        }
         continue;
       }
       resolved.push({ stored: item.stored, item, tally, contest });
       noteOffice(seen, input.offices.get(contest.officeSlug), state);
     }
+  }
+  if (unplacedMnMayors.length > 0) {
+    ctx.log.info('results_export.mn_unplaced_mayors', {
+      state,
+      source: input.source.id,
+      date,
+      count: unplacedMnMayors.length,
+      contests: unplacedMnMayors,
+    });
   }
   const top = concurrentTopOffice(seen);
   const countyScoped = isCountyScopedSource(input.source);
@@ -1127,7 +1191,7 @@ function rowsOfDate(input: {
       certified,
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
-      requireMajority: requiresMajorityWinner(state, date, contest.kind, office?.officeTypeId),
+      requireMajority: runoffThresholdRule(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
@@ -1157,7 +1221,128 @@ function rowsOfDate(input: {
     emitRow('__cross_county__', group.tally, group.contest, allCertified, first.item.stored.url);
   }
 
+  const keyOfContest = (contest: ResolvedResultContest): string =>
+    resultSourceKey(
+      contest.officeSlug,
+      date,
+      contest.kind,
+      contest.kind === 'primary' || contest.kind === 'primary_runoff' ? contest.party : null,
+    );
+
+  // Indiana counties elect staggered districts of one whole-board Board of Commissioners
+  // (`county-executive`) on the same day. When one export carries 2–3 distinct district contests
+  // for that board, evaluate each district independently and combine their winners onto one row.
+  const combinedBoardKeys = new Set<string>();
+  const combinedBoardGroups: (typeof partition.ordinary)[number][][] = [];
+  if (state === 'IN') {
+    const byKey = new Map<string, (typeof partition.ordinary)[number][]>();
+    for (const entry of partition.ordinary) {
+      const k = keyOfContest(entry.contest);
+      const list = byKey.get(k) ?? [];
+      list.push(entry);
+      byKey.set(k, list);
+    }
+    for (const [k, list] of byKey) {
+      if (list.length < 2 || list.length > 3) continue;
+      const first = list[0];
+      if (first === undefined || first.contest.kind === 'special') continue;
+      const office = input.offices.get(first.contest.officeSlug);
+      if (office === undefined || office.officeTypeId !== 'county-executive') continue;
+      if (list.some((entry) => entry.item.stored.objectKey !== first.item.stored.objectKey)) {
+        continue;
+      }
+      const districts = list.map((entry) => indianaCommissionerDistrict(entry.tally));
+      if (
+        districts.some((d) => d === null) ||
+        new Set(districts).size !== list.length ||
+        (office.seats !== null && office.seats >= 1 && list.length > office.seats)
+      ) {
+        continue;
+      }
+      combinedBoardKeys.add(k);
+      combinedBoardGroups.push(list);
+    }
+  }
+
+  for (const group of combinedBoardGroups) {
+    const first = group[0];
+    if (first === undefined) continue;
+    const office = input.offices.get(first.contest.officeSlug);
+    const unitCounties =
+      office === undefined ? undefined : unitCountyGeoids.get(office.jurisdictionKey);
+    const scopeKey =
+      unitCounties !== undefined && unitCounties.length === 1 && unitCounties[0] !== undefined
+        ? `county:${unitCounties[0]}`
+        : (office?.jurisdictionKey ?? first.tally.jurisdictionText ?? first.item.stored.objectKey);
+    let turnoutClass: TurnoutClass | null =
+      first.contest.electionKey === null
+        ? null
+        : (input.facts.turnout.get(first.contest.electionKey) ?? null);
+    if (turnoutClass === null) {
+      try {
+        turnoutClass = classifyTurnout({
+          date,
+          state,
+          kind: first.contest.kind,
+          party: first.contest.party,
+          concurrentTopOffice: top,
+        });
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+      }
+    }
+    if (turnoutClass === null) {
+      counts.unplaced.turnout += group.length;
+      counts.unmapped += group.length;
+      continue;
+    }
+    const subRows: BResult[] = [];
+    for (const entry of group) {
+      counts.mapped += 1;
+      const built = tallyToResult({
+        tally: entry.tally,
+        officeSlug: entry.contest.officeSlug,
+        officeTypeId: office?.officeTypeId ?? null,
+        electionDate: date,
+        kind: entry.contest.kind,
+        party: entry.contest.party,
+        magnitude: entry.tally.magnitude ?? 1,
+        officeSeats: 1,
+        electionKey: entry.contest.electionKey,
+        turnoutClass,
+        certified: canCertifyItem(entry.item, entry.contest),
+        sourceUrl: entry.item.stored.url,
+        checkedAt: ctx.now.toISOString(),
+        requireMajority: runoffThresholdRule(state, date, entry.contest.kind, office?.officeTypeId),
+      });
+      if ('skipped' in built) {
+        if (built.skipped === 'tie') counts.tie += 1;
+        else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
+        else {
+          counts.mapped -= 1;
+          counts.unplaced.unresolved += 1;
+          counts.unmapped += 1;
+        }
+        bumpYear(input.years, date, 'skipped');
+        continue;
+      }
+      subRows.push(built);
+    }
+    const merged = mergeDistinctDistrictRows(subRows);
+    if (merged !== null) {
+      builtWithFile.push({
+        fileKey: first.item.stored.objectKey,
+        scopeKey,
+        jointContestKey: null,
+        row: merged,
+      });
+    }
+  }
+
   for (const { item, tally, contest } of partition.ordinary) {
+    if (combinedBoardKeys.has(keyOfContest(contest))) {
+      continue;
+    }
     if (repeated(contest)) {
       counts.unplaced.sharedKey++;
       counts.unmapped++;
@@ -1571,10 +1756,16 @@ async function runSource(
     );
     for (const problem of outcome.failed) {
       failures += 1;
+      const file = problem.stored.objectKey.split('/').at(-1) ?? problem.stored.objectKey;
+      const countyFips = /^(\d{5})(?:[-_.]|$)/u.exec(file)?.[1] ?? null;
       ctx.log.warn('results_export.parse_failed', {
         state,
         source: source.id,
+        date,
+        file,
+        ...(countyFips === null ? {} : { county_fips: countyFips }),
         error: problem.error.name,
+        detail: problem.error.message,
       });
     }
     if (outcome.read.length === 0) continue;

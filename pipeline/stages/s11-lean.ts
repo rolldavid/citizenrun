@@ -429,12 +429,28 @@ async function runState(
 
   // VEST.
   const vest = await sources.loadVestState(ctx, state);
+  let fallbackCache: { meta: BlockCacheMeta; rows: BlockRow[] } | null = null;
+  if (vest.status === 'failed') {
+    const meta = await readCacheMeta(ctx, state);
+    if (
+      meta !== null &&
+      meta.tiger_edition === LEAN_TIGER_EDITION &&
+      meta.pl_edition === LEAN_PL_EDITION
+    ) {
+      const cached = await readCacheRows(ctx, state, meta);
+      if (cached !== null) {
+        fallbackCache = { meta, rows: cached };
+      }
+    }
+  }
   checks.push({
     name: LEAN_CHECKS.vest,
-    passed: vest.status === 'ok',
+    passed: vest.status === 'ok' || fallbackCache !== null,
     detail: (vest.status === 'ok'
       ? `ok;edition=${vest.edition}`
-      : `${vest.status}:${vest.detail}`
+      : fallbackCache !== null
+        ? `fallback;edition=${fallbackCache.meta.vest_edition};reason=${vest.detail}`
+        : `${vest.status}:${vest.detail}`
     ).slice(0, DETAIL_CHARS),
   });
   switch (vest.status) {
@@ -445,8 +461,25 @@ async function runState(
       checks.push({ name: LEAN_CHECKS.votes, passed: false, detail: vest.detail });
       return { files: [], checks, datasets };
     case 'failed':
-      checks.push({ name: LEAN_CHECKS.vestUnavailable, passed: false, detail: vest.detail });
-      return { files: [], checks, datasets };
+      if (fallbackCache !== null) {
+        ctx.log.warn('vest.stored_edition_fallback', {
+          dataset: VEST_DATASET,
+          edition: fallbackCache.meta.vest_edition,
+          state,
+          reason: vest.detail,
+        });
+        if (
+          (await readEditionRecord(ctx, VEST_DATASET, fallbackCache.meta.vest_edition)) !== null
+        ) {
+          datasets[VEST_DATASET] = datasetEntry(ctx, VEST_DATASET, fallbackCache.meta.vest_edition);
+        }
+      } else {
+        ctx.log.warn('lean.vest_unavailable_skipped', {
+          state,
+          detail: vest.detail,
+        });
+      }
+      break;
     case 'ok':
       datasets[VEST_DATASET] = datasetEntry(ctx, VEST_DATASET, vest.edition);
       counts.set('precincts', vest.precincts.length);
@@ -459,7 +492,16 @@ async function runState(
   // The block table: cached, or built and checked against the state totals.
   let table: BlockRow[] | null = null;
   let blocks: readonly BlockInput[] | null = null;
-  if (vest.status === 'ok') {
+  if (fallbackCache !== null) {
+    table = fallbackCache.rows;
+    counts.set('cache_reused', 1);
+    checks.push({
+      name: LEAN_CHECKS.stateTotals,
+      passed: true,
+      detail: `cache;fallback;built_on=${fallbackCache.meta.built_on}`,
+    });
+    counts.set('blocks', table.length);
+  } else if (vest.status === 'ok') {
     const editions = {
       vest_edition: vest.edition,
       tiger_edition: LEAN_TIGER_EDITION,

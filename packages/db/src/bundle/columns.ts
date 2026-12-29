@@ -44,6 +44,8 @@ export type LoaderTable =
   | 'campaign_links'
   | 'legislative_committees'
   | 'contact_points'
+  | 'person_facts'
+  | 'office_past_terms'
   | 'committee_memberships'
   // J-filings.match's writes, recorded under the bundle it matches (T-bundle_changes).
   | 'candidacies'
@@ -68,6 +70,7 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
   'campaign_links',
   'legislative_committees',
   'contact_points',
+  'person_facts',
 ];
 
 /** Each table's primary-key columns: the keys of bundle_changes.row_key (PC-70). */
@@ -93,6 +96,8 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   campaign_links: ['id'],
   legislative_committees: ['id'],
   contact_points: ['id'],
+  person_facts: ['id'],
+  office_past_terms: ['id'],
   committee_memberships: ['committee_id', 'person_id'],
   candidacies: ['id'],
   candidacy_filings: ['filing_key'],
@@ -316,6 +321,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['cash_on_hand_cents', 'bigint'],
     ['cash_as_of', 'date'],
     ['cash_source_url', 'text'],
+    ['roles', 'jsonb'],
   ),
   results: cols(
     ['source_key', 'text'],
@@ -435,6 +441,38 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['confirmation', 'text'],
     ['refused_at', 'timestamptz'],
     ['retired_at', 'timestamptz'],
+  ),
+  // Every column but id (T-person_facts).
+  person_facts: cols(
+    ['source_key', 'text'],
+    ['person_id', 'uuid'],
+    ['kind', 'text'],
+    ['values', 'text[]'],
+    ['issuer', 'text'],
+    ['year', 'int'],
+    ['stated_by', 'text'],
+    ['source_url', 'text'],
+    ['quote', 'text'],
+    ['confidence', 'text'],
+    ['checked_at', 'timestamptz'],
+    ['retired_at', 'timestamptz'],
+  ),
+  // Every column but id and created_at (T-office_past_terms); deleted, never retired.
+  office_past_terms: cols(
+    ['source_key', 'text'],
+    ['office_id', 'uuid'],
+    ['person_id', 'uuid'],
+    ['name', 'text'],
+    ['seat_label', 'text'],
+    ['first_listed', 'text'],
+    ['last_listed', 'text'],
+    ['next_listed', 'text'],
+    ['basis', 'text'],
+    ['chosen', 'text'],
+    ['source_url', 'text'],
+    ['next_source_url', 'text'],
+    ['quote', 'text'],
+    ['checked_at', 'timestamptz'],
   ),
   legislative_committees: cols(
     ['source_key', 'text'],

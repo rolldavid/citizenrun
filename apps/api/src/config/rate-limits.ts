@@ -15,6 +15,8 @@ export type RateLimitRule = {
   window: '1m' | '1h' | '1d';
   store: 'db' | 'memory'; // 'memory' only for anonymous read paths (D-240)
   when?: 'logged_out'; // the rule applies only when the request has no viewer
+  // A request answered 503 is taken off the count again; only 'user' rules in the 'db' store.
+  freeWhenUnavailable?: true;
 };
 
 /**
@@ -210,7 +212,16 @@ export const RATE_LIMIT_POLICIES = {
   // E-PPL-03, E-PPL-04, E-PPL-07
   people_write: [{ subject: 'user', action: 'pwrite', limit: 30, window: '1m', store: 'db' }],
   // E-PPL-05; the claim limits are counted from claims
-  claim: [{ subject: 'user', action: 'claim', limit: 5, window: '1h', store: 'db' }],
+  claim: [
+    {
+      subject: 'user',
+      action: 'claim',
+      limit: 5,
+      window: '1h',
+      store: 'db',
+      freeWhenUnavailable: true,
+    },
+  ],
   links: [{ subject: 'user', action: 'links', limit: 20, window: '1h', store: 'db' }], // E-PPL-06
   survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }], // E-RUN-06
   // E-RUN-02, E-RUN-03, E-FORM-01, E-CAL-01

@@ -367,3 +367,45 @@ it('accepts a clerks PDF served one byte longer and keeps reading past January 1
     expect(longer.rows).toEqual(base.rows);
   }
 });
+
+it('reads role labels in another letter case beside an extra option with the count 0', () => {
+  const lower = html('County Judge', 'Alex Sample');
+  const upper = lower
+    .replaceAll('County judge', 'County Judge')
+    .replace('<select>', '<select><option value="County judge">County judge (0)</option>');
+  expect(txElected(upper, 'County Judge', 5)).toEqual(txElected(lower, 'County Judge', 5));
+  expect(txElected(upper, 'County Judge', 5)).toHaveLength(4);
+  expect(txElected(upper.replace('(254)', '(251)'), 'County Judge', 5)).toBeNull();
+  expect(txElected(upper, 'County Clerk', 5)).toBeNull();
+});
+
+it('carries a county onto a continuation page when the top heading repeats its name', () => {
+  const page1 = [
+    line(287, 721, 'Anderson'),
+    line(244, 699, 'County Seat: Example'),
+    line(35, 652, 'County Court'),
+    line(184, 652, 'Alex Sample'),
+    line(35, 620, 'County Clerk'),
+    line(184, 619, 'Avery Example'),
+  ];
+  const page2Same = [
+    line(260, 732, 'Anderson'),
+    line(35, 605, 'District Clerk'),
+    line(184, 605, 'Riley Fixture'),
+  ];
+  const page2Other = [
+    line(260, 732, 'Andrews'),
+    line(35, 605, 'District Clerk'),
+    line(184, 605, 'Riley Fixture'),
+  ];
+  const carried = txPersonnel([page1, page2Same]);
+  expect(
+    carried?.result.map((r) => [r.county, r.role, r.holder?.full, r.url.endsWith('#page=2')]),
+  ).toEqual([
+    ['Anderson County', 'County Judge', 'Alex Sample', false],
+    ['Anderson County', 'County Clerk', 'Avery Example', false],
+    ['Anderson County', 'District Clerk', 'Riley Fixture', true],
+  ]);
+  const mismatched = txPersonnel([page1, page2Other]);
+  expect(mismatched?.result).toHaveLength(2);
+});

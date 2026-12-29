@@ -1283,11 +1283,14 @@ describe('expandState', () => {
       quote: 'The members of the committee shall be elected at the county convention of the party.',
       citation: 'ZZ Fixture Code 25',
     };
-    const chosenBy = async (selection: typeof own | null) => {
+    const chosenBy = async (
+      selection: typeof own | null,
+      block: 'primary_ballot' | 'caucus' = 'caucus',
+    ) => {
       const out = await expandState(
         await input({
           templateEdit: (t) => {
-            t.party_committee.selection.value = 'caucus';
+            t.party_committee.selection.value = block;
             const [entry] = t.party_committee.offices;
             if (entry === undefined) throw new Error('the ZZ party block has an entry');
             delete entry.per_precinct;
@@ -1303,7 +1306,7 @@ describe('expandState', () => {
       expect(refs.map((r) => r.party_selection)).toEqual(offices.map((o) => o.party_selection));
       return offices;
     };
-    for (const o of await chosenBy(own)) {
+    for (const o of [...(await chosenBy(own)), ...(await chosenBy(own, 'primary_ballot'))]) {
       expect(o.party_selection).toBe('party_meeting');
       expect(o.field_meta['party_selection']).toMatchObject({
         rule_citation: 'ZZ Fixture Code 25',

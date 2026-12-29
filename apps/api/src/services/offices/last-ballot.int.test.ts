@@ -193,4 +193,89 @@ describe('the people of the last ballot on an office page', () => {
     await runs(id, 'Alma Reyes');
     expect(await lastBallot(DAY_AFTER)).toBeNull();
   });
+
+  describe('of several elections of one day', () => {
+    const DERIVED = {
+      election_date: {
+        ...DAY_PROOF,
+        quote: null,
+        confidence: 'low',
+        derived: { rule: 'result_cycle', inputs: ['fixture:source'] },
+      },
+    } as const;
+    const SECOND_PAGE = 'https://clerk.example.test/primary';
+    const primary = (party: string, values: ElectionValues = {}) =>
+      election({ kind: 'primary', party, ...values });
+
+    it('are those of each election a source states the day of, whichever stands first', async () => {
+      for (const [sourced, derived] of [
+        ['democratic', 'republican'],
+        ['republican', 'democratic'],
+      ] as const) {
+        officeId = (await insertOffice(testApp.deps.db)).id;
+        const stated = await primary(sourced);
+        await runs(stated, 'Mira Stone');
+        await runs(stated, 'Noel Frost');
+        const workedOut = await primary(derived, { fieldMeta: DERIVED });
+        await runs(workedOut, 'Alma Reyes');
+        await runs(await election({ kind: 'special', fieldMeta: {} }), 'Zora Vale');
+        const ballot = await lastBallot(DAY_AFTER);
+        expect(names(ballot), sourced).toEqual(['Mira Stone', 'Noel Frost']);
+        expect(ballot).toMatchObject({
+          electionDateMeta: { sourceUrl: DAY_PROOF.source_url },
+          otherDateMetas: [],
+          peopleCount: 2,
+        });
+      }
+    });
+
+    it('keep the place a source supports of a person who stands in both', async () => {
+      const { db } = testApp.deps;
+      const workedOut = await runs(
+        await primary('democratic', { fieldMeta: DERIVED }),
+        'Wren Tate',
+      );
+      const electionId = await primary('republican');
+      const supported = await insertCandidacy(db, {
+        electionId,
+        personId: workedOut.personId,
+        status: 'on_ballot',
+      });
+      const ballot = await lastBallot(DAY_AFTER);
+      expect(ballot?.people.map(({ candidacyId }) => candidacyId)).toEqual([supported.id]);
+      expect(ballot?.peopleCount).toBe(1);
+    });
+
+    it('come with the page of each election that states the day, each page once', async () => {
+      await runs(await primary('democratic'), 'Alma Reyes');
+      await runs(await primary('green'), 'Bea Quill');
+      const own = { election_date: { ...DAY_PROOF, source_url: SECOND_PAGE } };
+      await runs(await primary('republican', { fieldMeta: own }), 'Wren Tate');
+      const ballot = await lastBallot(DAY_AFTER);
+      expect(names(ballot)).toEqual(['Alma Reyes', 'Bea Quill', 'Wren Tate']);
+      expect(ballot?.electionDateMeta.sourceUrl).toBe(DAY_PROOF.source_url);
+      expect(ballot?.otherDateMetas.map(({ sourceUrl }) => sourceUrl)).toEqual([SECOND_PAGE]);
+    });
+
+    it('are counted before the list is cut to what is sent', async () => {
+      const workedOut = await primary('democratic', { fieldMeta: DERIVED });
+      const stated = await primary('republican');
+      for (let index = 0; index < 62; index += 1) {
+        await runs(stated, `Fixture Runner ${String(index).padStart(2, '0')}`);
+      }
+      for (let index = 0; index < 5; index += 1) {
+        await runs(workedOut, `Fixture Other ${String(index)}`);
+      }
+      const ballot = await lastBallot(DAY_AFTER);
+      expect(ballot?.people).toHaveLength(60);
+      expect(ballot?.peopleCount).toBe(62);
+    });
+
+    it('are nobody of a day only worked out, and nobody of the day before it either', async () => {
+      await runs(await election({ electionDate: '2026-09-08' }), 'Alma Reyes');
+      // A runoff is no vote that ends an older ballot, but the one somebody stood in is the newest.
+      await runs(await election({ kind: 'general_runoff', fieldMeta: DERIVED }), 'Wren Tate');
+      expect(await lastBallot(DAY_AFTER)).toBeNull();
+    });
+  });
 });

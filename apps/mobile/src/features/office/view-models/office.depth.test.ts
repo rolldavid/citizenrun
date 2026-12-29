@@ -132,5 +132,8 @@ describe('officeDepthOf', () => {
     const office = officeOf(officePrecinctSeat);
     const caucus = { ...office, nextElection: null, nextElectionDetail: null };
     expect(officeDepthOf(caucus).partySeat).toBeNull();
+    // With a primary on file it has one, and the caucus's proof is none of it.
+    const both = officeDepthOf({ ...office, partySelection: 'caucus' }).partySeat;
+    expect(both).toMatchObject({ party: 'democratic', proof: null });
   });
 });

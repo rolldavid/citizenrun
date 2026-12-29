@@ -496,6 +496,94 @@ describe('Minnesota municipal family', () => {
     expect(contestsOf(stAnthonyMetro, 2028)).toEqual([]);
   });
 
+  it('respects four-year mayoral cycles counted from the last regular vote while preserving St. Cloud and Hopkins', () => {
+    const regular2026 = {
+      first: 2026,
+      every: 4,
+      citation: {
+        citation: 'Certified results, 2026-11-03 general',
+        sourceUrl: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
+        quote: 'Fixture Winner 1000',
+        validFrom: '2026-11-03',
+        validTo: null,
+      },
+    };
+    const regular2024 = {
+      first: 2024,
+      every: 4,
+      citation: {
+        citation: 'Certified results, 2024-11-05 general',
+        sourceUrl: 'https://electionresultsfiles.sos.mn.gov/20241105/local.txt',
+        quote: 'Fixture Winner 900',
+        validFrom: '2024-11-05',
+        validTo: null,
+      },
+    };
+
+    // Rochester (4-year mayor elected Nov 2026): next vote 2030, no 2028 vote.
+    const rochesterMayor = office({
+      districtKey: 'tiger:place:2754880',
+      termYears: 4,
+      derivedCycle: regular2026,
+    });
+    expect(contestsOf(rochesterMayor, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(rochesterMayor, 2028)).toEqual([]);
+    expect(contestsOf(rochesterMayor, 2030)).toEqual([['2030-11-05', 'general', null]]);
+    expect(rules.contests({ office: rochesterMayor, year: 2030 })[0]?.dateCitation.sourceUrl).toBe(
+      'https://www.revisor.mn.gov/statutes/cite/205.07',
+    );
+
+    // 4-year mayor elected in 2024 (including one with a 2026 unexpired-remainder special): keeps 2028, no 2030.
+    const mayor2024 = office({
+      districtKey: 'tiger:place:2720618',
+      termYears: 4,
+      derivedCycle: regular2024,
+    });
+    expect(contestsOf(mayor2024, 2026)).toEqual([]);
+    expect(contestsOf(mayor2024, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(mayor2024, 2030)).toEqual([]);
+
+    // 4-year mayor with a primary also skips off-cycle 2028 primary and general.
+    const primaryMayor = office({
+      schedule: MN_MUNI_CITY_WITH_PRIMARY,
+      trackSet: MN_MUNI_WITH_PRIMARY,
+      termYears: 4,
+      derivedCycle: regular2026,
+    });
+    expect(contestsOf(primaryMayor, 2028)).toEqual([]);
+    expect(contestsOf(primaryMayor, 2030)).toEqual([
+      ['2030-08-13', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
+
+    // 2-year mayor still votes every even year.
+    const twoYearMayor = office({
+      districtKey: 'tiger:place:2700262',
+      termYears: 2,
+      derivedCycle: { ...regular2026, every: 2 },
+    });
+    expect(contestsOf(twoYearMayor, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(twoYearMayor, 2030)).toEqual([['2030-11-05', 'general', null]]);
+
+    // St. Cloud charter rule (2028, then 2031) and Hopkins hold still override generic cycles.
+    const stCloudMayor = office({
+      jurisdictionKey: 'census:194666',
+      districtKey: 'tiger:place:2756896',
+      termYears: 4,
+      derivedCycle: regular2026,
+    });
+    expect(contestsOf(stCloudMayor, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stCloudMayor, 2030)).toEqual([]);
+    const hopkinsMayor = office({
+      jurisdictionKey: 'census:194571',
+      districtKey: 'tiger:place:2730140',
+      termYears: 4,
+      derivedCycle: regular2026,
+    });
+    expect(contestsOf(hopkinsMayor, 2028)).toEqual([]);
+    expect(contestsOf(hopkinsMayor, 2030)).toEqual([]);
+  });
+
   it('returns no contest for November town clerk or treasurer offices whose firstYear is null', () => {
     let nullClerks = 0;
     let nullTreasurers = 0;

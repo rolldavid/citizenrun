@@ -14,6 +14,13 @@ import {
   CONTACT_OWNER_KINDS,
   ELECTION_OFFICE_DESKS,
 } from '../constants/contact-points.ts';
+import {
+  FACT_STATED_BY,
+  HOLDER_ROLES,
+  PAST_HOLDER_BASES,
+  PAST_TERM_CHOSEN,
+  PERSON_FACT_KINDS,
+} from '../constants/people-over-time.ts';
 import { UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
@@ -992,6 +999,19 @@ export const ElectionViewSchema = z
 
 export type ElectionView = z.infer<typeof ElectionViewSchema>;
 
+/** A race that no vote decided: the law that declares whoever filed the winner. */
+export const ResultNoVoteSchema = z
+  .object({
+    /** How many seats were to be filled; never fewer than the names of the result. */
+    seats: z.number().int().min(1),
+    /** The law as its state cites it. */
+    law: z.string(),
+    lawUrl: nullableText,
+  })
+  .meta({ id: 'ResultNoVote' });
+
+export type ResultNoVote = z.infer<typeof ResultNoVoteSchema>;
+
 /** One past result of an office. */
 export const ResultViewSchema = z
   .object({
@@ -1029,6 +1049,8 @@ export const ResultViewSchema = z
         retained: z.boolean().nullable(),
       })
       .nullable(),
+    /** Set only where a law on file and a paper (`sourceUrl`) prove that no vote was held; null says nothing of whether one was. */
+    noVote: ResultNoVoteSchema.nullable(),
   })
   .superRefine((view, ctx) => {
     if ((view.kind === 'retention') !== (view.retention !== null)) {
@@ -1429,6 +1451,55 @@ const IncomingDaySchema = z.object({
 });
 
 /** The office page: every summary key and the page's own. */
+/** A role the holder of a seat has inside the body today: Speaker, president of the council. */
+export const HolderRoleViewSchema = z
+  .object({
+    /** A later version may send a role this list does not have. */
+    role: z.enum(HOLDER_ROLES),
+    /** The words of the source, `Speaker of the House`. */
+    roleAsWritten: z.string(),
+    /** Who gave the role, in the words of the source; null where it does not say. */
+    chosenBy: nullableText,
+    since: PartDayTextSchema.nullable(),
+    until: PartDayTextSchema.nullable(),
+    meta: FieldMetaSchema,
+    /** The whole year's pay in the post; null where only an extra is printed, or nothing. */
+    pay: z.object({ annualCents: z.number().int().min(0), meta: FieldMetaSchema }).nullable(),
+  })
+  .meta({ id: 'HolderRoleView' });
+
+export type HolderRoleView = z.infer<typeof HolderRoleViewSchema>;
+
+/** Someone who held the office and holds it no longer. */
+export const PastHolderViewSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    /** The person's page; null for a name that no source joins to one safely. */
+    person: z.object({ id: z.uuid(), slug: z.string() }).nullable(),
+    seatLabel: nullableText,
+    /** The first and the last day a source names them in the seat, as exactly as it states it. */
+    firstListed: PartDayTextSchema.nullable(),
+    lastListed: PartDayTextSchema,
+    /** The first day a source names somebody else; null where the source states the last day itself. */
+    nextListed: PartDayTextSchema.nullable(),
+    /** `seat`: the two days are those of the term. `list_editions`: those of the lists that name them. */
+    basis: z.enum(PAST_HOLDER_BASES),
+    chosen: z.enum(PAST_TERM_CHOSEN).nullable(),
+    sourceUrl: nullableText,
+    /** The page is known and its address kept back. */
+    sourceWithheld: z.boolean(),
+    nextSourceUrl: nullableText,
+    /** The words of the source; null where they are not sent. */
+    quote: nullableText,
+    checkedAt: InstantSchema.nullable(),
+  })
+  .meta({ id: 'PastHolderView' });
+
+export type PastHolderView = z.infer<typeof PastHolderViewSchema>;
+
+export const PastHolderViewPageSchema = pageSchema(PastHolderViewSchema, 'PastHolderViewPage');
+
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
   termYears: nullableInt,
@@ -1613,12 +1684,23 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
+      /** The holder's roles inside the body today, in the order of HOLDER_ROLES; [] for none on file. */
+      roles: z.array(HolderRoleViewSchema),
       recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
       positions: PersonPositionsSchema,
       trackRecord: TrackRecordSchema,
     }),
   ),
+  /**
+   * Who held the office before, the newest first: the first ten, how many there are, and where the
+   * next page of `GET /offices/{id}/past-holders` begins. Nobody who holds it today is among them.
+   */
+  pastHolders: z.object({
+    items: z.array(PastHolderViewSchema),
+    count: z.number().int().min(0),
+    nextCursor: z.string().max(512).nullable(),
+  }),
   /**
    * How many seats have a holder nobody can name. Of a known number of seats, where the office has
    * one seat (D-1153) or is the whole body: its seats less the holders listed, the vacancies a
@@ -1665,14 +1747,17 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    */
   incomingWinners: IncomingDaySchema.extend({ earlier: z.array(IncomingDaySchema) }).nullable(),
   /**
-   * The people of the office's newest past ballot while no result of it is on file, by party and name;
-   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * The people of the office's newest past ballot while no result of it is on file, by party and name:
+   * of each election of that day whose day a source states. Null when there are none. A status of `won`, `lost` or `advanced` is
    * no result and is never worded as one here.
    */
   lastBallot: z
     .object({
       electionDate: IsoDateSchema,
+      /** Of the election of the first of `people`. */
       electionDateMeta: FieldMetaSchema,
+      /** What states the day of the other elections of that day, each page once; `[]` for no other page. */
+      otherDateMetas: z.array(FieldMetaSchema),
       /** At most 60. */
       people: z.array(
         z.object({
@@ -2064,6 +2149,27 @@ export const ProfilePhotoSchema = z
 export type ProfilePhoto = z.infer<typeof ProfilePhotoSchema>;
 
 /** The person page: every summary key and the page's own. */
+/** A fact about a person with its source: their job, their schools, their service. */
+export const PersonFactViewSchema = z
+  .object({
+    /** A later version may send a kind this list does not have. */
+    kind: z.enum(PERSON_FACT_KINDS),
+    values: z.array(z.string()).min(1),
+    /** The school, the branch, the office that made the evaluation. */
+    issuer: nullableText,
+    year: nullableInt,
+    statedBy: z.enum(FACT_STATED_BY),
+    sourceUrl: nullableText,
+    /** The page is known and its address kept back. */
+    sourceWithheld: z.boolean(),
+    quote: nullableText,
+    confidence: ConfidenceSchema,
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'PersonFactView' });
+
+export type PersonFactView = z.infer<typeof PersonFactViewSchema>;
+
 export const PersonDetailSchema = PersonSummarySchema.extend({
   /** The name as its source prints it; null when `name` is the same. */
   nameAsFiled: nullableText,
@@ -2121,8 +2227,15 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,
+      /** As an office's holder has them; [] for a seat that is not `current`. */
+      roles: z.array(HolderRoleViewSchema),
     }),
   ),
+  /**
+   * The facts about the person, by kind in the order of PERSON_FACT_KINDS, the newest year first; []
+   * where none is on file, and for someone who neither holds an office nor stands for one.
+   */
+  facts: z.array(PersonFactViewSchema),
   candidacies: z.array(PersonCandidacyViewSchema),
   /** The person's live campaign links; donate and volunteer only where candidate tools are on (D-095). */
   campaignLinks: z.array(CampaignLinkViewSchema),

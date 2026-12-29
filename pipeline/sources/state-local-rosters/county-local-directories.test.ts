@@ -70,6 +70,7 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     expected_kinds: ['city', 'school_district', 'special_district'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: null,
     notes: null,
@@ -3550,5 +3551,112 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Ackley', 'Clerk', 'Nora Patel'],
     ]);
     expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('pairs name-above-title rows without shifting titles, treats Mayor Pro-Tem/Vice-Mayor as council, excludes managers, and separates special districts', () => {
+    const dewitt = countyLocalDirectories('TX').find(
+      (e) => e.directory === 'tx-dewitt-local-directory',
+    );
+    if (!dewitt) throw new Error('missing tx-dewitt-local-directory');
+    expect(dewitt.title_after_name).toBe(true);
+
+    const parsed = parseCountyLocalDirectory({
+      entry: dewitt,
+      lines: [
+        'City of Riverbend',
+        '▲',
+        'Board of Directors:',
+        'Jordan Vale',
+        'Mayor',
+        '555-010-1001',
+        'Avery Stone',
+        'Councilman At Large',
+        'Casey Brooks',
+        'Vice-Mayor',
+        'Taylor Quinn',
+        'City Manager',
+        'Morgan Reid',
+        'Finance Director',
+        'City of Riverbend',
+        'Board of Directors:',
+        'Jordan Vale | Mayor | 555-010-1001',
+        'Avery Stone | Councilman At Large | 555-010-1002',
+        'Taylor Quinn | City Manager | 555-010-1003',
+        'City of Oakridge',
+        'Board of Directors:',
+        'Robin Mercer',
+        'Mayor Pro-Tem - Place 3',
+        'Dana Ellis',
+        'Mayor - Place 1',
+        'Jamie Hart',
+        'Mayor Pro Tempore',
+        'Drew Foster',
+        'City Manager',
+        'Meadow Valley Groundwater Conservation District',
+        'Board of Directors:',
+        'Rowan Price',
+        'Pct 2, President',
+        'Quinn Alvarez',
+        'At-Large, Vice President',
+        'Skyler Park',
+        'Pct 3, Secretary/Treasurer',
+        'Devon Cruz',
+        'Pct 1, Director',
+        'Elliot Cho',
+        'Pct 4, Director',
+        'Meadow Medical District',
+        'Board of Directors:',
+        'Harper Kim',
+        'Board Chairman',
+        'Sage Patel',
+        'Board Member',
+        'Cedar Watershed',
+        '(This information is provided by Sample County Tax Assessor-Collector)',
+        'Board of Directors:',
+        'Blake Diaz',
+        'President',
+      ],
+      sourceUrl: dewitt.edition_link.direct_url,
+      readOn: '2026-12-28',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(
+      parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['Riverbend', 'Mayor', null, null, 'Jordan Vale'],
+      ['Riverbend', 'Councilmember', null, 'At Large', 'Avery Stone'],
+      ['Riverbend', 'Councilmember', 'Vice Mayor', null, 'Casey Brooks'],
+      ['Oakridge', 'Councilmember', 'Mayor Pro Tem', 'Place 3', 'Robin Mercer'],
+      ['Oakridge', 'Mayor', null, 'Place 1', 'Dana Ellis'],
+      ['Oakridge', 'Councilmember', 'Mayor Pro Tempore', null, 'Jamie Hart'],
+      [
+        'Meadow Valley Groundwater Conservation District',
+        'Director',
+        'President',
+        'Pct 2',
+        'Rowan Price',
+      ],
+      [
+        'Meadow Valley Groundwater Conservation District',
+        'Director',
+        'Vice President',
+        'At-Large',
+        'Quinn Alvarez',
+      ],
+      [
+        'Meadow Valley Groundwater Conservation District',
+        'Director',
+        'Secretary/Treasurer',
+        'Pct 3',
+        'Skyler Park',
+      ],
+      ['Meadow Valley Groundwater Conservation District', 'Director', null, 'Pct 1', 'Devon Cruz'],
+      ['Meadow Valley Groundwater Conservation District', 'Director', null, 'Pct 4', 'Elliot Cho'],
+      ['Meadow Medical District', 'Director', 'Chairman', null, 'Harper Kim'],
+      ['Meadow Medical District', 'Director', null, null, 'Sage Patel'],
+      ['Cedar Watershed', 'Director', 'President', null, 'Blake Diaz'],
+    ]);
   });
 });
