@@ -5,6 +5,8 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+import { listenToFollows } from '@/lib/follow-notices';
+import type { FollowNotice } from '@/lib/follow-notices';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { fixtureUser, fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
@@ -184,5 +186,41 @@ describe('useUserFollowToggle', () => {
     await waitFor(() => {
       expect(client.getQueryState(key)?.isInvalidated).toBe(true);
     });
+  });
+
+  it('tells the shell what came of the chat, and nothing for an account without one', async () => {
+    const chat = { state: 'joined', roomId: null };
+    stub.use([
+      { method: 'DELETE', path: FOLLOW_PATH, reply: json(200, { following: false, chat }) },
+      { method: 'POST', path: FOLLOW_PATH, reply: json(200, { following: true, chat }) },
+    ]);
+    const notices: FollowNotice[] = [];
+    const stop = listenToFollows((notice) => notices.push(notice));
+    const { result, client } = renderHookWithClient(() => useUserFollowToggle());
+    act(() => {
+      result.current.toggle(fixtureUser({ viewer: { following: true } }));
+    });
+    await waitFor(() => {
+      expect(notices).toHaveLength(1);
+    });
+    expect(notices[0]).toMatchObject({ following: false, response: { chat } });
+    act(() => {
+      notices[0]?.onUndo();
+    });
+    await waitFor(() => {
+      expect(notices).toHaveLength(2);
+    });
+    expect(notices[1]).toMatchObject({ following: true, response: { chat } });
+
+    stub.use([{ method: 'DELETE', path: FOLLOW_PATH, reply: json(200, { following: false }) }]);
+    act(() => {
+      result.current.toggle(fixtureUser({ viewer: { following: true } }));
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(3);
+      expect(client.isMutating()).toBe(0);
+    });
+    expect(notices).toHaveLength(2);
+    stop();
   });
 });
