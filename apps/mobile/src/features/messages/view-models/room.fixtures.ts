@@ -447,6 +447,9 @@ function outside(state: DiscussionState, justLeft = false): RoomViewModel {
     joining: false,
     onJoin: noop,
     onAskAgain: noop,
+    onReport: noop,
+    report: fixtureReportFlow(),
+    block: fixtureBlockFlow(),
   });
 }
 

@@ -43,7 +43,8 @@ export function useAttachmentLinks(wanted: readonly AttachmentLinkInput[]): Atta
     held.current = links;
   });
   const askSoon = useCallback((ms: number) => {
-    timer.current ??= setTimeout(() => {
+    if (timer.current !== null) return;
+    timer.current = setTimeout(() => {
       timer.current = null;
       setRound((count) => count + 1);
     }, ms);

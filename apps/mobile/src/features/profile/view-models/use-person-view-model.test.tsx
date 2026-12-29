@@ -311,6 +311,13 @@ describe('usePersonViewModel', () => {
       menu.onReport?.();
     });
     expect(readyOf(hook.result.current).report.target).toEqual({ type: 'person', id: CAROL.id });
+    act(() => {
+      menu.onReportDiscussion?.();
+    });
+    expect(readyOf(hook.result.current).report.target).toEqual({
+      type: 'person_discussion',
+      id: CAROL.id,
+    });
   });
 
   it('a visitor can only share', async () => {
@@ -323,6 +330,7 @@ describe('usePersonViewModel', () => {
     const { menu } = readyOf(hook.result.current);
     expect(menu.onShare).not.toBeNull();
     expect(menu.onReport).toBeNull();
+    expect(menu.onReportDiscussion).toBeNull();
   });
 
   it('a person cannot be blocked', async () => {

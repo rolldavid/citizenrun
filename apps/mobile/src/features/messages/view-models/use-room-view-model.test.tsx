@@ -1319,6 +1319,42 @@ describe('what a person does in a room', () => {
     expect(data().toast).toEqual({ seq: 2, kind: 'error', code: 'internal' });
   });
 
+  it('hides a message at once that the server held back after a report', async () => {
+    start(20);
+    const { member } = await open();
+    const { id } = roomMessage(18);
+    stub.use([
+      ...server.routes(),
+      { method: 'POST', path: '/v1/reports', reply: json(201, { id: ROOM_ID }) },
+    ]);
+    await run(() => {
+      member().onReportMessage(id);
+    });
+    const before = asked('GET', `${PATH}/changes`).length;
+    server.take(id);
+    await run(() => {
+      member().report.onSubmit({ reason: 'threat', note: null });
+    });
+    expect(asked('POST', '/v1/reports')[0]?.body).toMatchObject({
+      targetType: 'room_message',
+      targetId: id,
+    });
+    expect(member().report.status).toBe('sent');
+    expect(asked('GET', `${PATH}/changes`)).toHaveLength(before + 1);
+    expect(places(member().entries)).toEqual([...range(1, 17), 19, 20]);
+  });
+
+  it('can be reported by somebody who is not in it', async () => {
+    start(3);
+    server.member = false;
+    server.door = { ...server.door, state: 'none', roomId: null };
+    const { outside } = await open();
+    await run(() => {
+      outside().onReport();
+    });
+    expect(outside().report.target).toEqual({ type: 'office_discussion', id: SUBJECT.id });
+  });
+
   it('leaves a discussion, keeps nothing of it, and comes back only by asking', async () => {
     start(20);
     const { member, outside } = await open();

@@ -427,6 +427,17 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     openReport({ type: 'room', id: roomId });
   }, [openReport, roomId]);
 
+  const onReportOutside = useCallback(() => {
+    if (outside === null) return;
+    const type = outside.kind === 'office' ? 'office_discussion' : 'person_discussion';
+    openReport({ type, id: outside.id });
+  }, [openReport, outside]);
+  // The server may have held the message back: it goes from this page at once.
+  const hasReported = report.status === 'sent' && report.target?.type === 'room_message';
+  useEffect(() => {
+    if (hasReported) void live.catchUp();
+  }, [hasReported, live]);
+
   const epoch = room?.epoch ?? 0;
   const onRetry = useCallback(
     (key: string) => {
@@ -541,6 +552,9 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     onAskAgain: () => {
       void refetchDoor();
     },
+    onReport: onReportOutside,
+    report,
+    block,
   };
   return {
     status: 'ready',

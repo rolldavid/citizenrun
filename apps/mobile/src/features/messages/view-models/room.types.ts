@@ -146,6 +146,10 @@ export type RoomOutside = {
   joining: boolean;
   onJoin: () => void;
   onAskAgain: () => void;
+  /** Reports the discussion without joining it. */
+  onReport: () => void;
+  report: ReportFlow;
+  block: BlockFlow;
 };
 
 export type RoomReady = (RoomMember | RoomOutside) & {

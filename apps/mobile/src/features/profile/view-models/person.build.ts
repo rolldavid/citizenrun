@@ -206,6 +206,11 @@ export function personMenu(input: {
           report.onOpen({ type: 'person', id: personId });
         }
       : null,
+    onReportDiscussion: input.signedIn
+      ? () => {
+          report.onOpen({ type: 'person_discussion', id: personId });
+        }
+      : null,
     onBlock: null,
     onRemoveTag: null,
     onDelete: null,

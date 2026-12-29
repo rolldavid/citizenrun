@@ -561,6 +561,13 @@ describe('a discussion for somebody who is not in it', () => {
     );
   });
 
+  it('lets somebody outside report the discussion', async () => {
+    const onReport = vi.fn();
+    await draw(outside(fixtures.roomOutside, { onReport }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report this discussion' }));
+    expect(onReport).toHaveBeenCalledTimes(1);
+  });
+
   it('goes back to the list of chats on a phone', async () => {
     setCanGoBack(false);
     await draw(fixtures.roomOutside);

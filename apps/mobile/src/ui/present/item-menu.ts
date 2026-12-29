@@ -41,6 +41,14 @@ export function presentItemMenu(
       onSelect: menu.onReport,
     });
   }
+  if (menu.onReportDiscussion != null) {
+    items.push({
+      id: 'report-discussion',
+      label: t('safety:report.discussion'),
+      icon: 'report',
+      onSelect: menu.onReportDiscussion,
+    });
+  }
   if (menu.onBlock !== null && ctx.handle !== null) {
     items.push({
       id: 'block',

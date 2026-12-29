@@ -65,6 +65,19 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
 ];
 
 describe('presentReportSheet', () => {
+  it('says of a discussion that it is looked at, and promises no word of what became of it', () => {
+    for (const type of ['office_discussion', 'person_discussion'] as const) {
+      const target = { type, id: '01890000-0000-7000-8000-000000000001' };
+      const sheet = presentReportSheet({ ...fixtures.reportChoosingPost, target }, t, NOTHING);
+      expect(sheet.title).toBe('Report this discussion');
+      // Nobody outside is told whether anything was written there.
+      expect(sheet.note).toBeNull();
+      expect(presentReportSheet({ ...fixtures.reportSent, target }, t, NOTHING).sent?.body).toBe(
+        'We review reports within 24 hours.',
+      );
+    }
+  });
+
   it('fourteen reasons in the API order for every target', () => {
     for (const [flow, title] of BY_TARGET) {
       const sheet = presentReportSheet(flow, t, NOTHING);

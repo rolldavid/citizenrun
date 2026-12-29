@@ -22,6 +22,20 @@ const NOTHING: ItemMenu = {
 const POST = { handle: 'test_ames', deleteLabel: 'post' } as const;
 
 describe('presentItemMenu', () => {
+  it('a page with a discussion offers to report that too, beside the page itself', () => {
+    const onReportDiscussion = vi.fn();
+    const items = presentItemMenu({ ...NOTHING, onReport: vi.fn(), onReportDiscussion }, t, {
+      handle: null,
+      deleteLabel: 'plain',
+    });
+    expect(items.map(({ id, label }) => [id, label])).toEqual([
+      ['report', 'Report'],
+      ['report-discussion', 'Report the discussion'],
+    ]);
+    items[1]?.onSelect();
+    expect(onReportDiscussion).toHaveBeenCalledTimes(1);
+  });
+
   it("the menu's order is share, report, block, remove tag, delete", () => {
     const calls: string[] = [];
     const say = (name: string) => () => {
