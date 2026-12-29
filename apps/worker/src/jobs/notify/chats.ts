@@ -10,6 +10,7 @@ import {
 import type { NotificationRowInput } from '@citizenrun/db';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { drop, finish, recipientsOf, writePlanned, NO_EMAIL } from './write-rows.ts';
 import type { DropReason } from './write-rows.ts';
@@ -27,6 +28,7 @@ type Of<E extends ChatEvent['event']> = Extract<ChatEvent, { event: E }>;
 
 /** How long somebody has to open the discussions of a follow before a row tells of them. */
 const ADDED_WAIT_MS = 5 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Whether Activity would list the row for the person now. */
 async function wouldList(
@@ -108,7 +110,26 @@ async function groupInvited(
   return tell(ctx, event, inviteeId, groupInvitedRow({ invitationId, ...from }));
 }
 
-/** One row for the discussions of a day, five minutes after the follow, and none when all were opened. */
+type Added = { roomId: string; joinedAt: Date };
+
+/** The user's first membership by a follow since a moment, of those that still stand. */
+async function firstAdded(ctx: JobContext, userId: string, since: SQL): Promise<Added | null> {
+  // index: room_members_user
+  const [row] = await ctx.db.execute<{ roomId: string; joinedAt: Date }>(
+    sql`select room_id as "roomId", joined_at as "joinedAt" from room_members
+        where user_id = ${userId}::uuid and status = 'active' and entry = 'follow'
+          and joined_at >= ${since}
+        order by joined_at, room_id limit 1`,
+    'objects',
+  );
+  return row === undefined ? null : { roomId: row.roomId, joinedAt: new Date(row.joinedAt) };
+}
+
+/**
+ * One row for the discussions of a day, five minutes after the follow, and none when all were opened. An
+ * event stands for every follow of its five minutes: is its own discussion left again, the next one
+ * counts, and a follow of a later day gets an event of its own.
+ */
 async function discussionAdded(
   ctx: JobContext,
   payload: Of<'discussion_added'>,
@@ -116,22 +137,36 @@ async function discussionAdded(
 ): Promise<DropReason | null> {
   const { event, userId, roomId } = payload;
   // index: room_members_pkey
-  const [member] = await ctx.db.execute<{ joinedAt: Date }>(
-    sql`select joined_at as "joinedAt" from room_members
-        where room_id = ${roomId}::uuid and user_id = ${userId}::uuid
-          and status = 'active' and entry = 'follow'`,
-    'objects',
+  const first = await firstAdded(
+    ctx,
+    userId,
+    sql`(select joined_at from room_members
+         where room_id = ${roomId}::uuid and user_id = ${userId}::uuid)`,
   );
-  if (member === undefined) {
+  if (first === null) {
     return 'gone';
   }
-  const joinedAt = new Date(member.joinedAt);
-  const tellAt = new Date(joinedAt.getTime() + ADDED_WAIT_MS);
-  if (now < tellAt) {
-    await ctx.enqueue('notify.event', payload, { startAfter: tellAt });
+  const again = async (added: Added): Promise<boolean> => {
+    const tellAt = new Date(added.joinedAt.getTime() + ADDED_WAIT_MS);
+    if (now >= tellAt) {
+      return false;
+    }
+    await ctx.enqueue(
+      'notify.event',
+      { event, userId, roomId: added.roomId },
+      { startAfter: tellAt },
+    );
+    return true;
+  };
+  if (await again(first)) {
     return null;
   }
-  const day = joinedAt.toISOString().slice(0, 10);
+  const day = first.joinedAt.toISOString().slice(0, 10);
+  const nextDay = new Date(Date.parse(`${day}T00:00:00.000Z`) + DAY_MS).toISOString();
+  const later = await firstAdded(ctx, userId, sql`${nextDay}::timestamptz`);
+  if (later !== null && !(await again(later))) {
+    await ctx.enqueue('notify.event', { event, userId, roomId: later.roomId });
+  }
   // Opening a room moves the mark to its newest message; before a new one came nothing tells it apart.
   // index: room_members_user, room_members_pkey, room_messages_position
   const [unopened] = await ctx.db.execute<{ one: number }>(

@@ -223,6 +223,32 @@ describe('J-notify.event discussion_added', () => {
     expect(await rows()).toHaveLength(1);
   });
 
+  it('a follow after midnight has the row of its own day, five minutes after it', async () => {
+    const me = await person();
+    const event = await added(me.id, new Date('2026-03-01T23:59:59.000Z'));
+    const second = await added(me.id, new Date('2026-03-02T00:03:00.000Z'));
+    await run(event, '2026-03-02T00:05:00.000Z');
+    expect(await rows()).toEqual([stored(me.id, discussionAddedRow({ day: '2026-03-01' }))]);
+    const [later, ...more] = await peekQueue('notify.event');
+    expect(more).toEqual([]);
+    expect(later?.data).toEqual(second);
+    expect(later?.startAfter.toISOString()).toBe('2026-03-02T00:08:00.000Z');
+    await run(second, '2026-03-02T00:08:00.000Z');
+    expect((await rows()).map((row) => row.dedupeKey)).toEqual([
+      'discussion_added:2026-03-01',
+      'discussion_added:2026-03-02',
+    ]);
+  });
+
+  it('tells of the next follow when the first one was left again', async () => {
+    const me = await person();
+    const event = await added(me.id);
+    await added(me.id, new Date('2026-03-02T17:52:00.000Z'));
+    await updateRoomMember(db(), event.roomId, me.id, LEFT);
+    await run(event, '2026-03-02T17:57:00.000Z');
+    expect(await rows()).toHaveLength(1);
+  });
+
   it('says nothing of a discussion that was left, joined by hand or filled in', async () => {
     const me = await person();
     const event = await added(me.id);
