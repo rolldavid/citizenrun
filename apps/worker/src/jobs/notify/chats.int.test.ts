@@ -3,6 +3,7 @@ import {
   groupInvitedRow,
   newChatRow,
   notifications,
+  revokeInvitation,
   roomReplyRow,
   users,
 } from '@citizenrun/db';
@@ -186,19 +187,23 @@ describe('J-notify.event group_invited', () => {
   it('tells once a day of the invitations of one person, whatever the group is and is called', async () => {
     const { me, owner, from, id, event } = await scene();
     await run(event);
+    const ids = [id];
     for (const name of ['Fixture Walkers', 'Fixture Readers']) {
       await db().execute(sql`update room_invitations set status = 'revoked', decided_at = now()`);
       await db().execute(sql`update rooms set name = ${name} where id = ${from.roomId}::uuid`);
       const again = await insertRoomInvitation(db(), { ...from, inviteeId: me.id });
       await run({ event: 'group_invited', invitationId: again.id });
+      ids.push(again.id);
     }
     const second = await insertGroup(db());
     await insertRoomMember(db(), second.id, owner.id, { role: 'owner', entry: 'created' });
     const other = { roomId: second.id, inviterId: owner.id };
     const elsewhere = await insertRoomInvitation(db(), { ...other, inviteeId: me.id });
     await run({ event: 'group_invited', invitationId: elsewhere.id });
+    // The row names the last one that took the place of one taken back, and stays there while it is open.
+    expect(ids).toHaveLength(3);
     expect((await rows()).map((row) => row.target)).toEqual([
-      { type: 'invitation', id, room_id: from.roomId },
+      { type: 'invitation', id: ids.at(-1), room_id: from.roomId },
     ]);
     expect(await peekQueue('notify.push')).toHaveLength(1);
 
@@ -213,6 +218,37 @@ describe('J-notify.event group_invited', () => {
     });
     await run({ event: 'group_invited', invitationId: theirs.id });
     expect(await rows()).toHaveLength(3);
+  });
+
+  it('shows the invitation that follows one taken back, as unread unless it had been read', async () => {
+    const { me, owner, from, id, event } = await scene();
+    const readAt = async () =>
+      (await db().select({ readAt: notifications.readAt }).from(notifications)).map(
+        (row) => row.readAt,
+      );
+    const revoke = (invitationId: string) =>
+      db().transaction((tx) =>
+        revokeInvitation(tx, { invitationId, actorId: owner.id, now: new Date() }),
+      );
+    await run(event);
+    await revoke(id);
+    expect(await readAt()).toEqual([expect.any(Date)]);
+    const second = await insertRoomInvitation(db(), { ...from, inviteeId: me.id });
+    await run({ event: 'group_invited', invitationId: second.id });
+    expect((await rows()).map((row) => row.target)).toEqual([
+      { type: 'invitation', id: second.id, room_id: from.roomId },
+    ]);
+    expect(await readAt()).toEqual([null]);
+    expect(await peekQueue('notify.push')).toHaveLength(1);
+
+    const seen = new Date(Date.now() - 3_600_000);
+    await db().update(notifications).set({ readAt: seen });
+    await revoke(second.id);
+    const third = await insertRoomInvitation(db(), { ...from, inviteeId: me.id });
+    await run({ event: 'group_invited', invitationId: third.id });
+    expect((await rows())[0]?.target).toMatchObject({ id: third.id });
+    expect(await readAt()).toEqual([seen]);
+    expect(await peekQueue('notify.push')).toHaveLength(1);
   });
 
   it('says nothing of a silent one, of one that was answered, or across a block', async () => {

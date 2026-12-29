@@ -4,6 +4,7 @@ import {
   groupInvitedRow,
   listedNotificationSql,
   newChatRow,
+  renewInvitation,
   openRoomSql,
   roomReplyRow,
 } from '@citizenrun/db';
@@ -93,7 +94,7 @@ async function chatStarted(ctx: JobContext, event: Of<'chat_started'>): Promise<
 
 /**
  * The first invitation of a day by one person is told; the others, to whatever group, wait in the
- * requests without a row and a push.
+ * requests without a push. Was the first one taken back, the day's row names the one that came after it.
  */
 async function groupInvited(
   ctx: JobContext,
@@ -114,7 +115,12 @@ async function groupInvited(
     return 'gone';
   }
   const { inviteeId, ...from } = invitation;
-  return tell(ctx, event, inviteeId, groupInvitedRow({ invitationId, day: utcDay(now), ...from }));
+  const row = groupInvitedRow({ invitationId, day: utcDay(now), ...from });
+  const dropped = await tell(ctx, event, inviteeId, row);
+  if (dropped === null) {
+    await renewInvitation(ctx.db, { userId: inviteeId, row });
+  }
+  return dropped;
 }
 
 type Added = { roomId: string; joinedAt: Date };

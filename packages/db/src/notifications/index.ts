@@ -97,7 +97,7 @@ export { NOTIFICATION_INSERT_MAX, insertNotificationRows } from './insert.ts';
 export type { NotificationInsert } from './insert.ts';
 export { candidacyNews, standingCandidacyNews } from './candidacy-news.ts';
 export type { CandidacyChange, CandidacyLine } from './candidacy-news.ts';
-export { settleInvitation, settleNewChat, settleRoomReplies } from './settle.ts';
+export { renewInvitation, settleInvitation, settleNewChat, settleRoomReplies } from './settle.ts';
 export { readStandingNews } from './standing-news.ts';
 export type { StandingNews } from './standing-news.ts';
 export {
