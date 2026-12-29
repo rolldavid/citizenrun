@@ -578,6 +578,15 @@ export function countNewSanBernardinoNov2026RosterMatches(
 export function mergeSanBernardinoRosterAndInLieu(
   rosterRows: readonly DirectoryRow[],
   inLieuRows: readonly DirectoryRow[],
+  opts?: {
+    /**
+     * Optional predicate identifying HTML roster rows proven NOT voted in the November 2026
+     * election (e.g. staggered 2024-2028 seats). When supplied and the HTML roster is still on its
+     * pre-election edition, ONLY those unvoted seats are admitted alongside Appointments-in-Lieu
+     * rows so contested Nov 2026 seats are never overwritten by old boards.
+     */
+    readonly isUnvotedSeat?: (row: DirectoryRow) => boolean;
+  },
 ): {
   readonly rows: readonly DirectoryRow[];
   readonly rosterAdmitted: boolean;
@@ -585,9 +594,6 @@ export function mergeSanBernardinoRosterAndInLieu(
 } {
   const newWinnerMatches = countNewSanBernardinoNov2026RosterMatches(rosterRows);
   const rosterAdmitted = newWinnerMatches >= SAN_BERNARDINO_MIN_NEW_WINNERS;
-  if (!rosterAdmitted) {
-    return { rows: cleanRows(inLieuRows).rows, rosterAdmitted: false, newWinnerMatches };
-  }
 
   const inLieuByUnitSeat = new Set<string>();
   const inLieuByUnitPerson = new Set<string>();
@@ -598,6 +604,24 @@ export function mergeSanBernardinoRosterAndInLieu(
     const last = row.holder?.last?.toLowerCase() ?? '';
     const first = row.holder?.first?.toLowerCase().slice(0, 3) ?? '';
     if (last !== '') inLieuByUnitPerson.add(`${uKey}|${last}|${first}`);
+  }
+
+  if (!rosterAdmitted) {
+    if (opts?.isUnvotedSeat === undefined) {
+      return { rows: cleanRows(inLieuRows).rows, rosterAdmitted: false, newWinnerMatches };
+    }
+    const partial: DirectoryRow[] = [...inLieuRows];
+    for (const row of rosterRows) {
+      if (!opts.isUnvotedSeat(row)) continue;
+      const uKey = normalizeUnitKey(row.unit.name);
+      const sKey = normalizeSeatKey(row.seat);
+      if (sKey !== '' && inLieuByUnitSeat.has(`${uKey}|${sKey}`)) continue;
+      const last = row.holder?.last?.toLowerCase() ?? '';
+      const first = row.holder?.first?.toLowerCase().slice(0, 3) ?? '';
+      if (last !== '' && inLieuByUnitPerson.has(`${uKey}|${last}|${first}`)) continue;
+      partial.push(row);
+    }
+    return { rows: cleanRows(partial).rows, rosterAdmitted: false, newWinnerMatches };
   }
 
   const merged: DirectoryRow[] = [...inLieuRows];

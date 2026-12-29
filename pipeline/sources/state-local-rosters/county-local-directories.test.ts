@@ -42,7 +42,12 @@ import {
 import type { PdfLine } from './batch23-shared.ts';
 import { createLogger } from '@citizenrun/shared';
 import { CountyLocalDirectoriesFileSchema } from '../../lib/data-files.ts';
-import { directoryRow, holderName, rowCarriesContact } from './types.ts';
+import {
+  directoryRow,
+  holderName,
+  isNonPersonDirectoryPhrase,
+  rowCarriesContact,
+} from './types.ts';
 
 function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLocalDirectoryEntry {
   return {
@@ -746,9 +751,20 @@ describe('Beaver list fault guard & CDR-16 fail-closed alarms', () => {
       expectedPlaces,
     });
 
-    // Fail closed!
-    expect(parsed.diagnostics.guardFailed).toBe(true);
-    expect(parsed.rows).toHaveLength(0);
+    // Missing places raise alarms without emptying valid places by default; strict mode fails closed.
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.length).toBeGreaterThan(0);
+
+    const strictParsed = parseCountyLocalDirectory({
+      entry: beaverEntry,
+      lines,
+      sourceUrl: 'https://www.beavercountypa.gov/2026-Final-Beaver-County-Government-Directory.pdf',
+      readOn: '2026-12-26',
+      expectedPlaces,
+      failOnMissingPlaces: true,
+    });
+    expect(strictParsed.diagnostics.guardFailed).toBe(true);
+    expect(strictParsed.rows).toHaveLength(0);
 
     // All 7 faulty Beaver places caught, and NO pension plan or municipal authority false alarm!
     const missingNames = parsed.diagnostics.missingPlacesInText.map((m) => m.place);
@@ -4042,5 +4058,138 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
           line.includes('county_local_directory_empty') && line.includes('mn-empty-warning-test'),
       ),
     ).toBe(true);
+  });
+
+  it('strips trailing dot/dash/colon leaders on office titles so clerks and treasurers never fall through to supervisors', () => {
+    expect(classifyOfficeHeading('Clerk . . . . .', 'town', [], 'WI')).toMatchObject({
+      kind: 'elected',
+      officeTitle: 'Clerk',
+    });
+    expect(classifyOfficeHeading('Town Treasurer.....:', 'town', [], 'WI')).toMatchObject({
+      kind: 'elected',
+      officeTitle: 'Treasurer',
+    });
+    expect(classifyOfficeHeading('Zoning Administrator.....', 'town', [], 'WI')).toMatchObject({
+      kind: 'closed',
+    });
+    expect(classifyOfficeHeading('County Board Supervisor', 'city', [], 'WI')).toMatchObject({
+      kind: 'closed',
+    });
+    expect(classifyOfficeHeading('U.S. Senator', 'county', [], 'GA')).toMatchObject({
+      kind: 'closed',
+    });
+
+    const entry = makeEntry({
+      directory: 'wi-dotted-title-test',
+      state: 'WI',
+      county: 'Richland',
+      county_geoid: '55103',
+      shape: 'block',
+      expected_kinds: ['town'],
+      edition_date: '2026-06-01',
+    });
+    const parsed = parseCountyLocalDirectory({
+      entry,
+      sourceUrl: 'https://example.gov/wi/richland-directory.pdf',
+      readOn: '2026-12-28',
+      lines: [
+        'Town of Cedar',
+        'Town Board Chair.....',
+        'Alice Lake',
+        'Supervisor . . . .',
+        'Robert Place',
+        'David Law',
+        'Clerk . . . . .',
+        'Susan Hall',
+        'Treasurer.....',
+        'John Street',
+        'Clerk . . . . : Robin Maple',
+      ],
+    });
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    // Clerk had two conflicting names (Susan Hall and Robin Maple) -> held (0 Clerk rows),
+    // while Chair, Supervisors, and Treasurer remain clean and real surnames stay allowed.
+    expect(parsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Town Board Chair', 'Alice Lake'],
+      ['Supervisor', 'Robert Place'],
+      ['Supervisor', 'David Law'],
+      ['Treasurer', 'John Street'],
+    ]);
+  });
+
+  it('blocks non-person page words and prefixes while preserving real surnames and stripping trailing post-office tokens', () => {
+    for (const blocked of [
+      'Next Election',
+      'Dog Control',
+      'Dog Control Officer',
+      'Animal Control',
+      'Even Year Law',
+      'Contact Us',
+      'Public Records',
+      'Quick Links',
+      'Office Hours',
+      'Agendas and Minutes',
+      'Road Jordan Pine',
+      'Street Taylor Birch',
+      'At Large Casey Spruce',
+      'Police Chief Morgan Elm',
+      'Building Inspector Avery Oak',
+      'Administrator Quinn Willow',
+      'Pat Rowan PO',
+      'Pat Rowan P.O.',
+    ]) {
+      expect(isNonPersonDirectoryPhrase(blocked), blocked).toBe(true);
+      expect(holderName(blocked), blocked).toBeNull();
+    }
+    for (const allowed of [
+      'Alice Lake',
+      'Robert Place',
+      'David Law',
+      'Susan Hall',
+      'John Street',
+      'Wei Po',
+    ]) {
+      expect(isNonPersonDirectoryPhrase(allowed), allowed).toBe(false);
+      expect(holderName(allowed)?.full, allowed).toBe(allowed);
+    }
+
+    const entry = makeEntry({
+      directory: 'ny-non-person-test',
+      state: 'NY',
+      county: 'Essex',
+      county_geoid: '36031',
+      shape: 'block',
+      expected_kinds: ['town'],
+      edition_date: '2026-06-01',
+    });
+    const parsed = parseCountyLocalDirectory({
+      entry,
+      sourceUrl: 'https://example.gov/ny/essex-directory.pdf',
+      readOn: '2026-12-28',
+      lines: [
+        'Town of Oakridge',
+        'Town Supervisor',
+        'Alice Lake',
+        'Councilmember',
+        'Next Election',
+        'Even Year Law',
+        'Contact Us',
+        'Susan Hall PO',
+        'David Law',
+        'Dog Control',
+        'Animal Control',
+        'Jordan Birch',
+        'Highway Superintendent',
+        'Robert Place',
+        'Casey Cedar',
+      ],
+    });
+    // Single-seat Highway Superintendent had 2 conflicting names -> held (none);
+    // Supervisor and real Councilmembers (with trailing PO stripped) stay clean.
+    expect(parsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Alice Lake'],
+      ['Councilmember', 'Susan Hall'],
+      ['Councilmember', 'David Law'],
+    ]);
   });
 });

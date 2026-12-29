@@ -1717,6 +1717,57 @@ export function parseMidwestPlainsPdf(
   }
 }
 
+/**
+ * Parses Shawnee County KS Township Officers HTML (stacked layout: `<Name> Township` heading,
+ * then a title-only line `Trustee|Treasurer|Clerk|Supervisor`, then the officer name on the next
+ * line; contact fields are discarded before parsing).
+ */
+export function parseKsShawneeTownshipsHtml(html: string): CandidatePlainsRow[] {
+  const lines = htmlLines(html);
+  const out: CandidatePlainsRow[] = [];
+  let currentTwp = '';
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    const twpMatch = /^([A-Za-z][A-Za-z .'-]{1,40}?)\s+Township$/iu.exec(line);
+    if (twpMatch?.[1] !== undefined && !/Shawnee\s+County|Fire\s+District/iu.test(line)) {
+      currentTwp = normalizePlainsUnitName(twpMatch[1], 'township');
+      continue;
+    }
+    if (currentTwp === '') continue;
+
+    // Close township when a Fire District heading appears.
+    if (/\bFire\s+District\b/iu.test(line)) {
+      currentTwp = '';
+      continue;
+    }
+
+    const titleMatch = /^(Trustee|Treasurer|Clerk|Supervisor)s?:?$/iu.exec(line);
+    if (!titleMatch?.[1]) continue;
+
+    const rawNext = (lines[i + 1] ?? '').replace(/\s*\|.*$/u, '').trim();
+    if (rawNext === '') continue;
+    const roleLabel = titleMatch[1].charAt(0).toUpperCase() + titleMatch[1].slice(1).toLowerCase();
+    const office = classifyPlainsOffice(roleLabel, 'township', 'KS');
+    if (office === null) continue;
+
+    const cand = makeCandidate({
+      unitName: currentTwp,
+      unitKind: 'township',
+      officeTitle: office.officeTitle,
+      bodyName: office.bodyName,
+      role: office.role,
+      rawName: rawNext,
+      printedTitle: roleLabel,
+    });
+    if (cand !== null) {
+      out.push(cand);
+      i += 1;
+    }
+  }
+  return out;
+}
+
 export function parseMidwestPlainsHtml(
   directory: string,
   html: string,
@@ -1732,6 +1783,8 @@ export function parseMidwestPlainsHtml(
       return parseKsFranklinTownshipsHtml(html);
     case 'ks-pratt-local-directory':
       return parseKsPrattLocalHtml(html);
+    case 'ks-shawnee-townships-directory':
+      return parseKsShawneeTownshipsHtml(html);
     case 'ks-smith-townships-directory':
       return parseKsSmithTownshipsHtml(html);
     case 'ks-thomas-townships-directory':
