@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../errors.ts';
+import { ApiError, ERROR_CODES, FIELD_CODES } from '../errors.ts';
+import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 import {
   acrossSessionsInit,
   ApiResponseBodyError,
@@ -8,6 +9,7 @@ import {
   asSession,
   configureApiClient,
   SessionOverError,
+  envelopeParts,
 } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 
@@ -293,6 +295,43 @@ describe('apiFetch', () => {
     const failure = new TypeError('Network request failed');
     vi.stubGlobal('fetch', () => Promise.reject(failure));
     await expect(apiFetch('/v1/openapi.json', { method: 'GET' })).rejects.toBe(failure);
+  });
+});
+
+describe('envelopeParts', () => {
+  it('reads every body as the schema of the envelope does', () => {
+    const codes = [...Object.keys(ERROR_CODES), 'none', 'toString', '', 7, null, undefined];
+    const messages = ['', 'x', 'm'.repeat(200), 'm'.repeat(201), 7, null, undefined];
+    const allFields = [
+      {},
+      Object.fromEntries(FIELD_CODES.map((code) => [`body.${code}`, code])),
+      { handle: 'none' },
+      { handle: null },
+      { ['f'.repeat(200)]: FIELD_CODES[0] },
+      { ['f'.repeat(201)]: FIELD_CODES[0] },
+      [],
+      'x',
+      null,
+      undefined,
+    ];
+    const bodies: unknown[] = [undefined, null, 'x', 7, [], {}, { error: null }, { error: [] }];
+    for (const code of codes) {
+      for (const message of messages) {
+        for (const fields of allFields) {
+          bodies.push({ error: { code, message, fields } });
+          bodies.push({ error: { code, message, fields, added: 1 }, added: 1 });
+        }
+      }
+    }
+    let read = 0;
+    for (const body of bodies) {
+      const parsed = ErrorEnvelopeSchema.safeParse(body);
+      if (parsed.success) read += 1;
+      expect(envelopeParts(body), JSON.stringify(body)).toEqual(
+        parsed.success ? { code: parsed.data.error.code, fields: parsed.data.error.fields } : null,
+      );
+    }
+    expect(read).toBeGreaterThan(50);
   });
 });
 

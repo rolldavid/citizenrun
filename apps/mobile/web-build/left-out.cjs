@@ -20,6 +20,13 @@ const LEFT_OUT = [
   `${REANIMATED}/screenTransition/index.js`,
   `${REANIMATED}/interpolateColor.js`,
   `${REANIMATED}/component/FlatList.js`,
+  // Motions and readings no screen of ours has: a throw that slows down, a clamped motion, the
+  // keyboard's height frame by frame, the phone's sensors and a clock.
+  `${REANIMATED}/animation/decay/index.js`,
+  `${REANIMATED}/animation/clamp.js`,
+  `${REANIMATED}/hook/useAnimatedKeyboard.js`,
+  `${REANIMATED}/hook/useAnimatedSensor.js`,
+  `${REANIMATED}/hook/useTimestamp.js`,
   `${REANIMATED}/component/PerformanceMonitor.js`,
   // What the native side needs a style's value turned into. The web has its own under common/web.
   `${REANIMATED}/common/style/processors/backgroundImage.js`,
@@ -52,8 +59,16 @@ const LEFT_OUT = [
 const REPLACED = {
   [`${REANIMATED}/layoutReanimation/web/index.js`]: 'reanimated-layout.js',
   'react-native-reanimated/scripts/validate-worklets-version.js': 'reanimated-versions.cjs',
+  'react-native-svg/lib/module/lib/extract/extractTransform.js': 'svg-transform.js',
   [`${ROUTER}/native-tabs/NativeTabTrigger.js`]: 'router-native-tabs.js',
   [`${ROUTER}/react-navigation/elements/Header/Header.js`]: 'router-header.js',
 };
 
-module.exports = { LEFT_OUT, REPLACED };
+/** Modules that stand aside for one package alone, which reads less of them than the app does. */
+const REPLACED_FOR = {
+  'react-native-screens': {
+    'react-native-web/dist/exports/Animated/index.js': 'screens-animated.cjs',
+  },
+};
+
+module.exports = { LEFT_OUT, REPLACED, REPLACED_FOR };

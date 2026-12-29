@@ -2,45 +2,44 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { onDemand } from '@/lib/on-demand';
-import { Button } from '@/ui/components/button';
-import { Sheet } from '@/ui/components/sheet';
-import { Text } from '@/ui/components/text';
+import { Dialog } from '@/ui/components/dialog';
 
-// Few people ever see the sheet, so its code stays off every route's first load (D-448).
+// Only a person whose agreements are out of date sees the sheet, so its code loads when it is asked
+// for and stays off every route's first load (D-448).
 const agreementsCode = onDemand(() => import('./agreements-screen'));
 
-/** The sheet is answered, never closed. */
+/** The dialog is answered by its one button. */
 function stay(): void {
   // nothing to do
 }
 
 /**
- * SCR-system-agreements for as long as an answer is needed. Where its code does not come, a sheet
- * that cannot be closed either offers another try, so nobody goes on without the answer (CTL-77).
+ * The place of SCR-system-agreements over the page. The sheet enters as its code arrives; where it
+ * does not come, a dialog says so in its place and asks again, so nobody goes on unasked.
  */
 export function AgreementsHost(): JSX.Element | null {
-  const { t } = useTranslation(['common', 'errors']);
+  const { t } = useTranslation(['system', 'common', 'errors']);
   const { parts, failed, retry } = agreementsCode.useParts();
-  if (parts !== null) return <parts.AgreementsScreen />;
-  if (!failed) return null;
-  return (
-    <Sheet
+  if (parts !== null) {
+    return <parts.AgreementsScreen />;
+  }
+  return failed ? (
+    <Dialog
       open={true}
       onClose={stay}
       dismissible={false}
-      title={t('common:states.errorTitle')}
-      footer={
-        <Button
-          variant="primary"
-          fullWidth={true}
-          label={t('common:ui.retry')}
-          onPress={retry}
-          testID="system.agreements-retry"
-        />
-      }
+      size="sm"
+      title={t('system:agreements.title')}
+      body={t('errors:generic')}
+      actions={[
+        {
+          label: t('common:ui.retry'),
+          variant: 'primary',
+          onPress: retry,
+          testID: 'system.agreements-retry',
+        },
+      ]}
       testID="system.agreements-failed"
-    >
-      <Text role="body">{t('errors:generic')}</Text>
-    </Sheet>
-  );
+    />
+  ) : null;
 }

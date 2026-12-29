@@ -4,7 +4,7 @@ const https = require('node:https');
 const path = require('node:path');
 const { URL } = require('node:url');
 const { getDefaultConfig } = require('expo/metro-config');
-const { LEFT_OUT, REPLACED } = require('./web-build/left-out.cjs');
+const { LEFT_OUT, REPLACED, REPLACED_FOR } = require('./web-build/left-out.cjs');
 
 const config = getDefaultConfig(__dirname);
 
@@ -151,12 +151,20 @@ function inWebBuild(resolution, origin) {
   if (leftOut.has(name)) {
     return { type: 'empty' };
   }
+  const asking = origin.replace(PACKAGE_PATH, '').split(/[\\/]/)[0];
   const replacement =
-    name === REACT_NATIVE && ROUTER_MODULE.test(origin) ? 'router-react-native.js' : REPLACED[name];
+    name === REACT_NATIVE && ROUTER_MODULE.test(origin)
+      ? 'router-react-native.js'
+      : (REPLACED_FOR[asking]?.[name] ?? REPLACED[name]);
   return replacement === undefined
     ? resolution
     : { type: 'sourceFile', filePath: path.join(WEB_BUILD, replacement) };
 }
+
+// The web app starts with few catalogs, and each of the others arrives with the code that draws it:
+// babel.config.cjs writes `@citizenrun/shared/words/<catalog>` into that code. The phones hold all.
+const APP_CATALOGS = /[\\/]packages[\\/]shared[\\/]src[\\/]i18n[\\/]app-catalogs\.ts$/;
+const WORDS_REQUEST = /^@citizenrun\/shared\/words\/([a-z][A-Za-z]*)$/;
 
 const upstreamResolve = config.resolver.resolveRequest;
 
@@ -203,7 +211,21 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       ? { type: 'sourceFile', filePath }
       : resolveUpstream(context, moduleName, platform);
   }
+  const words = WORDS_REQUEST.exec(moduleName);
+  if (words) {
+    const entry = resolveUpstream(context, '@citizenrun/shared', platform);
+    return {
+      type: 'sourceFile',
+      filePath: path.join(path.dirname(entry.filePath), 'i18n', 'words', `${words[1]}.ts`),
+    };
+  }
   const resolution = resolveUpstream(context, moduleName, platform);
+  if (platform === 'web' && APP_CATALOGS.test(resolution.filePath ?? '')) {
+    return {
+      ...resolution,
+      filePath: path.join(path.dirname(resolution.filePath), 'first-catalogs.ts'),
+    };
+  }
   return platform === 'web' ? inWebBuild(resolution, context.originModulePath) : resolution;
 };
 

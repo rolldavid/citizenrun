@@ -9,10 +9,10 @@ import {
   TOO_MANY_FRAMES_RETRY_MS,
   WS_CLOSE,
   WS_PING_ID_MAX,
-  WsServerFrameSchema,
 } from '@citizenrun/shared';
 import type { WsServerFrame } from '@citizenrun/shared';
 
+import { serverFrameOf } from './frame';
 import type { Timers } from './timers';
 
 // L-realtime-client: one live connection, its state machine, ping and pong, and when polling runs.
@@ -44,14 +44,11 @@ type IntervalHandle = ReturnType<typeof setInterval>;
 /** A frame from the server, parsed; null for anything that is not one (dropped with no log). */
 function parseFrame(data: unknown): WsServerFrame | null {
   if (typeof data !== 'string') return null;
-  let raw: unknown;
   try {
-    raw = JSON.parse(data);
+    return serverFrameOf(JSON.parse(data));
   } catch {
     return null;
   }
-  const parsed = WsServerFrameSchema.safeParse(raw);
-  return parsed.success ? parsed.data : null;
 }
 
 export function createRealtimeConnection(deps: RealtimeConnectionDeps): RealtimeConnection {

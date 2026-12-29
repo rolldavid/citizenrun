@@ -1,0 +1,146 @@
+// What a kept press does, apart from the runner that every page loads: it brings the operations of
+// five parts of the API, and only a press made before there was an account needs them.
+import type { ErrorCode, UserProfile } from '@citizenrun/shared';
+import {
+  bookmarkOffice,
+  followOffice,
+  followPerson,
+  followUser,
+  getUser,
+  likePost,
+  getOffice,
+  offerHelp,
+} from '@citizenrun/shared/api';
+import type { QueryClient } from '@tanstack/react-query';
+
+import { currentPath } from '@/lib/navigation';
+import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
+import { askToRun } from '@/lib/run-request';
+import { getSessionPresence } from '@/lib/session-state';
+import { rememberRecipient } from '@/lib/share-handoff';
+import type { Href } from '@/lib/view-models/common.types';
+import { attempt, failureCode } from '@/lib/view-models/query';
+import { runStateFor } from '@/lib/view-models/run-state';
+
+export type PerformOutcome = { ok: true; opens: string | null } | { ok: false; code: ErrorCode };
+
+/** The write of an action, or null for one that only opens a page. */
+function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
+  switch (action.kind) {
+    case 'follow_office':
+      return () => followOffice(action.officeId);
+    case 'bookmark_office':
+      return () => bookmarkOffice(action.officeId);
+    case 'follow_person':
+      return () => followPerson(action.personId);
+    case 'follow_user':
+      return () => followUser(action.userId);
+    case 'like_post':
+      return () => likePost(action.postId);
+    case 'comment':
+    case 'message':
+    case 'help':
+    case 'run':
+      return null;
+  }
+}
+
+/** The thread with a person who may be messaged; the API alone says who may. */
+async function openThread(action: { userId: string; handle: string }): Promise<PerformOutcome> {
+  const read = await attempt(() => getUser(action.handle));
+  if (!read.ok) {
+    return { ok: false, code: failureCode(read.failure) };
+  }
+  const profile: UserProfile = read.value;
+  // The handle may have passed to someone else since the press.
+  if (profile.id !== action.userId) {
+    return { ok: false, code: 'not_found' };
+  }
+  if (!profile.canMessage) {
+    return { ok: false, code: 'forbidden' };
+  }
+  rememberRecipient({
+    id: profile.id,
+    handle: profile.handle,
+    name: profile.name,
+    avatar: profile.avatar,
+    claimedPerson: profile.claimedPerson,
+    viewer: profile.viewer,
+  });
+  return { ok: true, opens: `/messages/to-${profile.id}` };
+}
+
+/** Offers help. The thread opens with the first message already sent; with no thread the page stays. */
+async function sendHelp(userId: string, client: QueryClient): Promise<PerformOutcome> {
+  const sent = await attempt(() => offerHelp(userId));
+  if (!sent.ok) {
+    return { ok: false, code: failureCode(sent.failure) };
+  }
+  const { conversationId } = sent.value;
+  await client.invalidateQueries();
+  return {
+    ok: true,
+    opens: conversationId === null ? null : `/messages/${conversationId}`,
+  };
+}
+
+/**
+ * Asks about a Run on the page the person stands on or is on the way to. An office they run for
+ * already asks nothing: its plan opens.
+ */
+async function askAboutRun(slug: string, path: Href, client: QueryClient): Promise<PerformOutcome> {
+  const from = currentPath();
+  const read = await attempt(() => getOffice(slug));
+  if (!read.ok) {
+    return { ok: false, code: failureCode(read.failure) };
+  }
+  // The answer to the visitor said "not running" of everything; each screen reads it again.
+  void client.invalidateQueries();
+  if (getSessionPresence() !== 'present') {
+    return { ok: true, opens: null };
+  }
+  // They went somewhere else meanwhile: nothing opens over that page, nor when they come back later.
+  const here = currentPath();
+  if (here !== path && here !== from) {
+    return { ok: true, opens: null };
+  }
+  const office = read.value;
+  const { runState } = runStateFor(office, true);
+  if (runState === 'running') {
+    return { ok: true, opens: `/office/${office.slug}/run` };
+  }
+  // Where running is not open the page says why, and there is nothing to ask.
+  if (runState !== 'unavailable') {
+    askToRun({ office, path, openPlan: true, onRan: null });
+  }
+  return { ok: true, opens: null };
+}
+
+/** Does what a kept press asked for: the write itself, or the page it opens. */
+export async function perform(
+  record: PendingActionRecord,
+  path: Href,
+  client: QueryClient,
+): Promise<PerformOutcome> {
+  const { action } = record;
+  if (action.kind === 'run') {
+    return askAboutRun(action.slug, path, client);
+  }
+  if (action.kind === 'message') {
+    return openThread(action);
+  }
+  if (action.kind === 'help') {
+    return sendHelp(action.userId, client);
+  }
+  const write = writeOf(action);
+  if (write === null) {
+    return { ok: true, opens: null };
+  }
+  const sent = await attempt(write);
+  if (!sent.ok) {
+    return { ok: false, code: failureCode(sent.failure) };
+  }
+  // What was read before sign-in says "not followed" of everything; each screen reads it again.
+  await client.invalidateQueries();
+  return { ok: true, opens: null };
+}

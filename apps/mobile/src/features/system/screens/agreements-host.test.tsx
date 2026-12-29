@@ -1,68 +1,54 @@
-import { act, fireEvent, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import type * as OnDemand from '@/lib/on-demand';
+import { renderWithProviders, setViewport } from '@/test/render';
 
 import { AgreementsHost } from './agreements-host';
 
-/** The requests for the sheet's code, each answered when the case says so. */
-const code = vi.hoisted(() => ({ asked: [] as { come: () => void; fail: () => void }[] }));
+const code = vi.hoisted(() => ({ missing: true }));
 
-vi.mock('@/lib/on-demand', async (importOriginal) => {
-  const actual = await importOriginal<{ onDemand: (fetch: () => Promise<unknown>) => unknown }>();
-  return {
-    ...actual,
-    onDemand: (fetchParts: () => Promise<unknown>) =>
-      actual.onDemand(
-        () =>
-          new Promise((resolve, reject) => {
-            code.asked.push({
-              come: () => {
-                resolve(fetchParts());
-              },
-              fail: () => {
-                reject(new Error('the code did not come'));
-              },
-            });
-          }),
-      ),
-  };
-});
-vi.mock('./agreements-screen', () => ({
-  AgreementsScreen: () => <div data-testid="system.agreements" />,
-}));
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
-    throw new Error('a drawing of the app loads no asset');
+    throw new Error('an interface icon loads no asset');
   },
 }));
+// The sheet's file as the network gives it: not at all, then on the next try.
+vi.mock('./agreements-screen', () => ({
+  AgreementsScreen: function ProbeSheet() {
+    return <div data-testid="probe.sheet" />;
+  },
+}));
+vi.mock('@/lib/on-demand', async (importOriginal) => {
+  const actual = await importOriginal<typeof OnDemand>();
+  return {
+    ...actual,
+    onDemand: <P extends object>(fetchParts: () => Promise<P>) =>
+      actual.onDemand(async () => {
+        if (code.missing) throw new Error('Loading module failed.');
+        return fetchParts();
+      }),
+  };
+});
 
-const FAILED = 'system.agreements-failed';
+beforeEach(() => {
+  setViewport(430, 932);
+});
 
-it('asks again where the code of the sheet did not come, and lets nobody past until it has', async () => {
+it('keeps the app behind a dialog that asks again where the sheet did not come', async () => {
   renderWithProviders(<AgreementsHost />);
-  expect(screen.queryByTestId(FAILED)).toBeNull();
-  expect(code.asked).toHaveLength(1);
-
-  await act(async () => {
-    code.asked[0]?.fail();
-    await Promise.resolve();
-  });
-  expect(await screen.findByTestId(FAILED)).toBeTruthy();
+  const retry = await screen.findByTestId('system.agreements-retry');
+  expect(screen.getByText('We updated our terms.')).toBeTruthy();
+  // It has one way out: nobody goes on unasked.
   fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
-  expect(screen.getByTestId(FAILED)).toBeTruthy();
+  expect(screen.getByTestId('system.agreements-failed')).toBeTruthy();
 
-  fireEvent.click(screen.getByTestId('system.agreements-retry'));
-  expect(code.asked).toHaveLength(2);
-  await act(async () => {
-    code.asked[1]?.come();
-    await Promise.resolve();
-  });
-  expect(await screen.findByTestId('system.agreements')).toBeTruthy();
-  expect(screen.queryByTestId(FAILED)).toBeNull();
+  code.missing = false;
+  fireEvent.click(retry);
+  expect(await screen.findByTestId('probe.sheet')).toBeTruthy();
+  expect(screen.queryByTestId('system.agreements-failed')).toBeNull();
 });

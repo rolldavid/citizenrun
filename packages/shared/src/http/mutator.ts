@@ -1,6 +1,5 @@
-import { ApiError } from '../errors.ts';
+import { ApiError, ERROR_CODES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode, FieldCode } from '../errors.ts';
-import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 
 // Opt in independently of the binary version. Earlier clients cannot display a daily rate.
 export const DAY_PAY_HEADER = 'X-OS-Pay-Period';
@@ -103,6 +102,41 @@ function retryAfterOf(headers: Headers): number | null {
 
 type ErrorParts = { code: ErrorCode; fields: Readonly<Record<string, FieldCode>> };
 
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isErrorCode(value: unknown): value is ErrorCode {
+  return typeof value === 'string' && Object.hasOwn(ERROR_CODES, value);
+}
+
+function isFieldCodes(value: unknown): value is Readonly<Record<string, FieldCode>> {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([name, code]) => name.length <= 200 && FIELD_CODES.some((known) => known === code),
+    )
+  );
+}
+
+/**
+ * The parts of a body that is an ErrorEnvelope, else null. ErrorEnvelopeSchema says the same; it is
+ * not read here because every page of the app loads this file, and the schemas are heavy.
+ */
+export function envelopeParts(body: unknown): ErrorParts | null {
+  const error = isRecord(body) ? body['error'] : undefined;
+  if (!isRecord(error)) {
+    return null;
+  }
+  const { code, message, fields } = error;
+  return isErrorCode(code) &&
+    typeof message === 'string' &&
+    message.length <= 200 &&
+    isFieldCodes(fields)
+    ? { code, fields }
+    : null;
+}
+
 async function errorPartsOf(response: Response): Promise<ErrorParts> {
   let body: unknown;
   try {
@@ -110,9 +144,9 @@ async function errorPartsOf(response: Response): Promise<ErrorParts> {
   } catch {
     body = undefined;
   }
-  const envelope = ErrorEnvelopeSchema.safeParse(body);
-  if (envelope.success) {
-    return { code: envelope.data.error.code, fields: envelope.data.error.fields };
+  const parts = envelopeParts(body);
+  if (parts !== null) {
+    return parts;
   }
   // A body that is not the envelope: the down body of /readyz, a proxy's error page.
   if (response.status === 429) return { code: 'rate_limited', fields: {} };
