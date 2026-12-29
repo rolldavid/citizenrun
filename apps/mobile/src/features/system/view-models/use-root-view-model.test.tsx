@@ -88,6 +88,7 @@ let stub: ApiStub;
 beforeAll(async () => {
   await import('../data/pending-action-perform');
   await import('../data/end-session');
+  await import('@/features/auth');
 });
 
 beforeEach(() => {
