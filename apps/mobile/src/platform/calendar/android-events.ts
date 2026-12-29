@@ -411,12 +411,13 @@ async function hasAccess(): Promise<boolean> {
 }
 
 /**
- * Deletes the events of a run whose ids are lost, by what they say. Only what is certain goes: an event
- * whose title no other has. `kept` when something stands that may be of the run.
+ * Looks for events of a run that no id names, by what they say. Where the ids are lost it deletes what is
+ * certain: an event whose title no other has. `kept` when something stands that may be of the run.
  */
 async function removeBySigns(
   signs: CalendarRunSigns,
   store: CalendarStore,
+  areIdsLost: boolean,
 ): Promise<'removed' | 'kept'> {
   try {
     const calendars = await localCalendars();
@@ -446,6 +447,10 @@ async function removeBySigns(
         hasSigns(event, { titles: [title], marks })
       );
     });
+    if (!areIdsLost) {
+      // The person can have copied an event whose id was known, so nothing is deleted here.
+      return ofRun.length === 0 ? 'removed' : 'kept';
+    }
     // Read before anything is deleted: a deleted event says nothing any more.
     const titles = [...ofRun, ...known].map(({ title }) => title);
     const certain = ofRun.filter(
@@ -468,14 +473,11 @@ export async function removeAndroid(
   const read = await readCalendarStore();
   const store = read.kind === 'read' ? read.store : emptyStore();
   if (keysOf(store, declarationId).length === 0) {
-    if (store.calendarId !== null && !store.lostIds) {
-      return 'removed'; // every event of the app is known, and none is of this run
-    }
     if (read.kind !== 'read') {
       endedUnwritten.add(declarationId);
     }
     if (await hasAccess()) {
-      return removeBySigns(signs, store);
+      return removeBySigns(signs, store, store.calendarId === null || store.lostIds);
     }
     // Without an id file and without access nothing was ever added here.
     const isNew = read.kind === 'read' && store.calendarId === null && !store.lostIds;
@@ -488,7 +490,8 @@ export async function removeAndroid(
   if (store.ended.includes(declarationId)) {
     return 'left';
   }
-  return theirs.has(declarationId) ? 'kept' : 'removed';
+  // An event whose making was answered with an error has no id.
+  return theirs.has(declarationId) ? 'kept' : removeBySigns(signs, store, false);
 }
 
 /** Tries again what earlier changes left: a file not written, events not deleted. */

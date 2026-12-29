@@ -184,6 +184,31 @@ describe("an ended run's dates in the phone's calendar", () => {
       expect(stub.requests.map(({ query }) => query)).toEqual([{ status: 'ended', limit: '50' }]);
     });
 
+    it.each([
+      ['after the vote stay: reports may still be due', '2026-11-24T15:00:00.000Z', 0],
+      ['on election day stay', '2026-11-03T00:30:00.000Z', 0],
+      ['before the vote go', '2026-11-02T23:59:00.000Z', 1],
+    ])('those of a run that ended %s', async (_name, endedAt, count) => {
+      const ended = { ...run(ID), electionDate: '2026-11-03', endedAt };
+      // The one after it is asked for last, so its removal says that the first was decided.
+      const last = { ...run(OTHER), electionDate: null };
+      stub.use([
+        {
+          method: 'GET',
+          path: '/v1/me/declarations',
+          reply: () => json(200, { items: [ended, last], nextCursor: null }),
+        },
+      ]);
+      calendarFake.scriptRunsWithDates([ID, OTHER]);
+      setSessionPresence('present');
+      await mount();
+      const removal = (declarationId: string) => ({ op: 'removeDeclarationEvents', declarationId });
+      await waitFor(() => {
+        expect(removed()).toContainEqual(removal(OTHER));
+      });
+      expect(removed()).toHaveLength(count + 1);
+    });
+
     it('go when the app is shown again', async () => {
       setSessionPresence('present');
       await mount();

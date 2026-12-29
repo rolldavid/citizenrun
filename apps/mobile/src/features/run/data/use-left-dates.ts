@@ -1,3 +1,4 @@
+import type { DeclarationView } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
@@ -7,6 +8,15 @@ import { calendar } from '@/platform/calendar';
 import { endedRuns } from './ended-runs';
 import { onLeftDates, removeRunDates } from './left-dates';
 import type { LeftDates } from './left-dates';
+
+/**
+ * Whether the run ended with its election and not by the person: its reports may be due after the vote,
+ * so its dates stay. The one day is in UTC and the other a local one, which west of Greenwich can keep
+ * the dates of a run stopped on the evening before the vote.
+ */
+function endedWithElection({ electionDate, endedAt }: DeclarationView): boolean {
+  return electionDate !== null && endedAt !== null && endedAt.slice(0, 10) >= electionDate;
+}
 
 /**
  * Takes away the dates of runs that ended on the website or on another device. Only a run the server
@@ -19,7 +29,7 @@ async function removeDatesOfEndedRuns(): Promise<void> {
   }
   try {
     for (const run of await endedRuns()) {
-      if (dated.includes(run.id)) await removeRunDates(run);
+      if (dated.includes(run.id) && !endedWithElection(run)) await removeRunDates(run);
     }
   } catch {
     // dropped: asked again when the app is next shown

@@ -5,10 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import { onDemand } from '@/lib/on-demand';
 import { askToRun, endRun, useRunMoment, useRunOffered } from '@/lib/run-request';
-import { useSessionPresence } from '@/lib/session-state';
+import { isPhoneApp, useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
-
-import { isPhoneApp } from '../view-models/is-phone-app';
 
 // Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
 // question, the celebration, the drawings of the offices and all that decides when they stand stay
@@ -19,7 +17,10 @@ const hostCode = onDemand(async () => {
 });
 
 // What ended runs leave in the phone's calendar.
-const datesCode = onDemand(() => import('./left-dates-host'));
+const datesCode = onDemand(async () => {
+  const { loadLeftDatesHost } = await import('./run-moment-loader');
+  return loadLeftDatesHost();
+});
 
 export type RunHostProps = {
   /** The host inside the plan's own sheet, which a phone's system draws over everything at the root. */

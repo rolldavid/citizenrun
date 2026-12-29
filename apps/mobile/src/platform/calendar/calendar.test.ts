@@ -1524,6 +1524,8 @@ describe('looking for events whose ids are lost', () => {
 });
 
 describe('what a withdrawal says of the calendar', () => {
+  const OPENS: CalendarEventInput = { ...deadline({ title: 'Fixture opens' }), kind: 'opens' };
+
   it.each([
     ['the id file cannot be read', () => (fs.failRead = true)],
     ['the id file is broken', () => fs.files.set(STORE, 'not json')],
@@ -1624,6 +1626,30 @@ describe('what a withdrawal says of the calendar', () => {
     const android = on('android');
     await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
     await expect(android.removeDeclarationEvents(DECLARATION_B, SIGNS)).resolves.toBe('removed');
+  });
+
+  it.each([
+    ['none of its dates has an id', [deadline()]],
+    ['the others have one', [OPENS, deadline()]],
+  ])('a date made by a call that reported an error is told of where %s', async (_name, dates) => {
+    const android = on('android');
+    await android.addEvents(dates.slice(0, -1), OWN_CALENDAR);
+    db.options.createAnswersError = true;
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    await expect(android.removeDeclarationEvents(DECLARATION_A, SIGNS)).resolves.toBe('kept');
+    expect([...db.events.values()].map(({ details }) => details.title)).toEqual([
+      'Fixture deadline',
+    ]);
+  });
+
+  it('dates whose ids were never written are told of', async () => {
+    const android = on('android');
+    await android.addEvents([{ ...deadline(), declarationId: DECLARATION_B }], OWN_CALENDAR);
+    fs.failWrite = true;
+    await android.addEvents([OPENS], OWN_CALENDAR);
+    restartApp();
+    await expect(android.removeDeclarationEvents(DECLARATION_A, SIGNS)).resolves.toBe('kept');
+    expect(db.events.size).toBe(2);
   });
 
   it('dates added again for a run are not taken away as left over', async () => {
