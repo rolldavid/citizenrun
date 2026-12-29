@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders } from '@/test/render';
 
-import { AGENDA, WALK, fixtureAccess } from '../view-models/attachments.fixtures';
+import { AGENDA, WALK, fixtureAccess } from '../view-models/__fixtures__/attachments';
 import type {
   AttachmentAccess,
   ChatAttachment,

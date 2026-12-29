@@ -1,4 +1,4 @@
-import type { AttachmentAccess, ChatAttachment, ChosenAttachment } from './thread.types';
+import type { AttachmentAccess, ChatAttachment, ChosenAttachment } from '../thread.types';
 
 /** What an open chat hands its photos, videos and files; nothing leaves the page. */
 export function fixtureAccess(more: Partial<AttachmentAccess> = {}): AttachmentAccess {

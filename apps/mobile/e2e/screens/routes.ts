@@ -8866,6 +8866,19 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'messages-inbox-added', path: '/dev/screens/messages/inboxAdded', auth: 'none' },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
+  { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
+  { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
+  { id: 'messages-inbox-soon-groups', path: '/dev/screens/messages/inboxSoonGroups', auth: 'none' },
+  {
+    id: 'messages-inbox-soon-discussions',
+    path: '/dev/screens/messages/inboxSoonDiscussions',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-joins-paused',
+    path: '/dev/screens/messages/inboxJoinsPaused',
+    auth: 'none',
+  },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
   { id: 'messages-inbox-long-text', path: '/dev/screens/messages/inboxLongText', auth: 'none' },
   { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
@@ -8992,6 +9005,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  { id: 'messages-id-thread-files', path: '/dev/screens/messages-id/threadFiles', auth: 'none' },
   {
     id: 'messages-id-thread-removed',
     path: '/dev/screens/messages-id/threadRemoved',
@@ -9100,6 +9114,29 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomGroup',
     auth: 'none',
   },
+  {
+    id: 'messages-room-group-files',
+    path: '/dev/screens/messages-room/roomGroupFiles',
+    auth: 'none',
+  },
+  { id: 'messages-room-file', path: '/dev/screens/messages-room/roomFile', auth: 'none' },
+  { id: 'messages-room-video', path: '/dev/screens/messages-room/roomVideo', auth: 'none' },
+  { id: 'messages-room-preparing', path: '/dev/screens/messages-room/roomPreparing', auth: 'none' },
+  {
+    id: 'messages-room-photos-only',
+    path: '/dev/screens/messages-room/roomPhotosOnly',
+    auth: 'none',
+  },
+  { id: 'messages-room-uploading', path: '/dev/screens/messages-room/roomUploading', auth: 'none' },
+  { id: 'messages-room-waiting', path: '/dev/screens/messages-room/roomWaiting', auth: 'none' },
+  { id: 'messages-room-stopped', path: '/dev/screens/messages-room/roomStopped', auth: 'none' },
+  {
+    id: 'messages-room-not-uploaded',
+    path: '/dev/screens/messages-room/roomNotUploaded',
+    auth: 'none',
+  },
+  { id: 'messages-room-refused', path: '/dev/screens/messages-room/roomRefused', auth: 'none' },
+  { id: 'messages-room-blocked', path: '/dev/screens/messages-room/roomBlocked', auth: 'none' },
   {
     id: 'messages-room-muted',
     path: '/dev/screens/messages-room/roomMuted',
@@ -9239,6 +9276,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-new-new-chat-paused',
     path: '/dev/screens/messages-new/newChatPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-alone',
+    path: '/dev/screens/messages-new/newChatAlone',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-nothing',
+    path: '/dev/screens/messages-new/newChatNothing',
     auth: 'none',
   },
   {

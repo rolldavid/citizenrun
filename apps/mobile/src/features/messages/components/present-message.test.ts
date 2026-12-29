@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 
-import { AGENDA, WALK } from '../view-models/attachments.fixtures';
+import { AGENDA, WALK } from '../view-models/__fixtures__/attachments';
 import type { ThreadMessage } from '../view-models/thread.types';
 
 import { bubbleState, failedText, presentMessage } from './present-message';

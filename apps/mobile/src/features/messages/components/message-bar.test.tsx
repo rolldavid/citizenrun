@@ -8,7 +8,7 @@ import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { color } from '@/ui/tokens';
 
-import { fixtureChosen } from '../view-models/attachments.fixtures';
+import { fixtureChosen } from '../view-models/__fixtures__/attachments';
 import type { ChosenAttachment } from '../view-models/thread.types';
 
 import { cellAfterKey } from './emoji-panel';

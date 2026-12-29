@@ -16,7 +16,7 @@ import {
   HALL,
   WALK,
   fixtureAccess,
-} from './attachments.fixtures';
+} from './__fixtures__/attachments';
 import { edgeOf, replyOf } from './room.build';
 import type {
   RoomComposer,

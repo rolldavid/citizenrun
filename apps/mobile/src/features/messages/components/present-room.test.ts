@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
-import { AGENDA } from '../view-models/attachments.fixtures';
+import { AGENDA } from '../view-models/__fixtures__/attachments';
 import type { RoomEntry, RoomMessageView } from '../view-models/room.types';
 
 import {

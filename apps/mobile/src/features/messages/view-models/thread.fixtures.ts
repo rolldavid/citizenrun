@@ -28,7 +28,7 @@ import {
 
 import type { LocalSendState } from '../data/use-send-message';
 
-import { AGENDA, WALK, fixtureAccess, fixtureChosen } from './attachments.fixtures';
+import { AGENDA, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
 import { userEntryFor } from './inbox.build';
 import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
 import type { ThreadBinders } from './thread.build';
