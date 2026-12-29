@@ -83,6 +83,26 @@ describe('createDispatcher', () => {
     expect(otherMessages.calls()).toBe(1);
   });
 
+  it('what moves a chat reads the inbox and its counts once, and a read mark reads neither', async () => {
+    const lists = await active([...liveKeys.chats(), { filter: 'all' }]);
+    const counts = await active(liveKeys.chatsUnread());
+    dispatcher.dispatch({ type: 'read', conversationId: 'c1', messageId: 'm1' });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([1, 1]);
+    // The counts that follow a message belong to it.
+    dispatcher.dispatch({ type: 'message', conversationId: 'c1', messageId: 'm1' });
+    dispatcher.dispatch({ type: 'unread', messages: 1, requests: 0 });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([2, 2]);
+    // Counts that come alone tell of a block or of an account that is gone.
+    dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([3, 3]);
+    dispatcher.dispatch({ type: 'resync' });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([4, 4]);
+  });
+
   it('read invalidates the conversation only', async () => {
     const c1 = await threadProbes('c1');
     dispatcher.dispatch({ type: 'read', conversationId: 'c1', messageId: 'm1' });
