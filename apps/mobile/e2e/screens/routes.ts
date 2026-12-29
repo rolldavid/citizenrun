@@ -336,6 +336,12 @@ async function exploreMapReady(page: Page): Promise<void> {
   await page.locator(EXPLORE_MAP_READY).waitFor({ timeout: 20000 });
 }
 
+/** Every topic, in the sheet of a phone or the panel of a wider screen, at rest. */
+async function openAllTopics(page: Page): Promise<void> {
+  await page.getByTestId('explore.topics-open').click();
+  await layerAtRest(page.getByTestId('explore.topics'));
+}
+
 /** The live page of the seeded office, not followed and not run for, with the bar closed. */
 async function openSeededOffice(page: Page): Promise<void> {
   const { officeWithDeadline } = readSeedFacts();
@@ -5057,7 +5063,13 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-issues-settings-issues-ten',
     path: '/dev/screens/settings-issues/settingsIssuesTen',
     auth: 'none',
-    prepare: tapPastLimit('onboarding.issue-schools', '10 is the most'),
+    // Settings takes as many as there are: the eleventh is chosen like the others.
+    prepare: async (page) => {
+      const eleventh = page.getByTestId('onboarding.issue-schools');
+      await eleventh.click();
+      await expect(eleventh).toBeChecked();
+      await page.mouse.move(0, 0);
+    },
   },
   {
     id: 'settings-issues-settings-issues-star-limit',
@@ -7214,6 +7226,45 @@ export const SCREENS: ScreenEntry[] = [
     id: 'explore-explore-daily-limit',
     path: '/dev/screens/explore/exploreDailyLimit',
     auth: 'none',
+  },
+  // The topics: the first visit, a heart that was not saved, a changed order, no match, no catalog,
+  // and all of them open.
+  {
+    id: 'explore-explore-topics-hint',
+    path: '/dev/screens/explore/exploreTopicsHint',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-heart-failed',
+    path: '/dev/screens/explore/exploreHeartFailed',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-updates-ready',
+    path: '/dev/screens/explore/exploreUpdatesReady',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-topic-empty',
+    path: '/dev/screens/explore/exploreTopicEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-topics-failed',
+    path: '/dev/screens/explore/exploreTopicsFailed',
+    auth: 'none',
+  },
+  {
+    id: 'explore-all-topics-open',
+    path: '/dev/screens/explore/exploreGrid',
+    auth: 'none',
+    prepare: openAllTopics,
+  },
+  {
+    id: 'explore-map-all-topics-open',
+    path: '/dev/screens/explore/exploreMap',
+    auth: 'none',
+    prepare: openAllTopics,
   },
   // The live screen on the running stack, for the design review: the grid, the map once it has
   // drawn, and the map with a county selected and its sheet open.

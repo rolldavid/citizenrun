@@ -369,7 +369,10 @@ describe('Explore for a visitor', () => {
     expect(visitorOf(hook).zip.place).toEqual(PLACE);
     expect(dataOf(hook).hasLocation).toBe(true);
     expect(requests('POST', '/v1/geo/zip').map((request) => request.body)).toEqual([{ zip: ZIP }]);
-    expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({ zip: ZIP });
+    expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({
+      zip: ZIP,
+      allIssues: true,
+    });
     expect(dataOf(hook).map.props?.filter.level).toBeNull();
     expect(dataOf(hook).map.props?.cameraRequest).toMatchObject({
       kind: 'bounds',

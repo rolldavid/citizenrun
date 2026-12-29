@@ -1,0 +1,484 @@
+import type { ExploreItemPage, Me, OfficeSummary } from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { meQueryKey, readMeFromCache, writeMeToCache } from '@/features/system';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock } from '@/test/router-mock';
+
+import { resetIssueHearts } from '../data/issue-hearts';
+import {
+  FIXTURE_COVERAGE_ONE,
+  FIXTURE_ISSUES,
+  FIXTURE_MAP_META,
+  FIXTURE_OFFICE_TYPES,
+} from '../map/__fixtures__/office-map.fixtures';
+
+import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
+import type { ExploreReadyData } from './explore.types';
+import { useExploreViewModel } from './use-explore-view-model';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The module builds are the ones that run on the web; see use-explore-view-model.test.tsx.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
+
+const LIKED: Me['issues'] = [
+  { issueId: 'schools', starred: true },
+  { issueId: 'transit', starred: false },
+];
+const MIX: ExploreItemPage = {
+  items: FIXTURE_EXPLORE_OFFICES.slice(0, 3).map((office: OfficeSummary) => ({
+    kind: 'office',
+    office,
+  })),
+  nextCursor: null,
+};
+
+type Change = { issueId: string; liked: boolean };
+
+let stub: ApiStub;
+/** What the server has, as another device would read it. */
+let stored: Me['issues'];
+
+function bodyOf(request: RecordedRequest): Change[] {
+  return (request.body as { changes: Change[] }).changes;
+}
+
+/** The endpoint as the API is: only the named issues change. */
+function save(request: RecordedRequest): StubReply {
+  for (const { issueId, liked } of bodyOf(request)) {
+    const before = stored.find((issue) => issue.issueId === issueId);
+    stored = stored.filter((issue) => issue.issueId !== issueId);
+    if (liked) stored = [...stored, before ?? { issueId, starred: false }];
+  }
+  return json(200, { issues: stored });
+}
+
+function useRoutes(overrides: Record<string, StubRoute['reply']> = {}): void {
+  const all: Record<string, StubRoute['reply']> = {
+    'GET /v1/issues': json(200, { items: FIXTURE_ISSUES, nextCursor: null }),
+    'GET /v1/office-types': json(200, { items: FIXTURE_OFFICE_TYPES, nextCursor: null }),
+    'GET /v1/map/meta': json(200, FIXTURE_MAP_META),
+    'GET /v1/coverage': json(200, FIXTURE_COVERAGE_ONE),
+    'GET /v1/me/districts': json(200, { districts: [] }),
+    'GET /v1/explore': json(200, MIX),
+    'GET /v1/offices': json(200, { items: [], nextCursor: null, total: 0 }),
+    'PATCH /v1/me/issues': save,
+    ...overrides,
+  };
+  stub.use(
+    Object.entries(all).map(([name, reply]) => {
+      const [method, path] = name.split(' ') as [StubRoute['method'], string];
+      return { method, path, reply };
+    }),
+  );
+}
+
+function after(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function requests(method: string, path: string): RecordedRequest[] {
+  return stub.requests.filter((request) => request.method === method && request.path === path);
+}
+const saves = (): Change[][] => requests('PATCH', '/v1/me/issues').map(bodyOf);
+const lists = (): RecordedRequest['query'][] =>
+  requests('GET', '/v1/explore').map((request) => request.query);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  stored = LIKED;
+  resetIssueHearts();
+  storage.remove('explore.topicsUsed');
+  setSessionPresence('present');
+  useRoutes();
+});
+
+afterEach(() => {
+  setSignUpRequest(null);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  resetSessionPresence();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+async function tick(ms = 0): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+async function until(check: () => boolean): Promise<void> {
+  for (let step = 0; step < 100; step += 1) {
+    if (check()) return;
+    await tick(5);
+  }
+  throw new Error('the condition never held');
+}
+
+function mount(me: Me | null = fixtureMe({ issues: LIKED })) {
+  if (me !== null) writeMeToCache(queryClient.get(), me);
+  return renderHookWithClient(useExploreViewModel, {
+    initialProps: { office: null, view: null, mapRef: { current: null } },
+  });
+}
+type Hook = ReturnType<typeof mount>;
+
+function dataOf(hook: Hook): ExploreReadyData {
+  const vm = hook.result.current;
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+
+async function loaded(me?: Me | null): Promise<Hook> {
+  const hook = mount(me);
+  await until(() => hook.result.current.status === 'ready');
+  return hook;
+}
+
+function heart(hook: Hook, issueId: string): void {
+  act(() => {
+    dataOf(hook).hearts.onToggle(issueId);
+  });
+}
+
+describe('the topics of Explore', () => {
+  it('a label filters and saves nothing; the same label again takes the filter off', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    expect(dataOf(hook).selectedIssueId).toBeNull();
+    act(() => {
+      dataOf(hook).onSelectIssue('schools');
+    });
+    act(() => {
+      dataOf(hook).onSelectIssue(null);
+    });
+    await tick(50);
+    expect(dataOf(hook).selectedIssueId).toBeNull();
+    expect(saves()).toEqual([]);
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+  });
+
+  it('clearing the filters clears neither the topic nor a like', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+      dataOf(hook).onSelectLevel('county');
+    });
+    act(() => {
+      dataOf(hook).onClearFilters();
+    });
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    expect(dataOf(hook).filters.level).toBeNull();
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+    expect(saves()).toEqual([]);
+  });
+
+  it('a heart is drawn at once, names its issue alone and leaves the filter as it is', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    heart(hook, 'climate');
+    expect(dataOf(hook).viewerIssueIds).toContain('climate');
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    await until(() => stored.length === 3);
+    await tick(20);
+    expect(saves()).toEqual([[{ issueId: 'climate', liked: true }]]);
+    // The star of another issue is untouched, here and on the server.
+    expect(readMeFromCache(queryClient.get())?.issues).toContainEqual({
+      issueId: 'schools',
+      starred: true,
+    });
+    heart(hook, 'climate');
+    // The filter stays although its topic is no longer liked.
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+    await until(() => stored.length === 2);
+    // Under a topic the list on screen has nothing to do with the likes: it is not read again.
+    expect(lists()).toEqual([{ allIssues: 'true' }, { issue: 'climate' }]);
+  });
+
+  it('takes every issue there is, and none', async () => {
+    const hook = await loaded();
+    for (const { id } of FIXTURE_ISSUES) {
+      if (!dataOf(hook).viewerIssueIds.includes(id)) heart(hook, id);
+    }
+    expect(dataOf(hook).viewerIssueIds).toHaveLength(FIXTURE_ISSUES.length);
+    await until(() => stored.length === FIXTURE_ISSUES.length);
+    await tick(20);
+    for (const { id } of FIXTURE_ISSUES) heart(hook, id);
+    expect(dataOf(hook).viewerIssueIds).toEqual([]);
+    await until(() => stored.length === 0);
+    await tick(20);
+    expect(hook.result.current.status).toBe('ready');
+    expect(dataOf(hook).grid.items).toHaveLength(3);
+  });
+
+  it('fast presses end on the last one, one request at a time', async () => {
+    let open = 0;
+    let most = 0;
+    useRoutes({
+      'PATCH /v1/me/issues': (request) => {
+        open += 1;
+        most = Math.max(most, open);
+        const ready = after(30).then(() => {
+          open -= 1;
+        });
+        return { kind: 'held', ready, reply: save(request) };
+      },
+    });
+    const hook = await loaded();
+    for (let press = 0; press < 5; press += 1) heart(hook, 'climate');
+    heart(hook, 'healthcare');
+    expect(dataOf(hook).viewerIssueIds).toEqual(expect.arrayContaining(['climate', 'healthcare']));
+    await until(() => stored.some((issue) => issue.issueId === 'healthcare'));
+    await tick(100);
+    expect(most).toBe(1);
+    expect(saves().length).toBeLessThanOrEqual(2);
+    expect(stored.map((issue) => issue.issueId).sort()).toEqual([
+      'climate',
+      'healthcare',
+      'schools',
+      'transit',
+    ]);
+    expect([...dataOf(hook).viewerIssueIds].sort()).toEqual(
+      stored.map((issue) => issue.issueId).sort(),
+    );
+  });
+
+  it('a like from another device comes in with the next answer and is never taken back', async () => {
+    const hook = await loaded();
+    stored = [...stored, { issueId: 'healthcare', starred: false }];
+    heart(hook, 'climate');
+    await until(() => dataOf(hook).viewerIssueIds.includes('healthcare'));
+    expect(stored).toHaveLength(4);
+    expect(dataOf(hook).viewerIssueIds).toHaveLength(4);
+  });
+
+  it('a press that is not saved puts back that heart alone, and tries again when asked', async () => {
+    let failing = true;
+    useRoutes({
+      'PATCH /v1/me/issues': (request) =>
+        failing && bodyOf(request).some((change) => change.issueId === 'climate')
+          ? apiError(500, 'internal')
+          : save(request),
+    });
+    const hook = await loaded();
+    heart(hook, 'climate');
+    await until(() => dataOf(hook).hearts.failedIssueIds.length === 1);
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual(['climate']);
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+    heart(hook, 'healthcare');
+    await until(() => stored.length === 3);
+    await tick(20);
+    expect([...dataOf(hook).viewerIssueIds].sort()).toEqual(['healthcare', 'schools', 'transit']);
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual(['climate']);
+    failing = false;
+    act(() => {
+      dataOf(hook).hearts.onRetry();
+    });
+    await until(() => stored.length === 4);
+    await tick(20);
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual([]);
+    expect(dataOf(hook).viewerIssueIds).toContain('climate');
+  });
+
+  it('an answer after the person has left, or for another account, changes nothing', async () => {
+    useRoutes({
+      'PATCH /v1/me/issues': (request) => ({
+        kind: 'held',
+        ready: after(50),
+        reply: save(request),
+      }),
+    });
+    const hook = await loaded();
+    heart(hook, 'climate');
+    // Pressed while the first is on its way: it must never go out under the next account.
+    heart(hook, 'healthcare');
+    const next = fixtureMe({ issues: [{ issueId: 'property-taxes', starred: false }] });
+    act(() => {
+      writeMeToCache(queryClient.get(), { ...next, id: '01890000-0000-7000-8000-00000000aaaa' });
+    });
+    await tick();
+    expect(dataOf(hook).viewerIssueIds).toEqual(['property-taxes']);
+    await tick(300);
+    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.issues).toEqual([
+      { issueId: 'property-taxes', starred: false },
+    ]);
+    expect(saves()).toEqual([[{ issueId: 'climate', liked: true }]]);
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual([]);
+  });
+
+  it('at the top of the opening list a saved heart brings the new order in by itself', async () => {
+    const hook = await loaded();
+    const { run } = dataOf(hook).grid;
+    heart(hook, 'climate');
+    // Not before the heart is saved.
+    expect(lists()).toHaveLength(1);
+    await until(() => lists().length === 2);
+    await tick(20);
+    expect(lists()).toEqual([{ allIssues: 'true' }, { allIssues: 'true' }]);
+    expect(dataOf(hook).grid.updatesReady).toBe(false);
+    expect(dataOf(hook).grid.run).toBe(run);
+  });
+
+  it('further down the list stays, and the new order waits for the person', async () => {
+    useRoutes({
+      'GET /v1/explore': (request) =>
+        json(200, {
+          ...MIX,
+          nextCursor: request.query.cursor === undefined ? 'c1' : null,
+          items: request.query.cursor === undefined ? MIX.items : [],
+        }),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await until(() => lists().length === 2);
+    act(() => {
+      dataOf(hook).grid.onScrolled(800);
+    });
+    const { run } = dataOf(hook).grid;
+    heart(hook, 'climate');
+    await until(() => dataOf(hook).grid.updatesReady);
+    await tick(50);
+    expect(lists()).toHaveLength(2);
+    expect(dataOf(hook).grid.run).toBe(run);
+    act(() => {
+      dataOf(hook).grid.onShowUpdated();
+    });
+    expect(dataOf(hook).grid.updatesReady).toBe(false);
+    expect(dataOf(hook).grid.run).toBe(run + 1);
+    await until(() => lists().length === 3);
+    await tick(50);
+    // From the first page, and no page of the order before.
+    expect(lists()).toEqual([
+      { allIssues: 'true' },
+      { allIssues: 'true', cursor: 'c1' },
+      { allIssues: 'true' },
+    ]);
+  });
+
+  it('a list the server can no longer go on with begins anew instead of failing again', async () => {
+    let refused = true;
+    useRoutes({
+      'GET /v1/explore': (request) =>
+        request.query.cursor === undefined
+          ? json(200, { ...MIX, nextCursor: refused ? 'old' : 'new' })
+          : request.query.cursor === 'old'
+            ? apiError(400, 'invalid_cursor')
+            : json(200, { items: [], nextCursor: null }),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await until(() => dataOf(hook).grid.status === 'moreFailed');
+    refused = false;
+    act(() => {
+      dataOf(hook).grid.onRetryMore();
+    });
+    await until(() => dataOf(hook).grid.status === 'ready');
+    expect(dataOf(hook).grid.items).toHaveLength(3);
+    expect(lists().filter((query) => query.cursor === 'old')).toHaveLength(1);
+  });
+
+  it.each(['a label', 'a heart'])(
+    'the hint goes with the first press of %s and stays away',
+    async (press) => {
+      const hook = await loaded();
+      // "All issues" is what stands there already: it is no use of a topic.
+      act(() => {
+        dataOf(hook).onSelectIssue(null);
+      });
+      expect(dataOf(hook).hearts.showsHint).toBe(true);
+      if (press === 'a heart') heart(hook, 'climate');
+      else {
+        act(() => {
+          dataOf(hook).onSelectIssue('climate');
+        });
+      }
+      expect(dataOf(hook).hearts.showsHint).toBe(false);
+      hook.unmount();
+      expect(dataOf(await loaded()).hearts.showsHint).toBe(false);
+    },
+  );
+
+  it('Explore stands without the names of the issues, and says nothing of the likes', async () => {
+    let failing = true;
+    useRoutes({
+      'GET /v1/issues': () =>
+        failing
+          ? apiError(500, 'internal')
+          : json(200, { items: FIXTURE_ISSUES, nextCursor: null }),
+    });
+    const hook = await loaded();
+    await until(() => dataOf(hook).issuesFailed);
+    expect(dataOf(hook).grid.items).toHaveLength(3);
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+    failing = false;
+    act(() => {
+      dataOf(hook).onRetryIssues();
+    });
+    await until(() => dataOf(hook).issues.length === FIXTURE_ISSUES.length);
+    expect(dataOf(hook).issuesFailed).toBe(false);
+  });
+});
+
+describe('the heart of a person with no account', () => {
+  it('asks for an account on the spot and sends nothing', async () => {
+    setSessionPresence('absent');
+    const hook = await loaded(null);
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    // Every topic filters without one.
+    expect(signUpRequest()).toBeNull();
+    heart(hook, 'schools');
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'like_issue', issueId: 'schools' },
+      back: { from: 'explore' },
+    });
+    expect(dataOf(hook).viewerIssueIds).toEqual([]);
+    // Closing the question leaves the results as they were.
+    act(() => {
+      setSignUpRequest(null);
+    });
+    await tick(50);
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    expect(saves()).toEqual([]);
+  });
+});

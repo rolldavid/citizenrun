@@ -40,7 +40,27 @@ export const explore = {
     likelyOpen: 'Likely open seat',
     openNotRunning: 'Likely open seat: the holder is not on the candidate list',
   },
-  chips: { label: 'Issues', mine: 'My issues', all: 'All issues', more: 'More' },
+  chips: { more: 'More' },
+  topics: {
+    label: 'Issues',
+    all: 'All issues',
+    open: 'All topics',
+    filterBy: 'Filter by {{issue}}',
+    like: 'Like {{issue}}',
+    unlike: 'Unlike {{issue}}',
+    // Until a topic was chosen or liked once.
+    hint: 'Tap a topic to filter. Use its heart to save it.',
+    panelBody:
+      'Liked topics come first. Choose any topic to filter, or tap its heart to change what you like.',
+    notSaved: 'The change to {{issue}} was not saved.',
+    notSavedMany: 'Your last changes were not saved.',
+    unavailable: 'The topics did not load.',
+    // Over a list that was read before the likes changed.
+    showUpdated: 'Show updated offices',
+    emptyTitle: 'No matching offices here',
+    emptyBody: 'Try a different issue or clear this filter.',
+    clear: 'Clear issue',
+  },
   mode: { label: 'View', grid: 'Grid', map: 'Map' },
   results: {
     mine: 'Offices in your districts',

@@ -3,6 +3,7 @@
 // log, an event, a query key of this file or device storage.
 import { REGIONS, regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
 import type {
+  Issue,
   Level,
   LngLat,
   OfficeSummary,
@@ -10,6 +11,9 @@ import type {
   PersonSummary,
   TFunction,
 } from '@citizenrun/shared';
+import { getListExploreInfiniteQueryKey } from '@citizenrun/shared/api';
+import { useQueryClient } from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,7 +46,9 @@ import { clearVisitorZip, setVisitorZip, useVisitorZip } from '@/lib/visitor-zip
 import { location } from '@/platform/location';
 import type { PermissionState, PositionOutcome } from '@/platform/location';
 import { map } from '@/platform/map';
+import { storage } from '@/platform/storage';
 
+import { likedWith, retryIssueHearts, setIssueLiked, useIssueHearts } from '../data/issue-hearts';
 import { useExploreMix, useOfficeGrid } from '../data/use-explore-grid';
 import { useFilterCount } from '../data/use-filter-count';
 import { useMapResources } from '../data/use-map-resources';
@@ -168,6 +174,9 @@ type State = {
   mapUnsupported: boolean; // OfficeMap said 'unsupported' once in this visit
   nearMe: NearMeState;
   hoveredIndex: number | null;
+  updatesReady: boolean; // the likes changed while the person read on: the list on screen is the one before
+  rebuilds: number; // how often the opening list was begun anew from its top
+  topicsUsed: boolean; // a topic was chosen or liked on this device: the hint has done its work
 };
 
 type Update = Partial<State> | ((state: State) => Partial<State>);
@@ -177,6 +186,9 @@ function applyUpdate(state: State, update: Update): State {
 }
 
 const NO_CELLS: readonly string[] = [];
+const NO_ISSUES: readonly Issue[] = [];
+/** The list Explore opens with: no topic, no filter, the ordinary order. */
+const OPENING_KEY = getListExploreInfiniteQueryKey(exploreParams(null));
 
 function initialState(view: 'map' | null): State {
   return {
@@ -205,6 +217,9 @@ function initialState(view: 'map' | null): State {
     mapUnsupported: false,
     nearMe: IDLE_NEAR_ME,
     hoveredIndex: null,
+    updatesReady: false,
+    rebuilds: 0,
+    topicsUsed: storage.get('explore.topicsUsed') === true,
   };
 }
 
@@ -249,6 +264,7 @@ type Live = {
   countTimer: Timer | null;
   placeSeq: number;
   standing: string | null; // the text whose offices, people or accounts are shown as its answer
+  scrolled: number; // how far the grid is scrolled
   marked: string; // the ids of the marked tiles, to tell a change
   placePoints: Map<string, { point: LngLat; choose: PlaceAsked | null }>;
   cameraSeq: number;
@@ -265,6 +281,7 @@ function newLive(): Live {
     countTimer: null,
     placeSeq: 0,
     standing: null,
+    scrolled: 0,
     marked: '',
     placePoints: new Map(),
     cameraSeq: 0,
@@ -335,10 +352,14 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const zip = zipHome.status === 'ready' ? zipHome.zip : null;
   const isZipPending = zipHome.status === 'looking';
   const hasLocation = me?.location.isSet ?? false;
+  const hearts = useIssueHearts();
   const viewerIssueIds = useMemo(
-    () => (me === null ? [] : me.issues.map((issue) => issue.issueId)),
-    [me],
+    () =>
+      likedWith(me === null ? [] : me.issues.map((issue) => issue.issueId), me?.id ?? null, hearts),
+    [me, hearts],
   );
+  // The likes and the stars the server has: with others it orders the opening list another way.
+  const savedIssues = me === null ? null : JSON.stringify([me.id, me.issues]);
   const issuesQuery = useExploreIssues();
   const online = useIsOnline();
   const toggles = useOfficeToggles();
@@ -404,8 +425,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const source = gridSourceOf(filters);
   const mixParams = useMemo(() => exploreParams(selectedIssueId), [selectedIssueId]);
   const listParams = useMemo(
-    () => officeListParams(filters, selectedIssueId, viewerIssueIds, GRID_PAGE),
-    [filters, selectedIssueId, viewerIssueIds],
+    () => officeListParams(filters, selectedIssueId, GRID_PAGE),
+    [filters, selectedIssueId],
   );
   // With a visitor's ZIP code the same two lists start from its districts (E-EXP-06, E-EXP-02).
   const isPlainGrid = zip === null && !isZipPending;
@@ -449,6 +470,45 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       }),
     [mixCells, mix.data, mix.hasNextPage, filters],
   );
+  // The opening list is ordered by the likes. When the server has others than it was read with, it is
+  // read again from its first page: at once while the person stands at its top, and with their press
+  // once they have read on, so nothing moves under them.
+  const client = useQueryClient();
+  const isOpeningList = source === 'mix' && selectedIssueId === null && isPlainGrid;
+  const { refetch } = grid;
+  const readAnew = useCallback(async (): Promise<void> => {
+    if (isOpeningList) {
+      // A page of the order before never lands in the new one.
+      await client.cancelQueries({ queryKey: OPENING_KEY });
+      client.setQueryData<InfiniteData<unknown>>(
+        OPENING_KEY,
+        (read) =>
+          read && { pages: read.pages.slice(0, 1), pageParams: read.pageParams.slice(0, 1) },
+      );
+    }
+    await refetch();
+  }, [client, isOpeningList, refetch]);
+  const orderedBy = useRef(savedIssues);
+  const { updatesReady } = state;
+  useEffect(() => {
+    const before = orderedBy.current;
+    orderedBy.current = savedIssues;
+    // The first answer about the person, and another person's, begin lists of their own.
+    const changed = before !== null && savedIssues !== null && before !== savedIssues;
+    if (!isOpeningList) {
+      // Not kept for the way back from a topic or a filter: it is of the likes before.
+      if (changed || updatesReady) client.removeQueries({ queryKey: OPENING_KEY });
+      if (updatesReady) update({ updatesReady: false });
+    } else if (changed) {
+      if (liveRef.current.scrolled > 0) update({ updatesReady: true });
+      else void readAnew();
+    }
+  }, [client, savedIssues, isOpeningList, updatesReady, readAnew]);
+  const showUpdated = (): void => {
+    liveRef.current.scrolled = 0;
+    update((current) => ({ updatesReady: false, rebuilds: current.rebuilds + 1 }));
+    void readAnew();
+  };
   const { fetchNextPage: fetchNextMixPage } = mix;
   const readsOn =
     source === 'mix' && kinds.needsMore && !mix.isFetching && !mix.isFetchNextPageError;
@@ -471,14 +531,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const homeParams = useMemo(
     () =>
       source === 'mix' && gridSeen && hasHome && filters.show.office
-        ? officeListParams(
-            { ...filters, scope: 'mine' },
-            selectedIssueId,
-            viewerIssueIds,
-            COUNT_LIMIT,
-          )
+        ? officeListParams({ ...filters, scope: 'mine' }, selectedIssueId, COUNT_LIMIT)
         : null,
-    [source, gridSeen, hasHome, filters, selectedIssueId, viewerIssueIds],
+    [source, gridSeen, hasHome, filters, selectedIssueId],
   );
   const plainHomeTotal = useFilterCount(isPlainGrid ? homeParams : null).total;
   const zipHomeTotal = useZipFilterCount(zip, homeParams);
@@ -492,11 +547,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         ? officeListParams(
             isVisitor ? filtersForVisitor(countFilters, zip !== null) : countFilters,
             selectedIssueId,
-            viewerIssueIds,
             COUNT_LIMIT,
           )
         : null,
-    [filtersOpen, countFilters, isVisitor, zip, selectedIssueId, viewerIssueIds],
+    [filtersOpen, countFilters, isVisitor, zip, selectedIssueId],
   );
   const plainTotal = useFilterCount(zip === null ? countParams : null).total;
   const zipTotal = useZipFilterCount(zip, countParams);
@@ -675,7 +729,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // A ZIP code typed in the search field is answered by the grid, the map and the notice above the
   // grid: search closes and hands the screen back.
   const zipStatus = zipHome.status;
-  const gridRun = useGridRun(filters, selectedIssueId, zipStatus);
+  const gridRun = useGridRun(filters, selectedIssueId, zipStatus, state.rebuilds);
   const answeredStatus = useRef<typeof zipStatus>('none');
   useEffect(() => {
     const before = answeredStatus.current;
@@ -1023,8 +1077,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         sessionViewport: state.sessionViewport,
         filter: mapFilter,
         impactFilterSet: unmappedFilters(filters).includes('minImpact'),
-        // "My issues" sends the viewer's issues to the list; the map counts every office.
-        myIssuesSet: selectedIssueId === null && viewerIssueIds.length > 0,
+        // The likes order the list and leave none of its offices out: the map counts what it holds.
+        myIssuesSet: false,
         selection,
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,
@@ -1208,7 +1262,15 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           : 'loadingMore'
         : pagedStatus;
 
-  const issues = issuesQuery.data;
+  // Without the names of the issues Explore still works; its row says that they did not load.
+  const issuesFailed = issuesQuery.data === undefined && issuesQuery.isError;
+  const issues = issuesQuery.data ?? (issuesFailed ? NO_ISSUES : undefined);
+  const gridErrorCode = grid.isError ? failureCode(readApiFailure(grid.error)) : null;
+  const onTopicUsed = (): void => {
+    if (state.topicsUsed) return;
+    storage.set('explore.topicsUsed', true);
+    update({ topicsUsed: true });
+  };
   const ready = (): ExploreReadyData | null =>
     issues === undefined
       ? null
@@ -1216,7 +1278,30 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           visitor,
           mode,
           issues,
+          issuesFailed,
+          onRetryIssues: () => {
+            void issuesQuery.refetch();
+          },
           viewerIssueIds,
+          hearts: {
+            onToggle: (issueId) => {
+              onTopicUsed();
+              if (viewerId === null) {
+                askForAccount(
+                  { kind: 'like_issue', issueId },
+                  { from: 'explore', office, subject: null },
+                );
+                return;
+              }
+              setIssueLiked(viewerId, issueId, !viewerIssueIds.includes(issueId));
+            },
+            showsHint: !state.topicsUsed,
+            failedIssueIds:
+              viewerId !== null && hearts.viewerId === viewerId ? [...hearts.failed.keys()] : [],
+            onRetry: () => {
+              if (viewerId !== null) retryIssueHearts(viewerId);
+            },
+          },
           selectedIssueId,
           filters,
           activeFilterCount: activeFilterCount(filters),
@@ -1226,15 +1311,22 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           grid: {
             items: gridCells,
             status: gridStatus,
-            errorCode: grid.isError ? failureCode(readApiFailure(grid.error)) : null,
+            errorCode: gridErrorCode,
             source,
             run: gridRun,
             onEndReached: () => {
               if (!gridEnded && grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
             },
             onRetryMore: () => {
-              void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
+              // The likes changed on another device: the list goes on only from its start.
+              if (gridErrorCode === 'invalid_cursor') showUpdated();
+              else void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
             },
+            onScrolled: (offset) => {
+              liveRef.current.scrolled = Math.max(0, offset);
+            },
+            updatesReady: isOpeningList && updatesReady,
+            onShowUpdated: showUpdated,
           },
           total,
           pendingTotal,
@@ -1256,7 +1348,11 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             update({ mode: next });
           },
           onSelectIssue: (issueId) => {
-            update({ selectedIssueId: issueId });
+            if (issueId !== null) onTopicUsed();
+            // The chosen issue pressed again goes.
+            update((current) => ({
+              selectedIssueId: current.selectedIssueId === issueId ? null : issueId,
+            }));
           },
           onSelectLevel,
           onApplyFilters: (next) => {
@@ -1271,7 +1367,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             );
           },
           onRefresh: () => {
-            void grid.refetch();
+            update({ updatesReady: false });
+            void readAnew();
           },
           onHoverCell,
           markedCells: state.markedCells,
@@ -1279,7 +1376,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
 
   const gridState = querySource(grid);
   // A visitor has no Me to wait for.
-  const sources = isVisitor ? [querySource(issuesQuery)] : [meSource, querySource(issuesQuery)];
+  const issueSources = issuesFailed ? [] : [querySource(issuesQuery)];
+  const sources = isVisitor ? issueSources : [meSource, ...issueSources];
   const viewState = viewStateOf(gridSeen ? sources : [...sources, gridState], ready, online);
   const drawn =
     viewState.status === 'ready' && viewState.data !== null && (me !== null || isVisitor);

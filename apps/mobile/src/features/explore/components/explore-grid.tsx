@@ -1,7 +1,7 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -9,8 +9,10 @@ import type { ViewStyle } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Button } from '@/ui/components/button';
+import { ListUnderContext } from '@/ui/components/list-under';
 import { MediaGrid } from '@/ui/components/media-grid';
 import type { MediaGridProps } from '@/ui/components/media-grid';
+import { NewPostsPill } from '@/ui/components/new-posts-pill';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -18,7 +20,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { color, issue, space } from '@/ui/tokens';
+import { color, issue, space, z } from '@/ui/tokens';
 
 import { levelOffices } from '../map/level-words';
 import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
@@ -47,6 +49,8 @@ const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
 /** A sentence in the grid's place keeps clear of the grid's sides. */
 const NOTHING: ViewStyle = { paddingHorizontal: space.x4 };
+// The button over a list that was read before the likes changed, under what covers the list's top.
+const UPDATED: ViewStyle = { position: 'absolute', left: 0, right: 0, zIndex: z.sticky };
 const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
@@ -185,6 +189,25 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       />
     );
   }
+  if (data.selectedIssueId !== null) {
+    // The other filters stay: only the topic goes.
+    return (
+      <EmptyState
+        kind="empty"
+        art="chair"
+        title={t('explore:topics.emptyTitle')}
+        body={t('explore:topics.emptyBody')}
+        action={{
+          label: t('explore:topics.clear'),
+          onPress: () => {
+            data.onSelectIssue(null);
+          },
+          variant: 'secondary',
+          testID: EXPLORE_TEST_IDS.emptyClearIssue,
+        }}
+      />
+    );
+  }
   const { level, voteWithin } = data.filters;
   // Among the votes to come, no office found says nothing of the open seats.
   const openSeat = data.filters.openSeat && voteWithin === null;
@@ -289,32 +312,54 @@ export function ExploreGrid({
   // A grid that ended with no cell has nothing to show.
   const none = cells.length === 0 && status === 'end';
 
+  const above = useContext(ListUnderContext);
+  const { onScrolled } = grid;
+  const under = useMemo(
+    () => ({
+      room: above?.room ?? 0,
+      onScroll: (offset: number, most: number) => {
+        onScrolled(offset);
+        above?.onScroll(offset, most);
+      },
+    }),
+    [above, onScrolled],
+  );
   return (
-    <MediaGrid
-      columns={columns}
-      gap={edge ? 'pip' : 'x2'}
-      cells={cells}
-      onCellHover={data.onHoverCell}
-      marked={data.markedCells}
-      // The list draws its empty state only while it is ready: a list that ended with nothing is that.
-      status={none ? 'ready' : status}
-      header={header}
-      empty={
-        <View>
-          {header}
-          <View style={NOTHING}>
-            <NothingHere data={data} />
+    <ListUnderContext.Provider value={under}>
+      <MediaGrid
+        columns={columns}
+        gap={edge ? 'pip' : 'x2'}
+        cells={cells}
+        onCellHover={data.onHoverCell}
+        marked={data.markedCells}
+        // The list draws its empty state only while it is ready: a list that ended with nothing is that.
+        status={none ? 'ready' : status}
+        header={header}
+        empty={
+          <View>
+            {header}
+            <View style={NOTHING}>
+              <NothingHere data={data} />
+            </View>
           </View>
-        </View>
-      }
-      {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
-      onEndReached={grid.onEndReached}
-      onRetryMore={grid.onRetryMore}
-      onRefresh={data.onRefresh}
-      refreshing={refreshing}
-      restoreKey={`${RESTORE_KEY}-${String(grid.run)}`}
-      scrollToTopRequest={grid.run}
-      testID={EXPLORE_TEST_IDS.grid}
-    />
+        }
+        {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
+        onEndReached={grid.onEndReached}
+        onRetryMore={grid.onRetryMore}
+        onRefresh={data.onRefresh}
+        refreshing={refreshing}
+        restoreKey={`${RESTORE_KEY}-${String(grid.run)}`}
+        scrollToTopRequest={grid.run}
+        testID={EXPLORE_TEST_IDS.grid}
+      />
+      <View style={[UPDATED, { top: under.room }]} pointerEvents="box-none">
+        <NewPostsPill
+          visible={grid.updatesReady}
+          label={t('explore:topics.showUpdated')}
+          onPress={grid.onShowUpdated}
+          testID={EXPLORE_TEST_IDS.showUpdated}
+        />
+      </View>
+    </ListUnderContext.Provider>
   );
 }

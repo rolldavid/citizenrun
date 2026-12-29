@@ -109,13 +109,8 @@ const PersonNameSchema = z.object({ name: z.string().min(1) }).loose();
 const NO_CANDIDACY =
   'the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim';
 
-/** The issue chips of the row: every chip but the row's measuring copies, "More" and its popover. */
-const ISSUE_CHIPS = [
-  `[data-testid^="${explore.issueChip.base}-"]`,
-  `:not([data-testid^="${explore.issueChip.base}-measure-"])`,
-  `:not([data-testid="${explore.issueChip.base}-more"])`,
-  `:not([data-testid="${explore.issueChip.base}-popover"])`,
-].join('');
+/** The labels of the topics, "All issues" first: a press on one filters. */
+const ISSUE_CHIPS = `[data-testid^="${explore.issueChip.base}-"]`;
 
 function seedFacts(): z.infer<typeof SeedFactsSchema> {
   return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));

@@ -406,7 +406,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(61);
+    expect(Object.keys(FIXTURES)).toHaveLength(66);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -460,7 +460,7 @@ describe('ExploreScreenView', () => {
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(10);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');
     expect(nativeWords(grid)).not.toContain('Fixture Candidate');
-    expect(screen.getByTestId('explore.issue-chip-mine').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.issue-chip-all').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
       'false',
     );
@@ -574,8 +574,69 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
       'true',
     );
-    fireEvent.click(screen.getByTestId('explore.issue-chip-mine'));
+    fireEvent.click(screen.getByTestId('explore.issue-chip-all'));
     expect(onSelectIssue).toHaveBeenLastCalledWith(null);
+  });
+
+  it('a heart is handed to the view-model and leaves the filter alone, in the list and on the map', () => {
+    for (const viewport of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      for (const vm of [fixtures.exploreGrid, fixtures.exploreMap]) {
+        const onSelectIssue = vi.fn<(id: string | null) => void>();
+        const onToggle = vi.fn<(id: string) => void>();
+        const { hearts } = vm.data;
+        draw(withData(vm, { onSelectIssue, hearts: { ...hearts, onToggle } }), viewport);
+        const shown = screen.queryByTestId('explore.issue-heart-climate');
+        // A phone's map keeps its room: the topics are behind one button there.
+        if (shown === null) fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen));
+        fireEvent.click(screen.getByTestId('explore.issue-heart-climate'));
+        expect(onToggle.mock.calls).toEqual([['climate']]);
+        expect(onSelectIssue).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it('a topic with no office takes the topic off and leaves the other filters', () => {
+    const onSelectIssue = vi.fn<(id: string | null) => void>();
+    const onClearFilters = vi.fn<() => void>();
+    draw(withData(fixtures.exploreTopicEmpty, { onSelectIssue, onClearFilters }));
+    gridAt(COMPACT[0]);
+    expect(screen.getByText('No matching offices here')).toBeTruthy();
+    const clear = screen.getByTestId(EXPLORE_TEST_IDS.emptyClearIssue);
+    expect(nameOf(clear)).toBe('Clear issue');
+    fireEvent.click(clear);
+    expect(onSelectIssue.mock.calls).toEqual([[null]]);
+    expect(onClearFilters).not.toHaveBeenCalled();
+  });
+
+  it('offers the new order over a list that is being read, and only there', () => {
+    draw(fixtures.exploreGrid);
+    gridAt(COMPACT[0]);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.showUpdated)).toBeNull();
+    const onShowUpdated = vi.fn<() => void>();
+    const { grid } = fixtures.exploreUpdatesReady.data;
+    draw(withData(fixtures.exploreUpdatesReady, { grid: { ...grid, onShowUpdated } }));
+    const button = screen.getByTestId(EXPLORE_TEST_IDS.showUpdated);
+    expect(nameOf(button)).toBe('Show updated offices');
+    fireEvent.click(button);
+    expect(onShowUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the view-model how far the list is scrolled', () => {
+    const onScrolled = vi.fn<(offset: number) => void>();
+    const { grid } = fixtures.exploreGrid.data;
+    // A list keeps its place by its run, so this one is no other test's.
+    draw(withData(fixtures.exploreGrid, { grid: { ...grid, run: 990, onScrolled } }));
+    gridAt(COMPACT[0]);
+    act(() => {
+      lists.onScroll?.({
+        nativeEvent: {
+          contentOffset: { x: 0, y: 640 },
+          contentSize: { width: COMPACT[0], height: 4000 },
+          layoutMeasurement: { width: COMPACT[0], height: COMPACT[1] },
+        },
+      });
+    });
+    expect(onScrolled).toHaveBeenLastCalledWith(640);
   });
 
   it('counts the filters in force and the offices they leave', () => {
@@ -2289,7 +2350,7 @@ describe('ExploreScreenView', () => {
 
     it('starts from all issues', () => {
       draw(fixtures.exploreVisitor);
-      expect(screen.getByTestId('explore.issue-chip-mine').textContent).toBe('All issues');
+      expect(screen.getByTestId('explore.issue-chip-all').textContent).toBe('All issues');
     });
 
     it('the end of the list says there is more with an account', () => {

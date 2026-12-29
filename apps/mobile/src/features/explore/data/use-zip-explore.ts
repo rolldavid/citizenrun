@@ -39,7 +39,7 @@ export function useZipExploreMix(
       queryExplore(
         {
           zip: zip ?? '',
-          ...(issueId === null ? {} : { issue: issueId }),
+          ...(issueId === null ? { allIssues: true } : { issue: issueId }),
           ...(pageParam === undefined ? {} : { cursor: pageParam }),
         },
         { signal },

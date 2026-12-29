@@ -14,7 +14,6 @@ import type { Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
-import type { ChipRowProps } from '@/ui/components/chip-row';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 import type { MediaGridProps } from '@/ui/components/media-grid';
 import { issueShortName } from '@/ui/present/issue-short-name';
@@ -41,17 +40,9 @@ import { errorSentence } from './use-explore-t';
 export type ExploreScope = NonNullable<ExploreFilters['scope']>;
 export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: 'canvas' }>;
 
-/** The id of the chip that stands for the viewer's own issues. */
-export const MINE_CHIP_ID = 'mine';
-
 const KNOWN_STATES: ReadonlySet<string> = new Set(STATE_CODES);
 
-/** What an issue is called on a chip and in a sentence: its short name, else the name it is stored with. */
-function issueLabel(issue: Issue, t: TFunction): string {
-  return issueShortName(issue.id, t) ?? issue.name;
-}
-
-/** The chosen issue as a sentence names it; null for "My issues" and for an issue nobody can name. */
+/** The chosen issue as a sentence names it; null for all issues and for an issue nobody can name. */
 function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
   const id = data.selectedIssueId;
   if (id === null) {
@@ -231,31 +222,6 @@ export function presentSortGroup(group: SortGroup, t: TFunction): string {
     default:
       return assertNever(group);
   }
-}
-
-/** The chips: "My issues", or "All issues" for a person with none; then the viewer's issues, then the others, each group in the issues' order. */
-export function presentChips(
-  issues: readonly Issue[],
-  viewerIssueIds: readonly string[],
-  t: TFunction,
-): ChipRowProps['chips'] {
-  const ordered = [...issues].sort((a, b) => a.sort - b.sort);
-  const mine = new Set(viewerIssueIds);
-  const chipOf = (issue: Issue): ChipRowProps['chips'][number] => ({
-    kind: 'issue',
-    id: issue.id,
-    issueId: issue.id,
-    label: issueLabel(issue, t),
-  });
-  return [
-    {
-      kind: 'plain',
-      id: MINE_CHIP_ID,
-      label: mine.size > 0 ? t('explore:chips.mine') : t('explore:chips.all'),
-    },
-    ...ordered.filter((issue) => mine.has(issue.id)).map(chipOf),
-    ...ordered.filter((issue) => !mine.has(issue.id)).map(chipOf),
-  ];
 }
 
 /** The value of the order in force. A row says the pay a year itself, known or not. */

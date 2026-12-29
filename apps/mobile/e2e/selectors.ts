@@ -339,7 +339,15 @@ export const SELECTORS = {
     // The grid itself, which holds the cells.
     gridList: 'explore.grid',
     issueChip: derived('explore.issue-chip', (issueId: string) => `explore.issue-chip-${issueId}`),
-    issueChipMine: derived<'mine'>('explore.issue-chip', () => 'explore.issue-chip-mine'),
+    issueChipAll: derived<'all'>('explore.issue-chip', () => 'explore.issue-chip-all'),
+    issueHeart: derived(
+      'explore.issue-heart',
+      (issueId: string) => `explore.issue-heart-${issueId}`,
+    ),
+    topicsOpen: 'explore.topics-open',
+    topicsPanel: 'explore.topics',
+    topicsDone: 'explore.topics-done',
+    showUpdated: 'explore.show-updated',
     sort: derived(
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,

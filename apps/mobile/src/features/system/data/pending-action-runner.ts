@@ -4,6 +4,7 @@
 import type { ErrorCode, Me, UserProfile } from '@citizenrun/shared';
 import {
   bookmarkOffice,
+  changeIssues,
   followOffice,
   followPerson,
   followUser,
@@ -45,6 +46,9 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
       return () => followUser(action.userId);
     case 'like_post':
       return () => likePost(action.postId);
+    case 'like_issue':
+      // Names the one issue: what else the account likes stays as it is.
+      return () => changeIssues({ changes: [{ issueId: action.issueId, liked: true }] });
     case 'comment':
     case 'message':
     case 'help':

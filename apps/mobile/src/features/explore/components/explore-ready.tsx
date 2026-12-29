@@ -3,11 +3,12 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, TextInstance, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, TextInstance, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useNow } from '@/lib/now';
 import { EdgeFade } from '@/ui/components/edge-fade';
+import { IconButton } from '@/ui/components/icon-button';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { ListUnderContext } from '@/ui/components/list-under';
 import { Screen } from '@/ui/components/screen';
@@ -24,7 +25,6 @@ import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 
 import { useExploreAppBar } from './explore-app-bar';
-import { ExploreChipRow } from './explore-chip-row';
 import { ExploreGrid } from './explore-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf, placeToSay } from './explore-map-pane';
 import { ExploreModeSwitch, ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
@@ -32,6 +32,7 @@ import { ExploreSearchResults } from './explore-search-results';
 import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { ExploreTopics } from './explore-topics';
 import { MeasuredRow } from './measured-row';
 import { phoneGrid } from './phone-grid';
 import { useExploreT } from './use-explore-t';
@@ -104,6 +105,7 @@ const MODE_OVER: ViewStyle = {
   justifyContent: 'center',
 };
 const MODE_FACE: ViewStyle = { borderRadius: radius.control };
+const MODE_GROUP: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const ISSUES_FADE = space.x8;
 // From the fade to the edge of the screen, and down to the level bar.
 const ISSUES_END: ViewStyle = {
@@ -184,6 +186,9 @@ function PhoneBody({
   const theme = useTheme();
   const [rowHeight, setRowHeight] = useState<number>(size.target);
   const [switchWidth, setSwitchWidth] = useState(0);
+  const topicsButton = useRef<ViewInstance | null>(null);
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const { t } = useExploreT();
   const issuesEnd = ISSUES_FADE + switchWidth + mapStyle.controlInset;
   const tiles = phoneGrid(layout);
   const under = listUnder
@@ -218,7 +223,18 @@ function PhoneBody({
             }}
           >
             <View style={[ISSUES, { marginLeft: mapStyle.controlInset - layout.gutter }]}>
-              <ExploreChipRow data={data} coveredEnd={switchWidth + ISSUES_FADE / 2} />
+              <ExploreTopics
+                data={data}
+                floats={true}
+                coveredEnd={switchWidth + ISSUES_FADE / 2}
+                button={{
+                  ref: topicsButton,
+                  open: topicsOpen,
+                  onClose: () => {
+                    setTopicsOpen(false);
+                  },
+                }}
+              />
             </View>
             {switchWidth === 0 ? null : (
               <EdgeFade
@@ -230,12 +246,33 @@ function PhoneBody({
             )}
             <View style={MODE_OVER} pointerEvents="box-none">
               <View
-                style={[MODE_FACE, elevationStyle(theme.name, 'card')]}
+                style={MODE_GROUP}
                 onLayout={(event: LayoutChangeEvent) => {
                   setSwitchWidth(event.nativeEvent.layout.width);
                 }}
               >
-                <ExploreModeSwitch data={data} short={true} />
+                {data.issuesFailed ? null : (
+                  <View
+                    ref={topicsButton}
+                    style={[
+                      MODE_FACE,
+                      { backgroundColor: theme.color.surface },
+                      elevationStyle(theme.name, 'card'),
+                    ]}
+                  >
+                    <IconButton
+                      icon="layers"
+                      label={t('explore:topics.open')}
+                      onPress={() => {
+                        setTopicsOpen(true);
+                      }}
+                      testID={EXPLORE_TEST_IDS.topicsOpen}
+                    />
+                  </View>
+                )}
+                <View style={[MODE_FACE, elevationStyle(theme.name, 'card')]}>
+                  <ExploreModeSwitch data={data} short={true} />
+                </View>
               </View>
             </View>
           </Animated.View>
@@ -292,7 +329,7 @@ function PhoneBody({
         >
           {/* The chips scroll sideways from edge to edge. */}
           <View style={bleed}>
-            <ExploreChipRow data={data} />
+            <ExploreTopics data={data} />
           </View>
           <ExploreResultsBar data={data} headingRef={headingRef} switches={true} />
         </MeasuredRow>
@@ -443,7 +480,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
     <>
       {search.active ? null : (
         <View style={CHIPS_OVER_MAP}>
-          <ExploreChipRow data={data} />
+          <ExploreTopics data={data} />
         </View>
       )}
       {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}

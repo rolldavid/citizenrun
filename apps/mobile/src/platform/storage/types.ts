@@ -18,7 +18,8 @@ export type PendingAction =
   | { kind: 'run' | 'follow_office' | 'bookmark_office'; officeId: string; slug: string }
   | { kind: 'follow_person'; personId: string; slug: string }
   | { kind: 'follow_user' | 'message' | 'help'; userId: string; handle: string }
-  | { kind: 'like_post' | 'comment'; postId: string };
+  | { kind: 'like_post' | 'comment'; postId: string }
+  | { kind: 'like_issue'; issueId: string };
 
 export type PendingActionRecord = {
   action: PendingAction;
@@ -42,6 +43,7 @@ export type StorageEntries = {
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
+  'explore.topicsUsed': true; // user data; a topic was chosen or liked, so the hint is not shown again
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
   'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id

@@ -146,14 +146,12 @@ export function mixOfKinds(input: {
 export function officeListParams(
   filters: ExploreFilters,
   selectedIssueId: string | null,
-  viewerIssueIds: readonly string[],
   limit: number,
 ): ExploreListParams {
   const params: ExploreListParams = { sort: filters.sort };
   if (filters.scope !== null) params.scope = filters.scope;
-  // A chosen issue, else "My issues": the viewer's own.
-  const issues = selectedIssueId === null ? viewerIssueIds : [selectedIssueId];
-  if (issues.length > 0) params.issue = issues.join(',');
+  // The chosen issue alone. What a person likes orders a list and never narrows it.
+  if (selectedIssueId !== null) params.issue = selectedIssueId;
   if (filters.minPayCents !== null) params.minPay = filters.minPayCents;
   // false is no filter, so it is left out.
   if (filters.fitsDayJob) params.fitsDayJob = 'true';
@@ -168,9 +166,9 @@ export function officeListParams(
   return params;
 }
 
-/** E-EXP-03's query: an absent issue means the viewer's issues. */
+/** E-EXP-03's query: the chosen issue, or every issue, said outright. */
 export function exploreParams(selectedIssueId: string | null): ListExploreParams {
-  return selectedIssueId === null ? {} : { issue: selectedIssueId };
+  return selectedIssueId === null ? { allIssues: 'true' } : { issue: selectedIssueId };
 }
 
 /**

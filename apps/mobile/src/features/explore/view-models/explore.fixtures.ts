@@ -418,7 +418,10 @@ const GRID_DATA: ExploreReadyData = {
   mode: 'grid',
   issues: ISSUES,
   visitor: null,
+  issuesFailed: false,
+  onRetryIssues: noop,
   viewerIssueIds: VIEWER_ISSUE_IDS,
+  hearts: { onToggle: noop, showsHint: false, failedIssueIds: [], onRetry: noop },
   selectedIssueId: null,
   filters: DEFAULT_EXPLORE_FILTERS,
   activeFilterCount: 0,
@@ -431,6 +434,9 @@ const GRID_DATA: ExploreReadyData = {
     source: 'mix',
     run: 0,
     errorCode: null,
+    onScrolled: noop,
+    updatesReady: false,
+    onShowUpdated: noop,
   },
   total: null,
   pendingTotal: null,
@@ -1056,6 +1062,38 @@ export const exploreFiltersSet = ready({
       filter: { ...MAP_PROPS.filter, level: 'county', minPayCents: 4000000 },
     },
   },
+}) satisfies ExploreViewModel;
+
+/** The first visit: no heart was pressed on this device yet. */
+export const exploreTopicsHint = ready({
+  ...exploreGrid.data,
+  hearts: { ...exploreGrid.data.hearts, showsHint: true },
+}) satisfies ExploreViewModel;
+
+/** A heart that could not be saved stands as it was, with the way to try again. */
+export const exploreHeartFailed = ready({
+  ...exploreGrid.data,
+  hearts: { ...exploreGrid.data.hearts, failedIssueIds: ['transit'] },
+}) satisfies ExploreViewModel;
+
+/** The likes changed while the person was reading further down. */
+export const exploreUpdatesReady = ready({
+  ...exploreGrid.data,
+  grid: { ...exploreGrid.data.grid, updatesReady: true },
+}) satisfies ExploreViewModel;
+
+/** One topic and nothing that matches it. */
+export const exploreTopicEmpty = ready({
+  ...exploreGrid.data,
+  selectedIssueId: 'nominations',
+  grid: { ...exploreGrid.data.grid, items: [], status: 'end' },
+}) satisfies ExploreViewModel;
+
+/** The topics could not be read: the offices and the map are there all the same. */
+export const exploreTopicsFailed = ready({
+  ...exploreGrid.data,
+  issues: [],
+  issuesFailed: true,
 }) satisfies ExploreViewModel;
 
 /** Too many requests in a short time: what was read stays under the notice. */

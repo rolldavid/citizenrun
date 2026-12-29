@@ -28,7 +28,6 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import {
   exploreCellPresenter,
   presentApplyLabel,
-  presentChips,
   presentExploreCell,
   presentFilterButtonLabel,
   presentNearMeFailure,
@@ -175,43 +174,6 @@ describe('presentSortOption', () => {
   it('says that the pay per hour is an estimate before it is chosen', () => {
     expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
     expect(presentSortHelp('deadline', t)).toBeNull();
-  });
-});
-
-describe('presentChips', () => {
-  it("chips put the viewer's issues first", () => {
-    const chips = presentChips(MIXED.issues, MIXED.viewerIssueIds, t);
-    expect(chips).toHaveLength(20);
-    expect(chips[0]).toEqual({ kind: 'plain', id: 'mine', label: 'My issues' });
-    // The viewer's three, in the issues' order, then the other sixteen in theirs.
-    expect(chips.slice(1, 4).map((chip) => chip.id)).toEqual([
-      'rent-housing',
-      'climate',
-      'schools',
-    ]);
-    const rest = MIXED.issues
-      .filter((each) => !MIXED.viewerIssueIds.includes(each.id))
-      .map((each) => each.id);
-    expect(rest).toHaveLength(16);
-    expect(chips.slice(4).map((chip) => chip.id)).toEqual(rest);
-    expect(chips[1]).toEqual({
-      kind: 'issue',
-      id: 'rent-housing',
-      issueId: 'rent-housing',
-      label: 'Rent',
-    });
-  });
-
-  it('a person with no issues of their own starts from all of them', () => {
-    const [first] = presentChips(MIXED.issues, [], t);
-    expect(first).toEqual({ kind: 'plain', id: 'mine', label: 'All issues' });
-  });
-
-  it("keeps the issues' order whatever order they arrive in", () => {
-    const reversed = [...MIXED.issues].reverse();
-    expect(presentChips(reversed, MIXED.viewerIssueIds, t)).toEqual(
-      presentChips(MIXED.issues, MIXED.viewerIssueIds, t),
-    );
   });
 });
 
@@ -380,7 +342,7 @@ describe('presentSheet', () => {
     expect(mine.caution).toBe('Confirm with your election office.');
     expect(mine.emptyText).toBe('No offices here yet.');
     expect(mine.focusHeading).toBe(false);
-    // "My issues" gives each row its lead issue; a chosen issue gives none.
+    // All issues gives each row its lead issue; a chosen issue gives none.
     expect(mine.offices.some((office) => office.issueId !== null)).toBe(true);
     const chosen = presentSheet(flat, { issueId: 'climate' }, t, ctx);
     expect(chosen.offices.every((office) => office.issueId === null)).toBe(true);
