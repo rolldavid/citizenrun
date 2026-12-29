@@ -3923,6 +3923,168 @@
   found_on: https://voteidaho.gov/
   found_on_read: 2026-12-14
 - state: IL
+  county_fips: '17043'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://www.dupageresults.gov/IL/DuPage/115972/
+  found_on: https://www.dupageresults.gov/IL/DuPage/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17043'
+  election_date: 2023-04-04
+  kind: '2023 Consolidated Election'
+  prefer_summary: true
+  site_url: https://www.dupageresults.gov/IL/DuPage/117398/
+  found_on: https://www.dupageresults.gov/IL/DuPage/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17043'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://www.dupageresults.gov/IL/DuPage/122435/
+  found_on: https://www.dupageresults.gov/IL/DuPage/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17043'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated'
+  site_url: https://www.dupageresults.gov/IL/DuPage/123485/
+  found_on: https://www.dupageresults.gov/IL/DuPage/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17043'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://www.dupageresults.gov/IL/DuPage/127290/
+  found_on: https://www.dupageresults.gov/IL/DuPage/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17091'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Kankakee/116172/
+  found_on: https://www.kankakeecountyclerk.gov/election-information/
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17091'
+  election_date: 2023-04-04
+  kind: '2023 Consolidated Election'
+  site_url: https://results.enr.clarityelections.com/IL/Kankakee/117564/
+  found_on: https://www.kankakeecountyclerk.gov/election-information/
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17091'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Kankakee/122838/
+  found_on: https://www.kankakeecountyclerk.gov/election-information/
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17091'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated Election'
+  site_url: https://results.enr.clarityelections.com/IL/Kankakee/123384/
+  found_on: https://www.kankakeecountyclerk.gov/election-information/
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17091'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Kankakee/127494/
+  found_on: https://www.kankakeecountyclerk.gov/
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17111'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/McHenry/115977/
+  found_on: https://results.enr.clarityelections.com/IL/McHenry/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17111'
+  election_date: 2023-04-04
+  kind: '2023 Consolidated'
+  site_url: https://results.enr.clarityelections.com/IL/McHenry/117556/
+  found_on: https://results.enr.clarityelections.com/IL/McHenry/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17111'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/McHenry/122427/
+  found_on: https://results.enr.clarityelections.com/IL/McHenry/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17111'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated'
+  site_url: https://results.enr.clarityelections.com/IL/McHenry/123537/
+  found_on: https://results.enr.clarityelections.com/IL/McHenry/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17111'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/McHenry/127286/
+  found_on: https://results.enr.clarityelections.com/IL/McHenry/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17117'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Macoupin/115970/
+  found_on: https://results.enr.clarityelections.com/IL/Macoupin/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17117'
+  election_date: 2023-04-04
+  kind: '2023 Consolidated Election'
+  site_url: https://results.enr.clarityelections.com/IL/Macoupin/117559/
+  found_on: https://results.enr.clarityelections.com/IL/Macoupin/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17117'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Macoupin/122495/
+  found_on: https://results.enr.clarityelections.com/IL/Macoupin/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17117'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated Election'
+  site_url: https://results.enr.clarityelections.com/IL/Macoupin/123244/
+  found_on: https://results.enr.clarityelections.com/IL/Macoupin/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17117'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Macoupin/127399/
+  found_on: https://results.enr.clarityelections.com/IL/Macoupin/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17119'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Madison/122423/
+  found_on: https://results.enr.clarityelections.com/IL/Madison/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17119'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated Election'
+  site_url: https://results.enr.clarityelections.com/IL/Madison/123379/
+  found_on: https://results.enr.clarityelections.com/IL/Madison/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17119'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://results.enr.clarityelections.com/IL/Madison/127555/
+  found_on: https://results.enr.clarityelections.com/IL/Madison/elections.json
+  found_on_read: 2026-12-27
+- state: IL
   county_fips: '17167'
   election_date: 2018-11-06
   kind: null
@@ -4015,11 +4177,53 @@
   found_on_read: 2026-12-14
 - state: IL
   county_fips: '17199'
+  election_date: 2026-03-17
+  kind: 'Williamson County 2026 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/williamson-county-il/elections/2026PrimaryElection
+  found_on: https://app.enhancedvoting.com/results/public/williamson-county-il
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17199'
   election_date: 2026-11-03
   kind: null
   site_url: https://app.enhancedvoting.com/results/public/williamson-county-il/elections/2026GeneralElection
   found_on: https://www.williamsoncountyil.gov/government/elections/
   found_on_read: 2026-12-14
+- state: IL
+  county_fips: '17201'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://results.enr.clarityelections.com/WRC/Winnebago/116165/
+  found_on: https://results.enr.clarityelections.com/WRC/Winnebago/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17201'
+  election_date: 2023-04-04
+  kind: 'Consolidated Election April 2023'
+  site_url: https://results.enr.clarityelections.com/WRC/Winnebago/117734/
+  found_on: https://results.enr.clarityelections.com/WRC/Winnebago/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17201'
+  election_date: 2024-11-05
+  kind: 'November 2024 General Election'
+  site_url: https://results.enr.clarityelections.com/WRC/Winnebago/122827/
+  found_on: https://results.enr.clarityelections.com/WRC/Winnebago/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17201'
+  election_date: 2025-04-01
+  kind: '2025 Consolidated'
+  site_url: https://results.enr.clarityelections.com/WRC/Winnebago/123547/
+  found_on: https://results.enr.clarityelections.com/WRC/Winnebago/elections.json
+  found_on_read: 2026-12-27
+- state: IL
+  county_fips: '17201'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://results.enr.clarityelections.com/WRC/Winnebago/127560/
+  found_on: https://results.enr.clarityelections.com/WRC/Winnebago/elections.json
+  found_on_read: 2026-12-27
 - state: MI
   county_fips: '26021'
   election_date: 2020-11-03

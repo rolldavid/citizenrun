@@ -132,6 +132,50 @@ export function ndElectionLabel(date: string): 'Primary' | 'General' {
   return date.slice(5, 7) === '06' ? 'Primary' : 'General';
 }
 
+const ND_JUNE_TRAILING_MODIFIER =
+  /(?:\s*[-,]\s*|\s+)(?:nonpartisan|\(nonpartisan\)|full term|\(full term\)|unexpired \d+[- ]year(?: term)?|\d+[- ]year unexpired(?: term)?|unexpired(?: term)?|\(unexpired(?: \d+[- ]year)?(?: term)?\)|\d+[- ]year(?: full)? term|\(\d+[- ]year(?: full)? term\)|short term|\(short term\))$/iu;
+
+const ND_JUNE_MEASURE_MARKER =
+  /\b(?:measure|minutes|publication|publishing|levy|bond|tax|charter|question|dissolve|increase|reduction|amend|referendum|proposition|sales|newspaper)\b/iu;
+
+/**
+ * Nonpartisan local offices whose June even-year vote is a final election rather than a primary
+ * nomination: cities (N.D.C.C. § 40-21-02), park districts (§ 40-49-07), school boards
+ * (§ 15.1-09-09), municipal judges (§ 40-14-01), and Southwest Water Authority (§§ 61-24.5-06,
+ * 61-24.5-07). County, legislative, judicial, statewide, and Garrison Diversion contests in June
+ * remain primary nominations.
+ */
+const ND_JUNE_FINAL_OFFICE =
+  /^(?:mayor|commission president|president(?:,? | of (?:the )?)?(?:board of )?city commissions?(?:ers)?|city commission president|municipal judge|(?:(?:member(?:,?\s*|\s*-\s*))?(?:city )?(?:council ?members?|council|board of city commissioners|city commissioners?|city commission)|commissioners?|(?:city )?alderm[ae]n|(?:city )?alderpersons?|city council alderm[ae]n)(?:(?:,? | - | )?(?:at[- ]large|(?:ward|district) 0*\d{1,2}))?|(?:board of )?park (?:district |board )?(?:commissioners?|board(?: members?)?|members?)|(?:commissioners?|members?)(?:,?\s*|\s*-\s*)park (?:district|board)|(?:(?:member(?:,?\s*|\s*-\s*))?(?:(?:rural|city|at[- ]large)\s+)?(?:public )?school (?:board|district board)(?: members?| directors?)?|school (?:board )?directors?|board of education(?: members?)?)(?:\b.*)?|director(?:,?\s*|\s*-\s*)southwest water authority|southwest water authority director)$/iu;
+
+/** True when a June North Dakota contest elects its winner outright rather than nominating for November. */
+export function isNdJuneFinalContest(contestName: string, partyCode?: string | null): boolean {
+  const party = (partyCode ?? '').trim();
+  if (party !== '' && !ND_NO_PARTY.has(party)) return false;
+  let text = contestName.trim().replace(/\s+/gu, ' ');
+  if (text === '' || ND_JUNE_MEASURE_MARKER.test(text)) return false;
+  for (let i = 0; i < 3; i += 1) {
+    const next = text.replace(ND_JUNE_TRAILING_MODIFIER, '').trim();
+    if (next === text) break;
+    text = next;
+  }
+  return ND_JUNE_FINAL_OFFICE.test(text);
+}
+
+/**
+ * The election kind label of one North Dakota contest: November is always General; in June, city,
+ * park, school, municipal judge, and Southwest Water Authority contests are final (General), while
+ * federal, statewide, legislative, court, county, and Garrison Diversion contests are Primary.
+ */
+export function ndContestElectionLabel(
+  date: string,
+  contestName: string,
+  partyCode?: string | null,
+): 'Primary' | 'General' {
+  if (ndElectionLabel(date) === 'General') return 'General';
+  return isNdJuneFinalContest(contestName, partyCode) ? 'General' : 'Primary';
+}
+
 /**
  * The tallies of one All Contests CSV: one contest per name, area and vote-for count, its rows
  * already totals. In a primary each party's candidates for an office are that party's contest (the
@@ -181,6 +225,7 @@ export function parseNdText(text: string, date: string): readonly ContestTally[]
     const { districtText, jurisdictionText } = ndArea(area);
     const partyCode = (party ?? '').trim();
     const primaryParty = label === 'Primary' && !ND_NO_PARTY.has(partyCode) ? partyCode : null;
+    const contestLabel = ndContestElectionLabel(date, contestName, partyCode);
     // A city's or park district's regular seats and an unexpired seat on one ballot share the
     // contest's name and area and differ in their vote-for counts: each is a contest of its own.
     const key = [contestName, area, primaryParty ?? '', (voteFor ?? '').trim()].join('\u0000');
@@ -189,7 +234,7 @@ export function parseNdText(text: string, date: string): readonly ContestTally[]
       contest = new ContestAccumulator(contestName, {
         districtText,
         partyText: primaryParty,
-        electionLabel: label,
+        electionLabel: contestLabel,
       });
       contests.set(key, contest);
     }
@@ -285,8 +330,9 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
     state: 'ND',
     status: 'export',
     certifiedLabel: ND_CERTIFIED_LABEL,
-    // 3: recognize Official <year> General/Primary Election Results across all election years.
-    parserVersion: 3,
+    backfillListedDates: true,
+    // 4: classify June city, park, school, municipal judge, and Southwest Water contests as General.
+    parserVersion: 4,
 
     listDates(): Promise<readonly string[] | null> {
       // The elections recorded from the Secretary of State's results page: no request.

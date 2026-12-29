@@ -88,7 +88,7 @@ const PARTY_PAREN_OR_CODE =
   /(?:\s*\((?:dem|rep|lib|grn|democratic|republican)\)|\s*-\s*(?:dem|rep))$/u;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function group(m: RegExpExecArray, name: string): string {

@@ -8,6 +8,29 @@ import type { FetchResult } from '../lib/fetch/types.ts';
 import { stripBoilerplate } from './boilerplate.ts';
 import { CRAWL_CATEGORIES, WATCHED_PAGE_KINDS } from './change-events.ts';
 
+/** True when an HTTP status is an integer outside the standard 100-599 range (for example 999). */
+export function isNonStandardHttpStatus(status: number | null | undefined): status is number {
+  return typeof status === 'number' && Number.isInteger(status) && (status < 100 || status > 599);
+}
+
+/** Keeps standard HTTP 100-599 statuses; maps non-standard statuses (such as 999) to null. */
+export function normalizeHttpStatus(status: number | null | undefined): number | null {
+  if (typeof status !== 'number' || !Number.isInteger(status) || status < 100 || status > 599) {
+    return null;
+  }
+  return status;
+}
+
+/** True when skipped items exceed the red threshold: more than 2 items and more than 2 in 100. */
+export function exceedsSkippedItemLimit(skipped: number, total: number): boolean {
+  return skipped > 2 && total > 0 && skipped * 100 > total * 2;
+}
+
+const StandardHttpStatusSchema = z.preprocess(
+  (value) => (isNonStandardHttpStatus(value as number | null | undefined) ? null : value),
+  z.int().min(100).max(599).nullable(),
+);
+
 /** One row of the daily crawl's page index, `pipeline-state/crawl/index/<shard key>.ndjson.gz`. */
 export const CrawlPageSchema = z.strictObject({
   url: SafeUrlSchema,
@@ -23,7 +46,7 @@ export const CrawlPageSchema = z.strictObject({
   checked_at: IsoInstantSchema.nullable(), // the last `200` or `304`
   last_changed_at: IsoInstantSchema.nullable(), // the last `new` or `changed`
   consecutive_failures: z.int().min(0), // checks in a row that gave no page
-  last_status: z.int().min(100).max(599).nullable(), // 304 for not modified; null when nothing answered
+  last_status: StandardHttpStatusSchema, // 304 for not modified; null when nothing answered or non-standard
 });
 export type CrawlPage = z.infer<typeof CrawlPageSchema>;
 

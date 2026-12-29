@@ -24,6 +24,7 @@ import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
 import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
@@ -87,6 +88,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('GA'),
   idSos,
   notices('IL'),
+  ilSbeFinance,
   ksSos,
   kySos,
   kySosStatewide,
@@ -128,6 +130,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
 export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ak-apoc-registrations',
   'co-tracer-candidates',
+  'il-sbe-finance',
   'tx-finance',
   'wa-finance',
 ]);

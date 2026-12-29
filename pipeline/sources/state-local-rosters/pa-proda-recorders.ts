@@ -55,7 +55,7 @@ export const PA_PRODA_RECORDERS: DirectorySource = {
 const MAX_HTML_BYTES = 1_500_000;
 const IsoDateSchema = z.iso.date();
 
-/** 28 PA counties with a standalone elected Recorder of Deeds office. */
+/** 29 PA counties with a standalone elected Recorder of Deeds office (including Lackawanna County). */
 const STANDALONE_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'adams county',
   'beaver county',
@@ -71,6 +71,7 @@ const STANDALONE_RECORDER_COUNTIES: ReadonlySet<string> = new Set([
   'dauphin county',
   'fayette county',
   'franklin county',
+  'lackawanna county',
   'lancaster county',
   'lawrence county',
   'lebanon county',

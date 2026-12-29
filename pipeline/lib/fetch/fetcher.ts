@@ -1489,11 +1489,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
       const now = clock.now();
-      if (req.class === 'crawl' || isProcessLocalRateLimitHost(host)) {
-        const until = deferred.get(host);
-        if (until !== undefined && now < until) {
-          return { kind: 'disallowed', reason: 'retry_later' };
-        }
+      const until = deferred.get(host);
+      if (until !== undefined && now < until) {
+        return { kind: 'disallowed', reason: 'retry_later' };
+      }
+      if (until !== undefined) {
         deferred.delete(host);
       }
       if (!authenticatedTransport && deps.isCi && (await registry()).isBlocked(host, now)) {
@@ -1643,11 +1643,21 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           break;
         }
         if (
-          req.class === 'crawl' &&
+          !isProcessLocalRateLimitHost(host) &&
           outcome.waitMs !== null &&
           outcome.waitMs > CRAWL_DEFER_AFTER_MS
         ) {
-          deferred.set(host, clock.now() + outcome.waitMs);
+          const deferUntil =
+            req.class === 'crawl' ? clock.now() + outcome.waitMs : Number.POSITIVE_INFINITY;
+          const prev = deferred.get(host) ?? 0;
+          deferred.set(host, Math.max(prev, deferUntil));
+          log.warn('fetch.host_deferred', {
+            host,
+            status: outcome.status,
+            class: req.class,
+            waitMs: outcome.waitMs,
+            restOfRun: deferUntil === Number.POSITIVE_INFINITY,
+          });
           return { kind: 'disallowed', reason: 'retry_later' };
         }
         if (attempt > 0) {
@@ -1683,6 +1693,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             }
             await block(host, outcome.status, 'repeated_429', entry, false, authenticatedTransport);
             return { kind: 'challenge', status: outcome.status };
+          }
+          if (outcome.status === 503 || outcome.status === 429) {
+            log.warn('fetch.host_busy_deferred', {
+              host,
+              status: outcome.status,
+              class: req.class,
+            });
+            deferred.set(host, Number.POSITIVE_INFINITY);
           }
           return { kind: 'error', status: outcome.status, reason: 'http_status' };
         case 'block_tenant':

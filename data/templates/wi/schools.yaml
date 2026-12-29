@@ -213,10 +213,10 @@ government_types:
           label_pattern: null
         body_size: null
         legal_sizes:
-          value: [3, 5, 7, 9]
-          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/120/i/01'
-          quote: 'may have 3, 5, 7 or 9 school board members'
-          citation: 'Wis. Stat. 120.01(2)'
+          value: [3, 5, 7, 9, 11]
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.02'
+          quote: 'may have 3, 5, 7 or 9 school board members; a school district with a plan of apportionment may have up to 11 school board members'
+          citation: 'Wis. Stat. 120.01(2), 120.02(1)'
         stagger: []
         term_years:
           value: 3

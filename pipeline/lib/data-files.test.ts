@@ -403,6 +403,7 @@ describe('the register files', () => {
       'id-results',
       'il-county-results',
       'il-electionstats-results',
+      'il-kane-results',
       'il-liberty-txt',
       'il-platinum-results',
       'il-regional-enr',
@@ -433,6 +434,7 @@ describe('the register files', () => {
       'nc-enrs',
       'nd-enr-results',
       'nd-results',
+      'ne-canvass-book',
       'ne-county-results',
       'ne-sos-results',
       'nh-sos-results',
@@ -885,6 +887,7 @@ describe('sourceHostRules', () => {
       'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
       'electionresults.iowa.gov',
+      'electionresults.kanecountyil.gov',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
       'electionresults.ri.gov',
@@ -954,6 +957,7 @@ describe('sourceHostRules', () => {
       'sos-tn-gov-files.tnsosfiles.com',
       'sos.iowa.gov',
       'sos.ks.gov',
+      'sos.nebraska.gov',
       'sos.nh.gov',
       'sos.tn.gov',
       'sos.wyo.gov',
@@ -978,6 +982,7 @@ describe('sourceHostRules', () => {
       'www.cityofcordova.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
+      'www.dupageresults.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
@@ -3938,12 +3943,12 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(163);
+    expect(entries).toHaveLength(204);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(86);
-    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(66);
-    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(11);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(89);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(101);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
   });
 
   it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
@@ -4127,7 +4132,7 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 492 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 511 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -4145,11 +4150,11 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(492);
-    expect(ca).toHaveLength(16);
-    expect(wi).toHaveLength(39);
+    expect(entries).toHaveLength(511);
+    expect(ca).toHaveLength(17);
+    expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(28);
+    expect(mi).toHaveLength(29);
     expect(il).toHaveLength(43);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
@@ -4179,7 +4184,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(492);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(511);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4229,7 +4234,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-menominee-directory');
-    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(38);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
@@ -4314,9 +4319,13 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-wayne-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
-    expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
-    expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(27);
+    const wiMunicipalBooks = wi.filter((entry) => !entry.directory.endsWith('-county-board'));
+    expect(wiMunicipalBooks).toHaveLength(39);
+    expect(wiMunicipalBooks.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
+    expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
+      true,
+    );
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(45);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);

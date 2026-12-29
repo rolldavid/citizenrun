@@ -87,7 +87,7 @@ function parseDivisionNumber(raw: string): number | null {
 }
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function pickOne(

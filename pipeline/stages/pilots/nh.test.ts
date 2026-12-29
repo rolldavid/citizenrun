@@ -179,10 +179,11 @@ function countyOfficers(county: string, geoid: string): Row[] {
   ];
 }
 
-/** The six town officers RSA 669:15 and 31:22 make elective in every town. */
+/** The six town officers RSA 669:15 and 31:22 make elective in every town, plus RSA 202-A:6 library trustees for towns with municipal libraries. */
 function townOffices(name: string, key: string): Row[] {
   const district = `tiger:cousub:${key}`;
   return [
+    [`Library trustee, ${name}`, 'township-officer', 1, false, district],
     [`Selectman, ${name}`, 'township-board', 3, false, district],
     [`Supervisor of the checklist, ${name}`, 'township-officer', 3, false, district],
     [`Town clerk, ${name}`, 'township-officer', 1, false, district],

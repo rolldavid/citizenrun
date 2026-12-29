@@ -1,0 +1,12 @@
+{
+  "url": "https://results.sos.nd.gov/ResultsExport.aspx?eid=OhimOTJtayc.",
+  "fetchedAt": "2026-12-27T13:29:00.000Z",
+  "sha256": "38ff9aba4263b75c88cbc2cc8295892cb7442de9aa48ba2a7ac0ea2912c35bc2",
+  "contentType": "text/csv",
+  "originalSha256": "d01f78b487911b8d491c700660fd92012dfae6d1a886655950a7ceb9c533fc4f",
+  "transformations": [
+    "All Contests CSV export from June 2024 results page pressed in a browser session",
+    "cut to header and 59 rows across 20 contests covering cities, parks, schools, water, and primary nominees",
+    "CRLF line ends converted to LF"
+  ]
+}

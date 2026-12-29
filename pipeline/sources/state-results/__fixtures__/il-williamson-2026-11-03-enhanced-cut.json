@@ -1,0 +1,442 @@
+{
+  "jurisdiction": {
+    "name": [
+      {
+        "languageId": "en",
+        "text": "Williamson County"
+      }
+    ]
+  },
+  "election": {
+    "name": [
+      {
+        "languageId": "en",
+        "text": "Williamson County 2026 General Election"
+      }
+    ],
+    "electionDate": "2026-11-03",
+    "isOfficialResults": true,
+    "isPrimary": false
+  },
+  "ballotItems": [
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "U.S. SENATOR"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "contestType": "Candidate",
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "id": "01000000-e172-8e1b-01ef-08df39031ffd",
+            "nativeId": "1",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Juliana Stratton"
+              }
+            ],
+            "voteCount": 8264,
+            "party": {
+              "id": "01000000-e172-8e1b-a157-08df39031ff3",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Democratic"
+                }
+              ],
+              "abbreviation": "DEM",
+              "standardName": null,
+              "color": "#255C99",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-1352-08df39031ffd",
+            "nativeId": "2",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Don Tracy"
+              }
+            ],
+            "voteCount": 15533,
+            "party": {
+              "id": "01000000-e172-8e1b-0b43-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Republican"
+                }
+              ],
+              "abbreviation": "REP",
+              "standardName": null,
+              "color": "#960018",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-13d9-08df39031ffd",
+            "nativeId": "3",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Whitfield Harrington Jr"
+              }
+            ],
+            "voteCount": 351,
+            "party": {
+              "id": "01000000-e172-8e1b-0e95-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "American Center Part"
+                }
+              ],
+              "abbreviation": "AMC",
+              "standardName": null,
+              "color": "#FF9933",
+              "textColor": "#000000",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "COUNTY CLERK -"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "contestType": "Candidate",
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "id": "01000000-e172-8e1b-d003-08df39031ffd",
+            "nativeId": "1",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "No Candidate"
+              }
+            ],
+            "voteCount": 0,
+            "party": {
+              "id": "01000000-e172-8e1b-a157-08df39031ff3",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Democratic"
+                }
+              ],
+              "abbreviation": "DEM",
+              "standardName": null,
+              "color": "#255C99",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-d03b-08df39031ffd",
+            "nativeId": "2",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Amanda Emery Barnes"
+              }
+            ],
+            "voteCount": 20281,
+            "party": {
+              "id": "01000000-e172-8e1b-0b43-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Republican"
+                }
+              ],
+              "abbreviation": "REP",
+              "standardName": null,
+              "color": "#960018",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "COUNTY TREASURER -"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "contestType": "Candidate",
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "id": "01000000-e172-8e1b-d213-08df39031ffd",
+            "nativeId": "1",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "No Candidate"
+              }
+            ],
+            "voteCount": 0,
+            "party": {
+              "id": "01000000-e172-8e1b-a157-08df39031ff3",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Democratic"
+                }
+              ],
+              "abbreviation": "DEM",
+              "standardName": null,
+              "color": "#255C99",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-d250-08df39031ffd",
+            "nativeId": "2",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Ashley Gott"
+              }
+            ],
+            "voteCount": 19940,
+            "party": {
+              "id": "01000000-e172-8e1b-0b43-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Republican"
+                }
+              ],
+              "abbreviation": "REP",
+              "standardName": null,
+              "color": "#960018",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "COUNTY SHERIFF -"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "contestType": "Candidate",
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "id": "01000000-e172-8e1b-d435-08df39031ffd",
+            "nativeId": "1",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "No Candidate"
+              }
+            ],
+            "voteCount": 0,
+            "party": {
+              "id": "01000000-e172-8e1b-a157-08df39031ff3",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Democratic"
+                }
+              ],
+              "abbreviation": "DEM",
+              "standardName": null,
+              "color": "#255C99",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-d466-08df39031ffd",
+            "nativeId": "2",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Jeff Diederich"
+              }
+            ],
+            "voteCount": 18575,
+            "party": {
+              "id": "01000000-e172-8e1b-0b43-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Republican"
+                }
+              ],
+              "abbreviation": "REP",
+              "standardName": null,
+              "color": "#960018",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "CO.COMMISSIONER -"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "contestType": "Candidate",
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "id": "01000000-e172-8e1b-da2a-08df39031ffd",
+            "nativeId": "1",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Darcy E. Hemphill"
+              }
+            ],
+            "voteCount": 7640,
+            "party": {
+              "id": "01000000-e172-8e1b-a157-08df39031ff3",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Democratic"
+                }
+              ],
+              "abbreviation": "DEM",
+              "standardName": null,
+              "color": "#255C99",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          },
+          {
+            "id": "01000000-e172-8e1b-da66-08df39031ffd",
+            "nativeId": "2",
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Ronald Ellis"
+              }
+            ],
+            "voteCount": 15912,
+            "party": {
+              "id": "01000000-e172-8e1b-0b43-08df39031ff4",
+              "name": [
+                {
+                  "languageId": "en",
+                  "text": "Republican"
+                }
+              ],
+              "abbreviation": "REP",
+              "standardName": null,
+              "color": "#960018",
+              "textColor": "#ffffff",
+              "showInPublicResultsFilters": null
+            },
+            "groupResults": null,
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false,
+            "isWinner": null
+          }
+        ]
+      }
+    }
+  ]
+}

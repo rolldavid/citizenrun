@@ -50,6 +50,10 @@ const IsoDateSchema = z.iso.date();
 const OnBoardGovTenantSchema = z.object({
   host: z.string().min(1),
   title: z.string().min(1),
+  unitKey: z
+    .string()
+    .regex(/^census:\d{6}$/)
+    .optional(),
   memberRows: z.number().int().nonnegative(),
   boards: z.number().int().nonnegative(),
   electedSeatsCurrent: z.number().int().nonnegative(),
@@ -396,7 +400,11 @@ function extractRowsFromTables(
         continue;
       }
 
-      if (STAFF_OR_NON_VOTING_RE.test(rawTitle) || STAFF_OR_NON_VOTING_RE.test(rawSeat)) {
+      if (
+        STAFF_OR_NON_VOTING_RE.test(rawTitle) ||
+        STAFF_OR_NON_VOTING_RE.test(rawSeat) ||
+        /\balternates?\b/iu.test(rawBoard)
+      ) {
         skippedStaff += 1;
         continue;
       }
@@ -436,14 +444,44 @@ function extractRowsFromTables(
       const boardName = rawBoard !== '' ? rawBoard : null;
       const isMayorSeat =
         /^mayor$/iu.test(rawSeat) || (/^mayor$/iu.test(rawTitle) && rawSeat === '');
-      const seat = rawSeat !== '' && !/^mayor$/iu.test(rawSeat) ? rawSeat : null;
+      const isFirstSelectman =
+        /^first\s+select(?:man|woman|person)$/iu.test(rawTitle) ||
+        /^first\s+select(?:man|woman|person)$/iu.test(rawSeat);
+      const individualOfficeMatch =
+        /^(?:(?:town|city|borough)\s+clerk|tax\s+collector|collector\s+of\s+revenue|(?:town|city|borough)\s+treasurer|treasurer|registrar\s+of\s+voters|constable|town\s+moderator|moderator)$/iu.exec(
+          rawTitle,
+        ) ??
+        /^(?:(?:town|city|borough)\s+clerk|tax\s+collector|collector\s+of\s+revenue|(?:town|city|borough)\s+treasurer|treasurer|registrar\s+of\s+voters|constable|town\s+moderator|moderator)$/iu.exec(
+          rawSeat,
+        );
+      const seat =
+        rawSeat !== '' &&
+        !/^mayor$/iu.test(rawSeat) &&
+        !/^first\s+select(?:man|woman|person)$/iu.test(rawSeat)
+          ? rawSeat
+          : null;
       const role =
         rawTitle !== '' && LEADERSHIP_ROLE_RE.test(rawTitle) && !isMayorSeat ? rawTitle : null;
       const party = rawParty !== '' && !looksPersonal(rawParty) ? rawParty : null;
 
+      let officeTitle: string | null;
+      if (isMayorSeat) {
+        officeTitle = 'Mayor';
+      } else if (isFirstSelectman) {
+        officeTitle = 'First Selectman';
+      } else if (individualOfficeMatch !== null) {
+        officeTitle = individualOfficeMatch[0];
+      } else if (boardName !== null && /^board\s+of\s+selectm[ae]n$/iu.test(boardName)) {
+        officeTitle = 'Selectman';
+      } else if (boardName !== null) {
+        officeTitle = /\bmember$/iu.test(boardName) ? boardName : `${boardName} Member`;
+      } else {
+        officeTitle = null;
+      }
+
       const dedupKey = [
         (boardName ?? '').toLowerCase(),
-        isMayorSeat ? 'mayor' : '',
+        isMayorSeat ? 'mayor' : isFirstSelectman ? 'first-selectman' : '',
         (seat ?? '').toLowerCase(),
         holder.full.toLowerCase(),
       ].join('|');
@@ -458,12 +496,25 @@ function extractRowsFromTables(
         rawAppointedBy,
       ].filter((part): part is string => part !== null && part !== '');
 
+      const isCtSchoolBoard =
+        opts.unit.state === 'CT' &&
+        boardName !== null &&
+        /^board\s+of\s+education$/iu.test(boardName);
+      const rowUnit: DirectoryUnit = isCtSchoolBoard
+        ? {
+            state: 'CT',
+            name: `${opts.unit.name.replace(/\s+(?:town|city|borough)$/iu, '').trim()} School District`,
+            kind: 'school_district',
+            county: opts.unit.county,
+          }
+        : opts.unit;
+
       rawRows.push(
         directoryRow({
           directory: ONBOARDGOV_KEY,
-          unit: opts.unit,
-          officeTitle: isMayorSeat ? 'Mayor' : null,
-          bodyName: isMayorSeat ? null : boardName,
+          unit: rowUnit,
+          officeTitle,
+          bodyName: isMayorSeat || isFirstSelectman ? null : boardName,
           seat,
           holder,
           role,

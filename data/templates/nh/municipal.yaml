@@ -1998,6 +1998,299 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: town-library-trustees-floor
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108946
+            - census:108947
+            - census:108948
+            - census:108949
+            - census:108950
+            - census:108951
+            - census:108952
+            - census:108954
+            - census:108957
+            - census:108958
+            - census:108959
+            - census:108960
+            - census:108963
+            - census:108965
+            - census:108966
+            - census:108967
+            - census:108968
+            - census:108969
+            - census:108971
+            - census:108973
+            - census:108974
+            - census:130733
+            - census:130734
+            - census:130736
+            - census:130737
+            - census:130738
+            - census:130739
+            - census:130740
+            - census:130743
+            - census:130744
+            - census:130745
+            - census:130746
+            - census:130747
+            - census:130748
+            - census:130749
+            - census:130750
+            - census:130751
+            - census:130752
+            - census:130753
+            - census:130754
+            - census:130755
+            - census:130756
+            - census:130757
+            - census:130758
+            - census:130759
+            - census:130760
+            - census:130761
+            - census:130762
+            - census:130763
+            - census:130764
+            - census:130765
+            - census:139256
+            - census:139257
+            - census:170005
+            - census:170006
+            - census:170008
+            - census:170011
+            - census:170012
+            - census:170013
+            - census:170015
+            - census:170016
+            - census:170017
+            - census:170018
+            - census:170019
+            - census:170021
+            - census:170022
+            - census:170023
+            - census:170024
+            - census:170027
+            - census:170028
+            - census:170029
+            - census:170030
+            - census:170034
+            - census:170036
+            - census:170039
+            - census:170040
+            - census:170041
+            - census:170042
+            - census:170044
+            - census:170045
+            - census:170046
+            - census:170048
+            - census:170050
+            - census:170051
+            - census:170052
+            - census:170053
+            - census:170054
+            - census:170055
+            - census:170056
+            - census:170058
+            - census:170062
+            - census:170063
+            - census:170064
+            - census:170065
+            - census:170066
+            - census:170067
+            - census:170068
+            - census:170069
+            - census:170070
+            - census:170071
+            - census:170072
+            - census:170074
+            - census:170077
+            - census:170078
+            - census:170079
+            - census:170080
+            - census:170081
+            - census:170083
+            - census:170084
+            - census:170085
+            - census:170086
+            - census:170087
+            - census:170088
+            - census:170089
+            - census:170092
+            - census:170093
+            - census:170095
+            - census:170096
+            - census:183957
+            - census:183959
+            - census:183960
+            - census:183961
+            - census:183962
+            - census:183963
+            - census:186516
+            - census:186517
+            - census:186518
+            - census:186519
+            - census:186520
+            - census:186521
+            - census:186522
+            - census:190878
+            - census:190879
+            - census:190881
+            - census:190882
+            - census:190883
+            - census:193708
+            - census:193709
+            - census:193710
+            - census:193713
+            - census:193714
+            - census:193715
+            - census:193716
+            - census:193717
+            - census:193718
+            - census:193719
+            - census:193720
+            - census:193721
+            - census:193722
+            - census:202150
+            - census:202151
+            - census:202152
+            - census:202155
+            - census:204919
+            - census:204920
+            - census:204921
+            - census:204922
+            - census:204923
+            - census:208736
+            - census:208738
+            - census:208739
+            - census:208740
+            - census:208741
+            - census:208743
+            - census:208744
+            - census:208745
+            - census:208746
+            - census:208748
+            - census:208749
+            - census:208750
+            - census:208751
+            - census:208752
+            - census:208753
+            - census:208754
+            - census:212064
+            - census:212757
+        title: Library trustee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://gc.nh.gov/rsa/html/XVI/202-A/202-A-6.htm
+          quote: Any town having a public library shall, at a duly warned town meeting, elect a board of library trustees consisting of any odd number of persons which the town may decide to elect. Such trustees shall serve staggered 3-year terms or until their successors are elected and qualified.
+          citation: RSA 202-A:6
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
+        schedule: nh_muni_town
+        track_set: nh_muni_town_clerk_check
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: domiciled in the town
+            source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: town-library-trustees-ballot
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108961
+            - census:108964
+            - census:170004
+            - census:170047
+            - census:170049
+            - census:170057
+            - census:170060
+            - census:170073
+            - census:170075
+            - census:170076
+            - census:170090
+            - census:193712
+            - census:204924
+        title: Library trustee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://gc.nh.gov/rsa/html/XVI/202-A/202-A-6.htm
+          quote: Any town having a public library shall, at a duly warned town meeting, elect a board of library trustees consisting of any odd number of persons which the town may decide to elect. Such trustees shall serve staggered 3-year terms or until their successors are elected and qualified.
+          citation: RSA 202-A:6
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
+        schedule: nh_muni_town
+        track_set: nh_muni_town_ballot
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: domiciled in the town
+            source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
 calendar_pages:
   - url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/Election-Schedules
     scope: city
