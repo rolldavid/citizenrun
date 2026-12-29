@@ -12,11 +12,13 @@ import {
 import type { FieldCode, ProfileTextResult, UpdateMeBody } from '@citizenrun/shared';
 import { uploadIdOfAvatarKey } from '@citizenrun/shared/storage';
 import { and, eq, isNull } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { enqueueOf } from '../../deps.ts';
 import type { Platform } from '../../middleware/session.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { advanceOnboarding } from './onboarding.ts';
+import { feedRevisionAfter } from './user-districts.ts';
 
 type TextKey = 'name' | 'bio' | 'link';
 
@@ -190,6 +192,7 @@ export async function updateProfile(
         avatarKey: users.avatarKey,
         avatarPendingKey: users.avatarPendingKey,
         bio: users.bio,
+        personalize: users.personalize,
       })
       .from(users)
       .where(eq(users.id, userId))
@@ -199,6 +202,7 @@ export async function updateProfile(
     }
 
     const changes: Partial<NewUserRow> = {};
+    let feedRevision: SQL | undefined;
     if (text.name !== undefined) {
       changes.name = text.name;
     }
@@ -219,8 +223,10 @@ export async function updateProfile(
       changes.tagPolicy = body.tagPolicy;
     }
     // Turning personalisation off deletes nothing: the weights stay, unread and unwritten (INV-20).
-    if (body.personalize !== undefined) {
+    // A change raises the mark of the feed, so no order made before it is served again.
+    if (body.personalize !== undefined && body.personalize !== current.personalize) {
       changes.personalize = body.personalize;
+      feedRevision = feedRevisionAfter(true);
     }
     // A changed policy ends no existing conversation (PCM-04).
     if (body.dmPolicy !== undefined) {
@@ -235,7 +241,10 @@ export async function updateProfile(
       changes.avatarPendingKey = null;
     }
     if (Object.keys(changes).length > 0) {
-      await tx.update(users).set(changes).where(eq(users.id, userId));
+      await tx
+        .update(users)
+        .set({ ...changes, feedRevision })
+        .where(eq(users.id, userId));
     }
 
     if (uploadId !== null) {

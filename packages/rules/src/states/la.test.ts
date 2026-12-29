@@ -159,6 +159,15 @@ const OFFICES_BY_SCHEDULE: Readonly<Record<string, OfficeRef>> = {
   la_trial_court: office('trial-judge', 'la_trial_court', 'la_qualifying', {
     templateKey: 'district-court-21',
   }),
+  la_greater_lafourche_port: office(
+    'special-district-other',
+    'la_greater_lafourche_port',
+    'la_qualifying',
+    {
+      templateKey: 'greater-lafourche-port-commission-member',
+      jurisdictionKind: 'special_district',
+    },
+  ),
   la_no_public_election: office('pension-board', 'la_no_public_election', 'la_qualifying'),
 };
 
@@ -280,6 +289,24 @@ describe('LA rules cases', () => {
       for (let year = 2024; year <= 2030; year += 1) {
         expect(laRules.contests({ office: noElection, year })).toEqual([]);
       }
+    });
+  });
+
+  it('Greater Lafourche Port Commission elects every six years on the congressional fall schedule (R.S. 34:1651)', async () => {
+    await eachZone(() => {
+      const port = OFFICES_BY_SCHEDULE.la_greater_lafourche_port;
+      expect(port).toBeDefined();
+      if (port === undefined) return;
+      expect(laRules.contests({ office: port, year: 2024 }).map((c) => c.date)).toEqual([
+        '2024-11-05',
+        '2024-12-07',
+      ]);
+      for (const offYear of [2025, 2026, 2027, 2028, 2029]) {
+        expect(laRules.contests({ office: port, year: offYear })).toEqual([]);
+      }
+      const in2030 = laRules.contests({ office: port, year: 2030 });
+      expect(in2030.map((c) => c.kind)).toEqual(['primary', 'general']);
+      expect(in2030[0]?.date).toBe('2030-11-05');
     });
   });
 

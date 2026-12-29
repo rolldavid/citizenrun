@@ -15,7 +15,7 @@ import { isCalendarDate } from '../../lib/calendar-date.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import { personNames } from '../civic/person-summary.ts';
-import type { RaceCandidate } from '../funding/race-outside.ts';
+import type { RaceRunner } from '../funding/race-outside.ts';
 import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordStandingsOf } from '../records/section-gate.ts';
@@ -39,6 +39,13 @@ export const CANDIDACY_STATUS_ORDER = [
   'withdrawn',
   'disqualified',
 ] as const; // PB-32
+
+/** The statuses of someone who is on the list and no longer runs (D-1147). */
+const ENDED_STATUSES: ReadonlyArray<(typeof CANDIDACY_STATUS_ORDER)[number]> = [
+  'lost',
+  'withdrawn',
+  'disqualified',
+];
 
 /** The cursor of E-OFF-02: the last row's election date, status rank and name, and its id (L-cursor). */
 export const CandidacyCursorSchema = z.object({
@@ -139,6 +146,8 @@ type RacePersonRow = {
   personId: string;
   electionId: string;
   electionDate: string;
+  /** False where every candidacy of theirs in the race has ended. */
+  running: boolean;
   total: number;
 };
 
@@ -154,14 +163,14 @@ export async function listRaceCandidates(
   input: { officeId: string; today: string; limit: number },
 ): Promise<{
   election: { id: string; date: string } | null;
-  candidates: RaceCandidate[];
+  candidates: RaceRunner[];
   unread: number;
 }> {
   const order = statusOrder();
   // index: elections_contest_key, candidacies_election
   const rows = await db.execute<RacePersonRow>(
     sql`with shown as (
-          select c.person_id, e.id as election_id, e.election_date,
+          select c.person_id, e.id as election_id, e.election_date, c.status,
                  row_number() over (
                    order by e.election_date, array_position(${order}, c.status), p.name, c.id
                  ) as place
@@ -177,6 +186,7 @@ export async function listRaceCandidates(
         select s.person_id as "personId",
                f.election_id as "electionId",
                f.election_date::text as "electionDate",
+               bool_or(s.status <> all(${sql.param([...ENDED_STATUSES])}::text[])) as running,
                count(*) over ()::int as total
         from shown s
         cross join first f
@@ -195,11 +205,17 @@ export async function listRaceCandidates(
     rows.map((row) => row.personId),
   );
   // A merged person is the one they were merged into, who may be filed too.
-  const candidates = new Map<string, RaceCandidate>();
-  for (const { personId } of rows) {
+  const candidates = new Map<string, RaceRunner>();
+  for (const { personId, running } of rows) {
     const person = names.get(personId);
-    if (person !== undefined && !candidates.has(person.id)) {
-      candidates.set(person.id, { personId: person.id, name: person.name, slug: person.slug });
+    if (person !== undefined) {
+      const listed = candidates.get(person.id);
+      candidates.set(person.id, {
+        personId: person.id,
+        name: person.name,
+        slug: person.slug,
+        running: running || listed?.running === true,
+      });
     }
   }
   return {

@@ -101,6 +101,9 @@ export const office = {
     unopposedUnofficial: 'The winner ran unopposed in {{year}}, unofficial.',
     uncontested: 'The race was uncontested in {{year}}.',
     uncontestedUnofficial: 'The race was uncontested in {{year}}, unofficial.',
+    // Some votes went to names not listed, so more than that is not known.
+    noneListed: 'No other candidate was listed in {{year}}.',
+    noneListedUnofficial: 'No other candidate was listed in {{year}}, unofficial.',
   },
   holder: {
     since: 'Holder since {{year}}',
@@ -172,6 +175,8 @@ export const office = {
     endedFrom: 'Held the seat from {{since}} until {{end}}',
     endedSeat: '{{seat}} · until {{end}}',
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
+    entrenchedNoneListed:
+      'May be entrenched: nobody else has been listed against the holder in years.',
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
   },
@@ -470,6 +475,44 @@ export const office = {
     closed: 'Filing has closed for the next election.',
     partySeat: 'Only {{party}} voters in {{precinct}} elect this seat.',
   },
+  // Why the next election has no date, in place of "Next election not known yet": a line of the hero
+  // and the sentence of the notice. Never that none is planned.
+  noDate: {
+    town: {
+      line: 'The town sets its own election day',
+      sentence: "The town sets the day of this election itself. We don't know the next date yet.",
+    },
+    district: {
+      line: 'The district sets its own election day',
+      sentence:
+        "The district sets the day of this election itself. We don't know the next date yet.",
+    },
+    local: {
+      line: 'Election day is set locally',
+      sentence: "The day of this election is set locally. We don't know the next date yet.",
+    },
+    window: {
+      line: 'Yearly election, usually {{when}}',
+      sentence:
+        "This election is held once a year, usually {{when}}. We don't know the next date yet.",
+    },
+    when: {
+      month: 'in {{month}}',
+      twoMonths: 'in {{from}} or {{to}}',
+      months: 'from {{from}} to {{to}}',
+      days: 'between {{from}} and {{to}}',
+    },
+    year: {
+      line: 'Year of the next election not known yet',
+      sentence:
+        "The law sets the day for this kind of election. We don't know yet in which year this office is next up.",
+    },
+    part: {
+      line: 'Election year of part of the board not known yet',
+      sentence:
+        "The last election on file filled only part of this board. We don't know yet when the other seats are up.",
+    },
+  },
   electorate: {
     members: 'Only members vote in this election.',
   },
@@ -580,6 +623,7 @@ export const office = {
     power: 'What it controls',
     endedOn: 'The day it ended',
     successor: 'Its successor',
+    noDate: 'When the election is held',
   },
   relevance: {
     decides: 'Decides this',
@@ -857,6 +901,9 @@ export const office = {
       uncontestedNone: 'Someone ran against the winner in each of the last two elections.',
       uncontestedOne: 'Nobody else ran in one of the last two elections.',
       uncontestedBoth: 'Nobody else ran in either of the last two elections.',
+      uncontestedOneNoneListed: 'No other candidate was listed in one of the last two elections.',
+      uncontestedBothNoneListed:
+        'No other candidate was listed in either of the last two elections.',
       uncontestedUnknown: 'Who ran in the last two elections',
       openSeatYes: 'A seat up next is open.',
       openSeatLikely: 'A seat up next is likely open.',
@@ -937,6 +984,8 @@ export const office = {
       unopposedUnofficial: 'The winner ran unopposed in {{year}}, unofficial.',
       uncontested: 'The race was uncontested in {{year}}.',
       uncontestedUnofficial: 'The race was uncontested in {{year}}, unofficial.',
+      noneListed: 'No other candidate was listed in {{year}}.',
+      noneListedUnofficial: 'No other candidate was listed in {{year}}, unofficial.',
       wonBy_one: 'Won by {{count, number}} vote ({{points}} points) in {{year}}.',
       wonBy_other: 'Won by {{count, number}} votes ({{points}} points) in {{year}}.',
       wonByUnofficial_one:
@@ -1005,6 +1054,7 @@ export const office = {
       cash: '{{name}} had {{amount}} on hand on {{date}}.',
       benchmark:
         'Winners of this office usually raise about {{amount}} (median of {{count, number}} winners, {{cycles}}).',
+      benchmarkSpent: 'They usually spend about {{amount}} (median of {{count, number}} winners).',
       benchmarkFew:
         "Too few winners' reports to say what winning usually costs ({{count, number}} found).",
       industries:
@@ -1073,6 +1123,7 @@ export const office = {
     line: {
       separator: ' · ',
       unopposed: 'Unopposed in {{year}}',
+      noneListed: 'Nobody else listed in {{year}}',
       wonBy_one: 'Won by {{count, number}} vote in {{year}}',
       wonBy_other: 'Won by {{count, number}} votes in {{year}}',
       decidedBy_one: 'Decided by {{count, number}} vote in {{year}}',

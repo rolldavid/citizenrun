@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__hidalgo__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.836Z",
+  "sha256": "4b6000a4fa1c9d02541733065c589ed3904cbebc261bb06d4fe09f95e821d6a0",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "e1d0b4d667691794c770d18127ac86aebf63377a39391e10798cfaf819e4be57",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

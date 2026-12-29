@@ -1,0 +1,11 @@
+{
+  "url": "https://prod-container.trueprodigyapi.com/public/meetingboardmembers",
+  "fetchedAt": "2026-12-27T10:12:32.861Z",
+  "sha256": "67da599d9510310a38967a74d22033b850277af312f1ea82ae7a5b59e0be3f85",
+  "contentType": "application/json",
+  "originalSha256": "d043b2ec7fd568dc1f8896d0b0d6bb61e9660b2df3c40db9e5f0f54ef59afd74",
+  "transformations": [
+    "redacted email, createdBy, and updatedBy fields from TrueProdigy PotterRandall meetingboardmembers response",
+    "formatted JSON with LF line endings"
+  ]
+}

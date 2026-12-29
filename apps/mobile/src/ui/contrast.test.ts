@@ -314,6 +314,19 @@ describe('the contrast rules', () => {
     expect(failingPairs(MARK_PAIRS, 3)).toEqual([]);
   });
 
+  it('the logo’s mark is at least 3:1 at every point of its gradient on the grounds it stands on', () => {
+    for (const theme of THEMES) {
+      const points = along(gradient[theme].mark.stops);
+      // The page and the rail, a card, and the visitor's bar over whatever scrolls under it.
+      const grounds = [color[theme].bg, color[theme].surface, ...groundsOf(color[theme].tabBarBg)];
+      for (const ground of grounds) {
+        expect(worst(ground, points), `${theme} ${ground}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    // An email's mark is flat, on white.
+    expect(contrastRatio(fixed.cobalt, fixed.emailBg)).toBeGreaterThanOrEqual(3);
+  });
+
   it('the two ends of the ring and of the art gradient are marks on their grounds', () => {
     const declared = new Set(MARK_PAIRS.map(([fg, ground]) => `${fg} on ${ground}`));
     for (const end of ['ringStart', 'ringEnd'] as const) {

@@ -35,6 +35,8 @@ import {
   ID_COUNTY_PARTISAN,
   ID_COUNTY_RUN_PLAN_TYPES,
   idCountiesPart,
+  idahoCommissionerTermEndYear,
+  idahoCommissionerTermYears,
 } from './counties.ts';
 
 // The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
@@ -367,6 +369,44 @@ describe('Idaho counties family rules', () => {
       expect(types('party_primary')).toContain(officeTypeId);
       expect(types('independent')).toContain(officeTypeId);
     }
+  });
+
+  it('county commissioner districts rotate two- and four-year terms under Idaho Code 31-703', () => {
+    expect(idahoCommissionerTermYears(1, 2024)).toBe(2);
+    expect(idahoCommissionerTermEndYear(1, 2024)).toBe(2027);
+    expect(idahoCommissionerTermYears(3, 2024)).toBe(4);
+    expect(idahoCommissionerTermEndYear(3, 2024)).toBe(2029);
+    expect(idahoCommissionerTermYears(2, 2024)).toBeNull();
+
+    expect(idahoCommissionerTermYears(1, 2026)).toBe(4);
+    expect(idahoCommissionerTermEndYear(1, 2026)).toBe(2031);
+    expect(idahoCommissionerTermYears(2, 2026)).toBe(2);
+    expect(idahoCommissionerTermEndYear(2, 2026)).toBe(2029);
+    expect(idahoCommissionerTermYears(3, 2026)).toBeNull();
+
+    expect(idahoCommissionerTermYears(2, 2028)).toBe(4);
+    expect(idahoCommissionerTermYears(3, 2028)).toBe(2);
+    expect(idahoCommissionerTermYears(1, 2028)).toBeNull();
+
+    expect(idahoCommissionerTermYears(3, 2030)).toBe(4);
+    expect(idahoCommissionerTermYears(1, 2030)).toBe(2);
+    expect(idahoCommissionerTermYears(2, 2030)).toBeNull();
+
+    const years = [2022, 2024, 2026, 2028, 2030, 2032];
+    const forDistrict = (n: 1 | 2 | 3) =>
+      years.filter(
+        (year) =>
+          rules.contests({
+            office: {
+              ...office(COMMISSION, `dist-${String(n)}`),
+              districtKey: `parent_fallback:census:162014:district-${String(n)}`,
+            },
+            year,
+          }).length > 0,
+      );
+    expect(forDistrict(1)).toEqual([2024, 2026, 2030, 2032]);
+    expect(forDistrict(2)).toEqual([2022, 2026, 2028, 2032]);
+    expect(forDistrict(3)).toEqual([2022, 2024, 2028, 2030]);
   });
 
   it('no computed 2028 date in a fixture', () => {

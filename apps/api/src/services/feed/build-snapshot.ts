@@ -1,5 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  ApiError,
   FEED_CONSTANTS,
   FeedSnapshotItemSchema,
   buildFeed,
@@ -18,8 +19,10 @@ import { gatherFeedCandidates, loadViewerContext } from './sources.ts';
 // L-feed-snapshot-store: builds one snapshot from the candidates of L-feed-sources with buildFeed
 // and stores the items exactly as built (D-424). Snapshot ages are the caller's, in deps.clock
 // time, so created_at is stamped with the caller's now; the windows of feed_seen and of the
-// sources are compared in SQL with now(). Nothing here is logged: no key, position or arm leaves
-// this file.
+// sources are compared in SQL with now(). A snapshot carries the viewer's feed_revision of when it was
+// made and is read back only while the two are equal, so an order made before the viewer turned
+// personalisation off or changed districts is never served again (INV-20). Nothing here is logged:
+// no key, position or arm leaves this file.
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -30,6 +33,8 @@ export type FeedSnapshotRow = {
   modelVersion: string | null;
   logFeatures: boolean;
   items: FeedSnapshotItem[];
+  /** users.feed_revision when the order was made. */
+  feedRevision: number;
   createdAt: Date;
 };
 
@@ -64,6 +69,7 @@ type SnapshotDbRow = {
   model_version: string | null;
   log_features: boolean;
   items: unknown;
+  feed_revision: number;
   created_ms: number | string;
 };
 
@@ -75,46 +81,53 @@ function toRow(row: SnapshotDbRow): FeedSnapshotRow {
     modelVersion: row.model_version,
     logFeatures: row.log_features,
     items: StoredItemsSchema.parse(row.items),
+    feedRevision: row.feed_revision,
     createdAt: new Date(Number(row.created_ms)),
   };
 }
 
-const SNAPSHOT_COLUMNS = sql`id, user_id, arm, model_version, log_features, items,
-  (extract(epoch from created_at) * 1000)::float8 as created_ms`;
+// The snapshots that may still be served: a row with another mark than its user, or with none (made by
+// the version before the mark), is as good as gone.
+const CURRENT_SNAPSHOTS = sql`select s.id, s.user_id, s.arm, s.model_version, s.log_features, s.items,
+    s.feed_revision, (extract(epoch from s.created_at) * 1000)::float8 as created_ms
+  from feed_snapshots s
+  join users u on u.id = s.user_id and u.feed_revision = s.feed_revision`;
 
-/** One snapshot of the viewer by its id, or null when it does not exist or is another user's. */
+/** One current snapshot of the viewer by its id, or null when there is none or it is another user's. */
 export async function loadSnapshot(
   tx: Tx | Db,
   viewerId: string,
   id: string,
 ): Promise<FeedSnapshotRow | null> {
-  // index: feed_snapshots_pkey
+  // index: feed_snapshots_pkey; users_pkey
   const [row] = await tx.execute<SnapshotDbRow>(
-    sql`select ${SNAPSHOT_COLUMNS} from feed_snapshots
-        where id = ${id}::uuid and user_id = ${viewerId}::uuid`,
+    sql`${CURRENT_SNAPSHOTS} where s.id = ${id}::uuid and s.user_id = ${viewerId}::uuid`,
     'objects',
   );
   return row === undefined ? null : toRow(row);
 }
 
-/** The viewer's newest snapshot, or null when there is none. */
+/** The viewer's newest current snapshot, or null when there is none. */
 export async function newestSnapshot(tx: Tx, viewerId: string): Promise<FeedSnapshotRow | null> {
-  // index: feed_snapshots_user
+  // index: feed_snapshots_user; users_pkey
   const [row] = await tx.execute<SnapshotDbRow>(
-    sql`select ${SNAPSHOT_COLUMNS} from feed_snapshots
-        where user_id = ${viewerId}::uuid
-        order by id desc
+    sql`${CURRENT_SNAPSHOTS}
+        where s.user_id = ${viewerId}::uuid
+        order by s.id desc
         limit 1`,
     'objects',
   );
   return row === undefined ? null : toRow(row);
 }
 
-/** The DropContext of L-feed-drop for the viewer; servedKeys only for a continuation (L-feed-continuation). */
+/**
+ * The DropContext of L-feed-drop for the viewer; servedKeys only for a continuation
+ * (L-feed-continuation), from the snapshots of the revision it continues.
+ */
 export async function loadDropContext(
   tx: Tx,
   viewerId: string,
-  continuation: boolean,
+  continuedRevision: number | null,
   now: Date,
 ): Promise<DropLoad> {
   // index: feed_hides primary key
@@ -130,14 +143,15 @@ export async function loadDropContext(
     'objects',
   );
   let served: { item_key: string | null }[] = [];
-  if (continuation) {
+  if (continuedRevision !== null) {
     // The last 24 hours of reuse, as a primary-key range from the uuid floor.
     const floor = uuidFloor(new Date(now.getTime() - FEED_CONSTANTS.snapshotReuseHours * HOUR_MS));
     // index: feed_snapshots_user
     served = await tx.execute<{ item_key: string | null }>(
       sql`select distinct jsonb_array_elements(items) ->> 'key' as item_key
           from feed_snapshots
-          where user_id = ${viewerId}::uuid and id >= ${floor}::uuid`,
+          where user_id = ${viewerId}::uuid and id >= ${floor}::uuid
+            and feed_revision = ${continuedRevision}`,
       'objects',
     );
   }
@@ -170,7 +184,9 @@ async function loadAffinities(
 /**
  * Builds and stores one snapshot for the viewer (L-feed-snapshot-store). Returns null, and stores
  * nothing, when a continuation yields no item (PC3C-35); a first snapshot is stored even when
- * empty. Throws when buildFeed returns items that are not FeedSnapshotItem[].
+ * empty. Throws when buildFeed returns items that are not FeedSnapshotItem[]. A viewer whose
+ * feed_revision moves meanwhile gets no order made before that: a first snapshot is built again, a
+ * continuation is refused as expired, with the snapshot it continues.
  */
 export async function buildSnapshot(
   tx: Tx,
@@ -178,9 +194,12 @@ export async function buildSnapshot(
   opts: BuildSnapshotOptions,
   deps: FeedDeps,
 ): Promise<FeedSnapshotRow | null> {
-  const { now } = opts;
+  const { now, continuationOf } = opts;
   // 1. Arm.
   const ctx = await loadViewerContext(tx, viewer.id, now);
+  if (continuationOf !== null && continuationOf.feedRevision !== ctx.feedRevision) {
+    throw new ApiError('snapshot_expired');
+  }
   const cache = deps.modelCache.current();
   const { arm, modelVersion } = feedArm(viewer.id, ctx.personalize, cache.active);
   const ranker = arm === 'model' ? cache.ranker : null;
@@ -194,7 +213,12 @@ export async function buildSnapshot(
   );
 
   // 3. Candidates, the drop context and the user.
-  const drop = await loadDropContext(tx, viewer.id, opts.continuationOf !== null, now);
+  const drop = await loadDropContext(
+    tx,
+    viewer.id,
+    continuationOf === null ? null : ctx.feedRevision,
+    now,
+  );
   const servedOfficeIds = new Set<string>();
   for (const key of drop.servedKeys) {
     const officeId = officeIdOfItemKey(key);
@@ -225,19 +249,25 @@ export async function buildSnapshot(
   // 5. Stored shape: validated, then stored as built (D-424).
   StoredItemsSchema.parse(built);
 
-  // 6. Insert.
-  if (built.length === 0 && opts.continuationOf !== null) {
+  // 6. Insert, while the viewer's mark is still the one read first.
+  if (built.length === 0 && continuationOf !== null) {
     return null;
   }
   const [inserted] = await tx.execute<{ created_ms: number | string }>(
-    sql`insert into feed_snapshots (id, user_id, arm, model_version, log_features, items, created_at)
-        values (${id}::uuid, ${viewer.id}::uuid, ${arm}, ${modelVersion}, ${logFeatures},
-                ${JSON.stringify(built)}::jsonb, ${now.toISOString()}::timestamptz)
+    sql`insert into feed_snapshots
+          (id, user_id, arm, model_version, log_features, items, feed_revision, created_at)
+        select ${id}::uuid, u.id, ${arm}::text, ${modelVersion}::text, ${logFeatures}::boolean,
+               ${JSON.stringify(built)}::jsonb, u.feed_revision, ${now.toISOString()}::timestamptz
+        from users u
+        where u.id = ${viewer.id}::uuid and u.feed_revision = ${ctx.feedRevision}
         returning (extract(epoch from created_at) * 1000)::float8 as created_ms`,
     'objects',
   );
   if (inserted === undefined) {
-    throw new Error('The feed_snapshots insert returned no row.');
+    if (continuationOf !== null) {
+      throw new ApiError('snapshot_expired');
+    }
+    return buildSnapshot(tx, viewer, opts, deps);
   }
   return {
     id,
@@ -246,6 +276,7 @@ export async function buildSnapshot(
     modelVersion,
     logFeatures,
     items: built,
+    feedRevision: ctx.feedRevision,
     createdAt: new Date(Number(inserted.created_ms)),
   };
 }

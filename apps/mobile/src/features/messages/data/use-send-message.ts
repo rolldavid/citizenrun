@@ -12,7 +12,10 @@ import type { InfiniteData, MutationCache, QueryClient } from '@tanstack/react-q
 import { useCallback, useMemo } from 'react';
 
 import { isAppOnline } from '@/lib/app-activity';
+import { liveSocket } from '@/lib/realtime/live-thread';
+import { oweWhole, pageReads } from '@/lib/realtime/page-reads-holder';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { holdSession } from '@/lib/session-generation';
 import { storage } from '@/platform/storage';
 
@@ -111,8 +114,9 @@ function isSendMutation(mutation: AnyMutation): boolean {
 }
 
 /**
- * Puts a confirmed message into the first loaded page of its thread, keeping the server's order (id
- * descending), unless a loaded page already holds it. A thread with nothing cached stays absent. A
+ * Puts a confirmed message into the loaded page it belongs to, keeping the server's order (id
+ * descending), unless a loaded page already holds it. One older than everything loaded, a failed one
+ * sent again much later, comes with its page. A thread with nothing cached stays absent. A
  * read of the thread that is under way may have begun before the message was stored, and would take
  * it out again: it is put back when that read is done.
  */
@@ -132,24 +136,31 @@ export function insertConfirmedMessage(
 }
 
 function putMessage(client: QueryClient, conversationId: string, message: MessageView): void {
-  client.setQueryData<InfiniteData<MessagePage, string | undefined>>(
-    getListMessagesInfiniteQueryKey(conversationId),
-    (cached) => {
-      if (cached === undefined) return cached;
-      if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
-        return cached;
-      }
-      const [first, ...rest] = cached.pages;
-      if (first === undefined) return cached;
-      const items = [...first.items];
-      const at = items.findIndex((item) => item.id < message.id);
-      items.splice(at === -1 ? items.length : at, 0, message);
-      return { ...cached, pages: [{ ...first, items }, ...rest] };
-    },
-  );
+  const queryKey = getListMessagesInfiniteQueryKey(conversationId);
+  const query = client.getQueryCache().find({ queryKey, exact: true });
+  client.setQueryData<InfiniteData<MessagePage, string | undefined>>(queryKey, (cached) => {
+    if (cached === undefined) return cached;
+    if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
+      return cached;
+    }
+    // Before that code has loaded: at the top, until every page is read again.
+    const parts = pageReads();
+    const at = parts === null ? 0 : parts.pageAt(cached, message.id);
+    if (at === 0 && query !== undefined) {
+      // What came before it may not have been read yet.
+      if (parts === null) oweWhole(query);
+      else parts.noteInserted(query);
+    }
+    const pages = cached.pages.map((page, index) => {
+      if (index !== at) return page;
+      const items = [...page.items, message].sort((a, b) => (a.id < b.id ? 1 : -1));
+      return { ...page, items };
+    });
+    return at === -1 ? cached : { ...cached, pages };
+  });
 }
 
-/** Refetches every mounted conversation list (E-MSG-01, both boxes). */
+/** Refetches every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
 export function invalidateConversationLists(client: QueryClient): void {
   for (const queryKey of liveKeys.conversationLists()) {
     void client.invalidateQueries({ queryKey, refetchType: 'active' });
@@ -303,12 +314,12 @@ export function useSendMessage(conversationId: string): {
     (client, message, variables) => {
       const id = variables.conversationId ?? conversationId;
       insertConfirmedMessage(client, id, message);
-      // Its requestMessagesLeft and canSend change.
-      void client.invalidateQueries({
-        queryKey: liveKeys.conversation(id),
-        refetchType: 'active',
-      });
-      invalidateConversationLists(client);
+      // Its requestMessagesLeft and canSend change, and its row in the lists. While the socket is
+      // open the message's own event reads them.
+      if (!liveSocket.isOpen()) {
+        refreshConversation(client, id);
+        refreshConversationLists(client, id);
+      }
       storage.remove(`draft:message:${id}`);
       releaseLocalPhoto(message.id);
     },

@@ -32,6 +32,7 @@ const ALLOWED_DELETERS: Record<string, number> = {
 /** Every file that calls deleteMediaObjects, under apps/worker/src. */
 const MEDIA_DELETERS = [
   'jobs/account/delete.ts',
+  'jobs/account/export-attempts.ts',
   'jobs/account/export.ts',
   'jobs/cleanup/retention.ts',
   'jobs/cleanup/uploads-cleanup.ts',

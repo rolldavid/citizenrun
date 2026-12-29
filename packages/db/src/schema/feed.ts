@@ -32,6 +32,8 @@ export const feedSnapshots = pgTable(
     modelVersion: text('model_version'),
     logFeatures: boolean('log_features').notNull().default(false),
     items: jsonb('items').$type<FeedSnapshotItem[]>().notNull(),
+    /** users.feed_revision when the order was made; null, which matches none, from a version without it. */
+    feedRevision: integer('feed_revision'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

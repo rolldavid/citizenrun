@@ -43,9 +43,9 @@ export function filingTag(status: CandidacyView['status'], t: TFunction): string
   }
 }
 
-/** How many have filed for the election, or the unknown phrase over the same label. */
+/** How many filings for the election are on file, or the unknown phrase over the same label. */
 function filedSoFarFact(filedCount: number | null, t: TFunction, ctx: CardContext): FactModel {
-  const label = t('cards:fact.filedSoFar');
+  const label = t('cards:fact.filedSoFar', { count: filedCount ?? 2 });
   return filedCount === null
     ? { kind: 'phrase', phrase: t('common:notKnownYet'), label, dateLine: null }
     : countFact(filedCount, label, t, ctx);

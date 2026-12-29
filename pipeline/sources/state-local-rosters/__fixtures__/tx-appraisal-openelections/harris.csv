@@ -1,0 +1,61 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day,provisional
+Harris,1 - 1,"Judge, Court of Criminal Appeals",Place 3,REP,THOMAS SMITH,265,4,183,75,3
+Harris,1 - 1,"Judge, Court of Criminal Appeals",Place 3,DEM,OKEY ANYIAM,766,19,613,132,2
+Harris,1 - 1,"Judge, Court of Criminal Appeals",Place 3,LIB,MARK ASH,31,0,17,14,0
+Harris,1 - 1,"Judge, Court of Criminal Appeals",Place 3,,Under Votes,36,1,31,4,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 1",,,Kathy Blueford-Daniels,339,11,265,63,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 1",,,Beverly Barrett,357,6,273,75,3
+Harris,1 - 1,"HCAD, Director, At-Large, Place 1",,,Under Votes,402,7,306,87,2
+Harris,1 - 1,"HCAD, Director, At-Large, Place 1",,,Over Votes,0,0,0,0,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 2",,,Chris Ehlinger,255,10,195,50,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 2",,,Jourdyn Wilson,153,3,119,31,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 2",,,Claudio Gutierrez,286,5,229,51,1
+Harris,1 - 1,"HCAD, Director, At-Large, Place 2",,,Under Votes,404,6,301,93,4
+Harris,1 - 1,"HCAD, Director, At-Large, Place 2",,,Over Votes,0,0,0,0,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 3",,,Cris Moses,203,6,163,33,1
+Harris,1 - 1,"HCAD, Director, At-Large, Place 3",,,Ericka McCrutcheon,251,4,198,49,0
+Harris,1 - 1,"HCAD, Director, At-Large, Place 3",,,Jesus Nieto,222,7,163,51,1
+Harris,1 - 1,"HCAD, Director, At-Large, Place 3",,,Under Votes,422,7,320,92,3
+Harris,1 - 1,"HCAD, Director, At-Large, Place 3",,,Over Votes,0,0,0,0,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 1",,,Kathy Blueford-Daniels,806,14,626,165,1
+Harris,2 - 2,"HCAD, Director, At-Large, Place 1",,,Beverly Barrett,901,11,702,188,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 1",,,Under Votes,1022,23,733,263,3
+Harris,2 - 2,"HCAD, Director, At-Large, Place 1",,,Over Votes,0,0,0,0,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 2",,,Chris Ehlinger,549,10,436,103,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 2",,,Jourdyn Wilson,513,9,388,115,1
+Harris,2 - 2,"HCAD, Director, At-Large, Place 2",,,Claudio Gutierrez,620,5,484,130,1
+Harris,2 - 2,"HCAD, Director, At-Large, Place 2",,,Under Votes,1047,24,753,268,2
+Harris,2 - 2,"HCAD, Director, At-Large, Place 2",,,Over Votes,0,0,0,0,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 3",,,Cris Moses,424,7,329,88,0
+Harris,2 - 2,"HCAD, Director, At-Large, Place 3",,,Ericka McCrutcheon,637,9,488,139,1
+Harris,2 - 2,"HCAD, Director, At-Large, Place 3",,,Jesus Nieto,583,8,461,113,1
+Harris,2 - 2,"HCAD, Director, At-Large, Place 3",,,Under Votes,1085,24,783,276,2
+Harris,2 - 2,"HCAD, Director, At-Large, Place 3",,,Over Votes,0,0,0,0,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 1",,,Kathy Blueford-Daniels,837,38,675,124,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 1",,,Beverly Barrett,646,12,538,95,1
+Harris,3 - 1,"HCAD, Director, At-Large, Place 1",,,Under Votes,913,33,706,174,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 1",,,Over Votes,0,0,0,0,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 2",,,Chris Ehlinger,590,25,467,98,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 2",,,Jourdyn Wilson,279,9,235,34,1
+Harris,3 - 1,"HCAD, Director, At-Large, Place 2",,,Claudio Gutierrez,586,17,488,81,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 2",,,Under Votes,941,32,729,180,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 2",,,Over Votes,0,0,0,0,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 3",,,Cris Moses,579,21,483,74,1
+Harris,3 - 1,"HCAD, Director, At-Large, Place 3",,,Ericka McCrutcheon,501,18,409,74,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 3",,,Jesus Nieto,315,10,250,55,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 3",,,Under Votes,1001,34,777,190,0
+Harris,3 - 1,"HCAD, Director, At-Large, Place 3",,,Over Votes,0,0,0,0,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 1",,,Kathy Blueford-Daniels,495,16,408,70,1
+Harris,4 - 1,"HCAD, Director, At-Large, Place 1",,,Beverly Barrett,413,5,335,73,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 1",,,Under Votes,516,17,394,105,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 1",,,Over Votes,0,0,0,0,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 2",,,Chris Ehlinger,373,8,295,69,1
+Harris,4 - 1,"HCAD, Director, At-Large, Place 2",,,Jourdyn Wilson,164,5,126,33,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 2",,,Claudio Gutierrez,349,7,298,44,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 2",,,Under Votes,538,18,418,102,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 2",,,Over Votes,0,0,0,0,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 3",,,Cris Moses,334,8,274,51,1
+Harris,4 - 1,"HCAD, Director, At-Large, Place 3",,,Ericka McCrutcheon,336,8,267,61,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 3",,,Jesus Nieto,204,4,173,27,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 3",,,Under Votes,550,18,423,109,0
+Harris,4 - 1,"HCAD, Director, At-Large, Place 3",,,Over Votes,0,0,0,0,0

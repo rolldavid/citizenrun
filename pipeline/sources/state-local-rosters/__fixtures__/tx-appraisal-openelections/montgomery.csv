@@ -1,0 +1,53 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Montgomery,1,Registered Voters,,,,5255,,,
+Montgomery,1,Ballots Cast,,,,3148,,,
+Montgomery,1,U.S. Senate,,REP,Ken Paxton,1689,50,1353,286
+Montgomery,1,U.S. Senate,,DEM,James Talarico,1372,17,1155,200
+Montgomery,1,"MCAD District Board of Directors, Place 1",,,Dale Inman,1063,28,809,226
+Montgomery,1,"MCAD District Board of Directors, Place 1",,,Gary Beck,771,11,627,133
+Montgomery,1,"MCAD District Board of Directors, Place 1",,,Under Votes,715,31,533,151
+Montgomery,1,"MCAD District Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Montgomery,1,"MCAD District Board of Directors, Place 2",,,Frank S. Smith,945,30,734,181
+Montgomery,1,"MCAD District Board of Directors, Place 2",,,Creg Mixon,805,9,629,167
+Montgomery,1,"MCAD District Board of Directors, Place 2",,,Under Votes,799,31,606,162
+Montgomery,1,"MCAD District Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Montgomery,1,"MCAD District Board of Directors, Place 3",,,Sherry D. Tavel,1166,20,901,245
+Montgomery,1,"MCAD District Board of Directors, Place 3",,,Webb Melder,590,18,466,106
+Montgomery,1,"MCAD District Board of Directors, Place 3",,,Under Votes,793,32,602,159
+Montgomery,1,"MCAD District Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Montgomery,2,"MCAD District Board of Directors, Place 1",,,Dale Inman,942,31,642,269
+Montgomery,2,"MCAD District Board of Directors, Place 1",,,Gary Beck,725,18,511,196
+Montgomery,2,"MCAD District Board of Directors, Place 1",,,Under Votes,577,28,366,183
+Montgomery,2,"MCAD District Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Montgomery,2,"MCAD District Board of Directors, Place 2",,,Frank S. Smith,826,29,561,236
+Montgomery,2,"MCAD District Board of Directors, Place 2",,,Creg Mixon,773,19,538,216
+Montgomery,2,"MCAD District Board of Directors, Place 2",,,Under Votes,645,29,420,196
+Montgomery,2,"MCAD District Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Montgomery,2,"MCAD District Board of Directors, Place 3",,,Sherry D. Tavel,1036,31,706,299
+Montgomery,2,"MCAD District Board of Directors, Place 3",,,Webb Melder,586,20,412,154
+Montgomery,2,"MCAD District Board of Directors, Place 3",,,Under Votes,622,26,401,195
+Montgomery,2,"MCAD District Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Montgomery,3,"MCAD District Board of Directors, Place 1",,,Dale Inman,1270,22,919,329
+Montgomery,3,"MCAD District Board of Directors, Place 1",,,Gary Beck,844,20,646,178
+Montgomery,3,"MCAD District Board of Directors, Place 1",,,Under Votes,914,46,645,223
+Montgomery,3,"MCAD District Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Montgomery,3,"MCAD District Board of Directors, Place 2",,,Frank S. Smith,1098,27,803,268
+Montgomery,3,"MCAD District Board of Directors, Place 2",,,Creg Mixon,958,14,718,226
+Montgomery,3,"MCAD District Board of Directors, Place 2",,,Under Votes,972,47,689,236
+Montgomery,3,"MCAD District Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Montgomery,3,"MCAD District Board of Directors, Place 3",,,Sherry D. Tavel,1445,29,1069,347
+Montgomery,3,"MCAD District Board of Directors, Place 3",,,Webb Melder,602,14,444,144
+Montgomery,3,"MCAD District Board of Directors, Place 3",,,Under Votes,981,45,697,239
+Montgomery,3,"MCAD District Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Montgomery,4,"MCAD District Board of Directors, Place 1",,,Dale Inman,347,22,226,99
+Montgomery,4,"MCAD District Board of Directors, Place 1",,,Gary Beck,328,19,224,85
+Montgomery,4,"MCAD District Board of Directors, Place 1",,,Under Votes,350,33,225,92
+Montgomery,4,"MCAD District Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Montgomery,4,"MCAD District Board of Directors, Place 2",,,Frank S. Smith,395,20,255,120
+Montgomery,4,"MCAD District Board of Directors, Place 2",,,Creg Mixon,243,17,169,57
+Montgomery,4,"MCAD District Board of Directors, Place 2",,,Under Votes,387,37,251,99
+Montgomery,4,"MCAD District Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Montgomery,4,"MCAD District Board of Directors, Place 3",,,Sherry D. Tavel,403,31,262,110
+Montgomery,4,"MCAD District Board of Directors, Place 3",,,Webb Melder,232,8,157,67
+Montgomery,4,"MCAD District Board of Directors, Place 3",,,Under Votes,390,35,256,99
+Montgomery,4,"MCAD District Board of Directors, Place 3",,,Over Votes,0,0,0,0

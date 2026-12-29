@@ -728,9 +728,54 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the writer sends revision 38 and the loader reads up to 42', () => {
+  describe('no_date', () => {
+    const base = ROW_FIXTURES.offices;
+    const law = {
+      source_url: 'https://example.test/fixture-law',
+      quote: 'The annual meeting is held in January or February.',
+      confidence: 'medium',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      rule_citation: 'Fixture Code 1-1',
+    };
+    const officeWith = (noDate: unknown, proof: unknown = law) => ({
+      ...base,
+      placeholder: false,
+      no_date: noDate,
+      field_meta: { ...base.field_meta, ...(proof === null ? {} : { no_date: proof }) },
+    });
+    const set = { reason: 'set_locally', from: null, to: null };
+    const window = { reason: 'window', from: '01-01', to: '02-29' };
+
+    it('takes each reason with its proof, and a row without the field', () => {
+      expect(passes('offices', officeWith(set))).toBe(true);
+      expect(passes('offices', officeWith(window))).toBe(true);
+      expect(passes('offices', officeWith({ ...set, reason: 'year_unknown' }))).toBe(true);
+      const result = { ...law, quote: null, confidence: 'low' };
+      expect(passes('offices', officeWith({ ...set, reason: 'part_unknown' }, result))).toBe(true);
+      expect(passes('offices', officeWith(null, null))).toBe(true);
+      expect('no_date' in base).toBe(false);
+      expect(passes('offices', base)).toBe(true);
+    });
+
+    it.each([
+      ['a reason with no proof', officeWith(set, null)],
+      ['a law without its words', officeWith(set, { ...law, quote: null, confidence: 'low' })],
+      ['the names of winners', officeWith({ ...set, reason: 'part_unknown' })],
+      ['a proof of no reason', officeWith(null)],
+      ['a word of its own', officeWith({ ...set, reason: 'cancelled' })],
+      ['a window without its last day', officeWith({ ...window, to: null })],
+      ['a window that ends before it begins', officeWith({ ...window, from: '03-01' })],
+      ['a day no year has', officeWith({ ...window, to: '02-30' })],
+      ['days beside another reason', officeWith({ ...window, reason: 'set_locally' })],
+      ['a placeholder', { ...officeWith(set), placeholder: true }],
+    ])('refuses %s', (_name, row) => {
+      expect(passes('offices', row)).toBe(false);
+    });
+  });
+
+  it('the writer sends revision 38 and the loader reads up to 43', () => {
     expect(BUNDLE_SCHEMA_REVISION).toBe(38);
-    expect(LOADER_SCHEMA_REVISION).toBe(42);
+    expect(LOADER_SCHEMA_REVISION).toBe(43);
   });
 
   it('a budget_basis says what a budget is, and stands only beside one', () => {

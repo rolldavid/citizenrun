@@ -92,6 +92,7 @@ function result(
     winnerVotes,
     marginVotes,
     contested,
+    hadOpponent: contested,
     certified: true,
     sourceUrl: `https://example.test/fixture-result-${electionDate}`,
     checkedAt: CHECKED_AT,

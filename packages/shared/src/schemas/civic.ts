@@ -21,6 +21,7 @@ import {
   PAST_TERM_CHOSEN,
   PERSON_FACT_KINDS,
 } from '../constants/people-over-time.ts';
+import { NO_DATE_REASONS } from '../constants/no-date.ts';
 import { UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
@@ -35,7 +36,12 @@ import {
   sourcedSchema,
 } from './common.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
-import { RaceOutsideMoneySchema, TrackRecordFundingSchema } from './race-money.ts';
+import {
+  RaceCampaignsSchema,
+  RaceOutsideMoneySchema,
+  SeatCampaignsSchema,
+  TrackRecordFundingSchema,
+} from './race-money.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
@@ -599,8 +605,13 @@ export const OfficeLastResultSchema = z
     marginVotes: nullableInt,
     /** 100 x marginVotes / totalVotes to one decimal (L-rounding); null when either is null or totalVotes is 0. */
     marginPoints: z.number().nullable(),
-    /** False: the winner ran unopposed. */
+    /**
+     * False: no other candidate is listed. What is said of it is soleRunOf's. Null as well where the row
+     * says so and names nobody who stood.
+     */
     contested: z.boolean().nullable(),
+    /** Whether the votes, or a law, bear out that nobody else ran (nobodyElseRan); false wherever `contested` is not false. */
+    nobodyElseRan: z.boolean(),
     /** False renders "unofficial" (D-322). */
     certified: z.boolean(),
     sourceUrl: nullableText,
@@ -707,6 +718,8 @@ export const OfficeWinLineSchema = z
         z.object({
           kind: z.literal('unopposed'),
           year: z.number().int(),
+          /** False where votes went to names not listed: then only that no other candidate is listed is known. */
+          nobodyElseRan: z.boolean(),
           certified: z.boolean(),
         }),
         z.object({
@@ -1231,6 +1244,9 @@ export const WinBenchmarkSchema = z
     /** null when the sample is under five. */
     medianReceiptsCents: nullableInt,
     sample: z.number().int().min(0),
+    /** What the winners spent in the middle, and how many of them it is of; null under five. An older answer sends neither. */
+    medianSpentCents: nullableInt,
+    spentSample: nullableInt,
     /** The cycles read, newest first. */
     cycles: z.array(z.number().int()),
     groupLevel: z.enum(['state', 'national']),
@@ -1733,6 +1749,19 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .min(1)
     .nullable(),
   /**
+   * Why the office has no date for its next election (T-offices `no_date`), with the law or the source
+   * that proves it in `fieldMeta`; `from` and `to` ('MM-DD') are set for a window alone. Null where
+   * nothing proves a reason, and always beside an election that is ahead.
+   */
+  noDate: z
+    .object({
+      /** A later version may send a reason this list does not have. */
+      reason: z.enum(NO_DATE_REASONS),
+      from: nullableText,
+      to: nullableText,
+    })
+    .nullable(),
+  /**
    * The winners of the office's newest certified general who do not hold it yet (L-incoming-winners,
    * D-1134), in the order of the result; null when there are none. `earlier` has the winners of the
    * same vote's days before that one, the newest first, each with its own page: the seats of a board
@@ -1799,6 +1828,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   candidatesCount: z.number().int().min(0),
   /** Outside spending in the race, of everyone in it, in the candidate list's order (D-1117). */
   raceOutside: RaceOutsideMoneySchema,
+  /**
+   * What everyone in the race raised, spent and had left, in the candidate list's order. An older
+   * answer sends neither this nor the next.
+   */
+  raceCampaigns: RaceCampaignsSchema,
+  /** The money of the winner and the runner-up in the last races of the seat. */
+  seatCampaigns: SeatCampaignsSchema,
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
   /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */
@@ -1837,6 +1873,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     partySelection: FieldMetaSchema.optional(),
     electorateCount: FieldMetaSchema.optional(),
     filingDeadline: FieldMetaSchema.optional(),
+    noDate: FieldMetaSchema.optional(),
   }),
 }).meta({ id: 'OfficeDetail' });
 

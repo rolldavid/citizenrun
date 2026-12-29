@@ -19,34 +19,22 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to: null
-        title: '{jurisdiction} Board of County Commissioners'
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
-          arrangement: 'at_large'
-          count:
+          arrangement: 'by_district'
+          count: null
+          district_count:
             value: 3
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-701/'
             quote: '31-701. Constitution of board. Each county must have a board of county commissioners consisting of three (3) members.'
             citation: 'Idaho Code § 31-701'
-          district_count: null
-          label_pattern: null
+          label_pattern: 'District {n}'
         body_size:
           value: 3
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-701/'
           quote: '31-701. Constitution of board. Each county must have a board of county commissioners consisting of three (3) members.'
           citation: 'Idaho Code § 31-701'
-        stagger:
-          - group: 'A'
-            seats: 1
-            every: 2
-            first: 2022
-          - group: 'B'
-            seats: 1
-            every: 4
-            first: 2022
-          - group: 'C'
-            seats: 1
-            every: 4
-            first: 2024
+        stagger: []
         term_years: null
         term_limit_terms: null
         term_start:

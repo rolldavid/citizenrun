@@ -8,7 +8,7 @@ import {
   formatNumber,
   issuesOnFile,
   leanLabel,
-  nobodyElseRan,
+  lastRacesBearOut,
   partyLabel,
   resultPeople,
   resultSeatOf,
@@ -17,6 +17,7 @@ import {
   wholePercentBp,
   voteKindText,
   openSeatCertainty,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -444,8 +445,6 @@ export function presentResultPeople(
   if (noVoteOf(result) !== null) {
     // The sheet says over its sources why there are no votes.
     note = null;
-  } else if (gap === 'no_votes' && nobodyElseRan(result)) {
-    note = t('office:results.uncontested');
   } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
   } else if (people.length === 1 && result.contested === true) {
@@ -572,10 +571,11 @@ export function presentResults(
       if (result.kind === 'retention') {
         marginCell = kept === null ? UNKNOWN : whole(kept, DEPTH_TEST_IDS.officeResultRetention);
       } else {
+        const sole = soleRunOf(result);
         marginCell =
-          result.contested === false
+          sole !== null
             ? words(
-                nobodyElseRan(result)
+                sole === 'nobody_else'
                   ? t('office:results.uncontested')
                   : t('office:results.noneListed'),
               )
@@ -804,13 +804,18 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
       };
     }
     case 'uncontested': {
+      const alone = lastRacesBearOut(office.results);
       let sentence: string | null = null;
       if (known === 0) {
         sentence = t('office:ease.input.uncontestedNone');
       } else if (known === 0.5) {
-        sentence = t('office:ease.input.uncontestedOne');
+        sentence = alone
+          ? t('office:ease.input.uncontestedOne')
+          : t('office:ease.input.uncontestedOneNoneListed');
       } else if (known === 1) {
-        sentence = t('office:ease.input.uncontestedBoth');
+        sentence = alone
+          ? t('office:ease.input.uncontestedBoth')
+          : t('office:ease.input.uncontestedBothNoneListed');
       }
       return { sentence, unknownLabel: t('office:ease.input.uncontestedUnknown') };
     }

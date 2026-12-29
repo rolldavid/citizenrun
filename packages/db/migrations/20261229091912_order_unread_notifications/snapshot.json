@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e5c9d9a9-d65a-4494-b89c-d97399748820",
+  "prevIds": [
+    "af9d1bad-6db9-4da0-995e-10300dfcee5b"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_unread"
+      ],
+      "writes": [
+        "s|idx|public.notifications_unread",
+        "n|idx|public.notifications_unread",
+        "e|idx|public.notifications_unread",
+        "n|rel|public.notifications_unread"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.user_id",
+        "n|col|public.notifications.id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "aefbd9d2fa06035b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"notifications_unread\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}
