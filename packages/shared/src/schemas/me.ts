@@ -568,6 +568,18 @@ export const ExportFileSchema = z
         updatedAt: InstantSchema,
       }),
     ),
+    // The rooms the user is or was in, without a word on anybody else in them.
+    rooms: z.array(
+      z.strictObject({
+        kind: z.enum(['discussion', 'group']),
+        /** Null for a room that is hidden or whose record has no page. */
+        title: z.string().nullable(),
+        role: z.enum(['owner', 'admin', 'member']),
+        joinedAt: InstantSchema,
+        leftAt: InstantSchema.nullable(),
+        muted: z.boolean(),
+      }),
+    ),
   })
   .meta({ id: 'ExportFile' });
 

@@ -35,6 +35,7 @@ const NO_FEATURE_ROWS: FeatureSections = {
   recordReportsFiled: [],
   repliesWritten: [],
   conversations: [],
+  rooms: [],
 };
 
 function testKeys(): KeyRing {

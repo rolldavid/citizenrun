@@ -72,6 +72,9 @@ export const JOB_NAMES = [
   'record-notices.send',
   // D-1087
   'places.overlaps',
+  // The rooms
+  'rooms.sweep-joins',
+  'rooms.reconcile',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -140,6 +143,8 @@ export const JOB_POLICIES = {
   'records.load': 'singleton',
   'record-notices.send': 'singleton',
   'places.overlaps': 'stately',
+  'rooms.sweep-joins': 'stately',
+  'rooms.reconcile': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -624,6 +629,8 @@ export const JOB_PAYLOADS = {
         .nullable(), // body_go_live only
     })
     .strict(),
+  'rooms.sweep-joins': Empty,
+  'rooms.reconcile': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;
