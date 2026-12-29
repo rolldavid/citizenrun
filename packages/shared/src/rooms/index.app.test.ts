@@ -8,7 +8,13 @@ describe('the entry of the chats', () => {
     const everywhere = new Set(Object.keys(root));
     const chats = Object.keys(rooms);
     expect(chats).toContain('WsRoomFrameSchema');
-    for (const name of [...chats, 'groupIdOf', 'newDiscussionId', 'OsEventSchema']) {
+    for (const name of [
+      ...chats,
+      'groupIdOf',
+      'newDiscussionId',
+      'OsEventSchema',
+      'DiscussionStateSchema',
+    ]) {
       expect(everywhere.has(name), name).toBe(false);
     }
     // The server makes the ids.

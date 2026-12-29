@@ -73,6 +73,7 @@ export type {
 } from './schemas/explore.ts';
 export * from './schemas/geo.ts';
 export * from './schemas/users.ts';
+export type * from './schemas/follow-user.ts';
 // The candidate journey reads a help offer's shape; the app calls the help endpoints through the client.
 export type { HelpOfferView } from './schemas/help.ts';
 export * from './schemas/run.ts';

@@ -1,4 +1,4 @@
-import { follows } from '@citizenrun/db';
+import { follows, roomMembers } from '@citizenrun/db';
 import {
   insertBlock,
   insertFollow,
@@ -367,19 +367,55 @@ describe('POST /v1/users/:id/follow', () => {
       targetId: person.id,
     });
     const first = await member();
-    expect(await (await follow(target.id, { auth: first.auth })).json()).toEqual({
+    expect(await (await follow(target.id, { auth: first.auth })).json()).toMatchObject({
       following: true,
       followerCount: 2,
     });
     // A follower of the person already counts once.
-    expect(await (await follow(target.id, { auth: personFan.auth })).json()).toEqual({
+    expect(await (await follow(target.id, { auth: personFan.auth })).json()).toMatchObject({
       following: true,
       followerCount: 2,
     });
     const third = await member();
-    expect(await (await follow(target.id, { auth: third.auth })).json()).toEqual({
+    expect(await (await follow(target.id, { auth: third.auth })).json()).toMatchObject({
       following: true,
       followerCount: 3,
     });
+  });
+
+  it('a follow of the owner of a candidate page adds the discussion of that person', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member();
+    const owner = await member();
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    const answer = FollowUserResponseSchema.parse(
+      await (await follow(owner.id, { auth: viewer.auth })).json(),
+    );
+    expect(answer.chat).toMatchObject({ state: 'joined' });
+    const mine = db.select().from(roomMembers).where(eq(roomMembers.userId, viewer.id));
+    const [membership] = await mine;
+    expect(membership).toMatchObject({
+      roomId: answer.chat?.roomId,
+      status: 'active',
+      entry: 'follow',
+      viaSubjectId: person.id,
+    });
+    // Once left, no follow brings it back, neither of the account nor of the page.
+    const left = await testApp.request.post(`/v1/rooms/${answer.chat?.roomId ?? ''}/leave`, {
+      auth: viewer.auth,
+      body: { epoch: 1 },
+    });
+    expect(left.status).toBe(200);
+    const again = FollowUserResponseSchema.parse(
+      await (await follow(owner.id, { auth: viewer.auth })).json(),
+    );
+    expect(again.chat?.state).toBe('left');
+    expect((await mine)[0]?.status).toBe('left');
+  });
+
+  it('a follow of any other account says nothing of a chat', async () => {
+    const answer = await follow((await member()).id, { auth: (await member()).auth });
+    expect(await answer.json()).toEqual({ following: true, followerCount: 1 });
+    expect(await testApp.deps.db.select().from(roomMembers)).toEqual([]);
   });
 });

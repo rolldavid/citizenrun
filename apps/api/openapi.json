@@ -6147,6 +6147,9 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "chat": {
+            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
@@ -25660,6 +25663,9 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "chat": {
+            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
