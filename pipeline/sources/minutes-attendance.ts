@@ -11,7 +11,7 @@ import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import type { RunContext } from '../lib/runner.ts';
-import type { MinutesBodySeed } from '../records/minutes-index.ts';
+import type { JanuaryOrgLinkMatch, MinutesBodySeed } from '../records/minutes-index.ts';
 import { isMinutesDeniedHost } from '../records/minutes-policy.ts';
 import { ocrSuspect } from '../records/minutes-validity.ts';
 import {
@@ -787,14 +787,18 @@ export function attendanceTextHasPii(text: string): boolean {
 }
 
 const ATTENDANCE_START_RE =
-  /\b(?:roll\s+call|members?\s+present|council\s*members?\s+present|commissioners?\s+present|supervisors?\s+present|trustees?\s+present|alder(?:men|persons?)\s+present|select(?:men|persons?)\s+present|board\s+members?\s+present|directors?\s+present|attendance|present\s*:|those\s+present|in\s+attendance|quorum\s+(?:present|established)|call\s+to\s+order)\b/iu;
+  /\b(?:roll\s+call|members?\s+present|council\s*members?\s+present|commissioners?\s+present|supervisors?\s+present|trustees?\s+present|alder(?:men|persons?)\s+present|select(?:men|persons?)\s+present|board\s+members?\s+present|directors?\s+present|attendance|present\s*:|those\s+present|in\s+attendance|quorum\s+(?:present|established)|call\s+to\s+order|oaths?\s+of\s+office|swearing[-\s]in)\b/iu;
+
+const GUEST_OR_STAFF_SUBSECTION_RE =
+  /^\s*(?:also\s+present|others?\s+present|staff\s+(?:members?\s+)?present|guests?\s*(?:present)?|visitors?\s*(?:present)?|public\s+present|audience\s+present|residents?\s+present|non[-\s]?voting\s+(?:members?|staff))\s*[:–—-]/iu;
 
 const ATTENDANCE_STOP_RE =
   /^\s*(?:\d+\.?\s+)?(?:public\s+comment|citizens?\s+to\s+be\s+heard|open\s+forum|public\s+hearing|approval\s+of\s+(?:the\s+)?(?:agenda|minutes)|consent\s+agenda|old\s+business|unfinished\s+business|new\s+business|reports?\s+of\s+officers|committee\s+reports|correspondence|executive\s+session|closed\s+session|adjournment)\b/iu;
 
 /**
  * Locates and slices the roll-call / members-present block from raw minutes text, scrubbing inline
- * contact PII and rejecting scanned/garbled OCR text.
+ * contact PII, stripping guest/staff subsections (`Also Present:`, `Guests:`, `Staff Present:`),
+ * and rejecting scanned/garbled OCR text.
  */
 export function extractAttendanceBlock(minutesText: string): {
   readonly block: string | null;
@@ -815,9 +819,22 @@ export function extractAttendanceBlock(minutesText: string): {
   const from = Math.max(0, startIndex - 5);
   const kept: string[] = [];
   let charCount = 0;
+  let skippingStaffOrGuests = false;
   for (let i = from; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
     if (i > startIndex + 1 && ATTENDANCE_STOP_RE.test(line)) break;
+    if (i >= startIndex && GUEST_OR_STAFF_SUBSECTION_RE.test(line)) {
+      skippingStaffOrGuests = true;
+      continue;
+    }
+    if (skippingStaffOrGuests) {
+      // Resume only if a new explicit board-member roll-call label appears (e.g. "Absent:").
+      if (/^\s*(?:members?\s+absent|absent\s*:|excused\s*:)/iu.test(line)) {
+        skippingStaffOrGuests = false;
+      } else {
+        continue;
+      }
+    }
     if (charCount + line.length + 1 > ATTENDANCE_BLOCK_MAX_CHARS) break;
     kept.push(line);
     charCount += line.length + 1;
@@ -1753,4 +1770,35 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
       piiStripped,
     },
   };
+}
+
+/**
+ * Converts discovered January organizational-meeting minutes matches into `MinutesBodySeed`
+ * entries ready for `mergeSeededMinutesBodies` and attendance extraction. Strictly ignores agenda
+ * links (signals only) and denied hosts.
+ */
+export function januaryOrgMinutesLinksToSeeds(input: {
+  readonly state: string;
+  readonly jurisdictionKey: string;
+  readonly unitName: string;
+  readonly unitKind: DirectoryUnitKind | null;
+  readonly bodyName: string;
+  readonly matches: readonly JanuaryOrgLinkMatch[];
+}): readonly MinutesBodySeed[] {
+  const minutesOnly = input.matches.filter((m) => m.kind === 'minutes');
+  const first = minutesOnly[0];
+  if (first === undefined) return [];
+  const host = hostOfUrl(first.url);
+  if (host === null || isMinutesDeniedHost(host)) return [];
+  return [
+    {
+      jurisdictionKey: input.jurisdictionKey,
+      unitName: input.unitName,
+      state: input.state.trim().toUpperCase(),
+      officeTypeIds: inferMinutesOfficeTypeIds(input.bodyName, input.unitKind),
+      minutesUrl: first.url,
+      officialHosts: [host],
+      bodyName: `${input.unitName} ${input.bodyName}`.slice(0, 300),
+    },
+  ];
 }

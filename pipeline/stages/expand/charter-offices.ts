@@ -335,12 +335,37 @@ function uniqueVerifiedFact(
   return first;
 }
 
+/** Rule citation tag emitted when a single full official roster matches a gap-of-two `legal_sizes` value. */
+export const LEGAL_SIZES_ROSTER_CITATION = 'legal_sizes_roster_match';
+
+/**
+ * True when a template's statutory `legal_sizes` lists at least two allowed board sizes and every
+ * adjacent pair leaves a gap of at least two (e.g. `[5, 7]` or `[3, 5, 7, 9]`), so a single
+ * vacancy cannot land on another allowed size.
+ */
+export function hasLegalSizeGapOfTwo(legalSizes: readonly number[] | undefined | null): boolean {
+  if (!legalSizes || legalSizes.length < 2) return false;
+  const sorted = [...legalSizes].sort((a, b) => a - b);
+  for (let i = 0; i < sorted.length; i += 1) {
+    const val = sorted[i];
+    if (val === undefined || !Number.isInteger(val) || val < 1) return false;
+    if (i > 0) {
+      const prev = sorted[i - 1];
+      if (prev === undefined || val - prev < 2) return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Graduates still-`placeholder: true` governing-body offices (`city-council`, `county-commission`,
  * `township-board`, `school-board`, and elected special-district boards) whose official body page
- * (from `s09-local` facts) states a single, unambiguous, quote-verified `body_size` (and optional
- * `term_years`). School and special-district boards graduate only when proven elected and never
- * when appointed. Never overrides a non-placeholder office or guesses on conflicting facts. Pure.
+ * or statutory legal-size roster match (from `s09-local` facts) states a single, unambiguous,
+ * quote-verified `body_size` (and optional `term_years`). School and special-district boards
+ * graduate only when proven elected and never when appointed. When a fact is inferred from a full
+ * roster count (`legal_sizes_roster_match`), enforces that the office's template `legal_sizes` has
+ * a gap of at least two and explicitly allows that size. Never overrides a non-placeholder office
+ * or guesses on conflicting facts. Pure.
  */
 export function applyBodyPagePlaceholders(input: {
   readonly facts: readonly Fact[];
@@ -378,11 +403,22 @@ export function applyBodyPagePlaceholders(input: {
     }
     const officeFacts = byOffice.get(office.slug);
     if (officeFacts === undefined) return office;
-    if (!isProvenElectedBoard(office, refBySlug.get(office.slug), officeFacts)) {
+    const officeRef = refBySlug.get(office.slug);
+    if (!isProvenElectedBoard(office, officeRef, officeFacts)) {
       return office;
     }
+    const eligibleSizeFacts = officeFacts.filter((fact) => {
+      if (fact.field !== 'body_size') return true;
+      if (fact.evidence.rule_citation !== LEGAL_SIZES_ROSTER_CITATION) return true;
+      const legalSizes = officeRef?.legal_sizes;
+      return (
+        typeof fact.value === 'number' &&
+        hasLegalSizeGapOfTwo(legalSizes) &&
+        legalSizes?.includes(fact.value) === true
+      );
+    });
     const size = uniqueVerifiedFact(
-      officeFacts,
+      eligibleSizeFacts,
       'body_size',
       (n) =>
         Number.isInteger(n) &&

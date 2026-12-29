@@ -308,8 +308,10 @@ import {
 import {
   MUNIBIT_DIRECTORY_KEY,
   isNyDec31RolloverBlocked,
+  isWiApr20RolloverBlocked,
   munibitOfficeTitle,
 } from '../sources/munibit-directory.ts';
+import { LEGAL_SIZES_ROSTER_CITATION, hasLegalSizeGapOfTwo } from './expand/charter-offices.ts';
 import { CA_ROSTER } from '../sources/state-local-rosters/ca.ts';
 import {
   NJ_DOS_COUNTY_CLERKS,
@@ -2972,6 +2974,31 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
+/**
+ * Supplemental / fallback-only directory keys (such as surety bond filings, prior-year audit
+ * schedules, Texas TCEQ/county tax lists, or partial election-winner/vacancy lists that name only
+ * a subset of seats): they never overwrite higher-priority whole-board lists and never infer a
+ * board's total seat count.
+ */
+const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
+  'in-gateway-bonds',
+  'in-audit-officials',
+  'vt-sos-town-meetings',
+  'ca-ceda-2024-winners',
+  'mn-town-results',
+  'sd-vacancy-notices',
+  'az-maricopa-newly-elected-boards',
+  'ny-fire-district-winners-2026',
+  'ma-town-boards',
+  TX_TCEQ_WATER_REPORTS.key,
+  TX_WILLIAMSON_DISTRICTS.key,
+  TX_DALLAS_TAX_DISTRICTS.key,
+  TX_MONTGOMERY_TAX_DISTRICTS.key,
+  'va-election-winners',
+  AR_COUNTY_UNOPPOSED_NOTICES.key,
+  KS_IKE_LAB_COUNTY_OFFICERS.key,
+]);
+
 /** True while the printed end year of the row's term is not over. */
 const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): boolean =>
   row.term_end !== null && row.term_end.slice(0, 4) >= today.slice(0, 4);
@@ -4575,16 +4602,24 @@ export function placeDirectoryRows(input: {
       }
     }
     if (
-      unit?.state === 'NY' &&
-      isNyDec31RolloverBlocked({
-        state: unit.state,
-        officeTitle: row.office_title,
-        officeTypeId: unitOffices.find((o) => o.slug === placement.slug)?.officeTypeId ?? null,
-        readOn: row.read_on,
-        today: input.today,
-        termEnd: row.term_end,
-        hasCertifiedElectionResult: row.directory === 'ny-fire-district-winners-2026',
-      })
+      (unit?.state === 'NY' &&
+        isNyDec31RolloverBlocked({
+          state: unit.state,
+          officeTitle: row.office_title,
+          officeTypeId: unitOffices.find((o) => o.slug === placement.slug)?.officeTypeId ?? null,
+          readOn: row.read_on,
+          today: input.today,
+          termEnd: row.term_end,
+          hasCertifiedElectionResult: row.directory === 'ny-fire-district-winners-2026',
+        })) ||
+      (unit?.state === 'WI' &&
+        row.directory === MUNIBIT_DIRECTORY_KEY &&
+        isWiApr20RolloverBlocked({
+          state: unit.state,
+          readOn: row.read_on,
+          today: input.today,
+          termEnd: row.term_end,
+        }))
     ) {
       dropTermOver();
       continue;
@@ -4808,6 +4843,135 @@ export function placeDirectoryRows(input: {
       });
     }
   }
+  // Statutory legal-size inference from one full official list: when an unsized governing-body
+  // office has template `legal_sizes` with a gap of at least two (e.g. `[5, 7]` for Arkansas
+  // school boards under Ark. Code § 6-13-608), and one official roster list (never a candidate
+  // filer list or fallback-only notice) names exactly an allowed number of distinct voting members
+  // (excluding superintendents, students, clerks, and staff), emit a verified `body_size` fact.
+  // Any count not in `legal_sizes` (such as an even number with a missing member, e.g. 4 or 6) or
+  // any conflict across official lists is held without writing a size.
+  if (input.refs !== undefined && input.refs.length > 0 && holdings.length > 0) {
+    const NON_ROSTER_SIZE_DIRECTORY_RE =
+      /\b(?:filer|filers|filing|filings|candidate|candidates|ballot|notice|notices|unopposed|orestar|ethics|pdc|committee|party|precinct)\b/iu;
+    const NON_VOTING_BOARD_STAFF_RE =
+      /\b(?:superintendent|asst\.?\s+superintendent|assistant\s+superintendent|student\s+(?:member|rep(?:resentative)?|trustee|liaison)|(?:district|board|town|city|village|county|municipal|deputy|assistant)\s+clerk|^clerk(?:\s*[-/]\s*treasurer)?$|recording\s+secretary|business\s+manager|attorney|solicitor|counsel|ex[-\s]?officio|non[-\s]?voting)\b/iu;
+
+    const refBySlug = new Map(input.refs.map((ref) => [ref.slug, ref]));
+    const listsByOffice = new Map<
+      string,
+      Map<
+        string,
+        {
+          readonly directory: string;
+          readonly sourceUrl: string;
+          readonly checkedAt: string;
+          readonly members: Set<string>;
+        }
+      >
+    >();
+
+    for (const holding of holdings) {
+      if (holding.kind !== 'directory' || holding.directory === undefined) continue;
+      if (FALLBACK_ONLY_DIRECTORIES.has(holding.directory)) continue;
+      if (NON_ROSTER_SIZE_DIRECTORY_RE.test(holding.directory)) continue;
+      const ref = refBySlug.get(holding.officeKey);
+      if (ref === undefined || !hasLegalSizeGapOfTwo(ref.legal_sizes)) continue;
+      const rec = input.records?.get(holding.officeKey);
+      const unsized =
+        rec?.placeholder === true ||
+        rec?.seat_count_known === false ||
+        ref.seat_count_known === false ||
+        ref.body_size === null;
+      if (!unsized) continue;
+      if (
+        (holding.officeTitle !== undefined &&
+          NON_VOTING_BOARD_STAFF_RE.test(holding.officeTitle)) ||
+        (holding.role !== undefined && NON_VOTING_BOARD_STAFF_RE.test(holding.role))
+      ) {
+        continue;
+      }
+
+      const personId = nameKey(holding.first, holding.last) ?? holding.name.trim().toLowerCase();
+      if (personId === '') continue;
+
+      const sourceUrl = holding.proof.source_url;
+      if (sourceUrl === null) continue;
+      let byList = listsByOffice.get(holding.officeKey);
+      if (byList === undefined) {
+        byList = new Map();
+        listsByOffice.set(holding.officeKey, byList);
+      }
+      const listKey = `${holding.directory}|${sourceUrl}`;
+      let bucket = byList.get(listKey);
+      if (bucket === undefined) {
+        bucket = {
+          directory: holding.directory,
+          sourceUrl,
+          checkedAt: holding.proof.checked_at,
+          members: new Set(),
+        };
+        byList.set(listKey, bucket);
+      }
+      bucket.members.add(personId);
+    }
+
+    for (const [officeSlug, byList] of listsByOffice) {
+      const ref = refBySlug.get(officeSlug);
+      const legalSizes = ref?.legal_sizes;
+      if (ref === undefined || legalSizes === undefined || !hasLegalSizeGapOfTwo(legalSizes)) {
+        continue;
+      }
+
+      const distinctCounts = new Set<number>();
+      let chosen: {
+        readonly count: number;
+        readonly sourceUrl: string;
+        readonly checkedAt: string;
+      } | null = null;
+      let anyIllegal = false;
+
+      for (const bucket of byList.values()) {
+        const count = bucket.members.size;
+        if (count <= 0) continue;
+        distinctCounts.add(count);
+        if (!legalSizes.includes(count)) {
+          anyIllegal = true;
+          continue;
+        }
+        if (chosen === null) {
+          chosen = { count, sourceUrl: bucket.sourceUrl, checkedAt: bucket.checkedAt };
+        }
+      }
+
+      if (anyIllegal || distinctCounts.size !== 1 || chosen === null) {
+        bump('legal_size_held');
+        continue;
+      }
+
+      const allowedList = [...legalSizes].sort((a, b) => a - b).join(', ');
+      const quote = `Official board roster lists ${String(chosen.count)} members (statutory legal sizes: ${allowedList}).`;
+      const parsedFact = FactSchema.safeParse({
+        table: 'offices',
+        key: officeSlug,
+        field: 'body_size',
+        value: chosen.count,
+        evidence: {
+          kind: 'page',
+          value: chosen.count,
+          source_url: chosen.sourceUrl,
+          quote,
+          rule_citation: LEGAL_SIZES_ROSTER_CITATION,
+          checked_at: chosen.checkedAt,
+        },
+        origin: 's09-local',
+      });
+      if (parsedFact.success) {
+        facts.push(parsedFact.data);
+        bump('legal_size_inferred');
+      }
+    }
+  }
+
   const zeroYields: RosterZeroYield[] = [];
   for (const [office, entry] of [...zeroYieldCandidates.entries()].sort(([a], [b]) =>
     byteOrder(a, b),
@@ -6093,24 +6257,6 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
    * sitting holders and fill otherwise empty seats, yield once higher-priority lists fill all
    * seats of the office, and never evict sitting members through whole-board list competition.
    */
-  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
-    'in-gateway-bonds',
-    'in-audit-officials',
-    'vt-sos-town-meetings',
-    'ca-ceda-2024-winners',
-    'mn-town-results',
-    'sd-vacancy-notices',
-    'az-maricopa-newly-elected-boards',
-    'ny-fire-district-winners-2026',
-    'ma-town-boards',
-    TX_TCEQ_WATER_REPORTS.key,
-    TX_WILLIAMSON_DISTRICTS.key,
-    TX_DALLAS_TAX_DISTRICTS.key,
-    TX_MONTGOMERY_TAX_DISTRICTS.key,
-    'va-election-winners',
-    AR_COUNTY_UNOPPOSED_NOTICES.key,
-    KS_IKE_LAB_COUNTY_OFFICERS.key,
-  ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
     holding.directory !== undefined &&

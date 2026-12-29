@@ -23,6 +23,7 @@ import {
   hasExplicitMemberTitle,
   isGoverningMinutesBody,
   isRejectedAttendanceEntry,
+  januaryOrgMinutesLinksToSeeds,
   joinConsecutiveMeetingAttendance,
   parseMinutesAttendanceExtraction,
   parseOdwMinutesIndex,
@@ -1075,5 +1076,60 @@ describe('two-meeting join, strict member guards, and PII stripping', () => {
       expect(row.quote).not.toContain('PO Box 99');
       expect(row.quote).not.toContain('123-45-6789');
     }
+  });
+
+  it('strips guests and staff subsections from January organization meeting roll calls and ignores agenda links', () => {
+    const orgMinutes = [
+      'TOWNSHIP OF MAPLE — ANNUAL REORGANIZATION MEETING',
+      'January 5, 2026',
+      'Oath of Office and Roll Call:',
+      'Supervisors Present: Alex Mercer, Jamie Novak, Morgan Reid',
+      'Also Present: Pat Jordan (Township Solicitor), Robin Dale (Township Manager)',
+      'Guests Present: Casey Quinn, Taylor Brooks',
+      'Absent: None',
+      'New Business: Appointment of roadmaster.',
+    ].join('\n');
+
+    const extracted = extractAttendanceBlock(orgMinutes);
+    expect(extracted.ocrRejected).toBe(false);
+    expect(extracted.block).toContain('Alex Mercer');
+    expect(extracted.block).toContain('Jamie Novak');
+    expect(extracted.block).toContain('Morgan Reid');
+    expect(extracted.block).not.toContain('Pat Jordan');
+    expect(extracted.block).not.toContain('Robin Dale');
+    expect(extracted.block).not.toContain('Casey Quinn');
+    expect(extracted.block).not.toContain('Taylor Brooks');
+
+    const seeds = januaryOrgMinutesLinksToSeeds({
+      state: 'PA',
+      jurisdictionKey: 'census:999001',
+      unitName: 'Maple township',
+      unitKind: 'township',
+      bodyName: 'Board of Supervisors',
+      matches: [
+        {
+          url: 'https://www.mapletwp.example.gov/AgendaCenter/ViewFile/Agenda/_01052026-100',
+          anchor: 'Reorganization Agenda',
+          meetingDate: '2026-01-05',
+          kind: 'agenda',
+          isOrganizational: true,
+          addressRule: 'civicplus',
+          publicationLagDays: 0,
+        },
+        {
+          url: 'https://www.mapletwp.example.gov/AgendaCenter/ViewFile/Minutes/_01052026-101',
+          anchor: 'Reorganization Minutes',
+          meetingDate: '2026-01-05',
+          kind: 'minutes',
+          isOrganizational: true,
+          addressRule: 'civicplus',
+          publicationLagDays: 14,
+        },
+      ],
+    });
+    expect(seeds).toHaveLength(1);
+    expect(seeds[0]?.minutesUrl).toBe(
+      'https://www.mapletwp.example.gov/AgendaCenter/ViewFile/Minutes/_01052026-101',
+    );
   });
 });
