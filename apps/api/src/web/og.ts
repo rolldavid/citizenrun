@@ -17,7 +17,7 @@ import {
   renderCardPng,
 } from '@citizenrun/cards/server';
 import type { PreviewInput, PreviewLink } from '@citizenrun/cards/server';
-import { people, postMedia, posts, users } from '@citizenrun/db';
+import { feedOpen, people, postMedia, posts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   assertNever,
@@ -451,6 +451,9 @@ async function postSource(
   params: OgParams,
   options: OgOptions,
 ): Promise<OgSource | null> {
+  if (!feedOpen()) {
+    return NOT_FOUND;
+  }
   // index: posts_pkey, users_pkey. No avatar column is read: a preview draws none (D-538).
   const [row] = await deps.db
     .select({

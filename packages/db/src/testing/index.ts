@@ -9,6 +9,8 @@ declare module 'vitest' {
 
 export { getTestDb, getTestDatabaseUrl, createTestBoss } from './worker.ts';
 export { resetDb } from './setup.ts';
+export { setFeedOpen } from '../feed-gate.ts';
+export { itWithFeedOpen, withFeedOpen } from './feed-open.ts';
 export {
   getTestBucket,
   resetStorage,

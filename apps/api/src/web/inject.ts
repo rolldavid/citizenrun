@@ -27,7 +27,7 @@ export type PublicPageSource =
   | { route: 'post'; id: string; data: PostView }
   | { route: 'landing'; offices: readonly OfficeSummary[] };
 
-/** What a public page answers: the filled parts, a redirect, or the not-found shell. */
+/** What a public page answers: the filled parts, a redirect, the not-found shell, or the shell of a page that is gone for good. */
 export type PublicPageResult =
   | {
       kind: 'page';
@@ -38,7 +38,8 @@ export type PublicPageResult =
       noindexHeader: boolean;
     }
   | { kind: 'redirect'; status: 301 | 302; location: string }
-  | { kind: 'not_found' };
+  | { kind: 'not_found' }
+  | { kind: 'gone' };
 
 // A copy of the body without the keys that hold user accounts or user content (D-480).
 function without(body: object, keys: readonly string[]): Record<string, unknown> {

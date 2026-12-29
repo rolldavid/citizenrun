@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { feedOpen } from '../feed-gate.ts';
 import type { StoredNotificationType } from '../notifications/storage.ts';
 import { users } from '../schema/accounts.ts';
 import { comments, posts } from '../schema/social.ts';
@@ -137,23 +138,40 @@ function newsStands(own: SQL): SQL {
   return sql`case when n.target ? 'summary' then exists ${standingNewsSql()} else ${own} end`;
 }
 
-/** The types Activity never lists: an admin alert goes by email only (D-801). */
-export const UNLISTED_NOTIFICATION_TYPES: readonly StoredNotificationType[] = ['admin_alert'];
+/** The notices of the feed: they leave Activity, its count and the pushes with it. */
+export const FEED_NOTIFICATION_TYPES = [
+  'like',
+  'comment',
+  'reply',
+  'repost',
+  'tag',
+] as const satisfies readonly StoredNotificationType[];
+
+/** The types Activity does not list: an admin alert goes by email only (D-801). */
+export function unlistedNotificationTypes(
+  feedListed: boolean = feedOpen(),
+): readonly StoredNotificationType[] {
+  return ['admin_alert', ...(feedListed ? [] : FEED_NOTIFICATION_TYPES)];
+}
 
 /** True when Activity lists rows of the type at all; `type` is the column. */
 export function listedTypeSql(type: SQL): SQL {
-  return sql`${type} <> all(${sql.param(UNLISTED_NOTIFICATION_TYPES)}::text[])`;
+  return sql`${type} <> all(${sql.param(unlistedNotificationTypes())}::text[])`;
 }
 
 /**
  * True when Activity lists the row `n` of `notifications` for the viewer: of a type it lists
- * (UNLISTED_NOTIFICATION_TYPES), its actor active and not blocked either way, and what its target
+ * (unlistedNotificationTypes), its actor active and not blocked either way, and what its target
  * names still shown. A row with no target names nothing to hide. Callers alias the table as `n`.
  */
 export function listedNotificationSql(viewerId: string): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
   // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person
-  return sql`(${listedTypeSql(sql`n.type`)}
+  // A post that failed is told to nobody who can post no other.
+  const failedPost = feedOpen()
+    ? sql``
+    : sql`and (n.type <> 'account_notice' or (n.target ->> 'notice') is distinct from 'post_failed')`;
+  return sql`(${listedTypeSql(sql`n.type`)} ${failedPost}
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
              and ${visibleTo(viewerId, sql`n.actor_id`)}))

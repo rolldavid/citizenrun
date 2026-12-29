@@ -1,5 +1,6 @@
 import {
   conversations,
+  feedOpen,
   posts,
   selectLastPreviews,
   selectThreadPage,
@@ -380,7 +381,8 @@ async function loadSharedPosts(
   ids: readonly string[],
   now: Date,
 ): Promise<Map<string, PostView>> {
-  if (ids.length === 0) {
+  // Without the feed the message stays and says that what it shared is gone.
+  if (ids.length === 0 || !feedOpen()) {
     return new Map();
   }
   // index: posts_pkey; users_pkey

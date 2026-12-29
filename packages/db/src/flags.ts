@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
+import { feedOpen } from './feed-gate.ts';
 
 export const FLAG_CACHE_MS = 30_000; // the one server flag helper caches 30 seconds
 
@@ -53,6 +54,12 @@ export const CLIENT_FLAG_KEYS = [
   'shares_open',
 ] as const;
 export type ClientFlagKey = (typeof CLIENT_FLAG_KEYS)[number];
+
+/**
+ * The switches that say closed while the feed is not part of the app, whatever their rows hold: here,
+ * in the one reader, so that `Me.flags` tells an installed app the same as the refusal does.
+ */
+const CLOSED_WITH_FEED: ReadonlySet<AppFlagKey> = new Set(['posting_open', 'shares_open']);
 
 export type AppFlagState = { readonly enabled: boolean; readonly message: string | null };
 
@@ -208,7 +215,7 @@ export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
     if (state === undefined) {
       throw new AppFlagMissingError(key);
     }
-    return state;
+    return CLOSED_WITH_FEED.has(key) && !feedOpen() ? { ...state, enabled: false } : state;
   };
 
   const flagOf = async (key: AppFlagKey): Promise<AppFlagState> =>

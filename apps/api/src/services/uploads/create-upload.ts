@@ -15,7 +15,7 @@ import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { checkUploadQuota } from './quota.ts';
 
 // The daily avatar limit counts the rows of the last 24 hours (D-240).
@@ -76,7 +76,8 @@ export async function createUpload(
 /**
  * The ticket of E-UPL-01 once its purpose checks have passed: an `uploads` row and a presigned POST
  * policy bound to one key, one content type, the byte range 1 to the limit and UPLOAD_POLICY_TTL_S
- * seconds (D-248, CTL-05). In order: the switch `uploads_open`, then for a web video
+ * seconds (D-248, CTL-05). In order: a file of a post while the feed is not part of the app, the
+ * switch `uploads_open`, then for a web video
  * `web_video_open`; a size over the limit for the kind and the platform answers 422
  * `upload_too_large`; the twenty-first avatar ticket in 24 hours, or an upload past the daily quota
  * of the account's age, answers 429 `daily_limit_reached`. Both counts run with the user's row
@@ -91,6 +92,10 @@ export async function issueUploadTicket(
   const { userId, body, now } = input;
   const platform = input.platform ?? 'web';
   const media = deps.storage.media;
+  if (body.purpose === 'post') {
+    // The code of a paused upload: it is the one every installed app knows at this step.
+    requireFeedOpen('uploads_paused');
+  }
   await requireSwitch(deps, 'uploads_open', 'uploads_paused');
   if (body.kind === 'video' && platform === 'web') {
     await requireSwitch(deps, 'web_video_open', 'web_video_paused');

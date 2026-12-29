@@ -74,7 +74,7 @@ function shellResponse(
   c: Context<RouterEnv>,
   assets: WebAssets,
   html: string,
-  status: 200 | 404 | 429,
+  status: 200 | 404 | 410 | 429,
   extra: Readonly<Record<string, string>> = {},
 ): Response {
   return c.body(html, status, {
@@ -110,6 +110,19 @@ function notFoundShell(c: Context<RouterEnv>, assets: WebAssets, appName: string
     noindex: true,
   });
   return shellResponse(c, assets, html, 404);
+}
+
+/** The answer for every post's address without the feed: 410 with one neutral title, no preview and `noindex`. */
+function goneShell(
+  c: Context<RouterEnv>,
+  assets: WebAssets,
+  appName: string,
+  viewer: Viewer | null,
+): Response {
+  c.set('errorCode', 'not_found');
+  const title = `${englishT()('post:notFound.title')} | ${appName}`;
+  const html = shellFor(viewer, fillShell(assets.shell, { title, noindex: true }));
+  return shellResponse(c, assets, html, 410, { 'X-Robots-Tag': 'noindex' });
 }
 
 /**
@@ -229,7 +242,8 @@ async function dailyLimitShell(
 /**
  * Writes a public page's result: the page fills the shell's two markers with status 200, and
  * `X-Robots-Tag: noindex` when the page asks for it (so it holds where the environment indexes);
- * a redirect answers its status with `no-store`; not found answers the not-found shell.
+ * a redirect answers its status with `no-store`; not found answers the not-found shell, and a page
+ * that is gone the shell with 410.
  */
 function publicPageResponse(
   c: Context<RouterEnv>,
@@ -248,6 +262,8 @@ function publicPageResponse(
       });
     case 'not_found':
       return notFoundShell(c, assets, appName);
+    case 'gone':
+      return goneShell(c, assets, appName, viewer);
     case 'page':
       return shellResponse(
         c,

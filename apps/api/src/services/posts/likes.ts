@@ -9,6 +9,7 @@ import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { requireFeedOpen } from '../moderation/switches.ts';
 import { rankedDelta } from '../limits/ranked.ts';
 
 // E-POST-04 and E-POST-05 (INV-30): a like is stored once per user and effective post (the
@@ -63,6 +64,7 @@ export async function likePost(
   viewer: Viewer,
   postId: string,
 ): Promise<LikePostResponse> {
+  requireFeedOpen('posting_paused');
   const viewerId = viewer.userId;
   const now = deps.clock.now();
   const effective = await effectivePost(deps.db, postId, visiblePost(viewerId, posts, users));
