@@ -284,9 +284,31 @@ describe('New York municipal family', () => {
   });
 
   it('a city whose charter was not read takes the placeholder mayor and council', () => {
-    for (const name of ['Ithaca city', 'Utica city', 'Schenectady city', 'New Rochelle city']) {
+    for (const name of ['Ithaca city', 'Schenectady city', 'New Rochelle city']) {
       expect(entriesFor('city', name), name).toEqual(['city-council', 'city-mayor']);
     }
+    expect(entriesFor('city', 'Utica city', 'census:194800')).toEqual([
+      'city-council',
+      'city-mayor',
+      'utica-comptroller',
+      'utica-council-president',
+    ]);
+    expect(entriesFor('city', 'Rome city', 'census:170571')).toEqual([
+      'city-council',
+      'city-mayor',
+      'rome-council-president',
+    ]);
+    expect(entriesFor('city', 'Mount Vernon city', 'census:186665')).toEqual([
+      'city-council',
+      'city-mayor',
+      'mount-vernon-comptroller',
+    ]);
+    expect(entriesFor('city', 'North Tonawanda city', 'census:190967')).toEqual([
+      'city-council',
+      'city-mayor',
+      'north-tonawanda-city-attorney',
+      'north-tonawanda-city-clerk-treasurer',
+    ]);
   });
 
   it('Buffalo takes its mayor, comptroller and nine district council members', () => {
@@ -349,11 +371,12 @@ describe('New York municipal family', () => {
     ]).toEqual([5, 'District {n}', 2]);
   });
 
-  it("Albany takes its mayor, treasurer and chief city auditor, and its council's placeholder", () => {
+  it("Albany takes its mayor, treasurer, chief city auditor and council president, and its council's placeholder", () => {
     // Charter § 201; the council's wards are "not more than 15" (§ 402), a count the charter does
-    // not state, so the council (its president and ward members) stays on the placeholder entry.
+    // not state, so the ward council stays on the placeholder entry while the president is modeled.
     expect(entriesFor('city', 'Albany city')).toEqual([
       'albany-chief-city-auditor',
+      'albany-council-president',
       'albany-mayor',
       'albany-treasurer',
       'city-council',
@@ -380,7 +403,7 @@ describe('New York municipal family', () => {
       .map((e) => e.key)
       .sort();
     expect(charter).toEqual(Object.keys(NY_CHARTER_CYCLES).sort());
-    expect(charter).toHaveLength(33);
+    expect(charter).toHaveLength(34);
     for (const e of typeOf('city').offices.filter((o) => o.schedule === 'ny_muni_charter')) {
       expect([e.track_set, e.partisan?.value, e.placeholder], e.key).toEqual([
         'ny_muni_partisan',
@@ -892,6 +915,7 @@ describe('New York statute pass, municipal', () => {
       'albany-mayor': 'Albany City Charter § 201',
       'albany-treasurer': 'Albany City Charter § 201',
       'albany-chief-city-auditor': 'Albany City Charter § 201',
+      'albany-council-president': 'Albany City Charter § 201',
       'yonkers-mayor': 'Yonkers City Charter § C2-2(A)',
       'yonkers-council-district-4': 'Yonkers City Charter § C2-2(A)',
     };

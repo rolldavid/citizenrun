@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { nameKey } from '@citizenrun/shared';
 import {
   AR_AAC_COUNTY_OFFICERS,
   AR_COMBINED_CLERK_COUNTIES,
@@ -6,9 +7,13 @@ import {
   AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES,
   AR_TREASURER_COLLECTOR_COUNTIES,
   arAacOfficerTitle,
+  arCountyPageRenewedForNewTerm,
+  gateArCountyRowsForTurnover,
   parseArAacCountyHtml,
   parseArAacIndexHtml,
+  splitArQuorumCourtNames,
 } from './ar-aac-county-officers.ts';
+import { evaluateArMunicipalCarryover } from '../../stages/local/arkansas.ts';
 import { cleanRows } from './types.ts';
 
 describe('ar-aac-county-officers', () => {
@@ -178,5 +183,152 @@ describe('ar-aac-county-officers', () => {
       ['Sheriff', 'James Singleton'],
       ['Tax Collector', 'Morgan Carter'],
     ]);
+  });
+
+  it('parses quorum court justices, splits Cleburne at "and", preserves suffixes and vacant districts', () => {
+    expect(arAacOfficerTitle('Cleburne County', 'Justice of the Peace', 'District 11')).toBe(
+      'Cleburne County Justice of the Peace, District 11',
+    );
+    expect(arAacOfficerTitle('Cleburne County', 'Justice of the Peace', null)).toBeNull();
+
+    expect(
+      splitArQuorumCourtNames(
+        'Avery Example, Jr., Jordan “Jay” Sample, Vacant, Taylor Fixture and Casey Test',
+      ),
+    ).toEqual([
+      'Avery Example, Jr.',
+      'Jordan “Jay” Sample',
+      'Vacant',
+      'Taylor Fixture',
+      'Casey Test',
+    ]);
+
+    const cleburneHtml = `
+      <div class="content-grid">
+        <p><strong>County Sheriff</strong><br />Morgan Avery<br />Phone: (501) 555-0190</p>
+      </div>
+      <div class="content-grid col-md-12">
+        <p><strong>Justices of the Peace</strong><br />
+        Avery Example, Jr., Jordan “Jay” Sample, Vacant, Taylor Fixture and Casey Test</p>
+      </div>
+    `;
+    const parsed = parseArAacCountyHtml(cleburneHtml, 'Cleburne County', {
+      sourceUrl: 'https://www.arcounties.org/counties/cleburne/',
+      readOn: '2026-12-28',
+    });
+    expect(parsed).not.toBeNull();
+    const cleaned = cleanRows(parsed?.rows ?? []);
+    expect(cleaned.droppedContact).toBe(0);
+    const jps = cleaned.rows.filter((r) => r.officeTitle === 'Justice of the Peace');
+    // District 3 is Vacant and skipped WITHOUT shifting Districts 4 and 5.
+    expect(jps.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['District 1', 'Avery Example, Jr.'],
+      ['District 2', 'Jordan Sample'],
+      ['District 4', 'Taylor Fixture'],
+      ['District 5', 'Casey Test'],
+    ]);
+  });
+
+  it('holds un-updated county pages on 2027-01-02 until a known newly elected winner appears in the right post', () => {
+    const oldPageHtml = `
+      <div class="content-grid">
+        <p><strong>County Sheriff</strong><br />Morgan Avery</p>
+        <p><strong>Justices of the Peace</strong><br />Avery Example, Jordan Sample</p>
+      </div>
+    `;
+    const parsedOld = parseArAacCountyHtml(oldPageHtml, 'Cleburne County', {
+      sourceUrl: 'https://www.arcounties.org/counties/cleburne/',
+      readOn: '2027-01-02',
+    });
+    const knownWinners = [
+      {
+        countyName: 'Cleburne County',
+        officeTitle: 'Justice of the Peace',
+        seat: 'District 2',
+        winnerName: 'Riley Newcomer',
+      },
+    ] as const;
+
+    expect(
+      arCountyPageRenewedForNewTerm('Cleburne County', parsedOld?.rows ?? [], knownWinners),
+    ).toBe(false);
+    const held = gateArCountyRowsForTurnover(parsedOld?.rows ?? [], '2027-01-02', knownWinners);
+    expect(held.renewedCounties).toEqual([]);
+    expect(held.heldCounties).toEqual(['Cleburne County']);
+    expect(held.rows.every((r) => r.termEnd === '2026-12-31')).toBe(true);
+
+    const renewedHtml = `
+      <div class="content-grid">
+        <p><strong>County Sheriff</strong><br />Morgan Avery</p>
+        <p><strong>Justices of the Peace</strong><br />Avery Example, Riley Newcomer</p>
+      </div>
+    `;
+    const parsedNew = parseArAacCountyHtml(renewedHtml, 'Cleburne County', {
+      sourceUrl: 'https://www.arcounties.org/counties/cleburne/',
+      readOn: '2027-01-05',
+    });
+    const renewed = gateArCountyRowsForTurnover(parsedNew?.rows ?? [], '2027-01-05', knownWinners);
+    expect(renewed.renewedCounties).toEqual(['Cleburne County']);
+    expect(renewed.heldCounties).toEqual([]);
+    expect(renewed.rows.every((r) => r.termEnd === null)).toBe(true);
+  });
+
+  it('carries over Arkansas municipal council members safely across January 1', () => {
+    const morganKey = nameKey('Morgan', 'Avery');
+    const caseyKey = nameKey('Casey', 'Test');
+    if (morganKey === null || caseyKey === null) {
+      throw new Error('expected name keys');
+    }
+    const losers = new Map<string, ReadonlySet<string>>([
+      ['ar-sample-city-mayor', new Set([morganKey])],
+      ['ar-sample-city-council-ward-2', new Set([caseyKey])],
+    ]);
+    // Council member with printed 2028 term who lost a race for mayor stays seated on the council.
+    expect(
+      evaluateArMunicipalCarryover({
+        officeSlug: 'ar-sample-city-council-ward-1',
+        holderFirst: 'Morgan',
+        holderLast: 'Avery',
+        printedTermEnd: '2028-12-31',
+        today: '2027-01-05',
+        losersByOfficeSlug: losers,
+      }),
+    ).toEqual({ action: 'keep', reason: 'printed_term_future' });
+
+    // Council member who lost THAT SAME council seat is ended.
+    expect(
+      evaluateArMunicipalCarryover({
+        officeSlug: 'ar-sample-city-council-ward-2',
+        holderFirst: 'Casey',
+        holderLast: 'Test',
+        printedTermEnd: null,
+        today: '2027-01-05',
+        losersByOfficeSlug: losers,
+      }),
+    ).toEqual({ action: 'end', reason: 'lost_election', endedOn: '2026-12-31' });
+
+    // Holder whose page prints 2026 term end is ended after 2026-12-31.
+    expect(
+      evaluateArMunicipalCarryover({
+        officeSlug: 'ar-sample-city-council-ward-3',
+        holderFirst: 'Taylor',
+        holderLast: 'Fixture',
+        printedTermEnd: '2026-12-31',
+        today: '2027-01-05',
+        losersByOfficeSlug: losers,
+      }),
+    ).toEqual({ action: 'end', reason: 'printed_term_ended', endedOn: '2026-12-31' });
+
+    // Unopposed council member not on any ballot is kept (not on ballot does not mean gone).
+    expect(
+      evaluateArMunicipalCarryover({
+        officeSlug: 'ar-sample-city-council-ward-4',
+        holderFirst: 'Jordan',
+        holderLast: 'Sample',
+        printedTermEnd: null,
+        today: '2027-01-05',
+        losersByOfficeSlug: losers,
+      }),
+    ).toEqual({ action: 'keep', reason: 'unopposed_or_not_on_ballot' });
   });
 });

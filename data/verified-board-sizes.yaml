@@ -1178,6 +1178,57 @@ sources:
   - url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
   - url: https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html
     quote: 'the board of education of a school district with a student population of 50,000 or more students but fewer than 100,000 students: (A) except as provided in Subsection (1)(d)(i)(B), comprises seven members;'
+  - url: https://www.pasadenatx.gov/426/Election-Information
+  - url: https://www.leaguecitytx.gov/2670/Elections
+  - url: https://www.georgetowntexas.gov/government/secretarys_office/elections.php
+  - url: https://content.govdelivery.com/accounts/ARFORTSMITH/bulletins/415bb6b
+  - url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  - url: https://www.pflugervilletx.gov/election-information
+  - url: https://www.fortbendcountytx.gov/sites/default/files/document-central/document-central/elections-documents/election-notices/2026/Fulshear.pdf
+  - url: https://www.ci.sherman.tx.us/106/Elections
+  - url: https://stillwaterok.gov/285/Mayor-City-Council
+  - url: https://www.prospertx.gov/320/Elections
+  - url: https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx
+  - url: https://www.huttotx.gov/212/City-Council
+  - url: https://www.lancaster-tx.com/102/Elections
+  - url: https://www.cibolotx.gov/government/election_information/2025.php
+  - url: https://princetontx.gov/294/Elections
+  - url: https://filings.okelections.gov/ViewCandidates/2020010120270630/99/all
+  - url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  - url: https://elections.maryland.gov/elections/archive/municipal_results_archive.html
+  - url: https://www.franklinma.gov/DocumentCenter/View/1135/Town-Charter-PDF
+  - url: https://www.haverhillma.gov/government/elections/elected-officials/
+  - url: https://www.cityofmelrose.org/257/Charter-Election-Provisions
+  - url: https://www.amherstma.gov/1425/Town-Charter
+  - url: https://www.cityoflawrence.com/DocumentCenter/View/1341/City-Charter-PDF
+  - url: https://www.northattleborough.gov/DocumentCenter/View/9836/Official-Results---1-April-2025-Town-Election-PDF
+  - url: https://www.lynnma.gov/city_government/citycouncil
+  - url: https://gloucester-ma.gov/121/City-Council
+  - url: https://www.city.waltham.ma.us/1341/City-Council
+  - url: https://www.methuen.gov/DocumentCenter/View/4864/Municipal-Election-Unofficial-Results---November-4-2025-PDF
+  - url: https://braintreema.gov/DocumentCenter/View/17245/Nov-4-2025-Regular-Town-Election-Official-Results
+  - url: https://www.cityofmalden.org/DocumentCenter/View/9842/2025-Candidates-Handbook-PDF
+  - url: https://content.civicplus.com/api/assets/ma-watertown/73653d3a-5c95-42cf-b5c6-326812e4fae6?cache=1800
+  - url: https://www.fitchburgma.gov/Archive.aspx?ADID=1562
+  - url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/gencanvasbook2023.pdf
+  - url: https://www.troyny.gov/315/City-Council
+  - url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/06/BoE-GeneralElection-Certification-2025.pdf
+  - url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2025/10/GE23-2023-11-07-01-Candidate-Summary-Results.pdf
+  - url: https://www.lewistonmaine.gov/DocumentView.aspx?DID=237
+  - url: https://www.bangormaine.gov/446/City-Council
+  - url: https://www.auburnmaine.gov/
+  - url: https://www.morgantownwv.gov/157/Election-Information
+  - url: https://mcleancountyil.gov/DocumentCenter/View/28841/2025-Consolidated-Election-Abstract-Canvass
+    quote: 'For Town Trustee Full 4-Year Term (Vote For Not More Than Three)'
+  - url: https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials
+  - url: https://www.garden-city.org/government/governing-body
+  - url: https://www.dodgecity.org/54/City-Commission
+  - url: https://rapidcitylibrary.org/rapid-city-government
+    quote: 'Rapid City is divided into five wards, each of which elects two representatives to the city council to three-year terms.'
+  - url: https://norfolkne.gov/government/admin-mayor-and-council/
+    quote: 'each ward represented by two council members making a total of eight council members'
+  - url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2027
+  - url: https://mymorristown.com/government/council/
 sizes:
   - state: AL
     unit_key: census:122559
@@ -19621,9 +19672,10 @@ sizes:
   - state: NY
     unit_key: census:194800
     office_type_id: city-council
-    seats: 10
+    seats: 9
     basis: official_source
     source: 216
+    derived_from: 'Nine council seats (three at large and six wards); the council president is modeled as a separate office.'
   - state: NY
     unit_key: census:194806
     office_type_id: city-council
@@ -70865,13 +70917,12 @@ sizes:
   - state: OK
     unit_key: census:111309
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: official_source
     source: 346
-    derived_from: 'seats filed for 2020 to 2026: 1 (2023/2024), 2 (2023/2024), 3 (2023/2024), MAYOR (2023) (+ 1 mayor)'
+    derived_from: 'Six council members across three wards (two seats each); excludes the separately elected mayor.'
     arrangement: district
     grade: B
-    mayor_in_number: true
   - state: OK
     unit_key: census:111324
     office_type_id: city-council
@@ -71559,13 +71610,12 @@ sizes:
   - state: OK
     unit_key: census:173525
     office_type_id: city-council
-    seats: 5
+    seats: 4
     basis: official_source
     source: 346
-    derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2022/2026), 3 (2024), 4 (2024), MAYOR (2022/2024/2026) (+ 1 mayor)'
+    derived_from: 'Four ward council members; excludes the separately elected mayor.'
     arrangement: district
     grade: B
-    mayor_in_number: true
   - state: OK
     unit_key: census:173532
     office_type_id: city-council
@@ -71860,13 +71910,12 @@ sizes:
   - state: OK
     unit_key: census:193934
     office_type_id: city-council
-    seats: 6
+    seats: 5
     basis: official_source
     source: 346
-    derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2025), 3 (2023), 4 (2023), AL (2022), MAYOR (2026) (+ 1 mayor)'
+    derived_from: 'Five council members (four wards and one at large); excludes the separately elected mayor.'
     arrangement: mixed
     grade: B
-    mayor_in_number: true
   - state: OK
     unit_key: census:193937
     office_type_id: city-council
@@ -71917,13 +71966,12 @@ sizes:
   - state: OK
     unit_key: census:194958
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: official_source
     source: 346
-    derived_from: 'seats filed for 2020 to 2026: 1 (2025), 2 (2023), 3 (2025), 4 (2023), 5 (2025), 6 (2023), MAYOR (2025) (+ 1 mayor)'
+    derived_from: 'Six ward council members; excludes the separately elected mayor.'
     arrangement: district
     grade: B
-    mayor_in_number: true
   - state: OK
     unit_key: census:200742
     office_type_id: city-council
@@ -72031,13 +72079,12 @@ sizes:
   - state: OK
     unit_key: census:209157
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: official_source
     source: 346
-    derived_from: 'seats filed for 2020 to 2026: 1 (2022/2026), 2 (2022/2026), 3 (2024), 4 (2024), 5 (2022/2026), 6 (2024), MAYOR (+ 1 mayor)'
+    derived_from: 'Six ward council members; excludes the separately elected mayor.'
     arrangement: district
     grade: B
-    mayor_in_number: true
   - state: OK
     unit_key: census:209160
     office_type_id: city-council
@@ -119462,10 +119509,10 @@ sizes:
   - state: TN
     unit_key: census:175828
     office_type_id: city-council
-    seats: 7
+    seats: 6
     basis: charter_or_official_record
     source: 638
-    derived_from: 'own page, sentence: The City is governed by a seven member Board of Mayor and Aldermen, elected at-large and on a non-partisan basis for four-year staggered terms; 1992 census agrees'
+    derived_from: 'Six at-large aldermen; the directly elected mayor is modeled as a separate office.'
     grade: A
   - state: TN
     unit_key: census:184266
@@ -120599,10 +120646,10 @@ sizes:
   - state: TX
     unit_key: census:176259
     office_type_id: city-council
-    seats: 6
+    seats: 7
     basis: official_source
     source: 433
-    derived_from: 'held row of the second document plus the 1992 census: form of government Home Rule; council seats listed 6; 1992 census: 7 members, mayor counted in'
+    derived_from: 'City council selects the mayor from its seven district council members; no separately elected mayor.'
     grade: B
   - state: TX
     unit_key: census:176263
@@ -140423,6 +140470,474 @@ sizes:
     source: 682
     derived_from: 'state layer of commissioner districts: 9 districts in the state layer of 2021 county commissioner districts; gtcountymi.gov Board of Commissioners agrees (Districts 1 to 9)'
     arrangement: district
+    grade: A
+  - state: TX
+    unit_key: census:205455
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 821
+    derived_from: 'Eight council districts; excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: TX
+    unit_key: census:176142
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 822
+    derived_from: 'Seven at-large council positions; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: TX
+    unit_key: census:194822
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 823
+    derived_from: 'Seven council districts; excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: AR
+    unit_key: census:161064
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 824
+    derived_from: 'Seven board of directors seats (four wards and three at large).'
+    arrangement: mixed
+    grade: A
+  - state: AR
+    unit_key: census:122861
+    office_type_id: city-council
+    seats: 12
+    basis: statute_strong_default
+    source: 825
+    derived_from: 'Twelve council seats across six wards (two seats per ward).'
+    arrangement: district
+    grade: A
+  - state: TX
+    unit_key: census:205488
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 826
+    derived_from: 'Six at-large council places; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: TX
+    unit_key: census:187657
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 827
+    derived_from: 'Seven council seats (five districts and two at large); excludes the separately elected mayor.'
+    arrangement: mixed
+    grade: A
+  - state: TX
+    unit_key: census:194828
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 828
+    derived_from: 'Six council seats (four districts and two at large); excludes the separately elected mayor.'
+    arrangement: mixed
+    grade: A
+  - state: OK
+    unit_key: census:173553
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 829
+    derived_from: 'Five at-large council seats (Seat 5 serves as mayor; no separate mayor office in template).'
+    arrangement: at_large
+    grade: A
+  - state: TX
+    unit_key: census:209556
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 830
+    derived_from: 'Six at-large town council places; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: LA
+    unit_key: census:185750
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 831
+    derived_from: 'Seven city council seats (five districts and two at large).'
+    arrangement: mixed
+    grade: A
+  - state: TX
+    unit_key: census:113735
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 832
+    derived_from: 'Six at-large council places; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: TX
+    unit_key: census:191605
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 833
+    derived_from: 'Six council districts; excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: TX
+    unit_key: census:176160
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 834
+    derived_from: 'Seven council places (four by district and three at large); excludes the separately elected mayor.'
+    arrangement: mixed
+    grade: A
+  - state: TX
+    unit_key: census:176054
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 835
+    derived_from: 'Seven council places; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: OK
+    unit_key: census:173511
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 836
+    derived_from: 'Eight council seats across four wards (two seats each); excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: TX
+    unit_key: census:135262
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 837
+    derived_from: 'Six at-large council places; excludes the separately elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: OK
+    unit_key: census:173383
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 836
+    derived_from: 'Five city commission seats (four wards and one at large).'
+    arrangement: mixed
+    grade: A
+  - state: MD
+    unit_key: census:166390
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 838
+    derived_from: 'Seven city council seats (two at large and five districts) per certified November 4, 2025 municipal election results.'
+    arrangement: mixed
+    grade: A
+    replaces_default: true
+  - state: MA
+    unit_key: census:194918
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 839
+    derived_from: 'Nine at-large town council seats.'
+    arrangement: at_large
+    grade: A
+  - state: MA
+    unit_key: census:193465
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 840
+    derived_from: 'Eleven city council seats (four at large and seven wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:128107
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 841
+    derived_from: 'Eleven city council seats (four at large and seven wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:212032
+    office_type_id: city-council
+    seats: 13
+    basis: charter_or_official_record
+    source: 842
+    derived_from: 'Thirteen town council seats.'
+    grade: A
+  - state: MA
+    unit_key: census:128103
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 843
+    derived_from: 'Nine city council seats (three at large and six districts).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:166480
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 844
+    derived_from: 'Nine at-large town council seats.'
+    arrangement: at_large
+    grade: A
+  - state: MA
+    unit_key: census:106055
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 845
+    derived_from: 'Eleven city council seats (four at large and seven wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:166442
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 846
+    derived_from: 'Nine city council seats (four at large and five wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:183918
+    office_type_id: city-council
+    seats: 15
+    basis: charter_or_official_record
+    source: 847
+    derived_from: 'Fifteen city council seats (six at large and nine wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:166445
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 848
+    derived_from: 'Nine city council seats (three at large and six from three districts).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:224806
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 849
+    derived_from: 'Nine town council seats (three at large and six districts).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:166450
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 850
+    derived_from: 'Eleven city council seats (three at large and eight wards).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:194919
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 851
+    derived_from: 'Nine city council seats (council president, four at large, and four districts).'
+    arrangement: mixed
+    grade: A
+  - state: MA
+    unit_key: census:183910
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 852
+    derived_from: 'Eleven city council seats (five at large and six wards).'
+    arrangement: mixed
+    grade: A
+  - state: NY
+    unit_key: census:170680
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 853
+    derived_from: 'Six city council districts (Districts 1 through 6).'
+    arrangement: district
+    grade: A
+  - state: NY
+    unit_key: census:131273
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 854
+    derived_from: 'Seven city council seats (council president at large and six districts).'
+    arrangement: mixed
+    grade: A
+  - state: NY
+    unit_key: census:212227
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 855
+    derived_from: 'Four city commissioners (accounts, finance, public safety, public works); excludes the separately modeled mayor.'
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:190967
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 856
+    derived_from: 'Five common council seats (two aldermen at large and three wards).'
+    arrangement: mixed
+    grade: A
+  - state: ME
+    unit_key: census:166159
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 857
+    derived_from: 'Seven city council wards (Wards 1 through 7).'
+    arrangement: district
+    grade: A
+  - state: ME
+    unit_key: census:166166
+    office_type_id: city-council
+    seats: 9
+    basis: charter_or_official_record
+    source: 858
+    derived_from: 'Nine at-large city council seats.'
+    arrangement: at_large
+    grade: A
+  - state: ME
+    unit_key: census:166158
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 859
+    derived_from: 'Seven city council seats (two at large and five wards).'
+    arrangement: mixed
+    grade: A
+  - state: WV
+    unit_key: census:225856
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 860
+    derived_from: 'Seven city council seats (one member for each of seven wards).'
+    arrangement: district
+    grade: A
+  - state: IL
+    unit_key: census:162491
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 861
+    derived_from: 'Six at-large town trustees (three elected each odd year).'
+    arrangement: at_large
+    grade: A
+  - state: IL
+    unit_key: census:162237
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 862
+    derived_from: 'Four at-large town trustees (two elected each odd year).'
+    arrangement: at_large
+    grade: A
+  - state: KS
+    unit_key: census:164731
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 863
+    derived_from: 'Five at-large city commission seats.'
+    arrangement: at_large
+    grade: A
+  - state: KS
+    unit_key: census:126896
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 864
+    derived_from: 'Five at-large city commission seats.'
+    arrangement: at_large
+    grade: A
+  - state: SD
+    unit_key: census:175101
+    office_type_id: city-council
+    seats: 10
+    basis: charter_or_official_record
+    source: 865
+    derived_from: 'Ten council seats across five wards (two per ward); excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: NE
+    unit_key: census:169656
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 866
+    derived_from: 'Eight council seats across four wards (two per ward); excludes the separately elected mayor.'
+    arrangement: district
+    grade: A
+  - state: WA
+    unit_key: census:176902
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 867
+    derived_from: 'Seven city council districts.'
+    arrangement: district
+    grade: A
+  - state: WA
+    unit_key: census:205600
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 867
+    derived_from: 'Seven city council seats (six wards and one at large).'
+    arrangement: mixed
+    grade: A
+  - state: WA
+    unit_key: census:136102
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 867
+    derived_from: 'Seven at-large city council positions.'
+    arrangement: at_large
+    grade: A
+  - state: WA
+    unit_key: census:209730
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 867
+    derived_from: 'Seven city council districts.'
+    arrangement: district
+    grade: A
+  - state: TN
+    unit_key: census:175759
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 868
+    derived_from: 'Six city council seats (four wards and two at large); excludes the separately elected mayor.'
+    arrangement: mixed
     grade: A
 removals:
   - state: AL

@@ -696,7 +696,7 @@ describe('Louisiana register-verified municipal and parish schedules', () => {
   });
 
   it('schedules all 6 April 17, 2027 towns with January 13-15 qualifying and holds assumed 2030 towns', () => {
-    expect(LA_MUNICIPAL_REGISTER_CYCLES.size).toBe(283);
+    expect(LA_MUNICIPAL_REGISTER_CYCLES.size).toBe(286);
     const april2027Towns = [
       'census:166125', // Covington
       'census:217916', // Creola
@@ -743,6 +743,46 @@ describe('Louisiana register-verified municipal and parish schedules', () => {
       templateKey: 'municipal-mayor',
     });
     expect(laRules.contests({ office: zacharyMayor, year: 2030 })).toEqual([]);
+  });
+
+  it('dates elected Louisiana municipal police chiefs for Central, St. George, and Slidell via la_municipal_register', () => {
+    const centralChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:222209',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: centralChief, year: 2030 }).map((c) => c.date)).toEqual([
+      '2030-11-05',
+      '2030-12-14',
+    ]);
+
+    const stGeorgeChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:252760',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: stGeorgeChief, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-04-21',
+      '2029-06-02',
+    ]);
+
+    const slidellChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:105788',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: slidellChief, year: 2030 }).map((c) => c.date)).toEqual([
+      '2030-04-13',
+      '2030-06-01',
+    ]);
+
+    // Unregistered municipalities keep no scheduled police chief contests.
+    const unregisteredChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:166055',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: unregisteredChief, year: 2030 })).toEqual([]);
   });
 
   it('passes new-regime fixture coverage on and after the 2027 BESE qualifying close', () => {

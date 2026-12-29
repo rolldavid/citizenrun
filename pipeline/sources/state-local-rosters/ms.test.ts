@@ -90,6 +90,14 @@ it('keeps only office evidence, requires complete numbered groups and ignores a 
   expect(msHeld('HINDS COUNTY', 'Supervisors')).toBe(true);
   expect(msHeld('HINDS COUNTY', 'Circuit Clerk')).toBe(false);
   expect(msHeld('WARREN COUNTY', 'Election Commissioners')).toBe(true);
+  // Lee County supervisors and all Harrison County offices remain held.
+  expect(msHeld('LEE COUNTY', 'Supervisors')).toBe(true);
+  expect(msHeld('HARRISON COUNTY', 'Supervisors')).toBe(true);
+  expect(msHeld('HARRISON COUNTY', 'Sheriff')).toBe(true);
+  expect(
+    msCounty(page(), 'LEE COUNTY', 89, today).some((r) => r.officeTitle === 'Supervisors'),
+  ).toBe(false);
+  expect(msCounty(page(), 'HARRISON COUNTY', 72, today)).toEqual([]);
 });
 it('rejects incomplete or duplicate county headings and changes to the dated register', () => {
   const pages = Array.from({ length: 136 }, (_, i) => [

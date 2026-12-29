@@ -138,4 +138,32 @@ describe('mississippiSeats', () => {
     const placed = mississippiSeats({ ...board, today: TODAY });
     expect(placed.size).toBe(0);
   });
+
+  it('keeps Lee County supervisors and Harrison County offices held without seating unverified rows', () => {
+    for (const [countyUpper, countyName, fips, unitKey, page] of [
+      ['LEE COUNTY', 'Lee County', '28081', 'census:168081', 90],
+      ['HARRISON COUNTY', 'Harrison County', '28047', 'census:168047', 72],
+    ] as const) {
+      const board = buildBoard((n) => `ward:${fips}:district-${String(n)}`);
+      const units = board.units.map((u) => ({ ...u, source_key: unitKey, name: countyName }));
+      const rows = board.rows.map((r) => ({
+        ...r,
+        unit_name: countyUpper,
+        source_url: `${MS_DIRECTORY.url}#page=${String(page)}`,
+        quote: msQuote(countyUpper, 'Supervisors', r.seat, r.name ?? ''),
+      }));
+      const refs = board.refs.map((r) => ({
+        ...r,
+        jurisdiction_key: unitKey,
+        county_geoid: fips,
+      }));
+      const records = new Map(
+        [...board.records.entries()].map(([slug, rec]) => [
+          slug,
+          { ...rec, title: rec.title.replace('DeSoto County', countyName) },
+        ]),
+      );
+      expect(mississippiSeats({ units, rows, refs, records, today: TODAY }).size).toBe(0);
+    }
+  });
 });

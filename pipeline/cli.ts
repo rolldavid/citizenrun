@@ -331,6 +331,14 @@ import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/c
 import type { ParsedListingRow } from './sources/census-gus.ts';
 import { censusListingRowToMoUnit, runMoFilingNoticesDaily } from './sources/mo-public-notices.ts';
 import type { MoCensusUnit } from './sources/mo-public-notices.ts';
+import {
+  AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS,
+  runArCountiesLocal,
+} from './sources/state-local-rosters/ar-counties-local.ts';
+import type {
+  ArCountiesLocalOptions,
+  ArCountiesLocalResult,
+} from './sources/state-local-rosters/ar-counties-local.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
@@ -566,6 +574,8 @@ export type CliDeps = {
   readonly adapterHealthDefaultPath?: () => string;
   /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
+  /** `ar-counties-local`: local runner for the 76 Arkansas county pages unless a test injects another. */
+  readonly arCountiesLocal?: (opts: ArCountiesLocalOptions) => Promise<ArCountiesLocalResult>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -3327,6 +3337,81 @@ function moFilingNoticesCommand(deps: CliDeps): Command {
       if (result.staleAlarm) {
         console.error(
           `mo-filing-notices: stale-read alarm — no successful Missouri notice read within ${String(3)} days (last_good_read_at=${result.lastGoodReadAt ?? 'none'})`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
+
+const AR_COUNTIES_LOCAL_USAGE =
+  'ar-counties-local [--county <slug,slug>] [--delay-ms <ms>] [--as-of <YYYY-MM-DD>] [--winners <path>] [--out <path>] [--dry-run] [--json]';
+
+/**
+ * `ar-counties-local`: one-command local runner for the 76 Arkansas county directory pages
+ * (`www.arcounties.org/county-search/` and all 75 county pages). Checks `robots.txt`, rate-limits
+ * requests, scrubs all contact data, and applies the end-date / turnover gate. Runs without cloud
+ * bucket environment variables so it can be executed directly from a local machine.
+ */
+function arCountiesLocalCommand(deps: CliDeps): Command {
+  return {
+    name: 'ar-counties-local',
+    usage: AR_COUNTIES_LOCAL_USAGE,
+    description:
+      'Fetch and parse the 76 Arkansas county row-officer and quorum court pages locally',
+    needsFetcher: () => false,
+    run() {
+      return Promise.resolve(0);
+    },
+    async runWithoutEnv(args) {
+      const allowed = new Set(['county', 'delay-ms', 'as-of', 'winners', 'out', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const asOf = args.flags.get('as-of') ?? new Date().toISOString().slice(0, 10);
+      if (!isDay(asOf)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const delayRaw = args.flags.get('delay-ms');
+      let delayMs = AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS;
+      if (delayRaw !== undefined) {
+        if (!/^\d+$/u.test(delayRaw)) {
+          console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+          return 2;
+        }
+        delayMs = Number(delayRaw);
+      }
+      const countyRaw = args.flags.get('county');
+      const countySlugs =
+        countyRaw !== undefined
+          ? countyRaw
+              .split(',')
+              .map((s) => s.trim().toLowerCase())
+              .filter((s) => s !== '')
+          : undefined;
+      if (countyRaw !== undefined && (countySlugs === undefined || countySlugs.length === 0)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const winnersPath = args.flags.get('winners') ?? null;
+      const outPath = args.flags.get('out') ?? null;
+      const runner = deps.arCountiesLocal ?? runArCountiesLocal;
+      const result = await runner({
+        today: asOf,
+        ...(countySlugs !== undefined ? { countySlugs } : {}),
+        delayMs,
+        dryRun: args.dryRun,
+        outPath,
+        winnersPath,
+      });
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `ar-counties-local as_of=${result.today} ok=${String(result.ok)} robots=${String(result.robotsAllowed)} pages=${String(result.pagesAttempted)} counties=${String(result.countiesParsed)} row_officers=${String(result.rowOfficers)} justices=${String(result.justicesOfThePeace)} renewed=${String(result.renewedCounties.length)} held_old=${String(result.heldCounties.length)} refused=${String(result.refused.length)} failed=${String(result.failed.length)} dropped_contact=${String(result.droppedContact)}`,
         );
       }
       return result.ok ? 0 : 1;
@@ -6972,6 +7057,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     lawWatchCommand,
     moFilingNoticesCommand(deps),
+    arCountiesLocalCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,

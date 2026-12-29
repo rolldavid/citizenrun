@@ -2275,6 +2275,22 @@
       "notes": "Reviewed hardcoded date in pipeline/stages/local/co-denver-courts.ts (2027-01-12)."
     },
     {
+      "finder": "reader",
+      "day": "2027-01-12",
+      "target": "co-courts",
+      "state": "CO",
+      "status": "law",
+      "notes": "Colorado judicial retention terms change on the second Tuesday in January (2027-01-12); coPeriod pauses only on turnover day and resumes 2027-01-13."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-12",
+      "target": "co-denver-county-court",
+      "state": "CO",
+      "status": "law",
+      "notes": "Colorado judicial retention terms change on the second Tuesday in January (2027-01-12); coPeriod pauses only on turnover day and resumes 2027-01-13."
+    },
+    {
       "finder": "line",
       "day": "2027-01-13",
       "target": "pipeline/pay/appropriations.ts",

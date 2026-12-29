@@ -1,6 +1,8 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { isRosterReadKept } from './roster-retention.ts';
 import {
+  AR_COUNTY_TERM_END,
   arCounties,
   arHoldPeriod,
   arOfficer,
@@ -100,4 +102,57 @@ export function arkansasSeats(input: {
       result.set(row, { unit, slug: ref.slug });
   }
   return result;
+}
+
+export type ArMunicipalCarryoverDecision =
+  | {
+      readonly action: 'keep';
+      readonly reason: 'printed_term_future' | 'unopposed_or_not_on_ballot';
+    }
+  | {
+      readonly action: 'end';
+      readonly reason: 'lost_election' | 'printed_term_ended';
+      readonly endedOn: string;
+    };
+
+/**
+ * Evaluates whether an Arkansas municipal council member or mayor carries over across the
+ * January 1 turnover:
+ * - Keeps any holder whose printed `termEnd` is after `today` (even if they lost an election for
+ *   a different office such as mayor).
+ * - Ends a holder whose page prints a `2026` term end (`termEnd <= '2026-12-31'`) once `today`
+ *   passes `termEnd`.
+ * - Ends a holder ONLY if they lost an election for THAT SAME OFFICE (`sameOfficeLosers` keyed to
+ *   the same `officeSlug` only, never losers of another city office).
+ * - Keeps a holder not on the ballot: unopposed Arkansas council members do not appear on the
+ *   ballot, so absence from a ballot never ends their seat.
+ */
+export function evaluateArMunicipalCarryover(input: {
+  readonly officeSlug: string;
+  readonly holderFirst: string | null;
+  readonly holderLast: string | null;
+  readonly printedTermEnd: string | null;
+  readonly today: string;
+  readonly losersByOfficeSlug: ReadonlyMap<string, ReadonlySet<string>>;
+}): ArMunicipalCarryoverDecision {
+  if (input.printedTermEnd !== null && input.printedTermEnd > input.today) {
+    return { action: 'keep', reason: 'printed_term_future' };
+  }
+  if (
+    input.printedTermEnd !== null &&
+    input.printedTermEnd <= AR_COUNTY_TERM_END &&
+    input.today > input.printedTermEnd
+  ) {
+    return { action: 'end', reason: 'printed_term_ended', endedOn: input.printedTermEnd };
+  }
+  const holderKey = nameKey(input.holderFirst, input.holderLast);
+  const sameOfficeLosers = input.losersByOfficeSlug.get(input.officeSlug);
+  if (
+    input.today > AR_COUNTY_TERM_END &&
+    holderKey !== null &&
+    sameOfficeLosers?.has(holderKey) === true
+  ) {
+    return { action: 'end', reason: 'lost_election', endedOn: AR_COUNTY_TERM_END };
+  }
+  return { action: 'keep', reason: 'unopposed_or_not_on_ballot' };
 }

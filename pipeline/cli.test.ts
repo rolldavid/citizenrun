@@ -303,6 +303,7 @@ describe('the command line', () => {
         'home-copy',
         'law-watch',
         'mo-filing-notices',
+        'ar-counties-local',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
@@ -4742,5 +4743,68 @@ describe('daily-plan and adapter-health commands', () => {
     });
     expect(fetchCount).toBe(2);
     expect(await preset.head('pipeline-state/notices/mo-filing-notices.json')).not.toBeNull();
+  });
+
+  it('ar-counties-local validates arguments and runs locally without cloud environment variables', async () => {
+    const calls: unknown[] = [];
+    const { deps } = fixtureDeps();
+    const arDeps: CliDeps = {
+      ...deps,
+      arCountiesLocal: (opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          ok: true,
+          today: opts.today,
+          robotsAllowed: true,
+          pagesAttempted: 2,
+          countiesParsed: 1,
+          rowOfficers: 5,
+          justicesOfThePeace: 11,
+          droppedContact: 0,
+          renewedCounties: [],
+          heldCounties: ['Cleburne County'],
+          refused: [],
+          failed: [],
+          unreadLines: [],
+          rows: [],
+          outPath: null,
+        });
+      },
+    };
+
+    expect(await main(['ar-counties-local', '--state', 'AR'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--delay-ms', 'abc'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--as-of', 'bad-date'], arDeps)).toBe(2);
+
+    printed.length = 0;
+    expect(
+      await main(
+        [
+          'ar-counties-local',
+          '--county',
+          'cleburne',
+          '--delay-ms',
+          '0',
+          '--as-of',
+          '2027-01-02',
+          '--dry-run',
+          '--json',
+        ],
+        arDeps,
+      ),
+    ).toBe(0);
+    expect(calls).toHaveLength(1);
+    const out = JSON.parse(printed.join('\n')) as {
+      ok: boolean;
+      countiesParsed: number;
+      justicesOfThePeace: number;
+      heldCounties: string[];
+    };
+    expect(out).toMatchObject({
+      ok: true,
+      countiesParsed: 1,
+      justicesOfThePeace: 11,
+      heldCounties: ['Cleburne County'],
+    });
   });
 });
