@@ -16980,6 +16980,34 @@
   max_bytes: 10000000
   notes: 'Unicoi County TN 2026 County Officeholders PDF; strictly filters out 2022-2026 rows and keeps only verified 2024-2028 and 2022-2030 county rows.'
 
+- directory: tn-pickett-local-directory
+  state: TN
+  county: Pickett
+  county_geoid: '47137'
+  publisher: Pickett County Election Commission
+  landing_url: https://www.pickettelection.info/OfficeHolders.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.pickettelection.info/OfficeHolders.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Pickett County TN undated OfficeHolders.pdf covering county officers, commission, school board, and Byrdstown (30 seats); emits asOf: null.'
+
 - directory: or-clatsop-local-directory
   state: OR
   county: Clatsop

@@ -77514,6 +77514,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tn-pickett-local-directory
+  kind: crawl_host
+  name: 'Pickett County Officeholders Directory'
+  publisher: 'Pickett County Election Commission'
+  url: https://www.pickettelection.info/OfficeHolders.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Pickett County Election Commission PDF listing county officers, county commissioners, school board members, and Byrdstown officials.'
+  licence_spdx: null
+  attribution: 'Pickett County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47137'
+  hosts: [www.pickettelection.info]
+  fetch_class: adapter
+  notes: 'Undated official OfficeHolders.pdf covering 30 local seats; emits asOf: null and strips any contact details in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-clatsop-local-directory
   kind: crawl_host
   name: 'Clatsop County Special Districts Current Holders Directory'

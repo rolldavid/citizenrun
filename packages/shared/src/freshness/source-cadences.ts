@@ -2445,6 +2445,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.pccdcis.pa.gov/Public/ConstableFinder.aspx',
     'https://www.pdaa.org/da-directory/',
     'https://www.peoriaaz.gov/',
+    'https://www.pickettelection.info/OfficeHolders.pdf',
     'https://www.pittsburghpa.gov/City-Government/The-City-Council/Districts',
     'https://www.polkcountymn.gov/DocumentCenter/View/3712/Township-Officers-2026',
     'https://www.polkcountyor.gov/DocumentCenter/View/6956/Democrat-PCP-List-9-30-26',

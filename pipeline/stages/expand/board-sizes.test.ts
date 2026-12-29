@@ -1093,7 +1093,10 @@ describe('verified board sizes', () => {
   it('loads 68 Texas Special District Local Laws Code board sizes and graduates placeholder offices cleanly', async () => {
     const file = await loadVerifiedBoardSizes();
     const txSpecial = file.sizes.filter(
-      (row) => row.state === 'TX' && row.office_type_id === 'special-district-other',
+      (row) =>
+        row.state === 'TX' &&
+        row.office_type_id === 'special-district-other' &&
+        row.basis === 'statute_fixed',
     );
     expect(txSpecial).toHaveLength(68);
     for (const row of txSpecial) {
@@ -1108,6 +1111,20 @@ describe('verified board sizes', () => {
       );
       expect(src?.quote).toBeTruthy();
     }
+
+    // Panhandle Groundwater Conservation District (9 elected precinct directors, May 2025/2027 stagger).
+    const panhandle = file.sizes.find(
+      (row) => row.state === 'TX' && row.unit_key === 'census:135353',
+    );
+    expect(panhandle).toBeDefined();
+    expect(panhandle?.seats).toBe(9);
+    expect(panhandle?.body_size).toBe(9);
+    expect(panhandle?.arrangement).toBe('district');
+    expect(panhandle?.schedule).toBe('tx_district_may_odd');
+    expect(panhandle?.groups?.map((g) => [g.group, g.seats, g.first])).toEqual([
+      ['A', 5, 2025],
+      ['B', 4, 2027],
+    ]);
 
     // Held overfull/mixed/appointed districts must not be loaded as statutory elected sizes.
     const txUnits = new Set(txSpecial.map((row) => row.unit_key));

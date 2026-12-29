@@ -856,7 +856,6 @@ special_districts:
         - census:224771
         - census:224772
         - census:224773
-        - census:247009
         - census:247010
         - census:247011
         - census:247012
@@ -871,7 +870,6 @@ special_districts:
         - census:247021
         - census:247022
         - census:247023
-        - census:247024
         - census:247025
         - census:247026
         - census:247027
@@ -1215,6 +1213,8 @@ special_districts:
         - 24 - LOCAL FIRE PROTECTION
       name_patterns: []
       unit_keys:
+        - census:247009
+        - census:247024
         - census:247062
         - census:247063
         - census:247126
