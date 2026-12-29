@@ -531,6 +531,7 @@ const S_PARTY_GUB = 'la_party_primary_gubernatorial';
 const S_COMMITTEE = 'la_party_committee';
 const S_NONE = 'la_no_public_election';
 const S_TRIAL = 'la_trial_court';
+const S_PORT_SIX_YEAR = 'la_greater_lafourche_port';
 const T_QUAL = 'la_qualifying';
 const T_PARTY = 'la_party_primary';
 const T_COMMITTEE = 'la_party_committee';
@@ -943,6 +944,15 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
       const fall = trialCourtCycle(office, year) === null ? null : fallElections(year);
       return fall === null ? [] : openContests(fall.primary, fall.general);
     }
+    case S_PORT_SIX_YEAR: {
+      // Greater Lafourche Port Commission: six-year terms elected at the congressional election
+      // beginning in 1982 (R.S. 34:1651(B) -> 2024, 2030, 2036).
+      if (year < 1982 || (year - 1982) % 6 !== 0) {
+        return [];
+      }
+      const fall = fallElections(year);
+      return fall === null ? [] : openContests(fall.primary, fall.general);
+    }
     case S_NONE:
       return [];
     default:
@@ -1324,6 +1334,7 @@ function qualifyingTracks(office: OfficeRef, contest: ContestRef): readonly Trac
     case S_CONG:
       return [openPrimaryTrack(office, contest, office.schedule)];
     case S_TRIAL:
+    case S_PORT_SIX_YEAR:
       return [openPrimaryTrack(office, contest, S_CONG)];
     case S_SPRING:
     case S_ORLEANS:
@@ -1510,6 +1521,7 @@ export const laRules: StateRules = {
     S_PARTY_GUB,
     S_COMMITTEE,
     S_TRIAL,
+    S_PORT_SIX_YEAR,
     S_NONE,
   ],
   trackSets: [T_QUAL, T_PARTY, T_COMMITTEE],

@@ -44,6 +44,7 @@ function result(
     winnerVotes: null,
     marginVotes: null,
     contested: null,
+    hadOpponent: overrides.contested ?? null,
     certified: true,
     sourceUrl: null,
     checkedAt: null,

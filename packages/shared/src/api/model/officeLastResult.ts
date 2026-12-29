@@ -21,6 +21,7 @@ export type OfficeLastResult = {
   marginPoints: number | null;
   /** @nullable */
   contested: boolean | null;
+  nobodyElseRan: boolean;
   certified: boolean;
   /** @nullable */
   sourceUrl: string | null;

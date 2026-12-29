@@ -1,0 +1,33 @@
+import type { QueryClient } from '@tanstack/react-query';
+
+import { pageReads } from './page-reads-holder';
+import { liveKeys } from './query-keys';
+import { readAgain, readAllAgain } from './read-again';
+
+// What a write in Messages reads again. With page-reads.ts it is a page; before that has loaded,
+// every loaded page.
+
+/** A conversation's data (E-MSG-03). */
+export function refreshConversation(client: QueryClient, conversationId: string): void {
+  const parts = pageReads();
+  if (parts === null) readAgain(client, liveKeys.conversation(conversationId));
+  else parts.refreshConversation(client, conversationId);
+}
+
+/** A thread (E-MSG-04): its newest page, or the older stretch that holds the message. */
+export function refreshThread(
+  client: QueryClient,
+  conversationId: string,
+  messageId: string | null,
+): void {
+  const parts = pageReads();
+  if (parts === null) readAllAgain(client, liveKeys.messages(conversationId));
+  else parts.refreshThread(client, conversationId, messageId);
+}
+
+/** The top of each mounted conversation list (E-MSG-01), and the row of the conversation named. */
+export function refreshConversationLists(client: QueryClient, conversationId: string | null): void {
+  const parts = pageReads();
+  if (parts === null) readAllAgain(client, liveKeys.conversationLists());
+  else parts.refreshConversationLists(client, conversationId);
+}

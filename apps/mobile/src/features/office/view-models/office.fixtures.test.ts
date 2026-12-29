@@ -54,6 +54,7 @@ describe('the office fixtures', () => {
         'officeNotOpenYet',
         'officeClosed',
         'officeNoElection',
+        'officeNoDateWindow',
         'officePlaceholder',
         'officeMinimal',
         'officeRecordComplete',

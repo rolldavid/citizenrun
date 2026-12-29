@@ -624,6 +624,8 @@ describe('J-ml.export', () => {
     const wards = await insertOffice(db, { seats: 5 });
     const ofWards = { officeId: wards.id, electionDate: '2025-11-04', totalVotes: 800 };
     await insertResult(db, { ...ofWards, seat: 'ward-1', winnerVotes: 800, contested: false });
+    // A tenth of the votes went to names not listed: whether somebody ran against the winner is not known.
+    await insertResult(db, { ...ofWards, seat: 'ward-2', winnerVotes: 720, contested: false });
     await insertResult(db, {
       ...ofWards,
       seat: 'seat-1',
@@ -759,9 +761,10 @@ describe('J-ml.export', () => {
       (read.files['votes.ndjson.gz'] ?? [])
         .filter((line) => line.office_id === wards.id)
         .map((line) => [line.contested, line.total_votes, line.winner_votes, line.margin_votes])
-        .sort((a, b) => Number(a[0]) - Number(b[0])),
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     ).toEqual([
       [false, null, null, null],
+      [null, null, null, null],
       [true, 800, 500, 200],
     ]);
 

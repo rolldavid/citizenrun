@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { SharedThing, TFunction } from '@citizenrun/shared';
+import type { SharedThing, ShareStatement, TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -557,6 +557,38 @@ describe('shared card checks', () => {
     );
     expect(held).not.toContain('SB 12');
     expect(held).toContain('We are checking this vote record.');
+  });
+
+  it('says that a race was uncontested only where the votes bear it out, on the card and in its text', () => {
+    const shared = sharedOf('resultWon');
+    if (shared.type !== 'result' || shared.statement?.template !== 'share.result_won') {
+      throw new Error('The fixture is a result with a winner.');
+    }
+    const { count: _count, winner, ...values } = shared.statement.values;
+    const said = (verdict: object, named = true): { title: string; sentence: string } => {
+      const statement = {
+        template: 'share.result_unopposed',
+        values: { ...values, winner: named ? winner : null, ...verdict },
+      } as ShareStatement;
+      const thing: SharedThing = { ...shared, statement };
+      return {
+        title: buildSharedRow(thing, tEn, SHARED_CTX).title,
+        sentence: shareSentence(statement, tEn, 'en'),
+      };
+    };
+    const borneOut = said({ nobodyElseRan: true });
+    expect(borneOut.title).toBe('The race was uncontested');
+    expect(borneOut.sentence).toContain('The race was uncontested.');
+    // The last is from before the verdict was sent.
+    for (const verdict of [{ nobodyElseRan: false }, {}]) {
+      const { title, sentence } = said(verdict);
+      expect(title).toBe('No other candidate listed');
+      expect(sentence).toContain('Fixture Holder won ');
+      expect(sentence).toContain('No other candidate was listed.');
+      expect(said(verdict, false).sentence).toMatch(
+        /: no other candidate was listed in the race on /u,
+      );
+    }
   });
 
   it('says that a result is not final, on the card and in a cell', () => {

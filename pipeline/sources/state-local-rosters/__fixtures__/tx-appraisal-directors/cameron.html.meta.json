@@ -1,0 +1,12 @@
+{
+  "url": "https://www.cameroncad.org/Pages/BOD",
+  "fetchedAt": "2026-12-27T10:12:32.084Z",
+  "sha256": "446e6bcb9e5ff1e5804ef5ce9bf00cdb4078014205b87e6889a590d684e4e938",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "3cc08f3b689a5d54bc1954dc992307ddd54dfc192c736d7764aed6e8042d75b0",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

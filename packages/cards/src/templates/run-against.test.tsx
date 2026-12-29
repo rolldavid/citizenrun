@@ -17,7 +17,7 @@ beforeAll(() => {
 
 /** An invented card line: an unopposed win and the votes to win. */
 const SHORT_LINE: OfficeSummary['winLine'] = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: null,
   votes: { votesToWin: 2100, estimated: true },
   ballot: null,

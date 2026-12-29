@@ -351,6 +351,23 @@ describe('presentActivityRow', () => {
     expect(eastern?.accessibleText).toBe('Filing for Fixture County Treasurer closed Fri, Mar 5.');
   });
 
+  it('a reminder says closed from the closing minute at the office', () => {
+    const said = (closesTime: string | null, now: string) =>
+      presentActivityRow(
+        rowOf(reminder('2027-03-05', closesTime, 'America/New_York')),
+        t,
+        { ...ctx, now: new Date(now) },
+        'day',
+      )?.accessibleText;
+    const open = 'Filing for Fixture County Treasurer closes Fri, Mar 5';
+    const closed = 'Filing for Fixture County Treasurer closed Fri, Mar 5.';
+    // 17:00 in New York is 22:00 UTC.
+    expect(said('17:00', '2027-03-05T21:59:00.000Z')).toBe(`${open} at 5:00 pm Eastern.`);
+    expect(said('17:00', '2027-03-05T22:00:00.000Z')).toBe(closed);
+    expect(said('17:00', '2027-03-06T00:00:00.000Z')).toBe(closed);
+    expect(said(null, '2027-03-06T04:59:00.000Z')).toBe(`${open}.`);
+  });
+
   it('a changed deadline is pinned with its age', () => {
     const props = presentActivityRow(rowOf(CHANGED), t, ctx, 'pinned');
     expect(props?.pinned).toBe(true);

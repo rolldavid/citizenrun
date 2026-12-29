@@ -38,6 +38,7 @@ import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
 import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
+import type { OfficeDetailNoDate } from './officeDetailNoDate.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
@@ -237,6 +238,8 @@ export interface OfficeDetail {
    * @nullable
    */
   unnamedSeats: OfficeDetailUnnamedSeatsItem[] | null;
+  /** @nullable */
+  noDate: OfficeDetailNoDate;
   /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */

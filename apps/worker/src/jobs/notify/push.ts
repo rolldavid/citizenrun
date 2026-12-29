@@ -4,7 +4,6 @@ import {
   BRAND,
   assertNever,
   createI18n,
-  daysUntil,
   ignoresQuietHours,
   newId,
   resolveNotificationSetting,
@@ -280,14 +279,6 @@ async function listed(ctx: JobContext, recipientId: string, id: string): Promise
   return rows.length > 0;
 }
 
-// Step 5's check: a reminder whose deadline passed in its office's zone is not pushed.
-function deadlinePassed(rows: readonly PushRow[], now: Date): boolean {
-  return rows.some(
-    (row) =>
-      row.type === 'deadline_reminder' && daysUntil(row.closesOn, row.office.timezone, now) < 0,
-  );
-}
-
 async function pushNotification(
   payload: NotificationPush,
   ctx: JobContext,
@@ -375,10 +366,6 @@ async function pushNotification(
   };
   const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log, now, ctx.flags);
   if (rows.length === 0) {
-    return;
-  }
-  if (deadlinePassed(rows, now)) {
-    ctx.log.info('notify.push.skipped', { reason: 'deadline_passed' });
     return;
   }
   await deliver(

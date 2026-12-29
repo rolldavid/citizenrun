@@ -571,6 +571,7 @@ function headlineModel(name: keyof typeof HEADLINE_FIXTURES): HeadlineModel {
     case 'newFilingLongOffice':
       return present(buildNewFilingModel(H[name], t, ctx), name);
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return present(buildStoryModel(H[name], t, ctx), name);
     case 'setLocation':

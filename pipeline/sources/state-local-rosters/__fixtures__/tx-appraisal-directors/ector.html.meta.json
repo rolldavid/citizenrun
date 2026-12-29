@@ -1,0 +1,11 @@
+{
+  "url": "https://www.ectorcad.org/board-of-directors",
+  "fetchedAt": "2026-12-27T09:45:47.477Z",
+  "sha256": "0d843fef4c84f45f4971b08fb38ff031fcb2f7cf736b64244e2d4cbd802a46dd",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "964b76b58ed0ef549e37554af8e512cba009767a9d922d2f898d416f0e82aaf3",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

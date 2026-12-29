@@ -145,7 +145,7 @@ export const winPathNotKnown: WinPath = {
  * deadline 2027-03-03 with a $50 fee.
  */
 export const officeWinLineFull: OfficeWinLine = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: { rateBp: 3100, baseKind: 'adults' },
   votes: { votesToWin: 2200, estimated: true },
   ballot: {
@@ -208,6 +208,7 @@ export const winPathFull: WinPath = {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -652,6 +653,7 @@ export const officeSummaryWonBy: OfficeSummary = {
     marginVotes: 5400,
     marginPoints: 10.4,
     contested: true,
+    nobodyElseRan: false,
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: '2027-01-15T10:00:00.000Z',
@@ -679,6 +681,7 @@ export const officeSummaryUnopposed: OfficeSummary = {
     marginVotes: null,
     marginPoints: null,
     contested: false,
+    nobodyElseRan: true,
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: '2027-01-15T10:00:00.000Z',
@@ -701,6 +704,7 @@ export const lastResultRegisteredTurnout: OfficeLastResult = {
   marginVotes: 1600,
   marginPoints: 12.9,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: 'https://example.test/fixture-results',
   checkedAt: '2027-01-15T10:00:00.000Z',
@@ -722,6 +726,7 @@ export const lastResultAdultTurnout: OfficeLastResult = {
   marginVotes: 700,
   marginPoints: 7.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: 'https://example.test/fixture-results',
   checkedAt: '2027-01-15T10:00:00.000Z',
@@ -1122,6 +1127,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   ],
   holdersNotKnown: 0,
   unnamedSeats: null,
+  noDate: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {

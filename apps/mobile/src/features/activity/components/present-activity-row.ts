@@ -2,6 +2,7 @@ import { illustrationFor } from '@citizenrun/cards';
 import {
   alertOfficeNote,
   daysUntil,
+  filingWindowState,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
@@ -295,7 +296,13 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       };
       // The row says the date it was written for, never a count of days: it is read days later.
       const date = closingDate(n.closesOn, n.timezone, ctx);
-      if (daysUntil(n.closesOn, n.timezone, ctx.now) < 0) {
+      const window = {
+        opensOn: null,
+        closesOn: n.closesOn,
+        closesTime: n.closesTime,
+        zone: n.timezone,
+      };
+      if (filingWindowState(window, ctx.now).state === 'closed') {
         return {
           leading,
           ...sentence((name) =>

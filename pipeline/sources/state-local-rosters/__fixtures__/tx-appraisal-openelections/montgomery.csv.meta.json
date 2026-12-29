@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__montgomery__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.981Z",
+  "sha256": "66873560dd38d3ed742a2d9f9a1fcd855569762594fa083664b3f6437b7920b5",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "de3e42f845e9febe5dbe60418a12794a766a2158e826d7a8c8da1f57ae0f0eb5",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

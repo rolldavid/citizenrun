@@ -43,6 +43,7 @@ function headlineAlt(name: keyof typeof HEADLINE_FIXTURES, t: TFunction): string
     case 'newFilingLongOffice':
       return newFilingAltText(F[name], t, ctx);
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return nationwideStoryAltText(F[name], t, ctx);
     case 'setLocation':
@@ -82,8 +83,8 @@ describe('alt text in two locales', () => {
   it('alt text in two locales', () => {
     const english = altCases(tEn);
     const pseudo = altCases(tPseudo);
-    // Fourteen feed canvases, seven posters, five deadlines, eight headline cards and the share image.
-    expect(english).toHaveLength(37);
+    // Fourteen feed canvases, seven posters, five deadlines, nine headline cards and the share image.
+    expect(english).toHaveLength(38);
     expect(pseudo.map((entry) => entry.name)).toEqual(english.map((entry) => entry.name));
     english.forEach((entry, index) => {
       const other = pseudo[index];

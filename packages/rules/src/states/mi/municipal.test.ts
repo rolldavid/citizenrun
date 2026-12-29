@@ -243,6 +243,9 @@ describe('MI municipal part', () => {
       'mi_muni_village',
       'mi_muni_detroit',
       'mi_muni_warren',
+      'mi_muni_city_odd_biennial',
+      'mi_muni_city_odd_2023',
+      'mi_muni_city_odd_2025',
       'mi_muni_gr_presidential',
       'mi_muni_gr_gubernatorial',
       'mi_muni_gr_biennial',
@@ -257,6 +260,60 @@ describe('MI municipal part', () => {
       expect(id.startsWith('mi_muni_'), id).toBe(true);
     }
     expect(miMunicipalPart.family).toBe('municipal');
+  });
+
+  it('odd-year home rule city schedules produce 2027 elections with April 20, 2027 filing deadline', () => {
+    const biennialMayor = office({
+      templateKey: 'mi-city-odd-biennial-mayor',
+      officeTypeId: 'mayor',
+      schedule: 'mi_muni_city_odd_biennial',
+      trackSet: 'mi_muni_city_odd_nonpartisan',
+      termYears: 2,
+    });
+    const cycle2023Mayor = office({
+      templateKey: 'mi-city-odd-2023-mayor',
+      officeTypeId: 'mayor',
+      schedule: 'mi_muni_city_odd_2023',
+      trackSet: 'mi_muni_city_odd_nonpartisan',
+      termYears: 4,
+    });
+    const cycle2025Mayor = office({
+      templateKey: 'mi-city-odd-2025-mayor',
+      officeTypeId: 'mayor',
+      schedule: 'mi_muni_city_odd_2025',
+      trackSet: 'mi_muni_city_odd_nonpartisan',
+      termYears: 4,
+    });
+
+    const odd2027 = [
+      ['2027-08-03', 'primary', null],
+      ['2027-11-02', 'general', null],
+    ];
+    expect(rules.contests({ office: biennialMayor, year: 2026 })).toEqual([]);
+    expect(
+      rules.contests({ office: biennialMayor, year: 2027 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual(odd2027);
+    expect(
+      rules.contests({ office: cycle2023Mayor, year: 2027 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual(odd2027);
+    expect(rules.contests({ office: cycle2025Mayor, year: 2027 })).toEqual([]);
+    expect(
+      rules.contests({ office: cycle2025Mayor, year: 2029 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([
+      ['2029-08-07', 'primary', null],
+      ['2029-11-06', 'general', null],
+    ]);
+
+    // MCL 168.644f(1): fifteenth Tuesday before the August 3, 2027 primary is April 20, 2027.
+    const [petition] = rules.filingTracks({
+      office: biennialMayor,
+      contest: primary('2027-08-03'),
+    });
+    expect([petition?.track, petition?.closesOn.value, petition?.closesTime?.value]).toEqual([
+      'nonpartisan',
+      '2027-04-20',
+      '16:00',
+    ]);
   });
 
   it('the primary date is computed from the code', () => {

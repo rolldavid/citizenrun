@@ -82,7 +82,13 @@ const W9_MONEY: Part<'money'> = { ...winPathFull.money, holders: [W9_HOLDER] };
 /** W2's result: the 2024 general, uncontested and certified. */
 const W2_RESULT: Part<'result'> = {
   ...winPathFull.result,
-  general: { ...GENERAL, contested: false, marginVotes: null, marginPoints: null },
+  general: {
+    ...GENERAL,
+    contested: false,
+    nobodyElseRan: true,
+    marginVotes: null,
+    marginPoints: null,
+  },
   turnout: null,
 };
 
@@ -162,13 +168,28 @@ describe('winPathSentences result', () => {
     expect(said({ marginPoints: null, certified: false })).toBe(
       'Decided by 5,400 votes in 2024, unofficial.',
     );
-    expect(said({ contested: false })).toBe('The race was uncontested in 2024.');
-    expect(said({ contested: false, certified: false })).toBe(
+    const alone = { contested: false, nobodyElseRan: true };
+    expect(said(alone)).toBe('The race was uncontested in 2024.');
+    expect(said({ ...alone, certified: false })).toBe(
       'The race was uncontested in 2024, unofficial.',
     );
     expect(winPathSentences(winPathFull, SEATS_NOT_KNOWN, t, LOCALE).headline[0]).toBe(
       'Decided by 5,400 votes (10.4 points) in 2024.',
     );
+  });
+
+  it('says only that no other candidate was listed where votes went to names not listed', () => {
+    const said = (over: Partial<typeof GENERAL>, seats: typeof ONE_SEAT): string | undefined => {
+      const general = { ...GENERAL, contested: false, nobodyElseRan: false, ...over };
+      return winPathSentences(withResult({ general, turnout: null }), seats, t, LOCALE).result[0];
+    };
+    for (const seats of [ONE_SEAT, THREE_SEATS, SEATS_NOT_KNOWN]) {
+      expect(said({}, seats)).toBe('No other candidate was listed in 2024.');
+      expect(said({ certified: false }, seats)).toBe(
+        'No other candidate was listed in 2024, unofficial.',
+      );
+    }
+    expect(said({ nobodyElseRan: true }, ONE_SEAT)).toBe('The winner ran unopposed in 2024.');
   });
 
   it('W5 a retention result kept the holder', () => {
@@ -713,6 +734,17 @@ describe('winLineText', () => {
     );
   });
 
+  it('says no more than that nobody else was listed where the answer does not bear out more', () => {
+    const said = (verdict: object): string | null => {
+      const result = { kind: 'unopposed' as const, year: 2024, certified: true, ...verdict };
+      return winLineText({ ...winLineNotKnown, result } as OfficeWinLine, 1, t, LOCALE);
+    };
+    expect(said({ nobodyElseRan: true })).toBe('Unopposed in 2024');
+    expect(said({ nobodyElseRan: false })).toBe('Nobody else listed in 2024');
+    // From before the verdict was sent.
+    expect(said({})).toBe('Nobody else listed in 2024');
+  });
+
   it('W16 every part null gives null', () => {
     expect(winLineText(winLineNotKnown, 1, t, LOCALE)).toBeNull();
   });
@@ -819,7 +851,13 @@ describe('the win path keys', () => {
       winPathFull,
       { ...winPathFull, result: W2_RESULT, money: W9_MONEY, ballot: W18_BALLOT },
       withResult({ general: { ...GENERAL, certified: false } }),
-      withResult({ general: { ...GENERAL, contested: false, certified: false }, conflict: true }),
+      withResult({
+        general: { ...GENERAL, contested: false, nobodyElseRan: true, certified: false },
+        conflict: true,
+      }),
+      ...[true, false].map((certified) =>
+        withResult({ general: { ...GENERAL, contested: false, nobodyElseRan: false, certified } }),
+      ),
       withResult({ general: { ...GENERAL, marginPoints: null } }),
       withResult({ general: { ...GENERAL, marginPoints: null, certified: false } }),
       withResult({
@@ -1018,6 +1056,10 @@ describe('the win path keys', () => {
       {
         ...winLineNotKnown,
         result: { kind: 'retention', year: 2024, yesPoints: 56, certified: true },
+      },
+      {
+        ...winLineNotKnown,
+        result: { kind: 'unopposed', year: 2024, nobodyElseRan: false, certified: true },
       },
     ];
     for (const line of lines) {

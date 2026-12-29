@@ -633,4 +633,70 @@ describe('website discovery', () => {
     expect(sites.get('995002')).toBeNull();
     expect(counters.get('website_discovered:civicpatch')).toBe(1);
   });
+
+  it('discovers public college board websites from IPEDS HD2024 and confirms them with federal second names', async () => {
+    const stateCenter: DiscoveryUnit = {
+      pid6: '210022',
+      name: 'State Center Community College District',
+      kind: 'school_district',
+      feature: null,
+      listed: false,
+    };
+    const sonoma: DiscoveryUnit = {
+      pid6: '123701',
+      name: 'Sonoma County Junior College District',
+      kind: 'school_district',
+      feature: null,
+      listed: false,
+    };
+    const { result, counters } = run(
+      {
+        state: 'CA',
+        units: [stateCenter, sonoma],
+        ipeds: [
+          {
+            unit: 'census:210022',
+            state: 'CA',
+            unitid: '123925',
+            sector: 0,
+            officialName: 'State Center Community College District',
+            alternateNames: [],
+            website: 'https://www.scccd.edu/',
+          },
+          {
+            unit: 'census:123701',
+            state: 'CA',
+            unitid: '123013',
+            sector: 4,
+            officialName: 'Santa Rosa Junior College',
+            alternateNames: [],
+            website: 'https://www.santarosa.edu/',
+          },
+        ],
+      },
+      {
+        'https://www.scccd.edu/': {
+          verdict: { kind: 'valid', website: 'https://www.scccd.edu/' },
+          html: home('State Center Community College District'),
+        },
+        'https://www.santarosa.edu/': {
+          verdict: { kind: 'valid', website: 'https://www.santarosa.edu/' },
+          html: home('Home | Santa Rosa Junior College'),
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('210022')).toEqual({
+      url: 'https://www.scccd.edu/',
+      meta: {
+        source_url: 'https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip',
+        quote:
+          'IPEDS HD2024 UNITID 123925 | State Center Community College District | CA | https://www.scccd.edu/',
+        confidence: 'medium',
+        checked_at: CHECKED_AT,
+      },
+    });
+    expect(sites.get('123701')?.url).toBe('https://www.santarosa.edu/');
+    expect(counters.get('website_discovered:ipeds')).toBe(2);
+  });
 });

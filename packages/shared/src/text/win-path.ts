@@ -18,6 +18,7 @@ import type {
   WinResultPart,
   WinVotesPart,
 } from '../schemas/civic.ts';
+import { soleRunOf } from '../office/result-people.ts';
 import { seatsNotKnown } from './seats-known.ts';
 import { sentOrNull } from './sent-or-null.ts';
 
@@ -205,7 +206,13 @@ function resultClause(
     return null;
   }
   const year = yearOf(general.electionDate);
-  if (general.contested === false) {
+  const sole = soleRunOf(general);
+  if (sole === 'none_listed') {
+    return general.certified
+      ? t('office:winPath.result.noneListed', { year })
+      : t('office:winPath.result.noneListedUnofficial', { year });
+  }
+  if (sole === 'nobody_else') {
     if (unknownSeats) {
       return general.certified
         ? t('office:winPath.result.uncontested', { year })
@@ -809,7 +816,10 @@ export function winPathSentences(
 function lineResult(result: NonNullable<OfficeWinLine['result']>, t: TFunction): string {
   switch (result.kind) {
     case 'unopposed':
-      return t('office:winPath.line.unopposed', { year: result.year });
+      // An answer from before the verdict was sent bears nothing out.
+      return sentOrNull(result.nobodyElseRan) === true
+        ? t('office:winPath.line.unopposed', { year: result.year })
+        : t('office:winPath.line.noneListed', { year: result.year });
     case 'margin':
       return result.seats === null
         ? t('office:winPath.line.decidedBy', { count: result.marginVotes, year: result.year })

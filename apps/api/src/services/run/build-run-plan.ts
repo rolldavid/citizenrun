@@ -3,10 +3,10 @@ import type { Db, Tx } from '@citizenrun/db';
 import { addDays, runPlanTemplate, TRAINING_LINKS } from '@citizenrun/rules';
 import {
   assertNever,
-  daysUntil,
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  filingWindowState,
   GENERIC_ANCHOR_FALLBACK,
   genericRunPlanTemplate,
   localDateTimeIn,
@@ -484,7 +484,12 @@ export function assembleRunPlan(
         ...base,
         deadline,
         deadlineSource: { field, meta: anchored.meta },
-        passed: daysUntil(deadline.date, zone, now) < 0,
+        // With its closing hour, by the rule of the phase (L-filing-window-state).
+        passed:
+          filingWindowState(
+            { opensOn: null, closesOn: deadline.date, closesTime: deadline.time, zone },
+            now,
+          ).state === 'closed',
       };
     });
 

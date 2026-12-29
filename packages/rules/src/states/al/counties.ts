@@ -33,6 +33,12 @@ import type {
 } from '../../types.ts';
 
 export const AL_COUNTY_PARTISAN = 'al_county_partisan';
+/**
+ * A county office elected every four years in presidential years with no stagger group (precinct
+ * constables, elected in 2024, 2028, 2032 and 2036 per Ala. Code § 36-23-1(a) and the Secretary
+ * of State's Election Cycle Calendar).
+ */
+export const AL_COUNTY_PRESIDENTIAL_QUADRENNIAL = 'al_county_presidential_quadrennial';
 /** The track set of the district attorneys: the same dates, filed with the state's officers. */
 export const AL_COUNTY_CIRCUIT = 'al_county_circuit';
 
@@ -192,7 +198,7 @@ function assertServed(year: number): void {
 }
 
 function assertSchedule(id: string): void {
-  if (id !== AL_COUNTY_PARTISAN) {
+  if (id !== AL_COUNTY_PARTISAN && id !== AL_COUNTY_PRESIDENTIAL_QUADRENNIAL) {
     throw new RangeError(`al counties: unknown schedule ${id}`);
   }
 }
@@ -243,6 +249,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   assertSchedule(office.schedule);
   if (year % 2 !== 0) {
+    return [];
+  }
+  if (office.schedule === AL_COUNTY_PRESIDENTIAL_QUADRENNIAL && !presidentialYear(year)) {
     return [];
   }
   const first = primary(year);
@@ -435,7 +444,7 @@ function runPlan(
 
 export const alCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [AL_COUNTY_PARTISAN],
+  schedules: [AL_COUNTY_PARTISAN, AL_COUNTY_PRESIDENTIAL_QUADRENNIAL],
   trackSets: [AL_COUNTY_PARTISAN, AL_COUNTY_CIRCUIT],
   runPlanOfficeTypes: AL_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
