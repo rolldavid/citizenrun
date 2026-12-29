@@ -69,6 +69,16 @@ export const ASK_RULES = {
     (!(error instanceof ApiError) || error.code === 'unavailable'),
 } as const;
 
+/** What the newest list said of groups and discussions; true until one was read. */
+export function joinsOpenIn(client: QueryClient): boolean {
+  const lists = client
+    .getQueryCache()
+    .findAll({ queryKey: chatsKeys.lists() })
+    .filter(({ state }) => state.data !== undefined)
+    .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
+  return (lists[0]?.state.data as ChatsList | undefined)?.joinsOpen ?? true;
+}
+
 export type Chats = {
   query: UseQueryResult<ChatsList>;
   /** The next older rows: on their way, failed, or not asked for. */

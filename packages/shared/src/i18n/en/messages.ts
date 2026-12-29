@@ -11,7 +11,7 @@ export const messages = {
   },
   pane: {
     empty: 'Choose a conversation',
-    body: 'Pick a chat on the left or join a discussion from a campaign.',
+    body: 'Pick a chat on the left or start a new one.',
     campaigns: 'Campaigns',
   },
   share: { title: 'Send to', send: 'Send in a message' },

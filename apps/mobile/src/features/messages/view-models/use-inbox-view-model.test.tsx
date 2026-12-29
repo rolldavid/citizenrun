@@ -98,13 +98,14 @@ function chatsPage(
   threads: ChatThread[],
   nextCursor: string | null = null,
   addedByFollowsAt: string | null = null,
+  joinsOpen = true,
 ): StubReply {
   const page: ChatsPage = {
     threads,
     nextCursor,
     asOf: '2026-11-16T12:30:00.000Z',
     headChanged: false,
-    joinsOpen: true,
+    joinsOpen,
     addedByFollowsAt,
     refreshSeconds: 60,
   };
@@ -112,6 +113,8 @@ function chatsPage(
 }
 const POST = fixturePost();
 const POST_ITEM: SharedItem = { type: 'post', post: POST };
+
+const DM_CHAT = thread(3, 'dm', 7);
 
 const startNewChat = vi.fn();
 let stub: ApiStub;
@@ -500,5 +503,16 @@ describe('useInboxViewModel', () => {
     });
     expect(requestsTo(CHATS)).toHaveLength(2);
     expect(refetch).toHaveBeenCalledWith({ queryKey: chatsKeys.unread(), type: 'active' });
+  });
+
+  it('knows whether groups and discussions let anybody in, and for whom that is new', async () => {
+    const say = async (threads: ChatThread[], open: boolean) => {
+      queryClient.get().clear();
+      answer({ chats: () => chatsPage(threads, null, null, open) });
+      return data((await render(INBOX)).result.current).rooms;
+    };
+    expect(await say([DM_CHAT], true)).toBe('open');
+    expect(await say([DM_CHAT], false)).toBe('soon');
+    expect(await say([DM_CHAT, GROUP_CHAT], false)).toBe('paused');
   });
 });

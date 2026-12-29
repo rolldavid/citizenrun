@@ -151,6 +151,7 @@ export function ReadyThread({
           messageKey={message.id}
           attachment={attachment}
           local={localAttachment}
+          isOwn={message.isOwn}
           isSent={local === null}
           name={name}
           access={attachments}

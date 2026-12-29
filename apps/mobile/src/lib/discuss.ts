@@ -29,6 +29,7 @@ export type DiscussOutcome =
   /** The person left it before: joining again takes a press of its own. `roomId` is where. */
   | { status: 'left_before'; roomId?: string }
   | { status: 'full' }
+  /** Nobody is let in yet, or for now: the page that says so is open. */
   | { status: 'paused' }
   | { status: 'unavailable' }
   /** The way to sign in is open, and nothing was joined. */
@@ -40,6 +41,11 @@ export function discussionPath(roomId: string): string {
   return `/chats/discussion/${roomId}`;
 }
 
+/** The page of a subject's discussion where no chat can be named yet. */
+export function doorPath({ kind, id }: Pick<DiscussionSubject, 'kind' | 'id'>): string {
+  return `/chats/discussion/${kind}-${id}`;
+}
+
 /** Opens a discussion the person is in. */
 export function openRoom(roomId: string): void {
   const path = discussionPath(roomId);
@@ -48,7 +54,11 @@ export function openRoom(roomId: string): void {
 }
 
 /** What came of asking for a room; the room opens over the page the person stands on. */
-function cameOf({ state, roomId }: DiscussionDoor, isStillHere: () => boolean): DiscussOutcome {
+function cameOf(
+  subject: DiscussionSubject,
+  { state, roomId }: DiscussionDoor,
+  isStillHere: () => boolean,
+): DiscussOutcome {
   switch (state) {
     case 'joined':
       if (roomId === null) return { status: 'unavailable' };
@@ -57,8 +67,14 @@ function cameOf({ state, roomId }: DiscussionDoor, isStillHere: () => boolean): 
     case 'left':
       return roomId === null ? { status: 'left_before' } : { status: 'left_before', roomId };
     case 'full':
+      return { status: 'full' };
     case 'paused':
-      return { status: state };
+      if (isStillHere()) {
+        const path = doorPath(subject);
+        assertRouterPath(path);
+        router.push(path);
+      }
+      return { status: 'paused' };
     case 'chat_limit':
       return { status: 'failed', code: 'chat_limit' };
     // A join never answers with the last two.
@@ -102,9 +118,10 @@ async function rejoin(path: string, isWanted: () => boolean): Promise<Discussion
  * chat never opens over another page than the one it was asked for on.
  */
 export async function openDiscussion(
-  { kind, id, slug }: DiscussionSubject,
+  subject: DiscussionSubject,
   options: { rejoin?: boolean; isWanted?: () => boolean } = {},
 ): Promise<DiscussOutcome> {
+  const { kind, id, slug } = subject;
   if (getSessionPresence() === 'absent') {
     keepForSignIn(
       kind === 'office'
@@ -129,7 +146,7 @@ export async function openDiscussion(
       refreshChats(client);
       void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
     }
-    return cameOf(door, isStillHere);
+    return cameOf(subject, door, isStillHere);
   } catch (error) {
     const code = failureCode(readApiFailure(error));
     return code === 'not_found' ? { status: 'unavailable' } : { status: 'failed', code };

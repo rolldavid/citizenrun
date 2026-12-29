@@ -144,7 +144,6 @@ describe('Discuss on a record page', () => {
   });
 
   it.each<[DiscussOutcome, string]>([
-    [{ status: 'paused' }, 'Joining discussions is paused right now.'],
     [{ status: 'unavailable' }, "This discussion can't be opened right now."],
     [
       { status: 'failed', code: 'chat_limit' },
@@ -158,6 +157,13 @@ describe('Discuss on a record page', () => {
     // The entry can be pressed again.
     press();
     expect(discuss.open).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves it to the page that opens to say that discussions are not open yet', async () => {
+    draw();
+    press();
+    await answer({ status: 'paused' });
+    expect(screen.queryByTestId('discuss.notice')).toBeNull();
   });
 
   it('a request that breaks says so', async () => {

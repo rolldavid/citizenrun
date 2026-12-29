@@ -74,6 +74,7 @@ export function CampaignsScreen(): JSX.Element {
       switch (outcome.status) {
         case 'joined':
         case 'signIn':
+        case 'paused':
           // Another screen is open.
           return;
         case 'left_before':
@@ -90,9 +91,6 @@ export function CampaignsScreen(): JSX.Element {
           return;
         case 'full':
           showToast({ kind: 'info', text: t('campaigns:discussion.full') });
-          return;
-        case 'paused':
-          showToast({ kind: 'info', text: t('campaigns:discussion.paused') });
           return;
         case 'unavailable':
           showToast({ kind: 'info', text: t('campaigns:discussion.unavailable') });

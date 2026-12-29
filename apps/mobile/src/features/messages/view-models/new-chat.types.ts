@@ -41,6 +41,8 @@ export type NewChatViewModel = {
   /** Something of the app goes with the message: only a person can be chosen. */
   sharing: boolean;
   dmsOpen: FlagState;
+  /** False while no group can be made and no discussion joined: neither is offered. */
+  roomsOpen: boolean;
   people: PeopleSearch;
   chosen: ChosenPeople;
   name: string;

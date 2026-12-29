@@ -34,15 +34,16 @@ const SECOND = 'https://media.example.test/walk-2';
 function part(
   attachment: ChatAttachment,
   access: Partial<AttachmentAccess> = {},
-  more: { messageKey?: string; local?: LocalAttachment; isSent?: boolean } = {},
+  more: { messageKey?: string; local?: LocalAttachment; isOwn?: boolean; isSent?: boolean } = {},
 ): ReactElement {
-  const { messageKey = 'm1', local = null, isSent = true } = more;
+  const { messageKey = 'm1', local = null, isOwn = false, isSent = true } = more;
   return (
     <MessageAttachment
       key={messageKey}
       messageKey={messageKey}
       attachment={attachment}
       local={local}
+      isOwn={isOwn}
       isSent={isSent}
       name="Video, 0:32, from Dana Okafor"
       access={fixtureAccess(access)}
@@ -215,5 +216,17 @@ describe('a file in a message', () => {
     renderWithProviders(part(AGENDA, {}, { isSent: false }));
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByTestId('messages.file').textContent).toBe('Meeting agenda.pdfPDF · 184 KB');
+  });
+});
+
+describe('a file from somebody else', () => {
+  it("says what our check tells of it, and one of one's own says nothing", () => {
+    const page = renderWithProviders(part(AGENDA));
+    expect(screen.getByTestId('messages.file-note').textContent).toBe(
+      'We check the kind of a file, not whether it is safe to open.',
+    );
+    page.unmount();
+    renderWithProviders(part(AGENDA, {}, { isOwn: true }));
+    expect(screen.queryByTestId('messages.file-note')).toBeNull();
   });
 });

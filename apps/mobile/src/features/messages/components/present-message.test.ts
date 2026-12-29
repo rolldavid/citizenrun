@@ -388,7 +388,7 @@ describe('presentMessage', () => {
       ctx(),
     );
     expect(blocked.statusText).toBe(
-      'This file did not pass our check, so your message was not sent.',
+      'This file did not pass our check, so your message was not sent. Files with a password, macros or links to other files are not accepted.',
     );
     blocked.onDiscard?.();
     expect(onRemove).toHaveBeenCalledTimes(1);

@@ -17,7 +17,7 @@ import { chatsKeys, useChats, useChatsUnread } from '../data/use-chats';
 import { useConversations } from '../data/use-conversations';
 
 import { EXPLORE_PATH } from './chat-paths';
-import { chatEntries, conversationEntries, pagedStatus } from './inbox.build';
+import { chatEntries, conversationEntries, pagedStatus, roomsOf } from './inbox.build';
 import type { InboxReady, InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
 import { useKeptFilter } from './kept-filter';
 import { NewChatContext } from './new-chat-start';
@@ -175,6 +175,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
       },
       invitations: null,
       added: isInbox ? added : null,
+      rooms: roomsOf(chatsQuery.data),
       counts: { requests: counts.requests, invitations: counts.invitations },
       zone,
       dmsOpen: me.flags.dmsOpen,

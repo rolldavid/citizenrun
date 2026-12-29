@@ -1345,6 +1345,32 @@ describe('what a person does in a room', () => {
     expect(places(member().entries)).toEqual([...range(1, 17), 19, 20]);
   });
 
+  it('is a page of its subject while nobody is let in, and the chat itself once somebody is', async () => {
+    start(3);
+    server.member = false;
+    server.door = { ...server.door, state: 'paused', roomId: null, epoch: null };
+    writeMeToCache(queryClient.get(), fixtureMe());
+    const hook = renderHookWithClient(() => useRoomViewModel('discussion', `office-${SUBJECT.id}`));
+    await advance(20);
+    const data = (): RoomOutside => {
+      const vm = hook.result.current;
+      if (vm.status !== 'ready' || vm.data.access !== 'none') throw new Error(vm.status);
+      return vm.data;
+    };
+    expect(data()).toMatchObject({ state: 'paused', subject: { name: SUBJECT.name } });
+    expect(asked('GET', PATH)).toEqual([]);
+
+    // It is asked again while it is looked at, and the way in appears.
+    server.door = { ...server.door, state: 'none' };
+    await advance(61_000);
+    expect(data().state).toBe('none');
+    server.door = { ...server.door, state: 'joined', roomId: ROOM_ID, epoch: 1 };
+    await run(() => {
+      data().onJoin();
+    });
+    expect(routerCalls).toContainEqual({ op: 'replace', path: `/chats/discussion/${ROOM_ID}` });
+  });
+
   it('can be reported by somebody who is not in it', async () => {
     start(3);
     server.member = false;

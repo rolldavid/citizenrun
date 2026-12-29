@@ -303,6 +303,15 @@ function chosen(attachment: ChosenAttachment): RoomViewModel {
 export const roomFile = chosen(CHOSEN_FILE);
 export const roomVideo = chosen(CHOSEN_VIDEO);
 export const roomPreparing = chosen({ ...CHOSEN_VIDEO, status: 'preparing', progress: 0.3 });
+/** No video and no file can be added: + opens the photos at once. */
+export const roomPhotosOnly = ready({
+  ...roomMember,
+  room: {
+    ...GROUP,
+    send: { can: true, attachments: ['photo'], links: true, slowModeSeconds: 0, nextAt: null },
+  },
+  composer: { ...COMPOSER, attach: ['photo'] },
+});
 export const roomUploading = chosen({ ...CHOSEN_FILE, status: 'uploading', progress: 0.6 });
 export const roomWaiting = chosen({ ...CHOSEN_FILE, status: 'waiting' });
 export const roomStopped = chosen({ ...CHOSEN_VIDEO, status: 'stopped' });
@@ -446,7 +455,6 @@ function outside(state: DiscussionState, justLeft = false): RoomViewModel {
     justLeft,
     joining: false,
     onJoin: noop,
-    onAskAgain: noop,
     onReport: noop,
     report: fixtureReportFlow(),
     block: fixtureBlockFlow(),

@@ -114,6 +114,13 @@ describe('NewChatSheet', () => {
     expect(screen.getByTestId('messages.new-direct').textContent).toContain('Back at noon.');
   });
 
+  it('offers neither a group nor a discussion while they let nobody in', () => {
+    draw(fixtures.newChatNothing);
+    expect(screen.getByTestId('messages.new-direct')).toBeTruthy();
+    expect(screen.queryByTestId('messages.new-group')).toBeNull();
+    expect(screen.queryByTestId('messages.new-discussion')).toBeNull();
+  });
+
   it('picks a person for a direct message', () => {
     const onPick = vi.fn();
     const onQueryChange = vi.fn();

@@ -128,8 +128,9 @@ async function joinDiscussion(
       };
     case 'full':
       return { ok: false, code: 'group_full' };
+    // The page that opened says that discussions are not open.
     case 'paused':
-      return { ok: false, code: 'room_paused' };
+      return { ok: true, opens: null };
     case 'unavailable':
       return { ok: false, code: 'forbidden' };
     case 'signIn':

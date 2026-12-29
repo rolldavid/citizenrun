@@ -178,6 +178,20 @@ function members(): Json[] {
   ];
 }
 const INVITATION = idOf(8005, 1);
+const FILE_UPLOAD = idOf(8008, 1);
+const BUCKET = 'https://bucket.example.test';
+const AGENDA: Json = {
+  id: idOf(8008, 2),
+  kind: 'file',
+  state: 'ready',
+  name: 'Agenda.pdf',
+  contentType: 'application/pdf',
+  sizeBytes: 2_048,
+  width: null,
+  height: null,
+  durationMs: null,
+  blurhash: null,
+};
 
 type Server = {
   /** What was asked, as "GET /v1/chats?filter=all". */
@@ -279,12 +293,10 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
       server.room = { ...server.room, revision: position, latestPosition: position };
     },
   };
-  const door = (): Json => ({
-    state: server.member ? 'joined' : 'left',
-    roomId: ROOM,
-    epoch: 1,
-    subject: SUBJECT,
-  });
+  const door = (): Json =>
+    server.joinsOpen
+      ? { state: server.member ? 'joined' : 'left', roomId: ROOM, epoch: 1, subject: SUBJECT }
+      : { state: 'paused', roomId: null, epoch: null, subject: SUBJECT };
   const answer = async (route: Route): Promise<void> => {
     const request = route.request();
     const { pathname, searchParams, search } = new URL(request.url());
@@ -300,7 +312,8 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
         const filter = searchParams.get('filter');
         const from = Number(searchParams.get('cursor') ?? '0');
         const kept = Array.from({ length: CHATS }, (_, n) => chat(n)).filter(
-          ({ kind }) => filter === 'all' || kind === filter,
+          ({ kind }) =>
+            (filter === 'all' || kind === filter) && (server.joinsOpen || kind === 'dm'),
         );
         return reply({
           threads: kept.slice(from, from + PAGE),
@@ -343,11 +356,16 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
         });
       }
       case `POST ${own}/messages`: {
-        const input = request.postDataJSON() as { sendKey: string; body: string };
+        const input = request.postDataJSON() as {
+          sendKey: string;
+          body?: string;
+          uploadId?: string;
+        };
         const position = server.room.latestPosition + 1;
         const stored = message(position, {
           sendKey: input.sendKey,
-          body: input.body,
+          body: input.body ?? null,
+          attachment: input.uploadId === FILE_UPLOAD ? AGENDA : null,
           own: true,
           canRemove: true,
           author: { ...LEE, id: ME['id'], handle: ME['handle'], name: ME['name'] },
@@ -424,6 +442,32 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
       case `POST ${own}/transfer`:
         server.room = { ...server.room, role: 'admin' };
         return route.fulfill({ status: 204 });
+      case 'POST /v1/uploads':
+        return reply(
+          {
+            uploadId: FILE_UPLOAD,
+            key: 'chat/fixture',
+            method: 'PUT',
+            url: `${BUCKET}/upload`,
+            fields: {},
+            headers: {},
+            maxBytes: 25_000_000,
+            expiresAt: '2099-01-01T00:00:00.000Z',
+          },
+          201,
+        );
+      case 'POST /v1/chat-attachments/links': {
+        const { items } = request.postDataJSON() as { items: Json[] };
+        return reply({
+          links: items.map((item) => ({
+            ...item,
+            url: `${BUCKET}/agenda.pdf`,
+            expiresAt: '2099-01-01T00:00:00.000Z',
+          })),
+        });
+      }
+      case `POST /v1/discussions/office/${OFFICE}/report`:
+        return reply({ id: idOf(8007, 1) }, 201);
       default:
         return reply({ error: { code: 'not_found', message: 'stand-in', fields: {} } }, 404);
     }
@@ -725,6 +769,99 @@ async function inView(page: Page): Promise<{ position: number; top: number }[]> 
     { bubble: messages.bubble, thread: messages.thread },
   );
 }
+
+test('while discussions and groups are closed, direct messages work and one line says the rest', async ({
+  page,
+}) => {
+  const server = await serve(page);
+  server.joinsOpen = false;
+  await page.goto('/chats');
+  await expect(page.getByTestId(messages.row).first()).toBeVisible();
+  await expect(page.getByTestId(messages.roomsSoon)).toHaveText(
+    'Discussions and groups open soon.',
+  );
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.filterGroup).click();
+  await expect(page.getByText('Groups open soon.')).toBeVisible();
+
+  await page.goto(`/chats/discussion/office-${OFFICE}`);
+  await expect(page.getByTestId(messages.outsideSentence)).toHaveText(
+    'Discussions open soon. Following keeps your place.',
+  );
+  await expect(page.getByTestId(messages.join)).toHaveCount(0);
+  await expect(page.getByTestId(messages.reportDiscussion)).toHaveCount(0);
+  await expectNoA11yViolations(page);
+
+  // Once they are open the same address leads into the chat.
+  server.joinsOpen = true;
+  await page.reload();
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(`/chats/discussion/${ROOM}`);
+});
+
+test('a file is chosen, goes up, is sent once and can be saved', async ({ page, context }) => {
+  const server = await serve(page, {
+    ...GROUP,
+    send: {
+      can: true,
+      attachments: ['photo', 'video', 'file'],
+      links: true,
+      slowModeSeconds: 0,
+      nextAt: null,
+    },
+  });
+  const inBucket: string[] = [];
+  await context.route(`${BUCKET}/**`, (route) => {
+    inBucket.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+    return route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*' },
+      body: '',
+    });
+  });
+  await page.goto(`/chats/group/${ROOM}`);
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId(messages.attach).click();
+  await expectNoA11yViolations(page);
+  await page.getByRole('menuitem', { name: 'File' }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: 'Agenda.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.alloc(2_048, 1),
+  });
+  await expect(page.getByTestId(messages.attachment)).toContainText('Agenda.pdf');
+  await expect.poll(() => inBucket).toContain('PUT /upload');
+  await expect(page.getByTestId(messages.send)).toBeEnabled();
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.send).click();
+  await expect(page.getByTestId(messages.attachment)).toHaveCount(0);
+  const file = page.getByTestId(messages.file);
+  await expect(file).toHaveCount(1);
+  await expect(file).toContainText('Agenda.pdf');
+  expect(server.asked.filter((one) => one === `POST /v1/rooms/${ROOM}/messages`)).toHaveLength(1);
+  const saved = context.waitForEvent('page');
+  await file.click();
+  await saved;
+  await expect.poll(() => inBucket).toContain('GET /agenda.pdf');
+  // The chat itself stays where it was.
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+});
+
+test('a discussion is reported by somebody who is not in it', async ({ page }) => {
+  const server = await serve(page);
+  server.member = false;
+  await page.goto(`/chats/discussion/${ROOM}`);
+  await page.getByTestId(messages.reportDiscussion).click();
+  await expect(page.getByRole('dialog', { name: 'Report this discussion' })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.getByText('We review reports within 24 hours.')).toBeVisible();
+  expect(server.asked).toContain(`POST /v1/discussions/office/${OFFICE}/report`);
+});
 
 test('a very long read keeps the reader in place, and tells only what was on screen', async ({
   page,

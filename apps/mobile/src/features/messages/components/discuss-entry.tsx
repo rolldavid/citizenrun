@@ -56,11 +56,10 @@ function sayRefusal(refusal: DiscussRefusal, t: TFunction): void {
         },
       });
       return;
-    case 'paused':
     case 'unavailable':
       showToast({
         kind: 'info',
-        text: t(`campaigns:discussion.${refusal.status}`),
+        text: t('campaigns:discussion.unavailable'),
         testID: NOTICE,
       });
       return;

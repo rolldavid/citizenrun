@@ -24,6 +24,7 @@ import { share } from '@/platform/share';
 import type { ChatAttachmentKind, RoomMessageView, RoomReply } from '../data/chat-types';
 import { dropDraft, useDraftWriter } from '../data/use-draft';
 import { isGone } from '../data/room-window';
+import type { SubjectRef } from '../data/room-requests';
 import { useRoomAccess, useRoomMessages } from '../data/use-room';
 import { useDiscussionDoor, useRoomActions } from '../data/use-room-actions';
 import { useRoomRead } from '../data/use-room-read';
@@ -57,6 +58,9 @@ const NOTHING: ReadonlySet<string> = new Set();
 const NO_KINDS: readonly ChatAttachmentKind[] = [];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** A discussion by its subject, for a page of it before there is a chat to name. */
+const DOOR = /^(office|person)-(.+)$/;
+
 type ToastInput = RoomToast extends infer T
   ? T extends { seq: number }
     ? Omit<T, 'seq'>
@@ -85,6 +89,14 @@ function sharedRef(item: SharedItem | null): { type: 'office' | 'person'; id: st
 
 /** A group or a discussion, by its address. */
 export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string): RoomViewModel {
+  const [, by, byId] = DOOR.exec(routeId) ?? [];
+  const asked = useMemo<SubjectRef | null>(
+    () =>
+      kind === 'discussion' && by !== undefined && byId !== undefined && ID.test(byId)
+        ? { kind: by === 'office' ? 'office' : 'person', id: byId.toLowerCase() }
+        : null,
+    [kind, by, byId],
+  );
   const isRoute = ID.test(routeId);
   const roomId = routeId.toLowerCase();
   const router = useRouter();
@@ -98,7 +110,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   // An address of one kind never opens the other: nothing says that such a room exists.
   const room: RoomView | null =
     access?.access === 'member' && access.room.kind === kind ? access.room : null;
-  const outside = access?.access === 'none' && kind === 'discussion' ? access.subject : null;
+
+  const known = access?.access === 'none' && kind === 'discussion' ? access.subject : null;
+  const door = useDiscussionDoor(known ?? (me === null ? null : asked));
+  const outside = known ?? (asked === null ? null : (door.data?.subject ?? null));
 
   const messages = useRoomMessages(roomId, room, inFront && appFocused);
   const { query, live } = messages;
@@ -107,7 +122,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const sender = useRoomSends(roomId);
   const actions = useRoomActions(roomId);
   const { seen, leave: tellRead } = useRoomRead(room);
-  const door = useDiscussionDoor(outside);
   const { onDraftChange, readDraft } = useDraftWriter(roomId);
   const report = useReportFlow();
   const block = useBlockFlow();
@@ -411,6 +425,14 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     const isMine = doorHeld?.state === 'left' && doorHeld.roomId === roomId;
     enter(isMine && doorHeld.epoch !== null ? rejoin(doorHeld.epoch) : join(outside), false);
   }, [doorHeld, enter, join, outside, rejoin, roomId]);
+  // The chat that this subject has by now, for somebody who is in it.
+  const ownRoom = asked !== null && doorHeld?.state === 'joined' ? doorHeld.roomId : null;
+  useEffect(() => {
+    if (ownRoom === null) return;
+    const path = chatPath('discussion', ownRoom);
+    assertRouterPath(path);
+    router.replace(path);
+  }, [ownRoom, router]);
   const movedTo = room?.movedTo ?? null;
   const onDiscuss = useCallback(() => {
     if (movedTo !== null) enter(join(movedTo), true);
@@ -451,19 +473,23 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const { refetch: refetchDoor } = door;
   const { refetch: refetchMessages } = query;
   const onRefresh = useCallback(() => {
+    if (asked !== null) {
+      void refetchDoor();
+      return;
+    }
     void refetchAccess();
     if (latest.current.window === null) void refetchMessages();
     else void live.catchUp();
-  }, [live, refetchAccess, refetchMessages]);
+  }, [asked, live, refetchAccess, refetchDoor, refetchMessages]);
 
-  if (!isRoute) return { status: 'error', code: 'not_found', onRetry: nothing };
+  if (!isRoute && asked === null) return { status: 'error', code: 'not_found', onRetry: nothing };
 
   const state = viewStateOf(
     [
       meSource,
-      querySource(accessQuery),
+      ...(asked === null ? [querySource(accessQuery)] : []),
       ...(room === null ? [] : [querySource(query)]),
-      ...(outside === null ? [] : [querySource(door)]),
+      ...(outside === null && asked === null ? [] : [querySource(door)]),
     ],
     () => undefined,
     online,
@@ -549,9 +575,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     justLeft,
     joining: busy === 'joining',
     onJoin,
-    onAskAgain: () => {
-      void refetchDoor();
-    },
     onReport: onReportOutside,
     report,
     block,

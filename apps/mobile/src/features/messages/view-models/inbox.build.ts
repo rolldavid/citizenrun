@@ -57,6 +57,12 @@ export function chatEntries(list: ChatsList | undefined): ChatEntry[] {
   }));
 }
 
+/** What the list says of groups and discussions. */
+export function roomsOf(list: ChatsList | undefined): 'open' | 'soon' | 'paused' {
+  if (list?.joinsOpen !== false) return 'open';
+  return list.threads.some(({ kind }) => kind !== 'dm') ? 'paused' : 'soon';
+}
+
 /** A paged list's status from its infinite query (the server sends nextCursor null on the last page). */
 export function pagedStatus(q: {
   isPending: boolean;

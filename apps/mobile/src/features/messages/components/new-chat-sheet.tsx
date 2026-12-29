@@ -60,7 +60,7 @@ function WayMark({ icon, round }: { icon: IconName; round: boolean }): JSX.Eleme
   );
 }
 
-/** The three kinds of chats, each with how it begins. */
+/** The kinds of chats, each with how it begins. */
 function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
   const { t } = useInboxT();
   const paused = !vm.dmsOpen.enabled;
@@ -80,30 +80,34 @@ function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
           {...(paused ? {} : { onPress: vm.onDirect, trailing: { kind: 'chevron' } as const })}
           testID="messages.new-direct"
         />
-        <ListRow
-          leading={<WayMark icon="people" round={false} />}
-          title={t('messages:newChat.group')}
-          subtitle={
-            <Text role="caption" tone="secondary">
-              {t('messages:newChat.groupBody')}
-            </Text>
-          }
-          onPress={vm.onGroup}
-          trailing={{ kind: 'chevron' }}
-          testID="messages.new-group"
-        />
-        <ListRow
-          leading={<WayMark icon="map" round={false} />}
-          title={t('messages:newChat.discussion')}
-          subtitle={
-            <Text role="caption" tone="secondary">
-              {t('messages:newChat.discussionBody')}
-            </Text>
-          }
-          onPress={vm.onExplore}
-          trailing={{ kind: 'chevron' }}
-          testID="messages.new-discussion"
-        />
+        {vm.roomsOpen ? (
+          <>
+            <ListRow
+              leading={<WayMark icon="people" round={false} />}
+              title={t('messages:newChat.group')}
+              subtitle={
+                <Text role="caption" tone="secondary">
+                  {t('messages:newChat.groupBody')}
+                </Text>
+              }
+              onPress={vm.onGroup}
+              trailing={{ kind: 'chevron' }}
+              testID="messages.new-group"
+            />
+            <ListRow
+              leading={<WayMark icon="map" round={false} />}
+              title={t('messages:newChat.discussion')}
+              subtitle={
+                <Text role="caption" tone="secondary">
+                  {t('messages:newChat.discussionBody')}
+                </Text>
+              }
+              onPress={vm.onExplore}
+              trailing={{ kind: 'chevron' }}
+              testID="messages.new-discussion"
+            />
+          </>
+        ) : null}
       </View>
     </ScrollView>
   );

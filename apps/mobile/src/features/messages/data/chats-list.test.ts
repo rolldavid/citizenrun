@@ -37,6 +37,14 @@ function page(threads: ChatThread[], changed: Partial<ChatsPage> = {}): ChatsPag
 const ids = (list: { threads: readonly ChatThread[] }): string[] =>
   list.threads.map(({ id }) => id);
 
+describe('whether rooms let anybody in', () => {
+  it('is as the first page said last', () => {
+    const closed = withHead(undefined, page([], { joinsOpen: false }));
+    expect(closed.joinsOpen).toBe(false);
+    expect(withHead(closed, page([])).joinsOpen).toBe(true);
+  });
+});
+
 describe('the list of chats', () => {
   it('puts the next page under the last, once', () => {
     const first = firstPage(page([thread('a', 9), thread('b', 8)], { nextCursor: 'one' }));

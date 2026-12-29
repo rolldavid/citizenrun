@@ -99,13 +99,21 @@ describe('openDiscussion', () => {
     it.each([
       ['left', { status: 'left_before', roomId: ROOM }],
       ['full', { status: 'full' }],
-      ['paused', { status: 'paused' }],
       ['closed', { status: 'unavailable' }],
       ['unavailable', { status: 'unavailable' }],
       ['chat_limit', { status: 'failed', code: 'chat_limit' }],
     ] as const)('%s opens nothing', async (state, outcome) => {
       stub.use([{ method: 'POST', path: JOIN, reply: json(200, door(state)) }]);
       await expect(openDiscussion(OFFICE)).resolves.toEqual(outcome);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('opens the page of the subject itself while nobody is let in', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('paused')) }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'paused' });
+      expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/office-${OFFICE.id}` }]);
+      routerCalls.length = 0;
+      await openDiscussion(OFFICE, { isWanted: () => false });
       expect(routerCalls).toEqual([]);
     });
 

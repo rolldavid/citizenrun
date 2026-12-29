@@ -534,7 +534,7 @@ describe('a discussion for somebody who is not in it', () => {
       roomLeft: ['You left this chat.', 'Rejoin chat'],
       roomJustLeft: ["You left this chat. Your Campaigns haven't changed.", 'Rejoin chat'],
       roomFull: ['This discussion is full. You can still follow this campaign.', 'Try again'],
-      roomJoinsPaused: ['Joining is paused right now. Try again later.', 'Try again'],
+      roomJoinsPaused: ['Discussions open soon. Following keeps your place.', null],
       roomPending: ['This chat is being added. It opens here in a moment.', null],
       roomClosed: ['This discussion has ended.', null],
       roomUnavailable: ['This discussion is not available.', null],
@@ -548,14 +548,11 @@ describe('a discussion for somebody who is not in it', () => {
     }
   });
 
-  it('comes in, asks again, or goes to the record', async () => {
+  it('comes in, or goes to the record', async () => {
     const onJoin = vi.fn();
-    const onAskAgain = vi.fn();
-    await draw(outside(fixtures.roomLeft, { onJoin, onAskAgain }));
+    await draw(outside(fixtures.roomLeft, { onJoin }));
     press('messages.join');
-    await draw(outside(fixtures.roomJoinsPaused, { onJoin, onAskAgain }));
-    press('messages.join');
-    expect([onJoin.mock.calls.length, onAskAgain.mock.calls.length]).toEqual([1, 1]);
+    expect(onJoin).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('messages.record').getAttribute('href')).toBe(
       '/office/zz-cedar-bend-school-board-3',
     );
@@ -566,6 +563,12 @@ describe('a discussion for somebody who is not in it', () => {
     await draw(outside(fixtures.roomOutside, { onReport }));
     fireEvent.click(screen.getByRole('button', { name: 'Report this discussion' }));
     expect(onReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers nothing to report where nobody can write yet', async () => {
+    await draw(fixtures.roomJoinsPaused);
+    expect(screen.queryByTestId('messages.report-discussion')).toBeNull();
+    expect(screen.getByTestId('messages.record')).toBeTruthy();
   });
 
   it('goes back to the list of chats on a phone', async () => {

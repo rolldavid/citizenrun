@@ -145,7 +145,6 @@ export type RoomOutside = {
   justLeft: boolean;
   joining: boolean;
   onJoin: () => void;
-  onAskAgain: () => void;
   /** Reports the discussion without joining it. */
   onReport: () => void;
   report: ReportFlow;

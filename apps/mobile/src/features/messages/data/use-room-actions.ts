@@ -21,6 +21,8 @@ function doorKey({ kind, id }: SubjectRef): QueryKey {
 
 /** A chat that is being added is asked for again after this. */
 const PENDING_EVERY_MS = 4_000;
+/** Whether discussions have opened is asked as often as the list of chats is read. */
+const PAUSED_EVERY_MS = 60_000;
 
 /** Whether somebody who is not in a discussion may come in, asked once its subject is known. */
 export function useDiscussionDoor(subject: SubjectRef | null): UseQueryResult<DiscussionDoor> {
@@ -33,7 +35,10 @@ export function useDiscussionDoor(subject: SubjectRef | null): UseQueryResult<Di
         () => !signal.aborted,
       ),
     enabled: subject !== null,
-    refetchInterval: ({ state }) => (state.data?.state === 'pending' ? PENDING_EVERY_MS : false),
+    refetchInterval: ({ state }) => {
+      if (state.data?.state === 'pending') return PENDING_EVERY_MS;
+      return state.data?.state === 'paused' ? PAUSED_EVERY_MS : false;
+    },
     ...ASK_RULES,
   });
 }

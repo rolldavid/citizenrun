@@ -604,6 +604,35 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(rows().length).toBeGreaterThan(0);
   });
 
+  it('says in one quiet line that discussions and groups open soon, and offers neither', () => {
+    draw('inboxSoon');
+    expect(screen.getByTestId('messages.rooms-soon').textContent).toBe(
+      'Discussions and groups open soon.',
+    );
+    expect(rows().length).toBeGreaterThan(0);
+    draw('inboxJoinsPaused');
+    expect(screen.getByTestId('messages.rooms-soon').textContent).toBe(
+      'Joining discussions and groups is paused right now.',
+    );
+    draw('inboxReady');
+    expect(screen.queryByTestId('messages.rooms-soon')).toBeNull();
+
+    drawView(<InboxScreenView vm={fixtures.inboxSoonEmpty} onNewChat={vi.fn()} />);
+    expect(screen.getByText('Write to someone you know here.')).toBeTruthy();
+    expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
+    expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
+    // Under a kind of its own the page itself says it, once.
+    drawView(<InboxScreenView vm={fixtures.inboxSoonGroups} onNewChat={vi.fn()} />);
+    expect(screen.getByText('Groups open soon.')).toBeTruthy();
+    expect(screen.queryByTestId('messages.rooms-soon')).toBeNull();
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
+    drawView(<InboxScreenView vm={fixtures.inboxSoonDiscussions} onNewChat={vi.fn()} />);
+    expect(
+      screen.getByText('Discussions open soon. Following an office or person keeps your place.'),
+    ).toBeTruthy();
+    expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
+  });
+
   it('says once that discussions came from what is followed', () => {
     const vm = fixture('inboxAdded');
     if (vm.status !== 'ready') throw new Error('not ready');

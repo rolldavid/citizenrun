@@ -10,6 +10,7 @@ import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib
 import type { Href } from '@/lib/view-models/common.types';
 
 import { fetchConversationLookup } from '../data/use-conversation-lookup';
+import { joinsOpenIn } from '../data/use-chats';
 import { useGroupActions } from '../data/use-groups';
 
 import { EXPLORE_PATH, chatPath } from './chat-paths';
@@ -38,7 +39,14 @@ export function useNewChatViewModel({
   const router = useRouter();
   const { me } = useMe();
   const groups = useGroupActions();
-  const [step, setStep] = useState<NewChatStep>(sharing === null ? 'choice' : 'direct');
+  const dmsOpen = me?.flags.dmsOpen ?? DMS_OPEN;
+  // As the list said when the sheet was opened: nothing in it comes or goes while it is.
+  const [roomsOpen] = useState(() => joinsOpenIn(client));
+  // Where only a direct message can begin there is nothing to choose.
+  const [first] = useState<NewChatStep>(() =>
+    sharing !== null || (!roomsOpen && dmsOpen.enabled) ? 'direct' : 'choice',
+  );
+  const [step, setStep] = useState<NewChatStep>(first);
   const [toast, setToast] = useState<SheetToast | null>(null);
   const showError = useCallback((code: ErrorCode) => {
     setToast((held) => ({ seq: (held?.seq ?? 0) + 1, code }));
@@ -139,12 +147,13 @@ export function useNewChatViewModel({
       });
   }, [goTo, groups, setRefused, showFailure]);
 
-  const isFirst = step === 'choice' || sharing !== null;
+  const isFirst = step === first;
   return {
     open,
     step,
     sharing: sharing !== null,
-    dmsOpen: me?.flags.dmsOpen ?? DMS_OPEN,
+    dmsOpen,
+    roomsOpen,
     people,
     chosen,
     name,

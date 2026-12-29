@@ -36,13 +36,16 @@ const SIGN: ViewStyle = {
   justifyContent: 'center',
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const UNDER: ViewStyle = { gap: space.x1 };
 
 /** A file in a message: its name, what it is and how large. A press saves it; nothing opens here. */
 function FileCard({
   file,
+  isOwn,
   onSave,
 }: {
   file: ChatAttachment;
+  isOwn: boolean;
   /** Null while it is on its way: the device that sends it holds it already. */
   onSave: AttachmentAccess['onSaveFile'] | null;
 }): JSX.Element {
@@ -68,7 +71,7 @@ function FileCard({
     </View>
   );
   if (onSave === null) return <View testID="messages.file">{card}</View>;
-  return (
+  const button = (
     <Pressable
       role="button"
       label={t('messages:attachment.save', { name })}
@@ -86,6 +89,15 @@ function FileCard({
       {card}
     </Pressable>
   );
+  if (isOwn) return button;
+  return (
+    <View style={UNDER}>
+      {button}
+      <Text role="caption" tone="secondary" testID="messages.file-note">
+        {t('messages:attachment.fileNote')}
+      </Text>
+    </View>
+  );
 }
 
 /** The file or the video of a message, the same between two people and in a room. */
@@ -93,6 +105,7 @@ export function MessageAttachment({
   messageKey,
   attachment,
   local,
+  isOwn,
   isSent,
   name,
   access,
@@ -100,13 +113,19 @@ export function MessageAttachment({
   messageKey: string;
   attachment: ChatAttachment;
   local: LocalAttachment | null;
+  isOwn: boolean;
   isSent: boolean;
   name: string;
   access: AttachmentAccess;
 }): JSX.Element {
   if (attachment.kind === 'file') {
     return (
-      <FileCard key={messageKey} file={attachment} onSave={isSent ? access.onSaveFile : null} />
+      <FileCard
+        key={messageKey}
+        file={attachment}
+        isOwn={isOwn}
+        onSave={isSent ? access.onSaveFile : null}
+      />
     );
   }
   return (

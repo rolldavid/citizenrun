@@ -27,6 +27,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
 import { roomKeys } from '../data/room-store';
+import { chatsKeys } from '../data/use-chats';
 
 import { useNewChatViewModel } from './use-new-chat-view-model';
 
@@ -187,6 +188,18 @@ describe('New chat', () => {
       vm().onBack?.();
     });
     expect(vm().step).toBe('choice');
+  });
+
+  it('begins at the people while a direct message is the only chat that can begin', async () => {
+    answer();
+    queryClient.get().setQueryData(chatsKeys.list('all'), { joinsOpen: false });
+    const { vm } = await open();
+    expect(vm()).toMatchObject({ step: 'direct', onBack: null, roomsOpen: false });
+    // It stays as it was opened.
+    await run(() => {
+      queryClient.get().setQueryData(chatsKeys.list('all'), { joinsOpen: true });
+    });
+    expect(vm()).toMatchObject({ step: 'direct', roomsOpen: false });
   });
 
   it('leads to the map for a discussion', async () => {

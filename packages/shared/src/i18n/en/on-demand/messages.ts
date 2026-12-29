@@ -102,6 +102,10 @@ export const messages = {
     emptyGroupBody: 'Create a named group to organize together.',
     emptyDiscussion: 'No discussions yet.',
     emptyDiscussionBody: 'Follow an office or person, or choose Discuss on their page.',
+    soon: 'Discussions and groups open soon.',
+    joinsPaused: 'Joining discussions and groups is paused right now.',
+    soonGroup: 'Groups open soon.',
+    soonDiscussion: 'Discussions open soon. Following an office or person keeps your place.',
     requestsNote: 'Requests are text only. The sender is not told whether you saw them.',
     requestsEmpty: 'No requests.',
     requestsEmptyBody:
@@ -130,6 +134,7 @@ export const messages = {
     file: 'File',
     photo: 'Photo',
     video: 'Video',
+    clip: '{{length}} · {{size}}',
     kilobytes: '{{n}} KB',
     megabytes: '{{n}} MB',
     pdf: 'PDF',
@@ -157,7 +162,9 @@ export const messages = {
     again: 'Not sent. Choose it once more to send it.',
     photoBlocked: 'This photo did not pass our check, so your message was not sent.',
     videoBlocked: 'This video did not pass our check, so your message was not sent.',
-    fileBlocked: 'This file did not pass our check, so your message was not sent.',
+    fileBlocked:
+      'This file did not pass our check, so your message was not sent. Files with a password, macros or links to other files are not accepted.',
+    fileNote: 'We check the kind of a file, not whether it is safe to open.',
     save: 'Save {{name}}',
     saving: 'Saving',
     notSaved: 'The file could not be saved. Try again.',
@@ -272,7 +279,7 @@ export const messages = {
     full: 'This discussion is full. You can still follow this campaign.',
     limit:
       'You have reached the number of chats one account can be in. Leave one to join this one.',
-    paused: 'Joining is paused right now. Try again later.',
+    paused: 'Discussions open soon. Following keeps your place.',
     closed: 'This discussion has ended.',
     unavailable: 'This discussion is not available.',
     seen: 'Other members will see your name when you send a message.',

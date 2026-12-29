@@ -87,7 +87,7 @@ export function OutsideRoom({
                     ? t('messages:outside.rejoin')
                     : t('common:ui.retry')
               }
-              onPress={action === 'again' && vm.state === 'paused' ? vm.onAskAgain : vm.onJoin}
+              onPress={vm.onJoin}
               busy={vm.joining}
               testID="messages.join"
             />
@@ -99,12 +99,14 @@ export function OutsideRoom({
             testID="messages.record"
           />
         </View>
-        <Button
-          variant="quiet"
-          label={t('safety:report.title.discussion')}
-          onPress={vm.onReport}
-          testID="messages.report-discussion"
-        />
+        {vm.state === 'paused' ? null : (
+          <Button
+            variant="quiet"
+            label={t('safety:report.title.discussion')}
+            onPress={vm.onReport}
+            testID="messages.report-discussion"
+          />
+        )}
       </View>
       <SafetyOverlays report={vm.report} block={vm.block} />
     </Screen>

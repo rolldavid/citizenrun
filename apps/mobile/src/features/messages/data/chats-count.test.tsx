@@ -8,6 +8,7 @@ import { createDispatcher } from '@/lib/realtime/dispatch';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { createRoomsElsewhere } from '@/lib/realtime/rooms-elsewhere';
+import { endSession } from '@/lib/session-generation';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
@@ -271,6 +272,30 @@ describe('a room that is read', () => {
     expect(marks()).toBe(2);
     await becomes(2);
     expect(asked()).toBe(1);
+  });
+
+  it('takes nothing off the count of the next person here', async () => {
+    const { client, see } = await reading();
+    let answer: () => void = () => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.instead[`POST ${READ}`] = { kind: 'held', ready, reply: json(200, { position: 5 }) };
+    see(5);
+    await step(20);
+    endSession();
+    client.setQueryData<ChatsUnread>(chatsKeys.unread(), {
+      dms: 0,
+      groups: 0,
+      discussions: 7,
+      requests: 0,
+      invitations: 0,
+      threads: 7,
+      refreshSeconds: 300,
+    });
+    answer();
+    await step(50);
+    expect(client.getQueryData<ChatsUnread>(chatsKeys.unread())?.threads).toBe(7);
   });
 
   it('is never counted where it is muted, and nothing is counted below none', async () => {

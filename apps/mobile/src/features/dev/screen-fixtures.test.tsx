@@ -338,6 +338,11 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       return;
     }
     seen.add(value);
+    // What a person had begun to write is asked for as the bar is drawn.
+    const readDraft = value['readDraft'];
+    if (typeof readDraft === 'function') {
+      visit((readDraft as () => unknown)());
+    }
     const name = value['name'];
     const handle = Object.hasOwn(value, 'handle') ? value['handle'] : null;
     if (

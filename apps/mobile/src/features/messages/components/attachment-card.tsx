@@ -164,11 +164,20 @@ export function AttachmentCard({
   const { t, locale } = useInboxT();
   const { kind, previewUri, name, status, progress, problem } = attachment;
   const word = kindWord(kind, t);
-  const detail = [
-    kind === 'file' && attachment.contentType !== null ? fileWord(attachment.contentType, t) : null,
-    kind === 'video' ? clipLength(attachment.durationMs) : null,
-    attachment.size === null ? null : fileSizeText(attachment.size, locale, t),
-  ].filter((part) => part !== null);
+  const size = attachment.size === null ? null : fileSizeText(attachment.size, locale, t);
+  const length = kind === 'video' ? clipLength(attachment.durationMs) : null;
+  const detail =
+    length !== null && size !== null
+      ? t('messages:attachment.clip', { length, size })
+      : [
+          kind === 'file' && attachment.contentType !== null
+            ? fileWord(attachment.contentType, t)
+            : null,
+          length,
+          size,
+        ]
+          .filter((part) => part !== null)
+          .join(BETWEEN);
   const share = Math.min(Math.max(progress ?? 0, 0), 1);
   const n = Math.round(share * PER_CENT);
 
@@ -218,9 +227,9 @@ export function AttachmentCard({
       break;
     case 'ready':
       line =
-        detail.length === 0 ? null : (
+        detail === '' ? null : (
           <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-size">
-            {detail.join(BETWEEN)}
+            {detail}
           </Text>
         );
   }

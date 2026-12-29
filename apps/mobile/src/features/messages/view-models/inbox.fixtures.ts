@@ -269,6 +269,7 @@ const READY_DATA: InboxReady = {
   conversations: list([], 'end'),
   invitations: null,
   added: null,
+  rooms: 'open',
   counts: { requests: 2, invitations: 0 },
   zone: 'America/New_York',
   dmsOpen: { enabled: true, message: null },
@@ -369,6 +370,31 @@ export const inboxExpanded: InboxViewModel = ready({
 });
 
 export const inboxAdded: InboxViewModel = ready({ ...READY_DATA, added: { onClose: noop } });
+
+// Groups and discussions let nobody in yet, and there are none in the list.
+const DMS_ALONE = CHAT_ROWS.filter(({ thread: { kind } }) => kind === 'dm');
+export const inboxSoon: InboxViewModel = ready({
+  ...READY_DATA,
+  rooms: 'soon',
+  chats: inbox(DMS_ALONE),
+});
+export const inboxSoonEmpty: InboxViewModel = ready({
+  ...READY_DATA,
+  rooms: 'soon',
+  chats: inbox([]),
+  counts: { requests: 0, invitations: 0 },
+});
+export const inboxSoonGroups: InboxViewModel = ready({
+  ...READY_DATA,
+  rooms: 'soon',
+  chats: inbox([], 'group'),
+});
+export const inboxSoonDiscussions: InboxViewModel = ready({
+  ...READY_DATA,
+  rooms: 'soon',
+  chats: inbox([], 'discussion'),
+});
+export const inboxJoinsPaused: InboxViewModel = ready({ ...READY_DATA, rooms: 'paused' });
 
 export const inboxLongNames: InboxViewModel = ready({
   ...READY_DATA,

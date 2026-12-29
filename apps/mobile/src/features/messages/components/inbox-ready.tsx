@@ -91,11 +91,20 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
     group: [t('messages:inbox.emptyGroup'), t('messages:inbox.emptyGroupBody')],
     discussion: [t('messages:inbox.emptyDiscussion'), t('messages:inbox.emptyDiscussionBody')],
   } as const;
-  const [title, body] = words[filter];
+  const soon = {
+    all: t('messages:inbox.emptyDmBody'),
+    dm: t('messages:inbox.emptyDmBody'),
+    group: t('messages:inbox.soonGroup'),
+    discussion: t('messages:inbox.soonDiscussion'),
+  } as const;
+  const isOpen = data.rooms === 'open';
+  const [title, openBody] = words[filter];
+  const body = isOpen ? openBody : soon[filter];
   // Beside the list, the pane that waits for a conversation holds New chat.
   const startNewChat = useContext(NewChatContext);
-  const startsHere = filter !== 'discussion' && startNewChat !== null && !pane;
-  const explores = filter === 'all' || filter === 'discussion';
+  const startsHere =
+    filter !== 'discussion' && (isOpen || filter !== 'group') && startNewChat !== null && !pane;
+  const explores = filter === 'discussion' || (filter === 'all' && isOpen);
   return (
     <>
       <EmptyState art="none" title={title} body={body} />
@@ -188,6 +197,13 @@ function Loaded({
               testID="messages.requests-row"
             />
           </View>
+          {data.rooms === 'open' || chats.filter !== 'all' ? null : (
+            <View style={[cell, UNDER_BANNER]}>
+              <Text role="caption" tone="secondary" testID="messages.rooms-soon">
+                {data.rooms === 'soon' ? t('messages:inbox.soon') : t('messages:inbox.joinsPaused')}
+              </Text>
+            </View>
+          )}
           {data.added === null ? null : (
             <View style={[cell, UNDER_BANNER]}>
               <Notice

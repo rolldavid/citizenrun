@@ -11,7 +11,7 @@ export type { DiscussionSubject } from '@/lib/discuss';
 /** What a press came to where no chat opened. */
 export type DiscussRefusal =
   | { status: 'left' | 'full'; onAgain: () => void }
-  | { status: 'paused' | 'unavailable' }
+  | { status: 'unavailable' }
   | { status: 'failed'; code: ErrorCode };
 
 type Entry = {
@@ -49,6 +49,7 @@ function join(asked: DiscussionSubject, rejoin: boolean, entry: Entry): void {
       switch (outcome.status) {
         case 'joined':
         case 'signIn':
+        case 'paused':
           // Another screen is open.
           return;
         case 'left_before':
@@ -67,7 +68,6 @@ function join(asked: DiscussionSubject, rejoin: boolean, entry: Entry): void {
             },
           });
           return;
-        case 'paused':
         case 'unavailable':
         case 'failed':
           now.onRefused(outcome);

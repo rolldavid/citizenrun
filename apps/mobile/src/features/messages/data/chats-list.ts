@@ -7,6 +7,8 @@ export type ChatsList = {
   nextCursor: string | null;
   asOf: string;
   addedByFollowsAt: string | null;
+  /** False while groups and discussions let nobody in. */
+  joinsOpen: boolean;
   refreshSeconds: number;
 };
 
@@ -25,6 +27,7 @@ export function firstPage(page: ChatsPage): ChatsList {
     nextCursor: page.nextCursor,
     asOf: page.asOf,
     addedByFollowsAt: page.addedByFollowsAt,
+    joinsOpen: page.joinsOpen,
     refreshSeconds: page.refreshSeconds,
   };
 }

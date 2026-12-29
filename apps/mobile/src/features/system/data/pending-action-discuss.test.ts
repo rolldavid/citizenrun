@@ -120,11 +120,15 @@ describe('a press on Discuss that waited for sign-in', () => {
 
   it.each([
     ['full', 'group_full'],
-    ['paused', 'room_paused'],
     ['unavailable', 'forbidden'],
   ] as const)('a chat that is %s is said', async (status, errorCode) => {
     await pressed({ status });
     expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode });
+  });
+
+  it('says nothing of a chat that is not open yet: its page does', async () => {
+    await pressed({ status: 'paused' });
+    expect(pendingActionResult()?.status).not.toBe('failed');
   });
 
   it('joins nothing when the office is gone or the address names another one', async () => {

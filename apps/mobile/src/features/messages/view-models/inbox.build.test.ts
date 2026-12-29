@@ -157,6 +157,7 @@ describe('chatEntries', () => {
       nextCursor: null,
       asOf: '2026-11-16T12:00:00.000Z',
       addedByFollowsAt: null,
+      joinsOpen: true,
       refreshSeconds: 60,
     });
     expect(entries.map(({ href }) => href)).toEqual([

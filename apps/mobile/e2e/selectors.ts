@@ -463,6 +463,9 @@ export const SELECTORS = {
     composer: 'messages.composer',
     send: 'messages.send',
     attach: 'messages.attach',
+    // What stands over the bar until it is sent, and a file in a message.
+    attachment: 'messages.attachment',
+    file: 'messages.file',
     emoji: 'messages.emoji',
     emojiPanel: 'messages.emoji-panel',
     emojiItem: 'messages.emoji-item',
@@ -480,6 +483,10 @@ export const SELECTORS = {
     newLine: 'messages.new-line',
     toNewest: 'messages.to-newest',
     join: 'messages.join',
+    outsideSentence: 'messages.outside-sentence',
+    reportDiscussion: 'messages.report-discussion',
+    // The line over the chats while groups and discussions let nobody in.
+    roomsSoon: 'messages.rooms-soon',
     leaveDialog: 'messages.leave-dialog',
     leaveStay: 'messages.leave-stay',
     leaveConfirm: 'messages.leave-confirm',

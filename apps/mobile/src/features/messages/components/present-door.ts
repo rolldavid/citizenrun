@@ -23,7 +23,7 @@ export function wayOf(state: DiscussionState, justLeft: boolean, t: TFunction): 
     case 'chat_limit':
       return { sentence: t('messages:outside.limit'), action: null };
     case 'paused':
-      return { sentence: t('messages:outside.paused'), action: 'again' };
+      return { sentence: t('messages:outside.paused'), action: null };
     case 'closed':
       return { sentence: t('messages:outside.closed'), action: null };
     case 'unavailable':

@@ -30,6 +30,7 @@ const FIRST: NewChatViewModel = {
   step: 'choice',
   sharing: false,
   dmsOpen: { enabled: true, message: null },
+  roomsOpen: true,
   people: { text: '', recent: RECENT, results: [], status: 'idle', onQueryChange: noop },
   chosen: { entries: [], refused: [], isFull: false, onToggle: noop, onDropRefused: noop },
   name: '',
@@ -56,6 +57,14 @@ const CHOSEN: NewChatViewModel = {
 const NAME: NewChatViewModel = { ...CHOSEN, step: 'name', name: 'Neighbors for Cedar Bend' };
 
 export const newChat = FIRST;
+/** Only a direct message can begin, and that is paused too. */
+export const newChatNothing: NewChatViewModel = {
+  ...FIRST,
+  roomsOpen: false,
+  dmsOpen: { enabled: false, message: null },
+};
+/** While groups and discussions let nobody in, New chat opens at the people at once. */
+export const newChatAlone: NewChatViewModel = { ...DIRECT, roomsOpen: false, onBack: null };
 export const newChatPaused: NewChatViewModel = {
   ...FIRST,
   dmsOpen: { enabled: false, message: null },

@@ -136,7 +136,7 @@ function MemberRoom({
       onRemove,
       onBrokenLink: attachments.onBrokenLink,
       onSaveFile: attachments.onSaveFile,
-      drawAttachment: ({ key, message: { attachment }, local, localAttachment }, name) =>
+      drawAttachment: ({ key, message: { attachment, own }, local, localAttachment }, name) =>
         attachment === null ? (
           <></>
         ) : (
@@ -144,6 +144,7 @@ function MemberRoom({
             messageKey={key}
             attachment={attachment}
             local={localAttachment}
+            isOwn={own}
             isSent={local === null}
             name={name}
             access={attachments}

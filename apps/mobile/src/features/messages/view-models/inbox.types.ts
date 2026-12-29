@@ -45,6 +45,11 @@ export type InboxViewModel = ViewState<{
   invitations: InvitationsViewModel | null;
   /** Discussions came to the list from what the person follows, and nobody has said so yet. */
   added: { onClose: () => void } | null;
+  /**
+   * Whether groups and discussions let anybody in: 'soon' for somebody who is in none yet, 'paused' for
+   * somebody who is.
+   */
+  rooms: 'open' | 'soon' | 'paused';
   /** What waits for an answer; 100 means "100 or more". */
   counts: { requests: number; invitations: number };
   /** The device's time zone: the rows tell their time in it. */
