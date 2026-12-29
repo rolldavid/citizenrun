@@ -2,9 +2,11 @@ import { useCallback, useEffect } from 'react';
 import type { JSX } from 'react';
 
 import type { DiscussOutcome } from '@/lib/discuss';
+import { useScreenFocused } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { Screen } from '@/ui/components/screen';
 import { showToast } from '@/ui/components/toast';
+import { useFocusBackOnReturn } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useAnnouncer } from '@/ui/use-announcer';
 
@@ -98,6 +100,7 @@ export function CampaignsScreen(): JSX.Element {
     [t],
   );
   const vm = useCampaignsViewModel({ onDiscussAnswer });
+  useFocusBackOnReturn(useScreenFocused());
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('campaigns:title') })}</head.Title>
