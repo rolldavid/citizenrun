@@ -11,7 +11,7 @@ export type LeaveOutcome =
   | { outcome: 'changed' }
   | { outcome: 'not_member' };
 
-/** Ends a person's own membership of a discussion. `epoch` is the entry they saw when they asked. */
+/** Ends a person's own membership of a discussion; a group is left by its own rules. `epoch` is the entry they saw when they asked. */
 export async function leaveDiscussion(
   tx: Tx,
   input: { roomId: string; userId: string; epoch: number; now: Date },
@@ -21,10 +21,11 @@ export async function leaveDiscussion(
   await tx.execute<never>(
     sql`select 1 from room_seats where room_id = ${roomId}::uuid for no key update`,
   );
-  // index: room_members_pkey
+  // index: room_members_pkey, rooms_pkey
   const [member] = await tx.execute<{ status: string; epoch: number }>(
-    sql`select status, epoch from room_members
-        where room_id = ${roomId}::uuid and user_id = ${userId}::uuid`,
+    sql`select m.status, m.epoch from room_members m
+        join rooms r on r.id = m.room_id and r.kind = 'discussion'
+        where m.room_id = ${roomId}::uuid and m.user_id = ${userId}::uuid`,
     'objects',
   );
   if (member === undefined || member.status === 'removed') {

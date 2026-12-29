@@ -49,7 +49,8 @@ type PersonRow = {
   accountActive: boolean;
   status: 'active' | 'left' | 'removed' | null;
   epoch: number | null;
-  viaSubjectId: string | null;
+  /** Of an active member of a person's room: the page that stands now for the one they came for. */
+  cameFor: string | null;
   banned: boolean;
   leftAny: boolean;
   removedAny: boolean;
@@ -69,7 +70,8 @@ async function readPeople(
   // index: users_pkey, room_members_pkey, room_sanctions_user, room_members_user, room_members_ended
   const rows = await tx.execute<PersonRow>(
     sql`select u.id as "userId", u.status = 'active' as "accountActive", m.status, m.epoch,
-               m.via_subject_id as "viaSubjectId",
+               case when m.status = 'active' then ${standingPerson(sql`m.via_subject_id`)} end
+                 as "cameFor",
                exists (select 1 from room_sanctions s join rooms sr on sr.id = s.room_id
                        where s.user_id = u.id and s.lifted_at is null and s.kind = 'ban'
                          and ${ofRecord(sql`sr`)}) as banned,
@@ -120,6 +122,11 @@ export type EnterInput = {
   now: Date;
 };
 
+// An active member who came by a record that has been parted from this one since.
+function isParted(record: DiscussionRecord, person: PersonRow): boolean {
+  return record.kind === 'person' && person.status === 'active' && person.cameFor !== record.id;
+}
+
 // What is true of one person now; `enter` when nothing stands in the way but the number of seats.
 function decide(
   situation: Situation,
@@ -135,13 +142,15 @@ function decide(
   if (record.standing === 'gone' || room?.state === 'hidden' || person.banned) {
     return 'unavailable';
   }
+  const closed = record.standing === 'ended' || room?.state === 'archived';
   if (person.status === 'active') {
-    return 'joined';
+    // A closed page takes nobody over who came for a record parted from it.
+    return closed && isParted(record, person) ? 'closed' : 'joined';
   }
   if (!person.accountActive) {
     return 'inactive';
   }
-  if (record.standing === 'ended' || room?.state === 'archived') {
+  if (closed) {
     return 'closed';
   }
   const explicit = input.source === 'discuss';
@@ -184,26 +193,22 @@ async function createRoom(tx: Tx, record: DiscussionRecord, now: Date): Promise<
   return room.id;
 }
 
-// An active member who came by a record that has been parted from this one since: they ask for this
-// one now, so it is what they came for.
+/**
+ * Makes this record the one its parted members came for, as they ask for it now. The caller holds the row
+ * of the room's seats, as for every change of a membership.
+ */
 async function moveVia(
   tx: Tx,
-  situation: Situation,
+  record: DiscussionRecord,
   roomId: string,
-  userIds: readonly string[],
+  others: readonly string[],
 ): Promise<void> {
-  const { record, people } = situation;
-  const others = userIds.filter((userId) => {
-    const person = people.get(userId);
-    return person?.status === 'active' && person.viaSubjectId !== record.id;
-  });
-  if (record.kind !== 'person' || others.length === 0) {
-    return;
-  }
-  // index: room_members_pkey
+  // index: room_members_pkey, rooms_pkey
   await tx.execute<never>(
     sql`update room_members set via_subject_id = ${record.id}::uuid
         where room_id = ${roomId}::uuid and user_id = any(${uuidArray(others)})
+          and status = 'active'
+          and exists (select 1 from rooms r where r.id = ${roomId}::uuid and r.state <> 'archived')
           and ${standingPerson(sql`via_subject_id`)} is distinct from ${record.id}::uuid`,
   );
 }
@@ -295,7 +300,8 @@ export async function enterDiscussion(
   const settle = (situation: Situation, userId: string, state: EnterState): void => {
     const row = situation.people.get(userId);
     const member = row?.status ?? null;
-    const own = member !== null && state !== 'unavailable';
+    const own =
+      member !== null && state !== 'unavailable' && (member !== 'active' || state === 'joined');
     results.set(userId, {
       state,
       roomId: own ? (situation.rooms[0]?.id ?? null) : null,
@@ -314,10 +320,15 @@ export async function enterDiscussion(
     }
   }
   const standing = before.rooms[0];
-  if (standing !== undefined) {
-    await moveVia(tx, before, standing.id, userIds);
-  }
-  if (waiting.length === 0) {
+  const moving = userIds.filter((userId) => {
+    const person = before.people.get(userId);
+    return (
+      person !== undefined &&
+      isParted(before.record, person) &&
+      results.get(userId)?.state === 'joined'
+    );
+  });
+  if (waiting.length === 0 && moving.length === 0) {
     await settleIntents(tx, input, before, results);
     return results;
   }
@@ -327,6 +338,13 @@ export async function enterDiscussion(
   await tx.execute<never>(
     sql`select 1 from room_seats where room_id = ${roomId}::uuid for no key update`,
   );
+  if (moving.length > 0) {
+    await moveVia(tx, before.record, roomId, moving);
+  }
+  if (waiting.length === 0) {
+    await settleIntents(tx, input, before, results);
+    return results;
+  }
   const held = await look(tx, input.subject, waiting, input.now);
   const room = held?.rooms[0];
   if (held === null || room === undefined || room.id !== roomId) {

@@ -56,12 +56,15 @@ function stateOf(input: {
   if (record.standing === 'gone' || room?.state === 'hidden' || input.bannedAny) {
     return 'unavailable';
   }
-  if (own?.status === 'active') {
-    // Discuss makes this record the one they came for.
-    return input.parted ? 'none' : 'joined';
+  if (own?.status === 'active' && !input.parted) {
+    return 'joined';
   }
   if (record.standing === 'ended' || room?.state === 'archived') {
     return 'closed';
+  }
+  if (own?.status === 'active') {
+    // Discuss makes this record the one they came for.
+    return 'none';
   }
   if (own?.status === 'left') {
     return 'left';
@@ -152,7 +155,7 @@ export async function readViewerDiscussions(
       state !== 'unavailable' &&
       mine !== undefined &&
       mine.status !== null &&
-      !(mine.status === 'active' && state === 'none');
+      !(mine.status === 'active' && state !== 'joined');
     result.set(key, {
       record,
       state,

@@ -27,9 +27,9 @@ export type RecordRoom = {
   activeCount: number;
 };
 
-/** The key of a subject in the maps of this module. */
+/** The key of a subject in the maps of this module, however its id is written. */
 export function subjectKey(subject: DiscussionSubjectRef): string {
-  return `${subject.kind}:${subject.id}`;
+  return `${subject.kind}:${subject.id.toLowerCase()}`;
 }
 
 export function uuidArray(ids: readonly string[]): SQL {

@@ -19,7 +19,8 @@ export const roomsSweepJoins: JobDefinition<'rooms.sweep-joins'> = {
     const until = ctx.now().getTime() + SWEEP_MAX_MS;
     const total: SweepCounts = { joined: 0, settled: 0, waiting: 0, expired: 0 };
     total.expired = await expireJoinIntents(ctx.db, ctx.now());
-    const open = await ctx.flags.isOn('room_joins_open');
+    // Asked before each subject, so a run that has begun ends too when joining is paused.
+    let open = await ctx.flags.isOn('room_joins_open');
     while (open && !ctx.signal.aborted && ctx.now().getTime() < until) {
       const counts = await sweepJoinIntents(ctx.db, ctx.now());
       if (counts === null) {
@@ -29,6 +30,7 @@ export const roomsSweepJoins: JobDefinition<'rooms.sweep-joins'> = {
       total.settled += counts.settled;
       total.waiting += counts.waiting;
       await ctx.touch();
+      open = await ctx.flags.isOn('room_joins_open');
     }
     if (Object.values(total).some((count) => count > 0)) {
       ctx.log.info('rooms.sweep_joins.done', { ...total, open });

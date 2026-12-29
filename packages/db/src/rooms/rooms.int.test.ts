@@ -377,6 +377,15 @@ describe('entering a discussion', () => {
 });
 
 describe('leaving and coming back', () => {
+  it('is not the way out of a group', async () => {
+    const [roomId, ann] = [newId(), await user()];
+    await db().insert(rooms).values({ id: roomId, kind: 'group', name: 'Fixture group' });
+    await db().insert(roomSeats).values({ roomId, memberLimit: 10, activeCount: 1 });
+    await db().insert(roomMembers).values({ roomId, userId: ann, role: 'owner', entry: 'created' });
+    expect(await leave(roomId, ann, 1)).toEqual({ outcome: 'not_member' });
+    expect(await seats(roomId)).toBe(1);
+  });
+
   it('frees the seat once, however often it is asked', async () => {
     const subject = await officeSubject();
     const viewer = await user();
@@ -397,7 +406,11 @@ describe('leaving and coming back', () => {
     await leave(roomId, viewer, 1);
 
     for (const source of ['follow', 'fill_in', 'discuss'] as const) {
-      expect(await enter(subject, viewer, { source })).toEqual({ state: 'left', roomId, epoch: 1 });
+      expect(await enter(subject, viewer, { source })).toEqual({
+        state: 'left',
+        roomId,
+        epoch: 1,
+      });
     }
     expect(await stateOf(subject, viewer)).toMatchObject({ state: 'left', roomId, epoch: 1 });
     expect(await seats(roomId)).toBe(0);
@@ -494,7 +507,11 @@ describe('bans', () => {
 
     await db().update(roomSanctions).set({ liftedAt: NOW }).where(eq(roomSanctions.id, sanction));
     expect((await enter(subject, viewer, { source: 'follow' })).state).toBe('unavailable');
-    expect(await enter(subject, viewer)).toEqual({ state: 'joined', roomId, epoch: 2 });
+    expect(await enter(subject, viewer)).toEqual({
+      state: 'joined',
+      roomId,
+      epoch: 2,
+    });
   });
 });
 
@@ -631,6 +648,45 @@ describe('records that are joined and parted', () => {
     expect(own.roomId).not.toBe(roomX);
   });
 
+  it('a batch with a parted member waits for the seats before it touches a member', async () => {
+    const [x, p] = [await personSubject(), await personSubject()];
+    const roomX = (await enter(x, await user())).roomId;
+    await merge(x.id, p.id);
+    const [ann, ben] = [await user(), await user()];
+    await enter(p, ann);
+    await part(x.id, p.id);
+    let batch: Promise<unknown> = Promise.resolve();
+    // As a Leave does: the seats first, then the member.
+    await db().transaction(async (tx) => {
+      await tx.execute(
+        sql`select 1 from room_seats where room_id = ${roomX}::uuid for no key update`,
+      );
+      batch = db().transaction((other) =>
+        enterDiscussion(other, {
+          subject: x,
+          userIds: [ann, ben],
+          source: 'follow',
+          joinsOpen: true,
+          now: NOW,
+        }),
+      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+      });
+      await tx.execute(
+        sql`update room_members set status = 'left', ended_at = now()
+            where room_id = ${roomX}::uuid and user_id = ${ann}::uuid`,
+      );
+      await tx.execute(
+        sql`update room_seats set active_count = active_count - 1 where room_id = ${roomX}::uuid`,
+      );
+    });
+    await batch;
+    expect((await member(roomX, ann))?.status).toBe('left');
+    expect((await member(roomX, ben))?.status).toBe('active');
+    expect(await seats(roomX)).toBe(2);
+  });
+
   it('the page of a parted record does not call a member theirs who came for the other one', async () => {
     const [x, p] = [await personSubject(), await personSubject()];
     const roomX = (await enter(x, await user())).roomId;
@@ -644,6 +700,34 @@ describe('records that are joined and parted', () => {
     // Discuss there makes it the record they came for, in the membership they have.
     expect(await enter(x, ann)).toMatchObject({ state: 'joined', roomId: roomX, epoch: 1 });
     expect(await stateOf(x, ann)).toMatchObject({ state: 'joined', roomId: roomX, epoch: 1 });
+    expect(await seats(roomX)).toBe(2);
+  });
+
+  it('the closed page of a parted record keeps who came for the other one as they are', async () => {
+    const [x, p] = [await personSubject(), await personSubject()];
+    const roomX = (await enter(x, await user())).roomId;
+    await merge(x.id, p.id);
+    const ann = await user();
+    await enter(p, ann);
+    await part(x.id, p.id);
+    const closed = { state: 'closed', roomId: null, epoch: null };
+    const ways = [
+      async () => db().update(people).set({ retiredAt: NOW }).where(eq(people.id, x.id)),
+      async () => {
+        await db().update(people).set({ retiredAt: null }).where(eq(people.id, x.id));
+        await db()
+          .update(rooms)
+          .set({ state: 'archived' })
+          .where(eq(rooms.id, roomX ?? ''));
+      },
+    ];
+    for (const close of ways) {
+      await close();
+      expect(await stateOf(x, await user())).toMatchObject(closed);
+      expect(await stateOf(x, ann)).toMatchObject(closed);
+      expect(await enter(x, ann)).toEqual({ ...closed });
+      expect(await member(roomX, ann)).toMatchObject({ status: 'active', viaSubjectId: p.id });
+    }
     expect(await seats(roomX)).toBe(2);
   });
 
