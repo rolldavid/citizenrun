@@ -198,6 +198,7 @@ export const record = {
       newer_statement: 'There is a newer statement',
       missing: 'Something is missing',
     },
+    nothing: 'No votes or statements to show.',
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
     section: {

@@ -20,6 +20,8 @@ export type PositionSummaryProps = {
   issue: { name: string; tile: IssueTileProps };
   /** The summary, drawn as given: a model's words are never edited here. */
   text: string;
+  /** "Written by AI" where a model wrote the summary, as the privacy policy promises; else null. */
+  mark: string | null;
   /** The person's own words on the issue, each with its day where that is known, and its page. */
   quotes: readonly { text: string; date: string | null; url: string }[];
   open: boolean;
@@ -52,6 +54,7 @@ const HOST_ROOM = { top: space.x1 };
 export function PositionSummary({
   issue,
   text,
+  mark,
   quotes,
   open,
   onToggle,
@@ -80,6 +83,11 @@ export function PositionSummary({
         </View>
       </View>
       <Text role="body">{text}</Text>
+      {mark === null ? null : (
+        <Text role="meta" tone="secondary">
+          {mark}
+        </Text>
+      )}
       {quotes.length === 0 ? null : (
         <View style={ACTION}>
           <Button

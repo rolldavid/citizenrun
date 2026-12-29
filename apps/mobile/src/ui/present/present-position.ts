@@ -10,7 +10,7 @@ import { sourceDomain } from './present-sources';
 
 // A person's position on one issue as C-PositionSummary draws it (D-943, D-948). A model's
 // sentences are data and are drawn as sent; a fixed rule's are the record sentences, rendered from the
-// facts the API sends. The two are drawn alike.
+// facts the API sends. The two are drawn alike, but for the mark under a model's.
 
 /** What a position's sentences are rendered with. */
 export type PositionContext = CardContext & {
@@ -78,7 +78,7 @@ function quotesOf(view: PositionView, ctx: PositionContext): Quote[] {
 /**
  * C-PositionSummary's props for one position. `issue` names the issue where the page has a name of
  * its own for it; with none, the neutral topic name the API sends stands. Nothing here branches the
- * layout on who wrote the summary.
+ * layout on who wrote the summary: only `mark` differs.
  */
 export function presentPosition(
   view: PositionView,
@@ -91,6 +91,7 @@ export function presentPosition(
   return {
     issue: { name: issue?.name ?? view.topicName, tile: { issueId: view.issueId } },
     text: textOf(view, t, ctx),
+    mark: view.summary === null ? null : t('common:position.byAi'),
     quotes,
     open: bind.open && quotes.length > 0,
     onToggle: bind.onToggle,

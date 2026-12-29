@@ -88,6 +88,7 @@ const PAGE_LINES: ReadonlySet<RenderedLine['template']> = new Set([
   'record.as_of',
   'record.member_incomplete',
   'record.no_covered_office',
+  'record.no_vote_data',
 ]);
 
 /** Why a vote stands outside the count, where the reason is the vote's own and not ours (D-1175). */

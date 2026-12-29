@@ -27,7 +27,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['closed', 'open', 'noQuotes', 'textScale'] as const;
+const STATE_NAMES = ['closed', 'open', 'marked', 'noQuotes', 'textScale'] as const;
 
 const ALL: Readonly<Record<StateName, PositionSummaryProps>> = STATES;
 
@@ -98,7 +98,7 @@ describe('PositionSummary', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the four states', () => {
+  it('the fixtures hold the five states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.position-summary-${kebab(state)}`);
@@ -110,6 +110,13 @@ describe('PositionSummary', () => {
     expect(STATES.open.quotes).toHaveLength(2);
     expect(STATES.noQuotes.quotes).toEqual([]);
     expect(PREVIEW).toEqual({});
+  });
+
+  it('says in one quiet line that a model wrote it, and nothing where none did', () => {
+    const mark = within(draw(STATES.marked)).getByText('Written by AI');
+    expectRole(mark, 'meta', 1, 'marked');
+    expect(mark.style.color).toBe(written(color.light.textSecondary));
+    expect(within(draw(STATES.closed)).queryByText('Written by AI')).toBeNull();
   });
 
   it('quotes open', () => {

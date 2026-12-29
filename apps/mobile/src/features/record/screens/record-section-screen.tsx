@@ -122,10 +122,36 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
     })),
   ];
 
+  // A record with nothing in it says so in one plain sentence, so an opened tab is never blank.
+  const nothing =
+    props.coverage === null &&
+    props.topics.length === 0 &&
+    props.ownerReply === null &&
+    (executive?.props ?? null) === null &&
+    documents === null &&
+    data.votes === null &&
+    bodies.every(
+      (body) =>
+        body.name === null &&
+        body.lines.length === 0 &&
+        body.summary === null &&
+        !body.composition?.length &&
+        !('depth' in body),
+    );
+
   return (
     <>
       <RecordSection
         {...props}
+        {...(nothing
+          ? {
+              coverage: {
+                text: t('record:ui.nothing'),
+                link: null,
+                testID: RECORD_SECTION_TEST_IDS.coverage,
+              },
+            }
+          : {})}
         bodies={bodies}
         lens={lens === null ? null : <RecordLens {...lens} />}
         executive={

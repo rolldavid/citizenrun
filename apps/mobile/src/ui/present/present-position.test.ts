@@ -108,10 +108,11 @@ describe('presentPosition', () => {
     ).toBe('Carol Wynn has 2 recorded votes on Housing costs.');
   });
 
-  it('a sentence is drawn alike whoever wrote it, with nothing of who did or of how sure it is', () => {
+  it('a sentence is drawn alike whoever wrote it, but for the mark under a model’s', () => {
     const byRule = presentPosition(template(), null, t, ctx, bind());
     const byModel = presentPosition(model(RULE_TEXT), null, t, ctx, bind());
-    expect(byModel).toEqual(byRule);
+    expect(byRule.mark).toBeNull();
+    expect(byModel).toEqual({ ...byRule, mark: 'Written by AI' });
     expect(JSON.stringify(byModel)).not.toMatch(/confidence|model|fixed rule|based on/iu);
   });
 

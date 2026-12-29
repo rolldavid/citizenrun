@@ -330,6 +330,7 @@ export const common = {
     someStale: 'Some facts are out of date ·',
   },
   position: {
+    byAi: 'Written by AI',
     quotes: 'In their own words',
     read: 'Read the whole statement',
   },

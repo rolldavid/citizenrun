@@ -48,11 +48,8 @@ const COVERAGE_AND_PRIOR_OFFICE = [
   'recordPriorOffice',
   'recordPriorOfficeOnly',
 ] as const;
-const SHEET = 'record.report-sheet';
 const EDITOR = 'record.reply-editor';
 const HISTORY = 'record.quote-history';
-const REPORT = 'Report a problem';
-const REPORT_FORM = 'Report a problem with the correction form';
 const OFFLINE = 'Needs a connection';
 const NEWER = 'Some lines need a newer version of the app.';
 const UNDER_REVIEW = 'Under review';
@@ -286,6 +283,21 @@ describe('RecordSectionScreenView', () => {
     expect(within(screen.getByTestId('record.coverage')).queryByRole('link')).toBeNull();
     expect(screen.queryByTestId(RECORD_SECTION_TEST_IDS.coverageLink)).toBeNull();
     expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
+  it('a record with nothing in it says one plain sentence, and no reason', () => {
+    for (const vm of [fixtures.recordNoVoteData, fixtures.recordNoCoveredOffice]) {
+      draw(vm);
+      expect(words(section()).map((node) => node.textContent)).toEqual([
+        'Record',
+        'No votes or statements to show.',
+      ]);
+    }
+    // One with the person's own words, or with acts of its own, has no need of it.
+    for (const vm of [fixtures.recordOwnWordsOnly, fixtures.recordExecutiveGovernor]) {
+      draw(vm);
+      expect(section().textContent).not.toContain('No votes or statements to show.');
+    }
   });
 
   it('an earlier office is never merged', () => {

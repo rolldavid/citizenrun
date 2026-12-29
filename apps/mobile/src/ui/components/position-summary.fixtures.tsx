@@ -25,6 +25,7 @@ const QUOTES = [
 const SUMMARY = {
   issue: { name: 'Housing costs', tile: { issueId: 'rent-housing' } },
   text: TEXT,
+  mark: null,
   quotes: QUOTES,
   open: false,
   onToggle: noop,
@@ -42,6 +43,12 @@ export const STATES = {
     ...SUMMARY,
     open: true,
     testID: 'gallery.position-summary-open',
+  },
+  // A model wrote it: one quiet line says so.
+  marked: {
+    ...SUMMARY,
+    mark: 'Written by AI',
+    testID: 'gallery.position-summary-marked',
   },
   // Nothing quoted: no button to open.
   noQuotes: {
@@ -65,6 +72,7 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   // Inside a card, where a quote's block of the page's ground reads as a block.
   closed: 'surface',
   open: 'surface',
+  marked: 'surface',
   noQuotes: 'surface',
   textScale: 'surface',
 };

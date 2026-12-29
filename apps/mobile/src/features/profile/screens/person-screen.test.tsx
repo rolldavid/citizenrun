@@ -31,7 +31,6 @@ import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
-import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
@@ -117,8 +116,6 @@ vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
-/** Five days after the names of the fixtures were read. */
-const NOVEMBER = '2026-11-15T17:00:00.000Z';
 /** The roles of everything a person can press, tick, choose or type in. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
@@ -1486,9 +1483,9 @@ describe('Funding on the person page', () => {
     expect(nameOf(panel)).toBe('Funding');
     expect(panel.contains(section)).toBe(true);
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
-    // The whole section: its rows, the way to the method and the fixed footer.
+    // The whole section: its rows and the fixed footer, with no way to a method.
     expect(screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u).length).toBeGreaterThan(0);
-    expect(screen.getByTestId('funding.method-link')).toBeTruthy();
+    expect(screen.queryByTestId('funding.method-link')).toBeNull();
     expect(screen.getByTestId('funding.footer')).toBeTruthy();
     setViewport(...EXPANDED);
     draw(sections.personFundingInline);
@@ -1575,15 +1572,15 @@ describe('Funding on the person page', () => {
     expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
   });
 
-  it('an office that is not covered says so and shows no row', () => {
+  it('with no money on file there is no Funding, and nothing says so', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingNotCovered);
-    openTab('funding');
-    const section = screen.getByTestId('funding.section');
-    expect(within(section).getByText('Funding for this office is not covered yet.')).toBeTruthy();
-    expect(within(section).getByTestId('funding.footer')).toBeTruthy();
-    expect(screen.queryAllByTestId(/^funding\.group-/u)).toEqual([]);
-    expect(section.textContent).not.toMatch(/\$\s?\d/u);
+    expect(tabWords()).not.toContain('Funding');
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    expect(screen.getByTestId('person.screen').textContent).not.toMatch(
+      /not covered|not known yet/u,
+    );
   });
 
   it('the link is the same for everyone', () => {
@@ -1618,16 +1615,27 @@ describe('Funding on the person page', () => {
   });
 
   it("nothing of the app's own asks the reader to act beside Record or Funding", () => {
-    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Neither
-    // answer says there are votes or money, so both pages open on the filings.
+    // A claimed person whose page asks for no help keeps Message; anyone else's has the claim. Money
+    // of an earlier period alone gives the page its Funding and leaves it open on the filings.
     const { funding, record } = dataOf(sections.personSectionsInline);
+    const { trackRecord } = dataOf(sections.personTrackRecord).person;
+    const withMoney = (vm: PersonViewModel): PersonReadyData['person'] => ({
+      ...dataOf(vm).person,
+      funding: { cycle: null },
+      trackRecord,
+    });
     const claimed = withData(fixtures.personClaimed, {
       help: null,
       soliciting: false,
+      person: withMoney(fixtures.personClaimed),
       funding,
       record,
     });
-    const unclaimed = withData(fixtures.personUnclaimed, { funding, record });
+    const unclaimed = withData(fixtures.personUnclaimed, {
+      person: withMoney(fixtures.personUnclaimed),
+      funding,
+      record,
+    });
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       draw(claimed);
@@ -2737,7 +2745,7 @@ describe('On your issues and the campaign links', () => {
     expect(screen.queryByTestId('person.position-corporate-subsidies-quotes')).toBeNull();
   });
 
-  it('a summary is the same card whoever wrote it, and never a verdict', () => {
+  it('a summary is the same card whoever wrote it, but for the mark under a model’s, and never a verdict', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPositions);
     const model = screen.getByTestId('person.position-corporate-subsidies');
@@ -2745,7 +2753,9 @@ describe('On your issues and the campaign links', () => {
     // The same lines in the same type, on the same card: only the words differ.
     const typeOf = (root: Element): string[] =>
       [...root.querySelectorAll('[dir="auto"]')].map((each) => (each as HTMLElement).style.cssText);
-    expect(typeOf(model)).toEqual(typeOf(rule));
+    const mark = within(model).getByText('Written by AI');
+    expect(within(rule).queryByText('Written by AI')).toBeNull();
+    expect(typeOf(model).filter((each) => each !== mark.style.cssText)).toEqual(typeOf(rule));
     expect(model.parentElement?.style.cssText).toBe(rule.parentElement?.style.cssText);
     // Nothing in the group judges: no tag, and no word of support or opposition.
     const group = screen.getByTestId('person.positions');
