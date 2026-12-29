@@ -1,4 +1,4 @@
-import type { Page, PostView, SearchResult, UserProfile } from '@citizenrun/shared';
+import type { PostView, SearchResult, UserProfile } from '@citizenrun/shared';
 import {
   getGetPostQueryKey,
   getGetUserQueryKey,
@@ -12,35 +12,9 @@ import { describe, expect, it } from 'vitest';
 
 import { fixtureOfficeSummary } from './view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser, fixtureUserProfile } from './view-models/__fixtures__/social';
-import {
-  isCacheUnder,
-  patchPostReposted,
-  patchUserFollowing,
-  POST_CACHE_PREFIXES,
-  USER_CACHE_PREFIXES,
-} from './social-cache';
+import { isCacheUnder, patchUserFollowing, USER_CACHE_PREFIXES } from './social-cache';
 
 const POST = fixturePost();
-const OTHER = fixturePost({ id: '01890000-0000-7000-8000-000000000712' });
-const REPOST_ID = '01890000-0000-7000-8000-000000000713';
-
-function postsOf(data: unknown): PostView[] {
-  return (data as Page<PostView>).items; // the page shape this test cached
-}
-
-function repostOf(post: PostView): PostView {
-  return fixturePost({
-    id: REPOST_ID,
-    kind: 'repost',
-    caption: null,
-    media: [],
-    mediaCount: 0,
-    author: fixtureUser({ id: '01890000-0000-7000-8000-000000000702', handle: 'test_bell' }),
-    counts: post.counts,
-    viewer: { ...post.viewer },
-    repostOf: { ...post, repostOf: null },
-  });
-}
 
 describe('patchUserFollowing', () => {
   it('follows a user everywhere', () => {
@@ -89,75 +63,19 @@ describe('patchUserFollowing', () => {
 describe('isCacheUnder', () => {
   it('the cache filter matches the generated keys', () => {
     const users = isCacheUnder(USER_CACHE_PREFIXES);
-    const posts = isCacheUnder(POST_CACHE_PREFIXES);
     const userKeys = [
       getGetUserQueryKey('test_ames'),
       getListUserPostsInfiniteQueryKey('test_ames'),
       getGetPostQueryKey(POST.id),
       getListCommentsInfiniteQueryKey(POST.id),
       getSearchQueryKey({ q: 'fixture' }),
+      getListExploreInfiniteQueryKey(),
       getListNotificationsInfiniteQueryKey(),
     ];
     for (const queryKey of userKeys) {
       expect(users({ queryKey }), JSON.stringify(queryKey)).toBe(true);
     }
-    const postKeys = [
-      getGetPostQueryKey(POST.id),
-      getListUserPostsInfiniteQueryKey('test_ames'),
-      getListExploreInfiniteQueryKey(),
-      getListNotificationsInfiniteQueryKey(),
-    ];
-    for (const queryKey of postKeys) {
-      expect(posts({ queryKey }), JSON.stringify(queryKey)).toBe(true);
-    }
     expect(users({ queryKey: ['/v1/me'] })).toBe(false);
-    expect(posts({ queryKey: ['/v1/me'] })).toBe(false);
-    expect(posts({ queryKey: getSearchQueryKey({ q: 'fixture' }) })).toBe(false);
     expect(users({ queryKey: [42] })).toBe(false);
-  });
-});
-
-describe('patchPostReposted', () => {
-  it('reposts a post wherever it is cached', () => {
-    const page: Page<PostView> = { items: [POST, OTHER, POST], nextCursor: null };
-    const patched = postsOf(patchPostReposted(page, POST.id, true));
-
-    for (const index of [0, 2]) {
-      expect(patched[index]?.viewer.reposted).toBe(true);
-      expect(patched[index]?.counts.reposts).toBe(POST.counts.reposts + 1);
-      // The like is left as it was.
-      expect(patched[index]?.viewer.liked).toBe(POST.viewer.liked);
-    }
-    expect(patched[1]).toBe(OTHER);
-    expect(POST.viewer.reposted).toBe(false);
-  });
-
-  it('a repost object of the post gets the same change', () => {
-    const repost = repostOf(POST);
-    const pages = { pages: [{ items: [repost], nextCursor: null }], pageParams: [undefined] };
-    const patched = patchPostReposted(pages, POST.id, true) as { pages: Page<PostView>[] };
-    const item = patched.pages[0]?.items[0];
-    expect(item?.id).toBe(REPOST_ID);
-    expect(item?.viewer.reposted).toBe(true);
-    expect(item?.counts.reposts).toBe(POST.counts.reposts + 1);
-    expect(item?.repostOf?.viewer.reposted).toBe(true);
-    expect(item?.repostOf?.counts.reposts).toBe(POST.counts.reposts + 1);
-  });
-
-  it('the count moves only when reposted changes and never below 0', () => {
-    const once = patchPostReposted(POST, POST.id, true);
-    expect(patchPostReposted(once, POST.id, true)).toBe(once);
-    expect((once as PostView).counts.reposts).toBe(POST.counts.reposts + 1);
-
-    const atZero = fixturePost({
-      counts: { likes: 0, comments: 0, reposts: 0 },
-      viewer: { liked: false, reposted: true, isAuthor: false },
-    });
-    const undone = patchPostReposted(atZero, POST.id, false) as PostView;
-    expect(undone.viewer.reposted).toBe(false);
-    expect(undone.counts.reposts).toBe(0);
-
-    const page: Page<PostView> = { items: [OTHER], nextCursor: null };
-    expect(patchPostReposted(page, POST.id, true)).toBe(page);
   });
 });

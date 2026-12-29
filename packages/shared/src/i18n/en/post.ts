@@ -19,12 +19,6 @@ export const post = {
     delete: 'Delete post',
     removeTag: 'Remove my tag',
   },
-  repost: {
-    action: 'Repost',
-    title: 'Repost to your followers?',
-    noteLabel: 'Add a line (optional)',
-    confirm: 'Repost',
-  },
   media: {
     alt: 'Photo by {{name}}',
     videoAlt: 'Video by {{name}}',

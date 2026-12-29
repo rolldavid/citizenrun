@@ -2,13 +2,7 @@ import type { OfficeDetail } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  markNavigationReady,
-  rememberFeedOrigin,
-  resetNavigationState,
-  setFeedEventSink,
-} from '@/lib/navigation';
-import type { FeedOrigin, FeedOriginEvent } from '@/lib/navigation';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { shareFake } from '@/test/platform/share';
@@ -33,7 +27,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// The toggles and Run record what the page asked of them, in order with the events.
+// The toggles and Run record what the page asked of them, in order.
 const order = vi.hoisted(() => [] as string[]);
 vi.mock('../data/use-office-toggles', () => ({
   useOfficeToggles: () => ({
@@ -47,10 +41,8 @@ vi.mock('../data/use-office-toggles', () => ({
 }));
 vi.mock('../data/use-run-office', () => ({
   useRunOffice: () => ({
-    // The server says yes at once to an office that is not run for yet.
-    run: (office: OfficeDetail, { onRan }: { onRan: () => void }) => {
+    run: (_office: OfficeDetail) => {
       order.push('run');
-      if (!office.viewer.running) onRan();
     },
   }),
 }));
@@ -64,23 +56,15 @@ function readyOf(vm: OfficeViewModel | OfficeAnswer): OfficeReadyData {
 const FIXTURE = readyOf(officeReady);
 const OFFICE: OfficeDetail = FIXTURE.office;
 const SLUG = OFFICE.slug;
-const ORIGIN: FeedOrigin = {
-  snapshotId: '01900000-0000-7000-8000-000000000a01',
-  position: 4,
-  itemKey: `office:${OFFICE.id}`,
-};
-
-let unsink: () => void = () => undefined;
 
 function serve(office: OfficeDetail = OFFICE): void {
   installApiStub([{ method: 'GET', path: `/v1/offices/${SLUG}`, reply: json(200, office) }]);
   configureTestApiClient();
 }
 
-/** Opens the page as a feed item would, or directly, and waits for it. */
-async function loaded(options: { fromFeed: boolean; office?: OfficeDetail }) {
-  serve(options.office);
-  if (options.fromFeed) rememberFeedOrigin(ORIGIN, `/office/${SLUG}`);
+/** Opens the page and waits for it. */
+async function loaded(office?: OfficeDetail) {
+  serve(office);
   const hook = renderHookWithClient(() => useOfficeViewModel(SLUG));
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
@@ -100,15 +84,10 @@ beforeEach(() => {
   order.length = 0;
   markNavigationReady();
   setSessionPresence('present');
-  unsink = setFeedEventSink((origin: FeedOrigin, event: FeedOriginEvent) => {
-    expect(origin).toBe(ORIGIN);
-    order.push(`event:${event}`);
-  });
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  unsink();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -116,20 +95,16 @@ afterEach(() => {
   shareFake.reset();
 });
 
-describe('the office page opened from a feed item', () => {
-  it('reports nothing on arrival', async () => {
-    await loaded({ fromFeed: true });
-    expect(order).toEqual([]);
+describe('the presses of the office page', () => {
+  const withViewer = (viewer: Partial<OfficeDetail['viewer']>): OfficeDetail => ({
+    ...OFFICE,
+    viewer: { ...OFFICE.viewer, ...viewer },
   });
 
-  it('reports follow and bookmark before the action, and a run once it has started', async () => {
-    const unfollowed = {
-      ...OFFICE,
-      viewer: { ...OFFICE.viewer, following: false, bookmarked: false, running: false },
-    };
-    const hook = await loaded({ fromFeed: true, office: unfollowed });
+  it('follow, bookmark and run once each', async () => {
+    const hook = await loaded(withViewer({ following: false, bookmarked: false, running: false }));
+    expect(order).toEqual([]);
     expect(readyOf(hook.result.current).actions.runState).toBe('idle');
-
     press(hook, (data) => {
       data.actions.onToggleFollow();
     });
@@ -139,22 +114,11 @@ describe('the office page opened from a feed item', () => {
     press(hook, (data) => {
       data.actions.onRun();
     });
-    expect(order).toEqual([
-      'event:follow',
-      'setFollowing:on',
-      'event:bookmark',
-      'setBookmarked:on',
-      'run',
-      'event:run',
-    ]);
+    expect(order).toEqual(['setFollowing:on', 'setBookmarked:on', 'run']);
   });
 
-  it('turning an action off reports nothing and still runs it', async () => {
-    const followed = {
-      ...OFFICE,
-      viewer: { ...OFFICE.viewer, following: true, bookmarked: true, running: true },
-    };
-    const hook = await loaded({ fromFeed: true, office: followed });
+  it('take a follow and a bookmark back', async () => {
+    const hook = await loaded(withViewer({ following: true, bookmarked: true, running: true }));
     press(hook, (data) => {
       data.actions.onToggleFollow();
     });
@@ -167,23 +131,18 @@ describe('the office page opened from a feed item', () => {
     expect(order).toEqual(['setFollowing:off', 'setBookmarked:off', 'run']);
   });
 
-  it('opens the share window with the origin while sharing is open', async () => {
+  it('open the share window on this office while sharing is open', async () => {
     openSharing();
-    const hook = await loaded({ fromFeed: true });
+    const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
     });
-    expect(takeShared()).toMatchObject({
-      type: 'office',
-      key: OFFICE.id,
-      feedOrigin: { itemKey: `office:${OFFICE.id}` },
-    });
+    expect(takeShared()).toMatchObject({ type: 'office', key: OFFICE.id });
     expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
-    expect(order).toEqual([]);
   });
 
-  it('shares an office image with the origin', async () => {
-    const hook = await loaded({ fromFeed: true });
+  it("share the office's image with its page", async () => {
+    const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
     });
@@ -193,70 +152,16 @@ describe('the office page opened from a feed item', () => {
     const office = shareFake.calls.find((call) => call.op === 'prepare' && call.kind === 'office');
     expect(office?.url.endsWith(`/office/${SLUG}`)).toBe(true);
     expect(readyOf(hook.result.current).shareMenu.items).toEqual(['shareImage', 'shareLink']);
-
     await act(async () => {
       readyOf(hook.result.current).shareMenu.onSelect('shareImage');
       await Promise.resolve();
     });
-    expect(order).toEqual(['event:share']);
+    expect(shareFake.calls.at(-1)?.op).toBe('release');
+    expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
   });
 
-  it('an office share from the page reports repost with the origin', async () => {
-    const hook = await loaded({ fromFeed: true });
-    installApiStub([
-      {
-        method: 'POST',
-        path: `/v1/offices/${OFFICE.id}/share`,
-        reply: json(201, {}),
-      },
-    ]);
-    configureTestApiClient();
-    press(hook, (data) => {
-      data.repostFlow?.onOpen({ kind: 'office', officeId: OFFICE.id });
-    });
-    press(hook, (data) => {
-      data.repostFlow?.onConfirm(null);
-    });
-    expect(order).toEqual([]);
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).repostFlow?.notice).toEqual({
-        seq: 1,
-        kind: 'officeShared',
-      });
-    });
-    expect(order).toEqual(['event:repost']);
-  });
-
-  it('reports nothing when the page was not opened from the feed', async () => {
-    const unfollowed = {
-      ...OFFICE,
-      viewer: { ...OFFICE.viewer, following: false, bookmarked: false, running: false },
-    };
-    const hook = await loaded({ fromFeed: false, office: unfollowed });
-    press(hook, (data) => {
-      data.actions.onToggleFollow();
-    });
-    press(hook, (data) => {
-      data.actions.onToggleBookmark();
-    });
-    press(hook, (data) => {
-      data.actions.onRun();
-    });
-    act(() => {
-      readyOf(hook.result.current).share?.();
-    });
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
-    });
-    await act(async () => {
-      readyOf(hook.result.current).shareMenu.onSelect('shareLink');
-      await Promise.resolve();
-    });
-    expect(order).toEqual(['setFollowing:on', 'setBookmarked:on', 'run']);
-  });
-
-  it('a signed-out press goes to sign-in and reports nothing', async () => {
-    const hook = await loaded({ fromFeed: true });
+  it('change nothing without an account', async () => {
+    const hook = await loaded();
     setSessionPresence('absent');
     await waitFor(() => {
       expect(readyOf(hook.result.current).signedIn).toBe(false);

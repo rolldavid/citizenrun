@@ -474,8 +474,6 @@ export const common = {
       logOutUnconfirmed:
         "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
-      repost: 'Repost did not go through. Try again.',
-      unrepost: 'Repost was not removed. Try again.',
       metricsRefresh: 'The figures were not counted again. Try again.',
     },
     nav: {

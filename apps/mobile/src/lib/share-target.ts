@@ -1,7 +1,5 @@
 import type { OfficeSummary, SharedItem, SharedThing, ShareType } from '@citizenrun/shared';
 
-import type { FeedOrigin } from './navigation';
-
 /** What a page shares: the kind and the key as the API takes them, and what the page knows already. */
 export type ShareTarget = {
   type: ShareType;
@@ -12,8 +10,6 @@ export type ShareTarget = {
   known?: SharedThing | null;
   /** What "Send in a message" attaches. An office is taken from the card; without one it is not offered. */
   message?: SharedItem | null;
-  /** The feed item the share starts from. */
-  feedOrigin?: FeedOrigin | null;
 };
 
 /** An office a page holds, as what its share is about and as what a message carries. */

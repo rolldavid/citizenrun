@@ -1,21 +1,16 @@
 import { ApiError } from '@citizenrun/shared';
 import {
   getGetOfficeQueryKey,
-  getGetPostQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
-  getListUserPostsInfiniteQueryKey,
 } from '@citizenrun/shared/api';
-import type { Page, PostView } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
-import type { InfiniteData, QueryClient, QueryFilters, QueryKey } from '@tanstack/react-query';
+import type { QueryClient, QueryFilters, QueryKey } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import { repostCachePlaces, repostInvalidations } from '@/lib/optimistic-repost';
-import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
@@ -347,185 +342,5 @@ describe('useOptimisticToggle', () => {
     await waitFor(() => {
       expect(list()).toEqual([false, true]);
     });
-  });
-});
-
-describe('the repost toggle', () => {
-  const idOf = (number: number): string =>
-    `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
-  const repostUser = (number: number) =>
-    fixtureUser({ id: idOf(number), handle: `test_repost_${String(number)}` });
-  const repostPost = (number: number, overrides: Partial<PostView> = {}): PostView =>
-    fixturePost({ id: idOf(number), ...overrides });
-  const ORIGINAL = repostPost(60, { author: repostUser(61) });
-  const REPOST: PostView = repostPost(62, {
-    kind: 'repost',
-    author: repostUser(63),
-    caption: null,
-    media: [],
-    mediaCount: 0,
-    counts: ORIGINAL.counts,
-    viewer: ORIGINAL.viewer,
-    repostOf: { ...ORIGINAL, repostOf: null },
-  });
-  const DETAIL = getGetPostQueryKey(ORIGINAL.id);
-  const REPOST_DETAIL = getGetPostQueryKey(REPOST.id);
-  const GRID = getListUserPostsInfiniteQueryKey(ORIGINAL.author.handle);
-
-  type Vars = { postId: string; reposted: boolean };
-
-  /** A toggle whose request waits until the test settles it. */
-  function mountRepost(errorToast?: boolean) {
-    let settle: ((ok: boolean) => void) | null = null;
-    const hook = renderHookWithClient(() =>
-      useOptimisticToggle<Vars>({
-        mutationFn: () =>
-          new Promise<unknown>((resolve, reject) => {
-            settle = (ok) => {
-              if (ok) resolve(REPOST);
-              else reject(new ApiError('daily_limit_reached'));
-            };
-          }),
-        action: ({ reposted }) => (reposted ? 'repost' : 'unrepost'),
-        field: ({ postId }) => `post:${postId}:repost`,
-        places: ({ postId, reposted }) => repostCachePlaces(postId, reposted),
-        invalidate: () => repostInvalidations(),
-        ...(errorToast === undefined ? {} : { errorToast }),
-      }),
-    );
-    const grid: InfiniteData<Page<PostView>, string | undefined> = {
-      pages: [{ items: [ORIGINAL, repostPost(64)], nextCursor: null }],
-      pageParams: [undefined],
-    };
-    hook.client.setQueryData(DETAIL, ORIGINAL);
-    hook.client.setQueryData(REPOST_DETAIL, REPOST);
-    hook.client.setQueryData(GRID, grid);
-    return {
-      hook,
-      settle: async (ok: boolean) => {
-        // The request starts after the patch, once the mutation runs.
-        await waitFor(() => {
-          expect(settle).not.toBeNull();
-        });
-        await act(async () => {
-          settle?.(ok);
-          await Promise.resolve();
-        });
-      },
-    };
-  }
-
-  /** The original's viewer flag and count in the detail and the grid. */
-  function places(client: QueryClient): [boolean, number][] {
-    const detail = client.getQueryData<PostView>(DETAIL);
-    const grid = client.getQueryData<InfiniteData<Page<PostView>>>(GRID)?.pages[0]?.items[0];
-    return [detail, grid].map((post) => [
-      post?.viewer.reposted ?? false,
-      post?.counts.reposts ?? -1,
-    ]);
-  }
-
-  const BEFORE: [boolean, number] = [false, ORIGINAL.counts.reposts];
-  const AFTER: [boolean, number] = [true, ORIGINAL.counts.reposts + 1];
-
-  it('a repost toggle patches the detail and a grid at once', async () => {
-    const { hook } = mountRepost();
-    expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
-
-    act(() => {
-      hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
-    });
-
-    await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER]);
-    });
-    expect(hook.result.current.pending).toBe(true);
-    // The grid's other post keeps its identity.
-    const grid = hook.client.getQueryData<InfiniteData<Page<PostView>>>(GRID);
-    expect(grid?.pages[0]?.items[1]?.id).toBe(repostPost(64).id);
-  });
-
-  it('the detail of a repost URL is patched through repostOf', async () => {
-    const { hook } = mountRepost();
-    act(() => {
-      hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
-    });
-    await waitFor(() => {
-      expect(hook.client.getQueryData<PostView>(REPOST_DETAIL)?.repostOf?.viewer.reposted).toBe(
-        true,
-      );
-    });
-    const repost = hook.client.getQueryData<PostView>(REPOST_DETAIL);
-    expect(repost?.viewer.reposted).toBe(true);
-    expect(repost?.counts.reposts).toBe(ORIGINAL.counts.reposts + 1);
-    expect(repost?.repostOf?.counts.reposts).toBe(ORIGINAL.counts.reposts + 1);
-  });
-
-  it('a failure restores every place and shows the toast with the warning haptic', async () => {
-    const { hook, settle } = mountRepost();
-    act(() => {
-      hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
-    });
-    await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER]);
-    });
-    await settle(false);
-    await waitFor(() => {
-      expect(failures).toHaveLength(1);
-    });
-    expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
-    // The failure the toast host shows, with its warning haptic.
-    expect(failures[0]).toMatchObject({ action: 'repost', code: 'daily_limit_reached' });
-  });
-
-  it('with errorToast false a failure restores every place and shows no toast and plays no haptic', async () => {
-    const { hook, settle } = mountRepost(false);
-    let rejected: unknown = null;
-    act(() => {
-      hook.result.current
-        .toggleAsync({ postId: ORIGINAL.id, reposted: true })
-        .catch((error: unknown) => {
-          rejected = error;
-        });
-    });
-    await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER]);
-    });
-    await settle(false);
-    await waitFor(() => {
-      expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
-    });
-    await waitFor(() => {
-      expect(rejected).toBeInstanceOf(ApiError);
-    });
-    expect(failures).toEqual([]);
-  });
-
-  it('a failed undo reports unrepost', async () => {
-    const { hook, settle } = mountRepost();
-    act(() => {
-      hook.result.current.toggle({ postId: ORIGINAL.id, reposted: false });
-    });
-    await settle(false);
-    await waitFor(() => {
-      expect(failures).toHaveLength(1);
-    });
-    expect(failures[0]).toMatchObject({ action: 'unrepost' });
-  });
-
-  it('settling reads the post and its grid again', async () => {
-    const { hook, settle } = mountRepost();
-    act(() => {
-      hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
-    });
-    await waitFor(() => {
-      expect(places(hook.client)[0]).toEqual(AFTER);
-    });
-    await settle(true);
-    await waitFor(() => {
-      expect(hook.client.getQueryState(DETAIL)?.isInvalidated).toBe(true);
-    });
-    expect(hook.client.getQueryState(GRID)?.isInvalidated).toBe(true);
-    expect(failures).toEqual([]);
   });
 });

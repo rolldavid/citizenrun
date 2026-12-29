@@ -379,10 +379,6 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.logOutUnconfirmed');
         case 'run':
           return t('ui.optimistic.run');
-        case 'repost':
-          return t('ui.optimistic.repost');
-        case 'unrepost':
-          return t('ui.optimistic.unrepost');
         case 'metricsRefresh':
           return t('common:ui.optimistic.metricsRefresh');
         default:

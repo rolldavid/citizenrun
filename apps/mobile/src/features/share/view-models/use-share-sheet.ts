@@ -4,7 +4,7 @@ import type { SharedItem, SharedThing } from '@citizenrun/shared';
 import { useEffect, useState } from 'react';
 
 import { CHATS_SHARE_PATH } from '@/lib/chat-paths';
-import { captureFeedReporter, navigateTo, publicPageUrl } from '@/lib/navigation';
+import { navigateTo, publicPageUrl } from '@/lib/navigation';
 import { useAssumedPresence } from '@/lib/session-state';
 import { hideShareWindow } from '@/lib/shares-open';
 import type { ShareOpening } from '@/lib/shares-open';
@@ -61,7 +61,6 @@ export function useShareSheet(
   // Asked again with each retry of the preview.
   const [round, setRound] = useState(0);
   const [prepared, setLink] = useState<PreparedShare | null>(null);
-  const [report] = useState(() => captureFeedReporter(target.feedOrigin ?? null));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -119,7 +118,6 @@ export function useShareSheet(
         case 'copied':
         case 'shared':
         case 'downloaded':
-          report('share');
           closeShare();
           if (outcome === 'copied') onNews('copied');
           return;

@@ -13,7 +13,6 @@ import type {
 } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { RepostFlow } from '@/features/post';
 import type {
   BlockFlow,
   ItemMenu,
@@ -54,7 +53,6 @@ export type OfficeReadyData = {
   block: BlockFlow; // SCR-office-slug
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   userContentPending: boolean; // true while the screen shows the page's placeholder data; declaredRunners is then empty and office.declaredRunners is not read
-  repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenContact: (target: ContactTarget) => Promise<OpenOutcome>; // links.openContact (D-1125)
   onRefresh: () => void;
 };
@@ -81,7 +79,7 @@ export type OfficeContact = {
 };
 
 /** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */
-export type OfficeSocialKey = 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
+export type OfficeSocialKey = 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;
 

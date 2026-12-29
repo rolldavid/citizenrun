@@ -34,7 +34,6 @@ import {
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
 import { NudgeSlot } from '@/features/nudges';
-import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
@@ -451,7 +450,6 @@ function WholeOffice({
       </PageScroll>
       <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
       <SafetyOverlays report={data.report} block={data.block} />
-      {data.repostFlow === null ? null : <RepostOverlay flow={data.repostFlow} />}
     </Screen>
   );
 }

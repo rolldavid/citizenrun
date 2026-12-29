@@ -307,12 +307,6 @@ export const office = {
     caucus: 'Filled at a party caucus, not by filing.',
     partyMeeting: 'Filled at a party meeting, not by filing.',
   },
-  share: {
-    toFollowers: 'Share with your followers',
-    title: 'Share this office with your followers?',
-    confirm: 'Share',
-    done: 'Shared with your followers.',
-  },
   fold: {
     fewer: 'Show fewer',
   },

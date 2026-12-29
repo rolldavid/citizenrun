@@ -14,10 +14,9 @@ import { useSafetyT } from './use-safety-t';
 
 type MenuItem = MenuProps['items'][number];
 type ShareNotice = NonNullable<ShareMenuViewModel['notice']>;
-type ExtraItemId = ShareMenuViewModel['extraItems'][number]['id'];
 
-/** The catalogs the rows after the device's own are worded from. */
-const EXTRA_NAMESPACES = ['post', 'office', 'messages'] as const;
+/** The catalog the row after the device's own is worded from. */
+const EXTRA_NAMESPACES = ['messages'] as const;
 
 /** One row of the menu. Its words never name a platform: what is offered comes from the view-model. */
 function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuItem {
@@ -55,28 +54,9 @@ function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuIt
   }
 }
 
-/** One row after the device's own: a repost, an office shared with followers, or a message. */
-function extraItemOf(id: ExtraItemId, t: TFunction, onSelect: () => void): MenuItem {
-  switch (id) {
-    case 'repost':
-      return { id: 'repost', label: t('post:repost.action'), icon: 'repost', onSelect };
-    case 'shareToFollowers':
-      return {
-        id: 'share-to-followers',
-        label: t('office:share.toFollowers'),
-        icon: 'repost',
-        onSelect,
-      };
-    case 'sendInMessage':
-      return {
-        id: 'send-in-message',
-        label: t('messages:share.send'),
-        icon: 'messages',
-        onSelect,
-      };
-    default:
-      return assertNever(id);
-  }
+/** The row after the device's own: a message. */
+function messageItem(t: TFunction, onSelect: () => void): MenuItem {
+  return { id: 'send-in-message', label: t('messages:share.send'), icon: 'messages', onSelect };
 }
 
 function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
@@ -155,7 +135,7 @@ export function ShareMenu({
     }),
   );
   const extras = vm.extraItems.map((item) =>
-    extraItemOf(item.id, extraT, () => {
+    messageItem(extraT, () => {
       // The row closes the menu itself, before the dialog or the picker it opens.
       setAsked((count) => count - 1);
       item.onSelect();

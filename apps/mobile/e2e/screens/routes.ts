@@ -7596,11 +7596,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-share-dialog',
-    path: '/dev/screens/office-slug/officeShareDialog',
-    auth: 'none',
-  },
-  {
     id: 'office-slug-office-share-menu',
     path: '/dev/screens/office-slug/officeShareMenu',
     auth: 'none',

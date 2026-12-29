@@ -3,17 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import { fixtureSharePost, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import {
   fixtureBlockFlow,
-  fixturePost,
   fixtureReportFlow,
   fixtureShareMenu,
   fixtureUserProfile,
 } from '@/lib/view-models/__fixtures__/social';
 import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 
-import { buildUserProfile, postCells, redirectFor } from './user-profile.build';
+import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
 
 const VIEWER_ID = '01890000-0000-7000-8000-000000000001';
@@ -155,17 +153,5 @@ describe('redirectFor', () => {
 
   it('redirectFor returns null for an unclaimed user', () => {
     expect(redirectFor({ ...PROFILE, claimedPerson: null })).toBeNull();
-  });
-});
-
-describe('postCells', () => {
-  it('holds posts with media, and shares, which have none of their own', () => {
-    const live = fixturePost({ id: '01890000-0000-7000-8000-000000009101' });
-    const processing = fixturePost({ status: 'processing', media: [], mediaCount: 1 });
-    const share = fixtureSharePost(fixturePost().id, sharedVote);
-    expect(postCells([live, processing, share])).toEqual([
-      { post: live, href: '/p/01890000-0000-7000-8000-000000009101' },
-      { post: share, href: `/p/${share.id}` },
-    ]);
   });
 });
