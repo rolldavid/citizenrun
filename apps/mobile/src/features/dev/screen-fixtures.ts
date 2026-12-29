@@ -137,7 +137,13 @@ import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
 import { SharePreviewScreenView } from './screens/share-preview-screen';
-import { exploreMapStore, officeStore, runPlanStore } from './view-models/store.fixtures';
+import {
+  campaignsStore,
+  exploreGridStore,
+  exploreMapStore,
+  officeStore,
+  runPlanStore,
+} from './view-models/store.fixtures';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
 export type ScreenShell =
@@ -394,17 +400,21 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
   // Tab roots: their fixtures' days and deadlines are counted from the day they load.
   activity: defineScreen(ActivityScreenView, activityFixtures, { mode: 'app', active: 'activity' }),
-  campaigns: defineScreen(CampaignsScreenView, campaignsFixtures, {
-    mode: 'app',
-    active: 'campaigns',
-  }),
+  campaigns: defineScreen(
+    CampaignsScreenView,
+    { ...campaignsFixtures, campaignsStore },
+    {
+      mode: 'app',
+      active: 'campaigns',
+    },
+  ),
   profile: defineScreen(OwnProfileScreenView, ownProfileFixtures, {
     mode: 'app',
     active: 'profile',
   }),
   explore: defineScreen(
     LiveExploreView,
-    { ...exploreFixtures, exploreMapStore },
+    { ...exploreFixtures, exploreGridStore, exploreMapStore },
     { mode: 'app', active: 'explore' },
     { now: OFFICE_FIXTURE_TIME },
   ),

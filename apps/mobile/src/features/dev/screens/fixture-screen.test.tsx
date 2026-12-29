@@ -312,10 +312,10 @@ describe('the registry', () => {
     // The store art's view-models are no state of their screens, so only the gallery holds them.
     expect(listed).toEqual({
       'dev-share': Object.keys(shareSheetFixtures).sort(),
-      explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
+      explore: [...Object.keys(exploreFixtures), 'exploreGridStore', 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       activity: Object.keys(activityFixtures).sort(),
-      campaigns: Object.keys(campaignsFixtures).sort(),
+      campaigns: [...Object.keys(campaignsFixtures), 'campaignsStore'].sort(),
       profile: Object.keys(ownProfileFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),

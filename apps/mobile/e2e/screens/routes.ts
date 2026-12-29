@@ -6812,6 +6812,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-grid-store',
+    path: '/dev/screens/explore/exploreGridStore',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-map-store',
     path: '/dev/screens/explore/exploreMapStore',
     auth: 'none',
@@ -8499,6 +8504,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'campaigns-campaigns-ready',
     path: '/dev/screens/campaigns/campaignsReady',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-store',
+    path: '/dev/screens/campaigns/campaignsStore',
     auth: 'none',
   },
   {
