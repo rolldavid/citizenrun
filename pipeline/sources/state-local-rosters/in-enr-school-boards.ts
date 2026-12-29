@@ -15,15 +15,17 @@
 // - Strips all contact data through `cleanRows` and `withoutContact`.
 import { IsoDateSchema } from '@citizenrun/shared';
 import { parse as parseCsv } from 'csv-parse/sync';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
   hasUnsafeComma,
   holderName,
   withoutContact,
   words,
 } from './types.ts';
-import type { DirectoryRow, DirectorySource } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['in-enr-school-boards'] as const;
 
@@ -447,5 +449,94 @@ export function parseInAllOfficeSchoolBoards(
     skippedUnresolvedLabel,
     skippedWriteInWins,
     unread: withoutContact(unread),
+  };
+}
+
+export const IN_ENR_SCHOOL_BOARDS_SAVE_PREFIX = 'owner-saves/in-enr-school-boards/';
+
+function isCertifiedSettingsJson(raw: Uint8Array): boolean {
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(raw).toString('utf8'));
+    if (typeof parsed !== 'object' || parsed === null) return false;
+    const obj = parsed as Record<string, unknown>;
+    if (obj['Certified'] === 'T') return true;
+    const root = obj['Root'];
+    return (
+      typeof root === 'object' &&
+      root !== null &&
+      (root as Record<string, unknown>)['Certified'] === 'T'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reads owner-saved certified Indiana `AllOfficeResults.csv` files from `ctx.bucket` without
+ * issuing automated HTTP requests to `enr.indianavoters.in.gov` (`terms.decision: 'refuse'`).
+ * Returns `kind: 'refused'` when no verified saved CSV package is present in the bucket.
+ */
+export async function readInEnrSchoolBoardsSave(
+  ctx: RunContext,
+  opts: {
+    readonly prefix?: string;
+    readonly districtAliases?: ReadonlyMap<string, string>;
+  } = {},
+): Promise<DirectoryRead> {
+  const prefix = opts.prefix ?? IN_ENR_SCHOOL_BOARDS_SAVE_PREFIX;
+  const csvKey2024 = `${prefix}2024-AllOfficeResults.csv`;
+  const csvKey2026 = `${prefix}2026-AllOfficeResults.csv`;
+  const settingsKey2026 = `${prefix}2026-settings.json`;
+
+  const cycles: InAllOfficeCycleInput[] = [];
+  const bytes2024 = await ctx.bucket.getBytes(csvKey2024);
+  if (bytes2024 !== null) {
+    cycles.push({
+      electionDate: '2024-11-05',
+      csvText: Buffer.from(bytes2024).toString('utf8'),
+      certified: true,
+      sourceUrl: IN_ALL_OFFICE_RESULTS_2024_URL,
+    });
+  }
+
+  const bytes2026 = await ctx.bucket.getBytes(csvKey2026);
+  if (bytes2026 !== null) {
+    const settingsBytes = await ctx.bucket.getBytes(settingsKey2026);
+    cycles.push({
+      electionDate: '2026-11-03',
+      csvText: Buffer.from(bytes2026).toString('utf8'),
+      certified: settingsBytes !== null && isCertifiedSettingsJson(settingsBytes),
+      sourceUrl: IN_ALL_OFFICE_RESULTS_LIVE_URL,
+    });
+  }
+
+  if (cycles.length === 0) {
+    return {
+      kind: 'refused',
+      directory: IN_ENR_SCHOOL_BOARDS.key,
+      url: IN_ENR_SCHOOL_BOARDS.url,
+    };
+  }
+
+  const parsed = parseInAllOfficeSchoolBoards(cycles, {
+    readOn: ctx.today,
+    ...(opts.districtAliases !== undefined ? { districtAliases: opts.districtAliases } : {}),
+  });
+  if (parsed === null) {
+    return {
+      kind: 'format',
+      directory: IN_ENR_SCHOOL_BOARDS.key,
+      url: IN_ENR_SCHOOL_BOARDS.url,
+    };
+  }
+
+  return {
+    kind: 'ok',
+    directory: IN_ENR_SCHOOL_BOARDS.key,
+    rows: parsed.rows,
+    counts: countsOf(parsed.rows, cycles.length, parsed.droppedContact, parsed.unread.length),
+    refused: [],
+    failed: [],
+    unreadLines: parsed.unread,
   };
 }
