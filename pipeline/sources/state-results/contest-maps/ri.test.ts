@@ -617,4 +617,235 @@ describe('Rhode Island General Assembly placement', () => {
     expect(resolveOffice(row('Town Council', null), cranstonParse)).toBeNull();
     expect(resolveOffice(row('Mayor', null), cranstonParse)).toBeNull();
   });
+
+  it('resolves Portsmouth, West Warwick, newly added town offices, elementary boards, and regional school delegations', () => {
+    const extendedParse: ParseContext = {
+      ...parse,
+      jurisdictions: [
+        { key: 'census:209435', kind: 'township', name: 'Portsmouth town' },
+        { key: 'census:174845', kind: 'township', name: 'West Warwick town' },
+        { key: 'census:183878', kind: 'township', name: 'Exeter town' },
+        { key: 'census:183879', kind: 'township', name: 'Foster town' },
+        { key: 'census:183884', kind: 'township', name: 'Scituate town' },
+        { key: 'census:134388', kind: 'township', name: 'Tiverton town' },
+        { key: 'census:183876', kind: 'township', name: 'Charlestown town' },
+        { key: 'census:174837', kind: 'township', name: 'Lincoln town' },
+        { key: 'census:183883', kind: 'township', name: 'New Shoreham town' },
+        {
+          key: 'census:100001',
+          kind: 'school_district',
+          name: 'Foster Elementary School District',
+        },
+        {
+          key: 'census:100002',
+          kind: 'school_district',
+          name: 'Bristol-Warren Regional School District',
+        },
+        { key: 'census:182718', kind: 'school_district', name: 'Chariho Regional School District' },
+        {
+          key: 'census:100003',
+          kind: 'school_district',
+          name: 'Exeter-West Greenwich Regional School District',
+        },
+      ],
+      offices: [
+        {
+          slug: 'ri-portsmouth-council',
+          title: 'Town Council member, Portsmouth town',
+          jurisdictionKey: 'census:209435',
+          districtKey: 'tiger:cousub:4400557880',
+          officeTypeId: 'township-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-west-warwick-ward-3',
+          title: 'Town Council member, West Warwick town, Ward 3',
+          jurisdictionKey: 'census:174845',
+          districtKey: 'parent_fallback:census:174845:ward-3',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-exeter-treasurer',
+          title: 'Town Treasurer, Exeter town',
+          jurisdictionKey: 'census:183878',
+          districtKey: 'tiger:cousub:4400925300',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-foster-tax-review',
+          title: 'Tax Board of Review, Foster town',
+          jurisdictionKey: 'census:183879',
+          districtKey: 'tiger:cousub:4400727460',
+          officeTypeId: 'township-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-scituate-assessment',
+          title: 'Board of Assessment Review, Scituate town',
+          jurisdictionKey: 'census:183884',
+          districtKey: 'tiger:cousub:4400764220',
+          officeTypeId: 'township-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-tiverton-budget',
+          title: 'Budget Committee, Tiverton town',
+          jurisdictionKey: 'census:134388',
+          districtKey: 'tiger:cousub:4400570880',
+          officeTypeId: 'township-officer',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-tiverton-treasurer',
+          title: 'Town Treasurer, Tiverton town',
+          jurisdictionKey: 'census:134388',
+          districtKey: 'tiger:cousub:4400570880',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-charlestown-planning',
+          title: 'Planning Commission, Charlestown town',
+          jurisdictionKey: 'census:183876',
+          districtKey: 'tiger:cousub:4400914500',
+          officeTypeId: 'township-officer',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-lincoln-water-5',
+          title: 'Water Commissioner, Lincoln town, District 5',
+          jurisdictionKey: 'census:174837',
+          districtKey: 'parent_fallback:census:174837:district-5',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-new-shoreham-assessor',
+          title: 'Tax Assessor, New Shoreham town',
+          jurisdictionKey: 'census:183883',
+          districtKey: 'tiger:cousub:4400950400',
+          officeTypeId: 'township-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-new-shoreham-housing',
+          title: 'Block Island Housing Board, New Shoreham town',
+          jurisdictionKey: 'census:183883',
+          districtKey: 'tiger:cousub:4400950400',
+          officeTypeId: 'township-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-foster-school',
+          title: 'School Committee, Foster Elementary School District',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:elsd:4400390',
+          officeTypeId: 'school-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-bw-bristol',
+          title: 'School Committee, Bristol-Warren Regional School District, Bristol',
+          jurisdictionKey: 'census:100002',
+          districtKey: 'tiger:unsd:4400001',
+          officeTypeId: 'school-board',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-chariho-charlestown',
+          title: 'School Committee, Chariho Regional School District, Charlestown',
+          jurisdictionKey: 'census:182718',
+          districtKey: 'tiger:unsd:4400150',
+          officeTypeId: 'school-board',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-ewg-exeter',
+          title: 'School Committee, Exeter-West Greenwich Regional School District, Exeter',
+          jurisdictionKey: 'census:100003',
+          districtKey: 'tiger:unsd:4400360',
+          officeTypeId: 'school-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+    };
+    const row = (office: string, jurisdiction: string | null) => ({
+      name: 'Fixture',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: office,
+      district_text: null,
+      jurisdiction_text: jurisdiction,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2026-11-03',
+      source_url: 'https://example.invalid/ri',
+    });
+
+    expect(resolveOffice(row('Town Council', 'Portsmouth'), extendedParse)).toBe(
+      'ri-portsmouth-council',
+    );
+    expect(resolveOffice(row('Town Council Ward 3', 'West Warwick'), extendedParse)).toBe(
+      'ri-west-warwick-ward-3',
+    );
+    expect(resolveOffice(row('Town Treasurer', 'Exeter'), extendedParse)).toBe(
+      'ri-exeter-treasurer',
+    );
+    expect(resolveOffice(row('Tax Board of Review', 'Foster'), extendedParse)).toBe(
+      'ri-foster-tax-review',
+    );
+    expect(resolveOffice(row('Board of Assessment Review', 'Scituate'), extendedParse)).toBe(
+      'ri-scituate-assessment',
+    );
+    expect(resolveOffice(row('Non-Partisan Budget Committee', 'Tiverton'), extendedParse)).toBe(
+      'ri-tiverton-budget',
+    );
+    expect(
+      resolveOffice(row('Non-Partisan Treasurer TOWN OF TIVERTON', 'Tiverton'), extendedParse),
+    ).toBe('ri-tiverton-treasurer');
+    expect(
+      resolveOffice(row('Non-Partisan Planning Commission', 'Charlestown'), extendedParse),
+    ).toBe('ri-charlestown-planning');
+    expect(resolveOffice(row('Water Commissioner District 5', 'Lincoln'), extendedParse)).toBe(
+      'ri-lincoln-water-5',
+    );
+    expect(resolveOffice(row('Tax Assessor', 'New Shoreham'), extendedParse)).toBe(
+      'ri-new-shoreham-assessor',
+    );
+    expect(
+      resolveOffice(row('Non-Partisan Block Island Housing Board', 'New Shoreham'), extendedParse),
+    ).toBe('ri-new-shoreham-housing');
+    expect(resolveOffice(row('Non-Partisan School Committee', 'Foster'), extendedParse)).toBe(
+      'ri-foster-school',
+    );
+    expect(
+      resolveOffice(row('Non-Partisan Regional School Committee', 'Bristol'), extendedParse),
+    ).toBe('ri-bw-bristol');
+    expect(resolveOffice(row('Chariho School Committee', 'Charlestown'), extendedParse)).toBe(
+      'ri-chariho-charlestown',
+    );
+    expect(
+      resolveOffice(row('Regional School Committee Town of Exeter', null), extendedParse),
+    ).toBe('ri-ewg-exeter');
+  });
 });

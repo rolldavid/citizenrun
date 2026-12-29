@@ -38,14 +38,6 @@ const RULES_FIXTURES = join(
 const TODAY = '2026-12-16';
 const NOW = new Date('2026-12-16T12:00:00.000Z');
 
-/** This family's office keys. */
-const OWN_KEYS: ReadonlySet<string> = new Set([
-  'providence-school-board',
-  'newport-school-committee',
-  'town-school-committee',
-  'nonpartisan-school-committee',
-]);
-
 const PROVIDENCE = 'census:213310'; // Providence School District, under the city's hybrid board
 const NEWPORT = 'census:207474'; // Newport School District, a city's dependent system
 const PAWTUCKET = 'census:207475'; // Pawtucket School District, a committee on party tickets
@@ -161,7 +153,8 @@ describe('RI school and education boards', () => {
     const entries = (await mine()).government_types.flatMap((type) => type.offices);
     expect(new Set(entries.map((o) => o.schedule))).toEqual(new Set(riSchoolsPart.schedules));
     expect(new Set(entries.map((o) => o.track_set))).toEqual(new Set(riSchoolsPart.trackSets));
-    expect(new Set(entries.map((o) => o.key))).toEqual(OWN_KEYS);
+    expect(entries).toHaveLength(45);
+    expect(entries.every((o) => o.placeholder !== true)).toBe(true);
     for (const id of [...riSchoolsPart.schedules, ...riSchoolsPart.trackSets]) {
       expect(id.startsWith('ri_school_'), id).toBe(true);
     }
@@ -175,7 +168,7 @@ describe('RI school and education boards', () => {
     const types = (await mine()).government_types;
     expect(
       types.map((t) => [t.key, t.kind, t.unit_type_codes, t.elected.value, t.offices.length]),
-    ).toEqual([['school-district', 'school_district', null, true, 4]]);
+    ).toEqual([['school-district', 'school_district', null, true, 45]]);
     const keys = Object.keys(
       parseYaml(await readFile(FRAGMENT, 'utf8'), 'schools.yaml') as Record<string, unknown>,
     ).sort();
@@ -230,19 +223,19 @@ describe('RI school and education boards', () => {
     ]);
   });
 
-  it('a committee on party tickets gets its placeholder office with the primaries', () => {
+  it('Pawtucket elects a seven-member partisan committee every two years', () => {
     expect(offices(PAWTUCKET)).toEqual([
       [
         'school-board',
         'School Committee, Pawtucket School District',
-        1,
-        true,
+        7,
+        false,
         'tiger:unsd:4400840',
       ],
     ]);
-    expect(keysOf(PAWTUCKET)).toEqual(['town-school-committee']);
+    expect(keysOf(PAWTUCKET)).toEqual(['pawtucket-school-committee']);
     const office = onlyOffice(PAWTUCKET);
-    expect([office.body_size, office.term_years, office.partisan]).toEqual([null, null, null]);
+    expect([office.body_size, office.term_years, office.partisan]).toEqual([7, 2, true]);
     // 2026: the eighth Tuesday before 3 November is 8 September, the day after Labor Day, so the
     // primaries are on Wednesday 9 September (§ 17-15-1 as P.L. 2026, ch. 13 left it); 2028: the
     // eighth Tuesday before 7 November is 12 September.
@@ -256,31 +249,45 @@ describe('RI school and education boards', () => {
     ]);
   });
 
-  it('a committee without party marks gets its placeholder office and the general only', () => {
-    expect(offices(WARWICK)).toEqual([
-      ['school-board', 'School Committee, Warwick School District', 1, true, 'tiger:unsd:4401110'],
+  it('Warwick elects two at-large members and three district members on staggered four-year terms', () => {
+    expect(
+      offices(WARWICK).map(([type, title, seats, placeholder]) => [
+        type,
+        title,
+        seats,
+        placeholder,
+      ]),
+    ).toEqual([
+      ['school-board', 'School Committee at large, Warwick School District', 2, false],
+      ['school-board', 'School Committee, Warwick School District, District 1', 1, false],
+      ['school-board', 'School Committee, Warwick School District, District 2', 1, false],
+      ['school-board', 'School Committee, Warwick School District, District 3', 1, false],
     ]);
-    expect(keysOf(WARWICK)).toEqual(['nonpartisan-school-committee']);
-    expect(electionRows(onlyOffice(WARWICK).slug)).toEqual([
-      ['2026-11-03', 'general', null],
-      ['2028-11-07', 'general', null],
-    ]);
+    const atLarge = officesOf(run, WARWICK).find((o) => o.title.includes('at large'));
+    expect(atLarge).toBeDefined();
+    expect(atLarge?.body_size).toBe(5);
+    expect(atLarge?.term_years).toBe(4);
+    expect(electionRows(atLarge?.slug ?? '')).toEqual([]);
   });
 
-  it('a regional school district and Central Falls get a placeholder', () => {
-    // § 16-3-25: a district organized before 1959 is governed by its own act; § 16-3-7: each
-    // agreement sets its committee. No act was read, and no Central Falls committee is elected in
-    // the 2024 results: no entry applies, PIPE-expand step 3's placeholder, no election.
-    expect(offices(CHARIHO)).toEqual([
-      ['school-board', 'Chariho Regional School District', 1, true, 'tiger:unsd:4400150'],
+  it('Chariho Regional elects twelve members across its three towns while Central Falls stays placeholder', () => {
+    expect(
+      offices(CHARIHO).map(([type, title, seats, placeholder]) => [
+        type,
+        title,
+        seats,
+        placeholder,
+      ]),
+    ).toEqual([
+      ['school-board', 'School Committee, Chariho Regional School District, Charlestown', 4, false],
+      ['school-board', 'School Committee, Chariho Regional School District, Hopkinton', 4, false],
+      ['school-board', 'School Committee, Chariho Regional School District, Richmond', 4, false],
     ]);
     expect(offices(CENTRAL_FALLS)).toEqual([
       ['school-board', 'Central Falls School District', 1, true, 'tiger:unsd:4400120'],
     ]);
-    for (const key of [CHARIHO, CENTRAL_FALLS]) {
-      expect(keysOf(key)).toEqual([null]);
-      expect(electionsOf(run, onlyOffice(key).slug)).toEqual([]);
-    }
+    expect(keysOf(CENTRAL_FALLS)).toEqual([null]);
+    expect(electionsOf(run, onlyOffice(CENTRAL_FALLS).slug)).toEqual([]);
   });
 
   it('filing tracks follow the track set', () => {
@@ -300,17 +307,13 @@ describe('RI school and education boards', () => {
     ).toEqual([['party_primary', '2028-06-26', '2028-06-28', '16:00']]);
     const general = election(pawtucket, '2028-11-07', null);
     expect(tracksOf(run, general?.source_key ?? '').map((t) => t.track)).toEqual(['independent']);
-    const warwick = election(onlyOffice(WARWICK).slug, '2028-11-07', null);
+    const newport = election(onlyOffice(NEWPORT).slug, '2028-11-07', null);
     expect(
-      tracksOf(run, warwick?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+      tracksOf(run, newport?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['nonpartisan', '2028-06-26', '2028-06-28']]);
   });
 
-  it('every unit gets an office or a placeholder', async () => {
-    // The family's share of the full-state check over every school district of stage 1 (the
-    // compact fixture school-units.ndjson): Providence and Newport take their own entries, the
-    // other city and town systems one of the two placeholder entries, and Central Falls and the
-    // four regional districts PIPE-expand step 3's placeholder office.
+  it('every unit gets sized elected seats or the expected step-3 placeholder', async () => {
     const text = await readFile(join(FIXTURE, 'school-units.ndjson'), 'utf8');
     const saved = text
       .split('\n')
@@ -323,34 +326,31 @@ describe('RI school and education boards', () => {
       throw new Error('no school district type');
     }
     expect(type.elected.value).toBe(true);
-    const counts = new Map<string, number>();
     const stepThree: string[] = [];
+    let electedUnits = 0;
+    let totalSeats = 0;
     for (const unit of saved) {
       expect(unit.kind).toBe('school_district');
       const applying = type.offices.filter((entry: OfficeEntry, j: number) =>
         appliesTo(entry, `offices.${String(j)}`, unit.name, null),
       );
-      const ordinary = applying.filter((entry) => entry.placeholder !== true);
-      expect(ordinary.length, unit.name).toBeLessThanOrEqual(1);
-      expect(applying.length, unit.name).toBeLessThanOrEqual(1);
-      const key = applying[0]?.key ?? 'step-3-placeholder';
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-      if (key === 'step-3-placeholder') {
+      if (applying.length === 0) {
         stepThree.push(unit.name);
+        continue;
+      }
+      electedUnits += 1;
+      for (const entry of applying) {
+        expect(entry.placeholder, entry.key).not.toBe(true);
+        totalSeats +=
+          entry.seats.arrangement === 'at_large'
+            ? (entry.seats.count?.value ?? 0)
+            : (entry.seats.district_count?.value ?? 0) * (entry.seats.per_district ?? 1);
       }
     }
-    expect(Object.fromEntries(counts)).toEqual({
-      'providence-school-board': 1,
-      'newport-school-committee': 1,
-      'town-school-committee': 15,
-      'nonpartisan-school-committee': 14,
-      'step-3-placeholder': 5,
-    });
+    expect(electedUnits).toBe(34);
+    expect(totalSeats).toBe(206);
     expect(stepThree.sort()).toEqual([
-      'Bristol-Warren Regional School District',
       'Central Falls School District',
-      'Chariho Regional School District',
-      'Exeter-West Greenwich Regional School District',
       'Foster-Glocester Regional School District',
     ]);
   });
@@ -398,8 +398,9 @@ describe('Rhode Island statute pass, school', () => {
   ];
   const ELECTED_COMMITTEES = [
     'newport-school-committee',
-    'town-school-committee',
-    'nonpartisan-school-committee',
+    'pawtucket-school-committee',
+    'warwick-school-committee-at-large',
+    'chariho-school-committee-charlestown',
   ] as const;
 
   let merged: PilotRun;
@@ -475,7 +476,7 @@ describe('Rhode Island statute pass, school', () => {
         p.citation,
       ]),
     ).toEqual(PROVIDENCE_BOARD);
-    expect(mergedEntry('town-school-committee').powers[1]?.quote).toBe(
+    expect(mergedEntry('pawtucket-school-committee').powers[1]?.quote).toBe(
       'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.',
     );
     // Newport's committee carries its entry's rows, page and quote included.
@@ -493,13 +494,23 @@ describe('Rhode Island statute pass, school', () => {
       expect(rowsOf(office.slug), office.title).toEqual(quotedRows('providence-school-board'));
       expect(rowsOf(office.slug).map((r) => [r[0], r[1]])).toEqual([['school-governance', 3]]);
     }
-    // A committee on a placeholder entry, and a unit on step 3's placeholder, take no power rows
-    // until their seats are known (PIPE-expand step 2).
-    for (const unit of [PAWTUCKET, WARWICK, CHARIHO, CENTRAL_FALLS]) {
-      const office = mergedOffice(unit);
-      expect(office.placeholder, unit).toBe(true);
-      expect(rowsOf(office.slug), unit).toEqual([]);
+    // Pawtucket, Warwick, and Chariho are now sized non-placeholder committees with statutory powers;
+    // Central Falls stays on step 3's placeholder with no power rows.
+    for (const unit of [PAWTUCKET, WARWICK, CHARIHO]) {
+      for (const office of mergedOffices(unit)) {
+        expect(office.placeholder, office.title).toBe(false);
+        expect(
+          rowsOf(office.slug).map((r) => [r[0], r[1]]),
+          office.title,
+        ).toEqual([
+          ['public-employee-bargaining', 2],
+          ['school-governance', 3],
+        ]);
+      }
     }
+    const centralFalls = mergedOffice(CENTRAL_FALLS);
+    expect(centralFalls.placeholder).toBe(true);
+    expect(rowsOf(centralFalls.slug)).toEqual([]);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -529,7 +540,7 @@ describe('Rhode Island statute pass, school', () => {
   it('terms start as the law says', () => {
     // § 16-2-5 counts each class's term "from the dates of their respective elections" and names no
     // day a term begins; Providence's page and Newport's report name none either: no entry has one.
-    for (const key of OWN_KEYS) {
+    for (const key of ['providence-school-board', ...ELECTED_COMMITTEES]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
     expect(mergedOffice(NEWPORT).term_years).toBe(2);
@@ -562,7 +573,7 @@ describe('Rhode Island statute pass, school', () => {
       ...mergedOffices(PROVIDENCE),
       mergedOffice(NEWPORT),
       mergedOffice(PAWTUCKET),
-      mergedOffice(WARWICK),
+      ...mergedOffices(WARWICK),
     ]) {
       expect(columns(office), office.title).toEqual([null, null, null, null, null, null]);
     }

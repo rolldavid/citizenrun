@@ -7291,7 +7291,7 @@
     direct_url: https://www.wasecacounty.gov/DocumentCenter/View/219/ELECTED-OFFICIALS
     pick: direct
   format: pdf
-  shape: inline
+  shape: waseca_directory
   term_date_order: same_line
   skip_words:
     - federal
@@ -7320,7 +7320,7 @@
     - city
   column_split: false
   name_order: first_last
-  notes: Waseca County May 2026 Elected Officials PDF (name-then-title) covering 11 townships; pre-2027 cities held until post-handover edition.
+  notes: Waseca County May 2026 Elected Officials PDF (sectioned column layout) covering 12 townships, county officers, and cities; pre-2027 cities held until post-handover edition.
 
 - directory: mn-wilkin-local-directory
   state: MN

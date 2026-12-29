@@ -19,12 +19,17 @@ import {
   RI_SOS_MUNICIPAL_OFFICIALS,
   readRiSosMunicipalOfficials,
 } from '../../../sources/state-local-rosters/ri-sos-municipal-officials.ts';
+import {
+  RI_FOSTER_CANVASSERS,
+  readRiFosterCanvassers,
+} from '../../../sources/state-local-rosters/ri-foster-canvassers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
   [RI_SOS_MUNICIPAL_OFFICIALS.key, readRiSosMunicipalOfficials],
   [RI_PAWTUCKET_COUNCIL.key, readRiPawtucketCouncil],
   [RI_EASTPROV_COUNCIL.key, readRiEastProvidenceCouncil],
+  [RI_FOSTER_CANVASSERS.key, readRiFosterCanvassers],
   [RI_EV_PARTY_COMMITTEES.key, (ctx) => readRiEvPartyCommittees(ctx)],
 ];
 

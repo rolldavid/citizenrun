@@ -1,0 +1,418 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { NE_AUDITOR_INDEX_URL } from './ne-auditor-reports.ts';
+import {
+  NE_BUDGET_MINUTES,
+  NE_BUDGET_MINUTES_KEY,
+  NE_BUDGET_SUBTYPE_AIRPORT,
+  NE_BUDGET_SUBTYPE_CEMETERY,
+  NE_BUDGET_SUBTYPE_FIRE,
+  NE_BUDGET_SUBTYPE_HEALTH_CARE,
+  NE_BUDGET_SUBTYPE_ROAD,
+  SOURCE_IDS,
+  activeNeBudgetYear,
+  buildNeBudgetIndexBody,
+  classifyNeBudgetEntity,
+  extractNeBudgetBoardFromPages,
+  extractNeBudgetPdfPages,
+  parseNeBudgetIndexHtml,
+  readNeBudgetMinutes,
+  type BrokenNeBudgetLink,
+} from './ne-budget-minutes.ts';
+
+const TEST_TODAY = '2026-12-28';
+
+function makeBudgetIndexHtml(
+  rows: readonly {
+    county: string;
+    type: string;
+    name: string;
+    year: string;
+    url: string;
+  }[],
+): string {
+  const trs = rows
+    .map(
+      (r) =>
+        `<tr><td>${r.county}</td><td>${r.type}</td><td>${r.name}</td><td>${r.year}</td><td><a href="${r.url}">PDF</a></td></tr>`,
+    )
+    .join('\n');
+  return `<html><body><table>
+    <thead><tr>
+      <th>County Name</th><th>Type of Subdivision</th><th>Name of Subdivision</th><th>Year</th><th>Link to Report if Available</th>
+    </tr></thead>
+    <tbody>${trs}</tbody>
+  </table></body></html>`;
+}
+
+function makeStreamingFetcher(
+  bucket: ReturnType<typeof createMemoryBucket>,
+  handler: (req: Parameters<Fetcher['stream']>[0]) => {
+    readonly status?: number;
+    readonly contentType?: string;
+    readonly body: Uint8Array | string;
+    readonly finalUrl?: string;
+  },
+): { readonly fetcher: Fetcher; readonly calls: Parameters<Fetcher['stream']>[0][] } {
+  const calls: Parameters<Fetcher['stream']>[0][] = [];
+  const base = fakeFetcher(bucket, {});
+  const fetcher: Fetcher = {
+    ...base,
+    async stream(req, consume) {
+      calls.push(req);
+      const ans = handler(req);
+      const bytes =
+        typeof ans.body === 'string' ? Buffer.from(ans.body, 'utf8') : Buffer.from(ans.body);
+      const status = ans.status ?? 200;
+      const outcome = await consume(Readable.from([bytes]));
+      return {
+        kind: 'streamed',
+        finalUrl: ans.finalUrl ?? req.url,
+        status,
+        contentType: ans.contentType ?? 'application/pdf',
+        bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
+      };
+    },
+  };
+  return { fetcher, calls };
+}
+
+describe('ne-budget-minutes', () => {
+  it('computes active Nebraska budget year, builds POST payloads, and parses index HTML', () => {
+    expect(SOURCE_IDS).toEqual(['ne-budget-minutes']);
+    expect(NE_BUDGET_MINUTES.key).toBe(NE_BUDGET_MINUTES_KEY);
+    expect(activeNeBudgetYear('2026-10-15')).toBe('2026-2027');
+    expect(activeNeBudgetYear('2027-02-01')).toBe('2026-2027');
+
+    const bodyText = new TextDecoder().decode(
+      buildNeBudgetIndexBody({ year: '2026-2027', subtype: NE_BUDGET_SUBTYPE_FIRE, csv: 0 }),
+    );
+    expect(bodyText).toContain('type=budget');
+    expect(bodyText).toContain('year=2026-2027');
+    expect(bodyText).toContain('subtype=Fire+Districts');
+    expect(bodyText).toContain('csv=0');
+
+    const html = makeBudgetIndexHtml([
+      {
+        county: 'Saunders County',
+        type: NE_BUDGET_SUBTYPE_FIRE,
+        name: 'Cedar Creek Rural Fire District',
+        year: '2026-2027',
+        url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Cedar_Creek_Fire_B2627.pdf',
+      },
+      {
+        county: 'Garden County',
+        type: NE_BUDGET_SUBTYPE_CEMETERY,
+        name: 'Meadowbrook Cemetery District',
+        year: '2026-2027',
+        url: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Meadowbrook_Cemetery_B2627.pdf',
+      },
+    ]);
+    const parsed = parseNeBudgetIndexHtml(html);
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0]).toMatchObject({
+      county: 'Saunders',
+      subdivisionType: NE_BUDGET_SUBTYPE_FIRE,
+      entityName: 'Cedar Creek Rural Fire District',
+      budgetYear: '2026-2027',
+    });
+  });
+
+  it('classifies elected districts and excludes appointed health departments, Warren Memorial city hospital, and Omaha Airport Authority', () => {
+    expect(classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_FIRE, 'Pine Valley Fire District')).toBe(
+      'fire',
+    );
+    expect(classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_CEMETERY, 'Oak Hill Cemetery District')).toBe(
+      'cemetery',
+    );
+    expect(classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_AIRPORT, 'Platte Airport Authority')).toBe(
+      'airport',
+    );
+    expect(classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_AIRPORT, 'Omaha Airport Authority')).toBeNull();
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_HEALTH_CARE, 'Prairie Local Hospital District'),
+    ).toBe('hospital');
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_HEALTH_CARE, 'Warren Memorial Hospital'),
+    ).toBeNull();
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_HEALTH_CARE, 'Central District Health Department'),
+    ).toBeNull();
+    expect(
+      classifyNeBudgetEntity(NE_BUDGET_SUBTYPE_ROAD, 'Valley County Road Improvement District 3'),
+    ).toBe('road');
+  });
+
+  it('extracts rural fire boards with annual-meeting election replacements and strips all private contacts', () => {
+    const entry = {
+      county: 'Howard',
+      subdivisionType: NE_BUDGET_SUBTYPE_FIRE,
+      entityName: 'Riverbend Rural Fire District',
+      budgetYear: '2026-2027',
+      reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Riverbend_Fire_B2627.pdf',
+    };
+    const pages = [
+      'Budget Form Cover Sheet 2026-2027',
+      `ANNUAL MEETING MINUTES - September 14, 2026
+       Board Members Present: President Morgan Reed (402-555-0111), Vice President Taylor Brooks, Casey Palmer, Jamie Vargas
+       Absent: Riley Grant (riley@example.invalid, 123 Main St, Anytown, NE 68001)
+       Also present: Pat Clerk (Clerk), Sam Preparer (CPA), Chris Guest (Guest)
+       Election of Directors: Avery Foster was elected to replace Jamie Vargas for a four-year term.`,
+    ];
+
+    const res = extractNeBudgetBoardFromPages(pages, { entry, today: TEST_TODAY });
+    expect(res.status).toBe('seated');
+    expect(res.minutesDate).toBe('2026-09-14');
+    expect(res.replacementsApplied).toEqual([
+      { outgoing: 'Jamie Vargas', incoming: 'Avery Foster' },
+    ]);
+    expect(res.piiTokensStripped).toBeGreaterThanOrEqual(3);
+    expect(res.rows).toHaveLength(5);
+    expect(res.rows.map((r) => r.holder?.full)).toEqual([
+      'Morgan Reed',
+      'Taylor Brooks',
+      'Casey Palmer',
+      'Avery Foster',
+      'Riley Grant',
+    ]);
+    // Zero private contacts, zero clerks/guests/preparers
+    for (const row of res.rows) {
+      expect(row.quote).not.toMatch(/555-0111|example\.invalid|123 Main St/i);
+      expect(row.holder?.full).not.toMatch(/Pat Clerk|Sam Preparer|Chris Guest|Jamie Vargas/);
+    }
+  });
+
+  it('sets cemetery bodySize for 3 or 5 trustees, holds >5 township cemeteries and 4-name boards, and blocks neighbours/clerks/handwriting/surname-only', () => {
+    const baseCemetery = {
+      county: 'Garden',
+      subdivisionType: NE_BUDGET_SUBTYPE_CEMETERY,
+      entityName: 'West Prairie Cemetery District',
+      budgetYear: '2026-2027',
+      reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/West_Prairie_Cemetery_B2627.pdf',
+    };
+
+    // Valid 3-member cemetery board sets bodySize=3 and drops inline clerk
+    const threeBoard = extractNeBudgetBoardFromPages(
+      [
+        `Budget Hearing Minutes - September 8, 2026
+         Trustees Present: Jordan Ellis, Skyler Cruz, Clerk Dana Stone
+         Trustees Absent: Harper Diaz`,
+      ],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(threeBoard.status).toBe('seated');
+    expect(threeBoard.boardSize).toBe(3);
+    expect(threeBoard.rows).toHaveLength(3);
+    expect(threeBoard.rows.every((r) => r.bodySize === 3)).toBe(true);
+    expect(threeBoard.rows.map((r) => r.holder?.full)).toEqual([
+      'Jordan Ellis',
+      'Skyler Cruz',
+      'Harper Diaz',
+    ]);
+
+    // Multi-township cemetery with 8 trustees (West Garden rule): HOLD, never drop or seat overflow
+    const eightBoard = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 10, 2026
+         Present: Alex One, Blair Two, Casey Three, Devon Four, Evan Five, Fran Six, Glen Seven, Holly Eight`,
+      ],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(eightBoard.status).toBe('held_oversized_cemetery');
+    expect(eightBoard.rows).toHaveLength(0);
+
+    // Cemetery with 4 names (statutory sizes are 3 or 5): HOLD
+    const fourBoard = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 10, 2026
+         Present: Alex One, Blair Two, Casey Three, Devon Four`,
+      ],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(fourBoard.status).toBe('held_invalid_board_size');
+    expect(fourBoard.rows).toHaveLength(0);
+
+    // Yearly meeting listing neighbours/residents (Hackberry trap): HOLD
+    const neighbours = extractNeBudgetBoardFromPages(
+      [
+        `Annual Meeting Minutes - September 10, 2026
+         Residents present: Alex One, Blair Two, Casey Three, Devon Four, Evan Five`,
+      ],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(neighbours.status).toBe('held_general_attendance');
+    expect(neighbours.rows).toHaveLength(0);
+
+    // Surname-only minutes: HOLD
+    const surnameOnly = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 10, 2026
+         Present: Reed, Brooks, Palmer, Vargas, Grant`,
+      ],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(surnameOnly.status).toBe('held_surname_only');
+    expect(surnameOnly.rows).toHaveLength(0);
+
+    // Handwritten / garbled OCR: take nothing
+    const handwritten = extractNeBudgetBoardFromPages(
+      [`Minutes ~~##@@ ||| x y z ### ^^^ [handwritten]`],
+      { entry: baseCemetery, today: TEST_TODAY },
+    );
+    expect(handwritten.status).toBe('rejected_handwriting');
+    expect(handwritten.rows).toHaveLength(0);
+  });
+
+  it('enforces road district size 3 (holds 4) and leaves out airport members on the November ballot', () => {
+    const roadEntry = {
+      county: 'Sheridan',
+      subdivisionType: NE_BUDGET_SUBTYPE_ROAD,
+      entityName: 'Sheridan Road Improvement District 31',
+      budgetYear: '2026-2027',
+      reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Sheridan_Road_31_B2627.pdf',
+    };
+
+    const roadFour = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 12, 2026
+         Present: Alex One, Blair Two, Casey Three, Devon Four`,
+      ],
+      { entry: roadEntry, today: TEST_TODAY },
+    );
+    expect(roadFour.status).toBe('held_board_overflow');
+    expect(roadFour.rows).toHaveLength(0);
+
+    const roadThree = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 12, 2026
+         Present: Alex One, Blair Two
+         Absent: Casey Three`,
+      ],
+      { entry: roadEntry, today: TEST_TODAY },
+    );
+    expect(roadThree.status).toBe('seated');
+    expect(roadThree.rows).toHaveLength(3);
+
+    const airportEntry = {
+      county: 'Platte',
+      subdivisionType: NE_BUDGET_SUBTYPE_AIRPORT,
+      entityName: 'Platte Airport Authority',
+      budgetYear: '2026-2027',
+      reportUrl: 'https://auditors.nebraska.gov/Budgets_Filed/2027/Platte_Airport_B2627.pdf',
+    };
+    const airportRes = extractNeBudgetBoardFromPages(
+      [
+        `Minutes - September 9, 2026
+         Members Present: Alex One, Blair Two, Casey Three, Devon Four, Evan Five`,
+      ],
+      {
+        entry: airportEntry,
+        today: TEST_TODAY,
+        wasOnNovemberBallot: (_entity, name) => name === 'Devon Four' || name === 'Evan Five',
+      },
+    );
+    expect(airportRes.status).toBe('seated');
+    expect(airportRes.droppedBallotMembers).toEqual(['Devon Four', 'Evan Five']);
+    expect(airportRes.rows.map((r) => r.holder?.full)).toEqual([
+      'Alex One',
+      'Blair Two',
+      'Casey Three',
+    ]);
+  });
+
+  it('forces OCR even on PDFs that have an embedded text layer and handles HTTP 200 HTML dead links via county fallback strictly via transientStream', async () => {
+    let ocrCalled = false;
+    const pages = await extractNeBudgetPdfPages(Buffer.from('%PDF-1.4 dummy'), {
+      forceOcr: true,
+      ocrPages: () => {
+        ocrCalled = true;
+        return Promise.resolve([
+          'Minutes - September 12, 2026\nPresent: Alex One, Blair Two, Casey Three',
+        ]);
+      },
+    });
+    expect(ocrCalled).toBe(true);
+    expect(pages.join('\n')).toContain('Alex One');
+
+    const brokenUrl = 'https://auditors.nebraska.gov/Budgets_Filed/2027/Broken_Fire_B2627.pdf';
+    const workingUrl = 'https://auditors.nebraska.gov/Budgets_Filed/2027/Working_Fire_B2627.pdf';
+
+    const bucket = createMemoryBucket();
+    const { fetcher, calls } = makeStreamingFetcher(bucket, (req) => {
+      if (req.url === NE_AUDITOR_INDEX_URL) {
+        const body = req.body ? new TextDecoder().decode(req.body) : '';
+        if (body.includes('countyselect=Phelps')) {
+          return {
+            contentType: 'text/html',
+            body: makeBudgetIndexHtml([
+              {
+                county: 'Phelps County',
+                type: NE_BUDGET_SUBTYPE_FIRE,
+                name: 'Phelps Rural Fire District 2',
+                year: '2026-2027',
+                url: workingUrl,
+              },
+            ]),
+          };
+        }
+        return {
+          contentType: 'text/html',
+          body: makeBudgetIndexHtml([
+            {
+              county: 'Phelps County',
+              type: NE_BUDGET_SUBTYPE_FIRE,
+              name: 'Phelps Rural Fire District 2',
+              year: '2026-2027',
+              url: brokenUrl,
+            },
+          ]),
+        };
+      }
+      if (req.url === brokenUrl) {
+        // HTTP 200 HTML shell at a `.pdf` URL
+        return {
+          contentType: 'text/html',
+          body: '<!doctype html><html><body>File not found</body></html>',
+        };
+      }
+      return {
+        contentType: 'application/pdf',
+        body: Buffer.from('%PDF-1.4 valid'),
+      };
+    });
+
+    const brokenLinks: BrokenNeBudgetLink[] = [];
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(`${TEST_TODAY}T12:00:00Z`) });
+    const result = await readNeBudgetMinutes(ctx, {
+      subtypes: [NE_BUDGET_SUBTYPE_FIRE],
+      budgetYear: '2026-2027',
+      onBrokenLink: (b) => brokenLinks.push(b),
+      extractPages: () =>
+        Promise.resolve([
+          `Annual Budget Hearing Minutes - September 15, 2026
+         Present: Alex One, Blair Two, Casey Three, Devon Four, Evan Five`,
+        ]),
+    });
+
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+    expect(result.rows).toHaveLength(5);
+    expect(result.rows[0]?.sourceUrl).toBe(workingUrl);
+    expect(brokenLinks).toEqual([
+      {
+        county: 'Phelps',
+        subdivisionType: NE_BUDGET_SUBTYPE_FIRE,
+        entityName: 'Phelps Rural Fire District 2',
+        brokenUrl,
+        resolvedCountyUrl: workingUrl,
+      },
+    ]);
+    // Every single request used transientStream: true
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((c) => c.transientStream === true)).toBe(true);
+  });
+});

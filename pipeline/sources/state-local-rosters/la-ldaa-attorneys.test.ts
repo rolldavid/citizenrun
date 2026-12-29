@@ -128,6 +128,26 @@ describe('Louisiana LDAA District Attorneys adapter', () => {
     if (ok.kind === 'ok') {
       expect(ok.counts.holders).toBe(42);
       expect(ok.counts.droppedContact).toBe(0);
+      expect(ok.rows.every((r) => r.termEnd === '2027-01-10')).toBe(true);
+    }
+  });
+
+  it('ends outgoing prosecutors on 2027-01-10 so none remain on 2027-01-11 and seats incoming winners under la-ldaa-attorneys', async () => {
+    const panels = Array.from(
+      { length: 42 },
+      (_, i) => `<div x-show="district === ${String(i + 1)}"><h2>Morgan Reyes</h2></div>`,
+    ).join('');
+    // On 2027-01-11 with no certified incoming winners in the bucket, every outgoing 2021-2027
+    // prosecutor whose term ended 2027-01-10 leaves cleanly.
+    const handoverCtx = {
+      ...mockContext({ [LA_LDAA_DIRECTORY_URL]: { status: 200, body: panels } }),
+      today: '2027-01-11',
+      now: new Date('2027-01-11T12:00:00.000Z'),
+    } as unknown as RunContext;
+    const afterHandover = await readLaLdaaAttorneys(handoverCtx);
+    expect(afterHandover.kind).toBe('ok');
+    if (afterHandover.kind === 'ok') {
+      expect(afterHandover.rows).toHaveLength(0);
     }
   });
 });

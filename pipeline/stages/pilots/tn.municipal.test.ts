@@ -391,4 +391,44 @@ describe('Tennessee statute pass, municipal', () => {
     expect(entry('bartlett-mayor')?.term_start).toBeNull();
     expect(entry('municipal-governing-body')?.term_start).toBeNull();
   });
+
+  it('lists form of government and MTAS charter link for all 345 Tennessee municipalities', () => {
+    const charters = merged.template.template.municipal_charters ?? [];
+    expect(charters).toHaveLength(345);
+    expect(new Set(charters.map((c) => c.city)).size).toBe(345);
+
+    const counts = new Map<string, number>();
+    for (const c of charters) {
+      counts.set(c.charter_type, (counts.get(c.charter_type) ?? 0) + 1);
+      expect(c.charter_url).toMatch(/^https:\/\/www\.mtas\.tennessee\.edu\/charter\/[a-z0-9-]+$/u);
+      expect(c.city).not.toContain('&#039;');
+    }
+    expect(Object.fromEntries([...counts.entries()].sort())).toEqual({
+      'General Law Manager-Commission': 48,
+      'General Law Mayor-Alderman': 66,
+      'General Law Modified Manager-Council': 2,
+      'Home Rule': 14,
+      'Metropolitan Government': 3,
+      'Private Act': 212,
+    });
+    expect(charters.some((c) => c.city === "Parker's Crossroads")).toBe(true);
+    expect(charters.some((c) => c.city === "Thompson's Station")).toBe(true);
+  });
+
+  it('settles voter-elected mayors for all 66 general-law mayor-aldermanic cities without assuming manager-commission cities', () => {
+    const glma = entry('general-law-mayor-aldermanic-mayor');
+    expect(glma?.placeholder).toBeUndefined();
+    expect(glma?.seats.count?.value).toBe(1);
+    expect(glma?.seats.count?.citation).toContain('6-3-101');
+    expect(glma?.term_years?.value).toBe(4);
+    const unitKeys = glma?.applies_to?.unit_keys ?? [];
+    // 64 via general-law-mayor-aldermanic-mayor + Arlington (arlington-mayor) + Walden (walden-mayor) = 66.
+    expect(unitKeys).toHaveLength(64);
+    expect(new Set(unitKeys).size).toBe(64);
+    expect(unitKeys).not.toContain(ARLINGTON);
+    expect(entry('arlington-mayor')?.seats.count?.value).toBe(1);
+    expect(entry('walden-mayor')?.seats.count?.value).toBe(1);
+    // Manager-commission cities (e.g. Brentwood, Belle Meade) are not settled as voter-elected mayors.
+    expect(unitKeys).not.toContain(MEMPHIS);
+  });
 });

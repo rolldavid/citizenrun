@@ -101,6 +101,7 @@ describe('co-sos-results', () => {
       state: 'CO',
       status: 'export',
       resolver: 'inventory',
+      severalPerDate: true,
       certifiedLabel: null,
     });
     const tally = erie(await SOURCE.parse(new Uint8Array(readFileSync(ZIP)), '2024-11-05'));
@@ -192,6 +193,62 @@ describe('co-sos-results history', () => {
     expect(await SOURCE.listDates({} as never)).toEqual(
       expect.arrayContaining(['2018-11-06', '2020-11-03', '2022-11-08', '2024-11-05']),
     );
+  });
+
+  it('reads live Colorado elections.json first and merges it with listed sites without duplicating dates', async () => {
+    const body = Buffer.from(
+      JSON.stringify([
+        { EID: '126999', ED: '11/03/2026', EN: '2026 General Election' },
+        { EID: '122598', ED: '11/05/2024', EN: '2024 General Election' },
+      ]),
+    );
+    const cache = new Map<string, Uint8Array>();
+    const fakeCtx = {
+      today: '2026-12-06',
+      now: new Date('2026-12-06T00:00:00.000Z'),
+      bucket: {
+        getBytes: (key: string) => Promise.resolve(cache.get(key) ?? null),
+      },
+      fetcher: {
+        fetch: (req: { url: string }) => {
+          if (req.url === 'https://results.enr.clarityelections.com/CO/elections.json') {
+            cache.set('cache/co-elections.json', body);
+            return Promise.resolve({
+              kind: 'ok' as const,
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'application/json',
+              etag: null,
+              lastModified: null,
+              sha256: '0'.repeat(64),
+              bytes: body.byteLength,
+              cacheKey: 'cache/co-elections.json',
+            });
+          }
+          return Promise.resolve({
+            kind: 'error' as const,
+            status: 404,
+            reason: 'http_status' as const,
+          });
+        },
+      },
+    };
+    const merged = await coElections(
+      () =>
+        Promise.resolve([
+          {
+            state: 'CO',
+            county_fips: null,
+            election_date: '2024-11-05',
+            site_url: 'https://results.enr.clarityelections.com/CO/122598/',
+            found_on: 'https://example.invalid/co',
+            found_on_read: '2026-12-01',
+          },
+        ]),
+      fakeCtx as never,
+    );
+    expect(merged.some((e) => e.election_date === '2026-11-03')).toBe(true);
+    expect(merged.filter((e) => e.election_date === '2024-11-05')).toHaveLength(1);
   });
 
   it('with no certified label a past election stays unofficial', async () => {

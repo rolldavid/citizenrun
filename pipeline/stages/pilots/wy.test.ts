@@ -244,6 +244,7 @@ describe('Wyoming, the merged template', () => {
       'sheridan-county-commissioners',
       'sublette-county-commissioners',
       'teton-county-commissioners',
+      'five-member-county-commissioners',
       'county-clerk',
       'county-treasurer',
       'county-assessor',
@@ -311,9 +312,9 @@ describe('Wyoming, the merged template', () => {
         STATE_DISTRICT,
       ],
     ]);
-    // Counties: a district attorney's county, a three-member board and a five-member board.
+    // Counties: a district attorney's county (five-member board), a three-member board and Sheridan's five-member board.
     const counties = family('counties');
-    expect(rows(counties, LARAMIE_COUNTY)).toEqual(countyRows('Laramie County', '56021', 3, true));
+    expect(rows(counties, LARAMIE_COUNTY)).toEqual(countyRows('Laramie County', '56021', 5, true));
     expect(rows(counties, HOT_SPRINGS_COUNTY)).toEqual(
       countyRows('Hot Springs County', '56017', 3, false),
     );
@@ -423,7 +424,7 @@ describe('Wyoming, the merged template', () => {
         SOUTH_BIG_HORN_HOSPITAL,
         'South Big Horn Hospital District Board of Trustees',
         'hospital-district-board',
-        5,
+        1,
       ),
     );
     expect(rows(districts, MEDICINE_BOW_CONSERVATION)).toEqual(

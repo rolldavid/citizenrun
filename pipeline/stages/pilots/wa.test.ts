@@ -1020,4 +1020,89 @@ describe('WA statute powers and trial courts', () => {
       ['Tacoma city Civil Service Board Member', 3, false],
     ]);
   });
+
+  it('holds Wahkiakum diking and Grays River districts without seats under RCW 85.38 while leaving Lexington Flood Control Zone District separate', async () => {
+    const template = await fullTemplate();
+    const block = template.special_districts.find((b) => b.key === 'diking-flood-elected-district');
+    expect(block?.elected.value).toBe(false);
+    expect(block?.offices).toEqual([]);
+    expect(block?.classifier.extra_unit_keys).toEqual(['census:136324', 'census:136325']);
+    expect(block?.classifier.name_patterns.some((p) => /lexington/i.test(p))).toBe(false);
+
+    const mkSpecial = (id: string, name: string, functionName: string) => ({
+      jurisdiction: {
+        source_key: `census:${id}`,
+        state: 'WA',
+        kind: 'special_district' as const,
+        name,
+        parent_key: 'census:wa-state',
+        geoid: null,
+        fips: null,
+        population: null,
+        website: null,
+        source_name: 'test',
+        source_url: 'https://example.test/wa',
+        attributes: {
+          census_id: id,
+          unit_type_code: '4',
+          function_code: functionName.split(' ')[0] ?? '51',
+          function_name: functionName,
+          census_county_fips: '53069',
+          census_county_name: 'Wahkiakum',
+          census_active: true,
+        },
+      },
+      district: {
+        source_key: `county_approx:census:${id}`,
+        state: 'WA',
+        level: 'special_district' as const,
+        kind: 'special_district',
+        name,
+        geoid: null,
+        code: null,
+        source_name: 'test',
+        source_url: 'https://example.test/wa',
+      },
+      listing: {
+        jurisdiction_key: `census:${id}`,
+        source_name: 'test',
+        source_url: 'https://example.test/wa',
+        raw_record: {},
+      },
+    });
+
+    const extras = [
+      mkSpecial('136324', 'Grays River Habitat Enhancement District', '63 - FLOOD CONTROL'),
+      mkSpecial('136325', 'Wahkiakum County Consolidated Diking District 1', '51 - DRAINAGE'),
+    ];
+    const sampleCountyGeom = units.geometry.find((g) => g.source_key === 'tiger:county:53067');
+    if (sampleCountyGeom === undefined) throw new Error('expected Thurston County geometry');
+    const extraGeoms = extras.map((e) => ({
+      ...sampleCountyGeom,
+      source_key: e.district.source_key,
+    }));
+    const expanded = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: waRules,
+      units: {
+        ...units,
+        jurisdictions: [...units.jurisdictions, ...extras.map((e) => e.jurisdiction)],
+        districts: [...units.districts, ...extras.map((e) => e.district)],
+        geometry: [...units.geometry, ...extraGeoms],
+        listing: [...units.listing, ...extras.map((e) => e.listing)],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    for (const key of ['census:136324', 'census:136325']) {
+      expect(officesOf(expanded, key), key).toEqual([]);
+      expect(
+        expanded.expand.elections.filter((e) =>
+          officesOf(expanded, key).some((o) => o.slug === e.office_key),
+        ),
+        key,
+      ).toEqual([]);
+    }
+  });
 });

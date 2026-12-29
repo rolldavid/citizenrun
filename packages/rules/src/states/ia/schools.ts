@@ -6,6 +6,7 @@
 // text in force from 1 July 2024 (2024 Acts ch 1146, s 15; 3.7(1)).
 import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
+import { iaLocalCertification } from '../statutory-certification.ts';
 import {
   SUNDAY,
   addDays,
@@ -339,8 +340,6 @@ export const iaSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board', 'community-college-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest: ref }) => tracksFor(office, ref),
-  // The board of supervisors canvasses on the Monday or Tuesday after the election (277.20,
-  // 50.24): a choice, so no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => iaLocalCertification(contest),
   runPlan: runPlanFor,
 };

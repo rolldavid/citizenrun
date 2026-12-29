@@ -5,10 +5,12 @@
 import type { FieldMetaRow } from '@citizenrun/shared';
 import {
   canonicalDistrictKey,
+  confirmSiteIdentity,
   namesUnit,
   normalizeLocalAbbreviations,
   unitNameKey,
 } from '../../crawlers/website-confirm.ts';
+import type { SiteIdentityUnitKind } from '../../crawlers/website-confirm.ts';
 import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import {
@@ -49,6 +51,10 @@ export type DiscoveryUnit = {
   readonly name: string;
   /** The unit's Census kind when known; used to prevent cross-type registry collisions. */
   readonly kind?: UnitKind;
+  /** Optional city/county/ZIP metadata from the listing for strict site-identity confirmation. */
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
   /** The TIGER feature the unit owns, or null (special districts, unmatched units). */
   readonly feature: UnitFeature | null;
   /**
@@ -72,6 +78,8 @@ export type DiscoveryInput = {
   readonly civicpatch?: readonly CivicPatchWebsiteCandidate[] | null;
   /** Verified NCES IPEDS HD2024 college board website and alternate-name entries; optional. */
   readonly ipeds?: readonly IpedsCollegeBoardEntry[] | null;
+  /** Optional set of county names in `state`, used to reject wrong-county candidate sites. */
+  readonly stateCounties?: ReadonlySet<string>;
   /** Validates a candidate exactly as a listed address (PIPE-base-load step 10). */
   readonly validate: (address: string) => Promise<WebsiteVerdict>;
   /** The home page body the validation of `address` fetched, or null when it cannot be read. */
@@ -530,6 +538,28 @@ async function pool<T>(
  * challenge, an unreadable home page, or a source that could not be read) keeps the website of the
  * state's last good output; otherwise it has none. Every unit with no listed address is in the map.
  */
+function resolveIdentityKind(unit: DiscoveryUnit): SiteIdentityUnitKind {
+  if (unit.kind !== undefined) return unit.kind;
+  if (unit.feature === null) {
+    return /\bschool\b/i.test(unit.name) ? 'school_district' : 'special_district';
+  }
+  switch (unit.feature.layer) {
+    case 'county':
+      return 'county';
+    case 'place':
+    case 'concity':
+      return 'city';
+    case 'cousub':
+      return 'township';
+    case 'unsd':
+    case 'elsd':
+    case 'scsd':
+      return 'school_district';
+    default:
+      return /\bschool\b/i.test(unit.name) ? 'school_district' : 'special_district';
+  }
+}
+
 export async function discoverWebsites(
   input: DiscoveryInput,
 ): Promise<Map<string, DiscoveredSite | null>> {
@@ -540,6 +570,14 @@ export async function discoverWebsites(
     const pid6 = row.unit.startsWith('census:') ? row.unit.slice('census:'.length) : row.unit;
     ipedsByPid6.set(pid6, row);
   }
+  const derivedCounties =
+    input.stateCounties ??
+    new Set(
+      input.units
+        .filter((u) => u.kind === 'county' || u.feature?.layer === 'county')
+        .map((u) => u.name.replace(/\b(?:county|parish|borough)\b/gi, '').trim())
+        .filter((c) => c !== ''),
+    );
   const out = new Map<string, DiscoveredSite | null>();
   const units = input.units.filter((unit) => !unit.listed);
   await pool(units, DISCOVERY_CONCURRENCY, async (unit) => {
@@ -551,6 +589,7 @@ export async function discoverWebsites(
       ipedsEntry !== undefined
         ? ipedsAlternateNamesForEntry(ipedsEntry)
         : ipedsAlternateNamesForUnit(unit.pid6, input.state);
+    const identityKind = resolveIdentityKind(unit);
     for (const candidate of candidates.get(unit.pid6) ?? []) {
       const verdict = await input.validate(candidate.address);
       if (verdict.kind === 'unchecked') {
@@ -563,7 +602,27 @@ export async function discoverWebsites(
         undecided = true;
         continue;
       }
-      if (!namesUnit(html, unit.name, alternateNames)) {
+      const nameOk = namesUnit(html, unit.name, alternateNames);
+      const identity = confirmSiteIdentity({
+        unit: {
+          id: unit.pid6,
+          name: unit.name,
+          kind: identityKind,
+          state: input.state,
+          city: unit.city ?? null,
+          county: unit.county ?? null,
+          zip: unit.zip ?? null,
+        },
+        finalUrl: verdict.website,
+        homeHtml: html,
+        engineNameOk: nameOk,
+        alternateNames,
+        ...(derivedCounties.size > 0 ? { stateCounties: derivedCounties } : {}),
+      });
+      // For official-list candidates (CISA .gov, Wikidata, CivicPatch, IPEDS), reject any site
+      // flagged by strict identity refusals (wrong state/county/kind, guide, department, parked),
+      // and accept when either strict identity confirms (e.g. name+ZIP) or the name check passes.
+      if (identity.refused.length > 0 || (!identity.accept && !nameOk)) {
         input.count('website_discovery_unconfirmed');
         continue;
       }

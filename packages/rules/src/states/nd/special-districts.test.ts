@@ -239,12 +239,18 @@ describe('North Dakota special-districts family rules', () => {
       contest: { date: '2026-06-09', kind: 'primary', party: null },
     });
     expect(director?.value).toBe('2026-06-22');
-    expect(
-      rules.certificationDate({
-        office: office(FARGO_PARK_COMMISSIONER, 'cert'),
-        contest: { date: '2026-06-09', kind: 'general', party: null },
-      }),
-    ).toBeNull();
+    const park = rules.certificationDate({
+      office: office(FARGO_PARK_COMMISSIONER, 'cert'),
+      contest: { date: '2026-06-09', kind: 'general', party: null },
+    });
+    expect(park?.value).toBe('2026-06-22');
+    expect(park?.citation.citation).toBe('N.D.C.C. § 40-21-13');
+    // If day 13 lands on a holiday (e.g. June 19 Juneteenth after a June 6 election), it rolls.
+    const parkRolled = rules.certificationDate({
+      office: office(FARGO_PARK_COMMISSIONER, 'cert'),
+      contest: { date: '2028-06-06', kind: 'general', party: null },
+    });
+    expect(parkRolled?.value).toBe('2028-06-20');
   });
 
   it('run plans pass the shared check', () => {

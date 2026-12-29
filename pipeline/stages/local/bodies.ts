@@ -55,6 +55,7 @@ import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay, checkSeats } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
+import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { officeLabel } from './match.ts';
 
@@ -1213,6 +1214,127 @@ export function shouldHoldPostElectionPageMember(input: {
   return true;
 }
 
+/** Trailing status/term words sometimes attached to parsed roster names (`Jane Doe Elected`). */
+const TRAILING_NAME_STATUS_RE =
+  /(?:\s*[-–—,:]\s*|\s+)(?:Elected|Appointed|Term\s+ends(?:\s*:?.*)?)$/iu;
+
+/**
+ * Member title glued directly to the end of a person's name with a lowercase-to-uppercase boundary
+ * (`Jane SampleMayor`, `John DoeCouncilmember`, `Mary SmithBoard Member`). Never matches normal
+ * surnames like `McDonald` or `DeVries`.
+ */
+const GLUED_MEMBER_TITLE_RE =
+  /(?<=[\p{Ll}])(?:(?:Vice|Deputy|Acting|Interim)\s+)?(?:Mayor(?:\s+Pro[- ]?Tem(?:pore)?)?|Council[- ]?(?:Members?|M[ae]n|Wom[ae]n|Persons?|lors?|ors?)|Councilmembers?|Alder(?:m[ae]n|wom[ae]n|persons?)?|Select(?:m[ae]n|wom[ae]n|persons?)|Selectboard(?:\s+Member)?|Commissioners?|Supervisors?|Trustees?|Directors?|Board\s+Members?|Members?|Presidents?(?:\s+Pro[- ]?Tem(?:pore)?)?|Chair(?:man|woman|person)?(?:\s+Pro[- ]?Tem(?:pore)?)?|Secretary(?:\s*[-/&]\s*Treasurer)?|Treasurer|Clerk|Moderator|Regent|Freeholder|Elected|Appointed|Term\s+Ends?)$/u;
+
+/**
+ * Cleans trailing status words (`Elected`, `Appointed`, `Term ends`) and glued capitalized member
+ * titles (`small letter` immediately followed by `Capital` title word) off a roster member name.
+ */
+export function cleanBodyMemberName(raw: string): string {
+  let out = raw.replace(/\s+/gu, ' ').trim();
+  for (let i = 0; i < 3; i += 1) {
+    const afterGlued = out.replace(GLUED_MEMBER_TITLE_RE, '').trim();
+    const candidate = afterGlued !== '' ? afterGlued : out;
+    const afterStatus =
+      candidate.split(/\s+/u).length >= 3
+        ? candidate.replace(TRAILING_NAME_STATUS_RE, '').trim()
+        : candidate;
+    const next = afterStatus !== '' ? afterStatus : candidate;
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+const DIRECTION_PREFIX_RE =
+  /^(?:north|south|east|west|central|northeast|northwest|southeast|southwest|northern|southern|eastern|western)\s+(.+)$/iu;
+
+const GENERIC_UNIT_WORDS: ReadonlySet<string> = new Set([
+  'city',
+  'town',
+  'village',
+  'borough',
+  'township',
+  'county',
+  'parish',
+  'municipality',
+  'municipal',
+  'district',
+  'public',
+  'utility',
+  'school',
+  'schools',
+  'unified',
+  'independent',
+  'consolidated',
+  'community',
+  'regional',
+  'special',
+  'water',
+  'fire',
+  'protection',
+  'sanitation',
+  'sewer',
+  'hospital',
+  'health',
+  'park',
+  'recreation',
+  'library',
+  'conservation',
+  'soil',
+  'flood',
+  'control',
+  'authority',
+  'board',
+  'council',
+  'commission',
+  'commissioner',
+  'commissioners',
+  'trustee',
+  'trustees',
+  'director',
+  'directors',
+  'supervisor',
+  'supervisors',
+  'member',
+  'members',
+  'mayor',
+  'education',
+  'governing',
+  'body',
+  'of',
+  'the',
+  'and',
+  'for',
+]);
+
+function distinctiveUnitWords(names: readonly string[]): ReadonlySet<string> {
+  const words = new Set<string>();
+  for (const name of names) {
+    for (const token of name.toLowerCase().match(/[a-z]+/gu) ?? []) {
+      if (token.length >= 3 && !GENERIC_UNIT_WORDS.has(token)) {
+        words.add(token);
+      }
+    }
+  }
+  return words;
+}
+
+/**
+ * True when a parsed roster "name" is actually a geographic sub-area formed from a direction plus
+ * distinctive word(s) of the unit's own name (e.g. `North Kitsap`, `South Kitsap`, `Central Kitsap`
+ * on `Kitsap Public Utility District`).
+ */
+export function isUnitDirectionPlaceName(fullName: string, unitNames: readonly string[]): boolean {
+  const match = DIRECTION_PREFIX_RE.exec(fullName.replace(/\s+/gu, ' ').trim());
+  if (match?.[1] === undefined) return false;
+  const restTokens = match[1].toLowerCase().match(/[a-z]+/gu) ?? [];
+  if (restTokens.length === 0 || restTokens.length > 2) return false;
+  const unitWords = distinctiveUnitWords(unitNames);
+  if (unitWords.size === 0) return false;
+  return restTokens.every((token) => unitWords.has(token));
+}
+
 function memberKey(member: BodyMember): string {
   return nameKey(member.name.first, member.name.last) ?? member.name.full.toLowerCase();
 }
@@ -1407,11 +1529,27 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
           ),
         ).size > 1);
     // Members, one reading per person.
+    const unitNamePool = [body.name, ...unitOffices.map((o) => o.title)];
     const chosen = new Map<string, { member: BodyMember; stored: StoredBodyPage }>();
     for (const { read, stored } of reads) {
       if (skipSchool && read.family === 'school_board') continue;
-      for (const member of read.members) {
+      for (const rawMember of read.members) {
         bump('members_read');
+        const cleanedFull = cleanBodyMemberName(rawMember.name.full);
+        let member = rawMember;
+        if (cleanedFull !== rawMember.name.full) {
+          const reparsed = holderName(cleanedFull);
+          if (reparsed === null) {
+            bump('members_cleaned_unreadable');
+            continue;
+          }
+          bump('members_name_cleaned');
+          member = { ...rawMember, name: reparsed };
+        }
+        if (isUnitDirectionPlaceName(member.name.full, unitNamePool)) {
+          bump('members_place_name_held');
+          continue;
+        }
         const key = memberKey(member);
         const earlier = chosen.get(key);
         if (earlier === undefined || richness(member) > richness(earlier.member)) {

@@ -47,8 +47,16 @@ const SAMPLE_2031_CSV = [
 describe('wa-race-list', () => {
   it('loads data/wa-list-district-to-census.csv and keeps City of Port Townsend separate from Port of Port Townsend', async () => {
     const index = await loadWaDistrictJoinIndex();
-    expect(index.totalRows).toBe(1490);
-    expect(index.joinedRows).toBe(1284);
+    expect(index.totalRows).toBe(1489);
+    expect(index.joinedRows).toBe(1283);
+
+    // Wahkiakum Diking District 1 is held out of the Census join pending county auditor confirmation
+    // (RCW 85.38 landowner franchise); Lexington Flood Control Zone District stays unjoined under RCW 86.15.050.
+    expect(lookupWaDistrictCensus(index, 'Wahkiakum', 'DIKING DISTRICT 1', 'drain')).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Cowlitz', 'Lexington Flood Control Zone District', 'drain')
+        ?.censusUnitKey ?? null,
+    ).toBeNull();
 
     const cityKind = classifyWaDistrictKind(
       'City of Port Townsend',

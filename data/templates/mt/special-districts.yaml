@@ -351,15 +351,15 @@ special_districts:
         roster_url: null
   - key: hospital-district
     enabling_statute:
-      value: MCA 7-34-2117, 7-34-2118 (hospital district)
-      source_url: https://mca.legmt.gov/bills/mca/title_0070/
-      quote: Annually after the initial election there may be elected a trustee to serve for a term of 3 years
-      citation: MCA 7-34-2117, 7-34-2118
+      value: 'MCA Title 7, chapter 34, part 21 (hospital districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0170/0070-0340-0210-0170.html'
+      quote: '(1) All elections of trustees must be conducted in accordance with Title 13, chapter 1, part 5.'
+      citation: 'MCA 7-34-2117(1)'
     elected:
       value: true
-      source_url: https://mca.legmt.gov/bills/mca/title_0070/
-      quote: Annually after the initial election there may be elected a trustee to serve for a term of 3 years
-      citation: MCA 7-34-2117, 7-34-2118
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0150/0070-0340-0210-0150.html'
+      quote: '(1) A hospital district must be governed and managed by a board of three or five trustees, elected by the registered electors residing in the district.'
+      citation: 'MCA 7-34-2115(1)'
     classifier:
       function_names:
         - 40 - HOSPITALS
@@ -387,7 +387,7 @@ special_districts:
       - key: hospital-district-board
         office_type: hospital-district-board
         applies_to: null
-        title: '{jurisdiction} Board'
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count: null
@@ -397,23 +397,59 @@ special_districts:
         stagger: []
         term_years:
           value: 3
-          source_url: https://mca.legmt.gov/bills/mca/title_0070/
-          quote: Annually after the initial election there may be elected a trustee to serve for a term of 3 years
-          citation: MCA 7-34-2117, 7-34-2118
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0180/0070-0340-0210-0180.html'
+          quote: "(2) Annually after the initial election there may be elected a trustee to serve for a term of 3 years and until a successor is qualified. The term of 3 years commences at the first district meeting following the trustee's election."
+          citation: 'MCA 7-34-2118(2)'
         term_limit_terms: null
+        term_start: null
         schedule: mt_district_may
         track_set: mt_district_may
-        partisan: null
-        powers: []
-        pay: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-34-2117(1)'
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0220/0070-0340-0210-0220.html'
+            quote: 'A hospital district has all powers necessary and convenient to the acquisition, betterment, operation, maintenance, and administration of hospital facilities that its board of trustees considers necessary and expedient.'
+            citation: 'MCA 7-34-2122'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0330/0070-0340-0210-0330.html'
+            quote: 'the board of county commissioners shall, annually at the time of levying county taxes, fix and levy a tax on the taxable value of all taxable property within the hospital district clearly sufficient to raise the amount certified by the board of hospital trustees under 7-34-2132'
+            citation: 'MCA 7-34-2133'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0200/0070-0340-0210-0200.html'
+          quote: 'The trustees shall serve without pay.'
+          citation: 'MCA 7-34-2120'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector qualified to vote at general elections within the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0150/0070-0340-0210-0150.html'
+            quote: '(2) The trustees must be elected from among the registered electors qualified to vote at general elections within the district.'
+            citation: 'MCA 7-34-2115(2)'
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        legal_sizes:
+          value: [3, 5]
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0150/0070-0340-0210-0150.html'
+          quote: '(1) A hospital district must be governed and managed by a board of three or five trustees, elected by the registered electors residing in the district. The number of trustees on the board and, if the number is set at five, the initial terms of two trustees must be fixed by the bylaws of the district.'
+          citation: 'MCA 7-34-2115(1)'
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0340/part_0210/section_0180/0070-0340-0210-0180.html'
+          quote: '(2) Annually after the initial election there may be elected a trustee to serve for a term of 3 years and until a successor is qualified.'
+          citation: 'MCA 7-34-2118(2)'
   - key: housing-authority
     enabling_statute:
       value: MCA 7-15-4431 (housing authority)

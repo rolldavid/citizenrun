@@ -283,10 +283,12 @@ describe('CA special-districts fragment', () => {
         atLarge(name, 'water-district-board', 'Director', 5),
       );
     }
-    // A one-county public utility district: three directors at large (Public Utilities Code § 15951).
+    // A public utility district starts at three directors and voters may raise it to five
+    // (Public Utilities Code §§ 15951, 15972); unverified districts stay unsized until read.
     expect(atLargeBoard('Mojave Public Utility District')).toEqual(
-      atLarge('Mojave Public Utility District', 'public-power-board', 'Director', 3),
+      atLarge('Mojave Public Utility District', 'public-power-board', 'Director', 1),
     );
+    expect(officesNamed('Mojave Public Utility District')[0]?.seat_count_known).toBe(false);
     // Municipal utility districts: five directors, one from each ward (§ 11801); the Sacramento
     // district seven, in seven wards (§§ 11857, 11857.1).
     expect(areaBoard('Southern San Joaquin Mun Utility Dist')).toEqual(
@@ -435,6 +437,12 @@ const STATUTE_POWERS: Record<string, readonly PowerRef[]> = {
     ['water-supply-rates', 3, section('PUC', '16467')],
     ['public-employee-bargaining', 3, section('PUC', '16192')],
   ],
+  'public-utility-district-director-odd': [
+    ['public-power-governance', 3, section('PUC', '16467')],
+    ['large-load-contracts', 2, section('PUC', '16467')],
+    ['water-supply-rates', 3, section('PUC', '16467')],
+    ['public-employee-bargaining', 3, section('PUC', '16192')],
+  ],
   'police-protection-district-commissioner': [
     ['police-jail-budget', 3, section('HSC', '20071')],
     ['public-employee-bargaining', 3, section('HSC', '20071')],
@@ -483,6 +491,7 @@ const TERM_STARTS: Record<string, readonly [unknown, string] | null> = {
   'municipal-utility-district-power-director': [JANUARY_FIRST_NEXT, section('PUC', '11863')],
   'municipal-utility-district-director': [JANUARY_FIRST_NEXT, section('PUC', '11863')],
   'public-utility-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
+  'public-utility-district-director-odd': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'memorial-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'police-protection-district-commissioner': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   // Harbor commissioners start on the first Monday after January 1 (Harbors and Navigation Code
@@ -799,5 +808,26 @@ describe('California statute pass, special-district', () => {
       (fiveSeat?.seats.count?.value ?? 0) * (fiveSeat?.applies_to?.unit_keys?.length ?? 0) +
       (sevenSeat?.seats.count?.value ?? 0) * (sevenSeat?.applies_to?.unit_keys?.length ?? 0);
     expect(totalSeats).toBe(49);
+  });
+
+  it('public utility districts leave seat count open to 3 or 5 and split Kirkwood Meadows odd-year schedule', () => {
+    const pudBlock = template.special_districts.find((b) => b.key === 'public-utility-district');
+    expect(pudBlock).toBeDefined();
+    const evenOffice = pudBlock?.offices.find((o) => o.key === 'public-utility-district-director');
+    const oddOffice = pudBlock?.offices.find(
+      (o) => o.key === 'public-utility-district-director-odd',
+    );
+    expect(evenOffice).toBeDefined();
+    expect(oddOffice).toBeDefined();
+    expect(evenOffice?.schedule).toBe('ca_local_general');
+    expect(evenOffice?.seats.count).toBeNull();
+    expect(evenOffice?.body_size).toBeNull();
+    expect(evenOffice?.seat_count_known).toBe(false);
+    expect(evenOffice?.legal_sizes?.value).toEqual([3, 5]);
+    expect(evenOffice?.applies_to?.exclude_unit_keys).toContain('census:141886');
+    expect(oddOffice?.schedule).toBe('ca_udel_odd');
+    expect(oddOffice?.applies_to?.unit_keys).toEqual(['census:141886']);
+    expect(oddOffice?.seat_count_known).toBe(false);
+    expect(oddOffice?.legal_sizes?.value).toEqual([3, 5]);
   });
 });

@@ -113,3 +113,59 @@ entries:
       citation: 'W.S. 9-1-802(c)'
     hours_per_week: null
     note: null
+  - key: town-mayor-pay-ceiling
+    office_types: ['mayor']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^(?:town|pinedale)-mayor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_min:
+      amount_cents: 0
+      period: year
+      annual_floor_cents: 0
+      source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+      quote: 'Any elected or appointed officers who are entitled to receive a salary or compensation under this section may elect not to receive all or a portion of the salary or compensation at any time during their term.'
+      citation: 'W.S. 15-2-103'
+    pay_max:
+      amount_cents: 2400000
+      period: year
+      annual_cap_cents: 2400000
+      source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+      quote: 'The salary for mayor shall be paid in twelve (12) or more installments and may not exceed the maximum of twenty-four thousand dollars ($24,000.00) per year.'
+      citation: 'W.S. 15-2-103'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory ceiling ($0 to $24,000 per year), not actual pay; the governing body sets the salary before the term begins and may not increase it during the term (W.S. 15-2-103).'
+  - key: town-council-pay-ceiling
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^(?:town|pinedale)-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_min:
+      amount_cents: 0
+      period: meeting
+      annual_floor_cents: null
+      source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+      quote: 'Any elected or appointed officers who are entitled to receive a salary or compensation under this section may elect not to receive all or a portion of the salary or compensation at any time during their term.'
+      citation: 'W.S. 15-2-103'
+    pay_max:
+      amount_cents: 15000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+      quote: 'The salary for each councilman shall not exceed one hundred fifty dollars ($150.00) for actual attendance at each regular or special meeting.'
+      citation: 'W.S. 15-2-103'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory ceiling ($0 to $150 per regular or special meeting attended), not actual pay; the governing body fixes compensation before the term begins and may not increase it during the term (W.S. 15-2-103).'

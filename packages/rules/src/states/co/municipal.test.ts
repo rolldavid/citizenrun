@@ -290,10 +290,16 @@ describe('Colorado municipal family', () => {
     expect(track?.closesOn.citation.citation).toBe('C.R.S. 31-10-103');
   });
 
-  it('no certification date is computed', () => {
-    expect(
-      rules.certificationDate({ office: TOWN_TRUSTEES, contest: general('2026-04-07') }),
-    ).toBeNull();
+  it('certification follows the 15-day Municipal Election Code canvass and 22-day November coordinated canvass', () => {
+    const april = rules.certificationDate({
+      office: TOWN_TRUSTEES,
+      contest: general('2026-04-07'),
+    });
+    expect(april?.value).toBe('2026-04-22');
+    expect(april?.citation.citation).toBe('C.R.S. §§ 31-10-1201, 31-10-1205, 31-10-1207');
+    const nov = rules.certificationDate({ office: CITY_MAYOR, contest: general('2025-11-04') });
+    expect(nov?.value).toBe('2025-11-26');
+    expect(nov?.citation.citation).toBe('C.R.S. § 1-10-102(1)');
   });
 
   it('run plans pass the shared check', () => {

@@ -1,20 +1,26 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { akParseContext } from '../../filings/adapters/ak-elections/__fixtures__/zz-parse-context.fixtures.ts';
+import { loadSources } from '../../lib/data-files.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import { contestRow, kindFromSource, resolveResultContest } from './contest.ts';
 import { akListHeading, resolveOffice, senateClassOfYear } from './contest-maps/ak.ts';
 import {
+  AK_CERTIFIED_LABEL,
+  AK_REAA_CERTIFIED_LABEL,
   AK_RESULTS_URL,
   SOURCE,
   SOURCE_IDS,
+  akElectionPageUrl,
   akElections,
   akPrecinctExport,
   akResults,
+  isAkReaaSummaryPdf,
   parseAkExport,
 } from './ak.ts';
 import { decodeText } from './read.ts';
+import { carriesCertifiedLabel } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
@@ -98,16 +104,74 @@ describe('ak-doe-results parse', () => {
 });
 
 describe('ak-doe-results pages and downloads', () => {
-  it('is the registered shape', () => {
+  it('is the registered shape and checks the exact official status phrase on election pages and REAA PDFs', async () => {
     expect(SOURCE_IDS).toEqual(['ak-doe-results']);
     expect(SOURCE).toMatchObject({
       id: 'ak-doe-results',
       state: 'AK',
       status: 'export',
       resolver: 'inventory',
-      certifiedLabel: null,
+      certifiedLabel: AK_CERTIFIED_LABEL,
       parserVersion: 1,
     });
+    const entry = (await loadSources()).find((s) => s.id === 'ak-doe-results');
+    expect(entry?.certified_label).toBe('Results Status: Official');
+
+    expect(
+      akElectionPageUrl('https://www.elections.alaska.gov/results/24GENR/ENRbyPrecinct.csv'),
+    ).toBe('https://www.elections.alaska.gov/election-results/e/?id=24genr');
+    expect(
+      akElectionPageUrl(
+        'https://www.elections.alaska.gov/enr/26GENR/results/GA_ENR_Precinct_State_of_Alaska.csv',
+      ),
+    ).toBe('https://www.elections.alaska.gov/election-results/e/?id=26genr');
+    expect(
+      isAkReaaSummaryPdf(
+        'https://www.elections.alaska.gov/results/25REAA/ElectionSummaryReport.pdf',
+      ),
+    ).toBe(true);
+    expect(
+      isAkReaaSummaryPdf('https://www.elections.alaska.gov/results/24GENR/ENRbyPrecinct.csv'),
+    ).toBe(false);
+
+    const stateStored = {
+      date: '2024-11-05',
+      objectKey: 'datasets/ak-doe-results-20241105/2026-12-01/export.csv',
+      url: 'https://www.elections.alaska.gov/results/24GENR/ENRbyPrecinct.csv',
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-01T00:00:00.000Z',
+    };
+    const reaaStored = {
+      ...stateStored,
+      date: '2025-10-07',
+      url: 'https://www.elections.alaska.gov/results/25REAA/ElectionSummaryReport.pdf',
+    };
+    expect(SOURCE.certifiedLabelUrl?.(stateStored)).toBe(
+      'https://www.elections.alaska.gov/election-results/e/?id=24genr',
+    );
+    expect(SOURCE.certifiedLabelUrl?.(reaaStored)).toBeNull();
+    expect(SOURCE.certifiedLabelFor?.(stateStored)).toBe(AK_CERTIFIED_LABEL);
+    expect(SOURCE.certifiedLabelFor?.(reaaStored)).toBe(AK_REAA_CERTIFIED_LABEL);
+
+    // Matches the live Division of Elections HTML span while refusing bare "Unofficial" or boilerplate "certified".
+    expect(
+      carriesCertifiedLabel(
+        new TextEncoder().encode(
+          '<p><em>Results Status: <span style="color: #B30000;">Official</span></em></p>',
+        ),
+        AK_CERTIFIED_LABEL,
+      ),
+    ).toBe(true);
+    expect(
+      carriesCertifiedLabel(
+        new TextEncoder().encode(
+          '<p><em>Results Status: <span>Unofficial</span></em> (not yet certified)</p>',
+        ),
+        AK_CERTIFIED_LABEL,
+      ),
+    ).toBe(false);
   });
 
   it('reads the results table and an election page’s precinct export', async () => {

@@ -712,7 +712,14 @@ government_types:
             source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
             quote: Legislative authority is vested in a seven-member City Council consisting of a Mayor elected at large, and six Council members elected based upon a system of geographic districts.
             citation: City of Glendale, City Council 101
-          label_pattern: District {n}
+          label_pattern: null
+          district_labels:
+            - Barrel District
+            - Cactus District
+            - Cholla District
+            - Ocotillo District
+            - Sahuaro District
+            - Yucca District
         body_size:
           value: 6
           source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101

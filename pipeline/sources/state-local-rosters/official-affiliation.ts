@@ -230,13 +230,13 @@ const paKinds = new Map([
 
 function pennsylvania(row: DirectoryHolder, name: string, today: string): Party | null {
   // Require an actual political-affiliation column and its exact place in the
-  // report. Limit last-update evidence to a year even when the export is fresh.
+  // report. Statewide workbook rows are validated against each person's own
+  // running term and edit day; county-only CSV rows keep the 365-day bound.
   if (
     row.source_url !== PA_DCED_OFFICIALS.url ||
     !row.roster_party ||
     !row.as_of ||
     row.as_of > row.read_on ||
-    !(Date.parse(today) - Date.parse(row.as_of) <= 365 * 86400000) ||
     !row.office_title ||
     !row.unit_kind ||
     !row.term_end ||
@@ -245,8 +245,8 @@ function pennsylvania(row: DirectoryHolder, name: string, today: string): Party 
     return null;
   if (row.quote.includes(' … ')) {
     // Statewide workbook. Recheck the official code and municipal class,
-    // county review holds, turnover and exact update date before crediting
-    // the party column. Placement separately requires the complete board.
+    // county review holds, per-person term window and exact update date before
+    // crediting the party column.
     const source = paEvidence(row.quote, today)?.row;
     return source?.holder?.full === name &&
       source.holder.first === row.first &&
@@ -264,7 +264,8 @@ function pennsylvania(row: DirectoryHolder, name: string, today: string): Party 
       ? row.roster_party
       : null;
   }
-  // County-only CSV verification keeps its original, narrower role list.
+  // County-only CSV verification keeps its original 365-day bound and narrower role list.
+  if (!(Date.parse(today) - Date.parse(row.as_of) <= 365 * 86400000)) return null;
   if (!/^(?:Mayor \/ Executive|Council Member|Commissioner|Supervisor)$/u.test(row.office_title))
     return null;
   const labels =

@@ -32,7 +32,29 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:390100', kind: 'city', name: 'Columbus city', parentKey: null },
   { key: 'census:390101', kind: 'city', name: 'Cleveland city', parentKey: null },
   { key: 'census:390102', kind: 'city', name: 'Minerva village', parentKey: null },
+  { key: 'census:390103', kind: 'city', name: 'Bucyrus city', parentKey: null },
+  { key: 'census:390104', kind: 'city', name: 'Geneva-on-the-Lake village', parentKey: null },
   { key: 'census:390200', kind: 'township', name: 'Bath township', parentKey: null },
+  { key: 'census:390201', kind: 'township', name: 'Cherry Valley township', parentKey: null },
+  { key: 'census:390202', kind: 'township', name: 'Texas township', parentKey: null },
+  {
+    key: 'census:390300',
+    kind: 'school_district',
+    name: 'Batavia Local School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:390301',
+    kind: 'school_district',
+    name: 'Upper Sandusky Exempted Village School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:390302',
+    kind: 'school_district',
+    name: 'Wynford Local School District',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -306,6 +328,123 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'oh-bucyrus-pres',
+    title: 'Bucyrus city President of Council',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'census:390103',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bucyrus-aud',
+    title: 'Bucyrus city Auditor',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'census:390103',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bucyrus-treas',
+    title: 'Bucyrus city Treasurer',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'census:390103',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bucyrus-law',
+    title: 'Bucyrus city Director of Law',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'census:390103',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bucyrus-w1',
+    title: 'Bucyrus city Council, Ward 1',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'parent_fallback:census:390103:ward-1',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bucyrus-al',
+    title: 'Bucyrus city Council, At Large',
+    jurisdictionKey: 'census:390103',
+    districtKey: 'census:390103',
+    officeTypeId: 'city-council',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-gotl-council',
+    title: 'Geneva-on-the-Lake village Council',
+    jurisdictionKey: 'census:390104',
+    districtKey: 'census:390104',
+    officeTypeId: 'city-council',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-minerva-clerk',
+    title: 'Minerva village Clerk',
+    jurisdictionKey: 'census:390102',
+    districtKey: 'census:390102',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-cherry-valley-fo',
+    title: 'Cherry Valley township Fiscal Officer',
+    jurisdictionKey: 'census:390201',
+    districtKey: 'census:390201',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-texas-twp-trustee',
+    title: 'Texas township Board of Trustees',
+    jurisdictionKey: 'census:390202',
+    districtKey: 'census:390202',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-batavia-lsd-boe',
+    title: 'Batavia Local School District Board of Education',
+    jurisdictionKey: 'census:390300',
+    districtKey: 'census:390300',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-upper-sandusky-evsd-boe',
+    title: 'Upper Sandusky Exempted Village School District Board of Education',
+    jurisdictionKey: 'census:390301',
+    districtKey: 'census:390301',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-wynford-lsd-boe',
+    title: 'Wynford Local School District Board of Education',
+    jurisdictionKey: 'census:390302',
+    districtKey: 'census:390302',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -503,5 +642,77 @@ describe('OH results contest map', () => {
     expect(resolveOffice(row('Township Fiscal Officer - Bath Township'), PARSE)).toBe(
       'oh-bath-twp-fo',
     );
+  });
+
+  it('resolves Ohio city officers, school boards, inline UTE qualifiers, and refuses ESC/Public Affairs/missing wards', () => {
+    expect(resolveOffice(row('For President of Council City of Bucyrus'), PARSE)).toBe(
+      'oh-bucyrus-pres',
+    );
+    expect(resolveOffice(row('For Auditor City of Bucyrus'), PARSE)).toBe('oh-bucyrus-aud');
+    expect(resolveOffice(row('For Treasurer City of Bucyrus'), PARSE)).toBe('oh-bucyrus-treas');
+    expect(resolveOffice(row('For Director of Law UTE 12-31-27 City of Bucyrus'), PARSE)).toBe(
+      'oh-bucyrus-law',
+    );
+    expect(resolveOffice(row('Clerk-Treasurer Village of Minerva'), PARSE)).toBe(
+      'oh-minerva-clerk',
+    );
+    expect(resolveOffice(row('For Member of Council (Ward 1) - City of Bucyrus'), PARSE)).toBe(
+      'oh-bucyrus-w1',
+    );
+    // A missing ward number must NEVER fall back onto at-large council.
+    expect(
+      resolveOffice(row('For Member of Council (Ward 5) - City of Bucyrus'), PARSE),
+    ).toBeNull();
+    // Hyphenated Census village name matches unhyphenated ballot text.
+    expect(resolveOffice(row('For Member of Council VILLAGE OF GENEVA ON THE LAKE'), PARSE)).toBe(
+      'oh-gotl-council',
+    );
+    // Inline UTE qualifiers and ballot spelling typos.
+    expect(resolveOffice(row('Mayor UTE 12-31-27 Minerva Village'), PARSE)).toBe(
+      'oh-minerva-mayor',
+    );
+    expect(resolveOffice(row('Township Fiscal Officer TOWNSHIP OFCHERRY VALLEY'), PARSE)).toBe(
+      'oh-cherry-valley-fo',
+    );
+    expect(resolveOffice(row('For Township Trustees Texas Towship'), PARSE)).toBe(
+      'oh-texas-twp-trustee',
+    );
+    // School boards with LSD, EVSD, and ballot typo DIstrct.
+    expect(resolveOffice(row('For Member of Board of Education Batavia LSD'), PARSE)).toBe(
+      'oh-batavia-lsd-boe',
+    );
+    expect(
+      resolveOffice(row('Member of Board of Education UTE 12-31-27 Upper Sandusky EVSD'), PARSE),
+    ).toBe('oh-upper-sandusky-evsd-boe');
+    expect(
+      resolveOffice(row('For Member of Board of Education Wynford Local School DIstrct'), PARSE),
+    ).toBe('oh-wynford-lsd-boe');
+    // Refusals: ESC governing boards, Municipal Court clerks, Board of Public Affairs.
+    expect(
+      resolveOffice(
+        row('For Member of Governing Board - Franklin County Educational Service Center', {
+          jurisdiction_text: 'Franklin County',
+        }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Member of ESC FRANKLIN CO. ESC', { jurisdiction_text: 'Franklin County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Clerk of Municipal Court City of Columbus', { jurisdiction_text: 'Franklin County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('For Member of Board of Trustees of Public Affairs Minerva Village'),
+        PARSE,
+      ),
+    ).toBeNull();
   });
 });

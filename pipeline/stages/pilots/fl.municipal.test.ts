@@ -201,6 +201,7 @@ describe('Florida municipal family', () => {
           ['orlando-mayor', 'mayor', '^Orlando city$'],
           ['orlando-commission', 'city-council', '^Orlando city$'],
           ['st-petersburg-mayor', 'mayor', '^St\\. Petersburg city$'],
+          ['st-petersburg-council', 'city-council', '^St\\. Petersburg city$'],
         ],
       ],
     ]);
@@ -224,6 +225,7 @@ describe('Florida municipal family', () => {
       ['orlando-mayor', 4, null],
       ['orlando-commission', 4, null],
       ['st-petersburg-mayor', 4, 2],
+      ['st-petersburg-council', 4, 2],
     ]);
     // Pay is each city's (set by its charter or ordinance); partisanship is not stated by a source
     // read. The powers the statute pass quotes are asserted in its own block below.
@@ -393,6 +395,7 @@ describe('Florida statute pass, municipal', () => {
     'tampa-council-district-6',
     'tampa-council-district-7',
     'orlando-commission',
+    'st-petersburg-council',
   ] as const;
   const MAYORS = ['jacksonville-mayor', 'miami-mayor', 'tampa-mayor', 'orlando-mayor'] as const;
 
@@ -625,6 +628,27 @@ describe('Florida statute pass, municipal', () => {
     // The page's own timeline: the election of November 2, 2027, and office from January 10, 2028.
     expect(termStartDate(secondMonday, 2027)).toBe('2028-01-10');
     expect(termStartDate(secondMonday, 2025)).toBe('2026-01-12');
+    // St. Petersburg Council: first Thursday in January (or second Thursday when Jan 1 is Thu).
+    const stPeteStart = mergedEntry('st-petersburg-council').term_start;
+    expect(stPeteStart?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'thu',
+      year_offset: 1,
+    });
+    expect(stPeteStart === null ? null : termStartDate(stPeteStart.value, 2026)).toBe('2027-01-07');
+    expect(stPeteStart === null ? null : termStartDate(stPeteStart.value, 2025)).toBe('2026-01-08');
+    // St. Petersburg City Council expands to eight single-member districts (Districts 1-8).
+    const stPeteCouncil = mergedEntry('st-petersburg-council');
+    expect([
+      stPeteCouncil.seats.arrangement,
+      stPeteCouncil.seats.district_count?.value,
+      stPeteCouncil.seats.label_pattern,
+      stPeteCouncil.body_size?.value,
+      stPeteCouncil.term_years?.value,
+      stPeteCouncil.term_limit_terms?.value,
+    ]).toEqual(['by_district', 8, 'District {n}', 8, 4, 2]);
     // No rule read for the other cities: each charter sets its own day (s. 100.3605(2)).
     for (const key of [
       'jacksonville-mayor',

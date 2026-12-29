@@ -206,6 +206,7 @@ function fileKind(entry: string): { label: string; primary: boolean } {
 }
 
 const PARTY_PREFIX = /^(?<party>[A-Z]{3}) (?<rest>.+)$/u;
+const TEMPORARY_COMMISSION = /\bcharter\s+review\s+commission\b/iu;
 
 /**
  * The tallies of one long results file: each contest's lines summed over its precincts, the one
@@ -231,6 +232,7 @@ export function parseRiText(text: string, entry: string): readonly ContestTally[
       lines.filter((l) => l.party !== '' && l.party !== 'NON').map((l) => l.party),
     );
     let title = first.title;
+    if (TEMPORARY_COMMISSION.test(title)) continue;
     let party: string | null = null;
     const prefixed = PARTY_PREFIX.exec(title);
     const prefix = prefixed?.groups?.['party'];
@@ -722,7 +724,7 @@ export function parseRiEnhancedData(raw: Uint8Array): readonly ContestTally[] {
     }
 
     const { contestName, jurisdictionText, partyPrefix } = normalizeRiContestTitle(rawTitle);
-    if (contestName === '') continue;
+    if (contestName === '' || TEMPORARY_COMMISSION.test(contestName)) continue;
 
     const optionParties = new Set(
       options
