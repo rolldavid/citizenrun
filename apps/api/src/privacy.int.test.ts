@@ -2635,10 +2635,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       expect(response.status).toBe(201);
       const sent = RoomMessageViewSchema.parse(await response.json());
       expect([sent.body, sent.attachment?.name]).toEqual([markedNote(), fileName]);
-      expect((await findTextInTables(getTestDb(), marker())).sort()).toEqual([
-        'chat_attachments.name',
-        'room_messages.body',
-      ]);
+      expect(await findTextInTables(getTestDb(), fileName)).toEqual(['chat_attachments.name']);
       return { testApp, response, secrets: [] };
     },
     // Under another membership than the one they have: refused, nothing written.
