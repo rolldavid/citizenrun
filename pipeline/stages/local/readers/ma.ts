@@ -21,6 +21,10 @@ import {
   readMaTownBoards,
 } from '../../../sources/state-local-rosters/ma-town-boards.ts';
 import {
+  MA_RTM_ROSTERS,
+  readMaRtmRosters,
+} from '../../../sources/state-local-rosters/ma-rtm-rosters.ts';
+import {
   MA_MACD_CONSERVATION_WEBSITES,
   readMaMacdConservationWebsites,
 } from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
@@ -60,6 +64,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
   [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
+  [MA_RTM_ROSTERS.key, (ctx) => readMaRtmRosters(ctx)],
   civicPatchVerifiedReader('MA'),
 ];
 
