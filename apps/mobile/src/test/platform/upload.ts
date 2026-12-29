@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { PermissionState } from '@/platform/shared';
 import type {
   CropRect,
+  FileDropOptions,
   PickOutcome,
   PickedPhoto,
   PickedVideo,
@@ -62,7 +63,7 @@ const state: {
   cameraPermission: PermissionState;
   cameraRequest: PermissionState;
   dragging: boolean;
-  drop: { enabled: boolean; onDrop: (outcome: PickOutcome) => void } | null;
+  drop: FileDropOptions | null;
 } = {
   prepare: null,
   videoRejection: null,
@@ -110,7 +111,7 @@ function preparedVideoFrom(item: PickedVideo): PrepareOutcome {
   };
 }
 
-function useFileDrop(opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void }): {
+function useFileDrop(opts: FileDropOptions): {
   dragging: boolean;
 } {
   const { enabled } = opts;
@@ -227,6 +228,15 @@ export const uploadFake = {
       state.drop.onDrop(outcome);
     }
   },
+  /** What the mounted useFileDrop was asked for; null while none is mounted. */
+  drop: (): { enabled: boolean; pastes: boolean; guards: boolean } | null =>
+    state.drop === null
+      ? null
+      : {
+          enabled: state.drop.enabled,
+          pastes: state.drop.pastes === true,
+          guards: state.drop.guards === true,
+        },
   /** What useFileDrop answers for `dragging` (default false). */
   setDragging: (dragging: boolean): void => {
     state.dragging = dragging;

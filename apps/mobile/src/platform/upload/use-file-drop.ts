@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { VIDEO_METADATA_TIMEOUT_MS } from './constants';
 import { classifyPicked } from './selection';
-import type { PickOutcome, PickedMedia } from './types';
+import type { FileDropOptions, PickOutcome, PickedMedia } from './types';
 import { measureImage, readVideoMetadata } from './web-media';
 
-// PM-upload-post-media's drop, on the web: files dropped anywhere on the page.
+// PM-upload-post-media's drop, on the web: files dropped anywhere on the page, or pasted into it.
 
 /** One dropped file as PickedMedia; rejects when a photo cannot be decoded. */
 async function toPicked(file: File, previewUri: string): Promise<PickedMedia> {
@@ -62,10 +62,10 @@ function carriesFiles(event: DragEvent): boolean {
 }
 
 export function useWindowFileDrop(
-  opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void },
+  opts: FileDropOptions,
   remember: (uri: string, file: File) => void,
 ): { dragging: boolean } {
-  const { enabled, onDrop } = opts;
+  const { enabled, onDrop, pastes = false, guards = false } = opts;
   const [dragging, setDragging] = useState(false);
   // A new callback does not subscribe again.
   const latest = useRef({ onDrop, remember });
@@ -96,7 +96,19 @@ export function useWindowFileDrop(
     function drop(event: DragEvent): void {
       event.preventDefault();
       setDragging(false);
-      const files = Array.from(event.dataTransfer?.files ?? []);
+      take(Array.from(event.dataTransfer?.files ?? []));
+    }
+
+    function paste(event: ClipboardEvent): void {
+      const board = event.clipboardData;
+      const files = Array.from(board?.files ?? []);
+      // Words copied from a document often come with a picture of themselves: the words are meant.
+      if (files.length === 0 || board?.getData('text/plain') !== '') return;
+      event.preventDefault();
+      take(files);
+    }
+
+    function take(files: readonly File[]): void {
       if (files.length === 0) {
         return;
       }
@@ -114,15 +126,33 @@ export function useWindowFileDrop(
     window.addEventListener('dragover', over);
     window.addEventListener('dragleave', leave);
     window.addEventListener('drop', drop);
+    if (pastes) window.addEventListener('paste', paste);
     return () => {
       active = false;
       window.removeEventListener('dragenter', over);
       window.removeEventListener('dragover', over);
       window.removeEventListener('dragleave', leave);
       window.removeEventListener('drop', drop);
+      window.removeEventListener('paste', paste);
       setDragging(false);
     };
-  }, [enabled]);
+  }, [enabled, pastes]);
+
+  const refuses = guards && !enabled;
+  useEffect(() => {
+    if (!refuses) return undefined;
+    function refuse(event: DragEvent): void {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'none';
+    }
+    window.addEventListener('dragover', refuse);
+    window.addEventListener('drop', refuse);
+    return () => {
+      window.removeEventListener('dragover', refuse);
+      window.removeEventListener('drop', refuse);
+    };
+  }, [refuses]);
 
   return { dragging };
 }

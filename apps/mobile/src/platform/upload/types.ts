@@ -69,6 +69,13 @@ export type UploadErrorCode =
   | 'upload.file_missing'
   | 'upload.network';
 
+export type FileDropOptions = {
+  enabled: boolean;
+  onDrop: (outcome: PickOutcome) => void;
+  pastes?: boolean;
+  guards?: boolean;
+};
+
 export interface UploadModule {
   // PM-upload
   /** One photo from the library, uncropped: the caller passes the crop to preparePhoto on every platform (D-175, D-547). */
@@ -103,8 +110,13 @@ export interface UploadModule {
     item: PickedVideo,
     opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
   ): Promise<PrepareOutcome>;
-  /** Web: files dropped anywhere on the page while `enabled`, classified like pickPostMedia. Phones: never calls. */
-  useFileDrop(opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void }): {
+  /**
+   * Web: files dropped anywhere on the page while `enabled`, classified like pickPostMedia. With
+   * `pastes`, files pasted without any text with them come the same way; a paste that has text is the
+   * field's. With `guards`, a file dropped while not `enabled` goes nowhere, where a browser would
+   * leave the page to show it. Phones: never calls.
+   */
+  useFileDrop(opts: FileDropOptions): {
     dragging: boolean;
   };
 }
