@@ -293,6 +293,24 @@ describe('the topics', () => {
     }
   });
 
+  it('takes a second heart at once on a topic that did not move', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      renderWithProviders(<Live data={DATA} onFilter={vi.fn()} />);
+      const row = screen.getByTestId(EXPLORE_TEST_IDS.chips);
+      const before = topicsIn(row);
+      fireEvent.click(heart('transit'));
+      const now = topicsIn(row);
+      const still = now.filter((id, index) => before[index] === id).at(-1) ?? '';
+      expect(still).not.toBe('');
+      const name = nameOf(heart(still));
+      fireEvent.click(heart(still));
+      expect(nameOf(heart(still))).not.toBe(name);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('says what the two controls do until a heart has been pressed', () => {
     draw(exploreTopicsHint.data);
     expect(screen.getByText('Tap a topic to filter. Use its heart to save it.')).toBeTruthy();

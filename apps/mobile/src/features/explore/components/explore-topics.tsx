@@ -30,32 +30,35 @@ const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
 const UNDER: ViewStyle = { paddingTop: space.x2 };
 const NO_IDS: readonly string[] = [];
-/** How long after a heart has moved a topic a press on another one is taken for a second press of the first. */
+/** How long after a heart has moved topics a press on one of them is taken for a second press of the first. */
 const MOVE_MS = motion.duration.heartHold;
+type Still = {
+  order: readonly string[];
+  pressed: string | null;
+  moved: ReadonlySet<string>;
+  at: number;
+};
 
 /**
  * Keeps a quick second press from the topic that has come to stand where the pressed one was. `press`
- * does nothing for another topic while the row has only just moved.
+ * does nothing for a topic that has only just moved, unless it is the pressed one.
  */
 function useStillRow(topics: readonly Topic[]) {
-  const order = topics.map((topic) => topic.id).join(' ');
-  const last = useRef<{ order: string; pressed: string | null; movedAt: number | null }>({
-    order,
-    pressed: null,
-    movedAt: null,
-  });
+  const last = useRef<Still>({ order: [], pressed: null, moved: new Set(), at: 0 });
   useLayoutEffect(() => {
     const { current } = last;
-    if (current.order === order) return;
+    const order = topics.map((topic) => topic.id);
+    const moved = order.filter((id, index) => current.order[index] !== id);
     current.order = order;
-    current.movedAt = current.pressed === null ? null : Date.now();
-  }, [order]);
+    if (moved.length === 0 || current.pressed === null) return;
+    current.moved = new Set(moved);
+    current.at = Date.now();
+  }, [topics]);
   return useCallback((topic: Topic, isHeart: boolean, action: () => void): void => {
     const { current } = last;
-    const { movedAt, pressed } = current;
-    if (movedAt !== null && Date.now() - movedAt < MOVE_MS && topic.id !== pressed) return;
+    const hasJustMoved = current.moved.has(topic.id) && Date.now() - current.at < MOVE_MS;
+    if (hasJustMoved && topic.id !== current.pressed) return;
     current.pressed = isHeart ? topic.id : null;
-    current.movedAt = null;
     action();
   }, []);
 }
