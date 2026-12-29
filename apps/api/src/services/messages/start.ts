@@ -29,6 +29,7 @@ import {
   planFromExisting,
   requireDmsOpen,
   requireShareable,
+  directKinds,
   runSendCore,
   startLimitRetryAfter,
 } from './send.ts';
@@ -179,6 +180,7 @@ export async function startConversation(
       throw new ApiError('cannot_message_self');
     }
     requireShareable(message.shared);
+    const kinds = await directKinds(deps, message);
     let outcome: { conversationId: string; created: boolean };
     try {
       outcome = await deps.db.transaction(async (tx) => {
@@ -277,6 +279,7 @@ export async function startConversation(
           otherId: recipientId,
           plan,
           message,
+          kinds,
           now,
         });
         return { conversationId: pair.id, created };

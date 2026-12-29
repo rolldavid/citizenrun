@@ -8,7 +8,8 @@ import { groupMemberIds, stillWatching, watchableRevision } from '../services/ro
 // A notice says which room and up to which revision, and nothing of what was written or by whom; the
 // app then asks for the changes, which checks its membership again. For each room there is one notice
 // on the way, never a queue, and all watchers together decide how far apart notices are, so a very
-// busy discussion makes them later and not more. Nothing here logs a room or a person.
+// busy discussion makes them later and not more. A room with few open apps never waits for the others,
+// nor does somebody who was answered. Nothing here logs a room or a person.
 
 /** What this part needs of a socket of the hub. */
 export type Watcher = {
@@ -27,6 +28,8 @@ export type RoomWatch<W extends Watcher> = {
   /** A socket closed. */
   drop(watcher: W): void;
   changed(roomId: string, change: RoomNotice & { group: boolean }): void;
+  /** One person was answered in a room: their open apps need not wait for the notice of all. */
+  answered(userId: string, roomId: string, revision: number): void;
   /** One person is out of a room. */
   out(userId: string, roomId: string): void;
   /** Nobody may see a room any more. */
@@ -58,8 +61,11 @@ export function createRoomWatch<W extends Watcher>(deps: {
   let checking = 0;
   let stopped = false;
 
-  function spreadMs(): number {
+  function spreadMs(roomId: string): number {
     const { perWatcherMs, leastMs, mostMs } = ROOM_WATCH.spread;
+    if ((watchers.get(roomId)?.size ?? 0) <= ROOM_WATCH.smallRoom) {
+      return leastMs;
+    }
     return Math.min(mostMs, Math.max(leastMs, watching * perWatcherMs));
   }
 
@@ -114,7 +120,7 @@ export function createRoomWatch<W extends Watcher>(deps: {
       type: 'room',
       roomId,
       revision: notice.revision,
-      spreadMs: spreadMs(),
+      spreadMs: spreadMs(roomId),
       ...(notice.reset ? { reset: true } : {}),
     };
   }
@@ -208,7 +214,7 @@ export function createRoomWatch<W extends Watcher>(deps: {
       seq,
       // A change that came between the look and now is not lost.
       revision: Math.max(revision, listen.revision),
-      spreadMs: spreadMs(),
+      spreadMs: spreadMs(roomId),
     });
   }
 
@@ -266,12 +272,20 @@ export function createRoomWatch<W extends Watcher>(deps: {
         listen.revision = Math.max(listen.revision, revision);
       }
       if (watchers.has(roomId)) {
-        plan(notices, roomId, { revision, reset }, spreadMs(), tellWatchers);
+        plan(notices, roomId, { revision, reset }, spreadMs(roomId), tellWatchers);
       }
       if (group) {
         plan(groupNotices, roomId, { revision, reset }, ROOM_WATCH.groupMs, (id) => {
           void tellGroup(id);
         });
+      }
+    },
+
+    answered(userId, roomId, revision) {
+      for (const watcher of socketsOf(userId)) {
+        if (!stopped && watcher.roomId === roomId) {
+          send(watcher, { type: 'room', roomId, revision, spreadMs: 0 });
+        }
       }
     },
 
