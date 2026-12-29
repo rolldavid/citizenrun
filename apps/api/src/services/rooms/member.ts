@@ -4,6 +4,7 @@ import { ApiError, isNewAccount } from '@citizenrun/shared';
 import type { SendState } from '@citizenrun/shared';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { attachmentKindsNow } from './attachments.ts';
 import { roomIdOf } from './doors.ts';
 
 // A room opened by one of its members. Everybody else, and everybody when the room is hidden or its
@@ -100,11 +101,11 @@ export async function sendStateOf(
   if (refusal !== null) {
     return refusal;
   }
+  const trusted = facts.kind === 'group' || !isNewAccount(viewer.createdAt, now);
   return {
     can: true,
-    // Nothing takes an attachment yet.
-    attachments: [],
-    links: facts.kind === 'group' || !isNewAccount(viewer.createdAt, now),
+    attachments: trusted ? await attachmentKindsNow(deps) : [],
+    links: trusted,
     slowModeSeconds: facts.slowModeSeconds,
     nextAt: slowModeEnd(facts, now)?.toISOString() ?? null,
   };

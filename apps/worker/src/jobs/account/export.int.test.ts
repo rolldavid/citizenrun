@@ -600,6 +600,7 @@ describe('J-account.export', () => {
       fromMe,
       body: fixture.body,
       hasPhoto: extra.hasPhoto ?? false,
+      attachment: null,
       sharedType: extra.sharedType ?? null,
       sharedId: extra.sharedId ?? null,
       createdAt: fixture.createdAt.toISOString(),

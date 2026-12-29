@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { processChatAttachment } from '../../lib/media/chat-attachment.ts';
 import { processMessagePhoto } from '../../lib/media/message-photo.ts';
 import type { JobDefinition } from '../types.ts';
 import { processAvatar } from './avatar.ts';
@@ -9,7 +10,7 @@ import { processEarlyPhoto, processPostPhoto } from './post-photo.ts';
 /**
  * J-media.process on the image queue (D-238): re-encodes one uploaded photo through the shared
  * photo function, for an avatar, a post photo, a message photo or a person photo, or for a photo
- * that has arrived before its post.
+ * that has arrived before its post. A photo or a file of a chat goes here too.
  */
 export const mediaProcessImage: JobDefinition<'media.process.image'> = {
   name: 'media.process.image',
@@ -27,6 +28,8 @@ export const mediaProcessImage: JobDefinition<'media.process.image'> = {
         return processPersonPhoto(payload, ctx);
       case 'upload':
         return processEarlyPhoto(payload, ctx);
+      case 'chat':
+        return processChatAttachment(payload, ctx, null);
       default:
         return assertNever(payload);
     }

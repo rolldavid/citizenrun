@@ -7,4 +7,5 @@ export type CreateUploadBodyKind = (typeof CreateUploadBodyKind)[keyof typeof Cr
 export const CreateUploadBodyKind = {
   photo: 'photo',
   video: 'video',
+  file: 'file',
 } as const;

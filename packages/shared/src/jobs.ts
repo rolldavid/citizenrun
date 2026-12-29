@@ -445,10 +445,19 @@ export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
+/**
+ * The photo, video or file of a chat message. `held`: once it is ready the message waits for a look
+ * at its text instead of being shown.
+ */
+const ChatMediaSchema = z
+  .object({ target: z.literal('chat'), attachmentId: Id, held: z.boolean() })
+  .strict();
+
 export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const ModerateTextPayloadSchema = z
@@ -475,7 +484,7 @@ export const LegalHoldPayloadSchema = z
   .object({
     holdId: Id,
     reason: z.enum(['ncmec_report', 'preservation_request']),
-    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user']),
+    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user', 'room_message']),
     targetId: Id,
     adminId: Id.nullable(),
   })
@@ -510,6 +519,7 @@ const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const JOB_PAYLOADS = {

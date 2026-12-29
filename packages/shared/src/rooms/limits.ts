@@ -29,6 +29,11 @@ export const DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT = 50;
 /** The first characters of a message that an answer to it repeats. */
 export const ROOM_REPLY_PREVIEW_MAX = 140;
 
+/** Links to attachments in one request. */
+export const ATTACHMENT_LINKS_MAX = 20;
+/** Seconds a link to an attachment works, by what it opens. */
+export const ATTACHMENT_LINK_SECONDS = { file: 60, image: 300, video: 900 } as const;
+
 export const CHATS_PAGE_DEFAULT = 30;
 export const CHATS_PAGE_MAX = 50;
 /** How far down one room is searched for a message the viewer may see, and in one request. */

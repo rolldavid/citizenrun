@@ -30,6 +30,7 @@ export * from './funding.ts';
 export * from './race-money.ts';
 export * from './funding-sources.ts';
 export * from './feed.ts';
+export * from './attachments.ts';
 export * from './messages.ts';
 export * from './discussions.ts';
 export * from './rooms.ts';

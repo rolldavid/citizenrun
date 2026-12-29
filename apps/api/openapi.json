@@ -242,6 +242,83 @@
           "payload"
         ]
       },
+      "AttachmentLinksBody": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "variant": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "thumb",
+                    "poster"
+                  ]
+                }
+              },
+              "required": [
+                "attachmentId",
+                "variant"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "AttachmentLinksResponse": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "variant": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "thumb",
+                    "poster"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "attachmentId",
+                "variant",
+                "url",
+                "expiresAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "links"
+        ]
+      },
       "AttendancePeriod": {
         "type": "object",
         "properties": {
@@ -2191,6 +2268,13 @@
               "null"
             ]
           },
+          "attachment": {
+            "type": "string",
+            "enum": [
+              "video",
+              "file"
+            ]
+          },
           "hidden": {
             "type": "boolean"
           },
@@ -2808,7 +2892,8 @@
             "type": "string",
             "enum": [
               "photo",
-              "video"
+              "video",
+              "file"
             ]
           },
           "purpose": {
@@ -2817,7 +2902,8 @@
               "avatar",
               "post",
               "message",
-              "person_photo"
+              "person_photo",
+              "chat"
             ]
           },
           "contentType": {
@@ -2828,7 +2914,13 @@
               "image/webp",
               "video/mp4",
               "video/quicktime",
-              "video/webm"
+              "video/webm",
+              "application/pdf",
+              "text/plain",
+              "text/csv",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             ]
           },
           "size": {
@@ -8506,6 +8598,14 @@
             "type": "string",
             "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
           },
+          "attachmentUploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
+          },
           "shared": {
             "type": "object",
             "properties": {
@@ -8588,6 +8688,9 @@
           },
           "photo": {
             "$ref": "#/components/schemas/MessagePhoto"
+          },
+          "attachment": {
+            "$ref": "#/components/schemas/ChatAttachment"
           },
           "shared": {
             "$ref": "#/components/schemas/SharedItem"
@@ -20807,6 +20910,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
+          },
           "shared": {
             "type": "object",
             "properties": {
@@ -21003,13 +21110,26 @@
               "string",
               "null"
             ]
+          },
+          "attachment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "photo",
+              "video",
+              "file",
+              null
+            ]
           }
         },
         "required": [
           "messageId",
           "position",
           "author",
-          "text"
+          "text",
+          "attachment"
         ]
       },
       "RoomSubject": {
@@ -22322,6 +22442,14 @@
           "uploadKey": {
             "type": "string",
             "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          },
+          "attachmentUploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
           },
           "shared": {
             "type": "object",
@@ -28610,6 +28738,117 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-attachments/links": {
+      "post": {
+        "operationId": "createAttachmentLinks",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "chats.links"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentLinksBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A short link for each one the viewer may open; the others are left out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentLinksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
             "content": {
               "application/json": {
                 "schema": {

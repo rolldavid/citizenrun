@@ -3,6 +3,7 @@ import { people, uploads, users } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
+  FILE_MAX_BYTES,
   PHOTO_MAX_BYTES,
   UPLOAD_POLICY_TTL_S,
   VIDEO_MAX_BYTES_PHONE,
@@ -26,6 +27,9 @@ const SECOND_MS = 1000;
 function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number {
   if (kind === 'photo') {
     return PHOTO_MAX_BYTES;
+  }
+  if (kind === 'file') {
+    return FILE_MAX_BYTES;
   }
   return platform === 'web' ? VIDEO_MAX_BYTES_WEB : VIDEO_MAX_BYTES_PHONE;
 }
@@ -94,6 +98,9 @@ export async function issueUploadTicket(
   await requireSwitch(deps, 'uploads_open', 'uploads_paused');
   if (body.kind === 'video' && platform === 'web') {
     await requireSwitch(deps, 'web_video_open', 'web_video_paused');
+  }
+  if (body.kind === 'file') {
+    await requireSwitch(deps, 'room_files_open', 'uploads_paused');
   }
   const maxBytes = maxBytesFor(body.kind, platform);
   if (body.size > maxBytes) {

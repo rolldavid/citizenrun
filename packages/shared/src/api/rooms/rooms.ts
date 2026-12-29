@@ -19,6 +19,8 @@ import type {
 
 import type {
   AcceptInvitationResponse,
+  AttachmentLinksBody,
+  AttachmentLinksResponse,
   ChatsPage,
   ChatsUnread,
   CreateGroupBody,
@@ -102,6 +104,86 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getCreateAttachmentLinksUrl = () => {
+  return `/v1/chat-attachments/links`;
+};
+
+export const createAttachmentLinks = async (
+  attachmentLinksBody: AttachmentLinksBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AttachmentLinksResponse> => {
+  return apiFetch<AttachmentLinksResponse>(getCreateAttachmentLinksUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(attachmentLinksBody),
+  });
+};
+
+export const getCreateAttachmentLinksMutationKey = () => ['createAttachmentLinks'] as const;
+
+export const getCreateAttachmentLinksMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAttachmentLinks>>,
+    TError,
+    CreateAttachmentLinksMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAttachmentLinks>>,
+  TError,
+  CreateAttachmentLinksMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAttachmentLinksMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAttachmentLinks>>,
+    CreateAttachmentLinksMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAttachmentLinks(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAttachmentLinksMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAttachmentLinks>>
+>;
+export type CreateAttachmentLinksMutationBody = AttachmentLinksBody;
+export type CreateAttachmentLinksMutationError = ErrorType<ErrorEnvelope>;
+export type CreateAttachmentLinksMutationVariables = { data: AttachmentLinksBody };
+
+export const useCreateAttachmentLinks = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAttachmentLinks>>,
+      TError,
+      CreateAttachmentLinksMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAttachmentLinks>>,
+  TError,
+  CreateAttachmentLinksMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateAttachmentLinksMutationOptions(options), queryClient);
+};
 export const getListChatsUrl = (params?: ListChatsParams) => {
   const normalizedParams = new URLSearchParams();
 

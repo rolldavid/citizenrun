@@ -16,13 +16,7 @@ import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../../jobs/types.ts';
-import {
-  ObjectTooLargeError,
-  getObjectBytes,
-  headObject,
-  listKeys,
-  putObject,
-} from '../bucket-ops.ts';
+import { listKeys, putObject } from '../bucket-ops.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
 import { imageBand } from './classifier-bands.ts';
 import { ClassifierError } from './classifier.ts';
@@ -30,6 +24,8 @@ import { noteOutsideMedia } from './outside-media.ts';
 import { PhotoRejected, processPhoto, sha256Of } from './photo.ts';
 import type { PhotoOutput, ProcessedPhoto } from './photo.ts';
 import { familyOfContentType, sniffImage } from './sniff.ts';
+import { readChatOriginal } from './chat-original.ts';
+import type { ChatOriginal } from './chat-original.ts';
 
 // L-message-photo: J-media.process for a message photo (CTL-06, CTL-63, CTL-69, INV-41, D-488).
 // A photo ends `sent` with both derivatives or `blocked` with none; nothing about it ever reaches
@@ -57,8 +53,6 @@ type LoadedMessage = {
   max_bytes: number | null;
   content_type: string | null;
 };
-
-type Original = { uploadId: string; key: string; maxBytes: number; contentType: string };
 
 const c = alias(conversations, 'c');
 const s = alias(users, 's');
@@ -168,53 +162,20 @@ function outputNamed(photo: ProcessedPhoto, name: PhotoOutput['name']): PhotoOut
   return photo.outputs.find((output) => output.name === name) ?? null;
 }
 
-// Step 4: the object is there, small enough and of an allowed declared type (D-248).
-async function checkedOriginal(ctx: JobContext, message: LoadedMessage): Promise<Original | null> {
-  if (
-    message.upload_id === null ||
-    message.upload_key === null ||
-    message.max_bytes === null ||
-    message.content_type === null
-  ) {
-    return null;
-  }
-  const head = await headObject(ctx.storage.media, message.upload_key, ctx.signal);
-  if (
-    head === null ||
-    head.size > message.max_bytes ||
-    !PHOTO_CONTENT_TYPES.has(message.content_type) ||
-    head.contentType !== message.content_type
-  ) {
-    return null;
-  }
-  return {
-    uploadId: message.upload_id,
-    key: message.upload_key,
-    maxBytes: message.max_bytes,
-    contentType: message.content_type,
-  };
-}
-
-// Step 5 (CTL-06): the bytes, at most the upload's limit, and their magic number, before any decode.
-async function readOriginal(ctx: JobContext, original: Original): Promise<Uint8Array | null> {
-  let bytes: Uint8Array;
-  try {
-    bytes = await getObjectBytes(ctx.storage.media, original.key, original.maxBytes, ctx.signal);
-  } catch (error) {
-    if (error instanceof ObjectTooLargeError) {
-      return null;
-    }
-    throw error;
-  }
-  const declared = familyOfContentType(original.contentType);
-  if (declared === null || sniffImage(bytes.subarray(0, SNIFF_BYTES)) !== declared) {
-    return null;
-  }
-  await ctx.db.execute(
-    sql`update uploads set bytes = ${bytes.byteLength}, sha256 = ${sha256Of(bytes)}
-        where id = ${original.uploadId}::uuid`,
-  );
-  return bytes;
+// Steps 4 and 5 (CTL-06, D-248): the bytes, of an allowed declared type that their magic number bears
+// out, before any decode.
+export function readPhotoOriginal(
+  ctx: JobContext,
+  original: ChatOriginal,
+): Promise<Uint8Array | null> {
+  return readChatOriginal(ctx, original, (bytes) => {
+    const declared = familyOfContentType(original.contentType);
+    return (
+      PHOTO_CONTENT_TYPES.has(original.contentType) &&
+      declared !== null &&
+      sniffImage(bytes.subarray(0, SNIFF_BYTES)) === declared
+    );
+  });
 }
 
 // Step 10 (D-279, D-415 row 16): only the pass band continues. A classifier failure is retryable.
@@ -233,26 +194,24 @@ async function classifierPasses(ctx: JobContext, large: PhotoOutput): Promise<bo
   }
 }
 
-// Steps 4 to 11. Nothing reaches the bucket before every check has passed.
-async function screenAndDeliver(
+/** A photo that may be shown, with both of its derivatives. */
+export type ScreenedPhoto = { photo: ProcessedPhoto; large: PhotoOutput; small: PhotoOutput };
+
+/**
+ * Steps 6 to 10, the same for a photo in a direct message and in a room: `blocked` is shown to nobody,
+ * `known` is kept for a legal hold.
+ */
+export async function screenChatPhoto(
   ctx: JobContext,
-  message: LoadedMessage,
-): Promise<Outcome | 'unchanged'> {
-  const original = await checkedOriginal(ctx, message);
-  if (original === null) {
-    return blockMessage(ctx, message);
-  }
-  const bytes = await readOriginal(ctx, original);
-  if (bytes === null) {
-    return blockMessage(ctx, message);
-  }
+  bytes: Uint8Array,
+): Promise<ScreenedPhoto | 'blocked' | 'known'> {
   // Step 6 (D-353, PC-54): a message photo never waits in the admin queue.
   if (await isExactBlocked(ctx.db, sha256Of(bytes))) {
-    return blockMessage(ctx, message);
+    return 'blocked';
   }
   // Step 7, through the context so a test's matcher reaches it.
   if ((await ctx.knownMaterial(bytes)) === 'match') {
-    return holdKnownMaterial(ctx, message);
+    return 'known';
   }
   // Step 8 (D-250): the variant posts and messages share, in memory.
   let photo: ProcessedPhoto;
@@ -260,29 +219,98 @@ async function screenAndDeliver(
     photo = await processPhoto(bytes, 'post');
   } catch (error) {
     if (error instanceof PhotoRejected) {
-      return blockMessage(ctx, message);
+      return 'blocked';
     }
     throw error;
   }
   const large = outputNamed(photo, '1080.jpg');
-  if (large === null || outputNamed(photo, '320.jpg') === null) {
-    return blockMessage(ctx, message);
+  const small = outputNamed(photo, '320.jpg');
+  if (large === null || small === null) {
+    return 'blocked';
   }
   // Step 9 (D-353, CTL-69).
   if (await isNearBlocked(ctx.db, photo.dhash)) {
+    return 'blocked';
+  }
+  return (await classifierPasses(ctx, large)) ? { photo, large, small } : 'blocked';
+}
+
+// Steps 4 to 11. Nothing reaches the bucket before every check has passed.
+async function screenAndDeliver(
+  ctx: JobContext,
+  message: LoadedMessage,
+): Promise<Outcome | 'unchanged'> {
+  const {
+    upload_id: id,
+    upload_key: key,
+    max_bytes: maxBytes,
+    content_type: contentType,
+  } = message;
+  if (id === null || key === null || maxBytes === null || contentType === null) {
     return blockMessage(ctx, message);
   }
-  if (!(await classifierPasses(ctx, large))) {
+  const bytes = await readPhotoOriginal(ctx, { uploadId: id, key, maxBytes, contentType });
+  const screened = bytes === null ? 'blocked' : await screenChatPhoto(ctx, bytes);
+  if (screened === 'blocked') {
     return blockMessage(ctx, message);
+  }
+  if (screened === 'known') {
+    return holdKnownMaterial(ctx, message);
   }
   return deliverMessagePhoto(ctx, {
     messageId: message.id,
     conversationId: message.conversation_id,
     senderId: message.sender_id,
-    uploadId: original.uploadId,
-    uploadKey: original.key,
-    outputs: photo,
+    uploadId: id,
+    uploadKey: key,
+    outputs: screened.photo,
   });
+}
+
+/**
+ * Shows a waiting direct message whose photo, video or file may be seen, and tells both people. The
+ * caller holds the message's row. False when it was not waiting.
+ */
+export async function showDirectMessage(
+  ctx: JobContext,
+  tx: Tx,
+  input: {
+    messageId: string;
+    conversationId: string;
+    senderId: string;
+    otherId: string;
+    media: MessageMediaJson | null;
+  },
+): Promise<boolean> {
+  const { messageId, conversationId, senderId, otherId } = input;
+  const { delivered } = await markMessageDelivered(tx, messageId, input.media);
+  if (!delivered) {
+    return false;
+  }
+  // Row E-04: the other member hears of it only while the conversation is still visible to
+  // them (INV-31).
+  // index: conversations_pkey
+  const [state] = await tx.execute<{ status: string; visible: boolean }>(
+    sql`select ${c.status} as status, ${visibleConversation(otherId, c, s)} as visible
+      from ${conversations} ${c}
+      join ${users} ${s} on ${s.id} = ${senderId}::uuid
+      where ${c.id} = ${conversationId}::uuid`,
+    'objects',
+  );
+  await emitEvent(tx, messageEvent(senderId, conversationId, messageId));
+  if (state?.visible === true) {
+    await emitEvent(tx, messageEvent(otherId, conversationId, messageId));
+    await emitEvent(tx, { u: otherId, t: 'unread' });
+  }
+  // P-03 is applied when the push job runs; a request never pushes.
+  if (state?.status === 'active') {
+    await ctx.enqueue(
+      'notify.push',
+      { kind: 'message', messageId, recipientId: otherId, sessionIds: null },
+      { tx },
+    );
+  }
+  return true;
 }
 
 /** Step 11: writes the derivatives, then delivers under the row lock, or discards when the photo was removed meanwhile. */
@@ -350,34 +378,14 @@ export async function deliverMessagePhoto(
       if (locked.status !== 'processing') {
         return 'unchanged';
       }
-      const { delivered } = await markMessageDelivered(tx, messageId, media);
-      if (!delivered) {
-        return 'unchanged';
-      }
-      // Row E-04: the other member hears of it only while the conversation is still visible to
-      // them (INV-31).
-      // index: conversations_pkey
-      const [state] = await tx.execute<{ status: string; visible: boolean }>(
-        sql`select ${c.status} as status, ${visibleConversation(locked.other, c, s)} as visible
-          from ${conversations} ${c}
-          join ${users} ${s} on ${s.id} = ${senderId}::uuid
-          where ${c.id} = ${conversationId}::uuid`,
-        'objects',
-      );
-      await emitEvent(tx, messageEvent(senderId, conversationId, messageId));
-      if (state?.visible === true) {
-        await emitEvent(tx, messageEvent(locked.other, conversationId, messageId));
-        await emitEvent(tx, { u: locked.other, t: 'unread' });
-      }
-      // P-03 is applied when the push job runs; a request never pushes.
-      if (state?.status === 'active') {
-        await ctx.enqueue(
-          'notify.push',
-          { kind: 'message', messageId, recipientId: locked.other, sessionIds: null },
-          { tx },
-        );
-      }
-      return 'sent';
+      const shown = await showDirectMessage(ctx, tx, {
+        messageId,
+        conversationId,
+        senderId,
+        otherId: locked.other,
+        media,
+      });
+      return shown ? 'sent' : 'unchanged';
     },
   );
 

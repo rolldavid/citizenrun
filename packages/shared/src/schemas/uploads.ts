@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PHOTO_CONTENT_TYPES, VIDEO_CONTENT_TYPES } from '../constants/uploads.ts';
 import type { UploadContentType } from '../constants/uploads.ts';
+import { FILE_CONTENT_TYPES } from '../rooms/file-types.ts';
 import { InstantSchema } from './common.ts';
 
 /** Where and how a client sends one upload: the signed form or headers and the size limit (UploadTicket). */
@@ -20,9 +21,10 @@ export const UploadTicketSchema = z
 export type UploadTicket = z.infer<typeof UploadTicketSchema>;
 
 // The purpose enum gains each value in the release that adds it; until then the schema refuses it (L-upload-policy).
-const UPLOAD_PURPOSES = ['avatar', 'post', 'message', 'person_photo'] as const;
+const UPLOAD_PURPOSES = ['avatar', 'post', 'message', 'person_photo', 'chat'] as const;
 
-type UploadKind = 'photo' | 'video';
+const UPLOAD_KINDS = ['photo', 'video', 'file'] as const;
+type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 // The kinds each purpose allows (L-upload-policy).
 const PURPOSE_KINDS: Readonly<Record<(typeof UPLOAD_PURPOSES)[number], readonly UploadKind[]>> = {
@@ -30,20 +32,25 @@ const PURPOSE_KINDS: Readonly<Record<(typeof UPLOAD_PURPOSES)[number], readonly 
   post: ['photo', 'video'],
   message: ['photo'],
   person_photo: ['photo'],
+  chat: ['photo', 'video', 'file'],
 };
 
-const PHOTO_TYPES: ReadonlySet<UploadContentType> = new Set(PHOTO_CONTENT_TYPES);
+const KIND_TYPES: Readonly<Record<UploadKind, ReadonlySet<UploadContentType>>> = {
+  photo: new Set(PHOTO_CONTENT_TYPES),
+  video: new Set(VIDEO_CONTENT_TYPES),
+  file: new Set(FILE_CONTENT_TYPES),
+};
 
 /** The body of `POST /v1/uploads` (E-UPL-01); unknown keys are dropped. */
 export const CreateUploadBodySchema = z
   .object({
-    kind: z.enum(['photo', 'video']),
+    kind: z.enum(UPLOAD_KINDS),
     purpose: z.enum(UPLOAD_PURPOSES),
-    contentType: z.enum([...PHOTO_CONTENT_TYPES, ...VIDEO_CONTENT_TYPES]),
+    contentType: z.enum([...PHOTO_CONTENT_TYPES, ...VIDEO_CONTENT_TYPES, ...FILE_CONTENT_TYPES]),
     size: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   })
   .superRefine((body, ctx) => {
-    if ((body.kind === 'photo') !== PHOTO_TYPES.has(body.contentType)) {
+    if (!KIND_TYPES[body.kind].has(body.contentType)) {
       ctx.addIssue({
         code: 'custom',
         path: ['contentType'],

@@ -84,6 +84,7 @@ export const messages = {
     failed: 'Not uploaded. Remove it and choose again.',
     remove: 'Remove photo',
     removeShared: 'Remove shared item',
+    olderBuild: 'Sent a video or a file. Update the app to open it.',
   },
   delete: {
     title: 'Delete this conversation?',

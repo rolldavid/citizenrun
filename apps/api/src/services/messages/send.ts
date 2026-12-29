@@ -34,6 +34,7 @@ import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import { attachUpload, attachmentKindsNow, takeUpload } from '../rooms/attachments.ts';
 import type { StartCounts } from './queries.ts';
 import { helpGateOf, helpThreadFacts, requestCounts } from './queries.ts';
 import { buildMessageViews, loadConversationForViewer } from './read.ts';
@@ -55,6 +56,8 @@ export type NormalisedMessage = {
   id: string;
   body: string | null;
   uploadKey: string | null;
+  /** A video or a file, instead of `uploadKey`. */
+  attachment?: { uploadId: string; fileName: string | undefined } | null;
   shared: { type: SharedType; id: string } | null;
 };
 
@@ -65,6 +68,10 @@ export function normaliseMessageInput(input: MessageInput): NormalisedMessage {
     // The schema refused a body that fails normalisation; a throw here is a fault (500).
     body: input.body === undefined ? null : normalizeMessageBody(input.body),
     uploadKey: input.uploadKey ?? null,
+    attachment:
+      input.attachmentUploadId === undefined
+        ? null
+        : { uploadId: input.attachmentUploadId, fileName: input.fileName },
     shared: input.shared === undefined ? null : { type: input.shared.type, id: input.shared.id },
   };
 }
@@ -309,7 +316,7 @@ export async function runSendCore(
   },
 ): Promise<{ status: 'processing' | 'sent' | 'hidden' }> {
   const { viewer, conversationId, otherId, plan, message, now } = input;
-  const { id, body, uploadKey, shared } = message;
+  const { id, body, uploadKey, attachment = null, shared } = message;
   const viewerId = viewer.userId;
   const c = sql`${conversationId}::uuid`;
 
@@ -323,7 +330,7 @@ export async function runSendCore(
   const content = decideContent({
     resulting: plan.resulting,
     hasBody: body !== null,
-    hasPhoto: uploadKey !== null,
+    hasPhoto: uploadKey !== null || attachment !== null,
     hasShared: shared !== null,
     bodyHasLink,
     senderIsNew: isNewAccount(viewer.createdAt, now),
@@ -336,6 +343,16 @@ export async function runSendCore(
 
   // 2. The photo.
   const uploadId = uploadKey === null ? null : await consumeUpload(tx, viewerId, uploadKey);
+  const taken =
+    attachment === null
+      ? null
+      : await takeUpload(tx, {
+          senderId: viewerId,
+          ...attachment,
+          // A photo between two people goes with `uploadKey`.
+          kinds: (await attachmentKindsNow(deps)).filter((kind) => kind !== 'photo'),
+          now,
+        });
 
   // 3. The shared item.
   if (shared !== null && !(await sharedItemAvailable(tx, viewerId, shared))) {
@@ -366,14 +383,27 @@ export async function runSendCore(
     conversationId,
     senderId: viewerId,
     body,
-    uploadId,
-    mediaKey: uploadId === null ? null : messageMediaKeys(conversationId, id).full,
+    uploadId: taken?.id ?? uploadId,
+    mediaKey:
+      taken !== null
+        ? taken.keys.object
+        : uploadId === null
+          ? null
+          : messageMediaKeys(conversationId, id).full,
     sharedType: shared?.type ?? null,
     sharedId: shared?.id ?? null,
     status,
   });
   if (!inserted.inserted) {
     throw new ConcurrentRepeatError();
+  }
+  if (taken !== null) {
+    await attachUpload(deps, tx, {
+      upload: taken,
+      message: { messageId: id },
+      held: false,
+      now,
+    });
   }
 
   // 6. The sender's own read marker.

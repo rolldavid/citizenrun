@@ -11,5 +11,7 @@ export interface RoomMessageInput {
   body?: string;
   replyToId?: string;
   uploadId?: string;
+  /** @maxLength 1000 */
+  fileName?: string;
   shared?: RoomMessageInputShared;
 }

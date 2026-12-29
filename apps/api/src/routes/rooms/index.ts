@@ -8,6 +8,10 @@ import { roomGateOf } from '../../services/rooms/gate.ts';
 import { roomOfInvitation } from '../../services/rooms/groups.ts';
 import { roomOfMessage } from '../../services/rooms/messages.ts';
 import { acceptInvitationHandler, acceptInvitationRoute } from './accept-invitation.ts';
+import {
+  createAttachmentLinksHandler,
+  createAttachmentLinksRoute,
+} from './create-attachment-links.ts';
 import { createGroupHandler, createGroupRoute } from './create-group.ts';
 import { declineInvitationHandler, declineInvitationRoute } from './decline-invitation.ts';
 import { getChatsUnreadHandler, getChatsUnreadRoute } from './get-chats-unread.ts';
@@ -79,6 +83,7 @@ export function registerRoomRoutes(
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
   add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);
+  add(createAttachmentLinksRoute, createAttachmentLinksHandler(deps), byViewer);
   add(createGroupRoute, createGroupHandler(deps), byViewer);
   add(declineInvitationRoute, declineInvitationHandler(deps), byInvitation);
   add(getChatsUnreadRoute, getChatsUnreadHandler(deps), byViewer);

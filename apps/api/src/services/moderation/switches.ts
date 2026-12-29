@@ -7,7 +7,12 @@ import type { Deps } from '../../deps.ts';
 // AppFlagMissingError propagates as a 500.
 
 export type GatedSwitch =
-  'signups_open' | 'posting_open' | 'uploads_open' | 'web_video_open' | 'shares_open';
+  | 'signups_open'
+  | 'posting_open'
+  | 'uploads_open'
+  | 'web_video_open'
+  | 'shares_open'
+  | 'room_files_open';
 
 /** Throws ApiError(code) when the app_flags row is off; reads only through the server flag helper (30-second cache). */
 export async function requireSwitch(

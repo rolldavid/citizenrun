@@ -5,11 +5,13 @@ import {
   emitRoomChange,
   findSentRoomMessage,
   insertRoomMessage,
+  insertWaitingRoomMessage,
   lockRoom,
   people,
   readWriteFacts,
   selectRoomExcerpts,
   selectRoomMessage,
+  tellMessage,
 } from '@citizenrun/db';
 import type { Db, WriteFacts } from '@citizenrun/db';
 import {
@@ -24,11 +26,11 @@ import {
 import type { RoomMessageInput, RoomMessageView, SendState } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { flagsOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
 import { roomTransaction } from './enter.ts';
-import { tellMessage } from './events.ts';
 import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
 import type { OpenedRoom, RoomStanding } from './member.ts';
 import { buildRoomMessageViews } from './views.ts';
@@ -110,14 +112,17 @@ async function judge(
   deps: Deps,
   opened: OpenedRoom,
   sender: Sender,
-  message: { body: string | null; replyToId: string | null; shared: RoomMessageInput['shared'] },
+  message: Pick<RoomMessageInput, 'shared' | 'uploadId'> & {
+    body: string | null;
+    replyToId: string | null;
+  },
   now: Date,
 ): Promise<'sent' | 'held'> {
   const { facts } = opened;
-  const { body, replyToId, shared } = message;
+  const { body, replyToId, shared, uploadId } = message;
   const discussion = facts.kind === 'discussion';
   if (discussion && isNewAccount(sender.createdAt, now)) {
-    if (body !== null && containsLink(body)) {
+    if (uploadId !== undefined || (body !== null && containsLink(body))) {
       throw new ApiError('account_too_new');
     }
     const written = await countDiscussionMessages(deps.db, {
@@ -180,7 +185,7 @@ export async function sendRoomMessage(
   const viewerId = sender.userId;
   const opened = await openAsMember(deps, { viewerId, id: input.id, now });
   const roomId = opened.id;
-  const { sendKey, epoch, shared } = message;
+  const { sendKey, epoch, shared, uploadId } = message;
   const body = message.body === undefined ? null : normalizeMessageBody(message.body);
   const replyToId = message.replyToId ?? null;
   const content = {
@@ -190,6 +195,7 @@ export async function sendRoomMessage(
     body,
     replyToId,
     shared: shared ?? null,
+    uploadId: uploadId ?? null,
   };
   const answerStored = async (stored: { id: string; same: boolean }) => {
     if (!stored.same) {
@@ -208,10 +214,8 @@ export async function sendRoomMessage(
   }
   const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
   requireMayWrite(opened.facts, opened.standing, sendsOpen, epoch, now);
-  if (message.uploadId !== undefined) {
-    throw new ApiError('attachment_not_allowed');
-  }
-  const status = await judge(deps, opened, sender, { body, replyToId, shared }, now);
+  const status = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+  const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
 
   const id = newId();
   let repeated: { id: string; same: boolean } | null;
@@ -226,10 +230,34 @@ export async function sendRoomMessage(
       }
       const facts = await readWriteFacts(tx, { roomId, userId: viewerId, now });
       requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
+      if (uploadId !== undefined) {
+        const { fileName } = message;
+        const upload = await takeUpload(tx, {
+          senderId: viewerId,
+          uploadId,
+          fileName,
+          kinds,
+          now,
+        });
+        // The name of a file is read by the others as the text is.
+        const nameHeld =
+          facts.kind === 'discussion' &&
+          upload.name !== null &&
+          matchKeywordLists(upload.name) !== null;
+        // It gets its place, and the others hear of it, once what it carries has been looked at.
+        await insertWaitingRoomMessage(tx, { ...content, id, epoch, now });
+        await attachUpload(deps, tx, {
+          upload,
+          message: { roomMessageId: id },
+          held: status === 'held' || nameHeld,
+          now,
+        });
+        return null;
+      }
       await insertRoomMessage(tx, { ...content, id, epoch, status, now });
       await emitRoomChange(tx, roomId);
       if (status === 'sent') {
-        await tellMessage(deps, tx, {
+        await tellMessage(enqueueOf(deps), tx, {
           roomId,
           messageId: id,
           kind: facts.kind,
