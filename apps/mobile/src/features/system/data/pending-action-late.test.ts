@@ -37,7 +37,7 @@ vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerMo
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 
 /** The file that carries a press out: it does not come, and then it does. */
-function performFile(): unknown {
+function performFile(): object {
   code.asked += 1;
   if (code.missing) throw new Error('Loading module failed.');
   return {
