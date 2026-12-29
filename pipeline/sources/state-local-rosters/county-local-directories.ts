@@ -51,6 +51,7 @@ import { readIdOrLocalDirectory } from './id-or-local-directories.ts';
 import { readWyBudgetForms } from './wy-budget-forms.ts';
 import { readWyCountyDirectory } from './wy-county-directories.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
+import { readCountyCellBook } from './county-cell-books.ts';
 import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import { readMoLocalDirectory } from './mo-local-directories.ts';
@@ -6021,6 +6022,10 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'oh_county_book') {
     return readOhCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'cell_book') {
+    return readCountyCellBook(ctx, entry);
   }
 
   if (entry.shape === 'midwest_local_book') {
