@@ -29,6 +29,8 @@ ENV EXPO_PUBLIC_PLAY_STORE_URL=$EXPO_PUBLIC_PLAY_STORE_URL
 ARG APP_ENV=production
 RUN APP_VARIANT="$APP_ENV" pnpm build:web
 RUN pnpm build:api
+# Compresses the web export once, beside the server's bundle, and stops the build when a chunk is missing.
+RUN pnpm --filter @citizenrun/api run pack:web
 
 # Production dependencies of the API only (the native externals resolve from here).
 FROM fetch AS prod-deps
