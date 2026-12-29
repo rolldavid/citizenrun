@@ -29,6 +29,18 @@ export const auth = {
   methods: {
     title: 'Sign up or sign in',
     body: 'New here or coming back, start here.',
+    chatTitle: 'Sign in to chat',
+    reason: {
+      campaigns:
+        'Sign in to see your campaigns. Only you can see the offices and people you follow.',
+      chats: 'Sign in to see your chats.',
+      activity: 'Sign in to see your activity.',
+      profile: 'Sign in to see your profile.',
+      settings: 'Sign in to see your settings.',
+      discussion: 'Anyone signed in can join this discussion.',
+      discuss:
+        'Anyone signed in can join. Other members will see your name when you send a message.',
+    },
     documentTitle: 'Sign up or sign in',
     or: 'or',
     email: 'Continue with email',

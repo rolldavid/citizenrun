@@ -1,4 +1,4 @@
-import { STATE_CODES, StartEmailSignInBodySchema } from '@citizenrun/shared';
+import { START_PATH, STATE_CODES, StartEmailSignInBodySchema } from '@citizenrun/shared';
 import type { SessionInfo, SignupDetails } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -11,6 +11,7 @@ import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
+import { storage } from '@/platform/storage';
 
 import { startSession } from '../data/session-start';
 import {
@@ -26,6 +27,7 @@ import type { EmailCodeEvent } from './email-code.machine';
 import { INITIAL_SIGN_IN_STATE, isSigningUp, signInReducer } from './sign-in.machine';
 import type { PendingCredential, SignInEvent } from './sign-in.machine';
 import type { SignInViewModel } from './sign-in.types';
+import { signInReasonOf } from './sign-in-reason';
 import { buildSignupDetails } from './signup-details';
 import { useProviders } from './use-providers';
 
@@ -109,7 +111,13 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   // Read once, as the screen opens: the prompt that asked has already offered every way in.
   const [chosenMethod] = useState(chosenSignUpMethod);
   useEffect(forgetSignUpMethod, []);
-  const [canLeave] = useState(canGoBack);
+  // Read once too: the press is taken by whoever finishes it, and the words stay as they were.
+  const [reason] = useState(() =>
+    signInReasonOf(input.next, storage.get('action.pending')?.action.kind ?? null),
+  );
+  const [hasPageBehind] = useState(canGoBack);
+  // Whoever was sent here from a private address has a way on without an account.
+  const canLeave = hasPageBehind || reason !== null;
   const offline = !useIsOnline();
   const client = useQueryClient();
   const inFlight = useRef(false);
@@ -304,7 +312,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
       return;
     }
     if (state.stage === 'methods') {
-      goBack('/');
+      goBack(START_PATH);
       return;
     }
     dispatch({ type: 'back' });
@@ -314,6 +322,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const hidesApple = hidesAppleSignIn(buildVariants);
   return {
     stage: state.stage,
+    reason,
     signingUp: isSigningUp(state),
     chosenMethod,
     providersBusy: state.providersBusy,
