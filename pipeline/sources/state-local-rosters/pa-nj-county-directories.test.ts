@@ -116,30 +116,30 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const entry = entryFor('pa-lycoming-constables');
     const pages = [
       [
-        [{ str: 'Elected Offices - Constables', x: 108, y: 700 }],
+        [{ str: 'Elected Offices - Constables', x: 108, y: 700, width: 10 }],
         [
-          { str: 'Anthony Township', x: 46, y: 660 },
-          { str: 'Vacant', x: 184, y: 660 },
-          { str: 'Elected Term Expires', x: 246, y: 660 },
-          { str: '12/31/2027', x: 333, y: 660 },
+          { str: 'Anthony Township', x: 46, y: 660, width: 10 },
+          { str: 'Vacant', x: 184, y: 660, width: 10 },
+          { str: 'Elected Term Expires', x: 246, y: 660, width: 10 },
+          { str: '12/31/2027', x: 333, y: 660, width: 10 },
         ],
-        [{ str: 'Bastress Township', x: 46, y: 640 }],
+        [{ str: 'Bastress Township', x: 46, y: 640, width: 10 }],
         [
-          { str: 'Elected', x: 184, y: 630 },
-          { str: 'Elected Term Expires', x: 246, y: 630 },
-          { str: '12/31/2027', x: 333, y: 630 },
+          { str: 'Elected', x: 184, y: 630, width: 10 },
+          { str: 'Elected Term Expires', x: 246, y: 630, width: 10 },
+          { str: '12/31/2027', x: 333, y: 630, width: 10 },
         ],
-        [{ str: 'Eric E. Palski', x: 46, y: 620 }],
+        [{ str: 'Eric E. Palski', x: 46, y: 620, width: 10 }],
         [
-          { str: 'Clinton Township', x: 46, y: 600 },
-          { str: 'Elected Term Expires', x: 246, y: 600 },
-          { str: '12/31/2027', x: 333, y: 600 },
+          { str: 'Clinton Township', x: 46, y: 600, width: 10 },
+          { str: 'Elected Term Expires', x: 246, y: 600, width: 10 },
+          { str: '12/31/2027', x: 333, y: 600, width: 10 },
         ],
-        [{ str: 'Appointed', x: 178, y: 590 }],
+        [{ str: 'Appointed', x: 178, y: 590, width: 10 }],
         [
-          { str: 'Brad W. Wright', x: 46, y: 580 },
-          { str: 'Appointment Expires', x: 246, y: 580 },
-          { str: '12/31/2027', x: 333, y: 580 },
+          { str: 'Brad W. Wright', x: 46, y: 580, width: 10 },
+          { str: 'Appointment Expires', x: 246, y: 580, width: 10 },
+          { str: '12/31/2027', x: 333, y: 580, width: 10 },
         ],
       ],
     ];
@@ -221,36 +221,36 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const entry = entryFor('pa-erie-local-directory');
     const pages = [
       [
-        [{ str: 'SCHOOL DIRECTORS', x: 227, y: 740 }],
-        [{ str: 'ERIE SCHOOL DISTRICT', x: 228, y: 720 }],
-        [{ str: 'City of Erie', x: 277, y: 700 }],
+        [{ str: 'SCHOOL DIRECTORS', x: 227, y: 740, width: 10 }],
+        [{ str: 'ERIE SCHOOL DISTRICT', x: 228, y: 720, width: 10 }],
+        [{ str: 'City of Erie', x: 277, y: 700, width: 10 }],
         [
-          { str: '(D) Jay Breneman', x: 18, y: 680 },
-          { str: '2025', x: 522, y: 680 },
+          { str: '(D) Jay Breneman', x: 18, y: 680, width: 10 },
+          { str: '2025', x: 522, y: 680, width: 10 },
         ],
         [
-          { str: '(D) John C. Harkins', x: 18, y: 660 },
-          { str: '2027', x: 522, y: 660 },
+          { str: '(D) John C. Harkins', x: 18, y: 660, width: 10 },
+          { str: '2027', x: 522, y: 660, width: 10 },
         ],
-        [{ str: 'CORRY AREA SCHOOL DISTRICT', x: 201, y: 630 }],
+        [{ str: 'CORRY AREA SCHOOL DISTRICT', x: 201, y: 630, width: 10 }],
         [
-          { str: '(R) Justin Amy', x: 18, y: 610 },
-          { str: '2027', x: 522, y: 610 },
+          { str: '(R) Justin Amy', x: 18, y: 610, width: 10 },
+          { str: '2027', x: 522, y: 610, width: 10 },
         ],
-        [{ str: 'CONSTABLES Election Year - 2027', x: 180, y: 560 }],
-        [{ str: 'BOROUGHS', x: 18, y: 540 }],
+        [{ str: 'CONSTABLES Election Year - 2027', x: 180, y: 560, width: 10 }],
+        [{ str: 'BOROUGHS', x: 18, y: 540, width: 10 }],
         [
-          { str: 'North East', x: 18, y: 520 },
-          { str: '(R) Gregory Horanic', x: 126, y: 520 },
+          { str: 'North East', x: 18, y: 520, width: 10 },
+          { str: '(R) Gregory Horanic', x: 126, y: 520, width: 10 },
         ],
-        [{ str: 'TOWNSHIPS', x: 18, y: 500 }],
+        [{ str: 'TOWNSHIPS', x: 18, y: 500, width: 10 }],
         [
-          { str: 'North East', x: 18, y: 480 },
-          { str: '(R) Richard Gates', x: 126, y: 480 },
+          { str: 'North East', x: 18, y: 480, width: 10 },
+          { str: '(R) Richard Gates', x: 126, y: 480, width: 10 },
         ],
         [
-          { str: 'Amity', x: 21, y: 460 },
-          { str: 'Vacant', x: 126, y: 460 },
+          { str: 'Amity', x: 21, y: 460, width: 10 },
+          { str: 'Vacant', x: 126, y: 460, width: 10 },
         ],
       ],
     ];
@@ -282,31 +282,31 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const beaver = parsePaBeaverDirectoryPages(
       [
         [
-          [{ str: 'City of Aliquippa', x: 128, y: 700 }],
-          [{ str: 'School District: Aliquippa', x: 148, y: 680 }],
-          [{ str: 'Mayor/Council President:', x: 36, y: 660 }],
+          [{ str: 'City of Aliquippa', x: 128, y: 700, width: 10 }],
+          [{ str: 'School District: Aliquippa', x: 148, y: 680, width: 10 }],
+          [{ str: 'Mayor/Council President:', x: 36, y: 660, width: 10 }],
           [
-            { str: 'Dwan Walker', x: 36, y: 645 },
-            { str: '123 Main St', x: 144, y: 645 },
-            { str: '724-555-0100', x: 250, y: 645 },
-            { str: 'D', x: 303, y: 645 },
-            { str: '2027', x: 336, y: 645 },
+            { str: 'Dwan Walker', x: 36, y: 645, width: 10 },
+            { str: '123 Main St', x: 144, y: 645, width: 10 },
+            { str: '724-555-0100', x: 250, y: 645, width: 10 },
+            { str: 'D', x: 303, y: 645, width: 10 },
+            { str: '2027', x: 336, y: 645, width: 10 },
           ],
-          [{ str: 'Solicitor:', x: 36, y: 625 }],
+          [{ str: 'Solicitor:', x: 36, y: 625, width: 10 }],
           [
-            { str: 'Myron Sainovich', x: 36, y: 610 },
-            { str: 'Appt.', x: 296, y: 610 },
+            { str: 'Myron Sainovich', x: 36, y: 610, width: 10 },
+            { str: 'Appt.', x: 296, y: 610, width: 10 },
           ],
-          [{ str: 'Constables:', x: 36, y: 590 }],
+          [{ str: 'Constables:', x: 36, y: 590, width: 10 }],
           [
-            { str: 'First Ward: Eric Laughlin', x: 36, y: 575 },
-            { str: '200 Oak Rd', x: 144, y: 575 },
-            { str: 'R', x: 303, y: 575 },
-            { str: '2027', x: 336, y: 575 },
+            { str: 'First Ward: Eric Laughlin', x: 36, y: 575, width: 10 },
+            { str: '200 Oak Rd', x: 144, y: 575, width: 10 },
+            { str: 'R', x: 303, y: 575, width: 10 },
+            { str: '2027', x: 336, y: 575, width: 10 },
           ],
           [
-            { str: 'Second Ward: Vacancy', x: 36, y: 560 },
-            { str: '2027', x: 336, y: 560 },
+            { str: 'Second Ward: Vacancy', x: 36, y: 560, width: 10 },
+            { str: '2027', x: 336, y: 560, width: 10 },
           ],
         ],
       ],
@@ -323,10 +323,10 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const centre = parsePaCentreDirectoryPages(
       [
         [
-          [{ str: 'BELLEFONTE BOROUGH COUNCIL', x: 76, y: 700 }],
+          [{ str: 'BELLEFONTE BOROUGH COUNCIL', x: 76, y: 700, width: 10 }],
           [
-            { str: 'John Purnell, Jr., Constable', x: 76, y: 680 },
-            { str: '100 High St, Bellefonte, PA 16823', x: 220, y: 680 },
+            { str: 'John Purnell, Jr., Constable', x: 76, y: 680, width: 10 },
+            { str: '100 High St, Bellefonte, PA 16823', x: 220, y: 680, width: 10 },
           ],
         ],
       ],
@@ -342,18 +342,18 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const pike = parsePaPikeDirectoryPages(
       [
         [
-          [{ str: 'BLOOMING GROVE TOWNSHIP', x: 221, y: 700 }],
-          [{ str: 'CONSTABLE', x: 272, y: 680 }],
+          [{ str: 'BLOOMING GROVE TOWNSHIP', x: 221, y: 700, width: 10 }],
+          [{ str: 'CONSTABLE', x: 272, y: 680, width: 10 }],
           [
-            { str: 'Morgan Taylor', x: 77, y: 660 },
-            { str: '123 Main St', x: 223, y: 660 },
-            { str: '2021', x: 366, y: 660 },
-            { str: '12/31/27', x: 440, y: 660 },
+            { str: 'Morgan Taylor', x: 77, y: 660, width: 10 },
+            { str: '123 Main St', x: 223, y: 660, width: 10 },
+            { str: '2021', x: 366, y: 660, width: 10 },
+            { str: '12/31/27', x: 440, y: 660, width: 10 },
           ],
-          [{ str: 'HISTORIAN', x: 274, y: 640 }],
+          [{ str: 'HISTORIAN', x: 274, y: 640, width: 10 }],
           [
-            { str: 'Jane Historian', x: 77, y: 620 },
-            { str: '12/31/27', x: 440, y: 620 },
+            { str: 'Jane Historian', x: 77, y: 620, width: 10 },
+            { str: '12/31/27', x: 440, y: 620, width: 10 },
           ],
         ],
       ],
@@ -369,9 +369,16 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const lebanon = parsePaLebanonDirectoryPages(
       [
         [
-          [{ str: 'HEIDELBERG TOWNSHIP', x: 233, y: 700 }],
-          [{ str: 'Constable:', x: 72, y: 680 }],
-          [{ str: 'David Kneller…………………….....100 Main St, Newmanstown, PA 17073', x: 72, y: 660 }],
+          [{ str: 'HEIDELBERG TOWNSHIP', x: 233, y: 700, width: 10 }],
+          [{ str: 'Constable:', x: 72, y: 680, width: 10 }],
+          [
+            {
+              str: 'David Kneller…………………….....100 Main St, Newmanstown, PA 17073',
+              x: 72,
+              y: 660,
+              width: 10,
+            },
+          ],
           [
             {
               str: 'Bryan D. Destefano * *(Elected in 2021, but never sworn in by District Magistrate)',
@@ -393,16 +400,16 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const juniata = parsePaJuniataDirectoryPages(
       [
         [
-          [{ str: 'Delaware Township', x: 216, y: 700 }],
+          [{ str: 'Delaware Township', x: 216, y: 700, width: 10 }],
           [
-            { str: 'Constable', x: 65, y: 680 },
-            { str: 'Title', x: 173, y: 680 },
-            { str: 'Address', x: 251, y: 680 },
+            { str: 'Constable', x: 65, y: 680, width: 10 },
+            { str: 'Title', x: 173, y: 680, width: 10 },
+            { str: 'Address', x: 251, y: 680, width: 10 },
           ],
           [
-            { str: 'Jordan Lehman', x: 65, y: 660 },
-            { str: 'Constable', x: 170, y: 660 },
-            { str: '123 Main St, Mifflintown, PA 17059', x: 251, y: 660 },
+            { str: 'Jordan Lehman', x: 65, y: 660, width: 10 },
+            { str: 'Constable', x: 170, y: 660, width: 10 },
+            { str: '123 Main St, Mifflintown, PA 17059', x: 251, y: 660, width: 10 },
           ],
         ],
       ],
@@ -418,10 +425,10 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const snyder = parsePaSnyderDirectoryPages(
       [
         [
-          [{ str: 'SELINSGROVE BOROUGH', x: 72, y: 700 }],
-          [{ str: 'Constable:', x: 331, y: 680 }],
-          [{ str: 'Selinsgrove #1 - VACANT', x: 331, y: 660 }],
-          [{ str: 'Selinsgrove #2 – Jeffrey Paul Ranck', x: 331, y: 640 }],
+          [{ str: 'SELINSGROVE BOROUGH', x: 72, y: 700, width: 10 }],
+          [{ str: 'Constable:', x: 331, y: 680, width: 10 }],
+          [{ str: 'Selinsgrove #1 - VACANT', x: 331, y: 660, width: 10 }],
+          [{ str: 'Selinsgrove #2 – Jeffrey Paul Ranck', x: 331, y: 640, width: 10 }],
         ],
       ],
       entryFor('pa-snyder-local-directory'),
@@ -436,19 +443,19 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const armstrong = parsePaArmstrongDirectoryPages(
       [
         [
-          [{ str: '%XUUHOO 7RZQVKLS', x: 262, y: 700 }],
-          [{ str: 'Board of Supervisors', x: 38, y: 680 }],
+          [{ str: '%XUUHOO 7RZQVKLS', x: 262, y: 700, width: 10 }],
+          [{ str: 'Board of Supervisors', x: 38, y: 680, width: 10 }],
           [
-            { str: 'Barry L. Constable (Chair)', x: 40, y: 660 },
-            { str: '100 Oak Rd', x: 181, y: 660 },
-            { str: '2028', x: 469, y: 660 },
+            { str: 'Barry L. Constable (Chair)', x: 40, y: 660, width: 10 },
+            { str: '100 Oak Rd', x: 181, y: 660, width: 10 },
+            { str: '2028', x: 469, y: 660, width: 10 },
           ],
-          [{ str: 'Leechburg Borough', x: 248, y: 620 }],
-          [{ str: 'Constable', x: 41, y: 600 }],
+          [{ str: 'Leechburg Borough', x: 248, y: 620, width: 10 }],
+          [{ str: 'Constable', x: 41, y: 600, width: 10 }],
           [
-            { str: 'John Foster', x: 40, y: 580 },
-            { str: '200 Elm St', x: 181, y: 580 },
-            { str: '2027', x: 469, y: 580 },
+            { str: 'John Foster', x: 40, y: 580, width: 10 },
+            { str: '200 Elm St', x: 181, y: 580, width: 10 },
+            { str: '2027', x: 469, y: 580, width: 10 },
           ],
         ],
       ],
@@ -468,9 +475,9 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
       [
         [
           [
-            { str: 'BRAINTRIM TOWNSHIP', x: 46, y: 700 },
-            { str: 'CAROLE L. DAVIS', x: 229, y: 700 },
-            { str: '570-555-0100', x: 398, y: 700 },
+            { str: 'BRAINTRIM TOWNSHIP', x: 46, y: 700, width: 10 },
+            { str: 'CAROLE L. DAVIS', x: 229, y: 700, width: 10 },
+            { str: '570-555-0100', x: 398, y: 700, width: 10 },
           ],
         ],
       ],
@@ -512,43 +519,43 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const beaverMultiPage = parsePaBeaverDirectoryPages(
       [
         [
-          [{ str: 'Fallston Borough', x: 128, y: 700 }],
-          [{ str: 'Council:', x: 36, y: 680 }],
+          [{ str: 'Fallston Borough', x: 128, y: 700, width: 10 }],
+          [{ str: 'Council:', x: 36, y: 680, width: 10 }],
           [
-            { str: 'Alex Mercer', x: 36, y: 665 },
-            { str: 'R', x: 303, y: 665 },
-            { str: '2027', x: 336, y: 665 },
+            { str: 'Alex Mercer', x: 36, y: 665, width: 10 },
+            { str: 'R', x: 303, y: 665, width: 10 },
+            { str: '2027', x: 336, y: 665, width: 10 },
           ],
           // Stray Supervisors section inside a borough must be refused.
-          [{ str: 'Supervisors:', x: 36, y: 645 }],
+          [{ str: 'Supervisors:', x: 36, y: 645, width: 10 }],
           [
-            { str: 'Wrong Board', x: 36, y: 630 },
-            { str: 'R', x: 303, y: 630 },
-            { str: '2027', x: 336, y: 630 },
+            { str: 'Wrong Board', x: 36, y: 630, width: 10 },
+            { str: 'R', x: 303, y: 630, width: 10 },
+            { str: '2027', x: 336, y: 630, width: 10 },
           ],
-          [{ str: 'Franklin Township u', x: 128, y: 600 }],
-          [{ str: 'Supervisors:', x: 36, y: 580 }],
+          [{ str: 'Franklin Township u', x: 128, y: 600, width: 10 }],
+          [{ str: 'Supervisors:', x: 36, y: 580, width: 10 }],
           [
-            { str: 'Jordan Brooks', x: 36, y: 565 },
-            { str: 'R', x: 303, y: 565 },
-            { str: '2029', x: 336, y: 565 },
+            { str: 'Jordan Brooks', x: 36, y: 565, width: 10 },
+            { str: 'R', x: 303, y: 565, width: 10 },
+            { str: '2029', x: 336, y: 565, width: 10 },
           ],
         ],
         [
           // Page break closes Franklin Township even if an unparsed line appears before the next heading.
-          [{ str: 'Supervisors:', x: 36, y: 700 }],
+          [{ str: 'Supervisors:', x: 36, y: 700, width: 10 }],
           [
-            { str: 'Orphaned Line', x: 36, y: 685 },
-            { str: 'R', x: 303, y: 685 },
-            { str: '2029', x: 336, y: 685 },
+            { str: 'Orphaned Line', x: 36, y: 685, width: 10 },
+            { str: 'R', x: 303, y: 685, width: 10 },
+            { str: '2029', x: 336, y: 685, width: 10 },
           ],
-          [{ str: 'New Sewickley', x: 128, y: 650 }],
-          [{ str: 'Township', x: 128, y: 635 }],
-          [{ str: 'Supervisors:', x: 36, y: 615 }],
+          [{ str: 'New Sewickley', x: 128, y: 650, width: 10 }],
+          [{ str: 'Township', x: 128, y: 635, width: 10 }],
+          [{ str: 'Supervisors:', x: 36, y: 615, width: 10 }],
           [
-            { str: 'Casey Parker', x: 36, y: 600 },
-            { str: 'R', x: 303, y: 600 },
-            { str: '2029', x: 336, y: 600 },
+            { str: 'Casey Parker', x: 36, y: 600, width: 10 },
+            { str: 'R', x: 303, y: 600, width: 10 },
+            { str: '2029', x: 336, y: 600, width: 10 },
           ],
         ],
       ],
@@ -570,24 +577,24 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const lebanonFixed = parsePaLebanonDirectoryPages(
       [
         [
-          [{ str: 'CLEONA BOROUGH', x: 233, y: 720 }],
-          [{ str: 'Borough Council:', x: 72, y: 700 }],
-          [{ str: 'Taylor Reed (Finance)', x: 72, y: 685 }],
-          [{ str: 'Morgan Vance (Streets)', x: 72, y: 670 }],
-          [{ str: 'Robin Ellis (V.C.)', x: 72, y: 655 }],
-          [{ str: 'Jamie Carter (President)', x: 72, y: 640 }],
-          [{ str: 'Tax Collector:', x: 72, y: 620 }],
-          [{ str: 'Lebanon Co. Treasurer', x: 72, y: 605 }],
-          [{ str: 'Constable:', x: 72, y: 585 }],
-          [{ str: 'Avery Quinn', x: 72, y: 570 }],
-          [{ str: 'EMA Coordinator:', x: 72, y: 550 }],
-          [{ str: 'Devon Cole', x: 72, y: 535 }],
-          [{ str: 'Sewage Tap-On Permit:', x: 72, y: 515 }],
-          [{ str: 'Pat Sutton', x: 72, y: 500 }],
-          [{ str: 'Auditors:', x: 72, y: 480 }],
-          [{ str: 'United States Congress', x: 72, y: 465 }],
-          [{ str: 'EMA Coordinator', x: 72, y: 450 }],
-          [{ str: 'Sewage Tap-On Permit', x: 72, y: 435 }],
+          [{ str: 'CLEONA BOROUGH', x: 233, y: 720, width: 10 }],
+          [{ str: 'Borough Council:', x: 72, y: 700, width: 10 }],
+          [{ str: 'Taylor Reed (Finance)', x: 72, y: 685, width: 10 }],
+          [{ str: 'Morgan Vance (Streets)', x: 72, y: 670, width: 10 }],
+          [{ str: 'Robin Ellis (V.C.)', x: 72, y: 655, width: 10 }],
+          [{ str: 'Jamie Carter (President)', x: 72, y: 640, width: 10 }],
+          [{ str: 'Tax Collector:', x: 72, y: 620, width: 10 }],
+          [{ str: 'Lebanon Co. Treasurer', x: 72, y: 605, width: 10 }],
+          [{ str: 'Constable:', x: 72, y: 585, width: 10 }],
+          [{ str: 'Avery Quinn', x: 72, y: 570, width: 10 }],
+          [{ str: 'EMA Coordinator:', x: 72, y: 550, width: 10 }],
+          [{ str: 'Devon Cole', x: 72, y: 535, width: 10 }],
+          [{ str: 'Sewage Tap-On Permit:', x: 72, y: 515, width: 10 }],
+          [{ str: 'Pat Sutton', x: 72, y: 500, width: 10 }],
+          [{ str: 'Auditors:', x: 72, y: 480, width: 10 }],
+          [{ str: 'United States Congress', x: 72, y: 465, width: 10 }],
+          [{ str: 'EMA Coordinator', x: 72, y: 450, width: 10 }],
+          [{ str: 'Sewage Tap-On Permit', x: 72, y: 435, width: 10 }],
         ],
       ],
       entryFor('pa-lebanon-local-directory'),
@@ -607,34 +614,34 @@ describe('Pennsylvania county constables, Erie school boards, and municipal pars
     const juniataWrapped = parsePaJuniataDirectoryPages(
       [
         [
-          [{ str: 'Beale Township', x: 216, y: 720 }],
+          [{ str: 'Beale Township', x: 216, y: 720, width: 10 }],
           [
-            { str: 'Supervisors', x: 65, y: 700 },
-            { str: 'Title', x: 173, y: 700 },
+            { str: 'Supervisors', x: 65, y: 700, width: 10 },
+            { str: 'Title', x: 173, y: 700, width: 10 },
           ],
           [
-            { str: 'Riley North', x: 65, y: 685 },
-            { str: 'Supervisor', x: 170, y: 685 },
+            { str: 'Riley North', x: 65, y: 685, width: 10 },
+            { str: 'Supervisor', x: 170, y: 685, width: 10 },
           ],
-          [{ str: 'Delaware', x: 216, y: 660 }],
-          [{ str: 'Township', x: 216, y: 645 }],
+          [{ str: 'Delaware', x: 216, y: 660, width: 10 }],
+          [{ str: 'Township', x: 216, y: 645, width: 10 }],
           [
-            { str: 'Supervisors', x: 65, y: 625 },
-            { str: 'Title', x: 173, y: 625 },
-          ],
-          [
-            { str: 'Dana Hale', x: 65, y: 610 },
-            { str: 'Supervisor', x: 170, y: 610 },
-          ],
-          [{ str: 'Fermanagh', x: 216, y: 585 }],
-          [{ str: 'Township', x: 216, y: 570 }],
-          [
-            { str: 'Supervisors', x: 65, y: 550 },
-            { str: 'Title', x: 173, y: 550 },
+            { str: 'Supervisors', x: 65, y: 625, width: 10 },
+            { str: 'Title', x: 173, y: 625, width: 10 },
           ],
           [
-            { str: 'Sam Blake', x: 65, y: 535 },
-            { str: 'Supervisor', x: 170, y: 535 },
+            { str: 'Dana Hale', x: 65, y: 610, width: 10 },
+            { str: 'Supervisor', x: 170, y: 610, width: 10 },
+          ],
+          [{ str: 'Fermanagh', x: 216, y: 585, width: 10 }],
+          [{ str: 'Township', x: 216, y: 570, width: 10 }],
+          [
+            { str: 'Supervisors', x: 65, y: 550, width: 10 },
+            { str: 'Title', x: 173, y: 550, width: 10 },
+          ],
+          [
+            { str: 'Sam Blake', x: 65, y: 535, width: 10 },
+            { str: 'Supervisor', x: 170, y: 535, width: 10 },
           ],
         ],
       ],
@@ -656,10 +663,10 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
       [
         [
           [
-            { str: 'CENTRAL REGIONAL [BERKELEY]', x: 92, y: 700 },
-            { str: 'PRESIDENT', x: 373, y: 700 },
-            { str: '2028', x: 518, y: 700 },
-            { str: 'SCOTT SARNO', x: 683, y: 700 },
+            { str: 'CENTRAL REGIONAL [BERKELEY]', x: 92, y: 700, width: 10 },
+            { str: 'PRESIDENT', x: 373, y: 700, width: 10 },
+            { str: '2028', x: 518, y: 700, width: 10 },
+            { str: 'SCOTT SARNO', x: 683, y: 700, width: 10 },
           ],
         ],
       ],
@@ -675,18 +682,18 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const oceanMuni = parseNjOceanMunicipalPages(
       [
         [
-          [{ str: 'BARNEGAT', x: 38, y: 700 }],
+          [{ str: 'BARNEGAT', x: 38, y: 700, width: 10 }],
           [
-            { str: 'MAYOR', x: 38, y: 680 },
-            { str: '2027', x: 215, y: 680 },
-            { str: 'REPUBLICAN', x: 269, y: 680 },
-            { str: 'PASQUALE PIPI', x: 399, y: 680 },
+            { str: 'MAYOR', x: 38, y: 680, width: 10 },
+            { str: '2027', x: 215, y: 680, width: 10 },
+            { str: 'REPUBLICAN', x: 269, y: 680, width: 10 },
+            { str: 'PASQUALE PIPI', x: 399, y: 680, width: 10 },
           ],
           [
-            { str: 'TOWNSHIP COMMITTEE', x: 38, y: 660 },
-            { str: '2028', x: 215, y: 660 },
-            { str: 'REPUBLICAN', x: 269, y: 660 },
-            { str: 'FREDRIC RUBENSTEIN', x: 398, y: 660 },
+            { str: 'TOWNSHIP COMMITTEE', x: 38, y: 660, width: 10 },
+            { str: '2028', x: 215, y: 660, width: 10 },
+            { str: 'REPUBLICAN', x: 269, y: 660, width: 10 },
+            { str: 'FREDRIC RUBENSTEIN', x: 398, y: 660, width: 10 },
           ],
         ],
       ],
@@ -706,20 +713,20 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
       [
         [
           [
-            { str: 'Borough of', x: 25, y: 700 },
-            { str: 'Borough of', x: 202, y: 700 },
+            { str: 'Borough of', x: 25, y: 700, width: 10 },
+            { str: 'Borough of', x: 202, y: 700, width: 10 },
           ],
           [
-            { str: 'CARLSTADT', x: 25, y: 685 },
-            { str: 'CLIFFSIDE PARK', x: 202, y: 685 },
+            { str: 'CARLSTADT', x: 25, y: 685, width: 10 },
+            { str: 'CLIFFSIDE PARK', x: 202, y: 685, width: 10 },
           ],
           [
-            { str: 'Mayor: Robert J. Zimmermann (R) 2027', x: 25, y: 660 },
-            { str: 'Mayor: Thomas Calabrese (D) 2027', x: 202, y: 660 },
+            { str: 'Mayor: Robert J. Zimmermann (R) 2027', x: 25, y: 660, width: 10 },
+            { str: 'Mayor: Thomas Calabrese (D) 2027', x: 202, y: 660, width: 10 },
           ],
           [
-            { str: 'Council: Diane DeBiase (R) 2027', x: 25, y: 645 },
-            { str: 'Administrator: Sercan Zoklu 2027', x: 202, y: 645 },
+            { str: 'Council: Diane DeBiase (R) 2027', x: 25, y: 645, width: 10 },
+            { str: 'Administrator: Sercan Zoklu 2027', x: 202, y: 645, width: 10 },
           ],
         ],
       ],
@@ -737,14 +744,14 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const gloucester = parseNjGloucesterDirectoryPages(
       [
         [
-          [{ str: 'MUNICIPAL OFFICES', x: 213, y: 720 }],
-          [{ str: 'Borough of Clayton', x: 222, y: 700 }],
-          [{ str: 'MAYOR', x: 271, y: 680 }],
-          [{ str: 'CHARLES SIMON (D)', x: 229, y: 665 }],
-          [{ str: 'Term Expires 12-31-27', x: 240, y: 650 }],
-          [{ str: 'MEMBERS OF TOWNSHIP COUNCIL', x: 183, y: 630 }],
-          [{ str: 'FRANK ROLLO (D) Term Expires 12-31-27', x: 178, y: 615 }],
-          [{ str: 'MUNICIPAL ADMINISTRATOR: SUE MILLER', x: 78, y: 590 }],
+          [{ str: 'MUNICIPAL OFFICES', x: 213, y: 720, width: 10 }],
+          [{ str: 'Borough of Clayton', x: 222, y: 700, width: 10 }],
+          [{ str: 'MAYOR', x: 271, y: 680, width: 10 }],
+          [{ str: 'CHARLES SIMON (D)', x: 229, y: 665, width: 10 }],
+          [{ str: 'Term Expires 12-31-27', x: 240, y: 650, width: 10 }],
+          [{ str: 'MEMBERS OF TOWNSHIP COUNCIL', x: 183, y: 630, width: 10 }],
+          [{ str: 'FRANK ROLLO (D) Term Expires 12-31-27', x: 178, y: 615, width: 10 }],
+          [{ str: 'MUNICIPAL ADMINISTRATOR: SUE MILLER', x: 78, y: 590, width: 10 }],
         ],
       ],
       entryFor('nj-gloucester-local-directory'),
@@ -760,7 +767,7 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const hunterdonMuni = parseNjHunterdonMunicipalPages(
       [
         [
-          [{ str: 'BOROUGH OF BLOOMSBURY', x: 133, y: 700 }],
+          [{ str: 'BOROUGH OF BLOOMSBURY', x: 133, y: 700, width: 10 }],
           [
             {
               str: 'MAYOR Vicky Papics ................................... 908-555-0100',
@@ -768,7 +775,7 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
               y: 680,
             },
           ],
-          [{ str: 'COUNCIL', x: 36, y: 660 }],
+          [{ str: 'COUNCIL', x: 36, y: 660, width: 10 }],
           [
             {
               str: 'Megan Henry .......................................... 908-555-0101',
@@ -798,20 +805,27 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const hunterdonSchool = parseNjHunterdonSchoolPages(
       [
         [
-          [{ str: 'ALEXANDRIA TOWNSHIP SCHOOL DISTRICT (PreK-8) - 0020', x: 141, y: 700 }],
-          [{ str: 'Members of the Board of Education', x: 141, y: 680 }],
           [
-            { str: 'April Abelman', x: 141, y: 660 },
-            { str: '2025', x: 393, y: 660 },
+            {
+              str: 'ALEXANDRIA TOWNSHIP SCHOOL DISTRICT (PreK-8) - 0020',
+              x: 141,
+              y: 700,
+              width: 10,
+            },
+          ],
+          [{ str: 'Members of the Board of Education', x: 141, y: 680, width: 10 }],
+          [
+            { str: 'April Abelman', x: 141, y: 660, width: 10 },
+            { str: '2025', x: 393, y: 660, width: 10 },
           ],
           [
-            { str: 'Mark Small President', x: 141, y: 645 },
-            { str: '2027', x: 393, y: 645 },
+            { str: 'Mark Small President', x: 141, y: 645, width: 10 },
+            { str: '2027', x: 393, y: 645, width: 10 },
           ],
-          [{ str: 'Business Administrator/Board Secretary', x: 141, y: 625 }],
+          [{ str: 'Business Administrator/Board Secretary', x: 141, y: 625, width: 10 }],
           [
-            { str: 'Michael McGarry', x: 141, y: 610 },
-            { str: '2027', x: 393, y: 610 },
+            { str: 'Michael McGarry', x: 141, y: 610, width: 10 },
+            { str: '2027', x: 393, y: 610, width: 10 },
           ],
         ],
       ],
@@ -827,8 +841,8 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const union = parseNjUnionDirectoryPages(
       [
         [
-          [{ str: 'Township of Hillside', x: 72, y: 700 }],
-          [{ str: 'Mayor: Andrea Hyatt', x: 108, y: 680 }],
+          [{ str: 'Township of Hillside', x: 72, y: 700, width: 10 }],
+          [{ str: 'Mayor: Andrea Hyatt', x: 108, y: 680, width: 10 }],
           [
             {
               str: 'Council: Calvin Lofton (At-Large), Angela Garretson (Ward 2), Vacancy (Ward 1)',
@@ -852,11 +866,18 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     const cumberlandNj = parseNjCumberlandDirectoryPages(
       [
         [
-          [{ str: 'MUNICIPAL OFFICIALS', x: 116, y: 720 }],
-          [{ str: 'BRIDGETON', x: 138, y: 700 }],
-          [{ str: 'Mayor:', x: 40, y: 680 }],
-          [{ str: 'Albert B. Kelly .................................... Ext. 200', x: 40, y: 665 }],
-          [{ str: 'Members:', x: 40, y: 645 }],
+          [{ str: 'MUNICIPAL OFFICIALS', x: 116, y: 720, width: 10 }],
+          [{ str: 'BRIDGETON', x: 138, y: 700, width: 10 }],
+          [{ str: 'Mayor:', x: 40, y: 680, width: 10 }],
+          [
+            {
+              str: 'Albert B. Kelly .................................... Ext. 200',
+              x: 40,
+              y: 665,
+              width: 10,
+            },
+          ],
+          [{ str: 'Members:', x: 40, y: 645, width: 10 }],
           [
             {
               str: 'Rosemary DeQuinzio ................................. 856-555-0100',
@@ -864,8 +885,15 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
               y: 630,
             },
           ],
-          [{ str: 'Business Administrator:', x: 40, y: 610 }],
-          [{ str: 'Kevin Rabago, Sr. .................................. Ext. 225', x: 40, y: 595 }],
+          [{ str: 'Business Administrator:', x: 40, y: 610, width: 10 }],
+          [
+            {
+              str: 'Kevin Rabago, Sr. .................................. Ext. 225',
+              x: 40,
+              y: 595,
+              width: 10,
+            },
+          ],
         ],
       ],
       entryFor('nj-cumberland-local-directory'),
