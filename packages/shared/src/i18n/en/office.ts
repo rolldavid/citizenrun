@@ -101,6 +101,9 @@ export const office = {
     unopposedUnofficial: 'The winner ran unopposed in {{year}}, unofficial.',
     uncontested: 'The race was uncontested in {{year}}.',
     uncontestedUnofficial: 'The race was uncontested in {{year}}, unofficial.',
+    // Some votes went to names not listed, so more than that is not known.
+    noneListed: 'No other candidate was listed in {{year}}.',
+    noneListedUnofficial: 'No other candidate was listed in {{year}}, unofficial.',
   },
   holder: {
     since: 'Holder since {{year}}',
@@ -172,6 +175,8 @@ export const office = {
     endedFrom: 'Held the seat from {{since}} until {{end}}',
     endedSeat: '{{seat}} · until {{end}}',
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
+    entrenchedNoneListed:
+      'May be entrenched: nobody else has been listed against the holder in years.',
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
   },
@@ -857,6 +862,9 @@ export const office = {
       uncontestedNone: 'Someone ran against the winner in each of the last two elections.',
       uncontestedOne: 'Nobody else ran in one of the last two elections.',
       uncontestedBoth: 'Nobody else ran in either of the last two elections.',
+      uncontestedOneNoneListed: 'No other candidate was listed in one of the last two elections.',
+      uncontestedBothNoneListed:
+        'No other candidate was listed in either of the last two elections.',
       uncontestedUnknown: 'Who ran in the last two elections',
       openSeatYes: 'A seat up next is open.',
       openSeatLikely: 'A seat up next is likely open.',
@@ -937,6 +945,8 @@ export const office = {
       unopposedUnofficial: 'The winner ran unopposed in {{year}}, unofficial.',
       uncontested: 'The race was uncontested in {{year}}.',
       uncontestedUnofficial: 'The race was uncontested in {{year}}, unofficial.',
+      noneListed: 'No other candidate was listed in {{year}}.',
+      noneListedUnofficial: 'No other candidate was listed in {{year}}, unofficial.',
       wonBy_one: 'Won by {{count, number}} vote ({{points}} points) in {{year}}.',
       wonBy_other: 'Won by {{count, number}} votes ({{points}} points) in {{year}}.',
       wonByUnofficial_one:
@@ -1073,6 +1083,7 @@ export const office = {
     line: {
       separator: ' · ',
       unopposed: 'Unopposed in {{year}}',
+      noneListed: 'Nobody else listed in {{year}}',
       wonBy_one: 'Won by {{count, number}} vote in {{year}}',
       wonBy_other: 'Won by {{count, number}} votes in {{year}}',
       decidedBy_one: 'Decided by {{count, number}} vote in {{year}}',

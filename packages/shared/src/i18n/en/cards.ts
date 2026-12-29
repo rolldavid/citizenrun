@@ -207,6 +207,8 @@ export const cards = {
     decidedBy_other: 'Decided by {{count, number}} votes.',
     secondUncontestedRace: 'The {{year}} race was uncontested.',
     secondUncontested: 'The {{year}} winner had no opponent.',
+    // After "No other candidate listed."
+    secondNoneListed: 'That was the {{year}} race.',
     secondClose: 'That was the margin in {{year}}.',
   },
   results: {

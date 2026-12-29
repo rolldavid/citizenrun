@@ -84,6 +84,13 @@ describe('run-against status', () => {
     expect(sentences[3]).toBe('Pays $52,900 a year.');
   });
 
+  it('leaves the line out where votes went to names not listed', () => {
+    const more = { contested: false, totalVotes: 4_210, winnerVotes: 4_000, candidates: null };
+    const data = dataWith({ openSeat: null }, more);
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker ?? null).toBeNull();
+    expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/uncontested|unopposed|opponent/iu);
+  });
+
   it('a race whose number of seats is not known was decided, not won', () => {
     const data = dataWith({ seatsKnown: false }, { marginVotes: 61, totalVotes: 4210 });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Margin 61 votes');

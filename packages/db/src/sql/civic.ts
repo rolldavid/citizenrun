@@ -251,6 +251,8 @@ export type OfficeSummaryRow = {
   lastResultWinnerVotes: number | null;
   lastResultMarginVotes: number | null;
   lastResultContested: boolean | null;
+  lastResultCandidates:
+    { name: string; party: string | null; votes: number; winner: boolean }[] | null;
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
@@ -719,6 +721,7 @@ export async function officeSummaryRows(
           lr.winner_votes as "lastResultWinnerVotes",
           lr.margin_votes as "lastResultMarginVotes",
           lr.contested as "lastResultContested",
+          lr.candidates as "lastResultCandidates",
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
@@ -863,6 +866,7 @@ export async function officeSummaryRows(
         ) fh on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
+                 r.candidates,
                  r.certified, r.source_url, r.checked_at,
                  ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r

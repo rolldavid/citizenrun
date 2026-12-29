@@ -630,6 +630,7 @@ describe('loadOfficeSummaries', () => {
       marginVotes: 1230,
       marginPoints: 12.3,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -674,10 +675,25 @@ describe('loadOfficeSummaries', () => {
       marginVotes: null,
       marginPoints: null,
       contested: false,
+      nobodyElseRan: true,
       certified: false,
       sourceUrl: null,
       checkedAt: null,
     });
+
+    // One name listed, and votes for somebody who is not.
+    const listed = await chicagoOffice();
+    await insertResult(db, {
+      officeId: listed.id,
+      totalVotes: 1_000,
+      winnerVotes: 940,
+      marginVotes: null,
+      contested: false,
+      candidates: [{ name: 'Fixture One', party: null, votes: 940, winner: true }],
+    });
+    const alone = await summaryOf(listed.id);
+    expect(alone.lastResult).toMatchObject({ contested: false, nobodyElseRan: false });
+    expect(alone.winLine.result).toMatchObject({ kind: 'unopposed', nobodyElseRan: false });
 
     expect((await summaryOf((await chicagoOffice()).id)).lastResult).toBeNull();
   });
@@ -700,6 +716,7 @@ describe('loadOfficeSummaries', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
     };
     const detail = await loadOfficeDetail(testApp.deps, {
@@ -2494,6 +2511,7 @@ describe('the win line', () => {
     expect(OfficeSummarySchema.parse(summary).winLine.result).toEqual({
       kind: 'unopposed',
       year: 2024,
+      nobodyElseRan: true,
       certified: true,
     });
   });

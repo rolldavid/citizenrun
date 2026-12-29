@@ -1,4 +1,4 @@
-import { formatDate, nobodyElseRan, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { formatDate, seatsNotKnown, sentOrNull, soleRunOf } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -15,10 +15,11 @@ import { titleAltSentence } from './run-against.ts';
 function statementOf(data: ResultsData, t: TFunction): string {
   const { office, result } = data;
   // With the number of seats not known, nobody is said to have won alone (D-1111).
-  if (result.contested === false) {
-    if (!nobodyElseRan(result)) {
-      return t('cards:results.noneListed');
-    }
+  const sole = soleRunOf(result);
+  if (sole === 'none_listed') {
+    return t('cards:results.noneListed');
+  }
+  if (sole === 'nobody_else') {
     return seatsNotKnown(office) ? t('cards:results.uncontested') : t('cards:results.noOpponent');
   }
   if (result.marginVotes !== null && result.totalVotes !== 0) {

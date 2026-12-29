@@ -117,9 +117,14 @@ describe('buildSleeperModel', () => {
     const more = data({ result: { totalVotes: 3950 } });
     expect(buildSleeperModel(more, t, FIXTURE_CTX)).toMatchObject({
       statement: 'No other candidate listed.',
-      second: 'The 2023 race was uncontested.',
+      second: 'That was the 2023 race.',
     });
-    expect(altText(more, t, FIXTURE_CTX)).not.toMatch(/nobody|no opponent/iu);
+    expect(altText(more, t, FIXTURE_CTX)).not.toMatch(/nobody|no opponent|uncontested/iu);
+    const office = { ...more.office, seatsKnown: false };
+    expect(buildSleeperModel({ ...more, office }, t, FIXTURE_CTX)).toMatchObject({
+      statement: 'No other candidate listed.',
+      second: 'That was the 2023 race.',
+    });
   });
 
   it('won by a close margin', () => {

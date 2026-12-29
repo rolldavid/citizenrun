@@ -442,6 +442,7 @@ describe('the last result on an office summary', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -454,7 +455,12 @@ describe('the last result on an office summary', () => {
       turnoutConflict: null,
     });
     const unopposed = OfficeSummarySchema.parse(officeSummaryUnopposed).lastResult;
-    expect(unopposed).toMatchObject({ contested: false, marginVotes: null, marginPoints: null });
+    expect(unopposed).toMatchObject({
+      contested: false,
+      nobodyElseRan: true,
+      marginVotes: null,
+      marginPoints: null,
+    });
     expect(OfficeDetailSchema.shape.lastResult).toBe(OfficeSummarySchema.shape.lastResult);
   });
 

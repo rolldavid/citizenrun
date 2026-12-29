@@ -322,6 +322,7 @@ const FACES: readonly FaceRow[] = [
       'cards:fact.noFiler',
       'cards:sleeper.secondUncontested',
       'cards:sleeper.secondUncontestedRace',
+      'cards:sleeper.secondNoneListed',
       'cards:sleeper.secondClose',
       'cards:results.unofficial',
       'cards:deadline.daysLeft_one',

@@ -384,6 +384,7 @@ describe('buildOfficeDetail', () => {
       marginVotes: 1600,
       marginPoints: 12.9,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',

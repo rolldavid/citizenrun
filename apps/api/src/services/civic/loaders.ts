@@ -29,6 +29,8 @@ import {
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  nobodyElseRan,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
@@ -193,6 +195,12 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
         ? roundHalfAwayFromZero((100 * margin) / total, 1)
         : null,
     contested: row.lastResultContested,
+    nobodyElseRan: nobodyElseRan({
+      contested: row.lastResultContested,
+      candidates: row.lastResultCandidates,
+      totalVotes: total,
+      winnerVotes: counted.winnerVotes,
+    }),
     certified: row.lastResultCertified ?? false,
     sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
@@ -393,10 +401,12 @@ export function winLineOf(
         ? null
         : { rateBp, baseKind: row.retentionTurnoutBasis };
   } else if (general !== null) {
-    if (general.contested === false) {
+    const sole = soleRunOf(general);
+    if (sole !== null) {
       result = {
         kind: 'unopposed',
         year: yearOf(general.electionDate),
+        nobodyElseRan: sole === 'nobody_else',
         certified: general.certified,
       };
     } else if (general.marginVotes !== null) {
