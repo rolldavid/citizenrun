@@ -511,7 +511,11 @@ export function entryOffices(
   path: string,
   target: EntryTarget,
   ctx: OfficeContext,
-  opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
+  opts: {
+    readonly atLargeOnly?: boolean;
+    readonly keepUnitIdentity?: boolean;
+    readonly seatCountUnknown?: boolean;
+  } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
   const cite = (field: string, node: CitedMetaNode | null) => {
@@ -533,8 +537,10 @@ export function entryOffices(
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const placeholder = entry.placeholder === true;
-  const seatCountKnown = !placeholder && entry.seat_count_known !== false;
-  const unsizedOffice = !placeholder && entry.seat_count_known === false;
+  const seatCountKnown =
+    !placeholder && entry.seat_count_known !== false && opts.seatCountUnknown !== true;
+  const unsizedOffice =
+    !placeholder && (entry.seat_count_known === false || opts.seatCountUnknown === true);
   const powers = placeholder ? [] : powerRows(ctx, entry, path, target);
   const paySetBy =
     !placeholder && entry.pay !== null && 'local' in entry.pay && 'set_by' in entry.pay

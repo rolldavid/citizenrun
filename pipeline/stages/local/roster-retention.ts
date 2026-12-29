@@ -28,6 +28,81 @@ const IsoDateSchema = z.iso.date();
 /** Days without a fresh read before a carried row is considered unconfirmed (never removed). */
 export const ROSTER_UNCONFIRMED_DAYS = 21;
 
+/**
+ * Maximum days past a printed term end that a freshly re-read live directory row may remain
+ * marked (`termEndedOn`) while waiting for the publisher's next edition or a certified winner.
+ */
+export const LOCAL_LIVE_LIST_TERM_END_MAX_DAYS = 180;
+
+/** Lookback days before a printed term end when checking whether a certified election chose a successor. */
+const CERTIFIED_SUCCESSOR_LOOKBACK_DAYS = 270;
+
+export type DirectoryTermHoldResult =
+  | { readonly status: 'current' }
+  | {
+      readonly status: 'held';
+      readonly termEndedOn: string;
+      readonly extendedByLiveList?: true;
+    }
+  | { readonly status: 'expired' };
+
+/**
+ * Evaluates a local directory row's printed term end during placement:
+ * - While in term: `current`.
+ * - Within `holdDays` (default 60) past the printed end: `held` with `termEndedOn`.
+ * - Past day 60 (up to `LOCAL_LIVE_LIST_TERM_END_MAX_DAYS`): if `holdDays > 0`, the row is not
+ *   carried from a failed fetch, and it was read again within `ROSTER_UNCONFIRMED_DAYS` (21 days),
+ *   keep the `termEndedOn` mark so sitting members are not dropped while the live list still
+ *   prints them and no successor is known. Never clears the mark without a changed list or result.
+ */
+export function evaluateDirectoryTermHold(input: {
+  readonly termEnd: string | null;
+  readonly today: string;
+  readonly readOn: string;
+  readonly holdDays?: number | undefined;
+  readonly carried?: boolean | undefined;
+  readonly context?: Parameters<typeof evaluateLocalTermHold>[3];
+}): DirectoryTermHoldResult {
+  const holdDays = input.holdDays ?? LOCAL_TERM_END_HOLD_DAYS;
+  const base = evaluateLocalTermHold(input.termEnd, input.today, holdDays, input.context);
+  if (base.status !== 'expired') return base;
+  if (holdDays <= 0 || input.carried === true || input.termEnd === null) {
+    return base;
+  }
+  if (
+    !isRosterReadKept(input.readOn, input.today) ||
+    isRosterAgeUnconfirmed(input.readOn, input.today)
+  ) {
+    return base;
+  }
+  const endedOn = normalizeTermEndIso(input.termEnd, input.context);
+  if (endedOn === null || endedOn >= input.today) {
+    return base;
+  }
+  const elapsed =
+    (Date.parse(`${input.today}T00:00:00.000Z`) - Date.parse(`${endedOn}T00:00:00.000Z`)) / DAY_MS;
+  if (elapsed > LOCAL_LIVE_LIST_TERM_END_MAX_DAYS) {
+    return base;
+  }
+  return { status: 'held', termEndedOn: endedOn, extendedByLiveList: true };
+}
+
+/**
+ * True when certified election winners exist for the office in the election cycle governing
+ * `termEndedOn` (on or before `today` and within 270 days before `termEndedOn`).
+ */
+export function hasCertifiedSuccessorForTermEnd(
+  winners: readonly { readonly electionDate: string }[] | undefined,
+  termEndedOn: string,
+  today: string,
+): boolean {
+  if (winners === undefined || winners.length === 0) return false;
+  const minElectionDate = addDaysIso(termEndedOn, -CERTIFIED_SUCCESSOR_LOOKBACK_DAYS);
+  return winners.some(
+    (winner) => winner.electionDate >= minElectionDate && winner.electionDate <= today,
+  );
+}
+
 /** Census unit key for the City of Charleston, West Virginia. */
 export const WV_CHARLESTON_UNIT_KEY = 'census:176983';
 

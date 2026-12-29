@@ -436,7 +436,17 @@ function extractRowsFromTables(
       const boardName = rawBoard !== '' ? rawBoard : null;
       const isMayorSeat =
         /^mayor$/iu.test(rawSeat) || (/^mayor$/iu.test(rawTitle) && rawSeat === '');
-      const seat = rawSeat !== '' && !/^mayor$/iu.test(rawSeat) ? rawSeat : null;
+      const isTownMeeting =
+        boardName !== null && /\b(?:representative\s+)?town\s+meeting\b/iu.test(boardName);
+      const rawSeatClean = rawSeat !== '' && !/^mayor$/iu.test(rawSeat) ? rawSeat : null;
+      const precinctMatch =
+        isTownMeeting && rawSeatClean !== null
+          ? /^(?:precinct|pct\.?)\s*([a-z0-9]+)\b/iu.exec(rawSeatClean)
+          : null;
+      const seat =
+        precinctMatch?.[1] !== undefined
+          ? `Precinct ${precinctMatch[1].toUpperCase()}`
+          : rawSeatClean;
       const role =
         rawTitle !== '' && LEADERSHIP_ROLE_RE.test(rawTitle) && !isMayorSeat ? rawTitle : null;
       const party = rawParty !== '' && !looksPersonal(rawParty) ? rawParty : null;
@@ -462,7 +472,11 @@ function extractRowsFromTables(
         directoryRow({
           directory: ONBOARDGOV_KEY,
           unit: opts.unit,
-          officeTitle: isMayorSeat ? 'Mayor' : null,
+          officeTitle: isMayorSeat
+            ? 'Mayor'
+            : isTownMeeting
+              ? 'Representative Town Meeting Member'
+              : null,
           bodyName: isMayorSeat ? null : boardName,
           seat,
           holder,

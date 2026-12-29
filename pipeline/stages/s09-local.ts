@@ -19,8 +19,10 @@ import {
   CARRIED_DIRECTORY_OUTCOMES,
   LOCAL_TERM_END_HOLD_DAYS,
   evaluateCaliforniaTermGuard,
+  evaluateDirectoryTermHold,
   evaluateLocalTermHold,
   evaluateWvCharlestonTermStop,
+  hasCertifiedSuccessorForTermEnd,
   isRosterReadKept,
   isSourceDeferredByEditionDate,
   isWvCharlestonUnit,
@@ -4160,11 +4162,13 @@ export function placeDirectoryRows(input: {
     // finance-register-corroborated term_end governs expiration or turnover holds.
     const njUncorroboratedTermEnd = row.directory === NJ_DCA && !isNjDcaTermCorroborated(row.quote);
     const effectiveTermEnd = njUncorroboratedTermEnd ? null : row.term_end;
-    const rowTermHold = evaluateLocalTermHold(
-      effectiveTermEnd,
-      input.today,
-      termEndHoldDays(row.directory),
-    );
+    const rowTermHold = evaluateDirectoryTermHold({
+      termEnd: effectiveTermEnd,
+      today: input.today,
+      readOn: row.read_on,
+      holdDays: termEndHoldDays(row.directory),
+      carried,
+    });
     if (rowTermHold.status === 'expired') {
       termOver ||= endedLately(effectiveTermEnd);
       if (!termOver) {
@@ -4575,6 +4579,18 @@ export function placeDirectoryRows(input: {
         },
         certifiedNov2026Winners: input.meCertifiedNov2026Winners,
       })
+    ) {
+      dropTermOver();
+      continue;
+    }
+    if (
+      rowTermHold.status === 'held' &&
+      rowTermHold.extendedByLiveList === true &&
+      hasCertifiedSuccessorForTermEnd(
+        input.winnerSeats?.get(placement.slug),
+        rowTermHold.termEndedOn,
+        input.today,
+      )
     ) {
       dropTermOver();
       continue;

@@ -22,6 +22,7 @@ import {
   applyFreshness,
   applyPlausibility,
   applyPrecinctRamp,
+  countOneKnownSeatMultiHolderOffices,
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
@@ -592,6 +593,120 @@ describe('mergeFacts', () => {
     expect(row?.seat_count_known).toBe(false);
     expect(merged.dropped['seats_page_conflict']).toBe(1);
     expect(BOfficeSchema.safeParse(row).success).toBe(true);
+  });
+
+  it('protects verified whole-board seat counts from smaller page-derived facts while keeping admin-stated updates', () => {
+    const brainerd = office('mn-brainerd-city-council', {
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+      field_meta: {
+        seats: {
+          source_url: 'https://example.test/mn/brainerd-charter',
+          quote: null,
+          confidence: 'low',
+          checked_at: ago(5),
+        },
+        body_size: {
+          source_url: 'https://example.test/mn/brainerd-charter',
+          quote: null,
+          confidence: 'low',
+          checked_at: ago(5),
+        },
+      },
+    });
+    const origins = new Map([
+      ['offices|mn-brainerd-city-council', { origin: 's04-expand' as const, finishedAt: ago(5) }],
+    ]);
+    const smallerPageFact: Fact = {
+      table: 'offices',
+      key: 'mn-brainerd-city-council',
+      field: 'seats',
+      value: 1,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value: 1,
+        source_url: 'https://example.test/mn/brainerd-page',
+        quote: 'One council seat represents each ward.',
+        rule_citation: null,
+        checked_at: ago(1),
+      },
+    };
+    const mergedPage = mergeFacts(
+      rowsWith({ offices: [brainerd] }),
+      [smallerPageFact],
+      origins,
+      NOW,
+    );
+    expect(mergedPage.rows.offices[0]?.seats).toBe(7);
+    expect(mergedPage.rows.offices[0]?.body_size).toBe(7);
+    expect(mergedPage.dropped['seats_page_smaller_than_body']).toBe(1);
+
+    // An admin/field-report resolution explicitly stating a seat count still wins and remains known.
+    const adminFact: Fact = {
+      table: 'offices',
+      key: 'mn-brainerd-city-council',
+      field: 'seats',
+      value: 5,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'field_report',
+        value: 5,
+        source_url: 'https://example.test/mn/brainerd-charter-amendment',
+        quote: 'The amended charter sets the council at five seats.',
+        rule_citation: null,
+        checked_at: ago(1),
+      },
+    };
+    const mergedAdmin = mergeFacts(rowsWith({ offices: [brainerd] }), [adminFact], origins, NOW);
+    expect(mergedAdmin.rows.offices[0]?.seats).toBe(5);
+    expect(mergedAdmin.rows.offices[0]?.seats_known).toBeUndefined();
+    expect(mergedAdmin.rows.offices[0]?.seat_count_known).toBeUndefined();
+  });
+
+  it('counts offices with one known seat and multiple sitting holders', () => {
+    const knownOne = office('zz-mayor', { placeholder: false, seats: 1 });
+    const unknownOne = office('zz-county-party', {
+      placeholder: false,
+      seats: 1,
+      seats_known: false,
+      seat_count_known: false,
+    });
+    const placeholderOne = office('zz-placeholder', { placeholder: true, seats: 1 });
+    const multiSeat = office('zz-council', { placeholder: false, seats: 5, body_size: 5 });
+    const mkHolder = (officeKey: string, n: number, endedOn: string | null = null) => ({
+      source_key: `${officeKey}|person-${String(n)}`,
+      office_key: officeKey,
+      person_key: `person-${String(n)}`,
+      seat_label: null,
+      role: null,
+      party: null,
+      since: null,
+      term_end: null,
+      ended_on: endedOn,
+      field_meta: {},
+    });
+    const summary = countOneKnownSeatMultiHolderOffices(
+      [knownOne, unknownOne, placeholderOne, multiSeat],
+      [
+        mkHolder('zz-mayor', 1),
+        mkHolder('zz-mayor', 2),
+        mkHolder('zz-mayor', 3, '2026-01-01'),
+        mkHolder('zz-county-party', 1),
+        mkHolder('zz-county-party', 2),
+        mkHolder('zz-placeholder', 1),
+        mkHolder('zz-placeholder', 2),
+        mkHolder('zz-council', 1),
+        mkHolder('zz-council', 2),
+      ],
+    );
+    expect(summary).toEqual({
+      nonPlaceholder: 1,
+      placeholder: 1,
+      total: 2,
+      nonPlaceholderSlugs: ['zz-mayor'],
+    });
   });
 });
 

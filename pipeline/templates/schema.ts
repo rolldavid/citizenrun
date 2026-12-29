@@ -290,7 +290,7 @@ export const OfficeEntrySchema = z.strictObject({
       district_count: cited(z.int().min(1)).nullable(), // by-district seats
       label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
       // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
-      per_district: z.int().min(1).max(10).optional(),
+      per_district: z.int().min(1).max(60).optional(),
       // Explicit district/ward labels for non-contiguous or uniquely named districts.
       district_labels: z
         .array(
@@ -298,7 +298,7 @@ export const OfficeEntrySchema = z.strictObject({
             text(80),
             z.strictObject({
               label: text(80),
-              seats: z.int().min(1).max(10),
+              seats: z.int().min(1).max(60),
             }),
           ]),
         )

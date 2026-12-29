@@ -572,6 +572,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
     'ma-town-boards',
+    'ma-wellesley-town-meeting',
+    'ma-milton-town-meeting',
   ],
   MD: [
     'md-manual',
