@@ -39,12 +39,23 @@ import {
   PostViewPageSchema,
   SharePreviewSchema,
   UserProfileSchema,
+  configureApiClient,
   encodeFeedCursor,
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
+import {
+  getFeed,
+  getPost,
+  listComments,
+  listOfficePosts,
+  listPersonPosts,
+  listSuggestions,
+  listUserPosts,
+  recordFeedEvents,
+} from '@citizenrun/shared/api';
 import { eq, sql } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { signIn } from '../testing/auth.ts';
@@ -67,6 +78,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   setFeedOpen(null);
+  vi.unstubAllGlobals();
 });
 
 function db() {
@@ -128,6 +140,50 @@ async function countOf(table: 'posts' | 'comments' | 'likes' | 'uploads'): Promi
     'objects',
   );
   return row?.n ?? -1;
+}
+
+/** The generated client of an installed app, signed in as `viewer`, against the test app; what it asked. */
+function installedApp(viewer: Member): { readonly asked: string[] } {
+  const asked: string[] = [];
+  if (viewer.auth.kind !== 'bearer') {
+    throw new Error('A phone sends a bearer token.');
+  }
+  const { token } = viewer.auth;
+  vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) => {
+    const request = new Request(input, init);
+    request.headers.set('x-real-ip', freshIp());
+    asked.push(`${request.method} ${new URL(request.url).pathname}`);
+    return testApp.app.request(request);
+  });
+  configureApiClient({
+    origin: testApp.deps.env.PUBLIC_URL,
+    clientHeader: 'ios/1.4.0',
+    getAuthorization: () => `Bearer ${token}`,
+    credentials: 'omit',
+    onUnauthorized: () => {
+      throw new Error('The session ended.');
+    },
+    onUpgradeRequired: () => {
+      throw new Error('The app was told to update.');
+    },
+  });
+  return { asked };
+}
+
+/** Reads a list as the app does: the next page is asked for as long as an answer names one. */
+async function readToEnd<T>(
+  page: (cursor: string | undefined) => Promise<{ items: readonly T[]; nextCursor: string | null }>,
+): Promise<{ items: T[]; requests: number }> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  let requests = 0;
+  do {
+    const answer = await page(cursor);
+    requests += 1;
+    items.push(...answer.items);
+    cursor = answer.nextCursor ?? undefined;
+  } while (cursor !== undefined && requests < 5);
+  return { items, requests };
 }
 
 describe('without the feed', () => {
@@ -271,6 +327,60 @@ describe('without the feed', () => {
       items: [],
       nextCursor: null,
     });
+  });
+
+  it('an installed app reads every list of posts with one question and is done', async () => {
+    const author = await member();
+    const viewer = await member();
+    const office = await insertOffice(db());
+    const person = await insertPerson(db());
+    for (let count = 0; count < 3; count += 1) {
+      const live = await insertPost(db(), { authorId: author.id });
+      await insertPostTag(db(), { postId: live.id, targetType: 'office', targetId: office.id });
+      await insertPostTag(db(), { postId: live.id, targetType: 'person', targetId: person.id });
+    }
+    const app = installedApp(viewer);
+    const one = { items: [], requests: 1 };
+    // With pages of one, an open feed would name a next page each time.
+    expect(await readToEnd((cursor) => getFeed({ cursor, limit: 5 }))).toEqual(one);
+    expect(await readToEnd((cursor) => listUserPosts(author.handle, { cursor, limit: 1 }))).toEqual(
+      one,
+    );
+    expect(await readToEnd((cursor) => listOfficePosts(office.id, { cursor, limit: 1 }))).toEqual(
+      one,
+    );
+    expect(await readToEnd((cursor) => listPersonPosts(person.id, { cursor, limit: 1 }))).toEqual(
+      one,
+    );
+    expect(await readToEnd(() => listSuggestions({ limit: 3 }))).toEqual(one);
+    expect(app.asked).toEqual([
+      'GET /v1/feed',
+      `GET /v1/users/${author.handle}/posts`,
+      `GET /v1/offices/${office.id}/posts`,
+      `GET /v1/people/${person.id}/posts`,
+      'GET /v1/suggestions',
+    ]);
+    // A pull to refresh asks once more and gets the same answer, and a page of a feed read before
+    // the end of the feed ends it instead of failing with a snapshot that is over.
+    expect((await getFeed({ refresh: '1' })).items).toEqual([]);
+    const old = encodeFeedCursor({ s: newId(), o: 5 });
+    expect(await getFeed({ cursor: old })).toMatchObject({ nextCursor: null, endOfFeed: true });
+    // The events it still holds are taken, so it does not send them again.
+    const batch = {
+      sessionId: newId(),
+      events: [
+        { snapshotId: newId(), position: 0, itemKey: `post:${newId()}`, event: 'open' as const },
+      ],
+    };
+    expect(await recordFeedEvents(batch)).toEqual({ accepted: 0, dropped: 1 });
+  });
+
+  it('an installed app that opens an old post is told not found, which it does not ask again', async () => {
+    const viewer = await member();
+    const live = await insertPost(db());
+    installedApp(viewer);
+    await expect(getPost(live.id)).rejects.toMatchObject({ code: 'not_found', status: 404 });
+    await expect(listComments(live.id)).rejects.toMatchObject({ code: 'not_found', status: 404 });
   });
 
   it('shows a post in no list, and to its author alone', async () => {

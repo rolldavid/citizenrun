@@ -69,6 +69,7 @@ async function postEvents(): Promise<NotifyEvent[]> {
   await insertLike(db(), { postId: post.id, userId: actor.id });
   const comment = await insertComment(db(), { postId: post.id, authorId: actor.id });
   const repost = await insertRepost(db(), { original: post, authorId: actor.id });
+  const failed = await insertPost(db(), { authorId: author.id, status: 'failed' });
   return [
     { event: 'like', postId: post.id, actorId: actor.id },
     { event: 'comment_live', commentId: comment.id },
@@ -79,7 +80,7 @@ async function postEvents(): Promise<NotifyEvent[]> {
       userId: author.id,
       kind: 'post_failed',
       subjectType: 'post',
-      subjectId: post.id,
+      subjectId: failed.id,
     },
   ];
 }
