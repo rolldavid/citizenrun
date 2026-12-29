@@ -272,7 +272,7 @@ describe('New Jersey School Ethics Commission directory reader', () => {
     expect(advanced2027.rows.map((r) => r.holder?.full)).toContain('Harper Hayes');
   });
 
-  it('hides members whose reported term ended December 31 starting January 1 while keeping continuing terms', () => {
+  it('retains members whose term just ended on January 1 while dropping terms older than one year', () => {
     const districts = parseNjCountyDistrictsJson(
       [{ districtCode: '5730', districtName: 'Westfield' }],
       '39',
@@ -291,7 +291,7 @@ describe('New Jersey School Ethics Commission directory reader', () => {
         filingYear: 2026,
         position: 'Board Member',
         fullName: 'Blake Bennett',
-        termExpiration: '2026',
+        termExpiration: '2025',
       },
       {
         filingYear: 2026,
@@ -313,34 +313,22 @@ describe('New Jersey School Ethics Commission directory reader', () => {
     ]);
     expect(filings).toHaveLength(5);
 
-    // On December 31, 2026, all five members are still active.
-    const dec31 = parseNjDistrictBoardRows(westfield, filings ?? [], {
+    // On January 5, 2027, 2026-12-31 stays for stage 9's past-term hold while 2025-12-31 (>1 year
+    // old) is dropped by the reader floor.
+    const jan5 = parseNjDistrictBoardRows(westfield, filings ?? [], {
       sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
-      readOn: '2026-12-31',
+      readOn: '2027-01-05',
     });
-    expect(dec31.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+    expect(jan5.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
       ['Avery Adams', '2026-12-31'],
-      ['Blake Bennett', '2026-12-31'],
       ['Casey Clark', '2027-12-31'],
       ['Devon Diaz', '2028-12-31'],
       ['Elena Evans', null],
     ]);
-
-    // On January 1, 2027, members whose reported terms ended 2026-12-31 are hidden cleanly.
-    const jan1 = parseNjDistrictBoardRows(westfield, filings ?? [], {
-      sourceUrl: `${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5730`,
-      readOn: '2027-01-01',
-    });
-    expect(jan1.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
-      ['Casey Clark', '2027-12-31'],
-      ['Devon Diaz', '2028-12-31'],
-      ['Elena Evans', null],
-    ]);
-    expect(jan1.unread.filter((u) => u.includes('skipped ended term (2026-12-31)'))).toHaveLength(
-      2,
+    expect(jan5.unread.filter((u) => u.includes('skipped ended term (2025-12-31)'))).toHaveLength(
+      1,
     );
-    expect(JSON.stringify(jan1.unread)).not.toContain('Avery Adams');
-    expect(JSON.stringify(jan1.unread)).not.toContain('Blake Bennett');
+    expect(JSON.stringify(jan5.unread)).not.toContain('Blake Bennett');
   });
 
   it('seats 9-member boards for elected Type II city districts, holds overfull 10-filer Atlantic City, and skips appointed Type I districts', async () => {

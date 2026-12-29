@@ -56,9 +56,12 @@ export type OfficeListOptions = {
    * Begin the nation's list with the opening order when nothing weighs it, and nothing narrows it but one
    * level of government, which has an order of its own (L-office-list):
    * `unasked` when the query leaves the scope open too, `placeless` when the caller knows that the viewer
-   * has no place.
+   * has no place, `blended` when offices chosen by the viewer's likes came before (L-explore-window), so
+   * that the order after them is everyone's.
    */
-  opening?: 'unasked' | 'placeless';
+  opening?: 'unasked' | 'placeless' | 'blended';
+  /** Leave out these offices, which came before the list (L-explore-window). */
+  excludeOfficeIds?: readonly string[];
 };
 
 export const NO_OFFICE_LIST_OPTIONS: OfficeListOptions = {
@@ -239,6 +242,7 @@ export function officeListFiltersOf(
     excludeDistrictsOf: options.excludeViewerDistricts && options.home === null ? userId : null,
     excludeDistrictIds: options.excludeViewerDistricts ? (options.home?.districtIds ?? null) : null,
     excludeStates: options.excludeStates.length > 0 ? options.excludeStates : null,
+    excludeOfficeIds: options.excludeOfficeIds ?? null,
   };
 }
 
@@ -267,6 +271,7 @@ function openingOf(filters: OfficeListFilters): OpeningOf | null {
 type OpeningRead = {
   of: OpeningOf;
   todayPagoPago: string;
+  excludeOfficeIds: readonly string[] | null;
   rest: (after: OfficeListAfter, want: number) => Promise<OfficeListDbRow[]>;
 };
 
@@ -280,12 +285,18 @@ async function openingRows(
   input: { cursor: OfficeListCursor | null; limit: number; opening: OpeningRead },
 ): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: null } | null> {
   const { cursor, limit, opening } = input;
-  const { todayPagoPago } = opening;
+  const { todayPagoPago, excludeOfficeIds } = opening;
   const place = cursor?.w ?? 0;
   const first =
     place === 'past'
       ? []
-      : await officeOpeningPage(db, { ...opening.of, todayPagoPago, place, limit: limit + 1 });
+      : await officeOpeningPage(db, {
+          ...opening.of,
+          todayPagoPago,
+          excludeOfficeIds,
+          place,
+          limit: limit + 1,
+        });
   if (cursor === null && first.length === 0) {
     return null;
   }
@@ -346,7 +357,8 @@ export async function listOfficeRows(
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
   const filters = officeListFiltersOf(query, userId, options, now);
-  const personalId = await personalViewerId(db, userId);
+  const personalId =
+    options.opening === 'blended' && scope === 'nation' ? null : await personalViewerId(db, userId);
   const listViewer =
     personalId !== null
       ? { personal: true as const, viewerId: personalId }
@@ -461,7 +473,7 @@ export async function listOfficeRows(
       // A signed-in viewer with districts reads the nation only by asking for it, and keeps its order.
       const placeless =
         options.home === null &&
-        (userId === null || query.scope === undefined || options.opening === 'placeless');
+        (userId === null || query.scope === undefined || options.opening !== 'unasked');
       const of = openingOf(filters);
       if (
         options.opening !== undefined &&
@@ -473,6 +485,7 @@ export async function listOfficeRows(
         opening = {
           of,
           todayPagoPago,
+          excludeOfficeIds: options.excludeOfficeIds ?? null,
           rest: (after, want) =>
             officeListRankedPage(db, { ...ranked, after, limit: want, pastOpening: of }),
         };

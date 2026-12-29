@@ -15,6 +15,7 @@ export const NO_HOLD_PAST_TERM_END: Readonly<Record<string, string>> = Object.fr
     'https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/',
   'az-lapaz-district-boards':
     'https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025',
+  'il-cook-clerk-officials': 'https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials',
   'az-unopposed-boards':
     'https://public.destinyhosted.com/agenda_publish.cfm?mt=ALL&id=92827&get_month=8&get_year=2026',
   'az-precinct-officers':
@@ -216,6 +217,13 @@ export function resolveBareYearTermEndIso(
     case 'MT':
       if (kind === 'school_district' || kind === 'special_district') return `${String(year)}-05-31`;
       if (kind === 'city' || kind === 'town') return `${String(year)}-12-31`;
+      return null;
+    case 'MA':
+      // Massachusetts annual town meetings and town elections are held in February–June
+      // (M.G.L. c. 39, § 9; c. 41, § 1), so a bare town term-end year closes by June 30;
+      // city municipal terms run through the calendar year (M.G.L. c. 43).
+      if (kind === 'town' || kind === 'township') return `${String(year)}-06-30`;
+      if (kind === 'city') return `${String(year)}-12-31`;
       return null;
     case 'WA':
     case 'VA':

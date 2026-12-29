@@ -1,11 +1,21 @@
 import { feedOpen } from '@citizenrun/db';
 import { ApiError, isIssueId, localDateTimeIn } from '@citizenrun/shared';
-import type { ExploreItem, IssueId, OfficeListQuery } from '@citizenrun/shared';
+import type {
+  ExploreItem,
+  ExploreItemPage,
+  ExplorePhase,
+  IssueId,
+  OfficeListQuery,
+  OfficeSummary,
+  UserIssue,
+} from '@citizenrun/shared';
+import { keyedHash } from '@citizenrun/shared/crypto';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
+import { issuePicks } from '../me/change-issues.ts';
 import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
 import { NO_HOME } from './home-districts.ts';
@@ -18,6 +28,14 @@ import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cur
 import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
 import type { PostStreamCursor, PostStreamPhase } from './post-stream.ts';
+import { openingOrStandIn, STAND_IN_LIMIT } from './stand-in.ts';
+import {
+  likesDigest,
+  openingWindow,
+  REVISION_CHARS,
+  windowedRows,
+  windowOf,
+} from './opening-window.ts';
 import { nextVisitorCursor, openVisitorPage } from './visitor-page.ts';
 
 // L-explore-mix for E-EXP-03: the office, candidate and post streams of each phase, interleaved in
@@ -36,15 +54,21 @@ export const EXPLORE_PATTERN = [
 export const EXPLORE_LIMIT_DEFAULT = 24; // E-EXP-03
 export const EXPLORE_LIMIT_MAX = 48; // E-EXP-03
 
-export type ExploreStreamKind = (typeof EXPLORE_PATTERN)[number];
-export type ExplorePhase = 'mine' | 'state' | 'nation';
+/** The grid's own cursor: it carries the place of three streams (E-EXP-03). */
+export const EXPLORE_CURSOR_LENGTH = 700;
 
-const PHASES = ['mine', 'state', 'nation'] as const;
+export type ExploreStreamKind = (typeof EXPLORE_PATTERN)[number];
+
+const PHASES = ['mine', 'state', 'nation'] as const satisfies readonly ExplorePhase[];
 const SLOT_COUNT = EXPLORE_PATTERN.length;
+// The cards of one statement. Each takes some sixteen blocks, so the 48 of the longest page would pass the
+// statement limit while the database holds none of them in memory.
+const CARDS_PER_READ = 24;
 // When a pattern slot's own stream is out, the first of these that has a row fills it (PB-45).
 const FALLBACK_ORDER: readonly ExploreStreamKind[] = ['office', 'candidate', 'post'];
 // The day the candidate stream's "election on or after today" is read in (02 section 5.4).
 const TODAY_ZONE = 'Pacific/Pago_Pago';
+const NO_PICKS: readonly UserIssue[] = [];
 
 const ExploreCursorObjectSchema = z.object({
   v: z.literal(1),
@@ -67,6 +91,8 @@ const ExploreCursorObjectSchema = z.object({
   cEnd: z.boolean(),
   p: z.object({ k: z.number(), id: z.uuid() }).nullable(),
   pEnd: z.boolean(),
+  // The digest of the likes the list is ordered by, in a list of every issue (`likesDigest`).
+  l: z.string().length(REVISION_CHARS).optional(),
 });
 
 export type ExploreCursor = z.infer<typeof ExploreCursorObjectSchema>;
@@ -95,6 +121,12 @@ export function slotKind(
     return wanted;
   }
   return FALLBACK_ORDER.find((kind) => available[kind]) ?? null;
+}
+
+function partsOf<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, part) =>
+    items.slice(part * size, (part + 1) * size),
+  );
 }
 
 /** Whether the issue exists. index: issues_pkey */
@@ -138,6 +170,11 @@ export type ExploreGridInput = {
   /** The home of a ZIP code (E-EXP-06), read in place of the viewer's districts and state. */
   home: ZipHome | null;
   issue: string | null;
+  /**
+   * Every issue, whatever the viewer likes: the likes only choose and order the first offices
+   * (L-explore-window). Without it and without `issue`, the grid holds the viewer's issues alone.
+   */
+  allIssues: boolean;
   scope: ExplorePhase | null;
   state: string | null;
   cursor: string | null;
@@ -149,29 +186,107 @@ export type ExploreGridInput = {
  * The page of E-EXP-03 and E-EXP-06. A visitor gets public items alone, in the pages and to the
  * depth of visitor-page.ts.
  */
-export async function exploreGrid(
-  deps: Deps,
-  input: ExploreGridInput,
-): Promise<{ items: ExploreItem[]; nextCursor: string | null }> {
+export async function exploreGrid(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
   if (input.viewerId !== null) {
-    return gridPage(deps, input);
+    return firstOrNextPage(deps, input);
   }
   const page = openVisitorPage(deps.keyRing, 'explore', input);
-  const { items, nextCursor } = await gridPage(deps, {
-    ...input,
-    cursor: page.cursor,
-    limit: page.limit,
-  });
+  const read = await firstOrNextPage(deps, { ...input, cursor: page.cursor, limit: page.limit });
   return {
-    items,
-    nextCursor: nextVisitorCursor(deps.keyRing, 'explore', page, nextCursor, input.now),
+    ...read,
+    nextCursor: nextVisitorCursor(deps.keyRing, 'explore', page, read.nextCursor, input.now),
   };
 }
 
-async function gridPage(
-  deps: Deps,
-  input: ExploreGridInput,
-): Promise<{ items: ExploreItem[]; nextCursor: string | null }> {
+/** The first page of Explore as a visitor who chose nothing gets it, with the grid's own cursor. */
+export function visitorOpening(deps: Deps, now: Date): Promise<ExploreItemPage> {
+  return gridPage(deps, {
+    viewerId: null,
+    home: null,
+    issue: null,
+    allIssues: true,
+    scope: null,
+    state: null,
+    cursor: null,
+    limit: STAND_IN_LIMIT,
+    now,
+  });
+}
+
+const running = new WeakMap<Deps, Map<string, Promise<ExploreItemPage>>>();
+
+/**
+ * `gridPage`; visitors who ask for the same page while it is being read share the one read. Never a
+ * person's, and never a ZIP code's. Nothing is kept once it is read.
+ */
+function sharedPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
+  const { viewerId, home, issue, allIssues, scope, state, cursor, limit } = input;
+  if (viewerId !== null || home !== null) {
+    return gridPage(deps, input);
+  }
+  const reads = running.get(deps) ?? new Map<string, Promise<ExploreItemPage>>();
+  running.set(deps, reads);
+  const key = JSON.stringify([issue, allIssues, scope, state, cursor, limit]);
+  const known = reads.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const read = gridPage(deps, input).finally(() => {
+    reads.delete(key);
+  });
+  reads.set(key, read);
+  return read;
+}
+
+/** `gridPage`; the first page of a grid that nothing narrows has a stand-in for a busy database. */
+function firstOrNextPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
+  const read = () => sharedPage(deps, input);
+  const isOpening =
+    input.cursor === null &&
+    input.home === null &&
+    input.issue === null &&
+    input.scope === null &&
+    input.state === null &&
+    (input.allIssues || input.viewerId === null) &&
+    input.limit >= STAND_IN_LIMIT;
+  if (!isOpening) {
+    return read();
+  }
+  // A visitor's own list with every issue goes on after the stand-in, which is its first page.
+  const restart = input.viewerId === null && input.allIssues ? null : ownListCursor();
+  const { viewerId } = input;
+  const own = viewerId === null ? null : { who: viewerId, order: () => orderedBy(deps, viewerId) };
+  return openingOrStandIn(deps, { now: input.now, restart, own }, read);
+}
+
+/**
+ * A digest of what is a person's own in their opening list: the likes and the districts it is ordered by, and
+ * the offices they follow, saved or run for, which its cards may mark.
+ */
+async function orderedBy(deps: Deps, viewerId: string): Promise<string> {
+  const viewer = sql`${viewerId}::uuid`;
+  const [picks, [own]] = await Promise.all([
+    issuePicks(deps.db, viewerId),
+    // index: user_districts_pkey, follows_pkey, bookmarks_pkey, declarations_one_open
+    deps.db.execute<{ digest: string }>(
+      sql`select md5(jsonb_build_array(
+            (select string_agg(district_id::text, ' ' order by district_id)
+             from user_districts where user_id = ${viewer}),
+            (select string_agg(target_id::text, ' ' order by target_id)
+             from follows where follower_id = ${viewer} and target_type = 'office'),
+            (select string_agg(office_id::text, ' ' order by office_id)
+             from bookmarks where user_id = ${viewer}),
+            (select string_agg(id::text, ' ' order by id)
+             from declarations where user_id = ${viewer} and ended_at is null))::text) as digest`,
+      'objects',
+    ),
+  ]);
+  const likes = picks.map((pick) => [pick.issueId, pick.starred]);
+  const text = JSON.stringify([4, viewerId, likes, own?.digest ?? null]);
+  return keyedHash(deps.keyRing, { kind: 'order', text });
+}
+
+async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
   const { viewerId, home, scope, limit, now } = input;
   if (scope === 'mine' && viewerId === null && home === null) {
     // A visitor has no districts of their own.
@@ -184,6 +299,9 @@ async function gridPage(
         ? { userId: viewerId }
         : NO_HOME;
 
+  if (input.allIssues && input.issue !== null) {
+    throw new ApiError('invalid_request', { fields: { allIssues: 'not_allowed' } });
+  }
   // Step 1: the issue set; an empty set matches every office.
   let issues: IssueId[];
   if (input.issue !== null) {
@@ -192,7 +310,7 @@ async function gridPage(
     }
     issues = [input.issue];
   } else {
-    issues = viewerId === null ? [] : await viewerIssues(deps, viewerId);
+    issues = viewerId === null || input.allIssues ? [] : await viewerIssues(deps, viewerId);
   }
 
   // Step 2: the home state, read only where a phase needs it.
@@ -215,7 +333,15 @@ async function gridPage(
 
   // The phases and where this page starts.
   const phases = explorePhases({ scope, hasDistricts: homeState !== null });
-  const start = startOf(input.cursor, phases);
+  let start = startOf(input.cursor, phases);
+  // Every phase is ordered by the likes: once they change, the list goes on only from its start.
+  const picks =
+    viewerId !== null && input.allIssues ? await issuePicks(deps.db, viewerId) : NO_PICKS;
+  const likes =
+    viewerId !== null && input.allIssues ? likesDigest(deps, viewerId, picks) : undefined;
+  if (likes !== undefined && !hasReadNothing(start) && start.l !== likes) {
+    throw new ApiError('invalid_cursor');
+  }
 
   const several = phases.length > 1;
   // Nothing chosen and no place: the offices begin with the opening order (L-office-list) and the
@@ -224,7 +350,7 @@ async function gridPage(
     home === null &&
     issues.length === 0 &&
     phases[0] === 'nation' &&
-    (viewerId === null || scope === null);
+    (viewerId === null || scope === null || input.allIssues);
   // The state phase reads the given state, else the viewer's.
   const stateOfPhase = phaseState ?? homeState;
   const queryOf = (phase: ExplorePhase, count: number): OfficeListQuery => ({
@@ -262,6 +388,24 @@ async function gridPage(
   };
   const todayPagoPago = localDateTimeIn(TODAY_ZONE, now).date;
 
+  const [firstPhase] = phases;
+  const current =
+    input.allIssues && firstPhase !== undefined && start.ph === firstPhase
+      ? await openingWindow(deps, {
+          viewerId,
+          picks,
+          home,
+          phase: firstPhase,
+          state: phaseState,
+          todayPagoPago,
+        })
+      : null;
+  const under = windowOf(start.o, current, viewerId === null);
+  if (under === 'again') {
+    start = beginning(start.ph);
+  }
+  const window = under === 'again' ? current : under;
+
   // Fill limit + 1 slots; the extra one says whether a next page exists.
   const target = limit + 1;
   const filled: Filled[] = [];
@@ -295,17 +439,32 @@ async function gridPage(
     while (filled.length < target) {
       if (buffer.length === 0 && hasMore) {
         const count = target - filled.length;
-        const read = await listOfficeRows(
-          deps,
-          {
-            viewer: viewerId === null ? null : { userId: viewerId },
-            query: queryOf(phase, count),
-            cursor: resume,
-            limit: count,
-            now,
-          },
-          optionsOf(phase),
-        );
+        const listed = (
+          cursor: OfficeListCursor | null,
+          take: number,
+          options = optionsOf(phase),
+        ) =>
+          listOfficeRows(
+            deps,
+            {
+              viewer: viewerId === null ? null : { userId: viewerId },
+              query: queryOf(phase, take),
+              cursor,
+              limit: take,
+              now,
+            },
+            options,
+          );
+        const read =
+          window !== null && phase === firstPhase
+            ? await windowedRows(window, { cursor: resume, limit: count }, (cursor, take) =>
+                listed(cursor, take, {
+                  ...optionsOf(phase),
+                  opening: 'blended',
+                  excludeOfficeIds: window.ids,
+                }),
+              )
+            : await listed(resume, count);
         buffer = read.rows;
         hasMore = read.hasMore && read.rows.length > 0;
       }
@@ -445,11 +604,11 @@ async function gridPage(
           cEnd: last.cEnd,
           p: last.p,
           pEnd: last.pEnd,
+          ...(likes === undefined ? {} : { l: likes }),
         })
       : null;
 
-  // One read of the offices (the candidates' offices among them), one of the candidacies and one
-  // of the posts for the whole page.
+  // The offices (the candidates' offices among them), the candidacies and the posts of the whole page.
   const officeIds = page.flatMap(({ item }) => {
     switch (item.kind) {
       case 'office':
@@ -463,14 +622,21 @@ async function gridPage(
   const candidacyIds = page.flatMap(({ item }) => (item.kind === 'candidate' ? [item.id] : []));
   const postIds = page.flatMap(({ item }) => (item.kind === 'post' ? [item.id] : []));
   const ctx = civicReadContextOf(deps);
-  const summaries = await loadOfficeSummaries(deps.db, { ids: officeIds, viewerId, now, ctx });
-  const candidacies = await loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx });
+  const [parts, candidacies] = await Promise.all([
+    Promise.all(
+      partsOf([...new Set(officeIds)], CARDS_PER_READ).map((ids) =>
+        loadOfficeSummaries(deps.db, { ids, viewerId, now, ctx }),
+      ),
+    ),
+    loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx }),
+  ]);
+  const summaries = new Map<string, OfficeSummary>(parts.flatMap((part) => [...part]));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
-  const items = page.flatMap(({ item }): ExploreItem[] => {
+  const items = page.flatMap(({ item, phase }): ExploreItem[] => {
     switch (item.kind) {
       case 'office': {
         const office = summaries.get(item.id);
-        return office === undefined ? [] : [{ kind: 'office', office }];
+        return office === undefined ? [] : [{ kind: 'office', office, phase }];
       }
       case 'candidate': {
         // A candidacy whose office does not resolve is left out (E-EXP-03 step 2).
@@ -478,15 +644,41 @@ async function gridPage(
         const office = summaries.get(item.officeId);
         return candidacy === undefined || office === undefined
           ? []
-          : [{ kind: 'candidate', candidacy, office }];
+          : [{ kind: 'candidate', candidacy, office, phase }];
       }
       case 'post': {
         const post = views.get(item.id);
-        return post === undefined ? [] : [{ kind: 'post', post }];
+        return post === undefined ? [] : [{ kind: 'post', post, phase }];
       }
     }
   });
-  return { items, nextCursor };
+  return { items, nextCursor, state: phases.includes('state') ? stateOfPhase : null };
+}
+
+/** The place before the first slot of a phase. */
+function beginning(ph: ExplorePhase): ExploreCursor {
+  return {
+    v: 1,
+    ph,
+    slot: 0,
+    o: null,
+    oEnd: false,
+    c: null,
+    cEnd: false,
+    p: null,
+    pEnd: false,
+  };
+}
+
+/** The cursor of a grid's own first page: the nation's beginning, which no page before it ends at. */
+function ownListCursor(): string {
+  return encodeCursor(ExploreCursorSchema, beginning('nation'));
+}
+
+/** Whether the cursor stands before anything was placed: a list begins there, whatever its first phase. */
+function hasReadNothing(cursor: ExploreCursor): boolean {
+  const { slot, o, oEnd, c, cEnd, p, pEnd } = cursor;
+  return slot === 0 && o === null && c === null && p === null && !oEnd && !cEnd && !pEnd;
 }
 
 /** Where a page starts: the decoded cursor, or the first phase's first slot. */
@@ -496,19 +688,12 @@ function startOf(raw: string | null, phases: readonly ExplorePhase[]): ExploreCu
     throw new Error('L-explore-mix has no phase.');
   }
   if (raw === null) {
-    return {
-      v: 1,
-      ph: first,
-      slot: 0,
-      o: null,
-      oEnd: false,
-      c: null,
-      cEnd: false,
-      p: null,
-      pEnd: false,
-    };
+    return beginning(first);
   }
-  const cursor = decodeCursor(ExploreCursorSchema, raw);
+  const cursor = decodeCursor(ExploreCursorSchema, raw, EXPLORE_CURSOR_LENGTH);
+  if (hasReadNothing(cursor)) {
+    return beginning(first);
+  }
   if (!phases.includes(cursor.ph)) {
     throw new ApiError('invalid_cursor');
   }

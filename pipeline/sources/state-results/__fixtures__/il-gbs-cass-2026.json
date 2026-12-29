@@ -1,0 +1,209 @@
+{
+  "election": {
+    "title": "November 3, 2026 - General Election",
+    "date": "2026-11-03",
+    "jurisdiction": "Illinois — Cass County",
+    "type": "general",
+    "status": "official",
+    "lastUpdated": "2026-11-17T16:45:18.855082+00:00"
+  },
+  "summary": {
+    "totalPrecincts": 21,
+    "precinctsReporting": 21,
+    "reportingPercentage": 100,
+    "registeredVoters": 7816,
+    "ballotsCast": 4199,
+    "turnoutPercentage": 53.72
+  },
+  "races": [
+    {
+      "contestId": 150,
+      "title": "UNITED STATES SENATOR",
+      "party": "",
+      "raceGroup": "FEDERAL",
+      "raceGroupSequence": 2,
+      "voteFor": 1,
+      "paperInstructions": "(Vote for one)",
+      "sequenceNumber": 3,
+      "precinctsReporting": 21,
+      "totalPrecincts": 21,
+      "overvotes": 4,
+      "undervotes": 104,
+      "unassignedWriteIns": 0,
+      "rejectedWriteIns": 0,
+      "candidates": [
+        {
+          "name": "JULIANA STRATTON",
+          "party": "DEM",
+          "votes": 1332,
+          "percentage": 32.56,
+          "overvotes": 4,
+          "undervotes": 104,
+          "voteByMail": 226,
+          "earlyVoting": 353,
+          "electionDay": 753,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        },
+        {
+          "name": "DON TRACY",
+          "party": "REP",
+          "votes": 2702,
+          "percentage": 66.05,
+          "overvotes": 4,
+          "undervotes": 104,
+          "voteByMail": 215,
+          "earlyVoting": 422,
+          "electionDay": 2065,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        },
+        {
+          "name": "WHITFIELD HARRINGTON JR",
+          "party": "ACP",
+          "votes": 57,
+          "percentage": 1.39,
+          "overvotes": 4,
+          "undervotes": 104,
+          "voteByMail": 9,
+          "earlyVoting": 12,
+          "electionDay": 36,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        }
+      ]
+    },
+    {
+      "contestId": 3010,
+      "title": "COUNTY CLERK",
+      "party": "",
+      "raceGroup": "COUNTY",
+      "raceGroupSequence": 19,
+      "voteFor": 1,
+      "paperInstructions": "(Vote for one)",
+      "sequenceNumber": 20,
+      "precinctsReporting": 21,
+      "totalPrecincts": 21,
+      "overvotes": 0,
+      "undervotes": 984,
+      "unassignedWriteIns": 0,
+      "rejectedWriteIns": 0,
+      "candidates": [
+        {
+          "name": "SHELLY WESSEL",
+          "party": "DEM",
+          "votes": 3215,
+          "percentage": 100,
+          "overvotes": 0,
+          "undervotes": 984,
+          "voteByMail": 407,
+          "earlyVoting": 640,
+          "electionDay": 2168,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        },
+        {
+          "name": "No Candidate",
+          "party": "REP",
+          "votes": 0,
+          "percentage": 0,
+          "overvotes": 0,
+          "undervotes": 984,
+          "voteByMail": 0,
+          "earlyVoting": 0,
+          "electionDay": 0,
+          "isWriteIn": false,
+          "isNoCandidate": true
+        }
+      ]
+    },
+    {
+      "contestId": 3015,
+      "title": "COUNTY TREASURER",
+      "party": "",
+      "raceGroup": "COUNTY",
+      "raceGroupSequence": 19,
+      "voteFor": 1,
+      "paperInstructions": "(Vote for one)",
+      "sequenceNumber": 21,
+      "precinctsReporting": 21,
+      "totalPrecincts": 21,
+      "overvotes": 3,
+      "undervotes": 61,
+      "unassignedWriteIns": 0,
+      "rejectedWriteIns": 0,
+      "candidates": [
+        {
+          "name": "KELLY WARDEN",
+          "party": "DEM",
+          "votes": 1545,
+          "percentage": 37.36,
+          "overvotes": 3,
+          "undervotes": 61,
+          "voteByMail": 243,
+          "earlyVoting": 384,
+          "electionDay": 918,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        },
+        {
+          "name": "KRISTEN R PETEFISH",
+          "party": "REP",
+          "votes": 2590,
+          "percentage": 62.64,
+          "overvotes": 3,
+          "undervotes": 61,
+          "voteByMail": 220,
+          "earlyVoting": 421,
+          "electionDay": 1949,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        }
+      ]
+    },
+    {
+      "contestId": 3020,
+      "title": "SHERIFF",
+      "party": "",
+      "raceGroup": "COUNTY",
+      "raceGroupSequence": 19,
+      "voteFor": 1,
+      "paperInstructions": "(Vote for one)",
+      "sequenceNumber": 22,
+      "precinctsReporting": 21,
+      "totalPrecincts": 21,
+      "overvotes": 0,
+      "undervotes": 801,
+      "unassignedWriteIns": 0,
+      "rejectedWriteIns": 0,
+      "candidates": [
+        {
+          "name": "No Candidate",
+          "party": "DEM",
+          "votes": 0,
+          "percentage": 0,
+          "overvotes": 0,
+          "undervotes": 801,
+          "voteByMail": 0,
+          "earlyVoting": 0,
+          "electionDay": 0,
+          "isWriteIn": false,
+          "isNoCandidate": true
+        },
+        {
+          "name": "DEVRON OHRN",
+          "party": "REP",
+          "votes": 3398,
+          "percentage": 100,
+          "overvotes": 0,
+          "undervotes": 801,
+          "voteByMail": 359,
+          "earlyVoting": 556,
+          "electionDay": 2483,
+          "isWriteIn": false,
+          "isNoCandidate": false
+        }
+      ]
+    }
+  ]
+}

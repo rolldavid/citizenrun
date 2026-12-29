@@ -106,7 +106,7 @@ sources:
   - url: https://www.hhhlibrary.org/
     quote: 'Half Hollow Hills Community Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
   - url: https://ossininglibrary.org/about-opl/trustees/about-board/
-    quote: 'Ossining Public Library (Westchester County, Public School District library): 6 elected trustees verified on official library board record.'
+    quote: 'The Ossining Public Library is governed by seven trustees, who are elected by the Ossining community to serve three-year terms.'
   - url: https://eglibrary.org/
     quote: 'East Greenbush Library District (Rensselaer County, Public Special Legislative District library): 7 elected trustees verified on official library board record.'
   - url: https://www.harborfieldslibrary.org/
@@ -162,7 +162,7 @@ sources:
   - url: https://waterfordlibrary.net/
     quote: 'Waterford Public Library (Saratoga County, Public School District library): 6 elected trustees verified on official library board record.'
   - url: https://guilderlandlibrary.org/get-to-know-us/people/board-of-trustees/
-    quote: 'Guilderland Public Library (Albany County, Public School District library): 8 elected trustees verified on official library board record.'
+    quote: 'Board of Trustees (the “Board”), consisting of nine (9) members/trustees that are elected'
   - url: https://www.cplib.org/board
     quote: 'Comsewogue Public Library (Suffolk County, Public School District library): 5 elected trustees verified on official library board record.'
   - url: https://westhurleylibrary.org/about/library-board/
@@ -174,7 +174,7 @@ sources:
   - url: https://heermancelibrary.org/about-us/board-of-trustee-meeting-minutes/
     quote: 'Heermance Memorial Library (Greene County, Public Special Legislative District library): 6 elected trustees verified on official library board record.'
   - url: https://www.albanypubliclibrary.org/about/board-of-trustees/
-    quote: 'Albany Public Library (Albany County, Public School District library): 8 elected trustees verified on official library board record.'
+    quote: 'The library’s nine-member elected Board of Trustees is charged with ensuring that the library fulfills its mission in a fiscally and organizationally responsible manner.'
   - url: https://www.rcscommunitylibrary.org/about-the-library/board-of-trustees/
     quote: 'Rcs Community Library District (Albany County, Public School District library): 7 elected trustees verified on official library board record.'
   - url: https://www.drevartslibrary.org/who-we-are
@@ -795,7 +795,7 @@ sizes:
   - state: NY
     unit_key: census:191034
     office_type_id: special-district-other
-    seats: 6
+    seats: 7
     basis: official_source
     source: 51
     derived_from: 'official library board-of-trustees page'
@@ -1075,7 +1075,7 @@ sizes:
   - state: NY
     unit_key: census:211942
     office_type_id: special-district-other
-    seats: 8
+    seats: 9
     basis: official_source
     source: 79
     derived_from: 'official library board-of-trustees page'
@@ -1135,7 +1135,7 @@ sizes:
   - state: NY
     unit_key: census:221110
     office_type_id: special-district-other
-    seats: 8
+    seats: 9
     basis: official_source
     source: 85
     derived_from: 'official library board-of-trustees page'

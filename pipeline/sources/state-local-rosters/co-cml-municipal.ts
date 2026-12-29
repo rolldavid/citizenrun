@@ -203,6 +203,7 @@ export function parseCmlEditionDate(lines: readonly string[]): string | null {
  * Parses the election schedule table lines (pages 7-9 of the CML directory)
  * to map each normalized municipality name to its regular election month and any
  * explicit scheduled election ISO date or cadence (`even` / `odd` / `each`).
+ * Handles both single-column and two-column dot-leader rows separated by wide gaps.
  */
 export function parseCmlElectionSchedule(lines: readonly string[]): ReadonlyMap<
   string,
@@ -220,54 +221,65 @@ export function parseCmlElectionSchedule(lines: readonly string[]): ReadonlyMap<
       readonly years?: 'even' | 'odd' | 'each' | null;
     }
   >();
-  for (const line of lines) {
-    // Dot-leader or spaced schedule table format on pages 7-9:
-    // `Boulder ...... November ...... even ...... 1st Tues. after 1st Mon.`
-    const dotLeader =
-      /^([A-Za-z][A-Za-z .'!'-]{1,42}?)(?:\s*\.{2,}\s*|\s{2,})(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?(?:\s*\.{2,}\s*|\s+)(even|odd|each)\b/iu.exec(
-        line,
-      );
-    if (dotLeader?.[1] && dotLeader[2] && dotLeader[3]) {
-      const unitKey = normalizeCoMunicipalityKey(dotLeader[1]);
-      const month = MONTHS[dotLeader[2].toLowerCase()];
-      const years = dotLeader[3].toLowerCase() as 'even' | 'odd' | 'each';
-      if (unitKey !== '' && month !== undefined) {
-        map.set(unitKey, { month, date: null, years });
-      }
-      continue;
-    }
+  for (const rawLine of lines) {
+    // Pages 7-9 render the schedule table in two side-by-side columns separated by wide spaces.
+    const segments = rawLine
+      .split(/\s{3,}/u)
+      .map((part) => part.trim())
+      .filter((part) => part !== '');
+    const candidates = segments.length > 1 ? segments : [rawLine.trim()];
 
-    // Pattern: `Boulder    November 3, 2026` or `Aspen   March 2027` or `City of Aurora - November`.
-    const dated =
-      /^([A-Za-z][A-Za-z .'-]{1,40}?)\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(?:(\d{1,2}),?\s+)?(20\d{2})\b/iu.exec(
-        line,
-      );
-    if (dated?.[1] && dated[2] && dated[4]) {
-      const unitKey = normalizeCoMunicipalityKey(dated[1]);
-      const month = MONTHS[dated[2].toLowerCase()];
-      if (unitKey !== '' && month !== undefined) {
-        const day = dated[3] ? dated[3].padStart(2, '0') : '01';
-        map.set(unitKey, {
-          month,
-          date: `${dated[4]}-${String(month).padStart(2, '0')}-${day}`,
-          years: null,
-        });
+    for (const line of candidates) {
+      // Dot-leader or spaced schedule table format on pages 7-9:
+      // `Boulder ...... November ...... even ...... 1st Tues. after 1st Mon.`
+      const dotLeader =
+        /^([\p{L}][\p{L} .'!*-]{1,42}?)(?:\s*\.{2,}\s*|\s{2,})(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?(?:\s*\.{2,}\s*|\s+)(even|odd|each)\b/iu.exec(
+          line,
+        );
+      if (dotLeader?.[1] && dotLeader[2] && dotLeader[3]) {
+        const unitKey = normalizeCoMunicipalityKey(dotLeader[1].replace(/\*+$/u, ''));
+        const month = MONTHS[dotLeader[2].toLowerCase()];
+        const years = dotLeader[3].toLowerCase() as 'even' | 'odd' | 'each';
+        if (unitKey !== '' && month !== undefined) {
+          map.set(unitKey, { month, date: null, years });
+        }
+        continue;
       }
-      continue;
-    }
 
-    const monthOnly =
-      /^([A-Za-z][A-Za-z .'-]{1,40}?)\s+(April|November|March|May|August|January|June)\s+(Even|Odd|Each|Every\s+2|Biennial)/iu.exec(
-        line,
-      );
-    if (monthOnly?.[1] && monthOnly[2] && monthOnly[3]) {
-      const unitKey = normalizeCoMunicipalityKey(monthOnly[1]);
-      const month = MONTHS[monthOnly[2].toLowerCase()];
-      const cadenceRaw = monthOnly[3].toLowerCase();
-      const years =
-        cadenceRaw === 'even' || cadenceRaw === 'odd' || cadenceRaw === 'each' ? cadenceRaw : null;
-      if (unitKey !== '' && month !== undefined && !map.has(unitKey)) {
-        map.set(unitKey, { month, date: null, years });
+      // Pattern: `Boulder    November 3, 2026` or `Aspen   March 2027` or `City of Aurora - November`.
+      const dated =
+        /^([\p{L}][\p{L} .'-]{1,40}?)\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(?:(\d{1,2}),?\s+)?(20\d{2})\b/iu.exec(
+          line,
+        );
+      if (dated?.[1] && dated[2] && dated[4]) {
+        const unitKey = normalizeCoMunicipalityKey(dated[1]);
+        const month = MONTHS[dated[2].toLowerCase()];
+        if (unitKey !== '' && month !== undefined) {
+          const day = dated[3] ? dated[3].padStart(2, '0') : '01';
+          map.set(unitKey, {
+            month,
+            date: `${dated[4]}-${String(month).padStart(2, '0')}-${day}`,
+            years: null,
+          });
+        }
+        continue;
+      }
+
+      const monthOnly =
+        /^([\p{L}][\p{L} .'-]{1,40}?)\s+(April|November|March|May|August|January|June)\s+(Even|Odd|Each|Every\s+2|Biennial)/iu.exec(
+          line,
+        );
+      if (monthOnly?.[1] && monthOnly[2] && monthOnly[3]) {
+        const unitKey = normalizeCoMunicipalityKey(monthOnly[1]);
+        const month = MONTHS[monthOnly[2].toLowerCase()];
+        const cadenceRaw = monthOnly[3].toLowerCase();
+        const years =
+          cadenceRaw === 'even' || cadenceRaw === 'odd' || cadenceRaw === 'each'
+            ? cadenceRaw
+            : null;
+        if (unitKey !== '' && month !== undefined && !map.has(unitKey)) {
+          map.set(unitKey, { month, date: null, years });
+        }
       }
     }
   }
@@ -275,25 +287,46 @@ export function parseCmlElectionSchedule(lines: readonly string[]): ReadonlyMap<
 }
 
 function normalizeCoMunicipalityKey(raw: string): string {
-  return normalizeCoMunicipalityName(raw.replace(/,?\s*(?:CO|Colorado)$/iu, ''));
+  return normalizeCoMunicipalityName(raw.replace(/(?:,\s*|\s+)(?:CO|Colorado)$/iu, ''));
 }
+
+function normalizeHeadingName(raw: string): string {
+  const cleaned = words(raw);
+  if (cleaned === '' || cleaned !== cleaned.toUpperCase() || !/\p{L}/u.test(cleaned)) {
+    return cleaned;
+  }
+  return cleaned
+    .toLowerCase()
+    .replace(/(^|[\s.-])(\p{L})/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+}
+
+const HEADING_EDITION_TAIL_RE =
+  /\s+(?:Printed|Published|Updated|As\s+of)\s*:\s*((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*20\d{2})\s*$/iu;
 
 function parseMunicipalityHeading(line: string): {
   readonly name: string;
   readonly kind: DirectoryUnitKind;
   readonly county: string | null;
+  readonly editionDate: string | null;
 } | null {
+  let headingLine = line;
+  let editionDate: string | null = null;
+  const tail = HEADING_EDITION_TAIL_RE.exec(line);
+  if (tail?.[1]) {
+    editionDate = parseCmlEditionDate([tail[1]]);
+    headingLine = line.slice(0, tail.index).trim();
+  }
   const match =
-    /^(City\s+and\s+County\s+of|City\s+of|Town\s+of)\s+([A-Za-z][A-Za-z .'-]{1,45}?)(?:\s*\(([^)]+?)\s+County\))?$/iu.exec(
-      line,
+    /^(City\s+and\s+County\s+of|City\s+of|Town\s+of)\s+([\p{L}][\p{L} .'-]{1,45}?)(?:\s*\(([^)]+?)\s+County\))?$/iu.exec(
+      headingLine,
     );
   if (!match?.[1] || !match[2]) return null;
   const prefix = match[1].toLowerCase();
-  const name = words(match[2]);
+  const name = normalizeHeadingName(match[2]);
   if (name === '' || /\d/u.test(name)) return null;
   const kind: DirectoryUnitKind = prefix.startsWith('town') ? 'town' : 'city';
   const county = match[3] ? words(match[3]) : null;
-  return { name, kind, county };
+  return { name, kind, county, editionDate };
 }
 
 function stripContact(raw: string): string {
@@ -430,17 +463,26 @@ export function parseCmlDirectoryPages(
 ): ParsedCmlDirectory {
   const pageLines = pages.map((page) => pdfPageLines(page));
   const allLines = pageLines.flat();
+  let headingEditionDate: string | null = null;
+  for (const line of allLines) {
+    const heading = parseMunicipalityHeading(line);
+    if (heading?.editionDate) {
+      headingEditionDate = heading.editionDate;
+      break;
+    }
+  }
   const editionAsOf =
     opts.editionAsOf ??
+    headingEditionDate ??
     parseCmlEditionDate(allLines.slice(0, 80)) ??
     parseCmlEditionDate(allLines.filter((line) => /\bPrinted\s*:/iu.test(line)));
 
-  // Extract election schedule from early schedule pages (or any page headed Election Schedule).
+  // Extract election schedule from early schedule pages (pages 7-9 or any Election Schedule/Dates page).
   const scheduleLines: string[] = [];
   for (let i = 0; i < pageLines.length; i += 1) {
     const lines = pageLines[i] ?? [];
     const header = lines.slice(0, 6).join(' ');
-    if (/\bElection\s+(?:Schedule|Dates|Calendar)\b/iu.test(header) || (i >= 5 && i <= 9)) {
+    if (/\bElection\s+(?:Schedule|Dates|Calendar)\b/iu.test(header) || (i >= 5 && i <= 8)) {
       scheduleLines.push(...lines);
     }
   }
@@ -460,7 +502,12 @@ export function parseCmlDirectoryPages(
 
   for (const lines of pageLines) {
     const header = lines.slice(0, 5).join(' ');
-    if (/\bElection\s+(?:Schedule|Dates|Calendar)\b/iu.test(header)) continue;
+    if (
+      /\bElection\s+(?:Schedule|Dates|Calendar)\b|\bMunicipalities\s+by\s+District\b|\bClassification\s+of\s+Cities\b|\bNonmember\s+Municipalities\b/iu.test(
+        header,
+      )
+    )
+      continue;
 
     for (const line of lines) {
       const heading = parseMunicipalityHeading(line);

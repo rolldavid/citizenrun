@@ -184,12 +184,26 @@ export function parseKyYearPageLinks(
     if (resolved.protocol !== 'https:' || resolved.hostname.toLowerCase() !== KY_HOST) return;
     if (!/\.pdf$/iu.test(resolved.pathname)) return;
     const text = $(anchor).text().replace(/\s+/gu, ' ').trim();
-    const combined = `${text} ${decodeURIComponent(resolved.pathname)}`;
+    const decodedPath = decodeURIComponent(resolved.pathname);
+    const pathWithoutDecade = decodedPath.replace(/\b\d{4}-\d{4}\b/gu, ' ');
+    const combined = `${text} ${decodedPath}`;
     // Exclude audit/RLA reports and single-district special-election documents.
     if (/\b(rla|audit|special|district|distict|recap)\b/iu.test(combined)) return;
     const isGeneral = /\bgeneral\b/iu.test(combined);
     const isPrimary = /\bprimary\b/iu.test(combined);
     if (isGeneral === isPrimary) return;
+    // Refuse links explicitly naming another election year (while permitting January-of-next-year
+    // certification dates such as Kentucky's 1.17.2023 General Certification PDF on 2022.aspx).
+    const namedYears = [...`${text} ${pathWithoutDecade}`.matchAll(/(?<!\d)(20\d{2})(?!\d)/gu)].map(
+      (m) => Number(m[1]),
+    );
+    if (
+      namedYears.length > 0 &&
+      !namedYears.includes(year) &&
+      !(isGeneral && namedYears.includes(year + 1))
+    ) {
+      return;
+    }
     const date = isGeneral ? novemberElectionDay(year) : kyPrimaryDay(year);
     if (!byDate.has(date)) {
       byDate.set(date, resolved.toString());

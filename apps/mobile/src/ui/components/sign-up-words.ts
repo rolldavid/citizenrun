@@ -13,6 +13,7 @@ export type AccountActionKind =
   | 'message'
   | 'help'
   | 'like_post'
+  | 'like_issue'
   | 'comment'
   | 'post';
 
@@ -42,6 +43,8 @@ export function signUpWords(
       return { title: t('ui.signUp.help', { name }), body: t('ui.signUp.helpBody') };
     case 'like_post':
       return { title: t('ui.signUp.like'), body: t('ui.signUp.likeBody') };
+    case 'like_issue':
+      return { title: t('ui.signUp.saveIssue'), body: t('ui.signUp.saveBody') };
     case 'comment':
       return { title: t('ui.signUp.comment'), body: t('ui.signUp.commentBody') };
     case 'post':
@@ -78,6 +81,8 @@ export function pendingWords(t: TFunction, kind: AccountActionKind, name: string
       return name === null ? t('ui.pending.helpPlain') : t('ui.pending.help', { name });
     case 'like_post':
       return t('ui.pending.like');
+    case 'like_issue':
+      return t('ui.pending.saveIssue');
     case 'comment':
       return t('ui.pending.comment');
     case 'post':

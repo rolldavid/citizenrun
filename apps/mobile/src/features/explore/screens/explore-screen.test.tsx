@@ -265,7 +265,11 @@ function altTexts(vm: ReadyExplore): string[] {
       ? []
       : runAgainstAltText(
           {
-            office: cell.office.office,
+            // A seat that is only likely to be open is not mentioned.
+            office:
+              cell.office.office.openSeat === 'vacant'
+                ? cell.office.office
+                : { ...cell.office.office, openSeat: null },
             featuredPerson: cell.office.office.featuredOfficeholder,
             lastResult: null,
           },
@@ -406,7 +410,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(62);
+    expect(Object.keys(FIXTURES)).toHaveLength(68);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -460,7 +464,7 @@ describe('ExploreScreenView', () => {
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(10);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');
     expect(nativeWords(grid)).not.toContain('Fixture Candidate');
-    expect(screen.getByTestId('explore.issue-chip-mine').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.issue-chip-all').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
       'false',
     );
@@ -574,8 +578,101 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
       'true',
     );
-    fireEvent.click(screen.getByTestId('explore.issue-chip-mine'));
+    fireEvent.click(screen.getByTestId('explore.issue-chip-all'));
     expect(onSelectIssue).toHaveBeenLastCalledWith(null);
+  });
+
+  it('a heart is handed to the view-model and leaves the filter alone, in the list and on the map', () => {
+    for (const viewport of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      for (const vm of [fixtures.exploreGrid, fixtures.exploreMap]) {
+        const onSelectIssue = vi.fn<(id: string | null) => void>();
+        const onToggle = vi.fn<(id: string) => void>();
+        const { hearts } = vm.data;
+        draw(withData(vm, { onSelectIssue, hearts: { ...hearts, onToggle } }), viewport);
+        const shown = screen.queryByTestId('explore.issue-heart-climate');
+        // A phone's map keeps its room: the topics are behind one button there.
+        if (shown === null) fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen));
+        fireEvent.click(screen.getByTestId('explore.issue-heart-climate'));
+        expect(onToggle.mock.calls).toEqual([['climate']]);
+        expect(onSelectIssue).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it('a topic with no office takes the topic off and leaves the other filters', () => {
+    const onSelectIssue = vi.fn<(id: string | null) => void>();
+    const onClearFilters = vi.fn<() => void>();
+    draw(withData(fixtures.exploreTopicEmpty, { onSelectIssue, onClearFilters }));
+    gridAt(COMPACT[0]);
+    expect(screen.getByText('No matching offices here')).toBeTruthy();
+    const clear = screen.getByTestId(EXPLORE_TEST_IDS.emptyClearIssue);
+    expect(nameOf(clear)).toBe('Clear issue');
+    fireEvent.click(clear);
+    expect(onSelectIssue.mock.calls).toEqual([[null]]);
+    expect(onClearFilters).not.toHaveBeenCalled();
+  });
+
+  it('offers the new order over a list that is being read, and only there', () => {
+    draw(fixtures.exploreGrid);
+    gridAt(COMPACT[0]);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.showUpdated)).toBeNull();
+    const onShowUpdated = vi.fn<() => void>();
+    const { grid } = fixtures.exploreUpdatesReady.data;
+    draw(withData(fixtures.exploreUpdatesReady, { grid: { ...grid, onShowUpdated } }));
+    const button = screen.getByTestId(EXPLORE_TEST_IDS.showUpdated);
+    expect(nameOf(button)).toBe('Show updated offices');
+    fireEvent.click(button);
+    expect(onShowUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing of following over offices that stand in for the own list', () => {
+    const { grid } = fixtures.exploreGrid.data;
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const data = { grid: { ...grid, isStandIn: true, run: 980 + viewport[0] } };
+      draw(withData(fixtures.exploreGrid, data), viewport);
+      const cells = gridAt(Math.min(viewport[0], 664));
+      expect(within(cells).getAllByRole('link').length).toBeGreaterThan(0);
+      expect(within(cells).queryByRole('button', { name: /follow|save/iu })).toBeNull();
+      expect(cells.textContent).not.toMatch(/follow/iu);
+    }
+  });
+
+  it('names the rest of the state and the country where they begin, on every width', () => {
+    const { data } = fixtures.explorePhases;
+    for (const viewport of [COMPACT, [820, 1180], EXPANDED] as const) {
+      draw(
+        withData(fixtures.explorePhases, { grid: { ...data.grid, run: 991 + viewport[0] } }),
+        viewport,
+      );
+      gridAt(Math.min(viewport[0], 664));
+      const names = screen.getAllByRole('heading').map((heading) => heading.textContent);
+      const own = names.findIndex((name) =>
+        name.startsWith('Offices in your districts that touch Rent'),
+      );
+      expect(own).toBeGreaterThan(-1);
+      expect(names.slice(own + 1, own + 3)).toEqual([
+        'More offices in North Carolina that touch Rent',
+        'Offices across the country that touch Rent',
+      ]);
+    }
+  });
+
+  it('tells the view-model how far the list is scrolled', () => {
+    const onScrolled = vi.fn<(offset: number) => void>();
+    const { grid } = fixtures.exploreGrid.data;
+    // A list keeps its place by its run, so this one is no other test's.
+    draw(withData(fixtures.exploreGrid, { grid: { ...grid, run: 990, onScrolled } }));
+    gridAt(COMPACT[0]);
+    act(() => {
+      lists.onScroll?.({
+        nativeEvent: {
+          contentOffset: { x: 0, y: 640 },
+          contentSize: { width: COMPACT[0], height: 4000 },
+          layoutMeasurement: { width: COMPACT[0], height: COMPACT[1] },
+        },
+      });
+    });
+    expect(onScrolled).toHaveBeenLastCalledWith(640);
   });
 
   it('counts the filters in force and the offices they leave', () => {
@@ -613,13 +710,13 @@ describe('ExploreScreenView', () => {
     expect(onClearFilters).toHaveBeenCalledTimes(2);
   });
 
-  it('says that no likely open seat was found where the open ones are asked for', () => {
+  it('says that no vacant seat was found where the vacant ones are asked for', () => {
     const none = fixtures.exploreNoResults;
     const openAt = (level: 'local' | null) => {
       const { filters } = readyOf(none).data;
       draw(withData(none, { filters: { ...filters, openSeat: true, level } }), COMPACT);
       gridAt(COMPACT[0]);
-      expect(screen.getByRole('heading', { name: 'No likely open seat found here.' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'No vacant seat found here.' })).toBeTruthy();
     };
     openAt(null);
     expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
@@ -721,7 +818,8 @@ describe('ExploreScreenView', () => {
     const council = rows.find((row) => row.textContent.includes('Fixture City Council, Ward 3'));
     // The office whose filing closes within a week carries the flag.
     expect(council?.textContent).toMatch(/days to file/iu);
-    expect(sheet.textContent).toContain('Confirm with your election office.');
+    // No caution about the data stands under the offices.
+    expect(sheet.textContent).not.toContain('Confirm with your election office.');
     expect(mapAt(COMPACT[0])).toBeTruthy();
   });
 
@@ -1749,12 +1847,12 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('Filters asks for likely open seats, and says that others may be open too', () => {
+  it('Filters asks for vacant seats, and says that others may be open too', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
     const any = screen.getByTestId('explore.filter-open-seat-any');
     expect(any.getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('radio', { name: 'Likely open' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Vacant seats only' })).toBeTruthy();
     expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
@@ -2042,7 +2140,7 @@ describe('ExploreScreenView', () => {
       const place = within(panel).getByTestId(EXPLORE_TEST_IDS.mapSheet);
       expect(place.textContent).toContain('Fixture County');
       expect(place.textContent).toContain('19 offices cover some or all of this place');
-      expect(place.textContent).toContain('Confirm with your election office.');
+      expect(place.textContent).not.toContain('Confirm with your election office.');
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
       expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
@@ -2289,7 +2387,7 @@ describe('ExploreScreenView', () => {
 
     it('starts from all issues', () => {
       draw(fixtures.exploreVisitor);
-      expect(screen.getByTestId('explore.issue-chip-mine').textContent).toBe('All issues');
+      expect(screen.getByTestId('explore.issue-chip-all').textContent).toBe('All issues');
     });
 
     it('the end of the list says there is more with an account', () => {

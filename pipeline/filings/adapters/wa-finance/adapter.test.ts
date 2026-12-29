@@ -16,6 +16,7 @@ import {
   createWaFinance,
   fetchWaFinance,
   parseWaFinance,
+  parseWaFinanceCampaignCsv,
   waFinance,
   waFinanceFirstYear,
   waFinanceNameFormat,
@@ -23,6 +24,9 @@ import {
 } from './adapter.ts';
 
 const FIXTURE = readFileSync(
+  join(import.meta.dirname, '__fixtures__', 'wa-finance-2026-12-27.csv'),
+);
+const LEGACY_FIXTURE = readFileSync(
   join(import.meta.dirname, '__fixtures__', 'wa-finance-2026-12-07.csv'),
 );
 
@@ -64,9 +68,9 @@ const parsed = parseWaFinance(FIXTURE, waFinanceParseContext);
 
 describe('the Washington finance-registration adapter', () => {
   it('parses the saved list', () => {
-    expect(fixtureRecords()).toHaveLength(20);
-    // One candidate record has neither a registration date nor a status: not a registration.
-    expect(parsed.rows).toHaveLength(19);
+    expect(fixtureRecords()).toHaveLength(41);
+    // One candidate record has neither dates nor a status label: not a registration.
+    expect(parsed.rows).toHaveLength(40);
     expect(parsed.errors).toBe(0);
     expect(parsed.counts).toEqual({
       noOffice: 0,
@@ -81,6 +85,16 @@ describe('the Washington finance-registration adapter', () => {
     expect(waFinance.id).toBe('wa-finance');
     expect(waFinance.class).toBe('single_file');
     expect(waFinance.conditional).toBe(false);
+    for (const column of [
+      'candidacy_id',
+      'jurisdiction_county',
+      'declared',
+      'withdrew',
+      'discontinued',
+      'updated_at',
+    ]) {
+      expect(WA_FINANCE_COLUMNS).toContain(column);
+    }
   });
 
   it('a registration naming an office gives one row with the expected office key', () => {
@@ -132,8 +146,8 @@ describe('the Washington finance-registration adapter', () => {
 
   it('a candidacy whose election has passed is counted and not written', () => {
     const after = parseWaFinance(FIXTURE, { ...waFinanceParseContext, today: '2026-12-07' });
-    expect(after.counts.pastElection).toBe(7);
-    expect(after.rows).toHaveLength(12);
+    expect(after.counts.pastElection).toBe(17);
+    expect(after.rows).toHaveLength(23);
     expect(after.rows.every((filing) => filing.row.election_date >= '2026-12-07')).toBe(true);
   });
 
@@ -144,10 +158,28 @@ describe('the Washington finance-registration adapter', () => {
       'Candidate registered',
       'Candidate withdrew',
     ]);
-    const statuses = new Map(parsed.rows.map((filing) => [filing.row.name, filing.row.status]));
-    expect(statuses.get('Renee Hernandez Greenfield')).toBe('withdrawn');
-    expect(statuses.get('Quita N. J. St. John (Quita St. John)')).toBe('withdrawn');
-    expect(statuses.get('Monty Huber')).toBe('committee_registered');
+    const statuses = new Map(
+      parsed.rows.map((filing) => [
+        `${filing.row.name}|${filing.row.office_text}`,
+        filing.row.status,
+      ]),
+    );
+    expect(
+      statuses.get(
+        'Renee Hernandez Greenfield|STATE SENATOR, LEG DISTRICT 26 - SENATE, DISTRICT 26',
+      ),
+    ).toBe('withdrawn');
+    expect(
+      statuses.get(
+        'Renee Hernandez Greenfield|STATE REPRESENTATIVE, LEG DISTRICT 26 - HOUSE, DISTRICT 26 POSITION 2',
+      ),
+    ).toBe('committee_registered');
+    expect(
+      statuses.get(
+        'Quita N. J. St. John (Quita St. John)|DISTRICT COURT JUDGE, KING CO DIST CT-SOUTHWEST, POSITION 5',
+      ),
+    ).toBe('withdrawn');
+    expect(statuses.get('Monty Huber|COUNTY SHERIFF, FRANKLIN CO')).toBe('committee_registered');
     const record = recordOf('COUNTY SHERIFF', 'FRANKLIN CO');
     const unmapped = parseWaFinance(
       body([withField(record, 'candidate_committee_status', 'Candidate elected')]),
@@ -155,12 +187,39 @@ describe('the Washington finance-registration adapter', () => {
     );
     expect(unmapped.rows).toHaveLength(0);
     expect(unmapped.errors).toBe(1);
+
+    // A row with no status label and only a withdrawal date must not be kept as registered.
+    const withdrewOnly = withField(
+      withField(
+        withField(
+          withField(withField(record, 'candidate_committee_status', ''), 'registered', ''),
+          'declared',
+          '',
+        ),
+        'withdrew',
+        '2026-05-20',
+      ),
+      'discontinued',
+      '',
+    );
+    const parsedWithdrewOnly = parseWaFinance(body([withdrewOnly]), waFinanceParseContext);
+    expect(parsedWithdrewOnly.rows).toHaveLength(0);
+    expect(parsedWithdrewOnly.counts.notRegistered).toBe(1);
   });
 
-  it('dates the registration and keeps the registration page', () => {
-    for (const filing of parsed.rows) {
+  it('dates registrations independently without inventing filed_on from declaration or updated_at', () => {
+    const withRegistration = parsed.rows.filter((filing) => filing.row.filed_on !== null);
+    const withoutRegistration = parsed.rows.filter((filing) => filing.row.filed_on === null);
+    expect(withRegistration).toHaveLength(37);
+    expect(withoutRegistration).toHaveLength(3);
+    for (const filing of withRegistration) {
       expect(filing.row.filed_on).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
-      expect(filing.row.source_url.startsWith('https://my.pdc.wa.gov/')).toBe(true);
+    }
+    for (const filing of parsed.rows) {
+      expect(
+        filing.row.source_url.startsWith('https://my.pdc.wa.gov/') ||
+          filing.row.source_url === WA_FINANCE_DATASET_PAGE,
+      ).toBe(true);
     }
     const record = recordOf('COUNTY SHERIFF', 'FRANKLIN CO');
     const foreign = parseWaFinance(
@@ -168,6 +227,29 @@ describe('the Washington finance-registration adapter', () => {
       waFinanceParseContext,
     );
     expect(foreign.rows[0]?.row.source_url).toBe(WA_FINANCE_DATASET_PAGE);
+  });
+
+  it('extracts independent campaign dates via parseWaFinanceCampaignCsv without dropping missing-date rows', () => {
+    const csv = parseWaFinanceCampaignCsv(FIXTURE);
+    expect(csv.records).toHaveLength(41);
+    expect(csv.notCandidate).toBe(0);
+    expect(csv.personalDataRejected).toBe(0);
+    expect(csv.errors).toBe(0);
+    const declaredOnly = csv.records.filter(
+      (record) => record.dates.declared !== null && record.dates.registered === null,
+    );
+    expect(declaredOnly).toHaveLength(3);
+    const neitherDate = csv.records.filter(
+      (record) => record.dates.registered === null && record.dates.declared === null,
+    );
+    expect(neitherDate).toHaveLength(1);
+    const undatedDiscontinued = csv.records.filter(
+      (record) =>
+        record.statusLabel === 'Candidate discontinued campaign' &&
+        record.dates.discontinued === null,
+    );
+    expect(undatedDiscontinued).toHaveLength(2);
+    expect(() => parseWaFinance(LEGACY_FIXTURE, waFinanceParseContext)).toThrow(FilingFormatError);
   });
 
   it('no personal data in any row, and none is requested', () => {

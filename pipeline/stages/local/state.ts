@@ -515,6 +515,8 @@ export const DirectoryHolderSchema = z.strictObject({
   first_seen_on: IsoDateSchema.optional(),
   saved_at: IsoInstantSchema.optional(),
   as_of: z.iso.date().optional(),
+  /** True ONLY when the official directory explicitly states this seat is vacant (`name: null`). */
+  vacant: z.literal(true).optional(),
 });
 export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 

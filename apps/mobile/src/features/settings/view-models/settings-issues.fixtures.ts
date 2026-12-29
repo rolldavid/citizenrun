@@ -59,7 +59,7 @@ function readyWith(initial: Picks, submit: IssuesData['submit'] = SUBMIT_IDLE): 
     data: {
       issues: ISSUES,
       initial,
-      limits: { min: 3, max: 10, maxStarred: 3 },
+      limits: { min: 0, max: ISSUES.length, maxStarred: 3 },
       submit,
       onContinue: noop,
       onBack: noop,

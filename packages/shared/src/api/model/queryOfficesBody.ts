@@ -17,7 +17,7 @@ export interface QueryOfficesBody {
   jurisdiction?: string;
   /**
    * @minItems 1
-   * @maxItems 10
+   * @maxItems 19
    * @items.pattern ^[a-z0-9]+(-[a-z0-9]+)*$
    */
   issue?: string[];

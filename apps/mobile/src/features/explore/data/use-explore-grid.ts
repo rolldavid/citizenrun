@@ -11,13 +11,27 @@ function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
   return page.nextCursor ?? undefined;
 }
 
-/** E-EXP-03: the mixed grid. */
+/**
+ * E-EXP-03: the mixed grid. Where `isHeld` says so nothing but the person's press reads it again: its order
+ * has changed since, and would move under them when they come back to the app. It is asked then, and told
+ * whether everyone's offices stand in for the person's own.
+ */
 export function useExploreMix(
   params: ListExploreParams,
   enabled: boolean,
+  isHeld: (standIn: boolean) => boolean = () => false,
 ): UseInfiniteQueryResult<InfiniteData<ExploreItemPage, string | undefined>> {
+  const readsAgain = (query: {
+    state: { data?: { pages: readonly { standIn?: boolean | undefined }[] } | undefined };
+  }): boolean => !isHeld(query.state.data?.pages[0]?.standIn === true);
   return useListExploreInfinite<InfiniteData<ExploreItemPage, string | undefined>, Error>(params, {
-    query: { enabled, initialPageParam: undefined, getNextPageParam: nextCursorOf },
+    query: {
+      enabled,
+      initialPageParam: undefined,
+      getNextPageParam: nextCursorOf,
+      refetchOnWindowFocus: readsAgain,
+      refetchOnReconnect: readsAgain,
+    },
   });
 }
 

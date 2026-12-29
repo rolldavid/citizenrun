@@ -215,7 +215,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     headlineIssueId: 'healthcare',
     issues: [{ issueId: 'healthcare', relevance: 3 }],
   }),
-  // A seat known to be open, with the longest of the three reasons, under a drawing.
+  // A seat stated to be open, under a drawing.
   openDrawing: dataFor({
     ...FIXTURE_OFFICE,
     id: 'fixture-office-8',
@@ -228,7 +228,7 @@ export const THUMBNAIL_FIXTURES: Readonly<
     filingDeadline: { date: '2026-11-27', time: null, timezone: ZONE },
     filingStatus: 'open',
     headlineIssueId: 'property-taxes',
-    openSeat: 'not_running',
+    openSeat: 'vacant',
     fieldMeta: { payAnnualCents: HIGH_PROOF },
   }),
   // And under its place in its state.

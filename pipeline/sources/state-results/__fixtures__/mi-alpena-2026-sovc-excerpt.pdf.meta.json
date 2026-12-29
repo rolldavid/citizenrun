@@ -1,0 +1,11 @@
+{
+  "url": "https://www.alpenacounty.org/DocumentCenter/View/2229",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "ff390d29ee1b28770ea2f8dfb82a700bdd1201df41a11d1cc679c7fe2c7364b8",
+  "contentType": "application/pdf",
+  "originalSha256": "d1cad2c66e940c76accd8e65865cac69b9b89e7a5120258dbe64a61d16bdf78e",
+  "transformations": [
+    "Subset to cover and sample local contest pages (1,25,26,28) from official county PDF.",
+    "Public ballot totals only; contains no personal contact details."
+  ]
+}

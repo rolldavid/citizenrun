@@ -88,6 +88,289 @@
   source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
   reason: Nineveh Township (Johnson County, IN) merged with Hensley Township into Southern Johnson Township effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
 
+# South Carolina Watershed Conservation Districts electing five directors under S.C. Code
+# §§ 48-11-100 and 48-11-110 (absent from the Census Government Units Listing).
+- pid6: '994501'
+  add: true
+  tab: Special District
+  name: Big Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '007'
+  county_area_name: Anderson
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Anderson County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994502'
+  add: true
+  tab: Special District
+  name: Broadmouth Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '007'
+  county_area_name: Anderson
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Anderson County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994503'
+  add: true
+  tab: Special District
+  name: Brushy Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '007'
+  county_area_name: Anderson
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Anderson and Pickens counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994504'
+  add: true
+  tab: Special District
+  name: Three and Twenty Watershed Conservation District
+  fips_state: '45'
+  fips_county: '007'
+  county_area_name: Anderson
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Anderson and Pickens counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994505'
+  add: true
+  tab: Special District
+  name: Thicketty Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '021'
+  county_area_name: Cherokee
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Cherokee and Spartanburg counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994506'
+  add: true
+  tab: Special District
+  name: Rocky Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '023'
+  county_area_name: Chester
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Chester and Fairfield counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994507'
+  add: true
+  tab: Special District
+  name: "Tinker's Creek Watershed Conservation District"
+  fips_state: '45'
+  fips_county: '023'
+  county_area_name: Chester
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Chester and York counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994508'
+  add: true
+  tab: Special District
+  name: Willow Swamp Watershed Conservation District
+  fips_state: '45'
+  fips_county: '029'
+  county_area_name: Colleton
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Colleton and Bamberg counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994509'
+  add: true
+  tab: Special District
+  name: Beaverdam Creek Watershed Conservation District (Edgefield)
+  fips_state: '45'
+  fips_county: '037'
+  county_area_name: Edgefield
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Edgefield County, distinct from Oconee County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994510'
+  add: true
+  tab: Special District
+  name: Lynches Lake-Camp Branch Watershed Conservation District
+  fips_state: '45'
+  fips_county: '041'
+  county_area_name: Florence
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Florence County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994511'
+  add: true
+  tab: Special District
+  name: Salem Community Watershed Conservation District
+  fips_state: '45'
+  fips_county: '041'
+  county_area_name: Florence
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Florence County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994512'
+  add: true
+  tab: Special District
+  name: South Tyger River Watershed Conservation District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Greenville County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994513'
+  add: true
+  tab: Special District
+  name: Rabon Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '045'
+  county_area_name: Greenville
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Greenville and Laurens counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994514'
+  add: true
+  tab: Special District
+  name: Buck Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '051'
+  county_area_name: Horry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Horry County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994515'
+  add: true
+  tab: Special District
+  name: Crabtree Swamp Watershed Conservation District
+  fips_state: '45'
+  fips_county: '051'
+  county_area_name: Horry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Horry County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994516'
+  add: true
+  tab: Special District
+  name: Gapway Swamp Watershed Conservation District
+  fips_state: '45'
+  fips_county: '051'
+  county_area_name: Horry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Horry County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994517'
+  add: true
+  tab: Special District
+  name: Simpson Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '051'
+  county_area_name: Horry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Horry County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994518'
+  add: true
+  tab: Special District
+  name: Todd Swamp Watershed Conservation District
+  fips_state: '45'
+  fips_county: '051'
+  county_area_name: Horry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Horry County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994519'
+  add: true
+  tab: Special District
+  name: Little Lynches Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '055'
+  county_area_name: Kershaw
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Kershaw and Lancaster counties) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994520'
+  add: true
+  tab: Special District
+  name: Cane Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '057'
+  county_area_name: Lancaster
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Lancaster County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994521'
+  add: true
+  tab: Special District
+  name: Beaverdam-Warrior Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '059'
+  county_area_name: Laurens
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Laurens County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994522'
+  add: true
+  tab: Special District
+  name: Duncan Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '059'
+  county_area_name: Laurens
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Laurens County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994523'
+  add: true
+  tab: Special District
+  name: Hollow Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '063'
+  county_area_name: Lexington
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Lexington County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994524'
+  add: true
+  tab: Special District
+  name: Beaverdam Creek Watershed Conservation District (Oconee)
+  fips_state: '45'
+  fips_county: '073'
+  county_area_name: Oconee
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Oconee County, distinct from Edgefield County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994525'
+  add: true
+  tab: Special District
+  name: "George's Creek Watershed Conservation District"
+  fips_state: '45'
+  fips_county: '077'
+  county_area_name: Pickens
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Pickens County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994526'
+  add: true
+  tab: Special District
+  name: Oolenoy River Watershed Conservation District
+  fips_state: '45'
+  fips_county: '077'
+  county_area_name: Pickens
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Pickens County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994528'
+  add: true
+  tab: Special District
+  name: "Brown's Creek Watershed Conservation District"
+  fips_state: '45'
+  fips_county: '087'
+  county_area_name: Union
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (Union County) electing five directors under S.C. Code § 48-11-100.
+- pid6: '994529'
+  add: true
+  tab: Special District
+  name: Fishing Creek Watershed Conservation District
+  fips_state: '45'
+  fips_county: '091'
+  county_area_name: York
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://www.scstatehouse.gov/code/t48c011.php
+  reason: Elected South Carolina watershed conservation district (York County) electing five directors under S.C. Code § 48-11-100.
+
 # Census-inactive units proven active by official state or county records.
 - pid6: '170934'
   active: true

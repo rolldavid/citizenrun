@@ -408,6 +408,20 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
         page.some((id) => visibleIn(['ZY', 'ZZ']).includes(id)),
     );
     expect(crossing).toBeGreaterThan(0);
+    // Each item says which part it is of, and the page whose state the middle part is.
+    const first = await pageOf(auth, { limit: '5' });
+    expect(first.items.map((item) => item.phase)).toEqual([
+      'mine',
+      'mine',
+      'state',
+      'state',
+      'state',
+    ]);
+    expect(first.state).toBe('ZX');
+    const { auth: nowhere } = await viewer();
+    const everyone = await pageOf(nowhere, { limit: '5' });
+    expect(new Set(everyone.items.map((item) => item.phase))).toEqual(new Set(['nation']));
+    expect(everyone.state).toBeNull();
     // The viewer with issues: the grid filters to their issues and orders by personal Opportunity.
     const personal = await fixtureViewer([home.districtId]);
     const issues = fixture.viewerIssues.map((pick) => pick.issueId).join(',');

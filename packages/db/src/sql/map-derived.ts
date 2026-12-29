@@ -355,7 +355,7 @@ export function officeMatchesSql(p: MatchParams, where: SQL): SQL {
 }
 
 /**
- * The live offices whose seat is known to be open at `now`, with the filter profile and the deadline day
+ * The live offices whose seat a source says is open at `now`, with the filter profile and the deadline day
  * their district_office_counts row has: rows (id, district_id, profile, deadline_day). `districts` yields
  * the ids they are kept to; null keeps every one. Read from the offices themselves: they are few, and
  * no job keeps them.

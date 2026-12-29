@@ -33,6 +33,8 @@ export function finishedText(
         : t('common:ui.finished.follow', { name });
     case 'bookmark_office':
       return t('common:ui.finished.save');
+    case 'like_issue':
+      return t('common:ui.finished.saveIssue');
     case 'help':
       return name === null
         ? t('common:ui.finished.helpPlain')

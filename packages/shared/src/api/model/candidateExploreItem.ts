@@ -3,10 +3,12 @@
  */
 import type { CandidacyView } from './candidacyView.ts';
 import type { CandidateExploreItemKind } from './candidateExploreItemKind.ts';
+import type { ExplorePhase } from './explorePhase.ts';
 import type { OfficeSummary } from './officeSummary.ts';
 
 export interface CandidateExploreItem {
   kind: CandidateExploreItemKind;
   candidacy: CandidacyView;
   office: OfficeSummary;
+  phase?: ExplorePhase;
 }

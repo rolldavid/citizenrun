@@ -19,13 +19,13 @@ import {
   RecordAgeSignalBodySchema,
   RecordConsentBodySchema,
   RegisterPushTokenBodySchema,
-  SetIssuesBodySchema,
   SetLocationBodySchema,
   SettableNotificationTypeSchema,
   SkipOnboardingStepBodySchema,
   UpdateMeBodySchema,
   UpdateNotificationSettingsBodySchema,
 } from './me.ts';
+import { SetIssuesBodySchema } from './me-issues.ts';
 
 const USER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60';
 

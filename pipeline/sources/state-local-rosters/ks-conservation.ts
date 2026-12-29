@@ -9,6 +9,16 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readOwnerSavesIndex } from '../../owner-saves/index-file.ts';
 import { saveIdOf } from '../../owner-saves/match.ts';
+import {
+  addCalendarMonths,
+  parseWrittenCalendarDate,
+  resolveNoticeCounty,
+  resolvePaperDate,
+} from '../dated-papers.ts';
+import {
+  parseKsPublicNoticesSearchHtml,
+  type KsPublicNoticeSearchHit,
+} from './ks-ballot-notices.ts';
 import { hasUnsafeComma, holderName, words } from './types.ts';
 import { pdfItems } from './va.ts';
 import type { PdfItem, PdfItemsReader } from './va.ts';
@@ -526,4 +536,222 @@ export async function savedKsConservation(
     }
   }
   return fetchKsConservation(ctx, deps);
+}
+
+// ---------------------------------------------------------------------------------------------
+// K.S.A. 2-1907 annual-meeting legal notices (day, hour, seats up, and expiring supervisors).
+
+export const KS_CONSERVATION_NOTICE_SEARCH_URL =
+  'https://kansaspublicnotices.com/index.php/main/search';
+
+export type KsConservationNotice = {
+  readonly district: string;
+  readonly noticeCounty: string;
+  readonly paperCounty: string | null;
+  readonly crossCountyPaper: boolean;
+  readonly paperDate: string;
+  readonly meetingDate: string;
+  readonly meetingYear: number;
+  readonly meetingTime: string | null;
+  readonly seatsUp: number | null;
+  readonly expiringNames: readonly string[];
+  readonly sourceUrl: string;
+  readonly quote: string;
+};
+
+const WORD_SEAT_COUNTS: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+});
+
+/**
+ * Filters `kansaspublicnotices.com` search results for K.S.A. 2-1907 conservation-district annual
+ * meeting notices, rejecting bare `"1907"` historical hits and watershed joint district notices.
+ */
+export function parseKsConservationNoticeSearchHtml(html: string): KsPublicNoticeSearchHit[] {
+  return parseKsPublicNoticesSearchHtml(html).filter((hit) => {
+    const excerpt = hit.excerpt;
+    if (/\bwatershed\b|24-1211/iu.test(excerpt)) return false;
+    const hasConservation = /\bconservation\s+district\b/iu.test(excerpt);
+    const hasMeetingOrStatute =
+      /\bannual\s+meeting\b/iu.test(excerpt) && /\b2-1907\b/u.test(excerpt);
+    return hasConservation && hasMeetingOrStatute;
+  });
+}
+
+function parseExpiringSupervisorNames(text: string): string[] {
+  const collapsed = text.replace(/\s+/gu, ' ');
+  const patterns = [
+    /(?:the\s+)?terms?\s+of\s+([^.]{3,200}?)\s+(?:are|is|will\s+be)\s+expiring\b/iu,
+    /(?:supervisors?\s+)?whose\s+terms?\s+(?:are|is|have)\s+expir(?:ing|ed)\s*(?:are|include|:)?\s*([^.]{3,200}?)\./iu,
+    /\bexpiring\s+terms?\s*(?:are|of|:)\s*([^.]{3,200}?)\./iu,
+  ];
+  let segment = '';
+  for (const re of patterns) {
+    const m = re.exec(collapsed);
+    if (m?.[1]) {
+      segment = m[1];
+      break;
+    }
+  }
+  if (segment === '') return [];
+
+  const rawParts = segment
+    .split(/(?:,|;|\band\b|&)/iu)
+    .map((part) => words(part))
+    .filter(Boolean);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of rawParts) {
+    const cleaned = part.replace(/^(?:supervisors?|members?|incumbents?)\s+/iu, '');
+    const valid = validSupervisorName(cleaned);
+    if (valid === null) continue;
+    const holder = holderName(valid);
+    const key = holder ? nameKey(holder.first, holder.last) : null;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(valid);
+  }
+  return out;
+}
+
+/**
+ * Parses a Kansas Conservation District annual-meeting legal notice published under K.S.A. 2-1907.
+ * Enforces:
+ * - Both `conservation district` and `annual meeting` and `2-1907` must appear (rejecting bare
+ *   `1907` historical articles and watershed joint districts under K.S.A. 24-1211).
+ * - Uses the paper publication date (`paperDate`), never a read date.
+ * - Resolves the authoritative county from the notice text itself, never placing a notice into a
+ *   mismatched newspaper county.
+ */
+export function parseKsConservationNotice(input: {
+  readonly text: string;
+  readonly sourceUrl: string;
+  readonly paperDate?: string | null;
+  readonly paperCounty?: string | null;
+}): KsConservationNotice | null {
+  const collapsed = input.text
+    .replace(/-\s*\n\s*/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (
+    !/\bconservation\s+district\b/iu.test(collapsed) ||
+    !/\bannual\s+meeting\b/iu.test(collapsed) ||
+    !/\b2-1907\b/u.test(collapsed) ||
+    /\bwatershed\s+(?:joint\s+)?district\b|24-1211/iu.test(collapsed)
+  ) {
+    return null;
+  }
+
+  const paperDate = resolvePaperDate({
+    explicitPaperDate: input.paperDate ?? null,
+    url: input.sourceUrl,
+    text: collapsed,
+  });
+  if (paperDate === null) return null;
+
+  const countyRes = resolveNoticeCounty({
+    text: collapsed,
+    paperCounty: input.paperCounty ?? null,
+  });
+  if (countyRes.status !== 'ok') return null;
+
+  const district = `${countyRes.noticeCounty} County Conservation District`;
+  if (!DistrictNameSchema.safeParse(district).success) return null;
+
+  // Extract meeting date ("on the 26th day of February 2026" or "on February 26, 2026").
+  const meetingDateMatch =
+    /\b(?:on\s+(?:the\s+)?)?(\d{1,2}\s*(?:st|nd|rd|th)?\s+day\s+of\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?)\.?,?\s+20\d{2})\b/iu.exec(
+      collapsed,
+    ) ??
+    /\b(?:on\s+)?((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2})\b/iu.exec(
+      collapsed,
+    );
+  const meetingDate = meetingDateMatch?.[1] ? parseWrittenCalendarDate(meetingDateMatch[1]) : null;
+  if (meetingDate === null) return null;
+  const meetingYear = Number(meetingDate.slice(0, 4));
+
+  const timeMatch = /\bat\s+(\d{1,2}:\d{2}\s*(?:o['’]clock\s*)?(?:a\.?m\.?|p\.?m\.?))/iu.exec(
+    collapsed,
+  );
+  const meetingTime = timeMatch?.[1]
+    ? words(timeMatch[1].replace(/o['’]clock\s*/iu, '')).toUpperCase()
+    : null;
+
+  const seatsMatch = /\bof\s+(one|two|three|four|five|[1-5])\s+supervisors?\b/iu.exec(collapsed);
+  const rawSeatToken = seatsMatch?.[1]?.toLowerCase() ?? null;
+  const seatsUp =
+    rawSeatToken === null
+      ? null
+      : /^\d$/u.test(rawSeatToken)
+        ? Number(rawSeatToken)
+        : (WORD_SEAT_COUNTS[rawSeatToken] ?? null);
+
+  const expiringNames = parseExpiringSupervisorNames(collapsed);
+  const quoteParts = [
+    `${district} annual meeting notice (${paperDate})`,
+    `meeting ${meetingDate}${meetingTime ? ` ${meetingTime}` : ''}`,
+    ...(seatsUp !== null ? [`${String(seatsUp)} supervisor${seatsUp === 1 ? '' : 's'}`] : []),
+    ...(expiringNames.length > 0 ? [`expiring: ${expiringNames.join(', ')}`] : []),
+    'K.S.A. 2-1907',
+  ];
+  const quote = quoteParts.join(' … ');
+  if (looksPersonal(quote)) return null;
+
+  return {
+    district,
+    noticeCounty: countyRes.noticeCounty,
+    paperCounty: countyRes.paperCounty,
+    crossCountyPaper: countyRes.crossCountyPaper,
+    paperDate,
+    meetingDate,
+    meetingYear,
+    meetingTime,
+    seatsUp,
+    expiringNames,
+    sourceUrl: input.sourceUrl,
+    quote,
+  };
+}
+
+/**
+ * Resolves a supervisor's three-year term end date from K.S.A. 2-1907 annual meeting notices.
+ *
+ * A supervisor named as expiring in a meeting notice of year `Y` who still stands on the KDA
+ * state directory captured strictly AFTER that meeting (`reportCapturedAt > notice.meetingDate`)
+ * holds a renewed three-year term ending 36 months from the meeting date (`Y + 3`).
+ * Returns `null` when the state list is not newer than the meeting.
+ */
+export function resolveKsConservationTermEnd(input: {
+  readonly district: string;
+  readonly supervisorName: string;
+  readonly reportCapturedAt: string;
+  readonly notices: readonly KsConservationNotice[];
+}): { readonly termEnd: string; readonly notice: KsConservationNotice } | null {
+  const capturedDay = input.reportCapturedAt.slice(0, 10);
+  const holder = holderName(input.supervisorName);
+  const targetKey = holder ? nameKey(holder.first, holder.last) : null;
+  if (!targetKey) return null;
+
+  const targetDistrict = input.district.toLowerCase();
+  const matching = input.notices
+    .filter((notice) => {
+      if (notice.district.toLowerCase() !== targetDistrict) return false;
+      // Critical guard: only apply a Y+3 term end when the state list is newer than the meeting.
+      if (capturedDay <= notice.meetingDate) return false;
+      return notice.expiringNames.some((expName) => {
+        const expHolder = holderName(expName);
+        return expHolder !== null && nameKey(expHolder.first, expHolder.last) === targetKey;
+      });
+    })
+    .sort((a, b) => (b.meetingDate > a.meetingDate ? 1 : b.meetingDate < a.meetingDate ? -1 : 0));
+
+  const newest = matching[0];
+  if (!newest) return null;
+  const termEnd = addCalendarMonths(newest.meetingDate, 36);
+  if (termEnd === null) return null;
+  return { termEnd, notice: newest };
 }

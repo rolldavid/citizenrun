@@ -960,6 +960,9 @@ function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   if (derived !== undefined) {
     return { elected: inCycle(derived, year), citation: null };
   }
+  if (office.templateKey === 'municipal-mayor') {
+    return { elected: false, citation: null };
+  }
   return { elected: oddMunicipalYear(year), citation: null };
 }
 

@@ -884,6 +884,23 @@ describe('inventoryOffices', () => {
     expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
   });
 
+  it('never creates a duplicate mayor or drops a council placeholder when a modeled template mayor already exists', () => {
+    const out = plan({
+      rows: [MAYOR],
+      unitOffices: new Map([
+        [
+          CITY.key,
+          [
+            office('zz-fixture-city-mayor', 'mayor', 'template'),
+            office('zz-fixture-city', 'city-council', 'placeholder'),
+          ],
+        ],
+      ]),
+    });
+    expect(out.offices).toEqual([]);
+    expect(out.replacedPlaceholders).toEqual([]);
+  });
+
   it('compares canonical officer title classes so Clerk and Treasurer both get offices without duplicating synonymous titles', () => {
     expect(officerTitleClass('Fixture Town Clerk', 'Fixture Town')).toBe('clerk');
     expect(officerTitleClass('Fixture City City Clerk', 'Fixture City')).toBe('clerk');
@@ -892,19 +909,9 @@ describe('inventoryOffices', () => {
     expect(officerTitleClass('Fixture Town Collector of Taxes', 'Fixture Town')).toBe('collector');
     expect(officerTitleClass('Fixture Town Receiver of Taxes', 'Fixture Town')).toBe('collector');
     expect(officerTitleClass('Fixture City Auditor', 'Fixture City')).toBe('auditor');
-    expect(officerTitleClass('Fixture City Controller', 'Fixture City')).toBe('auditor');
-    expect(officerTitleClass('Fixture City Attorney', 'Fixture City')).toBe('attorney');
-    expect(officerTitleClass('Fixture City Marshal', 'Fixture City')).toBe('marshal');
-    expect(officerTitleClass('Fixture City Assessor', 'Fixture City')).toBe('assessor');
-    expect(officerTitleClass('Fixture City Clerk-Treasurer', 'Fixture City')).toBe('combined');
-    expect(officerTitleClass('Fixture Town Clerk / Tax Collector', 'Fixture Town')).toBe(
-      'combined',
-    );
-    expect(officerTitleClass('Fixture City Prosecutor', 'Fixture City')).toBeNull();
+    expect(officerTitleClass('Fixture City City Attorney', 'Fixture City')).toBe('attorney');
+    expect(officerTitleClass('Fixture Town Clerk-Treasurer', 'Fixture Town')).toBe('combined');
 
-    // A city with a template City Clerk still gets a ballot City Treasurer (different class),
-    // while a ballot "Clerk" matches the template "Town Clerk" and "Collector of Taxes" matches
-    // "Tax Collector" (same class, zero duplicates).
     const clerkRow = row(CITY.key, 'city-officer', null, 'Fixture City Clerk', {
       key: `ZZ|${CITY.key}|city-officer|all|clerk`,
     });

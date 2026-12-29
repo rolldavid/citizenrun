@@ -2961,6 +2961,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   inviteToGroup: 'User ids only.',
   setGroupRole: 'An enumerated role.',
   transferGroup: "The random reference of a member's place in the group.",
+  changeIssues: 'Issue ids from the reference list, liked and starred flags.',
   skipOnboardingStep: 'One enumerated onboarding step.',
   recordConsent: 'An enumerated kind and a version compared with a constant.',
   recordAgeSignal: 'An enumerated age band and source tier.',

@@ -1,0 +1,11 @@
+{
+  "url": "https://enr.electionsfl.org/FRA/3661/Summary/",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "d82723cf35f6e077945e23f4c7cf35913c96bb3d28d2866ed36892c3dc374c99",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "436df54c652ebf0cb37ad994e745e2a26894d1342c384c2c7caf0ead0c048b8e",
+  "transformations": [
+    "Extracted Franklin County August 2024 State Committeeman ResultsRow block (layout 2) with navigation and scripts omitted.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

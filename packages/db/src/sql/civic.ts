@@ -1085,7 +1085,7 @@ export type OfficeListFilters = {
   minImpact?: number | null;
   /** `ease` at least this; absent is no filter. */
   minEase?: number | null;
-  /** Only offices whose seat is known to be open at this moment (openSeatSql); absent is no filter. */
+  /** Only offices whose seat a source says is open at this moment (openOfficeIdsSql); absent is no filter. */
   openAt?: Date | null;
   /** Only offices whose next vote is within `days` days of `now`, on their own day; absent is no filter. */
   voteWithin?: { now: Date; days: number } | null;
@@ -1096,6 +1096,8 @@ export type OfficeListFilters = {
   excludeDistrictIds?: readonly string[] | null;
   /** Leave out the offices of these states (L-explore-mix's nation phase); absent is no filter. */
   excludeStates?: readonly string[] | null;
+  /** Leave out these offices, which came before the list (L-explore-window); absent is no filter. */
+  excludeOfficeIds?: readonly string[] | null;
 };
 
 /**
@@ -1502,6 +1504,10 @@ export function officeListFilterSql(
   if (excludeStates !== null && excludeStates.length > 0) {
     parts.push(sql`o.state <> all(${sql.param(excludeStates)}::char(2)[])`);
   }
+  const excludeOfficeIds = filters.excludeOfficeIds ?? null;
+  if (excludeOfficeIds !== null && excludeOfficeIds.length > 0) {
+    parts.push(sql`o.id <> all(${sql.param(excludeOfficeIds)}::uuid[])`);
+  }
   return parts;
 }
 
@@ -1794,7 +1800,7 @@ function openingRowsSql({ level }: OpeningOf): SQL {
  * deadline that has passed, so one before `today` has passed since: the office then has its place by
  * Opportunity among the offices after the order, until the next run (D-1170).
  */
-function stillOpensSql(today: string): SQL {
+export function stillOpensSql(today: string): SQL {
   return sql`(o.next_filing_deadline is null or o.next_filing_deadline >= ${today}::date)`;
 }
 
@@ -1804,7 +1810,13 @@ function stillOpensSql(today: string): SQL {
  */
 export async function officeOpeningPage(
   db: Db | Tx,
-  input: OpeningOf & { place: number; limit: number; todayPagoPago: string },
+  input: OpeningOf & {
+    place: number;
+    limit: number;
+    todayPagoPago: string;
+    /** Offices that came before the order (L-explore-window). */
+    excludeOfficeIds?: readonly string[] | null;
+  },
 ): Promise<(OfficeListRow & { place: number })[]> {
   // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
@@ -1815,6 +1827,7 @@ export async function officeOpeningPage(
         join jurisdictions j on j.id = o.jurisdiction_id
         where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder
           and ${stillOpensSql(input.todayPagoPago)}
+          and o.id <> all(${sql.param([...(input.excludeOfficeIds ?? [])])}::uuid[])
         order by w.place
         limit ${input.limit}`,
     'objects',
@@ -2013,6 +2026,7 @@ function walkSql(
           excludeDistrictsOf: filters.excludeDistrictsOf ?? null,
           excludeDistrictIds: filters.excludeDistrictIds ?? null,
           excludeStates: filters.excludeStates ?? null,
+          excludeOfficeIds: filters.excludeOfficeIds ?? null,
         },
         input.todayPagoPago,
         sql`null`,

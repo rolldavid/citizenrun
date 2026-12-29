@@ -43,6 +43,10 @@ import {
   GA_PACGA_PROSECUTORS,
   readGaPacgaProsecutors,
 } from '../../../sources/state-local-rosters/ga-pacga-prosecutors.ts';
+import {
+  GA_SUPERIOR_JUDGES,
+  readGaSuperiorJudges,
+} from '../../../sources/state-local-rosters/ga-superior-judges.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [GA_SHERIFFS.key, readGaSheriffs],
@@ -55,6 +59,7 @@ export const READERS: readonly DirectoryReader[] = [
   [GA_ACCG_COUNTY_WEBSITES.key, readGaAccgCountyWebsites],
   [GA_CPCJ_PROBATE_JUDGES.key, readGaCpcjProbateJudges],
   [GA_PACGA_PROSECUTORS.key, readGaPacgaProsecutors],
+  [GA_SUPERIOR_JUDGES.key, readGaSuperiorJudges],
   [GA_DEMOCRATIC_OFFICERS.key, (ctx) => readGaDemocraticOfficers(ctx)],
   [GA_ETHICS_LOCAL_FILINGS.key, (ctx) => readGaEthicsLocalFilings(ctx)],
   [GA_GMA_CITIES.key, (ctx) => readGaGmaCities(ctx)],

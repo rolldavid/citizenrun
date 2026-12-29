@@ -2,6 +2,7 @@ export * from './common.ts';
 export * from './auth.ts';
 export * from './me.ts';
 export * from './export-file.ts';
+export * from './me-issues.ts';
 export * from './reference.ts';
 export * from './safety.ts';
 export * from './uploads.ts';

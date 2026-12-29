@@ -132,26 +132,40 @@ describe('North Dakota township directories', () => {
     expect(rows(html(true)).map((r) => r.office_title)).toEqual(['Chairman']);
     expect(rows(html().replace('Taylor Sample', 'Vacant Seat'))).toHaveLength(2);
     expect(rows(html().replace('2026-2027', '2025-2026'))).toEqual([]);
-    expect(rows(html().replace('Chairman', 'Former Chairman'))).toEqual([]);
+    // Former Chairman drops only that chair, keeping the clear Clerk and Treasurer.
+    expect(rows(html().replace('Chairman', 'Former Chairman')).map((r) => r.office_title)).toEqual([
+      'Clerk',
+      'Treasurer',
+    ]);
   });
-  it('withholds unverified names and years, merged slots, incomplete, expanded and duplicate boards', () => {
+  it('withholds unverified names and years, merged slots, over-capacity and duplicate boards while keeping clear rows', () => {
     const change = (from: string, to: string) =>
       rows(pdf().map((r) => (r.str === from ? { ...r, str: to } : r)));
-    expect(change('2024-2027', '2023-2026')).toHaveLength(2);
-    expect(change('2024-2027', '2025-2028')).toHaveLength(2);
-    expect(change('2024-2027', '2027-2030')).toHaveLength(2);
-    expect(change('Taylor Sample, Chairman', 'Acting Official, Chairman')).toHaveLength(2);
+    // An expired or unparsed chair term drops only that chair; active supervisors + clerk + treasurer stay.
+    expect(change('2024-2027', '2023-2026')).toHaveLength(4);
+    expect(change('2024-2027', '2025-2028')).toHaveLength(5);
+    expect(change('2024-2027', '2027-2030')).toHaveLength(4);
+    expect(change('Taylor Sample, Chairman', 'Acting Official, Chairman')).toHaveLength(4);
+    // Duplicate person across roles drops the whole town.
     expect(change('Taylor Sample, Chairman', 'River Example, Chairman')).toHaveLength(0);
-    expect(change('Quinn Test, Clerk', 'Quinn Test, Clerk/Treasurer')).toHaveLength(0);
+    // Merged Clerk/Treasurer is never split, while keeping clear board + separate Treasurer.
     expect(
-      rows([...pdf(), ...line(390, { 8: city, 105: 'New Example, Supervisor', 471: '2024-2027' })]),
-    ).toHaveLength(0);
+      change('Quinn Test, Clerk', 'Quinn Test, Clerk/Treasurer').map((r) => r.office_title),
+    ).toEqual(['Chairman', 'Supervisor', 'Supervisor', 'Treasurer']);
+    // Over-capacity 4-member board drops the board while keeping Clerk and Treasurer.
+    expect(
+      rows([
+        ...pdf(),
+        ...line(390, { 8: city, 105: 'New Example, Supervisor', 471: '2024-2027' }),
+      ]).map((r) => r.office_title),
+    ).toEqual(['Clerk', 'Treasurer']);
     expect(change('FULL NAME & POSITION', 'POSITION')).toEqual([]);
     expect(parseNdTownships(stutsman, [pdf()], '2027-03-01').kind).toBe('format');
     const stutsmanSuffix = change('Taylor Sample, Chairman', 'Taylor Sample, Jr., Chairman');
     expect(stutsmanSuffix).toHaveLength(5);
     expect(stutsmanSuffix[0]).toMatchObject({ name: 'Taylor Sample, Jr.', suffix: 'jr' });
-    expect(change('Taylor Sample, Chairman', 'Taylor Sample, Esq., Chairman')).toHaveLength(0);
+    // Bad suffix drops only that chair, keeping the other 4 valid officers.
+    expect(change('Taylor Sample, Chairman', 'Taylor Sample, Esq., Chairman')).toHaveLength(4);
     const mchenrySuffix = rows(html().replace('Taylor Sample', 'Taylor Sample, III'));
     expect(mchenrySuffix).toHaveLength(3);
     expect(mchenrySuffix[0]).toMatchObject({ name: 'Taylor Sample, III', suffix: 'iii' });
@@ -205,18 +219,26 @@ describe('North Dakota township directories', () => {
       { refs: f.refs.map((r) => ({ ...r, seats: 5 })) },
       { checkedAt: '2026-12-21T00:00:00.000Z' },
       { outcomes: { [stutsman.key]: 'refused' } },
-      { rows: board.slice(0, 2) },
       ...[
         { quote: 'Different' },
         { name: 'Another Officer' },
         { source_url: mchenry.url },
-        { term_end: '2028' },
+        { term_end: '2030' },
         { unit_kind: 'city' as const },
         { body_size: 5 },
         { seat: 'District 1' },
-      ].map((o) => ({ rows: board.map((r, i) => (i ? r : { ...r, ...o })) })),
+      ].map((o) => ({ rows: board.map((r) => ({ ...r, ...o })) })),
     ])
       expect(placeDirectoryRows({ ...f, rows: board, ...override }).holdings).toEqual([]);
+    // Tampering with only the first row drops only that row while keeping the 2 untampered rows.
+    const tamperedFirst = placeDirectoryRows({
+      ...f,
+      rows: board.map((r, i) => (i ? r : { ...r, quote: 'Different' })),
+    }).holdings;
+    expect(tamperedFirst).toHaveLength(2);
+    expect(tamperedFirst.some((h) => h.name === 'Taylor Sample')).toBe(false);
+    // Partial clear board (2 of 3) stays seated; over-capacity (>3) is rejected.
+    expect(placeDirectoryRows({ ...f, rows: board.slice(0, 2) }).holdings).toHaveLength(2);
     expect(placeDirectoryRows({ ...f, rows: board, today: '2026-12-28' }).holdings).toHaveLength(3);
   });
   it('limits retrieval to reviewed pages, declines redirects and stops before turnover', async () => {

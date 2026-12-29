@@ -520,4 +520,60 @@ describe('verified post-election holder changes', () => {
     });
     expect(grMerged.appliedCount).toBe(7);
   });
+
+  it('marks Fate TX Mayor and Council Places 4, 5, and 6 vacant since November 17, 2026 while keeping Places 1-3', async () => {
+    const changes = await loadVerifiedHolderChanges();
+    const fateMayor = office('tx-fate-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:991001',
+      district_key: 'tiger:place:4825548',
+      title: 'Fate city Mayor',
+      seats: 1,
+      term_years: 3,
+    });
+    const fateCouncil = office('tx-fate-city-governing-body', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:991001',
+      district_key: 'tiger:place:4825548',
+      title: 'Fate city Governing Body',
+      seats: 6,
+      term_years: 3,
+    });
+    const recalledMayor = holder(fateMayor.slug, 'person:sample-mayor', {
+      since: '2025-05-15',
+    });
+    const sittingPlace1 = holder(fateCouncil.slug, 'person:sample-place-1', {
+      seat_label: 'Place 1',
+      since: '2025-05-15',
+    });
+    const recalledPlace4 = holder(fateCouncil.slug, 'person:sample-place-4', {
+      seat_label: 'Place 4',
+      since: '2025-05-15',
+    });
+    const recalledPlace5 = holder(fateCouncil.slug, 'person:sample-place-5', {
+      seat_label: 'Place 5',
+      since: '2024-05-15',
+    });
+    const recalledPlace6 = holder(fateCouncil.slug, 'person:sample-place-6', {
+      seat_label: 'Place 6',
+      since: '2025-05-15',
+    });
+
+    const prepared = prepareVerifiedHolderChanges({
+      state: 'TX',
+      today: '2026-12-28',
+      offices: [fateMayor, fateCouncil],
+      officeRefs: [],
+      sourced: [recalledMayor, sittingPlace1, recalledPlace4, recalledPlace5, recalledPlace6],
+      changes,
+    });
+    expect([...prepared.vacantOffices]).toEqual([fateMayor.slug]);
+    expect([...(prepared.vacantSeats.get(fateCouncil.slug) ?? [])].sort()).toEqual([
+      'place-4',
+      'place-5',
+      'place-6',
+    ]);
+    expect(prepared.vacancyCount).toBe(4);
+    expect(prepared.sourced.map((h) => h.person_key)).toEqual(['person:sample-place-1']);
+  });
 });

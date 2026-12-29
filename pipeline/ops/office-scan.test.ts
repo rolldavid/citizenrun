@@ -19,6 +19,7 @@ import { bit, PlanSchema, planKey } from './collection/engine.ts';
 import { StoredDirectoriesSchema, writeRosterState } from '../stages/local/state.ts';
 import { CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema } from './collection/gap-diagnostics.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
+import { ENDED_TERMS_KEY, EndedTermsReportSchema } from './collection/ended-terms.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
   publishPriorities,
@@ -1083,6 +1084,243 @@ describe('scheduled office evidence', () => {
     expect(houseClaims?.track).toBeDefined();
     expect(houseClaims?.filingDestination).toBeDefined();
     expect(houseClaims?.cutoffTime).toBeDefined();
+  });
+
+  it('detects ended terms without new holders, avoids checked_at and old-year traps, and feeds work-order', async () => {
+    const bucket = createMemoryBucket();
+    const scanDay = '2026-12-28';
+    const base = editionRows('before');
+    const caUnit = {
+      ...(base.jurisdictions?.[0] as Record<string, unknown>),
+      source_key: 'census:900101',
+      kind: 'city',
+      name: 'Sample Metro city',
+      state: 'CA',
+      census_id: '900101',
+      population: 3_800_000,
+    };
+    const laUnit = {
+      ...(base.jurisdictions?.[0] as Record<string, unknown>),
+      source_key: 'census:900102',
+      kind: 'city',
+      name: 'Sample Bayou city',
+      state: 'LA',
+      census_id: '900102',
+      population: 180_000,
+    };
+    const caMayorOffice = {
+      ...(base.offices?.[0] as Record<string, unknown>),
+      source_key: 'ca-sample-metro-mayor',
+      slug: 'ca-sample-metro-mayor',
+      jurisdiction_key: 'census:900101',
+      office_type_id: 'mayor',
+      title: 'Sample Metro city Mayor',
+      placeholder: false,
+      seats: 1,
+    };
+    const laMayorOffice = {
+      ...(base.offices?.[0] as Record<string, unknown>),
+      source_key: 'la-sample-bayou-mayor',
+      slug: 'la-sample-bayou-mayor',
+      jurisdiction_key: 'census:900102',
+      office_type_id: 'mayor',
+      title: 'Sample Bayou city Mayor',
+      placeholder: false,
+      seats: 1,
+    };
+    const oldCaHolder = {
+      ...(base.officeholders?.[0] as Record<string, unknown>),
+      source_key: 'ca-sample-metro-mayor|person:sample-old-ca',
+      office_key: 'ca-sample-metro-mayor',
+      person_key: 'person:sample-old-ca',
+      since: '2022-12-12',
+      until: null,
+      term_end: '2026-12-14',
+      field_meta: {
+        person: {
+          source_url: 'https://sample-metro.example.invalid/mayor',
+          quote: 'Mayor Sample Incumbent',
+          confidence: 'high',
+          // checked_at is AFTER firstDay, but stated_on is BEFORE firstDay: must NOT pass as new!
+          checked_at: '2026-12-27T05:00:00.000Z',
+          stated_on: '2026-10-01',
+          stated_by: 'printed_on_page',
+        },
+      },
+    };
+    const oldLaHolder = {
+      ...(base.officeholders?.[0] as Record<string, unknown>),
+      source_key: 'la-sample-bayou-mayor|person:sample-old-la',
+      office_key: 'la-sample-bayou-mayor',
+      person_key: 'person:sample-old-la',
+      since: '2022-12-31',
+      until: null,
+      term_end: '2026-12-31',
+      field_meta: {
+        person: {
+          source_url: 'https://sample-bayou.example.invalid/mayor',
+          quote: 'Mayor Sample Bayou',
+          confidence: 'high',
+          checked_at: '2026-12-27T05:00:00.000Z',
+          stated_on: '2026-12-27',
+          stated_by: 'printed_on_page',
+        },
+      },
+    };
+    const elections = [
+      ...(base.elections ?? []),
+      {
+        source_key: 'ca-sample-metro-mayor|2026-11-03|general|',
+        office_key: 'ca-sample-metro-mayor',
+        election_date: '2026-11-03',
+        kind: 'general',
+        party: null,
+        turnout_class: 'midterm_general',
+        deadline_conflict: null,
+        elects_outright: true,
+        field_meta: {},
+      },
+      {
+        source_key: 'la-sample-bayou-mayor|2026-11-03|primary|',
+        office_key: 'la-sample-bayou-mayor',
+        election_date: '2026-11-03',
+        kind: 'primary',
+        party: null,
+        turnout_class: 'midterm_general',
+        deadline_conflict: null,
+        elects_outright: true,
+        field_meta: {},
+      },
+      {
+        source_key: 'la-sample-bayou-mayor|2026-12-12|general_runoff|',
+        office_key: 'la-sample-bayou-mayor',
+        election_date: '2026-12-12',
+        kind: 'general_runoff',
+        party: null,
+        turnout_class: 'standalone_local',
+        deadline_conflict: null,
+        elects_outright: true,
+        field_meta: {},
+      },
+    ];
+    const results = [
+      // Certified result from 2022 (older year) MUST NOT clear the unread 2026 vote!
+      {
+        source_key: 'ca-sample-metro-mayor|2022-11-08|general|',
+        office_key: 'ca-sample-metro-mayor',
+        election_key: null,
+        election_date: '2022-11-08',
+        kind: 'general',
+        party: null,
+        turnout_class: 'midterm_general',
+        total_votes: 1000,
+        winner_votes: 600,
+        margin_votes: 200,
+        contested: true,
+        certified: true,
+        candidates: [{ name: 'Jordan Sample', party: null, votes: 600, winner: true }],
+        source_url: 'https://sample-metro.example.invalid/results-2022',
+        checked_at: '2026-12-27T05:00:00.000Z',
+      },
+      // LA primary had no majority (<50%), so 2026-12-12 runoff is required and unread.
+      {
+        source_key: 'la-sample-bayou-mayor|2026-11-03|primary|',
+        office_key: 'la-sample-bayou-mayor',
+        election_key: 'la-sample-bayou-mayor|2026-11-03|primary|',
+        election_date: '2026-11-03',
+        kind: 'primary',
+        party: null,
+        turnout_class: 'midterm_general',
+        total_votes: 1000,
+        winner_votes: 420,
+        margin_votes: 50,
+        contested: true,
+        certified: true,
+        candidates: [{ name: 'Alex Example', party: null, votes: 420, winner: true }],
+        source_url: 'https://sample-bayou.example.invalid/results-2026',
+        checked_at: '2026-12-27T05:00:00.000Z',
+      },
+    ];
+    await writeBundle(bucket, {
+      version,
+      createdAt: '2026-12-28T05:00:00.000Z',
+      rows: {
+        ...base,
+        jurisdictions: [...(base.jurisdictions ?? []), caUnit, laUnit],
+        offices: [...(base.offices ?? []), caMayorOffice, laMayorOffice],
+        officeholders: [...(base.officeholders ?? []), oldCaHolder, oldLaHolder],
+        elections,
+        results,
+        office_powers: [],
+      },
+    });
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: '2026-12-28T05:00:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+
+    const termStarts = new Map([
+      [
+        'ca-sample-metro-mayor',
+        { month: 12, day: null, nth_weekday: { n: 2, weekday: 'mon' as const }, year_offset: 0 },
+      ],
+      ['la-sample-bayou-mayor', { month: 1, day: 1, nth_weekday: null, year_offset: 1 }],
+    ]);
+    const scan = await scanOffices(bucket, version, scanDay, undefined, { termStarts });
+    expect(scan.endedTerms).toEqual([
+      {
+        officeKey: 'ca-sample-metro-mayor',
+        state: 'CA',
+        officeType: 'mayor',
+        population: 3_800_000,
+        state_of_seat: 'old_name',
+        cause: 'vote_not_read',
+        since: '2026-12-14',
+        lastVote: '2026-11-03',
+      },
+      {
+        officeKey: 'la-sample-bayou-mayor',
+        state: 'LA',
+        officeType: 'mayor',
+        population: 180_000,
+        state_of_seat: 'soon',
+        cause: 'second_vote_not_read',
+        since: '2027-01-01',
+        lastVote: '2026-11-03',
+      },
+    ]);
+
+    const { log, lines } = captureLogger();
+    const published = await publishPriorities(fixtureContext(bucket, { log }), version, scanDay, {
+      termStarts,
+    });
+    expect(published.markdown).toContain('### Ended terms without a new holder');
+    expect(published.markdown).not.toContain('Jordan Sample');
+    expect(published.markdown).not.toContain('Alex Example');
+
+    const savedEnded = await bucket.getJson(ENDED_TERMS_KEY, EndedTermsReportSchema);
+    expect(savedEnded?.totals.total).toBe(2);
+    expect(savedEnded?.rows.map((r) => r.officeKey)).toEqual([
+      'ca-sample-metro-mayor',
+      'la-sample-bayou-mayor',
+    ]);
+    const savedOrder = await bucket.getJson(ORDER_KEY, OrderSchema);
+    expect(
+      savedOrder?.rows.find((r) => r.state === 'CA' && r.lane === 'local')?.endedTermOffices,
+    ).toEqual(['ca-sample-metro-mayor']);
+    expect(
+      savedOrder?.rows.find((r) => r.state === 'LA' && r.lane === 'local')?.endedTermOffices,
+    ).toEqual(['la-sample-bayou-mayor']);
+    const logged = lines.find((line) => line.parsed.event === 'collection.ended_terms')?.parsed;
+    expect(logged).toBeDefined();
+    expect(JSON.stringify(logged)).not.toContain('Jordan Sample');
+    expect(JSON.stringify(logged)).not.toContain('Alex Example');
   });
 });
 

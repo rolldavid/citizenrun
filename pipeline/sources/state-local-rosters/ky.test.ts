@@ -4,7 +4,7 @@ import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
-import { kentuckySeats } from '../../stages/local/kentucky.ts';
+import { kentuckySeats, kyCertifiedNov2026WinnersByOffice } from '../../stages/local/kentucky.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
@@ -352,5 +352,61 @@ describe('current Kentucky county officials', () => {
     expect((await readKentucky({ ...staleCtx, today: '2026-12-19' }, clerk)).kind).toBe(
       'not_found',
     );
+  });
+
+  it('rejects defeated county officers seat-by-seat from January 4 onward across agency directories and confirms re-elected winners', async () => {
+    const { ctx } = context();
+    const r = await readKentucky({ ...ctx, today: '2027-01-05' }, clerk);
+    if (r.kind !== 'ok') throw Error(r.kind);
+    const m = model(r.rows[0]);
+
+    const defeatedWinners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-adair-county-clerk',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Morgan Winner', party: 'republican', votes: 5400, winner: true },
+          { name: name, party: 'democratic', votes: 3100, winner: false },
+        ],
+      },
+    ]);
+    // Defeated clerk is rejected on 5 January 2027 in both kentuckySeats and placeDirectoryRows.
+    expect(
+      kentuckySeats({ ...m, today: '2027-01-05', kyCertifiedNov2026Winners: defeatedWinners }).size,
+    ).toBe(0);
+    expect(
+      placeDirectoryRows({
+        ...m,
+        today: '2027-01-05',
+        checkedAt: '2027-01-05T11:00:00.000Z',
+        kyCertifiedNov2026Winners: defeatedWinners,
+      }).holdings,
+    ).toEqual([]);
+
+    // Re-elected clerk agreeing with the certified November 2026 winner is accepted with no
+    // term-ended hold.
+    const reelectedWinners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-adair-county-clerk',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: name, party: 'republican', votes: 6100, winner: true },
+          { name: 'Morgan Challenger', party: 'democratic', votes: 2900, winner: false },
+        ],
+      },
+    ]);
+    const reelected = placeDirectoryRows({
+      ...m,
+      today: '2027-01-05',
+      checkedAt: '2027-01-05T11:00:00.000Z',
+      kyCertifiedNov2026Winners: reelectedWinners,
+    }).holdings;
+    expect(reelected).toHaveLength(1);
+    expect(reelected[0]?.name).toBe(name);
+    expect(reelected[0]?.termEndedOn).toBeUndefined();
   });
 });

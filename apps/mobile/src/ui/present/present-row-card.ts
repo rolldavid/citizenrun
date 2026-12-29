@@ -11,13 +11,16 @@ import { officeRowClosing, officeRowLine } from './office-row-parts';
 /**
  * An office as a row card (D-521): where a canvas would be too narrow, and inside a message. Its
  * large tile, its title, the row line and the closing text, whose deadline is a date and never a
- * bare day count. The test id is the caller's.
+ * bare day count. A card says what is known: with no deadline and no election on file it has no second
+ * line, and the office's page says what is not known yet. The test id is the caller's.
  */
 export function presentRowCard(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
 ): Omit<SharedItemCardProps, 'testID'> {
+  const { state, text } = officeRowClosing(office, t, ctx);
+  const isKnown = state !== 'unknown' && text !== t('common:ui.closingRow.none');
   return {
     kind: 'office',
     // The title is printed beside it.
@@ -27,7 +30,7 @@ export function presentRowCard(
       decorative: true,
     }),
     title: office.title,
-    lines: [officeRowLine(office, t, ctx), officeRowClosing(office, t, ctx).text],
+    lines: [officeRowLine(office, t, ctx), ...(isKnown ? [text] : [])],
     href: `/office/${office.slug}`,
   };
 }

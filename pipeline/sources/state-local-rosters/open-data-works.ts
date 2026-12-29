@@ -20,6 +20,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   words,
@@ -534,11 +535,7 @@ export function parseOdwTermDate(raw: string, isEndDate: boolean): string | null
 }
 
 function isExpiredTerm(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
-  if (termEnd.length === 10) return termEnd < readOn;
-  if (termEnd.length === 7) return termEnd < readOn.slice(0, 7);
-  if (termEnd.length === 4) return termEnd < readOn.slice(0, 4);
-  return false;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 function defaultOfficeTitle(bodyName: string, unitKind: DirectoryUnitKind | null): string {

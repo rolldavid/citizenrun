@@ -1,0 +1,11 @@
+{
+  "url": "https://enr.electionsfl.org/VOL/3609/Summary/",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "29247f43244df96966073ce9ad2f8a214e210f6d92986b3394e0543deca9b792",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "d2c6b3ced85e06ac3ebec49deb76b9b31637cc7ca1f1f680fc7426788cd6ead1",
+  "transformations": [
+    "Extracted first five Volusia County August 2024 committee contest blocks (layout 1) with navigation and scripts omitted.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

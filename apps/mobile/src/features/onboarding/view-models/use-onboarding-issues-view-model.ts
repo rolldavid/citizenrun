@@ -4,5 +4,5 @@ import { useIssuesEditor } from './use-issues-editor';
 
 /** SCR-onboarding-issues. */
 export function useOnboardingIssuesViewModel(): OnboardingIssuesViewModel {
-  return useIssuesEditor({ onSaved: goToNextStep, backTo: '/onboarding/handle' });
+  return useIssuesEditor({ place: 'signUp', onSaved: goToNextStep, backTo: '/onboarding/handle' });
 }

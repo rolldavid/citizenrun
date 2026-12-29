@@ -79,6 +79,8 @@ export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { validOutline } from './art/valid-outline.ts';
 export { locatePlace, stateAlone } from './art/locate-place.ts';
 export type { LocatedPlace } from './art/locate-place.ts';
+export { STATE_BOXES } from './art/state-boxes.ts';
+export { loadStatePaths, useStatePaths } from './art/state-path-store.ts';
 export { PlaceLocatorSvg } from './art/place-locator.tsx';
 export type { PlaceLocatorSvgProps } from './art/place-locator.tsx';
 export {

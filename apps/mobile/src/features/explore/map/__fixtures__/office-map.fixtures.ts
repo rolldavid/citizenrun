@@ -165,7 +165,6 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
     sessionViewport: null,
     filter: NO_FILTER,
     impactFilterSet: false,
-    myIssuesSet: false,
     wide: null,
     selection: null,
     highlight: null,

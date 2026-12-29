@@ -14,7 +14,15 @@ import {
   streamPdfPages,
   titleCasePlace,
 } from './pdf-roster-helpers.ts';
-import { cleanRows, countsOf, directoryRow, readFailure, withoutContact, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  isTermEndBeyondReaderFloor,
+  readFailure,
+  withoutContact,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import type { PdfItem } from './va.ts';
 
@@ -139,7 +147,7 @@ export function parseMiMacombSchoolBoardsPdf(
     if (pendingName === null || currentDistrict === '') return;
     const rawName = pendingName;
     pendingName = null;
-    if (termEnd !== null && termEnd < source.readOn) return;
+    if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) return;
     const holder = parseRosterPerson(rawName);
     if (holder === null) {
       unread.push(`${currentDistrict} | ${rawName}`);
@@ -350,7 +358,7 @@ export function parseMiMacombTownshipsPdf(
       const termCol = lineSlice(line, 250, 380);
       const termMatch = /term\s+ending\s+(20\d\d)/iu.exec(termCol);
       const termEnd = termMatch?.[1] ?? null;
-      if (termEnd !== null && termEnd < source.readOn.slice(0, 4)) continue;
+      if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) continue;
 
       const party = normalizeMacombParty(nameCol);
       const cleanedNameCol = words(nameCol.replace(/\s+Appt'd\s+\d{1,2}\/\d{4}.*$/iu, ''));

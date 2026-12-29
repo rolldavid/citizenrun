@@ -4,12 +4,15 @@ import { createI18n, mapThemeTokens } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { CAPITAL_ADVANCES, STATE_POINTS } from './__fixtures__/state-points.fixtures';
+import { REGION_ZOOM } from './country';
+import { SMALL_STATES } from './country-states';
 import { numberDiscSizeExpression, numberPaddingExpression, numberTextLayout } from './expressions';
 import {
   FAR_BELOW,
   FAR_MOVES,
   NAMED_NUMBERS,
   NAMES_ALONE_FROM,
+  NEAR_MOVES,
   NO_FAR_NUMBER,
   SEA_NAME,
   STATE_NAME_ZOOMS,
@@ -268,7 +271,37 @@ describe('the table of the states', () => {
     },
   );
 
+  it('where a region of small states is shown each has its number, but the District in Maryland’s', () => {
+    const scale = scaleAt(REGION_ZOOM);
+    const near = LOWER_48.filter((code) => code !== 'DC').map((code) => {
+      const [x, y] = toMetres(STATE_POINTS[code] ?? [0, 0]);
+      const boxes = drawn(4, code).boxes.map(([left, top, right, bottom]): Rect => [
+        left + x * scale,
+        top + y * scale,
+        right + x * scale,
+        bottom + y * scale,
+      ]);
+      return { code, boxes };
+    });
+    const touch = (a: Rect, b: Rect): boolean =>
+      a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    for (const code of SMALL_STATES.flat().filter((each) => each !== 'DC')) {
+      const own = near.find((each) => each.code === code)?.boxes ?? [];
+      const beside = near.filter(
+        (each) =>
+          each.code !== code && each.boxes.some((box) => own.some((mine) => touch(mine, box))),
+      );
+      expect(
+        beside.map((each) => each.code),
+        code,
+      ).toEqual([]);
+    }
+  });
+
   it('a number that moves for the next one keeps its middle well inside its own state', () => {
+    for (const code of Object.keys(NEAR_MOVES)) {
+      expect(roomAt(code, REGION_ZOOM, drawn(4, code).middle), code).toBeGreaterThan(6);
+    }
     for (const code of Object.keys(FAR_MOVES)) {
       expect(roomAt(code, 3, drawn(3, code).middle), code).toBeGreaterThan(6);
     }

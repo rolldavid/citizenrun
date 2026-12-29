@@ -244,6 +244,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   office_opening_order: { none: 'rebuilt from the scores by the scoring job' },
   offices_to_score: { none: 'emptied by the scoring job' },
   office_level_order: { none: 'rebuilt from the scores by the scoring job' },
+  office_bucket_order: { none: 'rebuilt from the scores by the scoring job' },
   office_next_votes: { none: 'rebuilt from the elections by the scoring job' },
   search_words: { none: 'the words of the office names, never by age' },
   bundle_changes: { rules: ['N8'] },

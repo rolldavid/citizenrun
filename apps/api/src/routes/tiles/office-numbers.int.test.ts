@@ -9,6 +9,7 @@ import {
 import {
   insertDistrict,
   insertDistrictFallback,
+  insertElection,
   insertJurisdiction,
   insertNextVote,
   insertOffice,
@@ -171,15 +172,19 @@ async function insertWorld(): Promise<void> {
   await office(ids.city, 'city-council', { hoursPerWeek: '10', fitsDayJob: 'likely' });
   await office(town, 'city-council', { nextFilingDeadline: '2027-03-05' });
   await office(congress, 'us-house', { payAnnualCents: 17_400_000, payKind: 'salary' });
-  await office(ids.state, 'governor', { ease: '10' });
+  const governor = await office(ids.state, 'governor', { ease: '10' });
   await office(water.id, 'water-district-board', { placeholder: true });
   await office(ids.city, 'mayor', { retiredAt: new Date('2027-03-01T00:00:00.000Z') });
   for (const id of [president, sheriff, mayor]) {
     await setOfficeIssues(db, id, [{ issueId: 'climate', relevance: 2 }]);
   }
+  // Three seats fell empty in the term the last vote filled; the governor's is only likely open.
   for (const officeId of [vice, mayor, sheriff]) {
-    await insertOfficeholder(db, { officeId, termLimited: true, termEnd: '2028-12-31' });
+    await db.execute(sql`update offices set vacant_seats_up_next = 1 where id = ${officeId}::uuid`);
+    await insertElection(db, { officeId, electionDate: '2025-11-04' });
+    await insertOfficeholder(db, { officeId, until: '2027-02-01' });
   }
+  await insertOfficeholder(db, { officeId: governor, termLimited: true, termEnd: '2028-12-31' });
   for (const officeId of [president, mayor]) {
     await insertNextVote(db, { officeId, voteOn: '2027-03-20' });
   }

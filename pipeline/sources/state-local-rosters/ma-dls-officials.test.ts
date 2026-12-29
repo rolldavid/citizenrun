@@ -165,10 +165,10 @@ describe('Massachusetts DLS Municipal Officials reader', () => {
             PositionName: 'Town Administrator',
             PersonCompleteName: 'Staff Manager',
           }),
-          // Expired term -> skipped
+          // Expired term (>1 year old) -> skipped
           makeRawDlsRecord({
             PersonCompleteName: 'Expired Member',
-            TermExpiresDate: '2026-04-30',
+            TermExpiresDate: '2025-04-30',
           }),
         ],
       },

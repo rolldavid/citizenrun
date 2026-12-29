@@ -2,7 +2,7 @@
 // visitor opens it with, and the image of its link preview. Offices and candidates alone: a page kept
 // for everyone holds nothing a person of the app wrote. It names no reader, so one answer is
 // everybody's, kept a few minutes per app.
-import type { ExploreItem, PageImage } from '@citizenrun/shared';
+import type { ExploreItem, ExploreItemPage, PageImage } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
@@ -21,7 +21,7 @@ export const EXPLORE_FIRST_RETRY_MS = 60_000;
 export type ExploreFirstItem = Exclude<ExploreItem, { kind: 'post' }>;
 
 /** The first page as `GET /v1/explore` answers a visitor, without its posts. */
-export type ExploreFirstPage = { items: ExploreFirstItem[]; nextCursor: string | null };
+export type ExploreFirstPage = Omit<ExploreItemPage, 'items'> & { items: ExploreFirstItem[] };
 
 /** `page` is null while the list could not be read: the app asks for it itself. */
 export type ExploreFirst = { page: ExploreFirstPage | null; image: PageImage; readAt: Date };
@@ -46,18 +46,20 @@ async function imageOf(deps: Deps, env: ApiEnv, now: Date): Promise<PageImage> {
   return { hash: preview.hash, alt: pageContextOf(env).t('cards:preview.defaultTitle') };
 }
 
+/** The answer to the request the app makes for a visitor who chose nothing. */
 async function pageOf(deps: Deps, now: Date): Promise<ExploreFirstPage> {
-  const { items, nextCursor } = await exploreGrid(deps, {
+  const page = await exploreGrid(deps, {
     viewerId: null,
     home: null,
     issue: null,
+    allIssues: true,
     scope: null,
     state: null,
     cursor: null,
     limit: EXPLORE_LIMIT_DEFAULT,
     now,
   });
-  return { items: items.filter((item) => item.kind !== 'post'), nextCursor };
+  return { ...page, items: page.items.filter((item) => item.kind !== 'post') };
 }
 
 /**

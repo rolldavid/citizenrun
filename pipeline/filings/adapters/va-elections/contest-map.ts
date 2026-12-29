@@ -178,8 +178,21 @@ function placeUnits(
   );
 }
 
-/** The school division of the row's locality: the school district named `<locality> public schools`, else the one school district whose parent is the locality. */
+/** The two Virginia towns that operate independent town school divisions within a county. */
+const TOWN_SCHOOL_DIVISIONS = /\b(colonial beach|west point)\b/iu;
+
+/** The school division of the row's locality: town school divisions (Colonial Beach, West Point) first, else the school district named `<locality> public schools`, else the one school district whose parent is the locality. */
 function schoolUnits(parse: ParseContext, row: AllowedFilingRow): ContestJurisdiction[] {
+  const townMatch = TOWN_SCHOOL_DIVISIONS.exec(
+    `${row.office_text} ${row.district_text ?? ''} ${row.jurisdiction_text ?? ''}`,
+  );
+  if (townMatch?.[1] !== undefined) {
+    const town = normaliseOfficeText(townMatch[1]);
+    const townNames = new Set([`${town} town public schools`, `${town} public schools`]);
+    return parse.jurisdictions.filter(
+      (unit) => unit.kind === 'school_district' && townNames.has(normaliseOfficeText(unit.name)),
+    );
+  }
   const raw =
     row.jurisdiction_text ??
     (row.district_text !== null && /\b(?:county|city)$/iu.test(row.district_text.trim())

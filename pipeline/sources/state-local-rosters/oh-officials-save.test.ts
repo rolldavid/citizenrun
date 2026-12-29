@@ -124,11 +124,18 @@ describe('Ohio lists of all officials, handed over', () => {
     });
     expect(names(await saved(files, '2027-01-25T12:00:00Z'))).toEqual(names(first));
     expect(names(await saved(files, '2027-12-31T12:00:00Z'))).toEqual(names(first));
+    // Under the one-year reader floor, Blake Fixture (termEnd 2027-12-31) stays through 2028
+    // while Casey Sample (termBegin 2028-01-01) joins on 2028-01-01; Blake drops past 1 year.
     expect(names(await saved(files, '2028-01-01T12:00:00Z'))).toEqual([
+      'Avery Example',
+      'Blake Fixture',
+      'Casey Sample',
+    ]);
+    expect(names(await saved(files, '2029-01-01T12:00:00Z'))).toEqual([
       'Avery Example',
       'Casey Sample',
     ]);
-    expect(await saved(files, '2030-01-01T12:00:00Z')).toEqual([]);
+    expect(await saved(files, '2031-01-01T12:00:00Z')).toEqual([]);
   });
 
   it('takes the next file of a county over the last, and keeps the last when the next is damaged', async () => {
@@ -180,7 +187,7 @@ describe('Ohio lists of all officials, handed over', () => {
       ['Dana Example', LATER.toISOString()],
       ['Blake Fixture', READ.toISOString()],
     ]);
-    expect(names(await saved([last, next], '2030-01-01T12:00:00Z'))).toEqual([]);
+    expect(names(await saved([last, next], '2031-01-01T12:00:00Z'))).toEqual([]);
 
     // Half a board is an answer, and so is less with an empty seat; one of three is a cut list.
     const trustees = ['Avery', 'Blake', 'Casey'].map((first) => block(`${first} Example`));

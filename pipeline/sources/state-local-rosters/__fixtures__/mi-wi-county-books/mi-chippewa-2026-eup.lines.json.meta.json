@@ -1,0 +1,11 @@
+{
+  "url": "https://www.eup-planning.org/wp-content/uploads/2026/02/2026-EUP-Directory_Final.pdf",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "cb6ac724bce2682e0df6b7886fea8efc801d4b793a128dcf384c5f4ccfe2c7a6",
+  "contentType": "application/json",
+  "originalSha256": "822eb07c801aa4e8eb38fef07cf74e555bb09ef321a590943087dd9eff4c2f1e",
+  "transformations": [
+    "extracted PDF lines for Chippewa section header, tribal exclusion, Bruce Twp, DeTour, Sault Ste. Marie, and Luce stop",
+    "redacted all street addresses, mailing boxes, phone numbers, and email addresses"
+  ]
+}

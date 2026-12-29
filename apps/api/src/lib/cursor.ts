@@ -12,8 +12,12 @@ export function encodeCursor<S extends z.ZodType>(schema: S, value: z.infer<S>):
 }
 
 /** Reads a cursor made by `encodeCursor`; anything else throws ApiError `invalid_cursor`. */
-export function decodeCursor<S extends z.ZodType>(schema: S, raw: string): z.infer<S> {
-  if (raw.length > MAX_CURSOR_LENGTH || !BASE64URL.test(raw)) {
+export function decodeCursor<S extends z.ZodType>(
+  schema: S,
+  raw: string,
+  maxLength: number = MAX_CURSOR_LENGTH,
+): z.infer<S> {
+  if (raw.length > maxLength || !BASE64URL.test(raw)) {
     throw new ApiError('invalid_cursor');
   }
   let json: unknown;

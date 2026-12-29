@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fairportlibrary.org/about/board-of-trustees/",
+  "fetchedAt": "2026-12-27T12:55:18.970Z",
+  "sha256": "4b49bcfc109346a9b45a366f1e6617034cd2096d41e7fae1ae9d29fc4b12328d",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "1c4410925f0769516752b9e11907068a814cd9373375c4fb34a08d3b8784f356",
+  "transformations": [
+    "Kept the five-member Board of Trustees statement and sitting trustee list with term expiration dates.",
+    "Removed meeting archives, navigation, sidebar, scripts, styles, images, and any contact details."
+  ]
+}

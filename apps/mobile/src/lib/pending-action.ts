@@ -38,6 +38,8 @@ export function pageOfAction(action: AccountAction): Href {
     case 'like_post':
     case 'comment':
       return `/p/${action.postId}`;
+    case 'like_issue':
+      return EXPLORE;
     case 'post':
       return '/create';
   }

@@ -147,6 +147,21 @@ export function useIsOnline(): boolean {
   return useSyncExternalStore(subscribeOnline, isOnlineNow, onlineOnServer);
 }
 
+function subscribeFocus(listener: () => void): () => void {
+  return focusManager.subscribe(() => {
+    listener();
+  });
+}
+
+function isFocusedNow(): boolean {
+  return focusManager.isFocused();
+}
+
+/** Whether the app is in front: its tab is visible, or the phone shows it. */
+export function useIsAppFocused(): boolean {
+  return useSyncExternalStore(subscribeFocus, isFocusedNow, onlineOnServer);
+}
+
 /** Calls listener each time TanStack's focusManager reports the app focused; answers the unsubscribe. */
 export function subscribeAppFocus(listener: () => void): () => void {
   return focusManager.subscribe((focused) => {

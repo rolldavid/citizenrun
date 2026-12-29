@@ -339,7 +339,15 @@ export const SELECTORS = {
     // The grid itself, which holds the cells.
     gridList: 'explore.grid',
     issueChip: derived('explore.issue-chip', (issueId: string) => `explore.issue-chip-${issueId}`),
-    issueChipMine: derived<'mine'>('explore.issue-chip', () => 'explore.issue-chip-mine'),
+    issueChipAll: derived<'all'>('explore.issue-chip', () => 'explore.issue-chip-all'),
+    issueHeart: derived(
+      'explore.issue-heart',
+      (issueId: string) => `explore.issue-heart-${issueId}`,
+    ),
+    topicsOpen: 'explore.topics-open',
+    topicsPanel: 'explore.topics',
+    topicsDone: 'explore.topics-done',
+    showUpdated: 'explore.show-updated',
     sort: derived(
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
@@ -404,6 +412,9 @@ export const SELECTORS = {
     mapPrompt: 'explore.map-prompt',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
+    // The states of the whole country, on a map too small for their numbers.
+    mapStates: 'explore.map-states',
+    mapState: derived('explore.map-state', (code: string) => `explore.map-state-${code}`),
     mapZoomIn: 'explore.map-zoom-in',
     mapZoomOut: 'explore.map-zoom-out',
     mapNotice: 'explore.map-notice',

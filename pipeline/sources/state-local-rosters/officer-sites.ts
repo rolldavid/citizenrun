@@ -35,15 +35,21 @@ export function currentOfficerRowTerm(termEnd: string | null, day: string): bool
 // NJ borough officers serve staggered multi-year terms (four-year mayor, three-year council,
 // N.J.S.A. 40A:60-2 and 40A:60-3), so individual row terms are checked against `day` instead of
 // stopping the whole site on January 1. MI township offices turn over together on a four-year
-// cycle, December 1 after the election (MCL 168.358 and 168.362); hold that handoff day.
+// cycle: November 20 for officers elected in or before 2024 and December 1 for officers elected
+// after December 31, 2024 (MCL 168.358 and 168.362); hold that handoff day.
+function miTownshipHandoff(cycle: number): string {
+  return `${String(cycle)}-${cycle <= 2024 ? '11-20' : '12-01'}`;
+}
+
 export function currentSite(site: OfficerSite, day: string) {
   if (day < site.leadDate || (site.holdFrom && day >= site.holdFrom)) return false;
   if (site.state === 'NJ') return true;
   const year = Number(day.slice(0, 4));
   const cycle = year - (year % 4);
-  if (day === String(cycle) + '-12-01') return false;
-  const latest = day > String(cycle) + '-12-01' ? cycle : cycle - 4;
-  return site.leadDate > String(latest) + '-12-01';
+  const handoff = miTownshipHandoff(cycle);
+  if (day === handoff) return false;
+  const latest = day > handoff ? cycle : cycle - 4;
+  return site.leadDate > miTownshipHandoff(latest);
 }
 
 // Stable once-a-week host rotation within each state.
@@ -82,14 +88,19 @@ export function officerReference<T extends SiteReference>(
     : trustees || role === 'Supervisor'
       ? 'township-board'
       : 'township-officer';
-  const template = nj
-    ? 'borough-' + role.toLowerCase()
+  const templates = nj
+    ? ['borough-' + role.toLowerCase()]
     : trustees
       ? seats === 4
-        ? 'mi-muni-charter-township-trustees'
-        : 'mi-muni-township-trustees'
-      : 'mi-muni-township-' + role.toLowerCase();
-  const list = refs.filter((r) => r.template_key === template && r.jurisdiction_key === s.unit);
+        ? ['mi-muni-charter-township-trustees', 'mi-muni-large-township-trustees']
+        : ['mi-muni-township-trustees', 'mi-muni-large-township-trustees']
+      : ['mi-muni-township-' + role.toLowerCase()];
+  const list = refs.filter(
+    (r) =>
+      r.template_key !== null &&
+      templates.includes(r.template_key) &&
+      r.jurisdiction_key === s.unit,
+  );
   const ref = list[0];
   if (
     !ref ||

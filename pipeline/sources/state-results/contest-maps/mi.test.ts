@@ -398,6 +398,157 @@ describe('Michigan county result placement', () => {
     expect(resolveOffice(row('Mayor City of Alpena'), parse)).toBe('mi-alpena-mayor');
   });
 
+  it('prevents cross-county bleed and disambiguates namesake townships using reporting county', () => {
+    const parse: ParseContext = {
+      ...context(
+        {
+          slug: 'mi-wexford-liberty-clerk',
+          title: 'Liberty Township Clerk',
+          districtKey: 'census:2647340',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: 'census:2647340',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-jackson-liberty-clerk',
+          title: 'Liberty Township Clerk',
+          districtKey: 'census:2647320',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: 'census:2647320',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-alpena-city-council',
+          title: 'Alpena City Council',
+          districtKey: 'census:2601740',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2601740',
+          placeholder: false,
+          seats: 4,
+        },
+        {
+          slug: 'mi-hart-schools',
+          title: 'Hart Public School District Board of Education',
+          districtKey: 'census:2617640',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:2617640',
+          placeholder: false,
+          seats: 7,
+        },
+        {
+          slug: 'mi-detroit-mayor',
+          title: 'Mayor of Detroit',
+          districtKey: 'census:2622000',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:2622000',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-detroit-council-d1',
+          title: 'Detroit City Council, District 1',
+          districtKey: 'parent_fallback:census:2622000:district-1',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2622000',
+          placeholder: false,
+          seats: 1,
+        },
+      ),
+      jurisdictions: [
+        { key: 'census:26165', kind: 'county', name: 'Wexford County', parentKey: null },
+        { key: 'census:26075', kind: 'county', name: 'Jackson County', parentKey: null },
+        { key: 'census:26007', kind: 'county', name: 'Alpena County', parentKey: null },
+        { key: 'census:26127', kind: 'county', name: 'Oceana County', parentKey: null },
+        { key: 'census:26163', kind: 'county', name: 'Wayne County', parentKey: null },
+        {
+          key: 'census:2647340',
+          kind: 'township',
+          name: 'Liberty township',
+          parentKey: 'census:26165',
+        },
+        {
+          key: 'census:2647320',
+          kind: 'township',
+          name: 'Liberty township',
+          parentKey: 'census:26075',
+        },
+        {
+          key: 'census:2601740',
+          kind: 'city',
+          name: 'Alpena city',
+          parentKey: 'census:26007',
+        },
+        {
+          key: 'census:2617640',
+          kind: 'school_district',
+          name: 'Hart Public School District',
+          parentKey: 'census:26127',
+        },
+        {
+          key: 'census:2622000',
+          kind: 'city',
+          name: 'Detroit city',
+          parentKey: 'census:26163',
+        },
+      ],
+    };
+
+    // Disambiguates namesake townships strictly by reporting county.
+    expect(
+      resolveOffice(
+        {
+          ...row('Liberty Township Clerk Partial Term Ending 12/01/2028'),
+          jurisdiction_text: 'Wexford County',
+        },
+        parse,
+      ),
+    ).toBe('mi-wexford-liberty-clerk');
+    expect(
+      resolveOffice(
+        { ...row('Liberty Township Clerk'), jurisdiction_text: 'Jackson County' },
+        parse,
+      ),
+    ).toBe('mi-jackson-liberty-clerk');
+    // Without reporting county, ambiguous namesake townships stay null.
+    expect(resolveOffice(row('Liberty Township Clerk'), parse)).toBeNull();
+    // Out-of-county unit is refused (zero cross-county bleed).
+    expect(
+      resolveOffice(
+        { ...row('City Council Member for City of Alpena'), jurisdiction_text: 'Wexford County' },
+        parse,
+      ),
+    ).toBeNull();
+    // Oceana short term qualifier ("4 Yr") and Detroit odd-year dash-separated municipal titles.
+    expect(
+      resolveOffice(
+        { ...row('Hart School Board Member 4 Yr'), jurisdiction_text: 'Oceana County' },
+        parse,
+      ),
+    ).toBe('mi-hart-schools');
+    expect(
+      resolveOffice(
+        {
+          ...row('Mayor - City of Detroit'),
+          election_date: '2025-11-04',
+          jurisdiction_text: 'Wayne County',
+        },
+        parse,
+      ),
+    ).toBe('mi-detroit-mayor');
+    expect(
+      resolveOffice(
+        {
+          ...row('City Council - Detroit District 1'),
+          election_date: '2025-11-04',
+          jurisdiction_text: 'Wayne County',
+        },
+        parse,
+      ),
+    ).toBe('mi-detroit-council-d1');
+  });
+
   it('resolves abbreviated Twp. and reversed Michigan township titles', () => {
     const parse: ParseContext = {
       ...context(

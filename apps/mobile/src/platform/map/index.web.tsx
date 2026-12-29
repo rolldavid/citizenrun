@@ -322,6 +322,8 @@ type Track = {
   styleUrl: string;
   applied: readonly MapLayerSpec[];
   geojson: Map<string, string>;
+  /** The collections drawn last: the same one again is no change and is not read through. */
+  collections: Map<string, MapFeatureCollection>;
   attribution: Attribution | null;
   webStyleKey: string | null;
   /** `<layerId>:<id>` of the feature under the pointer, or null. */
@@ -416,6 +418,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     styleUrl,
     applied: [],
     geojson: new Map(),
+    collections: new Map(),
     attribution: null,
     webStyleKey: null,
     hoverKey: null,
@@ -723,6 +726,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           for (const source of current.geojsonSources) {
             addGeoJson(map, source);
             t.geojson.set(source.id, JSON.stringify(source.data));
+            t.collections.set(source.id, source.data);
           }
           for (const op of diffLayers([], current.layers)) applyOp(map, op);
         } catch {
@@ -804,13 +808,17 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     const t = track.current;
     if (surface === null || !t.ready) return;
     for (const source of geojsonSources) {
+      const drawn = surface.map.getSource(source.id) !== undefined;
+      if (drawn && t.collections.get(source.id) === source.data) continue;
       const text = JSON.stringify(source.data);
-      if (t.geojson.get(source.id) === text && surface.map.getSource(source.id) !== undefined) {
+      if (drawn && t.geojson.get(source.id) === text) {
+        t.collections.set(source.id, source.data);
         continue;
       }
       try {
         addGeoJson(surface.map, source);
         t.geojson.set(source.id, text);
+        t.collections.set(source.id, source.data);
       } catch {
         t.styleErrors += 1;
         t.parts.broke();

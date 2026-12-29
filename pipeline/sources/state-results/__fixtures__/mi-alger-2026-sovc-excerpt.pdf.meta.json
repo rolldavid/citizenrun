@@ -1,0 +1,11 @@
+{
+  "url": "https://algercounty.gov/wp-content/uploads/2026/11/261103-Official-Statement-of-Votes-Cast-November-3-2026-General-Election.pdf",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "71f733f8d16fca17f7ecdcc9ae305010a92a6dcfe45fbab55db6028e65c345c9",
+  "contentType": "application/pdf",
+  "originalSha256": "ec74863f80329df1d31dfcc48ea32a57a430f759408e265cbad43e44e9e3ea76",
+  "transformations": [
+    "Subset to cover and local contest pages (1,24,25,26,28,29) from official county PDF.",
+    "Public ballot totals only; contains no personal contact details."
+  ]
+}

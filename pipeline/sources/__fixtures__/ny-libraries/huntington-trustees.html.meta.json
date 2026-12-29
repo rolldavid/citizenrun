@@ -1,0 +1,11 @@
+{
+  "url": "https://myhpl.org/board-of-trustees-8792",
+  "fetchedAt": "2026-12-27T12:55:18.624Z",
+  "sha256": "f70c40a4f82502d6434ce3450ea9c8318c4c9d20aef3eea3755ef2084482d27a",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "7437161a0d4d64d642f8430b3a746c0775ffa027d094cbbbdb71ee83629b0313",
+  "transformations": [
+    "Kept the five-member Board of Trustees statement and sitting trustee list with roles and term dates.",
+    "Removed meeting tables, navigation, scripts, styles, images, street addresses, and email addresses."
+  ]
+}

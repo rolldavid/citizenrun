@@ -45,6 +45,9 @@ export function vacancyQuote(
   states: ReadonlyMap<string, LegistarClientState>,
   today: string,
 ): string | null {
+  if (row.quote !== undefined && row.quote !== null && row.quote.trim() !== '') {
+    return row.quote;
+  }
   const client = RECORDS_URL.exec(row.source_url)?.[1];
   const state = client === undefined ? undefined : states.get(client);
   if (state === undefined) return null;

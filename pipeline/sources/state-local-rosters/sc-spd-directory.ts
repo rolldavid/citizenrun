@@ -25,6 +25,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -306,8 +307,9 @@ export function parseScSpdElectedPages(
         continue;
       }
 
-      // Strictly drop expired terms so stale 2024 directory rows never seat former members.
-      if (termEnd < source.readOn) {
+      // Drop rows whose printed term ended more than one year ago (such as stale 2024 rows),
+      // while retaining recently ended terms so stage 9 decides the past-term hold.
+      if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) {
         droppedExpired += 1;
         continue;
       }

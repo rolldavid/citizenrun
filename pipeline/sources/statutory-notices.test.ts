@@ -9,6 +9,12 @@ import {
   MN_MARCH_2026_CLERK_TERM_END,
   MN_TOWNSHIP_ASPX_QUERIES,
   STATUTORY_NOTICE_PORTALS,
+  WI_SPRING_2027_ELECTION_DATE,
+  WI_SPRING_2027_EXTENDED_FILING_DEADLINE,
+  WI_SPRING_2027_FILING_DEADLINE,
+  WI_SPRING_2027_JUDGE_TERM_END,
+  WI_SPRING_2027_MUNICIPAL_TERM_END,
+  WI_SPRING_2027_SCHOOL_TERM_END,
   classifyStatutoryNotice,
   extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
@@ -19,6 +25,8 @@ import {
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
   extractVacancyOrSpecialElectionNotice,
+  extractWisconsinNoncandidacyNotices,
+  extractWisconsinSpringNotice,
   extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
   inferMnCountyFromNewspaper,
@@ -30,6 +38,7 @@ import {
   mergeNyFireDistrictNotices,
   mnTownshipMarchElectionDate,
   mnTownshipMarchFilingWindow,
+  normalizeNoticeLigatures,
   unglueNoticeText,
 } from './statutory-notices.ts';
 
@@ -346,6 +355,323 @@ describe('extractStatutoryNoticeOfficials', () => {
     const schoolParsed = extractWisconsinTypeANotices(wiSchool);
     expect(schoolParsed[0]?.isSchoolNotice).toBe(true);
     expect(schoolParsed[0]?.unit).toEqual({ kind: 'school', name: 'Verona Area' });
+  });
+
+  it('extracts structured WI Type A seats, term-end dates, vacant seats, and strips PII and clerk signatures', () => {
+    // 1. City Type A notice with dash-separated districts, terms, and bottom /s/ City Clerk signature
+    const oakCreek = extractWisconsinTypeANotices(`
+      NOTICE OF SPRING ELECTION
+      TUESDAY, APRIL 6, 2027
+      CITY OF OAK CREEK
+      NOTICE IS HEREBY GIVEN that at an election to be held in the City of Oak Creek on Tuesday,
+      April 6, 2027, the following offices are to be elected to succeed the present incumbents listed.
+      Aldermanic terms begin on April 20, 2027.
+      Office - Incumbent - Term
+      Mayor – Daniel Bukieiwicz – Three Year
+      Alderperson, 1st District – Alicia Haase - Two Year
+      Alderperson, 3rd District – James Ruetz - Two Year
+      Alderperson, 5th District – Kenneth Gehl - Two Year
+      NOTICE IS FURTHER GIVEN that the first day to circulate nomination papers is Tuesday, December 1, 2026.
+      Prepared by the City of Oak Creek, Wisconsin November 11, 2026.
+      /s/ Catherine A. Roeske
+      Catherine A. Roeske
+      City Clerk
+    `);
+    expect(oakCreek).toHaveLength(1);
+    expect(oakCreek[0]?.electionDate).toBe(WI_SPRING_2027_ELECTION_DATE);
+    expect(oakCreek[0]?.termEndDate).toBe(WI_SPRING_2027_MUNICIPAL_TERM_END);
+    expect(oakCreek[0]?.seats).toEqual([
+      {
+        office: 'Mayor',
+        seatLabel: null,
+        incumbent: 'Daniel Bukieiwicz',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: 3,
+        filedNoncandidacy: false,
+      },
+      {
+        office: 'Alderperson',
+        seatLabel: '1st District',
+        incumbent: 'Alicia Haase',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: 2,
+        filedNoncandidacy: false,
+      },
+      {
+        office: 'Alderperson',
+        seatLabel: '3rd District',
+        incumbent: 'James Ruetz',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: 2,
+        filedNoncandidacy: false,
+      },
+      {
+        office: 'Alderperson',
+        seatLabel: '5th District',
+        incumbent: 'Kenneth Gehl',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: 2,
+        filedNoncandidacy: false,
+      },
+    ]);
+    expect(oakCreek[0]?.incumbents).not.toContain('Catherine A. Roeske');
+
+    // 2. Village Type A with Municipal Judge (May 1 term end) + Clerk contact PII at bottom
+    const oregon = extractWisconsinTypeANotices(`
+      NOTICE OF SPRING ELECTION
+      VILLAGE OF OREGON
+      April 6, 2027
+      An election will be held in the Village of Oregon, on Tuesday, April 6, 2027.
+      The following offices are to be elected to succeed the present incumbents listed:
+      Office Incumbent
+      Village Trustee Tim Higgins
+      Village President Phil Van Kampen
+      Municipal Judge Sheri Pollock
+      Office Terms
+      The term for Village Trustee is for two-years and begins on April 20, 2027.
+      The term for the Municipal Judge is a four-year term and begins on May 1, 2027.
+      For Candidates
+      File in the office of the Village Clerk, 101 Alpine Parkway, Oregon, WI.
+      Done in the Village of Oregon on November 19, 2026.
+      Candie M. Jones, Village Clerk, clerk@example.gov, 608-555-0199
+    `);
+    expect(oregon[0]?.piiTokensStripped).toBeGreaterThanOrEqual(2);
+    expect(
+      oregon[0]?.seats.map((s) => [s.office, s.incumbent, s.termEndDate, s.termYears]),
+    ).toEqual([
+      ['Village Trustee', 'Tim Higgins', '2027-04-20', 2],
+      ['Village President', 'Phil Van Kampen', '2027-04-20', 2],
+      ['Municipal Judge', 'Sheri Pollock', WI_SPRING_2027_JUDGE_TERM_END, 4],
+    ]);
+    expect(oregon[0]?.incumbents).not.toContain('Candie M. Jones');
+
+    // 3. Prose Type A with explicit vacant seat (Kaukauna pattern) + contact clerk excluded
+    const kaukauna = extractWisconsinTypeANotices(`
+      2027 Spring Election Notice — City of Kaukauna
+      The following officers are to be elected:
+      An Alderperson, for the term of two years, to succeed Marty DeCoster, Ald. Dist. No. 1, Wards 1, 2 and 3, whose term will expire on April 20, 2027.
+      An Alderperson, for the term of two years, to fill the vacant position for Ald. Dist. No. 4, Wards 8, 9, 10, 11, 12, 13, 14, 15 and 17, whose term will expire on April 20, 2027.
+      If you have questions, please contact City Clerk Kayla Nessmann at 920-555-0144.
+    `);
+    expect(kaukauna[0]?.seats).toEqual([
+      {
+        office: 'Alderperson',
+        seatLabel: 'District 1, Wards 1, 2 and 3',
+        incumbent: 'Marty DeCoster',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: 2,
+        filedNoncandidacy: false,
+      },
+      {
+        office: 'Alderperson',
+        seatLabel: 'District 4, Wards 8, 9, 10, 11, 12, 13, 14, 15 and 17',
+        incumbent: null,
+        vacant: true,
+        termEndDate: '2027-04-20',
+        termYears: 2,
+        filedNoncandidacy: false,
+      },
+    ]);
+
+    // 4. School board notice with April 26, 2027 start and April 21, 2030 expiration uses 2027-04-26 (not 2030!)
+    const slinger = extractWisconsinTypeANotices(`
+      2027 School Board Election
+      An election is to be held in the School District of Slinger, on Tuesday, April 6, 2027.
+      The following offices are to be elected to succeed the present incumbents listed:
+      Incumbent Office
+      Term Office
+      Term Expiration Date
+      Brenda Lighthizer
+      Three Year Term
+      April 2030
+      Ken Strupp
+      Three Year Term
+      April 2030
+      The term of office for school board members is three years beginning Monday, April 26, 2027 and expiring on Sunday, April 21, 2030.
+    `);
+    expect(slinger[0]?.isSchoolNotice).toBe(true);
+    expect(slinger[0]?.termEndDate).toBe(WI_SPRING_2027_SCHOOL_TERM_END);
+    expect(slinger[0]?.seats.map((s) => [s.office, s.incumbent, s.termEndDate])).toEqual([
+      ['School Board Member', 'Brenda Lighthizer', '2027-04-26'],
+      ['School Board Member', 'Ken Strupp', '2027-04-26'],
+    ]);
+
+    // 5. Fall General Election Type A notice (partisan county offices) MUST be rejected
+    const fallNotice = extractWisconsinTypeANotices(`
+      TYPE A NOTICE OF FALL GENERAL ELECTION
+      November 3, 2026
+      Town of Albany, Green County
+      The following county offices are to be elected to succeed the present incumbents:
+      County Clerk Arianna Voegeli
+      Register of Deeds Cynthia Meudt
+      County Sheriff Jeff Skatrud
+    `);
+    expect(fallNotice).toEqual([]);
+  });
+
+  it('distinguishes WI Form EL-163 Noncandidacy notices from Type A rosters and deadline reminders without emptying current seats', () => {
+    // 1. PDF ligature normalization (U+019F -> ti) + key-value noncandidacy + bottom clerk excluded
+    expect(normalizeNoticeLigatures('No\u019fce of No\u019ffica\u019fon')).toBe(
+      'Notice of Notification',
+    );
+    const dayTown = extractWisconsinSpringNotice(`
+      OFFICIAL NOTICE OF NONCANDIDACY
+      Town of Day, Marathon County
+      No\u019fce is hereby given to the electors of the Town of Day that the following
+      incumbent officeholder has filed a No\u019ffica\u019fon of Noncandidacy for the Spring
+      Elec\u019fon to be held April 6, 2027:
+      Office: Supervisor #2
+      Incumbent: Chad Hoffman
+      Term Expiring: April 2027
+      Noncandidacy filed: December 16, 2026
+      Posted by Rebecca Post, Town Clerk, on December 18, 2026, pursuant to Wis. Stat. § 8.10(2)(am).
+    `);
+    expect(dayTown.noticeKind).toBe('noncandidacy');
+    expect(dayTown.typeANotices).toEqual([]);
+    expect(dayTown.noncandidacyNotices).toHaveLength(1);
+    expect(dayTown.noncandidacyNotices[0]).toMatchObject({
+      unit: { kind: 'town', name: 'Day' },
+      electionDate: WI_SPRING_2027_ELECTION_DATE,
+      statutoryCitation: 'Wis. Stat. § 8.10(2)(am)',
+      filingDeadlineDate: WI_SPRING_2027_FILING_DEADLINE,
+      extendedDeadlineDate: WI_SPRING_2027_EXTENDED_FILING_DEADLINE,
+      deadlineMentionOnly: false,
+    });
+    expect(dayTown.noncandidacyNotices[0]?.filings).toEqual([
+      {
+        incumbent: 'Chad Hoffman',
+        office: 'Town Board Supervisor',
+        seatLabel: 'Seat 2',
+        filedDate: '2026-12-16',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-20',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
+
+    // 2. School board EL-163 table with contact PII + acting clerk signature excluded
+    const hayward = extractWisconsinNoncandidacyNotices(`
+      2027 SCHOOL BOARD ELECTION:
+      NOTICE OF INCUMBENTS WHO HAVE FILED A NOTIFICATION OF NONCANDIDACY
+      Hayward Community School District
+      The following incumbent school board member(s) whose seat will be contested at the 2027 Spring Election have filed a Notification of Noncandidacy, as provided under section 120.06(6)(b)3 of the state statutes:
+      Name of Incumbent Description of
+      Office/Seat Held
+      Date Notification
+      Filed
+      Derek Hand School Board Member 12/07/2026
+      By filing the Notification of Noncandidacy, the incumbent(s) listed above have given advance notice.
+      Contact Mimi Anderson, 715-555-0101, staff@example.org, 10320 Greenwood Ln, Hayward, WI 54843.
+      This notice given on December 8, 2026 by:
+      Mimi Anderson, acting for the School District Clerk
+    `);
+    expect(hayward).toHaveLength(1);
+    expect(hayward[0]?.isSchoolNotice).toBe(true);
+    expect(hayward[0]?.statutoryCitation).toBe('Wis. Stat. § 120.06(6)(b)3');
+    expect(hayward[0]?.piiTokensStripped).toBeGreaterThanOrEqual(3);
+    expect(hayward[0]?.filings).toEqual([
+      {
+        incumbent: 'Derek Hand',
+        office: 'School Board Member',
+        seatLabel: null,
+        filedDate: '2026-12-07',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-26',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
+
+    // 3. Combined Type A page + inline noncandidacy footnote (Evansville pattern)
+    const evansville = extractWisconsinSpringNotice(`
+      City Of Evansville - WI
+      2027 Elections
+      Spring Election Tuesday, April 6, 2027
+      Alderperson up for re-election:
+      Office
+      Incumbent
+      Date Papers Filed
+      Alderperson, District 1
+      Bill Hurtley
+      *
+      Alderperson, District 2
+      Kelly Knoble
+      *Bill Hurtley has filed his Noncandidacy paperwork December 9, 2026.
+      Meet Our Staff
+      Leah Hurtley
+      City Clerk
+      608-555-0166
+      clerk@example.gov
+    `);
+    expect(evansville.noticeKind).toBe('type_a_and_noncandidacy');
+    expect(evansville.typeANotices[0]?.seats).toEqual([
+      {
+        office: 'Alderperson',
+        seatLabel: 'District 1',
+        incumbent: 'Bill Hurtley',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: null,
+        filedNoncandidacy: true,
+      },
+      {
+        office: 'Alderperson',
+        seatLabel: 'District 2',
+        incumbent: 'Kelly Knoble',
+        vacant: false,
+        termEndDate: '2027-04-20',
+        termYears: null,
+        filedNoncandidacy: false,
+      },
+    ]);
+    expect(evansville.noncandidacyNotices[0]?.filings).toEqual([
+      {
+        incumbent: 'Bill Hurtley',
+        office: 'Alderperson',
+        seatLabel: 'District 1',
+        filedDate: '2026-12-09',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-20',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
+
+    // 4. Boilerplate Dec 28 EL-163 deadline reminder MUST NOT fabricate filed noncandidacy entries
+    const deadlineOnly = extractWisconsinSpringNotice(`
+      City of Monona
+      Notice of Spring Election — April 6, 2027
+      Monday, Dec. 28, 2026, 5:00 PM: Deadline for incumbents not seeking reelection to file Notification of Non-candidacy (EL-163).
+      The following offices are to be elected to succeed the present incumbents listed.
+      The term for Mayor begins on Tuesday, April 20, 2027.
+      OFFICE
+      INCUMBENT
+      Mayor
+      Nancy W. Moore
+      NOTICE IS FURTHER GIVEN that nomination papers are due Tuesday, January 5, 2027.
+    `);
+    expect(deadlineOnly.noticeKind).toBe('type_a');
+    expect(deadlineOnly.typeANotices[0]?.seats).toHaveLength(1);
+    expect(deadlineOnly.typeANotices[0]?.seats[0]?.filedNoncandidacy).toBe(false);
+    expect(deadlineOnly.noncandidacyNotices[0]?.deadlineMentionOnly).toBe(true);
+    expect(deadlineOnly.noncandidacyNotices[0]?.filings).toEqual([]);
+
+    // Zero PII across all outputs
+    for (const f of [
+      ...(dayTown.noncandidacyNotices[0]?.filings ?? []),
+      ...(hayward[0]?.filings ?? []),
+      ...(evansville.noncandidacyNotices[0]?.filings ?? []),
+    ]) {
+      expect(looksPersonal(f.incumbent)).toBe(false);
+      expect(looksPersonal(f.office)).toBe(false);
+      expect(looksPersonal(f.seatLabel ?? '')).toBe(false);
+    }
   });
 
   it('extracts minutes roll-call members while rejecting staff prefixes, also present, and student representatives', () => {

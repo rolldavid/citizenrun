@@ -67,13 +67,13 @@ describe('WI, MI, and IL batch 23 bulk county directory adapters', () => {
     ]);
   });
 
-  it('parses Marquette WI active 2027 terms and skips expired 2026 terms', () => {
+  it('parses Marquette WI active 2027 terms and skips terms ended more than one year ago', () => {
     const page1 = [
       [item(217, 700, 'Town, Village, and City Officers')],
       [item(148, 680, 'Town of Pinewood - 1st Monday at 6:00pm')],
       [
         item(148, 665, 'Chairperson - Riley Hayes'),
-        item(328, 665, 'Supervisor 1 - Expired Holder (2026)'),
+        item(328, 665, 'Supervisor 1 - Expired Holder (2025)'),
       ],
       [item(148, 650, 'Supervisor 2 - Avery Parker')],
     ];
@@ -112,7 +112,7 @@ describe('WI, MI, and IL batch 23 bulk county directory adapters', () => {
       ['town', 'Cedar', 'Town Supervisor', '2027-04', 'Casey Bennett'],
     ]);
     expect(
-      parseManitowocLines([p1, p2], 'https://example.gov/manitowoc.pdf', '2027-05-01'),
+      parseManitowocLines([p1, p2], 'https://example.gov/manitowoc.pdf', '2028-05-01'),
     ).toEqual([]);
   });
 
@@ -127,7 +127,7 @@ describe('WI, MI, and IL batch 23 bulk county directory adapters', () => {
       [item(165, 540, 'CITIES')],
       [item(152, 520, 'CITY OF BROOKSIDE')],
       [item(18, 500, 'Council Members......Morgan Ellis, Casey Bennett (2028)')],
-      [item(18, 485, 'Council Members......Expired Person (2026)')],
+      [item(18, 485, 'Council Members......Expired Person (2024)')],
     ];
     const rows = parseClintonMiLines([p1], 'https://example.gov/clinton.pdf', '2026-12-23');
     expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);

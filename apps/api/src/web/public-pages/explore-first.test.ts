@@ -50,6 +50,7 @@ describe('exploreFirstSource', () => {
       viewerId: null,
       home: null,
       issue: null,
+      allIssues: true,
       scope: null,
       state: null,
       cursor: null,

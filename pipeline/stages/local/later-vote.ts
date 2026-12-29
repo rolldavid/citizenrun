@@ -399,13 +399,20 @@ function replacedBy(
     const isIn = (side: readonly NameParts[]): boolean => namedAmong(member.name, names, side);
     const hasWon = isIn(winners) && !onlyLost(member.name);
     const { term_end: termEnd, since } = member.row;
-    // Whose own first day is in this term sits by it, elected or not.
-    if (hasWon || (since !== null && since >= firstDay)) staying += 1;
-    else if (seats === 1 || isIn(lost)) gone.push(member);
-    else if (termEnd !== null) {
-      if (termEnd > firstDay) staying += 1;
-      else ended.push(member);
-    } else if (member.row.seat_up_next === true) ended.push(member);
+    const termEndedOn = member.row.term_ended_on ?? null;
+    const heldPastEnd = termEndedOn !== null && termEndedOn <= input.today;
+    // Whose own first day is in this term sits by it, elected or not. A printed end day after
+    // the first day of the running term also protects the sitting member (an old page printing
+    // the old term's end day is not after firstDay).
+    if (
+      hasWon ||
+      (since !== null && since >= firstDay) ||
+      (!heldPastEnd && termEnd !== null && termEnd > firstDay)
+    ) {
+      staying += 1;
+    } else if (seats === 1 || isIn(lost)) gone.push(member);
+    else if (termEnd !== null) ended.push(member);
+    else if (member.row.seat_up_next === true) ended.push(member);
     else if (isIn(running)) staying += 1;
     else if (isIn(over)) ended.push(member);
     else open.push(member);

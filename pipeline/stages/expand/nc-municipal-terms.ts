@@ -43,6 +43,7 @@ export const NcMunicipalTermRowSchema = z
     schedule: z.enum(NC_MUNICIPAL_SCHEDULES).optional(),
     cycle_first: z.int().min(1973).max(2200).optional(),
     cycle_every: z.int().min(1).max(15).optional(),
+    seats_up: z.int().min(1).max(100).optional(),
   })
   .refine(
     (row) =>
@@ -69,6 +70,7 @@ export type NcMunicipalTermEntry = {
   readonly schedule?: NcMunicipalSchedule | undefined;
   readonly cycleFirst?: number | undefined;
   readonly cycleEvery?: number | undefined;
+  readonly seatsUp?: number | undefined;
 };
 
 let cachedFile: Promise<NcMunicipalTermsFile> | null = null;
@@ -121,6 +123,7 @@ export function ncMunicipalTermsByUnit(
       ...(row.schedule !== undefined ? { schedule: row.schedule } : {}),
       ...(row.cycle_first !== undefined ? { cycleFirst: row.cycle_first } : {}),
       ...(row.cycle_every !== undefined ? { cycleEvery: row.cycle_every } : {}),
+      ...(row.seats_up !== undefined ? { seatsUp: row.seats_up } : {}),
     });
   }
   return map;
@@ -279,6 +282,7 @@ export function ncMunicipalDerivedCycles(input: {
       result_key: null,
       checked_at: input.checkedAt,
       basis: 'page',
+      ...(entry.seatsUp !== undefined ? { seats_up: entry.seatsUp } : {}),
     });
   }
   return cycles;
