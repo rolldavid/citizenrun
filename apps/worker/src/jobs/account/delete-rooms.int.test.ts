@@ -14,6 +14,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  getTestBucket,
   getTestDb,
   insertModerationFlag,
   insertReport,
@@ -28,7 +29,7 @@ import {
 import { newId } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
 import {
   chatAttachment,
@@ -148,6 +149,20 @@ async function decide(reportId: string): Promise<void> {
     .update(reports)
     .set({ status: 'dismissed', decidedAt: new Date() })
     .where(eq(reports.id, reportId));
+}
+
+/** Something one part of a test waits for until another gives it. */
+function signal(): { given: Promise<void>; give: () => void } {
+  let give = (): void => undefined;
+  const given = new Promise<void>((resolve) => {
+    give = resolve;
+  });
+  return {
+    given,
+    give: () => {
+      give();
+    },
+  };
 }
 
 /** Two people in a discussion; the one who goes wrote before and after the other. */
@@ -447,6 +462,56 @@ describe('J-account.delete in the rooms', () => {
       return score(...args);
     });
     await runJob(mediaProcessImage, sent.payload, { clock, classifier });
+    expect(await listTestKeys('media', '')).toEqual([]);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
+  });
+
+  it('leaves nothing when a job writes its files right after the deletion took them', async () => {
+    const clock = new FakeClock();
+    const [going, other] = [await insertUser(db()), await insertUser(db())];
+    const sent = await chatAttachment(clock, await solidJpeg(600, 400), {
+      in: 'direct',
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      sender: other,
+      other: going,
+    });
+    const taken = signal();
+    const written = signal();
+    const media = await getTestBucket('media');
+    const name = 'fixture-deletion-waits';
+    let first = true;
+    media.client.middlewareStack.add(
+      (next) => async (args) => {
+        const result = await next(args);
+        const { Delete } = args.input as { Delete?: { Objects?: { Key?: string }[] } };
+        // The first is the deletion's; the job then deletes what it wrote after it.
+        if (first && Delete?.Objects?.some(({ Key }) => Key === sent.keys.object) === true) {
+          first = false;
+          taken.give();
+          await written.given;
+        }
+        return result;
+      },
+      { step: 'initialize', name },
+    );
+    onTestFinished(() => {
+      media.client.middlewareStack.remove(name);
+    });
+    const classifier = new FakeClassifier();
+    const score = classifier.score.bind(classifier);
+    let deletion: Promise<void> = Promise.resolve();
+    vi.spyOn(classifier, 'score').mockImplementation(async (...args) => {
+      await markDeleting(going.id);
+      deletion = run(going.id, clock);
+      await taken.given;
+      return score(...args);
+    });
+
+    await runJob(mediaProcessImage, sent.payload, { clock, classifier });
+    written.give();
+    await deletion;
+
     expect(await listTestKeys('media', '')).toEqual([]);
     expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
   });
