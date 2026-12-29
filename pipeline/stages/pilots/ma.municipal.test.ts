@@ -548,4 +548,35 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(dartmouth.seats.per_district).toBe(34);
     expect(dartmouth.body_size?.value).toBe(306);
   });
+
+  it('excludes verified non-elected town clerks, treasurers, and tree wardens while holding single-proof towns', () => {
+    const clerkExcluded = new Set(entry('town-clerk').applies_to?.exclude_unit_keys ?? []);
+    const treasurerExcluded = new Set(entry('town-treasurer').applies_to?.exclude_unit_keys ?? []);
+    const wardenExcluded = new Set(entry('town-tree-warden').applies_to?.exclude_unit_keys ?? []);
+
+    // 79 two-proof exclusions (9 clerks, 25 treasurers, 45 tree wardens) plus Natick appointed
+    // clerk and Milton May 2026 official sheet (treasurer and tree warden) = 82 total.
+    expect(clerkExcluded.size).toBe(10);
+    expect(treasurerExcluded.size).toBe(26);
+    expect(wardenExcluded.size).toBe(46);
+
+    // Verified removals: Natick clerk & tree warden, Milton treasurer & tree warden, Rutland tree
+    // warden, Bourne treasurer & tree warden.
+    expect(clerkExcluded.has('census:166526')).toBe(true); // Natick town
+    expect(wardenExcluded.has('census:166526')).toBe(true); // Natick town
+    expect(treasurerExcluded.has('census:166540')).toBe(true); // Milton town
+    expect(wardenExcluded.has('census:166540')).toBe(true); // Milton town
+    expect(wardenExcluded.has('census:183900')).toBe(true); // Rutland town
+    expect(clerkExcluded.has('census:183900')).toBe(false); // Rutland elects town clerk
+    expect(treasurerExcluded.has('census:166457')).toBe(true); // Bourne town
+    expect(wardenExcluded.has('census:166457')).toBe(true); // Bourne town
+
+    // Single-proof towns (Marblehead, Worthington, New Salem) remain held (not excluded) and show
+    // no computed vote date because ma_muni_town_annual emits no schedule dates.
+    expect(treasurerExcluded.has('census:166489')).toBe(false); // Marblehead town
+    expect(wardenExcluded.has('census:166489')).toBe(false); // Marblehead town
+    expect(treasurerExcluded.has('census:166518')).toBe(false); // Worthington town
+    expect(wardenExcluded.has('census:193472')).toBe(false); // New Salem town
+    expect(clerkExcluded.has('census:183915')).toBe(false); // Nantucket town
+  });
 });
