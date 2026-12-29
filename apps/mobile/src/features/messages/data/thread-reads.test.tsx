@@ -191,8 +191,8 @@ async function until(done: () => boolean): Promise<void> {
 
 type Hook = Awaited<ReturnType<typeof open>>;
 
-/** An open thread with so many pages loaded. */
-async function open(pages: number, box: ConversationBox | null = null) {
+/** An open thread, with its first read just started. */
+function mount(box: ConversationBox | null = null) {
   serve();
   const hook = renderHookWithClient(() => {
     const held = useConversation(ID);
@@ -213,6 +213,12 @@ async function open(pages: number, box: ConversationBox | null = null) {
     };
   });
   liveThread.set(ID);
+  return hook;
+}
+
+/** An open thread with so many pages loaded. */
+async function open(pages: number, box: ConversationBox | null = null) {
+  const hook = mount(box);
   await until(() => hook.result.current.messages.isSuccess);
   await loadOlder(hook, pages - 1);
   counted();
@@ -1077,6 +1083,30 @@ describe('access and limits', () => {
     expect(shown(next).some(({ id }) => id === idAt(90_001))).toBe(true);
   });
 
+  it('a block a second after a message is noticed', async () => {
+    fill(2 * PAGE);
+    inbox = [conversation(ID, 0)];
+    const hook = await open(2);
+    const counts = async (): Promise<void> => {
+      act(() => {
+        dispatcher.dispatch({ type: 'unread', messages: 1, requests: 0 });
+      });
+      await advance(0);
+    };
+    store(message(90_000));
+    await event(idAt(90_000));
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    await advance(250);
+    // The message's own.
+    await counts();
+    expect(stub.requests).toHaveLength(0);
+    await advance(750);
+    instead = () => apiError(404, 'not_found');
+    await counts();
+    await advance(5_000);
+    expect(shown(hook)).toHaveLength(0);
+  });
+
   it('a lost thread stays quiet while the socket is down', async () => {
     fill(3);
     await open(1);
@@ -1322,6 +1352,56 @@ describe('before the code that saves pages has loaded', () => {
     }
     expectComplete(hook);
     expect(bodyShown(hook, victim)).toBeNull();
+  });
+
+  it('a removal during the very first read is seen, though the code arrives before that read ends', async () => {
+    const parts = await loadPageReads();
+    holdPageReads(null);
+    fill(3 * PAGE);
+    const { ready, release } = gate();
+    let isFirst = true;
+    instead = (request) => {
+      if (request.path !== MESSAGES_PATH || !isFirst) return null;
+      isFirst = false;
+      return heldPage(request, ready);
+    };
+    const hook = mount();
+    await advance(100);
+    const victim = idAt(3 * PAGE - 28);
+    change(victim, REMOVED);
+    tell(victim);
+    // Five more push it down, out of the newest page.
+    for (let at = 0; at < 5; at += 1) {
+      store(message(90_000 + at));
+      tell(idAt(90_000 + at));
+    }
+    holdPageReads(parts);
+    release();
+    await until(() => hook.result.current.messages.isSuccess);
+    await advance(10_000);
+    expectComplete(hook);
+    expect(bodyShown(hook, victim) ?? null).toBeNull();
+  });
+
+  it("a message's own counts read nothing more, and the next that come alone do", async () => {
+    holdPageReads(null);
+    fill(5 * PAGE);
+    inbox = [conversation(ID, 0)];
+    await open(4, 'inbox');
+    const counts = async (): Promise<void> => {
+      act(() => {
+        dispatcher.dispatch({ type: 'unread', messages: 1, requests: 0 });
+      });
+      await advance(0);
+    };
+    store(message(90_000));
+    await event(idAt(90_000));
+    expect(counted()).toEqual({ pages: 4, conversation: 1 });
+    await advance(250);
+    await counts();
+    expect(stub.requests).toHaveLength(0);
+    await counts();
+    expect(counted().conversation).toBe(1);
   });
 
   it('counts that come alone ask whether the open thread is still there', async () => {

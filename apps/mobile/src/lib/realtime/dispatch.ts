@@ -3,7 +3,7 @@ import type { UnreadMessageCounts } from '@citizenrun/shared/api';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import type { LiveThread } from './live-thread';
-import { pageReads } from './page-reads-holder';
+import { COMPANION_MS, pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import { readAgain, readAllAgain } from './read-again';
 
@@ -13,6 +13,7 @@ import { readAgain, readAllAgain } from './read-again';
 export type Dispatcher = { dispatch(frame: WsServerFrame): void; resync(): void };
 
 export function createDispatcher(queryClient: QueryClient, liveThread: LiveThread): Dispatcher {
+  let messageAt = -Infinity;
   // A read under way may be older than what a frame has just set, and would take it back.
   const readOver = (queryKey: QueryKey): void => {
     if (queryClient.isFetching({ queryKey, exact: true }) > 0) readAgain(queryClient, queryKey);
@@ -42,6 +43,7 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
     switch (frame.type) {
       case 'message':
       case 'request':
+        messageAt = Date.now();
         if (parts === null) readAllOf(frame.conversationId);
         else {
           const messageId = frame.type === 'message' ? frame.messageId : null;
@@ -62,9 +64,10 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
         else parts.refreshNotifications(queryClient);
         return;
       case 'unread':
-        // A block and an account that goes send it alone.
-        if (parts === null) readAllOf(liveThread.get());
-        else parts.onUnread(queryClient, liveThread.get());
+        // A block and an account that goes send it alone; one follows each message.
+        if (parts !== null) parts.onUnread(queryClient, liveThread.get());
+        else if (Date.now() - messageAt >= COMPANION_MS) readAllOf(liveThread.get());
+        messageAt = -Infinity;
         queryClient.setQueryData<UnreadMessageCounts>(liveKeys.unreadCounts(), {
           messages: frame.messages,
           requests: frame.requests,

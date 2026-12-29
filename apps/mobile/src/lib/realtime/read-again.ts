@@ -1,5 +1,7 @@
 import type { Query, QueryClient, QueryKey } from '@tanstack/react-query';
 
+import { oweWhole } from './page-reads-holder';
+
 // First loads an event has to be read after.
 const behind = new WeakSet<Query>();
 
@@ -21,6 +23,8 @@ export function readAgain(client: QueryClient, queryKey: QueryKey): void {
       behind.delete(query);
       // One that failed is read anew when it is tried again.
       if (query.state.data !== undefined) {
+        // The code that saves pages may have come meanwhile, and does not know of the event.
+        oweWhole(query);
         void client.invalidateQueries({
           queryKey: query.queryKey,
           exact: true,

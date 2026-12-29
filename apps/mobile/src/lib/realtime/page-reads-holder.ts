@@ -8,6 +8,9 @@ import type * as PageReads from './page-reads';
 
 let loaded: typeof PageReads | null = null;
 
+/** A message's `unread` frame follows its own within this time. */
+export const COMPANION_MS = 2_000;
+
 export function pageReads(): typeof PageReads | null {
   return loaded;
 }

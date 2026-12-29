@@ -12,6 +12,7 @@ import {
 } from './live-reads';
 import type { Pace } from './live-reads';
 import { holdLive } from './live-session';
+import { COMPANION_MS } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import { checkShown, noteGap, noteMessage, readOlderOnly } from './thread-history';
 
@@ -20,8 +21,6 @@ import { checkShown, noteGap, noteMessage, readOlderOnly } from './thread-histor
 
 /** The lists are read whole after a gap, and at most this often: a socket that keeps dropping reads their tops. */
 export const WHOLE_LISTS_MS = 60_000;
-/** A message's `unread` frame follows its own within this time. */
-const COMPANION_MS = 2_000;
 /** Without events, an older stretch of a thread on screen is read this often, in place of the newest page. */
 const OLDER_EVERY = 6;
 
@@ -176,7 +175,11 @@ export function onMessage(
  * there, and the lists may hold the row anywhere.
  */
 export function onUnread(client: QueryClient, open: string | null): void {
-  if (Date.now() - heardBy(client).messageAt < COMPANION_MS) return;
+  const heard = heardBy(client);
+  const isOfMessage = Date.now() - heard.messageAt < COMPANION_MS;
+  // One message accounts for one frame.
+  heard.messageAt = -Infinity;
+  if (isOfMessage) return;
   if (open !== null) {
     const queryKey = liveKeys.conversation(open);
     const isLost = client.getQueryCache().findAll({ queryKey }).some(isGone);
