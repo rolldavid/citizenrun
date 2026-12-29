@@ -104,7 +104,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const block = useBlockFlow();
 
   const [zone] = useState(() => push.deviceTimezone());
-  const [draft] = useState(() => (isRoute ? readDraft(roomId) : ''));
+  // Before Me has come it is not known whose an unsent text is.
+  const [kept, setKept] = useState<string | null>(null);
+  const draft = kept ?? (isRoute && me !== null ? readDraft(roomId) : '');
+  if (kept === null && me !== null) setKept(draft);
   const [toast, setToast] = useState<RoomToast | null>(null);
   const [replyTo, setReplyTo] = useState<RoomMessageView | null>(null);
   const [sharing, setSharing] = useState<SharedItem | null>(null);

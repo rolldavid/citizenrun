@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { liveThread } from '@/lib/realtime';
+import { sessionOwner } from '@/lib/session-generation';
 import { addressPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest } from '@/test/api-stub';
@@ -572,6 +574,89 @@ describe('a room that many ask at once', () => {
     });
     await advance(9_000);
     expect(joins()).toBe(before);
+  });
+});
+
+describe('a room and the end of its session', () => {
+  /** Signs out and in again. The cache is left as it is, so nothing but the session stops anything. */
+  async function nextSession(): Promise<void> {
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+  }
+
+  it('reads what was not sent only once it is known who is here', async () => {
+    start(20);
+    storage.set(DRAFT, { text: 'Half a', savedAt: '2026-12-29T11:00:00.000Z' });
+    const read = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation((key) =>
+      sessionOwner() === null ? null : read(key),
+    );
+    const hook = renderHookWithClient(() => useRoomViewModel('discussion', ROOM_ID));
+    await advance();
+    await run(() => {
+      writeMeToCache(queryClient.get(), fixtureMe());
+    });
+    const vm = hook.result.current;
+    if (vm.status !== 'ready' || vm.data.access !== 'member') throw new Error('not ready');
+    expect(vm.data.composer.draft).toBe('Half a');
+  });
+
+  it('writes no words of the last session into the next', async () => {
+    start(20);
+    const { member, unmount } = await open();
+    await run(() => {
+      member().composer.onDraftChange('Half a line');
+    });
+    await nextSession();
+    await advance(500);
+    unmount();
+    expect(storage.get(DRAFT)).toBeNull();
+  });
+
+  it('never sends in the next session what waits for another try', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'network_error' };
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    expect(asked('POST', `${PATH}/messages`)).toHaveLength(1);
+    await nextSession();
+    server.instead[`POST ${PATH}/messages`] = null;
+    await advance(10_000);
+    expect(asked('POST', `${PATH}/messages`)).toHaveLength(1);
+  });
+
+  it('sends a failed one again after the same person signed in again', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'network_error' };
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance(10_000);
+    const failed = member().entries.at(-1)?.key ?? '';
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    server.instead[`POST ${PATH}/messages`] = null;
+    await run(() => {
+      member().onRetry(failed);
+    });
+    expect(member().entries.at(-1)).toMatchObject({ key: failed, local: null });
+  });
+
+  it('tells nothing in the next session of how far the last one read', async () => {
+    start(100, { lastReadPosition: 40 });
+    const { member, unmount } = await open();
+    for (const position of [42, 45]) {
+      await run(() => {
+        member().onVisible([roomMessage(position).id]);
+      });
+    }
+    expect(asked('POST', `${PATH}/read`)).toHaveLength(1);
+    await nextSession();
+    await advance(10_000);
+    unmount();
+    expect(asked('POST', `${PATH}/read`)).toHaveLength(1);
   });
 });
 

@@ -113,7 +113,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   }, [fetchNextPage]);
 
   const { query: chatsQuery, more, loadMore } = chats;
-  const added = useAddedNotice(chatsQuery.data?.addedByFollowsAt ?? null);
+  const added = useAddedNotice(me === null ? null : (chatsQuery.data?.addedByFollowsAt ?? null));
   const loaded = chatsQuery.data !== undefined;
   // A kind that is not there yet waits, or says that it failed, in the list's own place: the page and
   // its filters stay. The page itself waits only for the first list of all.

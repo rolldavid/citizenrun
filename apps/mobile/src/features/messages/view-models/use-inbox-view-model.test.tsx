@@ -5,13 +5,16 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { sessionOwner } from '@/lib/session-generation';
 import { peekPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
+import { storageFake } from '@/test/platform/storage';
 import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import type { ChatKind, ChatThread, ChatsPage, ChatsUnread } from '../data/chat-types';
@@ -181,8 +184,8 @@ const INBOX: InboxRouteInput = {
 };
 const REQUESTS: InboxRouteInput = { ...INBOX, box: 'requests' };
 
-async function render(input: InboxRouteInput = INBOX, me: Me = fixtureMe()) {
-  writeMeToCache(queryClient.get(), me);
+async function render(input: InboxRouteInput = INBOX, me: Me | null = fixtureMe()) {
+  if (me !== null) writeMeToCache(queryClient.get(), me);
   const client = queryClient.get();
   const hook = renderHook((props: InboxRouteInput) => useInboxViewModel(props), {
     initialProps: input,
@@ -211,6 +214,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  storageFake.reset();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -417,6 +421,20 @@ describe('useInboxViewModel', () => {
     second.unmount();
     // Requests say nothing of it.
     expect(data((await render(REQUESTS)).result.current).added).toBeNull();
+  });
+
+  it('keeps in mind what was told also where it is known late who is here', async () => {
+    answer({ chats: () => chatsPage([OFFICE_CHAT], null, '2026-11-16T12:00:00.000Z') });
+    storage.set('chats.addedSeen', '2026-11-16T12:00:00.000Z');
+    const read = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation((key) =>
+      sessionOwner() === null ? null : read(key),
+    );
+    const hook = await render(INBOX, null);
+    await run(() => {
+      writeMeToCache(queryClient.get(), fixtureMe());
+    });
+    expect(data(hook.result.current).added).toBeNull();
   });
 
   it('paging guard', async () => {

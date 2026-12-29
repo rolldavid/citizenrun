@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { holdLive } from '@/lib/realtime/live-session';
+import { holdSession } from '@/lib/session-generation';
 
 import { whenFree } from './busy';
 import { roomRequests } from './room-requests';
@@ -29,6 +30,7 @@ export function useRoomRead(room: RoomView | null): {
     reached: 0,
     at: 0,
     timer: null as ReturnType<typeof setTimeout> | null,
+    isSameSession: null as (() => boolean) | null,
   });
   useEffect(() => {
     latest.current = room;
@@ -39,6 +41,8 @@ export function useRoomRead(room: RoomView | null): {
     if (now.timer !== null) clearTimeout(now.timer);
     now.timer = null;
     const member = latest.current;
+    // How far one person read is never told in the session of the next.
+    if (now.isSameSession?.() === false) now.reached = now.told;
     if (member === null || now.reached <= now.told) return;
     const { id, epoch } = member;
     const before = now.told;
@@ -69,6 +73,7 @@ export function useRoomRead(room: RoomView | null): {
       now.told = Math.max(now.told, member.lastReadPosition);
       if (position <= Math.max(now.told, now.reached)) return;
       now.reached = position;
+      now.isSameSession = holdSession();
       if (position >= member.latestPosition) {
         changeChat(client, member.kind, member.id, { unread: false });
       }

@@ -1,4 +1,4 @@
-import { ApiError, apiResponseStatus } from '@citizenrun/shared';
+import { ApiError, apiResponseStatus, SessionOverError } from '@citizenrun/shared';
 import type { ErrorCode, SharedItem } from '@citizenrun/shared';
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import type { MutationCache, QueryClient } from '@tanstack/react-query';
@@ -6,6 +6,7 @@ import { useCallback, useMemo } from 'react';
 
 import { isAppOnline } from '@/lib/app-activity';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { holdSession } from '@/lib/session-generation';
 
 import { busyFor } from './busy';
 import type {
@@ -74,6 +75,7 @@ function waitOf(failures: number, error: unknown): number {
 
 /** Three more tries after a lost connection, a busy server or a short limit; none while offline. */
 export function roomSendRetry(failures: number, error: unknown): boolean {
+  if (error instanceof SessionOverError) return false;
   if (!isAppOnline()) return false;
   if (busyFor(error) !== null) return failures < BUSY_TRIES;
   if (failures >= RETRY_AFTER_MS.length) return false;
@@ -82,6 +84,10 @@ export function roomSendRetry(failures: number, error: unknown): boolean {
   const mayPass = status === null || status >= 500 || status === 429;
   return mayPass && waitOf(failures, error) <= LONGEST_WAIT_MS;
 }
+
+// The session each message was written in. A try waits, and what one person wrote is never sent in the
+// session of the next.
+const writtenIn = new WeakMap<RoomSend, () => boolean>();
 
 type AnyMutation = ReturnType<MutationCache['getAll']>[number];
 
@@ -123,7 +129,10 @@ export function useRoomSends(roomId: string): RoomSends {
   const client = useQueryClient();
   const { mutate } = useMutation<RoomMessageView, unknown, RoomSend>({
     mutationKey: SEND_KEY,
-    mutationFn: ({ roomId: id, input }) => roomRequests.send(id, input),
+    mutationFn: (send) =>
+      writtenIn.get(send)?.() === false
+        ? Promise.reject(new SessionOverError())
+        : roomRequests.send(send.roomId, send.input),
     scope: { id: `room:${roomId}` },
     retry: roomSendRetry,
     retryDelay: waitOf,
@@ -134,11 +143,23 @@ export function useRoomSends(roomId: string): RoomSends {
       stored(client, id, message);
       releaseLocalPhoto(input.sendKey);
     },
-    onError: (_error, { roomId: id }) => {
+    onError: (error, { roomId: id, input }) => {
+      if (error instanceof SessionOverError) {
+        // It went with its session, and the photo it held goes too.
+        releaseLocalPhoto(input.sendKey);
+        return;
+      }
       // Whether one may write may have changed.
       void client.invalidateQueries({ queryKey: roomKeys.access(id), refetchType: 'active' });
     },
   });
+  const begin = useCallback(
+    (send: RoomSend) => {
+      writtenIn.set(send, holdSession());
+      mutate(send);
+    },
+    [mutate],
+  );
   const drop = useCallback(
     (sendKey: string): RoomSend | null => {
       const failed = failedSends(client, sendKey);
@@ -149,19 +170,17 @@ export function useRoomSends(roomId: string): RoomSends {
   );
   return useMemo(
     () => ({
-      send: (send) => {
-        mutate(send);
-      },
+      send: begin,
       retry: (sendKey, epoch) => {
         const send = drop(sendKey);
-        if (send !== null) mutate({ ...send, input: { ...send.input, epoch } });
+        if (send !== null) begin({ ...send, input: { ...send.input, epoch } });
       },
       discard: (sendKey) => {
         drop(sendKey);
         releaseLocalPhoto(sendKey);
       },
     }),
-    [mutate, drop],
+    [begin, drop],
   );
 }
 
