@@ -128,7 +128,11 @@ export function pdfFile(
       options.dictionary ??
       `<</Type/ObjStm/N ${String(packed.length)}/First ${String(head.length)}/Filter/FlateDecode/Length ${String(data.length)}>>`;
     all.push(
-      Buffer.concat([Buffer.from(`${dictionary}stream\r\n`), data, Buffer.from('\nendstream')]),
+      Buffer.concat([
+        Buffer.from(`${dictionary}stream\r\n`, 'latin1'),
+        data,
+        Buffer.from('\nendstream'),
+      ]),
     );
   }
   for (const [n, object] of all.entries()) {

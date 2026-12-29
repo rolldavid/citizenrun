@@ -1,6 +1,9 @@
 import { inflateRawSync } from 'node:zlib';
+import { refusalOfFormula, refusalOfLines } from './chat-formula.ts';
+import type { FormulaRefusal } from './chat-formula.ts';
 import { refusalOfPdf } from './chat-pdf.ts';
 import { XmlError, attributeOf, isPlainXml, xmlElements } from './chat-xml.ts';
+import type { XmlElement } from './chat-xml.ts';
 
 // What a file sent in a chat really is, told from its bytes. Nothing here opens a file to show it: a
 // document is unpacked only as far as its own words, its description and its links, each within a fixed
@@ -171,45 +174,81 @@ function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
   return bytes;
 }
 
+type Contents = FormulaRefusal | null;
+
 const STARTS_DDE = /^[\s"\\]*DDE(?:AUTO)?(?![\p{L}\p{N}_])/iu;
+/** Fields that put something from elsewhere into the text, by their names of today and of before. */
+const LOADS =
+  /^[\s"\\]*(?:INCLUDETEXT|INCLUDEPICTURE|INCLUDE|IMPORT|LINK|DATABASE|RD)(?![\p{L}\p{N}_])/iu;
+/** The name of another computer, or an address but that of a picture in the same mail. */
+const ELSEWHERE = /\/\/|(?:^|[\s"])\\{2}|(?<![\p{L}\p{N}])(?!cid:)[a-z][a-z0-9+.-]{1,20}:/iu;
 const FIELD_TEXT = new Set(['instrText']);
 const FIELD_PARTS = new Set(['fldChar', 'fldSimple', 'instrText']);
+/** So many fields in one another no real text has. */
+const FIELDS_DEEP = 100;
+
+/** What the instruction of a field does. `cut` when a part of it is another field. */
+function refusalOfField(said: string, cut: boolean): Contents {
+  if (STARTS_DDE.test(said)) {
+    return 'macros';
+  }
+  const loads = LOADS.exec(said);
+  return loads !== null && (cut || ELSEWHERE.test(said.slice(loads[0].length)))
+    ? 'outside_link'
+    : null;
+}
+
+type Field = { said: string; spoke: boolean; cut: boolean; done: boolean };
 
 /**
- * Whether a field of a text asks another program for its value. Its instruction may be cut into many
- * pieces; one that begins with a field of its own is put together only when it is opened.
+ * Whether a field of a text asks another program for its value, or loads it from an address. Its
+ * instruction may be cut into many pieces; one that begins with a field of its own is put together only
+ * when it is opened.
  */
-function hasDdeField(xml: string): boolean {
-  const open: { said: string; done: boolean }[] = [];
+function refusalOfFields(xml: string): Contents {
+  const open: Field[] = [];
   let loose = '';
   for (const element of xmlElements(xml, FIELD_PARTS, FIELD_TEXT)) {
     const field = open.at(-1);
+    let refusal: Contents = null;
     if (element.name === 'fldSimple') {
-      if (STARTS_DDE.test(attributeOf(element, 'instr'))) {
-        return true;
-      }
+      refusal = refusalOfField(attributeOf(element, 'instr'), false);
     } else if (element.name === 'instrText') {
       if (field?.done === false) {
         field.said += element.words;
+        field.spoke ||= /\S/u.test(element.words);
       } else {
         loose += element.words;
       }
     } else if (attributeOf(element, 'fldCharType') === 'begin') {
-      if (field?.done === false && field.said.trim() === '') {
-        return true;
+      if (field?.done === false) {
+        if (!field.spoke) {
+          return 'macros';
+        }
+        field.cut = true;
       }
-      open.push({ said: '', done: false });
+      if (open.length >= FIELDS_DEEP) {
+        throw new Refused('broken');
+      }
+      open.push({ said: '', spoke: false, cut: false, done: false });
     } else if (field !== undefined) {
-      if (!field.done && STARTS_DDE.test(field.said)) {
-        return true;
-      }
+      refusal = field.done ? null : refusalOfField(field.said, field.cut);
       field.done = true;
       if (attributeOf(element, 'fldCharType') === 'end') {
         open.pop();
       }
     }
+    if (refusal !== null) {
+      return refusal;
+    }
   }
-  return STARTS_DDE.test(loose) || open.some(({ said }) => STARTS_DDE.test(said));
+  for (const { said, cut } of [{ said: loose, cut: false }, ...open]) {
+    const refusal = refusalOfField(said, cut);
+    if (refusal !== null) {
+      return refusal;
+    }
+  }
+  return null;
 }
 
 const FORMULAS = new Set([
@@ -221,35 +260,81 @@ const FORMULAS = new Set([
   'calculatedColumnFormula',
   'totalsRowFormula',
 ]);
+const PICTURES = new Set(['blip']);
+const SOURCES = new Set(['connection', 'queryTable', 'pivotCacheDefinition', 'cacheSource']);
 
-/** Whether a formula of a table asks another program for its value: `program|topic!item`. */
-function hasDdeFormula(xml: string): boolean {
-  for (const { words } of xmlElements(xml, FORMULAS, FORMULAS)) {
-    // In a text, in the quoted name of a sheet and in that of a column the bar is only a letter.
-    if (words.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]/gu, '').includes('|')) {
+function isOn(element: XmlElement, attribute: string): boolean {
+  return !['', '0', 'false'].includes(attributeOf(element, attribute).trim());
+}
+
+/** Whether a table asks for data from outside as soon as it is opened, or every few minutes. */
+function refreshesItself(xml: string): boolean {
+  let pivot = false;
+  for (const element of xmlElements(xml, SOURCES)) {
+    const refreshes = isOn(element, 'refreshOnLoad');
+    if (element.name === 'pivotCacheDefinition') {
+      pivot = refreshes;
+    } else if (element.name === 'cacheSource') {
+      // One over a sheet of the same table only counts again.
+      if (pivot && attributeOf(element, 'type').trim() !== 'worksheet') {
+        return true;
+      }
+    } else if (refreshes || isOn(element, 'interval')) {
       return true;
     }
   }
   return false;
 }
 
-/** Whether some words of a document ask another program for their value, which starts that program. */
-function hasDde(bytes: Buffer, isTable: boolean): boolean {
-  if (isTable) {
-    return (
-      bytes.includes('ddeLink') ||
-      ((bytes.includes('|') || bytes.includes('&#')) && hasDdeFormula(bytes.toString('utf8')))
-    );
+/** The names and signs without which no formula is refused; also those that could hide one. */
+const FORMULA_SIGNS = /[|]|&#|<!|webservice|image|rtd|call|register/iu;
+
+function refusalOfTable(bytes: Buffer): Contents {
+  if (bytes.includes('ddeLink')) {
+    return 'macros';
   }
-  return (
-    (bytes.includes('instrText') || bytes.includes('fldSimple')) &&
-    hasDdeField(bytes.toString('utf8'))
-  );
+  const xml = bytes.toString('utf8');
+  if ((bytes.includes('refreshOnLoad') || bytes.includes('interval')) && refreshesItself(xml)) {
+    return 'outside_link';
+  }
+  if (FORMULA_SIGNS.test(xml)) {
+    for (const { words } of xmlElements(xml, FORMULAS, FORMULAS)) {
+      const refusal = refusalOfFormula(words);
+      if (refusal !== null) {
+        return refusal;
+      }
+    }
+  }
+  return null;
+}
+
+/** Whether some words of a document start a program or load something when it is opened. */
+function refusalOfWords(bytes: Buffer, isTable: boolean): Contents {
+  if (bytes.includes('blip')) {
+    // A picture that is linked and not carried, whatever its link says it is.
+    for (const picture of xmlElements(bytes.toString('utf8'), PICTURES)) {
+      if (attributeOf(picture, 'link') !== '') {
+        return 'outside_link';
+      }
+    }
+  }
+  if (isTable) {
+    return refusalOfTable(bytes);
+  }
+  if (bytes.includes('instrText') || bytes.includes('fldSimple')) {
+    return refusalOfFields(bytes.toString('utf8'));
+  }
+  return null;
 }
 
 /** The attributes of every element of one name. */
 function elements(xml: string, name: string): ReadonlyMap<string, string>[] {
   return Array.from(xmlElements(xml, new Set([name])), ({ attributes }) => attributes);
+}
+
+/** A type without the spaces around it and what may follow it, which programs pass over. */
+function typeOf(attributes: ReadonlyMap<string, string>, name: string): string {
+  return (attributes.get(name) ?? '').split(';', 1)[0]?.trim() ?? '';
 }
 
 const MACRO_PART = /vbaproject|vbadata|macrosheets\/|\/activex\//iu;
@@ -276,7 +361,7 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
   const types = read(description);
   const overrides = elements(types, 'Override');
   const defaults = elements(types, 'Default');
-  const declared = [...defaults, ...overrides].map((one) => one.get('ContentType') ?? '');
+  const declared = [...defaults, ...overrides].map((one) => typeOf(one, 'ContentType'));
   if (declared.some((type) => /macroenabled|macrosheet|vbaproject|activex/iu.test(type))) {
     throw new Refused('macros');
   }
@@ -297,7 +382,7 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
       continue;
     }
     for (const link of elements(read(entry), 'Relationship')) {
-      const type = link.get('Type') ?? '';
+      const type = typeOf(link, 'Type');
       if (/\/(?:vbaproject|activexcontrol|xl(?:intl)?macrosheet)/iu.test(type)) {
         throw new Refused('macros');
       }
@@ -346,8 +431,9 @@ function checkWords(
     }
     const bytes = readPart(file, entry, Math.min(WORDS_MAX, left));
     left -= bytes.length;
-    if (hasDde(bytes, main.part.startsWith('xl/'))) {
-      throw new Refused('macros');
+    const refusal = refusalOfWords(bytes, main.part.startsWith('xl/'));
+    if (refusal !== null) {
+      throw new Refused(refusal);
     }
   }
 }
@@ -359,7 +445,11 @@ export function refusalOfChatFile(bytes: Uint8Array, contentType: string): ChatF
     return refusalOfPdf(file);
   }
   if (contentType === 'text/plain' || contentType === 'text/csv') {
-    return file.includes(0) || utf8(file) === null ? 'bad_type' : null;
+    const text = file.includes(0) ? null : utf8(file);
+    if (text === null) {
+      return 'bad_type';
+    }
+    return contentType === 'text/csv' ? refusalOfLines(text) : null;
   }
   const main = MAIN_PARTS[contentType];
   if (main === undefined) {

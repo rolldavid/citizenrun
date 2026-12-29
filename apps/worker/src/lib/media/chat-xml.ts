@@ -72,7 +72,9 @@ function behind(xml: string, end: string, from: number): number {
   return at + end.length;
 }
 
-const TAG_NAME = /[^\s/>]*/uy;
+/** No element of a real document has nearly as many. */
+const ATTRIBUTES_MAX = 256;
+const TAG_NAME = /[^\s/<>]*/uy;
 const ATTRIBUTE = /\s+([^\s=/>"'<]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/uy;
 const TAG_END = /\s*(\/?)>/uy;
 
@@ -94,7 +96,7 @@ function readTag(
       break;
     }
     const [whole, key = '', double, single] = found;
-    if (attributes.has(key)) {
+    if (attributes.has(key) || attributes.size >= ATTRIBUTES_MAX) {
       throw new XmlError();
     }
     attributes.set(key, plain(double ?? single ?? ''));
