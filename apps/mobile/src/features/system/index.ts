@@ -3,7 +3,6 @@ export { openCreate } from './view-models/open-create';
 export { useNavigationGuard } from './view-models/use-navigation-guard';
 export { useSystemUpdateViewModel } from './view-models/use-system-update-view-model';
 export { useAdultsOnlyViewModel } from './view-models/use-adults-only-view-model';
-export { useAgreementsViewModel } from './view-models/use-agreements-view-model';
 export { stateUnavailableViewModel } from './view-models/state-unavailable.build';
 export {
   useMe,
@@ -35,7 +34,7 @@ export { NotFoundScreen, NotFoundScreenView } from './screens/not-found-screen';
 export { SystemUpdateScreen, SystemUpdateScreenView } from './screens/system-update-screen';
 export { SystemErrorScreenView } from './screens/system-error-screen';
 export { AdultsOnlyScreen, AdultsOnlyScreenView } from './screens/adults-only-screen';
-export { AgreementsScreen, AgreementsScreenView } from './screens/agreements-screen';
+export { AgreementsHost } from './screens/agreements-host';
 export { UnavailableInStateScreenView } from './screens/unavailable-in-state-screen';
 export { SuspendedScreenView } from './screens/suspended-screen';
 export { SuspendedBanner } from './components/suspended-banner';

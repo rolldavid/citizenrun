@@ -216,15 +216,17 @@ describe('storage keys', () => {
       expect(rule.scope).toBe('persistent');
       expect(rule.userData).toBe(false);
     }
-    for (const id of [CONVERSATION_ID, null]) {
+    const mark = '0-17-4294967295-3';
+    for (const id of [mark, null]) {
       expect(epoch.isValid({ id, signedInAt: NOW.toISOString() })).toBe(true);
       expect(epoch.isValid({ id, signedInAt: null })).toBe(true);
     }
     for (const value of [
       CONVERSATION_ID,
       { id: 'x', signedInAt: null },
-      { id: CONVERSATION_ID, signedInAt: 'today' },
-      { id: CONVERSATION_ID },
+      { id: CONVERSATION_ID, signedInAt: null },
+      { id: mark, signedInAt: 'today' },
+      { id: mark },
       null,
     ]) {
       expect(epoch.isValid(value)).toBe(false);

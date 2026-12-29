@@ -8,6 +8,8 @@ import { push } from '@/platform/push';
 import { session } from '@/platform/session';
 import type { UnconfirmedEnd } from '@/platform/session';
 
+import { setRunningLogout } from './running-logout';
+
 // Logging out is over for the person at once; the server is told here, and told again until it has
 // said that the session is over. A session that began since is never touched: each request names the
 // one it ends.
@@ -110,8 +112,10 @@ async function round(isRepeat: boolean): Promise<Round> {
   const controller = new AbortController();
   const done = tellServer(isRepeat, controller);
   current = { controller, done };
+  setRunningLogout(controller);
   const result = await done;
   current = null;
+  setRunningLogout(null);
   if (result === 'confirmed') rest();
   else tryAgainLater();
   return result;
@@ -131,17 +135,10 @@ export async function confirmLogouts(): Promise<void> {
   if (current === null) await round(true);
 }
 
-/**
- * Called as a sign-in is sent. In a browser the sign-in itself ends the session of the cookie it
- * carries, and the answer of an older logout must not take the new cookie away.
- */
-export function giveWayToSignIn(): void {
-  if (session.credential === 'cookie') current?.controller.abort();
-}
-
 /** Stops every try. Called by tests. */
 export function resetLogoutTries(): void {
   current?.controller.abort();
   current = null;
+  setRunningLogout(null);
   rest();
 }

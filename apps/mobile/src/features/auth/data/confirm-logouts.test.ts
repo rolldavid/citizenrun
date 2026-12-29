@@ -11,11 +11,11 @@ import { sessionFake } from '@/test/platform/session';
 import {
   confirmLogouts,
   confirmNewLogout,
-  giveWayToSignIn,
   LOGOUT_AGAIN_MS,
   LOGOUT_TIMEOUT_MS,
   resetLogoutTries,
 } from './confirm-logouts';
+import { giveWayToSignIn } from './running-logout';
 
 const SIGNED_IN = '2027-03-10T12:00:00.000Z';
 const DONE: StubReply = { kind: 'empty', status: 204 };

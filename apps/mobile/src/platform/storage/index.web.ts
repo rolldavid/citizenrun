@@ -1,5 +1,3 @@
-import { newId } from '@citizenrun/shared';
-
 import { sessionOwner } from '@/lib/session-generation';
 import { PlatformError } from '@/platform/shared';
 
@@ -69,6 +67,11 @@ function storedEpoch(): SessionEpoch {
   } catch {
     return NO_EPOCH;
   }
+}
+
+/** A mark no other session of this browser has. Not newId(): the first load of a page has no other use for it. */
+function newMark(): string {
+  return globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-');
 }
 
 /** The id of the epoch this tab last knew. */
@@ -259,7 +262,7 @@ export const storage: AppStorage = {
   },
   isSessionElsewhere,
   announceSession: (signedInAt, isSamePerson = false) => {
-    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newId(), signedInAt });
+    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newMark(), signedInAt });
     knownEpoch = storedEpoch().id;
   },
   lastSignIn: () => storedEpoch().signedInAt,

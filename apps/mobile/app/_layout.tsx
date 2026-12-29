@@ -22,7 +22,7 @@ import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentatio
 import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
-  AgreementsScreen,
+  AgreementsHost,
   RootLayoutScreenView,
   SystemErrorScreenView,
   SignUpHost,
@@ -118,7 +118,7 @@ export default function RootLayout() {
     ) : vm.system === 'suspended' && vm.suspendedScreen !== null ? (
       <SuspendedScreenView vm={vm.suspendedScreen} />
     ) : null;
-  const overlay = vm.system === 'agreements' ? <AgreementsScreen /> : null;
+  const overlay = vm.system === 'agreements' ? <AgreementsHost /> : null;
   // The shell's banner while the account is suspended; it appeals where SCR-system-suspended does.
   const banner =
     vm.shell.suspended === null ? null : (

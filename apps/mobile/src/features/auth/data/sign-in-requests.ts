@@ -12,7 +12,7 @@ import {
 import { attempt } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 
-import { giveWayToSignIn } from './confirm-logouts';
+import { giveWayToSignIn } from './running-logout';
 
 export type SignInIntent = 'sign_in' | 'reauth';
 

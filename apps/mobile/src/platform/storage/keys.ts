@@ -228,12 +228,16 @@ function isWaitingShare(value: unknown): value is WaitingShare {
   );
 }
 
+const SESSION_MARK = /^\d+(-\d+){3}$/;
+
 export function isSessionEpoch(value: unknown): value is SessionEpoch {
   if (typeof value !== 'object' || value === null || !('id' in value) || !('signedInAt' in value)) {
     return false;
   }
   const { id, signedInAt } = value;
-  return (id === null || isMatch(id, UUID)) && (signedInAt === null || isIsoInstant(signedInAt));
+  return (
+    (id === null || isMatch(id, SESSION_MARK)) && (signedInAt === null || isIsoInstant(signedInAt))
+  );
 }
 
 function isEndingSession(value: unknown): value is EndingSession {
