@@ -11,11 +11,12 @@ import {
 import type { InfiniteData } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { refreshConversationLists } from '@/lib/realtime/refresh';
+
 import { conversationLookupOptions } from './use-conversation-lookup';
 import {
   START_CONVERSATION_KEY,
   insertConfirmedMessage,
-  invalidateConversationLists,
   messageBody,
   useLocalSendMutation,
 } from './use-send-message';
@@ -63,7 +64,7 @@ export function useStartConversation(): {
           { conversation, startMode: null },
         );
       }
-      invalidateConversationLists(client);
+      refreshConversationLists(client, id);
       releaseLocalPhoto(answer.message.id);
     },
   );

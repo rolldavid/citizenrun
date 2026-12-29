@@ -190,7 +190,7 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 27 keys", () => {
+  it("office detail's fieldMeta has its 28 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
@@ -220,9 +220,10 @@ describe('civic shapes', () => {
         'partySelection',
         'electorateCount',
         'filingDeadline',
+        'noDate',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(27);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(28);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',
@@ -442,6 +443,7 @@ describe('the last result on an office summary', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -454,7 +456,12 @@ describe('the last result on an office summary', () => {
       turnoutConflict: null,
     });
     const unopposed = OfficeSummarySchema.parse(officeSummaryUnopposed).lastResult;
-    expect(unopposed).toMatchObject({ contested: false, marginVotes: null, marginPoints: null });
+    expect(unopposed).toMatchObject({
+      contested: false,
+      nobodyElseRan: true,
+      marginVotes: null,
+      marginPoints: null,
+    });
     expect(OfficeDetailSchema.shape.lastResult).toBe(OfficeSummarySchema.shape.lastResult);
   });
 

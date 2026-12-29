@@ -1,0 +1,11 @@
+{
+  "url": "https://comalad.org/board-of-director-members/",
+  "fetchedAt": "2026-12-27T09:45:46.651Z",
+  "sha256": "1b6bc0cf1895bd1d61c3e6ec33e1d9dc45d2a8517ede10ea7245c6d2b118a593",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "b53d92adcc21ac61a761f0088cafca4f59948513379f88837a8ae68992e90a13",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

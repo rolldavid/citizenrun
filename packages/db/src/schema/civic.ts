@@ -1,4 +1,4 @@
-import type { BUnnamedSeat } from '@citizenrun/shared';
+import type { BNoDate, BUnnamedSeat } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import {
@@ -70,6 +70,7 @@ export const offices = pgTable(
     seatsUpNext: integer('seats_up_next'),
     vacantSeatsUpNext: integer('vacant_seats_up_next'),
     unnamedSeats: jsonb('unnamed_seats').$type<BUnnamedSeat[]>(), // why seats have no name; never empty
+    noDate: jsonb('no_date').$type<BNoDate>(), // why the next election has no date; null: nothing proves it
     termYears: numeric('term_years'),
     termLimitTerms: integer('term_limit_terms'),
     partisan: boolean('partisan'),

@@ -72196,3 +72196,238 @@
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: nces-ipeds-hd
+  kind: dataset
+  name: Integrated Postsecondary Education Data System (IPEDS), Institutional Characteristics Directory, 2024 (HD2024)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-27
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Integrated Postsecondary Education Data System
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: 'The IPEDS institutional directory file (HD2024.zip), read for public college and community-college governing board websites (WEBADDR) and official federal second names (INSTNM and multi-word IALIAS of two or more words) used in website discovery and site-identity confirmation. Prefers SECTOR 0 district/system office rows over member campuses. Personal and phone columns (CHFNM, CHFTITLE, GENTELE) are never read; ADDR is used strictly in memory when joining and never stored. Verified on 2026-12-27 against https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip: HTTP 200, application/x-zip-compressed, 1,088,372 bytes, Last-Modified Sun, 21 Sep 2025 20:40:58 GMT, ETag "0a9cb8382bdc1:0", containing HD2024.csv (4,470,409 bytes, UTF-8 with BOM, 72 columns, 6,072 rows); 285 public college governing boards joined in data/ipeds-college-boards.json. robots.txt of nces.ed.gov allows /ipeds/datacenter/data/HD2024.zip.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-27 }
+  files:
+    - name: 'HD2024.csv'
+      columns:
+        [
+          'UNITID',
+          'INSTNM',
+          'IALIAS',
+          'ADDR',
+          'CITY',
+          'STABBR',
+          'ZIP',
+          'FIPS',
+          'OBEREG',
+          'CHFNM',
+          'CHFTITLE',
+          'GENTELE',
+          'EIN',
+          'UEIS',
+          'OPEID',
+          'OPEFLAG',
+          'WEBADDR',
+          'ADMINURL',
+          'FAIDURL',
+          'APPLURL',
+          'NPRICURL',
+          'VETURL',
+          'ATHURL',
+          'DISAURL',
+          'SECTOR',
+          'ICLEVEL',
+          'CONTROL',
+          'HLOFFER',
+          'UGOFFER',
+          'GROFFER',
+          'HDEGOFR1',
+          'DEGGRANT',
+          'HBCU',
+          'HOSPITAL',
+          'MEDICAL',
+          'TRIBAL',
+          'LOCALE',
+          'OPENPUBL',
+          'ACT',
+          'NEWID',
+          'DEATHYR',
+          'CLOSEDAT',
+          'CYACTIVE',
+          'POSTSEC',
+          'PSEFLAG',
+          'PSET4FLG',
+          'RPTMTH',
+          'INSTCAT',
+          'C00CARNEGIE',
+          'C21BASIC',
+          'CARNEGIEIC',
+          'CARNEGIESAEC',
+          'CARNEGIERSCH',
+          'CARNEGIESIZE',
+          'CARNEGIEALF',
+          'CARNEGIEAPM',
+          'CARNEGIEGPM',
+          'LANDGRNT',
+          'INSTSIZE',
+          'F1SYSTYP',
+          'F1SYSNAM',
+          'F1SYSCOD',
+          'CBSA',
+          'CBSATYPE',
+          'CSA',
+          'COUNTYCD',
+          'COUNTYNM',
+          'CNGDSTCD',
+          'LONGITUD',
+          'LATITUDE',
+          'DFRCGID',
+          'DFRCUSCG',
+        ]
+
+- id: wi-wcmea-coroners
+  kind: crawl_host
+  name: 'Wisconsin Coroners and Medical Examiners Association — County Coroner Finder'
+  publisher: 'Wisconsin Coroners and Medical Examiners Association'
+  url: https://wcmea.com/find-your-coroner-or-medical-examiner
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public county coroner finder published by the Wisconsin Coroners and Medical Examiners Association. No restrictive terms linked; robots.txt allows /find-your-coroner-or-medical-examiner/. Reads only county heading, official name, and exact Coroner title strictly for Wisconsin’s 20 active elected-coroner counties under Wis. Stat. §§ 59.20(2)(b) and 59.34; all addresses, phones, faxes, dispatch numbers, and emails are discarded at parse time.'
+  licence_spdx: null
+  attribution: 'Wisconsin Coroners and Medical Examiners Association'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  hosts: [wcmea.com]
+  robots_decisions:
+    - {
+        url: 'https://wcmea.com/find-your-coroner-or-medical-examiner',
+        decision: allowed,
+        rule: 'Drupal default robots.txt (no Disallow matching /find-your-coroner-or-medical-examiner)',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads per-county WCMEA profile pages strictly for Wisconsin’s 20 active elected-coroner counties for the 2027–2030 cycle. Explicitly excludes all 52 appointed Medical Examiner counties (46 pre-2025 ME counties including Jackson and Sawyer, plus 6 counties abolishing the elective coroner effective by January 4, 2027: Ashland, Bayfield, Florence, Manitowoc, Outagamie, Trempealeau). Holds pre-January 4, 2027 reads across statutory rollover via WI_CORONER_TERM_END until superseded or refreshed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-appraisal-directors
+  kind: adapter
+  name: 'Texas County Appraisal District Elected Directors (CAD Board Pages)'
+  publisher: 'Texas County Appraisal Districts'
+  url: https://comalad.org/board-of-director-members/
+  terms_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+  terms_read_on: 2026-12-27
+  basis: 'Official county appraisal district board of directors pages and TrueProdigy public CAD portal JSON endpoints published under Tex. Tax Code § 6.0301 across 20 populous counties; extracts only explicitly marked elected seats (Places 1-3), excludes appointed, ex-officio, vacant, and member-elect entries, and discards all contact information on read.'
+  licence_spdx: null
+  attribution: 'Texas County Appraisal Districts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      www.angelinacad.org,
+      brazoscad.org,
+      comalad.org,
+      www.dallascad.org,
+      www.ectorcad.org,
+      galvestoncad.org,
+      guadalupead.org,
+      jcad.org,
+      johnsoncad.com,
+      kaufman-cad.org,
+    ]
+  fetch_class: adapter
+  notes: 'Live robots.txt checked 2026-12-27 across all 16 CAD hosts covering 20 counties (15 HTML CAD pages plus TrueProdigy public portal API for Ellis, Potter, Randall, Victoria, and Webb; additional hosts registered in tx-appraisal-directors-hosts). Streams HTML and JSON without caching, keeps only explicitly elected seats, and gates November 2026 cancelled-election winners on termStart=2027-01-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-appraisal-directors-hosts
+  kind: crawl_host
+  name: 'Texas County Appraisal District Elected Directors (Additional CAD Hosts)'
+  publisher: 'Texas County Appraisal Districts'
+  url: https://www.tad.org/about/board-of-directors
+  terms_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+  terms_read_on: 2026-12-27
+  basis: 'Additional county appraisal district board of directors hosts and TrueProdigy public CAD portal API read by tx-appraisal-directors under Tex. Tax Code § 6.0301 (Bastrop, Cameron, Ellis, Nueces, Orange, Potter, Randall, Tarrant, Victoria, and Webb counties).'
+  licence_spdx: null
+  attribution: 'Texas County Appraisal Districts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      bastropcad.org,
+      www.cameroncad.org,
+      nuecescad.net,
+      orangecad.net,
+      prod-container.trueprodigyapi.com,
+      www.tad.org,
+    ]
+  fetch_class: adapter
+  notes: 'Live robots.txt checked 2026-12-27 on bastropcad.org (200 empty), www.cameroncad.org (404), nuecescad.net (200), orangecad.net (200), prod-container.trueprodigyapi.com (404), and www.tad.org (200) — all allow their board paths/endpoints. Read by the tx-appraisal-directors adapter.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-appraisal-openelections
+  kind: adapter
+  name: 'Texas County Appraisal District Elected Directors (November 2026 County Results)'
+  publisher: 'OpenElections'
+  url: https://github.com/openelections/openelections-data-tx/tree/master/2026/counties
+  terms_url: https://openelections.net/about/
+  terms_read_on: 2026-12-27
+  basis: 'OpenElections November 3, 2026 Texas county precinct CSVs across 16 populous counties at pinned 40-hex commit SHAs; sets termStart=2027-01-01, leaves staggered termEnd null per Tex. Tax Code § 6.0301(e), filters ballot-accounting rows, and enforces strict tie guards.'
+  licence_spdx: null
+  attribution: 'OpenElections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: TX
+  hosts: [api.github.com, raw.githubusercontent.com]
+  fetch_class: adapter
+  notes: 'Reads explicit 2026/counties/20261103__tx__general__<county>__precinct.csv files at pinned commits resolved via api.github.com (api.github.com and raw.githubusercontent.com return 404 for robots.txt). Handles Fort Bend 3-seat at-large contest, county-scoped generic titles in Bexar/Brazoria/Gregg/Midland/Tom Green, and rejects cross-county HCAD rows in Fort Bend.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ks-ike-lab-county-officers
+  kind: crawl_host
+  name: 'Insight Kansas Election Lab (IKE Lab) County General Election Winners'
+  publisher: 'Insight Kansas Election Lab (IKE Lab), Wichita State University'
+  url: https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html
+  terms_url: https://www.ike-lab.com/about_ike.html
+  terms_read_on: 2026-12-27
+  basis: 'Public Kansas county general election results published by Wichita State University Insight Kansas Election Lab (IKE Lab) under CC BY 4.0 ("The data here are released on a CC-BY license. You may use it as you please, as long as you give IKE Lab credit."). robots.txt restricts listed AI bots only and allows standard HTTP user-agents.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Insight Kansas Election Lab (IKE Lab), Wichita State University, CC BY 4.0'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  robots_decisions:
+    - {
+        url: 'https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.ike-lab.com/electionresults.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads County Races only (stopping at Township Races) across all 105 Kansas county general election pages for county commissioners and the five county row offices (clerk, treasurer, register of deeds, sheriff, county attorney) with ballot party labels; applies K.S.A. 19-501 October terms for treasurers, retires 2024 seats re-elected in 2026 on 2027-01-11, and yields to newer live county pages or statewide officer directories.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -25,6 +25,7 @@ export const S10_DERIVE_FILES = {
   elects: 'elects',
   facts: 'facts',
   supersededSourced: 'superseded_sourced',
+  promotedReview: 'promoted_review',
 } as const;
 
 /** The counters of PIPE-derived's outputs, in the order the `derive` check lists them. */
@@ -76,6 +77,27 @@ export const SupersededSourcedRowSchema = z.strictObject({
   holder_key: SourceKeySchema,
 });
 export type SupersededSourcedRow = z.infer<typeof SupersededSourcedRowSchema>;
+
+/**
+ * One line of the stage's `promoted_review` file: a person holding one office who won another
+ * office where no verified state statute or constitution article prohibits simultaneous holding.
+ * Both seats remain intact until reviewed.
+ */
+export const PromotedReviewRowSchema = z.strictObject({
+  old_office_key: SlugSchema,
+  old_office_type_id: z.string().min(1).max(80),
+  new_office_key: SlugSchema,
+  new_office_type_id: z.string().min(1).max(80),
+  old_holder_key: SourceKeySchema,
+  old_person_key: SourceKeySchema,
+  new_person_key: SourceKeySchema,
+  person_name: z.string().min(1).max(300),
+  effective_date: IsoDateSchema,
+  reason: z.string().min(1).max(120),
+  source_url: SafeUrlSchema.nullable(),
+  checked_at: IsoInstantSchema,
+});
+export type PromotedReviewRow = z.infer<typeof PromotedReviewRowSchema>;
 
 export type Counts = Record<string, number>;
 

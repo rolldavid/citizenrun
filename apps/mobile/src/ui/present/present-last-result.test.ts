@@ -48,6 +48,22 @@ describe('presentLastResult', () => {
     ).toBe('The winner ran unopposed in 2024.');
   });
 
+  it('no other candidate listed, where votes went to names not listed', () => {
+    const listed = { nobodyElseRan: false };
+    expect(presentLastResult(unopposedWith(listed), t, ctx)).toBe(
+      'No other candidate was listed in 2024.',
+    );
+    expect(presentLastResult(unopposedWith({ ...listed, certified: false }), t, ctx)).toBe(
+      'No other candidate was listed in 2024, unofficial.',
+    );
+    // An answer from before the verdict was sent bears nothing out.
+    const older = unopposedWith({});
+    const { nobodyElseRan: _verdict, ...rest } = older.lastResult ?? {};
+    expect(presentLastResult({ ...older, lastResult: rest as OfficeLastResult }, t, ctx)).toBe(
+      'No other candidate was listed in 2024.',
+    );
+  });
+
   it('unofficial', () => {
     expect(presentLastResult(wonByWith({ certified: false }), t, ctx)).toBe(
       'Won by 10.4 points (5,400 votes) in 2024, unofficial.',

@@ -30,6 +30,7 @@ import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   AL_COUNTY_CIRCUIT,
   AL_COUNTY_PARTISAN,
+  AL_COUNTY_PRESIDENTIAL_QUADRENNIAL,
   AL_COUNTY_RUN_PLAN_TYPES,
   alCountiesPart,
 } from './counties.ts';
@@ -137,13 +138,41 @@ describe('Alabama counties family rules', () => {
 
   it('ids carry the family prefix', () => {
     expect(alCountiesPart.family).toBe('counties');
-    expect(alCountiesPart.schedules).toEqual([AL_COUNTY_PARTISAN]);
+    expect(alCountiesPart.schedules).toEqual([
+      AL_COUNTY_PARTISAN,
+      AL_COUNTY_PRESIDENTIAL_QUADRENNIAL,
+    ]);
     expect(alCountiesPart.trackSets).toEqual([AL_COUNTY_PARTISAN, AL_COUNTY_CIRCUIT]);
     // Each id is named by an entry of data/templates/al/counties.yaml: the fragment's own test
     // (pipeline/stages/pilots/al.counties.test.ts) checks it, since this package reads no file.
     for (const id of [...alCountiesPart.schedules, ...alCountiesPart.trackSets]) {
       expect(id.startsWith('al_county_'), id).toBe(true);
     }
+  });
+
+  it('presidential quadrennial schedule elects constables only in presidential years', () => {
+    const constable: OfficeRef = {
+      ...office(SHERIFF, 'constable'),
+      templateKey: 'mobile-constables',
+      officeTypeId: 'county-row-other',
+      schedule: AL_COUNTY_PRESIDENTIAL_QUADRENNIAL,
+    };
+    expect(rules.contests({ office: constable, year: 2024 }).map((c) => c.date)).toEqual([
+      '2024-03-05',
+      '2024-03-05',
+      '2024-04-16',
+      '2024-04-16',
+      '2024-11-05',
+    ]);
+    expect(rules.contests({ office: constable, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: constable, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-03-07',
+      '2028-03-07',
+      '2028-04-04',
+      '2028-04-04',
+      '2028-11-07',
+    ]);
+    expect(rules.contests({ office: constable, year: 2030 })).toEqual([]);
   });
 
   it('one track of each kind', () => {

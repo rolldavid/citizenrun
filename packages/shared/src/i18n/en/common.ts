@@ -155,15 +155,10 @@ export const common = {
       webAlternative:
         'Push notifications come to the phone app. On the web, get deadline reminders by email.',
     },
+    // The words of what an add came to, and of the dates that stay, load with what says them
+    // (`on-demand/common.ts`).
     calendar: {
       add: 'Add to calendar',
-      added_one: 'Added {{count}} date to your calendar.',
-      added_other: 'Added {{count}} dates to your calendar.',
-      noUpdatesIos:
-        "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
-      blocked:
-        'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
-      failed: "We couldn't add the dates. Try again, or download the calendar file.",
       download: 'Download calendar file',
       subscribe: 'Subscribe to your deadlines',
       subscribeNote:

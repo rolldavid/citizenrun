@@ -208,6 +208,7 @@ function countyOfficeByTitle(
   suffix: string,
   row: AllowedFilingRow,
   parse: ParseContext,
+  seats = 1,
 ): string | null {
   const expected = normaliseOfficeText(`${county.name} ${suffix}`);
   return pickOne(
@@ -216,12 +217,59 @@ function countyOfficeByTitle(
         !office.placeholder &&
         office.jurisdictionKey === county.key &&
         office.officeTypeId === officeTypeId &&
-        office.seats === 1 &&
+        office.seats === seats &&
         normaliseOfficeText(office.title) === expected,
     ),
     row,
     parse,
   );
+}
+
+/** Unambiguous CAD acronyms mapped to their Texas county name. */
+const TX_CAD_ACRONYM_COUNTY: Readonly<Record<string, string>> = {
+  HCAD: 'Harris County',
+  MCAD: 'Montgomery County',
+};
+
+/** Counties whose November 2026 ballots print generic director titles without "Appraisal" or "CAD". */
+const TX_GENERIC_APPRAISAL_CONTEST: Readonly<Record<string, RegExp>> = {
+  'BEXAR COUNTY': /^FOR DIRECTOR PLACE [1-3]$/u,
+  'BRAZORIA COUNTY': /^DIRECTOR POSITION [1-3]$/u,
+  'GREGG COUNTY': /^BOARD OF DIRECTORS PLACE [1-3]$/u,
+  'MIDLAND COUNTY': /^BOARD OF DIRECTORS PLACE [1-3]$/u,
+  'TOM GREEN COUNTY': /^BOARD OF DIRECTORS PLACE [1-3]$/u,
+};
+
+/** Resolves the Texas county named inside an appraisal district contest heading, else `row.jurisdiction_text`. */
+function appraisalCountyForRow(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const norm = normaliseTxOfficeText(row.office_text);
+  for (const [acronym, countyName] of Object.entries(TX_CAD_ACRONYM_COUNTY)) {
+    if (new RegExp(`\\b${acronym}\\b`, 'u').test(norm)) {
+      return txCounty(countyName, parse);
+    }
+  }
+  const named =
+    /(?:^| )(?<county>[A-Z]+(?: [A-Z]+)?) (?:COUNTY |CENTRAL )?(?:APPRAISAL DISTRICT|CAD)\b/u.exec(
+      norm,
+    );
+  const extracted = named?.groups?.['county'];
+  if (
+    extracted !== undefined &&
+    !/^(?:PLACE|POSITION|DIRECTORS?|BOARD|OF|FOR|AT|LARGE|DISTRICT|[1-3])$/u.test(extracted)
+  ) {
+    const cleaned = extracted
+      .replace(/^(?:BOARD OF DIRECTORS |DIRECTOR |FOR )?(?:PLACE [1-3] )?/u, '')
+      .replace(/ (?:CENTRAL|COUNTY)$/u, '')
+      .trim();
+    if (cleaned !== '') {
+      const fromTitle = txCounty(cleaned, parse);
+      if (fromTitle !== null) return fromTitle;
+    }
+  }
+  return txCounty(row.jurisdiction_text, parse);
 }
 
 export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
@@ -444,6 +492,45 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
         'district-attorney',
         `district attorney, ${ordinal(n)} judicial district`,
       )(m, row, parse);
+    },
+  },
+  {
+    id: 'appraisal-district-director',
+    test: rx(
+      `(?:.*(?:APPRAISAL DISTRICT|\\bCAD\\b|\\bHCAD\\b|\\bMCAD\\b).*|(?:FOR )?DIRECTOR (?:PLACE|POSITION) [1-3]|BOARD OF DIRECTORS PLACE [1-3])${UNEXPIRED_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (_m, row, parse) => {
+      const stripped = normaliseTxOfficeText(row.office_text)
+        .replace(new RegExp(`${PARTY_TAIL}$`, 'u'), '')
+        .replace(new RegExp(`${UNEXPIRED_TAIL}$`, 'u'), '')
+        .trim();
+      const explicitAppraisal = /\b(?:APPRAISAL DISTRICT|CAD|HCAD|MCAD)\b/u.test(stripped);
+      if (!explicitAppraisal) {
+        const county = txCounty(row.jurisdiction_text, parse);
+        if (county === null) return null;
+        const genericRe = TX_GENERIC_APPRAISAL_CONTEST[normaliseTxOfficeText(county.name)];
+        if (genericRe === undefined || !genericRe.test(stripped)) return null;
+        return countyOfficeByTitle(
+          county,
+          'board-of-review',
+          'Appraisal District Board of Directors',
+          row,
+          parse,
+          3,
+        );
+      }
+      // Reject non-director ballot propositions or unrelated CAD mentions without a director/board/place cue.
+      if (!/\b(?:BOARD|DIRECTOR|DIRECTORS|PLACE|POSITION)\b/u.test(stripped)) return null;
+      const county = appraisalCountyForRow(row, parse);
+      if (county === null) return null;
+      return countyOfficeByTitle(
+        county,
+        'board-of-review',
+        'Appraisal District Board of Directors',
+        row,
+        parse,
+        3,
+      );
     },
   },
   {

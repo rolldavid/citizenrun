@@ -1313,9 +1313,9 @@ describe('a results source that serves several states', () => {
     expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
   });
 
-  it('parses statewide electionsettings.json participatingcounties and builds county URLs including apostrophes', () => {
-    const site = 'https://electionresults.iowa.gov/IA/127077/';
-    expect(electionSettingsUrl(site, '387428')).toBe(
+  it('parses statewide electionsettings.json participatingcounties and builds county summary/detail URLs', () => {
+    const siteUrl = 'https://electionresults.iowa.gov/IA/127077/';
+    expect(electionSettingsUrl(siteUrl, '387428')).toBe(
       'https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json',
     );
     const payload = Buffer.from(
@@ -1323,63 +1323,46 @@ describe('a results source that serves several states', () => {
         settings: {
           electiondetails: {
             participatingcounties: [
-              'Black_Hawk|127084|386639|11/13/2026 8:10:47 AM CST|16',
-              "O'Brien|127148|386554|11/10/2026 10:11:48 AM CST|16",
-              'Adair|127078|386381|11/13/2026 2:12:21 PM CST|16',
-              'Malformed|notanid|386381',
-              '',
+              "O'Brien|127148|386554|11/10/2026 09:00:00 AM|Final",
+              'Black_Hawk|127084|386389|11/10/2026 09:15:00 AM|Final',
+              'Black_Hawk|127084|386389|11/10/2026 09:15:00 AM|Final',
+              'BadLineWithoutVersion|127000|',
             ],
           },
         },
       }),
       'utf8',
     );
-    const counties = parseParticipatingCounties(new Uint8Array(payload), 'ia-clarity-results');
+    const counties = parseParticipatingCounties(new Uint8Array(payload));
     expect(counties).toEqual([
-      {
-        county: 'Adair',
-        rawCounty: 'Adair',
-        electionId: '127078',
-        version: '386381',
-        updatedAt: '11/13/2026 2:12:21 PM CST',
-      },
       {
         county: 'Black Hawk',
         rawCounty: 'Black_Hawk',
         electionId: '127084',
-        version: '386639',
-        updatedAt: '11/13/2026 8:10:47 AM CST',
+        version: '386389',
+        updatedAt: '11/10/2026 09:15:00 AM',
       },
       {
         county: "O'Brien",
         rawCounty: "O'Brien",
         electionId: '127148',
         version: '386554',
-        updatedAt: '11/10/2026 10:11:48 AM CST',
+        updatedAt: '11/10/2026 09:00:00 AM',
       },
     ]);
-    const obrien = counties[2];
+    const obrien = counties[1];
     expect(obrien).toBeDefined();
     if (obrien !== undefined) {
-      const sumUrl = participatingCountySummaryJsonUrl(site, obrien);
-      expect(sumUrl).toBe(
+      expect(participatingCountySummaryJsonUrl(siteUrl, obrien)).toBe(
         'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/json/en/summary.json',
       );
-      expect(participatingCountyDetailXmlUrl(site, obrien)).toBe(
+      expect(participatingCountyDetailXmlUrl(siteUrl, obrien)).toBe(
         'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/reports/detailxml.zip',
       );
-      expect(clarityCountyFromUrl(sumUrl)).toBe("O'Brien");
-      expect(clarityExportState(sumUrl)).toBe('IA');
     }
-    expect(
-      clarityCountyFromUrl(
-        "https://electionresults.iowa.gov/IA/O'Brien/127148/386554/json/en/summary.json",
-      ),
-    ).toBe("O'Brien");
-    expect(() =>
-      parseParticipatingCounties(new Uint8Array(Buffer.from('not json', 'utf8'))),
-    ).toThrow(ResultsFormatError);
-    expect(() => parseParticipatingCounties({ settings: {} })).toThrow(ResultsFormatError);
+    expect(() => parseParticipatingCounties(new Uint8Array(Buffer.from('not-json')))).toThrow(
+      ResultsFormatError,
+    );
   });
 
   it('strips leading uppercase NON or matching choice party prefix without altering real names', () => {

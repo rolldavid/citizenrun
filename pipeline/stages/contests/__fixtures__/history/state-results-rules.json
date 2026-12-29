@@ -1168,6 +1168,26 @@
       "jurisdiction_text": "Decatur",
       "county_fips": "19053",
       "key": "IA|census:940221|township-officer|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940220|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2024,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940220|township-officer|all"
     }
   ],
   "unplaced": [

@@ -1,5 +1,3 @@
-import { MARK_BESIDE_NAME, MarkSvg } from '@citizenrun/cards/shell';
-import { BRAND } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -82,22 +80,6 @@ function HeaderLink({
   );
 }
 
-/** The mark by itself, in white: where the name has no room beside the actions. */
-function MarkAlone(): JSX.Element {
-  const theme = useTheme();
-  const side = Math.round(size.wordmarkCap.rail * MARK_BESIDE_NAME.side);
-  return (
-    <View
-      style={{ width: side, height: side }}
-      accessible={true}
-      role="img"
-      accessibilityLabel={BRAND.displayName}
-    >
-      <MarkSvg size={side} fill={theme.color.onHero} />
-    </View>
-  );
-}
-
 export type LandingHeaderProps = Pick<
   LandingViewModel,
   'logInHref' | 'signUpHref' | 'accountHref'
@@ -125,7 +107,7 @@ export function LandingHeader({
       testID="landing.header"
     >
       {layout.largeText ? (
-        <MarkAlone />
+        <Lockup form="mark" capHeight={size.wordmarkCap.rail} />
       ) : (
         <Lockup form="full" capHeight={size.wordmarkCap[compact ? 'appBar' : 'rail']} />
       )}

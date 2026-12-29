@@ -11,11 +11,13 @@ import {
   getListMessagesInfiniteQueryKey,
 } from '@citizenrun/shared/api';
 import { act } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { liveThread } from '@/lib/realtime';
 import { createDispatcher } from '@/lib/realtime/dispatch';
+import { holdPageReads } from '@/lib/realtime/page-reads-holder';
+import { loadPageReads } from '@/lib/realtime/page-reads-loader';
 import {
   addressPendingShare,
   peekPendingShare,
@@ -126,7 +128,7 @@ const LOOKUP_PATH = `/v1/conversations/with/${OTHER_ID}`;
 
 type Routes = {
   conversation?: StubReply;
-  messages?: StubReply;
+  messages?: StubRoute['reply'];
   send?: StubReply;
   read?: StubReply;
   accept?: StubReply;
@@ -694,6 +696,44 @@ describe('useThreadViewModel', () => {
     expect(requestsTo('POST', READ_PATH)).toHaveLength(1);
   });
 
+  it('what is on screen before the code that saves pages has loaded is read after a gap', async () => {
+    const parts = await loadPageReads();
+    holdPageReads(null);
+    onTestFinished(() => {
+      holdPageReads(parts);
+    });
+    const all = Array.from({ length: 90 }, (_, at) => message(90 - at, false));
+    answer({
+      messages: (request) => {
+        const before = request.query['cursor'];
+        const left = all.filter(({ id }) => before === undefined || id < before);
+        const items = left.slice(0, 30);
+        const nextCursor = left.length > items.length ? (items.at(-1)?.id ?? null) : null;
+        return json(200, { items, nextCursor });
+      },
+    });
+    const hook = await render();
+    for (let page = 1; page < 3; page += 1) {
+      await run(() => {
+        data(hook.result.current).messages.onEndReached();
+      });
+    }
+    act(() => {
+      data(hook.result.current).onVisibleChange([idAt(88)]);
+      data(hook.result.current).onVisibleChange([idAt(40)]);
+    });
+    await flush();
+    holdPageReads(parts);
+    stub.requests.length = 0;
+    act(() => {
+      createDispatcher(queryClient.get(), liveThread).resync();
+    });
+    await advance(5_000);
+    // The newest page, and of the older ones only the one on screen.
+    const cursors = requestsTo('GET', MESSAGES_PATH).map(({ query }) => query['cursor']);
+    expect(cursors).toEqual([undefined, idAt(61)]);
+  });
+
   it('a failed read marker is tried again at the next change', async () => {
     answer({ read: apiError(500, 'internal') });
     const hook = await render();
@@ -782,6 +822,25 @@ describe('useThreadViewModel', () => {
     });
     expect(data(failed.result.current).block.status).toBe('idle');
     expect(routerCalls).toEqual([]);
+  });
+
+  it('a thread the viewer may not read any more goes at once', async () => {
+    answer();
+    const hook = await render();
+    expect(data(hook.result.current).messages.items).toHaveLength(2);
+    // Blocked by the other member: every read of the thread is a 404.
+    answer({
+      conversation: apiError(404, 'not_found'),
+      messages: apiError(404, 'not_found'),
+    });
+    await run(() => {
+      createDispatcher(queryClient.get(), liveThread).dispatch({
+        type: 'message',
+        conversationId: ID,
+        messageId: idAt(3),
+      });
+    });
+    expect(hook.result.current).toMatchObject({ status: 'error', code: 'not_found' });
   });
 
   it('zone', async () => {

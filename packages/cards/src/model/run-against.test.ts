@@ -196,7 +196,7 @@ describe('buildRunAgainstModel', () => {
 
 /** An invented card line: an unopposed win, the turnout, the votes to win and the way onto the ballot. */
 const CIVIC_LINE: OfficeSummary['winLine'] = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: { rateBp: 3100, baseKind: 'registered' },
   votes: { votesToWin: 2100, estimated: true },
   ballot: {

@@ -629,6 +629,7 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   unnamedSeats: null,
+  noDate: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {
@@ -1266,6 +1267,24 @@ export const officeClosed: OfficeViewModel = ready(
 
 export const officeNoElection: OfficeViewModel = ready(
   withOffice({ ...NO_ELECTION, fieldMeta: fieldMetaWithout('filingDeadline') }),
+);
+
+/** The day is not known, and the law says when in the year the vote is. */
+export const officeNoDateWindow: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    noDate: { reason: 'window', from: '01-01', to: '02-29' },
+    fieldMeta: {
+      ...fieldMetaWithout('filingDeadline'),
+      noDate: {
+        ...proof(
+          'https://legislature.example/statutes/district-meetings',
+          'An annual meeting of the electors of the district shall be held in the month of January or February.',
+        ),
+        ruleCitation: 'Fixture Code 2-1907',
+      },
+    },
+  }),
 );
 
 export const officePlaceholder: OfficeViewModel = (() => {
@@ -2782,6 +2801,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
   marginVotes: 1903,
   marginPoints: 5.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: RESULTS_SOURCE,
   checkedAt: CHECKED_AT,
