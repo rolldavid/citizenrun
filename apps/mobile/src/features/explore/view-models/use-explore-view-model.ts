@@ -131,6 +131,7 @@ const PLACE_MAX = 5;
 const COUNT_DEBOUNCE_MS = 300;
 const GRID_PAGE = 20;
 const COUNT_LIMIT = 1;
+const STAND_IN_MS = 10_000;
 const SET_LOCATION_HREF = '/settings/location';
 
 type PlaceRow = ExploreSearch['places'][number];
@@ -509,6 +510,19 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     update((current) => ({ updatesReady: false, rebuilds: current.rebuilds + 1 }));
     void readAnew();
   };
+  // The server was too busy for the person's own list and gave everyone's first page: it is asked again.
+  const isStandIn = isOpeningList && mix.data?.pages[0]?.standIn === true;
+  const { dataUpdatedAt } = mix;
+  useEffect(() => {
+    if (!isStandIn) return undefined;
+    const timer = setTimeout(() => {
+      if (liveRef.current.scrolled > 0) update({ updatesReady: true });
+      else void readAnew();
+    }, STAND_IN_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isStandIn, dataUpdatedAt, readAnew]);
   const { fetchNextPage: fetchNextMixPage } = mix;
   const readsOn =
     source === 'mix' && kinds.needsMore && !mix.isFetching && !mix.isFetchNextPageError;
@@ -538,7 +552,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const plainHomeTotal = useFilterCount(isPlainGrid ? homeParams : null).total;
   const zipHomeTotal = useZipFilterCount(zip, homeParams);
   const homeTotal = zip === null ? plainHomeTotal : zipHomeTotal;
-  const total = source === 'offices' ? (list.data?.pages[0]?.total ?? null) : homeTotal;
+  const total =
+    source === 'offices' ? (list.data?.pages[0]?.total ?? null) : isStandIn ? null : homeTotal;
 
   // The filter sheet's count (D-518).
   const countParams = useMemo(
@@ -1326,6 +1341,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               liveRef.current.scrolled = Math.max(0, offset);
             },
             updatesReady: isOpeningList && updatesReady,
+            isStandIn,
             onShowUpdated: showUpdated,
           },
           total,

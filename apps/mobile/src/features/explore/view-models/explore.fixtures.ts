@@ -436,6 +436,7 @@ const GRID_DATA: ExploreReadyData = {
     errorCode: null,
     onScrolled: noop,
     updatesReady: false,
+    isStandIn: false,
     onShowUpdated: noop,
   },
   total: null,

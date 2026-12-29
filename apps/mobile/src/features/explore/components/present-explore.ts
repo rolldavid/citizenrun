@@ -63,7 +63,7 @@ function stateName(data: ExploreReadyData, t: TFunction): string | null {
 
 /** The scope in force: the chosen one, else the viewer's districts, else the whole country. */
 function scopeOf(data: ExploreReadyData): ExploreScope {
-  return data.filters.scope ?? (data.hasLocation ? 'mine' : 'nation');
+  return data.filters.scope ?? (data.hasLocation && !data.grid.isStandIn ? 'mine' : 'nation');
 }
 
 /** What stands between a heading and its count. */

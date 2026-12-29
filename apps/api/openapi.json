@@ -3891,6 +3891,12 @@
               "null"
             ],
             "maxLength": 1024
+          },
+          "standIn": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [

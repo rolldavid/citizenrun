@@ -104,22 +104,26 @@ export async function openingWindow(
     .map((pick) => pick.issueId);
   let window: WindowOffice[];
   if (phase === 'nation') {
-    const buckets = await bucketOffices(deps.db, {
-      buckets: [
-        { bucket: COMPLETE_BUCKET, places: 2 * WINDOW_PLACES },
-        ...issueIds.map((id) => ({
-          bucket: issueBucket(id),
-          // Its turns, and as many again as leave room for offices that others have taken.
-          places: Math.ceil(WINDOW_PLACES / issueIds.length) + SPARE_PLACES,
-        })),
-      ],
-      todayPagoPago,
-    });
+    // Side by side: with nothing in memory each takes a while.
+    const [buckets, general] = await Promise.all([
+      bucketOffices(deps.db, {
+        buckets: [
+          { bucket: COMPLETE_BUCKET, places: 2 * WINDOW_PLACES },
+          ...issueIds.map((id) => ({
+            bucket: issueBucket(id),
+            // Its turns, and as many again as leave room for offices that others have taken.
+            places: Math.ceil(WINDOW_PLACES / issueIds.length) + SPARE_PLACES,
+          })),
+        ],
+        todayPagoPago,
+      }),
+      // Twice the places, for offices the other buckets have taken.
+      openingHead(deps.db, { limit: 2 * WINDOW_PLACES, todayPagoPago }),
+    ]);
     window = blendOffices({
       liked: issueIds.map((id) => buckets.get(issueBucket(id)) ?? []),
       complete: buckets.get(COMPLETE_BUCKET) ?? [],
-      // Twice the places, for offices the other buckets have taken.
-      general: await openingHead(deps.db, { limit: 2 * WINDOW_PLACES, todayPagoPago }),
+      general,
       places: WINDOW_PLACES,
       mixed: true,
     });

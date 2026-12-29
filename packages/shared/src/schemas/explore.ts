@@ -454,7 +454,11 @@ export type ExploreItem = z.infer<typeof ExploreItemSchema>;
  * visitor's is the grid's own cursor inside a signed one (D-1088).
  */
 export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage')
-  .extend({ nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable() })
+  .extend({
+    nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable(),
+    /** The page is the same for everyone, given while the reader's own could not be read in time. */
+    standIn: z.literal(true).optional(),
+  })
   .meta({ id: 'ExploreItemPage' });
 
 export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;

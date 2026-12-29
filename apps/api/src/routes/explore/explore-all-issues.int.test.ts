@@ -12,7 +12,10 @@ import {
 import { ERROR_CODES, ErrorEnvelopeSchema, ExploreItemPageSchema } from '@citizenrun/shared';
 import type { ExploreItemPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startStandInKeeper } from '../../services/explore/keep-stand-in.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -66,6 +69,10 @@ beforeEach(async () => {
     world.push({ id, issue, complete });
   }
   await refreshOfficeOpeningOrder(db, TODAY);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 async function person(likes: readonly string[], districtIds: readonly string[] = []) {
@@ -311,5 +318,68 @@ describe('POST /v1/explore/query with allIssues', () => {
     expect(ids.slice(0, 2)).toEqual([complete.id, plain.id]);
     expect(new Set(ids).size).toBe(OFFICES + 2);
     expect(ids).toHaveLength(OFFICES + 2);
+  });
+});
+
+describe('the first page while the database is busy', () => {
+  /** Every statement that reads `table` is cut off at its time limit from here on. */
+  function busyFor(table: string): void {
+    const { db } = testApp.deps;
+    const execute = db.execute.bind(db) as (...args: unknown[]) => unknown;
+    const dialect = new PgDialect();
+    const cutOff = Object.assign(new Error('canceled'), { code: '57014' });
+    vi.spyOn(db, 'execute').mockImplementation(((query: SQL, ...rest: unknown[]) =>
+      dialect.sqlToQuery(query).sql.includes(table)
+        ? Promise.reject(cutOff)
+        : execute(query, ...rest)) as typeof db.execute);
+  }
+
+  async function keepStandInNow(): Promise<void> {
+    const keeper = startStandInKeeper(testApp.deps);
+    await keeper.refresh();
+    await keeper.stop();
+  }
+
+  it("gives everyone's offices, marked, and then the person's own list from its start", async () => {
+    const district = await insertDistrict(testApp.deps.db);
+    const mine = await insertOffice(testApp.deps.db, {
+      districtId: district.id,
+      rankBase: '0.001',
+    });
+    const { auth } = await person(['schools'], [district.id]);
+    await keepStandInNow();
+    busyFor('user_districts');
+    const page = await read(await explore(auth));
+    expect(page.standIn).toBe(true);
+    expect(idsOf(page)).toHaveLength(24);
+    expect(idsOf(page)).not.toContain(mine.id);
+    vi.restoreAllMocks();
+    const next = await read(await explore(auth, { cursor: page.nextCursor ?? '' }));
+    expect(next.standIn).toBeUndefined();
+    expect(idsOf(next)[0]).toBe(mine.id);
+    expect(next.items).toEqual((await read(await explore(auth))).items);
+  });
+
+  it("goes on after a visitor's page, whose offices come once", async () => {
+    await keepStandInNow();
+    busyFor('office_bucket_order');
+    const page = await read(await explore(null));
+    expect(page.standIn).toBe(true);
+    vi.restoreAllMocks();
+    const next = await read(await explore(null, { cursor: page.nextCursor ?? '' }));
+    expect(idsOf(next).filter((id) => idsOf(page).includes(id))).toEqual([]);
+  });
+
+  it('stands in for no filtered page and for no page after the first', async () => {
+    const { auth } = await person([]);
+    const { nextCursor } = await read(await explore(auth));
+    await keepStandInNow();
+    busyFor('office_types');
+    const chosen = await testApp.request.get('/v1/explore', { auth, query: { issue: 'schools' } });
+    expect(chosen.status).toBe(ERROR_CODES.unavailable.status);
+    expect((await explore(auth, { cursor: nextCursor ?? '' })).status).toBe(
+      ERROR_CODES.unavailable.status,
+    );
+    expect((await read(await explore(auth))).standIn).toBe(true);
   });
 });

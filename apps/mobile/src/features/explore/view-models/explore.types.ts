@@ -218,6 +218,8 @@ export type ExploreReadyData = {
     onScrolled: (offset: number) => void;
     /** The likes have changed since the list on screen was read, and the person has read on in it. */
     updatesReady: boolean;
+    /** The list on screen begins with everyone's first page, given while the person's own could not be read. */
+    isStandIn: boolean;
     onShowUpdated: () => void;
   };
   /** The offices the heading counts: the list's own total, or the districts' behind the mixed grid (D-518). */

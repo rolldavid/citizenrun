@@ -85,6 +85,13 @@ describe('presentResultsHead', () => {
     });
   });
 
+  it("says nothing of the districts over offices that are everyone's", () => {
+    const grid = { ...MIXED.grid, isStandIn: true };
+    expect(headOf({ ...MIXED, grid, hasLocation: true, total: null })).toBe(
+      'Offices across the country',
+    );
+  });
+
   it('the issue form names the short name', () => {
     const nation: ExploreReadyData = {
       ...FILTERED,

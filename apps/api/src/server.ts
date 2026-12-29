@@ -17,6 +17,7 @@ import {
   serverErrorHandler,
 } from './lib/process-errors.ts';
 import { codeEmailsSettled } from './services/auth/code-email.ts';
+import { startStandInKeeper } from './services/explore/keep-stand-in.ts';
 import {
   LANDING_START_WAIT_MS,
   startLandingWarmUp,
@@ -102,6 +103,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   // seconds at most; what the app keeps is kept per dependencies object, so the read is given the app's.
   const landingWarmUp = startLandingWarmUp(appDeps);
   await waitAtMost(landingWarmUp.done, LANDING_START_WAIT_MS);
+  // Explore's first page for everyone, for a person whose own cannot be read in time.
+  const standInKeeper = startStandInKeeper(appDeps);
   let searchWarmUp: WarmUp | null = null;
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
@@ -142,6 +145,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     runtime.modelCache.stop();
     runtime.searchRerankCache.stop();
     await landingWarmUp.stop();
+    await standInKeeper.stop();
     await searchWarmUp?.stop();
     await runtime.close();
     logger.info('api.stopped');

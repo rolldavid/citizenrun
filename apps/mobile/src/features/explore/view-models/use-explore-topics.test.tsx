@@ -392,6 +392,33 @@ describe('the topics of Explore', () => {
     ]);
   });
 
+  it('asks again for the own list after a page for everyone, and moves nothing under a reader', async () => {
+    let busy = true;
+    useRoutes({
+      'GET /v1/explore': () => json(200, busy ? { ...MIX, standIn: true } : MIX),
+    });
+    const hook = await loaded();
+    expect(dataOf(hook).grid.isStandIn).toBe(true);
+    expect(dataOf(hook).total).toBeNull();
+    await tick(10_100);
+    await until(() => lists().length === 2);
+    // Still busy, and the person has begun to read.
+    act(() => {
+      dataOf(hook).grid.onScrolled(300);
+    });
+    await until(() => dataOf(hook).grid.isStandIn);
+    await tick(10_100);
+    expect(dataOf(hook).grid.updatesReady).toBe(true);
+    expect(lists()).toHaveLength(2);
+    busy = false;
+    act(() => {
+      dataOf(hook).grid.onShowUpdated();
+    });
+    await until(() => !dataOf(hook).grid.isStandIn);
+    await tick(30_000);
+    expect(lists()).toHaveLength(3);
+  });
+
   it('a list the server can no longer go on with begins anew instead of failing again', async () => {
     let refused = true;
     useRoutes({
