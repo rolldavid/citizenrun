@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 import { isoInstant } from './room-body.ts';
 import { emitRoomChange } from './rooms/live.ts';
+import { copiedByRoomReport, withinCopyKeep } from './rooms/report-copies.ts';
 import { lockRoom, refreshLastMessage } from './rooms/send.ts';
 
 // The part of the room-body module that ends a text: with the account that wrote it, some days after
@@ -138,10 +139,14 @@ export async function endOwnRoomMessages(
 /** A message of a going account that an open report keeps for its review. */
 export type ReportedRoomMessage = { id: string; reportId: string; reason: string };
 
-/** What the open reports on messages of an account keep; one whose text is gone keeps nothing. */
+/**
+ * What the open reports on messages of an account keep, and those of child abuse on a whole chat of the
+ * photos, videos and files they copied; one whose text is gone keeps nothing.
+ */
 export async function selectReportedRoomMessages(
   db: Db | Tx,
   userId: string,
+  now: Date,
 ): Promise<ReportedRoomMessage[]> {
   // index: room_messages_sender, reports_target
   return db.execute<ReportedRoomMessage>(
@@ -150,7 +155,13 @@ export async function selectReportedRoomMessages(
         join reports r on r.target_type = 'room_message' and r.target_id = m.id
           and r.status = 'open'
         where m.sender_id = ${userId}::uuid and m.purged_at is null
-        order by r.id, m.id`,
+        union
+        select m.id, r.id, r.reason
+        from room_messages m
+        join reports r on ${copiedByRoomReport(sql`r`, sql`m`)} and r.status = 'open'
+        where m.sender_id = ${userId}::uuid and m.purged_at is null
+          and ${withinCopyKeep(sql`m`, now)}
+        order by 2, 1`,
     'objects',
   );
 }
@@ -201,13 +212,18 @@ export async function withdrawKeptRoomMessages(
   return withdrawn;
 }
 
-/** SQL: a report on message `m` is open, or was decided so short ago that it is still looked at. */
+/**
+ * SQL: a report on message `m`, or one of child abuse on its chat that copied what it carries, is open,
+ * or was decided so short ago that it is still looked at.
+ */
 function reportHolds(now: Date): SQL {
+  const counts = sql`(p.status = 'open'
+    or p.decided_at > ${at(now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS}))`;
   // index: reports_target
-  return sql`exists (select 1 from reports p
-    where p.target_type = 'room_message' and p.target_id = m.id
-      and (p.status = 'open'
-           or p.decided_at > ${at(now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))`;
+  return sql`(exists (select 1 from reports p
+      where p.target_type = 'room_message' and p.target_id = m.id and ${counts})
+    or (${withinCopyKeep(sql`m`, now)} and exists (select 1 from reports p
+      where ${copiedByRoomReport(sql`p`, sql`m`)} and ${counts})))`;
 }
 
 /** SQL: message `m`, or the whole room it is in, is kept for a court. */

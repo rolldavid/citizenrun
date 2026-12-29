@@ -2,6 +2,7 @@ import { REPORTED_OBJECT_KEEP_DAYS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { copiedByRoomReport, withinCopyKeep } from './report-copies.ts';
 
 // What becomes of the objects of an attachment that is not shown, by the keys on its row: one that was
 // refused or whose job was lost, those of a conversation that goes, and an object without a row. And
@@ -193,10 +194,13 @@ export async function selectLeftOriginals(
   },
 ): Promise<LeftOriginal[]> {
   const held = uuids(input.held);
+  const counts = sql`(p.status = 'open'
+    or p.decided_at > ${at(input.now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS}))`;
   const reported = (types: SQL, id: SQL): SQL => sql`exists (
-    select 1 from reports p where p.target_type in (${types}) and p.target_id = ${id}
-      and (p.status = 'open'
-           or p.decided_at > ${at(input.now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))`;
+    select 1 from reports p
+    where p.target_type in (${types}) and p.target_id = ${id} and ${counts})`;
+  const copied = sql`(${withinCopyKeep(sql`rm`, input.now)} and exists (
+    select 1 from reports p where ${copiedByRoomReport(sql`p`, sql`rm`)} and ${counts}))`;
   const kept = (types: SQL, id: SQL): SQL => sql`(${id} = any(${held}) or exists (
     select 1 from legal_holds h
     where h.status = 'active' and h.target_type in (${types}) and h.target_id = ${id}))`;
@@ -227,7 +231,7 @@ export async function selectLeftOriginals(
           or exists (select 1 from chat_attachments a join room_messages rm on rm.id = a.room_message_id
                      where a.upload_id = u.id
                        and (a.state = 'processing'
-                         or ${reported(sql`'room_message'`, sql`rm.id`)}
+                         or ${reported(sql`'room_message'`, sql`rm.id`)} or ${copied}
                          or ${kept(sql`'room_message'`, sql`rm.id`)}
                          or ${kept(sql`'room'`, sql`rm.room_id`)}))
           or (u.purpose in ('chat', 'message') and exists (

@@ -1,5 +1,6 @@
 import {
   authIdentities,
+  copiedByRoomReport,
   heldIdentity,
   isHeldIdentitySql,
   messageReportIsAbout,
@@ -9,6 +10,7 @@ import {
   trimHeldConversations,
   uploads,
   users,
+  withinCopyKeep,
 } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
@@ -49,7 +51,10 @@ export type ReportHold = {
   conversationIds: string[];
   /** The kept messages' photos in `media`. */
   messageKeys: string[];
-  /** Reported messages in rooms, each with its attachment and flags. */
+  /**
+   * Reported messages in rooms, each with its attachment and flags, and those whose photo, video or
+   * file a report of child abuse on the whole chat has copied.
+   */
   roomMessageIds: string[];
   /** `full` for a report on the profile, `name` for one on a declaration, which names the user. */
   profile: 'none' | 'name' | 'full';
@@ -85,7 +90,11 @@ export function holdSecondsLeft(requestedAt: Date | null, now: Date): number {
  * What the open reports about the user keep, or null when none does. A report the user filed keeps
  * nothing, nor does one on a declaration that is not public, which its decision never shows.
  */
-export async function findReportHold(db: Db, userId: string): Promise<ReportHold | null> {
+export async function findReportHold(
+  db: Db,
+  userId: string,
+  now: Date,
+): Promise<ReportHold | null> {
   // index: posts_author, reports_target
   const postRows = await db.execute<ReportedRow>(
     sql`select p.id, r.id as report_id, r.reason from posts p
@@ -116,7 +125,7 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
     'objects',
   );
   const messages = await selectReportedMessages(db, userId);
-  const roomMessages = await selectReportedRoomMessages(db, userId);
+  const roomMessages = await selectReportedRoomMessages(db, userId, now);
   const reportIds = [
     ...postRows.map((row) => row.report_id),
     ...commentRows.map((row) => row.report_id),
@@ -195,7 +204,7 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
  * True when a report open now, or decided after `decidedAfter`, keeps something of the user:
  * findReportHold's test in SQL, with the time J-account.delete has to see a decision.
  */
-export function reportKeepsContent(userId: SQL, decidedAfter: Date): SQL {
+export function reportKeepsContent(userId: SQL, decidedAfter: Date, now: Date): SQL {
   const counts = sql`(r.status = 'open' or r.decided_at > ${decidedAfter.toISOString()}::timestamptz)`;
   return sql`(exists (select 1 from reports r
       where r.target_type = 'user' and r.target_id = ${userId} and ${counts})
@@ -211,6 +220,10 @@ export function reportKeepsContent(userId: SQL, decidedAfter: Date): SQL {
     or exists (select 1 from room_messages rm
       join reports r on r.target_type = 'room_message' and r.target_id = rm.id and ${counts}
       where rm.sender_id = ${userId} and rm.purged_at is null)
+    or exists (select 1 from room_messages rm
+      join reports r on ${copiedByRoomReport(sql`r`, sql`rm`)} and ${counts}
+      where rm.sender_id = ${userId} and rm.purged_at is null
+        and ${withinCopyKeep(sql`rm`, now)})
     or exists (select 1 from conversation_members cm
       join conversations c on c.id = cm.conversation_id
       join messages t on t.conversation_id = c.id

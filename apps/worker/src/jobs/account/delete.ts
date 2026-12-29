@@ -225,7 +225,8 @@ async function reportHoldOf(
   userId: string,
   requestedAt: Date | null,
 ): Promise<ReportHold | null> {
-  return holdSecondsLeft(requestedAt, ctx.now()) === 0 ? null : findReportHold(ctx.db, userId);
+  const now = ctx.now();
+  return holdSecondsLeft(requestedAt, now) === 0 ? null : findReportHold(ctx.db, userId, now);
 }
 
 // True when an earlier run already deleted all but the reported content of this account.

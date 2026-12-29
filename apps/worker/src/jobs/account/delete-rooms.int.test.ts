@@ -1,7 +1,9 @@
 import {
+  attachRoomReportContext,
   chatAttachments,
   createEnqueue,
   emitRoomChange,
+  lockRoom,
   markAccountDeleting,
   moderationFlags,
   reports,
@@ -553,6 +555,67 @@ describe('J-account.delete in the rooms', () => {
     expect(await listOf(direct)).toEqual([]);
     expect(await listTestKeys('media', '')).toEqual([]);
     expect(await db().$count(chatAttachments)).toBe(0);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
+  });
+
+  it('keeps the file a report of child abuse on the whole chat has copied, with its original', async () => {
+    const clock = new FakeClock();
+    const [going, reader] = [await insertUser(db()), await insertUser(db())];
+    const roomId = await roomOf('discussion', [going, reader], clock.now());
+    const both = { sender: going, other: reader };
+    const copied = await stored(clock, { ...both, in: 'discussion', roomId });
+    const words = await insertRoomMessageRow(db(), { roomId, senderId: going.id });
+    const report = { reporterId: reader.id, targetType: 'room' as const, targetId: roomId };
+    const { id: reportId } = await insertReport(db(), { ...report, reason: 'child_safety' });
+    await db().transaction(async (tx) => {
+      await lockRoom(tx, roomId);
+      await attachRoomReportContext(tx, { reportId, roomId, floor: 0, anchor: null });
+    });
+    const later = await stored(clock, { ...both, in: 'discussion', roomId });
+    await markDeleting(going.id);
+
+    await run(going.id, clock);
+
+    expect(await listOf(copied)).toEqual(allOf(copied));
+    expect(await listOf(later)).toEqual([]);
+    expect(await messageRow(words.id)).toMatchObject({ body: null, senderId: null });
+    expect(await messageRow(copied.messageId)).toMatchObject({
+      senderId: going.id,
+      removedBy: 'author',
+      purgedAt: null,
+    });
+    expect(holdLines()).toEqual([
+      expect.objectContaining({ heldRoomMessages: 1, heldIdentities: 1 }),
+    ]);
+
+    // No longer than 30 days after the request, though nobody has decided.
+    await db()
+      .update(users)
+      .set({ deletionRequestedAt: new Date(clock.now().getTime() - 30 * DAY_MS) })
+      .where(eq(users.id, going.id));
+    await run(going.id, clock);
+    expect(await listOf(copied)).toEqual([]);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
+  });
+
+  it('keeps no file for a report on the whole chat for another reason', async () => {
+    const clock = new FakeClock();
+    const [going, reader] = [await insertUser(db()), await insertUser(db())];
+    const roomId = await roomOf('discussion', [going, reader], clock.now());
+    const sent = await stored(clock, { sender: going, other: reader, in: 'discussion', roomId });
+    const { id: reportId } = await insertReport(db(), {
+      reporterId: reader.id,
+      targetType: 'room',
+      targetId: roomId,
+      reason: 'harassment',
+    });
+    await db().transaction(async (tx) => {
+      await lockRoom(tx, roomId);
+      await attachRoomReportContext(tx, { reportId, roomId, floor: 0, anchor: null });
+    });
+    await markDeleting(going.id);
+    await run(going.id, clock);
+    expect(await listOf(sent)).toEqual([]);
     expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
   });
 });

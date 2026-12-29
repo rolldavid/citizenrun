@@ -143,7 +143,7 @@ async function stuckDeletions(ctx: JobContext, now: Date): Promise<number> {
           and u.deletion_requested_at < ${cutoff.toISOString()}::timestamptz
           and (u.deletion_requested_at <= ${holdCutoff.toISOString()}::timestamptz
             or not ${emptiedUser()}
-            or not ${reportKeepsContent(sql`u.id`, seenBy)})`,
+            or not ${reportKeepsContent(sql`u.id`, seenBy, now)})`,
     'objects',
   );
   const count = row?.count ?? 0;
