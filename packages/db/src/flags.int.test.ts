@@ -168,6 +168,7 @@ describe('createFlagReader', () => {
       'lobbying_on',
       'shares_open',
       'room_sends_open',
+      'activity_reader_on',
     ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));

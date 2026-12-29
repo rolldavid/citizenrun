@@ -598,6 +598,7 @@ const EXPECTED_OBJECTS = {
     'chat_attachments',
     'room_messages',
     'room_backfills',
+    'activity_reads',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -1137,6 +1138,7 @@ const EXPECTED_OBJECTS = {
     'room_messages_removed_check',
     'room_backfills_mode_check',
     'room_backfills_status_check',
+    'activity_reads_cursor_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1304,6 +1306,7 @@ const EXPECTED_OBJECTS = {
     'chat_attachments_pkey',
     'room_messages_pkey',
     'room_backfills_pkey',
+    'activity_reads_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1482,6 +1485,7 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   room_messages_sender_id_fkey: 'n',
   room_messages_reply_to_id_fkey: 'n',
   room_backfills_started_by_fkey: 'n',
+  activity_reads_bundle_id_fkey: 'c',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2215,12 +2219,13 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(19);
+    expect(flags).toHaveLength(20);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: true,
       room_sends_open: false,
       room_files_open: true,
+      activity_reader_on: false,
       posting_open: true,
       uploads_open: true,
       web_video_open: true,
@@ -2473,6 +2478,11 @@ describe('the run and notification tables', () => {
       'government_ends',
       'result_certified',
       'holder_changed',
+      'candidacy_changed',
+      'new_chat',
+      'group_invited',
+      'discussion_added',
+      'room_reply',
     ];
     for (const type of types) {
       const row = await insertNotification(db, {
@@ -2686,6 +2696,7 @@ describe('the social and moderation tables', () => {
     );
     // The other rows are switches that came later, each with the value its own migration gives it.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
+      { key: 'activity_reader_on', enabled: false, message: null, updated_by: null },
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },

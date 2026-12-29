@@ -24,6 +24,7 @@ export const APP_FLAG_KEYS = [
   'room_joins_open',
   'room_sends_open',
   'room_files_open',
+  'activity_reader_on',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -46,6 +47,7 @@ export const KILL_SWITCH_KEYS = [
   'room_joins_open',
   'room_sends_open',
   'room_files_open',
+  'activity_reader_on',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 
