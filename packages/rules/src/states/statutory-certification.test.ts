@@ -118,7 +118,7 @@ describe('statutory certification dates', () => {
     ],
     ['NJ', njLocalCertification(general('2026-11-03')), '2026-11-18', 'N.J.S.A. 19:19-1'],
     ['NM', nmLocalCertification(general('2025-11-04')), '2025-11-25', 'NMSA 1978, § 1-13-15(A)'],
-    ['NY', nyGeneralCertification(general('2026-11-03')), '2026-11-28', 'N.Y. Elec. Law § 9-214'],
+    ['NY', nyGeneralCertification(general('2026-11-03')), '2026-12-08', 'N.Y. Elec. Law § 9-214'],
     ['OK', okLocalCertification(general('2026-11-03')), '2026-11-06', '26 O.S. § 8-108'],
     [
       'OR',

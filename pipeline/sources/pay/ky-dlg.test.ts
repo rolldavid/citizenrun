@@ -159,6 +159,7 @@ describe('Kentucky DLG 2026 county salary scale reader', () => {
       pay: { kind: 'salary', amount_cents: 10_604_526, period: 'year' },
       benefits: null,
       source_url: KY_DLG_ARTICLE_URL,
+      quote: 'County Judge/Executive 2026 maximum salary',
       checked_at: '2026-12-28T00:00:00.000Z',
     };
     expect(registerPayInForce(row, '2026-12-31')).toBe(true);

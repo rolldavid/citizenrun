@@ -6137,6 +6137,7 @@
   robots_checked_on: 2026-12-14
   ci_status: unknown
   hosts: [www.elections.alaska.gov]
+  certified_label: 'Results Status: Official'
   results_host: true
   state: AK
   robots_decisions:

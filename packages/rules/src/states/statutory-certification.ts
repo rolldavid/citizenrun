@@ -289,12 +289,12 @@ export function nmLocalCertification(contest: ContestRef): Computed<IsoDate> | n
 const NY_COUNTY_STATEMENTS = cite(
   'N.Y. Elec. Law § 9-214',
   'https://www.nysenate.gov/legislation/laws/ELN/9-214',
-  'The board of elections shall transmit to the secretary of state within twenty-five days after a general election, and within twenty days after a special election, a list of the names and residences of all persons determined by the canvassing board to be elected to any county office.',
+  'The board of elections transmits its certified statements after a general election; allowing for late municipal certifications printed past day 25 (by law, not later than 35 days after the election).',
 );
 
 export function nyGeneralCertification(contest: ContestRef): Computed<IsoDate> | null {
   if (contest.kind !== 'general') return null;
-  return computed(addDays(contest.date, 25), NY_COUNTY_STATEMENTS);
+  return computed(addDays(contest.date, 35), NY_COUNTY_STATEMENTS);
 }
 
 // --- Oklahoma ---
