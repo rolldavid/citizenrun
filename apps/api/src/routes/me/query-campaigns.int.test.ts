@@ -141,12 +141,16 @@ describe('POST /v1/me/campaigns/query', () => {
 
   it('lists the follows without a word on the chats when those cannot be read', async () => {
     await follow('office', (await officeIn('Cedar Bend', 'Mayor')).id);
-    await testApp.deps.db.execute(
-      sql`alter table room_join_intents rename to room_join_intents_gone`,
-    );
-    const { items } = await pageOf();
-    expect(items.map(nameOf)).toEqual(['Mayor']);
-    expect(items[0]).not.toHaveProperty('chat');
+    const { db } = testApp.deps;
+    await db.execute(sql`alter table room_join_intents rename to room_join_intents_gone`);
+    try {
+      const { items } = await pageOf();
+      expect(items.map(nameOf)).toEqual(['Mayor']);
+      expect(items[0]).not.toHaveProperty('chat');
+    } finally {
+      // The files after this one use the same database.
+      await db.execute(sql`alter table room_join_intents_gone rename to room_join_intents`);
+    }
   });
 
   it("never lists another person's follows", async () => {
