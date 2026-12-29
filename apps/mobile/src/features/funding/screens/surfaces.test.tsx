@@ -212,17 +212,12 @@ function idsOf(screen: string, fixture: string): string[] {
     quiet.mockRestore();
   }
   const ids = drawnIds();
-  // A person's page may open on a section; under the posts no part of one is drawn.
-  const posts = page.queryByTestId('person.tab-posts');
-  if (posts !== null) fireEvent.click(posts);
-  const first = drawnIds();
+  // A person's page may open on one section, never on two.
+  const open = new Set(ids.flatMap((id) => /^(?:funding|record)\./u.exec(id)?.[0] ?? []));
+  expect(open.size, `${screen} ${fixture}`).toBeLessThanOrEqual(1);
   for (const id of SECTION_TABS) {
     const tab = page.queryByTestId(id);
     if (tab !== null) {
-      expect(
-        first.filter((drawnId) => RECORD_ID.test(drawnId)),
-        `${screen} ${fixture}`,
-      ).toEqual([]);
       fireEvent.click(tab);
       ids.push(...drawnIds());
     }

@@ -17,7 +17,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 describe('OfficialLink', () => {
   it('is one named link to the official text, with a whole target and no words', () => {
     renderWithProviders(<OfficialLink {...STATES.rest} />);
-    const link = screen.getByRole('link', { name: 'Read the official eligibility rule' });
+    const link = screen.getByRole('link', {
+      name: 'Read the official eligibility rule, opens in your browser',
+    });
     expect(link).toBe(screen.getByTestId(STATES.rest.testID));
     expect(link.getAttribute('href')).toBe('https://law.example.gov/code/12');
     expect(link.getAttribute('target')).toBe('_blank');

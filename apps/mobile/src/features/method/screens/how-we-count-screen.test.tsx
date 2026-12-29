@@ -949,7 +949,8 @@ describe('HowWeCountScreenView', () => {
     const full = said(fixtures.howWeCountFull);
     expect(full).toContain('Campaign money is what campaigns and committees reported');
     expect(full).toContain('Votes are recorded floor votes.');
-    expect(full).toContain('It reads "not known yet".');
+    expect(full).toContain('It is left out.');
+    expect(full).not.toMatch(/not known yet|every row links/iu);
     expect(
       screen
         .getByTestId('method.summary')

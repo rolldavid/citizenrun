@@ -259,7 +259,7 @@ describe('FilingCard', () => {
         ).toBeTruthy();
       }
       const closing = within(card).getByText(STATES.unknown.closingLine ?? '');
-      expect(closing.textContent).toContain(UNKNOWN);
+      expect(closing.textContent).toBe('Filing closes: date unavailable.');
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');
       expect(

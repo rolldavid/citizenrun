@@ -1395,23 +1395,16 @@ describe('OfficeScreenView', () => {
     expect(parseFloat(part?.style.paddingBottom ?? '0')).toBeGreaterThanOrEqual(20);
   });
 
-  it("the members line leaves the last line of the credits its target's room", () => {
+  it('who may vote stands under what the office does, and not with its place', () => {
     setViewport(...COMPACT);
-    const { where } = dataOf(fixtures.officeMembersOnly);
     draw(fixtures.officeMembersOnly);
+    const said = screen.getByText(english('office:electorate.members'));
+    expect(screen.getByTestId('office.about').contains(said)).toBe(true);
     openPart('where');
-    const said = english('office:electorate.members');
-    const roomOver = (): string | undefined =>
-      screen.getByText(said).parentElement?.style.marginTop;
-    // A credit's target ends 20 under its words (the map's own test holds it).
-    expect(roomOver()).toBe('20px');
-    // With no shape there is no map to come and no credit to press.
-    draw({
-      ...fixtures.officeMembersOnly,
-      data: { ...dataOf(fixtures.officeMembersOnly), where: { ...where, outline: null } },
-    } as OfficeViewModel);
-    openPart('where');
-    expect(roomOver()).toBe('8px');
+    const map = screen.getByTestId('office.mini-map');
+    expect(
+      map.parentElement?.contains(screen.getByText(english('office:electorate.members'))),
+    ).toBe(false);
   });
 
   it('the primary decides, and nobody is called hard to beat', () => {
@@ -2303,12 +2296,12 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.field-payAmountCents')).toBeNull();
   });
 
-  it('a closing date its sources differ on is never said, and the vote stands in its place', () => {
+  it('a closing date its sources differ on is unavailable, and the vote stands under it', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDeadlineConflict);
     const next = screen.getByTestId('office.next-date').textContent;
-    expect(next).toContain('General election');
-    expect(next).not.toMatch(/filing|Nov 27|days left/iu);
+    expect(next).toMatch(/^Filing closes ?Date unavailable ?General election, /u);
+    expect(next).not.toMatch(/Nov (27|30)|days left/iu);
   });
 });
 

@@ -132,7 +132,7 @@ describe('the facts about a person', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show 3 more' }));
     expect(lines().slice(3)).toEqual([
       'Military service Captain, Fixture Coast Guard Reserve, 2001',
-      'Public service Library board · Planning commission · Fire district',
+      'Public service Library board · Planning commission · Fire district · From their campaign site',
       'Evaluation Fixture Commission on Judicial Performance, 2024: Meets performance standards',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));

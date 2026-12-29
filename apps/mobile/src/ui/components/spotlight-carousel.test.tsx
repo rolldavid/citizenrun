@@ -516,17 +516,17 @@ describe('SpotlightCarousel', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('names only what is known, and says that the closing day is unavailable', () => {
     const width = pageWidth(COMPACT);
     for (const theme of ['light', 'dark'] as const) {
-      // An office with nothing on record: its alt text, its canvas, both meters and its closing
-      // line all say so.
+      // An office with nothing on record but its vote: its name and its canvas say that, its meters
+      // and its closing line what is missing.
       const props = STATES.officeUnknown;
       const card = draw(props, { theme });
       swipeTo(1, width);
       const target = screen.getByTestId(`${props.testID}-page-1`);
-      expect(target.getAttribute('aria-label')).toContain(UNKNOWN);
-      expect(card.querySelector('[data-pager]')?.children[1]?.textContent).toContain(UNKNOWN);
+      expect(target.getAttribute('aria-label')).not.toContain(UNKNOWN);
+      expect(card.querySelector('[data-pager]')?.children[1]?.textContent).not.toContain(UNKNOWN);
       for (const meter of ['ease', 'impact'] as const) {
         expect(
           within(screen.getByTestId(`${props.testID}-${meter}`)).getByText(UNKNOWN),

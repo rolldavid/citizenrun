@@ -167,7 +167,6 @@ const ALL: Readonly<Record<StateName, MediaGridProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 /** The width of a canvas thumbnail's box, 1080 by 1350. */
 const VIEW_BOX = '0 0 1080 1350';
-const UNKNOWN = 'not known yet';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -534,11 +533,10 @@ describe('MediaGrid', () => {
     }
   });
 
-  it('shows not known yet', () => {
-    // An office that knows nothing: its alt text and its row card say so in words.
+  it('names only what is known, and says on the row card what is missing', () => {
     const canvas = draw(STATES.allUnknown, 360);
     for (const cell of cellsOf(canvas, STATES.allUnknown)) {
-      expect(cell.getAttribute('aria-label')).toContain(UNKNOWN);
+      expect(cell.getAttribute('aria-label')).toBe('School Board, Fixture Alder, ZZ.');
       expect(thumbnailsIn(frameOf(cell))).toHaveLength(1);
     }
     const narrow = draw(STATES.allUnknown, 359);
