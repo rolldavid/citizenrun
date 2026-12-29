@@ -1349,6 +1349,7 @@ function rowsOfDate(input: {
         scopeKey,
         jointContestKey: null,
         row: merged,
+        contestTerm: null,
       });
     }
   }

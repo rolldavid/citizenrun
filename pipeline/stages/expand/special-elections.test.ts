@@ -11,14 +11,10 @@ import {
   matchSpecialElectionRef,
 } from './special-elections.ts';
 
-describe('verified 2027 special elections', () => {
-  it('loads all 63 verified 2027 special elections from data/special-elections.yaml', async () => {
-    const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(63);
 describe('verified 2027 special elections and dated city votes', () => {
-  it('loads all 101 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 104 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(101);
+    expect(entries).toHaveLength(104);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -57,7 +53,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
       general: 20,
       primary: 2,
-      special: 79,
+      special: 82,
     });
   });
 

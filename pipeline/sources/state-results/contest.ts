@@ -1345,10 +1345,11 @@ function resolveResultContestUnchecked(
   // Keep a vacancy/unexpired/short-term contest distinct from the regular general on the same
   // ballot date so neither collides on the general result key or inherits a full-term election key.
   if (
-    (isShortTermContestTitle(tally.contestName, electionDate) || isGaSpecialContest) &&
+    ((isShortTermContestTitle(tally.contestName, electionDate) &&
+      !isPrimaryElectionLabel(tally.electionLabel)) ||
+      isGaSpecialContest) &&
     party === null &&
-    !isMnSpecialPrimary &&
-    !isPrimaryElectionLabel(tally.electionLabel)
+    !isMnSpecialPrimary
   ) {
     const specialElections = elections.filter(
       (election) => election.kind === 'special' && election.party === null,

@@ -552,13 +552,16 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     }
     // Prioritize pages with detected person/officer names ahead of empty pages before reserving
     // against daily and monthly caps, including pre-existing queue entries without `has_names`.
-    builtOutcomes.sort((a, b) => {
-      const resubmit = Number(b.entry.resubmit === true) - Number(a.entry.resubmit === true);
-      if (resubmit !== 0) return resubmit;
-      const names = resolvedNamesRank(b.entry, b.outcome) - resolvedNamesRank(a.entry, a.outcome);
-      if (names !== 0) return names;
-      return compareQueue(a.entry, b.entry);
-    });
+    // Preserve custom caller selection order (such as calibration) when `deps.select` is set.
+    if (deps.select === undefined) {
+      builtOutcomes.sort((a, b) => {
+        const resubmit = Number(b.entry.resubmit === true) - Number(a.entry.resubmit === true);
+        if (resubmit !== 0) return resubmit;
+        const names = resolvedNamesRank(b.entry, b.outcome) - resolvedNamesRank(a.entry, a.outcome);
+        if (names !== 0) return names;
+        return compareQueue(a.entry, b.entry);
+      });
+    }
 
     const chunkReserved: PreparedItem[] = [];
     const chunkRemoved: string[] = [];

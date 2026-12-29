@@ -566,8 +566,15 @@ describe('South Dakota statute pass, merged', () => {
     // SDCL 3-1-2: elected 3 November 2026, in office from Monday 4 January 2027.
     expect(entry(r, 'governor').term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY);
     expect(startIn(r, 'governor', 2026)).toBe('2027-01-04');
-    // SDCL 49-1-2's "first Tuesday after the first Monday in January" has no rule form: none.
-    expect(entry(r, 'public-utilities-commissioner').term_start).toBeNull();
+    // SDCL 49-1-2: "first Tuesday after the first Monday in January" (2027-01-05).
+    expect(entry(r, 'public-utilities-commissioner').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 1,
+    });
+    expect(startIn(r, 'public-utilities-commissioner', 2026)).toBe('2027-01-05');
     // S.D. Const. art. III, sec. 4, added to each chamber's qualifications.
     for (const chamber of ['state-senate', 'state-house'] as const) {
       expect(

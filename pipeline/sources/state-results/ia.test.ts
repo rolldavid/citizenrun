@@ -713,13 +713,12 @@ describe('ia county clarity-enr extension councils and hospital trustees', () =>
         .every((e) => e.takes_office_on === '2027-01-02'),
     ).toBe(true);
     expect(beforeHandover.officeholders.filter((h) => h.office_key === adairHosp)).toHaveLength(3);
-    // Adair extension keeps its 2024 cohort (4) plus its certified 2026 vacancy winner (1) seated before Jan 2.
-    expect(beforeHandover.officeholders.filter((h) => h.office_key === adairExt)).toHaveLength(5);
+    // Adair extension holds its 2024 cohort when an unlabeled 2026 vacancy does not identify who left.
+    expect(beforeHandover.officeholders.filter((h) => h.office_key === adairExt)).toEqual([]);
 
     // On 2027-01-04: Adair and Greene each seat 7 hospital trustees; Greene extension seats 9;
-    // Adair extension seats all 9 members: 5 regular 2026 winners (2027-01-02 -> 2031-01-02),
-    // the 2026 vacancy winner through the unexpired 2024-class end (2029-01-02), and 3 continuing
-    // 2024 cohort members (2025-01-02 -> 2029-01-02).
+    // Adair extension seats its 5 regular 2026 winners (2027-01-02 -> 2031-01-02) while holding
+    // the quarantined 2024 cohort and never assigning the vacancy winner a full 2031 term.
     const afterHandover = deriveHolders({
       today: '2027-01-04',
       state: 'IA',
@@ -735,19 +734,10 @@ describe('ia county clarity-enr extension councils and hospital trustees', () =>
     expect(afterHandover.officeholders.filter((h) => h.office_key === greeneHosp)).toHaveLength(7);
     expect(afterHandover.officeholders.filter((h) => h.office_key === greeneExt)).toHaveLength(9);
     const adairExtHolders = afterHandover.officeholders.filter((h) => h.office_key === adairExt);
-    expect(adairExtHolders).toHaveLength(9);
+    expect(adairExtHolders).toHaveLength(5);
     expect(
-      adairExtHolders.filter((h) => h.since === '2027-01-02' && h.term_end === '2031-01-02'),
-    ).toHaveLength(5);
-    expect(
-      adairExtHolders.filter((h) => h.since === '2025-01-02' && h.term_end === '2029-01-02'),
-    ).toHaveLength(3);
-    const adairVacancyPerson = afterHandover.people.find((p) => p.name === 'Ext VacancyWinner');
-    const adairExtVacancy = adairExtHolders.find(
-      (h) => h.person_key === adairVacancyPerson?.source_key,
-    );
-    expect(adairExtVacancy?.since).toBeNull();
-    expect(adairExtVacancy?.term_end).toBe('2029-01-02');
+      adairExtHolders.every((h) => h.since === '2027-01-02' && h.term_end === '2031-01-02'),
+    ).toBe(true);
 
     // When a current sourced extension roster already covers Greene, seats are never double-counted.
     const sourcedPerson = BPersonSchema.parse({
