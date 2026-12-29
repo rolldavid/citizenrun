@@ -412,6 +412,24 @@ async function pushNotification(
   );
 }
 
+const groupsRunning = new Map<string, Promise<void>>();
+
+// Two jobs of a user's group can be due together, as after the quiet hours. The second one waits until
+// the first has marked what it carried, and finds nothing left.
+async function pushGroupInTurn(payload: GroupPush, ctx: JobContext, now: Date): Promise<void> {
+  const key = `${payload.userId}:${payload.type}`;
+  const before = groupsRunning.get(key) ?? Promise.resolve();
+  const mine = before.catch(() => undefined).then(() => pushGroup(payload, ctx, now));
+  groupsRunning.set(key, mine);
+  try {
+    await mine;
+  } finally {
+    if (groupsRunning.get(key) === mine) {
+      groupsRunning.delete(key);
+    }
+  }
+}
+
 async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promise<void> {
   const recipient = await loadRecipient(ctx, payload.userId);
   if (recipient?.status !== 'active') {
@@ -513,7 +531,7 @@ export const notifyPush: JobDefinition<'notify.push'> = {
       case 'notification':
         return pushNotification(payload, ctx, now);
       case 'group':
-        return pushGroup(payload, ctx, now);
+        return pushGroupInTurn(payload, ctx, now);
       case 'message':
         return pushMessage(payload, ctx);
       case 'group_active':

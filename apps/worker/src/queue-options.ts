@@ -399,6 +399,7 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 4, // J-notify.push
       pollingIntervalSeconds: 1, // J-notify.push
+      batchSize: 25, // J-notify.push
     },
   },
   'notify.push-receipts': {

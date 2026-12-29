@@ -75,6 +75,7 @@ beforeEach(() => {
 // A daytime instant in every zone the fixtures use (13:00 in New York, 10:00 in Los Angeles).
 const DAY = '2027-03-02T18:00:00.000Z';
 // Group cases use a clock earlier than any build date (rows stay inside the 24-hour read).
+const GROUP_NOON = '2026-03-02T18:00:00.000Z';
 const GROUP_NIGHT = '2026-03-02T03:30:00.000Z';
 const SLACK_MS = 5000;
 const SUSPENDED = { status: 'suspended', suspendedAt: new Date('2027-02-01T00:00:00Z') };
@@ -329,6 +330,18 @@ describe('J-notify.push', () => {
     expect(deferred.map((job) => job.data)).toEqual([group(user.id)]);
     expect(deferred[0]?.startAfter.toISOString()).toBe('2026-03-02T14:00:00.000Z');
     expect(await pushedAt(notification.id)).toBeNull();
+  });
+
+  it('two jobs of one group that are due together send one push', async () => {
+    const target = await office();
+    const user = await recipient();
+    await token(user.id, 'America/Chicago');
+    const actor = await recipient({ handle: 'fixture_actor' });
+    const declaration = await declarationTarget(target.id);
+    await row(user.id, 'public_declaration', declaration, GROUP_NOON, { actorId: actor.id });
+    const push = new FakePush();
+    await Promise.all([1, 2, 3].map(() => run(group(user.id), GROUP_NOON, push)));
+    expect(push.messages).toHaveLength(1);
   });
 
   it('a group sends only to the awake devices', async () => {

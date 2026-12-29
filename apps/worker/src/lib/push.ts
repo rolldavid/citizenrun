@@ -10,6 +10,13 @@ import type { PushData } from './push-text/render.ts';
 
 /** Messages per request to the push service (D-247). */
 export const PUSH_CHUNK_SIZE = 100;
+/**
+ * Messages sent in a second at most, beside the request that begins it. The service refuses a project
+ * more than 600 a second, and two workers run while one takes over from the other.
+ */
+export const PUSHES_PER_SECOND = 200;
+/** How long a request waits for the messages of other jobs. */
+const PUSH_GATHER_MS = 50;
 /** Messages the capture client holds. */
 export const CAPTURE_PUSH_KEEP = 50;
 /** The host the push service's library calls. */
@@ -75,36 +82,53 @@ function attempt<T>(call: () => Promise<T>): Promise<T> {
   });
 }
 
-// Settles with `promise`, or rejects with RetryableJobError('timeout') after `ms` and with
-// RetryableJobError('shutdown') when `signal` aborts. Any failure of `promise` becomes
-// RetryableJobError('push_unavailable'): the library's text never leaves here.
-function withTimeout<T>(promise: Promise<T>, ms: number, signal: AbortSignal): Promise<T> {
+// The service refuses the whole request for one message it does not take. Who asks and how often (401,
+// 403, 429) is refused whatever the messages are.
+function refusedForAMessage(error: unknown): boolean {
+  const status: unknown =
+    typeof error === 'object' && error !== null ? Reflect.get(error, 'statusCode') : undefined;
+  return (
+    typeof status === 'number' && status >= 400 && status < 500 && ![401, 403, 429].includes(status)
+  );
+}
+
+// Settles with `promise`, or rejects with RetryableJobError('timeout') after `ms`. Any failure of
+// `promise` becomes RetryableJobError('push_refused') or ('push_unavailable'): the library's text never
+// leaves here.
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new RetryableJobError('shutdown'));
-      return;
-    }
-    const onAbort = (): void => {
-      clearTimeout(timer);
-      reject(new RetryableJobError('shutdown'));
-    };
     const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
       reject(new RetryableJobError('timeout'));
     }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
     promise.then(
       (value) => {
         clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
         resolve(value);
       },
-      () => {
+      (error: unknown) => {
         clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
-        reject(new RetryableJobError('push_unavailable'));
+        reject(
+          new RetryableJobError(refusedForAMessage(error) ? 'push_refused' : 'push_unavailable'),
+        );
       },
     );
+  });
+}
+
+// Settles with `promise`, or rejects with RetryableJobError('shutdown') when `signal` aborts.
+function untilAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => {
+      reject(new RetryableJobError('shutdown'));
+    };
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => {
+      signal.removeEventListener('abort', onAbort);
+    });
   });
 }
 
@@ -154,34 +178,121 @@ function toReceipt(receipt: ExpoPushReceipt): PushReceipt {
     : { status: 'error', code: errorCode(receipt.details?.error) };
 }
 
-/** The client over the push service's library: chunks of 100, each request under `timeoutMs`. */
+/** What one job sends in one request, and what it waits for. */
+type Part = {
+  messages: ExpoPushMessage[];
+  signal: AbortSignal;
+  resolve: (tickets: ExpoPushTicket[]) => void;
+  reject: (error: Error) => void;
+};
+
+/**
+ * Sends the messages of several jobs in one request of at most PUSH_CHUNK_SIZE, those of a job
+ * together, and no more than PUSHES_PER_SECOND.
+ */
+function createPushQueue(
+  expo: ExpoLike,
+  timeoutMs: number,
+): (messages: ExpoPushMessage[], signal: AbortSignal) => Promise<ExpoPushTicket[]> {
+  let waiting: Part[] = [];
+  let timer: NodeJS.Timeout | null = null;
+  let nextAt = 0;
+
+  const flushIn = (ms: number): void => {
+    timer ??= setTimeout(flush, Math.max(ms, nextAt - Date.now()));
+  };
+
+  function flush(): void {
+    timer = null;
+    waiting = waiting.filter((part) => !part.signal.aborted);
+    const parts: Part[] = [];
+    let count = 0;
+    for (const part of waiting) {
+      if (count + part.messages.length > PUSH_CHUNK_SIZE) {
+        break;
+      }
+      parts.push(part);
+      count += part.messages.length;
+    }
+    if (parts.length === 0) {
+      return;
+    }
+    waiting = waiting.slice(parts.length);
+    nextAt = Date.now() + (count * 1000) / PUSHES_PER_SECOND;
+    void request(parts);
+    if (waiting.length > 0) {
+      flushIn(0);
+    }
+  }
+
+  async function request(parts: readonly Part[]): Promise<void> {
+    const messages = parts.flatMap((part) => part.messages);
+    try {
+      const tickets = await withTimeout(
+        attempt(() => expo.sendPushNotificationsAsync(messages)),
+        timeoutMs,
+      );
+      if (tickets.length !== messages.length) {
+        throw new RetryableJobError('push_ticket_mismatch');
+      }
+      let from = 0;
+      for (const part of parts) {
+        part.resolve(tickets.slice(from, from + part.messages.length));
+        from += part.messages.length;
+      }
+    } catch (error) {
+      const failure =
+        error instanceof RetryableJobError ? error : new RetryableJobError('push_unavailable');
+      if (failure.reason === 'push_refused' && parts.length > 1) {
+        for (const part of parts) {
+          await request([part]);
+        }
+        return;
+      }
+      for (const part of parts) {
+        part.reject(failure);
+      }
+    }
+  }
+
+  return (messages, signal) =>
+    untilAbort(
+      new Promise((resolve, reject) => {
+        waiting.push({ messages, signal, resolve, reject });
+        const count = waiting.reduce((sum, part) => sum + part.messages.length, 0);
+        if (count >= PUSH_CHUNK_SIZE && timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        flushIn(count >= PUSH_CHUNK_SIZE ? 0 : PUSH_GATHER_MS);
+      }),
+      signal,
+    );
+}
+
+/** The client over the push service's library: jobs that send at once share a request, each under `timeoutMs`. */
 export function createExpoPushClient(
   expo: ExpoLike,
   timeoutMs: number = OUTBOUND_TIMEOUT_MS.expo,
 ): PushClient {
+  const sendTogether = createPushQueue(expo, timeoutMs);
   return {
     mode: 'expo',
     send: async (messages, signal) => {
       const tickets: PushTicket[] = [];
       for (const chunk of expo.chunkPushNotifications(messages.map(toExpoMessage))) {
-        const answer = await withTimeout(
-          attempt(() => expo.sendPushNotificationsAsync(chunk)),
-          timeoutMs,
-          signal,
-        );
-        if (answer.length !== chunk.length) {
-          throw new RetryableJobError('push_ticket_mismatch');
-        }
-        tickets.push(...answer.map(toTicket));
+        tickets.push(...(await sendTogether(chunk, signal)).map(toTicket));
       }
       return tickets;
     },
     receipts: async (ticketIds, signal) => {
       const receipts = new Map<string, PushReceipt>();
       for (const chunk of expo.chunkPushNotificationReceiptIds([...ticketIds])) {
-        const answer = await withTimeout(
-          attempt(() => expo.getPushNotificationReceiptsAsync(chunk)),
-          timeoutMs,
+        const answer = await untilAbort(
+          withTimeout(
+            attempt(() => expo.getPushNotificationReceiptsAsync(chunk)),
+            timeoutMs,
+          ),
           signal,
         );
         for (const id of chunk) {

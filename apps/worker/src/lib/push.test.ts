@@ -9,6 +9,7 @@ import { OUTBOUND_HOSTS } from './outbound-fetch.ts';
 import {
   CAPTURE_PUSH_KEEP,
   EXPO_PUSH_HOST,
+  PUSHES_PER_SECOND,
   PUSH_CHUNK_SIZE,
   createCapturePushClient,
   createExpoPushClient,
@@ -277,6 +278,106 @@ describe('the Expo push client', () => {
     );
     expect(error).toBeInstanceOf(RetryableJobError);
     expect((error as RetryableJobError).reason).toBe('push_ticket_mismatch');
+  });
+
+  describe('several jobs at once', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    // An answered service that notes when each request came and how many messages it held.
+    function recordingExpo() {
+      const requests: { at: number; count: number }[] = [];
+      const expo = fixtureExpo();
+      const started = Date.now();
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        requests.push({ at: Date.now() - started, count: chunk.length });
+        return Promise.resolve(okTickets(chunk));
+      });
+      return { expo, requests };
+    }
+
+    it('share a request, and each gets its own tickets', async () => {
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const { signal } = new AbortController();
+      const jobs = [[message(1)], [message(2), message(3)], [message(4)]];
+      const answers = await Promise.all(jobs.map((job) => client.send(job, signal)));
+      expect(requests.map(({ count }) => count)).toEqual([4]);
+      expect(answers).toEqual(
+        jobs.map((job) => job.map(({ to }) => ({ status: 'ok', ticketId: `ticket-${to}` }))),
+      );
+    });
+
+    it('never send more messages in a second than the limit, and never split those of one job', async () => {
+      vi.useFakeTimers();
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const { signal } = new AbortController();
+      const sending = Promise.all(
+        Array.from({ length: 400 }, () => client.send(messages(3), signal)),
+      );
+      await vi.runAllTimersAsync();
+      expect((await sending).every((tickets) => tickets.length === 3)).toBe(true);
+      expect(requests.reduce((sum, { count }) => sum + count, 0)).toBe(1200);
+      expect(Math.max(...requests.map(({ count }) => count))).toBe(99);
+      for (const { at } of requests) {
+        const inTheSecond = requests.filter((one) => one.at >= at && one.at < at + 1000);
+        const sent = inTheSecond.reduce((sum, { count }) => sum + count, 0);
+        expect(sent).toBeLessThanOrEqual(PUSHES_PER_SECOND + PUSH_CHUNK_SIZE);
+      }
+      // Two workers run while one takes over from the other; the service takes 600 a second.
+      expect(2 * (PUSHES_PER_SECOND + PUSH_CHUNK_SIZE)).toBeLessThanOrEqual(600);
+    });
+
+    it('a refused message fails its own job alone', async () => {
+      const expo = fixtureExpo();
+      const send = vi
+        .spyOn(expo, 'sendPushNotificationsAsync')
+        .mockImplementation((chunk) =>
+          chunk.some(({ to }) => to === token(2))
+            ? Promise.reject(Object.assign(new Error('fixture'), { statusCode: 400 }))
+            : Promise.resolve(okTickets(chunk)),
+        );
+      const client = createExpoPushClient(expo);
+      const { signal } = new AbortController();
+      const [first, second, third] = await Promise.allSettled(
+        [1, 2, 3].map((n) => client.send([message(n)], signal)),
+      );
+      expect(first?.status).toBe('fulfilled');
+      expect(third?.status).toBe('fulfilled');
+      expect(second).toMatchObject({ status: 'rejected', reason: { reason: 'push_refused' } });
+      expect(send).toHaveBeenCalledTimes(4);
+    });
+
+    it.each([429, 500, 401])(
+      'an answer %i is not asked for again message by message',
+      async (statusCode) => {
+        const expo = fixtureExpo();
+        const send = vi
+          .spyOn(expo, 'sendPushNotificationsAsync')
+          .mockRejectedValue(Object.assign(new Error('fixture'), { statusCode }));
+        const client = createExpoPushClient(expo);
+        const { signal } = new AbortController();
+        const answers = await Promise.allSettled(
+          [1, 2, 3].map((n) => client.send([message(n)], signal)),
+        );
+        expect(answers.map(({ status }) => status)).toEqual(['rejected', 'rejected', 'rejected']);
+        expect(send).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('a job that was given up before its request is not sent', async () => {
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const gone = new AbortController();
+      const given = rejectionOf(client.send([message(1)], gone.signal));
+      const kept = client.send([message(2)], new AbortController().signal);
+      gone.abort();
+      expect(await given).toMatchObject({ reason: 'shutdown' });
+      expect(await kept).toHaveLength(1);
+      expect(requests.map(({ count }) => count)).toEqual([1]);
+    });
   });
 
   it('the push host is the allowed host', async () => {

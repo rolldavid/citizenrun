@@ -1,6 +1,6 @@
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import type { JobName, JobPayload, Logger } from '@citizenrun/shared';
-import type { JobWithMetadata, PgBoss, Queue, UpdateQueueOptions } from 'pg-boss';
+import type { JobResult, JobWithMetadata, PgBoss, Queue, UpdateQueueOptions } from 'pg-boss';
 import type { z } from 'zod';
 import { deadLetterSource } from './boss.ts';
 import { createJobContext } from './context.ts';
@@ -453,6 +453,9 @@ export type RegisterOverrides = {
 /** What `work` calls with each batch of one job, fetched with its metadata. */
 export type WorkHandler = (jobs: JobWithMetadata<unknown>[]) => Promise<void>;
 
+/** What `work` calls with a batch whose jobs run side by side; one job's failure leaves the others be. */
+export type BatchHandler = (jobs: JobWithMetadata<unknown>[]) => Promise<JobResult[]>;
+
 /** How one run of a handler ended. */
 export type JobOutcome = { outcome: 'completed' | 'permanent' | 'failed'; error: unknown };
 
@@ -615,9 +618,28 @@ export function wrapHandler(
   };
 }
 
+/** The handler `work` runs for a definition with a batch size: wrapHandler for each job, all at once. */
+export function wrapBatchHandler(
+  definition: AnyJobDefinition,
+  runtime: WorkerRuntime,
+  boss: PgBoss,
+): BatchHandler {
+  const handle = wrapHandler(definition, runtime, boss);
+  return (jobs) =>
+    Promise.all(
+      jobs.map((job) =>
+        handle([job]).then(
+          (): JobResult => ({ id: job.id, status: 'completed' }),
+          (output: unknown): JobResult => ({ id: job.id, status: 'failed', output }),
+        ),
+      ),
+    );
+}
+
 /**
- * Creates every queue of `registry` (default QUEUE_REGISTRY) and subscribes each handler with one
- * job per batch and the job's metadata.
+ * Creates every queue of `registry` (default QUEUE_REGISTRY) and subscribes each handler with the job's
+ * metadata, one job per batch or the definition's batch size. A full batch is followed by the next one at
+ * once, so that a queue with a batch size is not held to its polls.
  */
 export async function registerQueues(
   boss: PgBoss,
@@ -632,17 +654,23 @@ export async function registerQueues(
     overrides,
   );
   for (const definition of registry) {
-    await boss.work(
-      definition.name,
-      {
-        batchSize: 1,
-        includeMetadata: true,
-        localConcurrency: definition.work.localConcurrency,
-        pollingIntervalSeconds:
-          overrides.pollingIntervalSeconds ?? definition.work.pollingIntervalSeconds,
-      },
-      wrapHandler(definition, runtime, boss),
-    );
+    const { localConcurrency, batchSize = 1 } = definition.work;
+    const options = {
+      batchSize,
+      includeMetadata: true,
+      localConcurrency,
+      pollingIntervalSeconds:
+        overrides.pollingIntervalSeconds ?? definition.work.pollingIntervalSeconds,
+    } as const;
+    if (batchSize === 1) {
+      await boss.work(definition.name, options, wrapHandler(definition, runtime, boss));
+    } else {
+      await boss.work(
+        definition.name,
+        { ...options, perJobResults: true, burstWhenBatchFull: true },
+        wrapBatchHandler(definition, runtime, boss),
+      );
+    }
   }
 }
 

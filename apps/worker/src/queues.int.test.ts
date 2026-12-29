@@ -722,6 +722,51 @@ describe('the queue registry', () => {
     });
   });
 
+  it('the jobs of a batch run side by side and each has its own outcome', async () => {
+    const boss = await startBoss();
+    const seen: string[] = [];
+    let together = 0;
+    let most = 0;
+    const push = definitionOf('notify.push', async (payload) => {
+      if (payload.kind !== 'notification') {
+        return;
+      }
+      together += 1;
+      most = Math.max(most, together);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      together -= 1;
+      seen.push(payload.notificationId);
+      if (payload.notificationId === failing) {
+        throw new FixtureFailure('private text');
+      }
+    });
+    const failing = newId();
+    const others = Array.from({ length: 59 }, () => newId());
+    await registerQueues(boss, await runtimeFor(boss), [push], FAST);
+    const enqueue = createEnqueue(boss);
+    const started = performance.now();
+    const ids = await Promise.all(
+      [failing, ...others].map((notificationId) =>
+        enqueue('notify.push', { kind: 'notification', notificationId, sessionIds: null }),
+      ),
+    );
+    await expect.poll(() => new Set(seen).size, WAIT).toBe(60);
+    expect(performance.now() - started).toBeLessThan(5_000);
+    expect(most).toBeGreaterThan(10);
+    const [failed = '', passed = ''] = ids.map((id) => id ?? '');
+    await expect
+      .poll(async () => (await jobRow('notify.push', failed))?.state, WAIT)
+      .toBe('failed');
+    expect(seen.filter((id) => id === failing)).toHaveLength(3);
+    for (const id of others) {
+      expect(seen.filter((one) => one === id)).toHaveLength(1);
+    }
+    expect((await jobRow('notify.push', passed))?.state).toBe('completed');
+    const output = JSON.stringify((await jobRow('notify.push', failed))?.output);
+    expect(output).toContain('FixtureFailure');
+    expect(output).not.toContain('private text');
+  });
+
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
       [...JOB_NAMES].sort(),
@@ -1702,7 +1747,9 @@ describe('the notification queues and schedule', () => {
         deadLetter: 'ops.dead',
       });
       expect(workOptions.get(name)).toEqual({
-        batchSize: 1,
+        ...(name === 'notify.push'
+          ? { batchSize: 25, perJobResults: true, burstWhenBatchFull: true }
+          : { batchSize: 1 }),
         includeMetadata: true,
         localConcurrency: options.work.localConcurrency,
         pollingIntervalSeconds: options.work.pollingIntervalSeconds,
