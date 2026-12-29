@@ -98,8 +98,8 @@ export function parseNycCouncil(html: string, day: string): DirectoryRead {
     )
       return invalid;
     const holder = holderName(name);
-    if (!holder || holder.full !== name) continue;
-    const identity = name.toLowerCase();
+    if (!holder) continue;
+    const identity = holder.full.toLowerCase();
     if (names.has(identity)) return invalid;
     names.add(identity);
     const printed = words(partyCell.text());

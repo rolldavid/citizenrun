@@ -387,29 +387,134 @@ describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
     expect(capacityViolations[1]?.message).toContain('4 holders for 3 template seat');
   });
 
-  it('Guard 3 (Office-Word-as-Name): rejects office titles while allowing surnames Ward and Judge', () => {
+  it('Guard 3 (Office-Word-as-Name): rejects office titles and menu/desk phrases while allowing Ward, Justice, Officer, and double surnames', () => {
+    // Real surnames and first names that coincide with office words pass cleanly.
     expect(findOfficeWordInName('Mary Ward', 'Ward')).toBeNull();
     expect(findOfficeWordInName('Thomas Judge', 'Judge')).toBeNull();
     expect(findOfficeWordInName('John Ward Jr.', 'Ward')).toBeNull();
     expect(findOfficeWordInName('Edward Howard', 'Howard')).toBeNull();
+    expect(findOfficeWordInName('Ward Bennett', 'Bennett')).toBeNull();
+    expect(findOfficeWordInName('Justice Parker', 'Parker')).toBeNull();
+    expect(findOfficeWordInName('Morgan Officer', 'Officer')).toBeNull();
+    expect(findOfficeWordInName('Elena Ward-Miller', 'Ward-Miller')).toBeNull();
+    expect(findOfficeWordInName('Elena Smith-Ward', 'Smith-Ward')).toBeNull();
+    expect(findOfficeWordInName('Elena Ward Miller', 'Ward Miller')).toBeNull();
+    // Space-separated double surname as parsed by `holderName` (`last = 'Miller'`) passes too.
+    const doubleLastHolder = holderName('Elena Ward Miller');
+    expect(doubleLastHolder).not.toBeNull();
+    if (doubleLastHolder !== null) {
+      expect(findOfficeWordInName(doubleLastHolder.full, doubleLastHolder.last)).toBeNull();
+    }
+    expect(findOfficeWordInName('First Ward Miller', 'Miller')).toBe('ward');
+    expect(findOfficeWordInName('North Ward Miller', 'Miller')).toBe('ward');
+    expect(findOfficeWordInName('Elena Ward 1', '1')).toBe('ward');
+    expect(findOfficeWordInName('John Speaker', 'Speaker')).toBeNull();
+    expect(findOfficeWordInName('Sarah Parks', 'Parks')).toBeNull();
+    expect(findOfficeWordInName('David West', 'West')).toBeNull();
+    expect(findOfficeWordInName('Bill West', 'West')).toBeNull();
+    expect(findOfficeWordInName('Robert Law', 'Law')).toBeNull();
+    expect(findOfficeWordInName('Karen Land', 'Land')).toBeNull();
 
+    // Pure office titles, navigation/menu phrases, and county desk names are stopped.
     expect(findOfficeWordInName('Vice Chair', 'Chair')).toBe('vice');
-    expect(findOfficeWordInName('Ward John Smith', 'Smith')).toBe('ward');
+    expect(findOfficeWordInName('Ward Clerk', 'Clerk')).toBe('ward');
+    expect(findOfficeWordInName('North Ward', 'Ward')).toBe('ward');
     expect(findOfficeWordInName('Judge Mary Smith', 'Smith')).toBe('judge');
     expect(findOfficeWordInName('County Clerk', 'Clerk')).toBe('county');
+    expect(findOfficeWordInName('Same As Above', 'Above')).toBe('same');
+    for (const nonPerson of [
+      'Contact Us',
+      'Human Resources',
+      'Juvenile Probation',
+      'Veterans Assistance',
+      'Designated Newspapers',
+      'Annual Report',
+      'Document Center',
+      'Powered By',
+      'Right To Know',
+      'County Seal',
+      'Not Available',
+      'Meet The Team',
+      'Birth Certificates',
+      'Civil Process',
+      'Dog Control',
+      'Animal Control',
+      'Dog Control Officer',
+      'Land Use',
+      'Vital Statistics',
+      'Zoning Enforcement',
+      'Building Inspector',
+      'Behavioral Health',
+      'Local Registrar',
+      'Town Meeting',
+      'Police Officer',
+      'Justice Court',
+    ]) {
+      expect(findOfficeWordInName(nonPerson), nonPerson).not.toBeNull();
+    }
 
+    const stoppedEvents: {
+      readonly word: string;
+      readonly list: string;
+      readonly office: string;
+    }[] = [];
     const rows = [
       makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Vice Chair' }),
-      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Ward John Smith' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Town Board', holder: 'Dog Control' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Sheriff', holder: 'Ward Bennett' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'County Clerk', holder: 'Justice Parker' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Morgan Officer' }),
       makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Mary Ward' }),
       makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Thomas Judge' }),
     ];
 
-    const verdict = validateRosterRead({ rows });
+    const verdict = validateRosterRead({
+      rows,
+      onStoppedRow: (event) => stoppedEvents.push(event),
+    });
     expect(verdict.ok).toBe(false);
     const nameViolations = verdict.violations.filter((v) => v.guard === 'office_word_as_name');
     expect(nameViolations).toHaveLength(2);
     expect(nameViolations.map((v) => v.rowIndex)).toEqual([0, 1]);
+    expect(stoppedEvents).toEqual([
+      { word: 'vice', list: 'test-county-roster', office: 'Trustee' },
+      { word: 'dog', list: 'test-county-roster', office: 'Town Board' },
+    ]);
+    expect(nameViolations[0]?.list).toBe('test-county-roster');
+    expect(nameViolations[0]?.office).toBe('Trustee');
+    expect(nameViolations[0]?.word).toBe('vice');
+  });
+
+  it('holds a book when one office receives more names than twice its seats', () => {
+    const withinDouble = [
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Alice Bennett' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Robert Carter' }),
+    ];
+    const notHeld = validateRosterRead({ rows: withinDouble, seatCapacities: { mayor: 1 } });
+    expect(notHeld.holdBook).toBe(false);
+    expect(notHeld.violations.some((v) => v.guard === 'over_seat_book')).toBe(false);
+
+    const overDouble = [
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Alice Bennett' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Robert Carter' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Carol Dawson' }),
+    ];
+    const held = validateRosterRead({ rows: overDouble, seatCapacities: { mayor: 1 } });
+    expect(held.ok).toBe(false);
+    expect(held.holdBook).toBe(true);
+    expect(held.violations.some((v) => v.guard === 'over_seat_book')).toBe(true);
+  });
+
+  it('holderName strips leading titles and At Large while preserving Speaker as a surname', () => {
+    expect(holderName('Deputy Speaker Jordan Rivera')?.full).toBe('Jordan Rivera');
+    expect(holderName('Majority Leader Casey Brooks')?.full).toBe('Casey Brooks');
+    expect(holderName('Speaker Morgan Ellis')?.full).toBe('Morgan Ellis');
+    expect(holderName('Speaker A. Morgan Ellis')?.full).toBe('A. Morgan Ellis');
+    expect(holderName('At Large Taylor Bennett')?.full).toBe('Taylor Bennett');
+    expect(holderName('Taylor Bennett, At Large')?.full).toBe('Taylor Bennett');
+    // Speaker is also a surname: keep it untouched as a last name or when fewer than 2 words follow.
+    expect(holderName('John Speaker')?.full).toBe('John Speaker');
+    expect(holderName('Speaker Ellis')?.full).toBe('Speaker Ellis');
   });
 
   it('strips trailing board/office role suffixes from real names while still rejecting pure role strings', () => {

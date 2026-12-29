@@ -11878,9 +11878,13 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       '2026-01-01',
     );
 
-    // New York short-date county local directories stay held out until staff-word cleanup lands.
-    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))).toBeNull();
-    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))).toBeNull();
+    // New York short-date county local directories now expand cleanly alongside other states.
+    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))?.as_of).toBe(
+      '2026-02-01',
+    );
+    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))?.as_of).toBe(
+      '2026-01-01',
+    );
     // Full ISO dates on NY county directories continue to pass.
     expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02-01'))?.as_of).toBe(
       '2026-02-01',
@@ -11982,5 +11986,72 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       derived: [],
     });
     expect(merged.officeholders).toHaveLength(6);
+  });
+
+  it('holds an entire county local directory book in placeDirectoryRows when one sized office gets more than twice its seats', () => {
+    const town = {
+      source_key: 'census:360991',
+      state: 'NY',
+      kind: 'township' as const,
+      name: 'Fixture town',
+    };
+    const supervisorOffice = bodyOfficeOf(
+      rowOffice('ny-fixture-town-supervisor', {
+        jurisdiction_key: town.source_key,
+        office_type_id: 'township-board',
+        title: 'Fixture town Supervisor',
+        seats: 1,
+        placeholder: false,
+      }),
+    );
+    const clerkOffice = bodyOfficeOf(
+      rowOffice('ny-fixture-town-clerk', {
+        jurisdiction_key: town.source_key,
+        office_type_id: 'township-officer',
+        title: 'Fixture town Clerk',
+        seats: 1,
+        placeholder: false,
+      }),
+    );
+    const mkHolder = (officeTitle: string, first: string, last: string) => {
+      const h = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ny-saratoga-local-directory',
+          unit: { state: 'NY', name: 'Fixture', kind: 'town', county: null },
+          officeTitle,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://example.gov/county-book.pdf',
+          quote: `Fixture ${officeTitle}: ${first} ${last}`,
+          readOn: '2026-12-28',
+          asOf: '2026-02',
+        }),
+      );
+      if (h === null) throw new Error('expected valid directory holder');
+      return h;
+    };
+
+    const placed = placeDirectoryRows({
+      rows: [
+        mkHolder('Supervisor', 'Alice', 'One'),
+        mkHolder('Supervisor', 'Robert', 'Two'),
+        mkHolder('Supervisor', 'Carol', 'Three'),
+        mkHolder('Town Clerk', 'David', 'Four'),
+      ],
+      units: [town],
+      offices: [supervisorOffice, clerkOffice],
+      checkedAt: '2026-12-28T08:00:00.000Z',
+      today: '2026-12-28',
+    });
+
+    // 3 unique names on 1-seat Supervisor (> 2 * 1) holds the entire county book, including Clerk.
+    expect(placed.holdings).toHaveLength(0);
+    expect(placed.counts['directory_over_seat_book_held']).toBe(1);
   });
 });

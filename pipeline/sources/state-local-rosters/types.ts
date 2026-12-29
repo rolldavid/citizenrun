@@ -167,15 +167,65 @@ export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>)
   );
 }
 
+const LEADING_ROLE_PREFIX_RE =
+  /^(?:Deputy\s+Speaker|Majority\s+Leader|At[- ]Large)(?:(?:\s*[,:–—-]\s*)|\s+)/iu;
+const LEADING_SPEAKER_PREFIX_RE = /^Speaker(?:(?:\s*[,:–—-]\s*)|\s+)/iu;
+const TRAILING_AT_LARGE_SUFFIX_RE = /(?:(?:\s*[,–—-]\s*)|\s+)(?:\(?\s*At[- ]Large\s*\)?)$/iu;
+
+/**
+ * Strips known leading legislative title or seat-place prefixes (`Deputy Speaker`,
+ * `Majority Leader`, `At Large`, and `Speaker` ONLY when two or more words follow so `Speaker`
+ * remains valid as a surname) when a multi-word person name remains.
+ */
+function stripHolderTitleOrPlace(raw: string): string {
+  let text = raw;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const roleMatch = LEADING_ROLE_PREFIX_RE.exec(text);
+    if (roleMatch !== null) {
+      const rest = words(text.slice(roleMatch[0].length)).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+      if (rest.split(' ').filter(Boolean).length >= 2) {
+        text = rest;
+        changed = true;
+        continue;
+      }
+    }
+    const speakerMatch = LEADING_SPEAKER_PREFIX_RE.exec(text);
+    if (speakerMatch !== null) {
+      const rest = words(text.slice(speakerMatch[0].length)).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+      if (rest.split(' ').filter(Boolean).length >= 2) {
+        text = rest;
+        changed = true;
+        continue;
+      }
+    }
+    const trailingAtLarge = TRAILING_AT_LARGE_SUFFIX_RE.exec(text);
+    if (trailingAtLarge !== null) {
+      const rest = words(text.slice(0, trailingAtLarge.index)).replace(
+        /^[,;.\s-]+|[,;\s-]+$/gu,
+        '',
+      );
+      if (rest.split(' ').filter(Boolean).length >= 2) {
+        text = rest;
+        changed = true;
+      }
+    }
+  }
+  return text;
+}
+
 /**
  * A person's name as written, split by the shared name parser (first-last order: a comma in a
- * directory line separates a credential or a role, never a surname). Null when the text does not
- * read as a name: no letters, a digit, a lower-case word outside the surname particles, or more
- * than seven words.
+ * directory line separates a credential or a role, never a surname). Strips leading legislative
+ * titles (`Deputy Speaker`, `Majority Leader`, `Speaker` before 2+ words) and `At Large` place
+ * markers when a valid multi-word person name remains. Null when the text does not read as a name:
+ * no letters, a digit, a lower-case word outside the surname particles, or more than seven words.
  */
 export function holderName(raw: string): HolderName | null {
-  const full = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
-  if (full === '' || /\d/u.test(full) || looksPersonal(full)) return null;
+  const cleaned = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+  if (cleaned === '' || /\d/u.test(cleaned) || looksPersonal(cleaned)) return null;
+  const full = stripHolderTitleOrPlace(cleaned);
   const tokens = full.split(' ');
   if (tokens.length < 2 || tokens.length > 7) return null;
   if (!tokens.every((token) => NAME_WORD.test(token.replace(/,$/u, '')))) return null;
