@@ -52,6 +52,11 @@ export type ActionRowProps =
       /** Null: the control is not offered and is not drawn. */
       onToggleFollow: (() => void) | null;
       onToggleBookmark: (() => void) | null;
+      /**
+       * 'sticky' and 'stacked': the way into the office's conversation, beside Follow. Left out, or
+       * null, its place is not kept.
+       */
+      discuss?: ReactNode;
       /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
       onShare?: (() => void) | 'held' | null;
       /** The item the row acts on: a done state stamps once for each press on it. */
@@ -395,7 +400,7 @@ function StickyFrame({ testID, children, sideRoom = 0 }: FrameProps): JSX.Elemen
   );
 }
 
-/** The three office actions in the layout asked for. It draws its props and holds no state of theirs. */
+/** The office's actions in the layout asked for. It draws its props and holds no state of theirs. */
 function OfficeActions({
   layout = 'row',
   sideRoom = 0,
@@ -405,6 +410,7 @@ function OfficeActions({
   onRun,
   onToggleFollow,
   onToggleBookmark,
+  discuss = null,
   onShare = null,
   partTestIDs,
   testID,
@@ -462,6 +468,7 @@ function OfficeActions({
           {/* Run takes the free width; Follow keeps its own. */}
           <View style={SLOT}>{runControl}</View>
           {follow === null ? null : <View style={SLOT_NATURAL}>{follow}</View>}
+          {discuss === null ? null : <View style={SLOT_NATURAL}>{discuss}</View>}
           {bookmark}
         </StickyFrame>
       );
@@ -469,9 +476,10 @@ function OfficeActions({
       return (
         <View testID={testID} style={STACKED}>
           {runControl}
-          {follow === null && bookmark === null ? null : (
+          {follow === null && bookmark === null && discuss === null ? null : (
             <View style={STACKED_ROW}>
               {follow === null ? null : <View style={SLOT}>{follow}</View>}
+              {discuss === null ? null : <View style={SLOT}>{discuss}</View>}
               {bookmark}
             </View>
           )}

@@ -43,6 +43,7 @@ import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
+import * as officialLinkFixtures from '@/ui/components/official-link.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -94,7 +95,6 @@ import * as recordSectionFixtures from '@/ui/components/record-section.fixtures'
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
-import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
@@ -153,7 +153,6 @@ import * as qrPopoverFixtures from '@/ui/components/qr-popover.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
-import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -188,7 +187,6 @@ import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
 import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
-import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
@@ -389,7 +387,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-DealLine', slug: 'deal-line', states: Object.keys(dealLineFixtures.STATES) },
   { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
   { id: 'C-MeterInputs', slug: 'meter-inputs', states: Object.keys(meterInputsFixtures.STATES) },
-  { id: 'C-WinPath', slug: 'win-path', states: Object.keys(winPathFixtures.STATES) },
   {
     id: 'C-PositionSummary',
     slug: 'position-summary',
@@ -528,6 +525,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(electionOfficeRowFixtures.STATES),
   },
   {
+    id: 'C-OfficialLink',
+    slug: 'official-link',
+    states: Object.keys(officialLinkFixtures.STATES),
+  },
+  {
     id: 'C-EligibilityRow',
     slug: 'eligibility-row',
     states: Object.keys(eligibilityRowFixtures.STATES),
@@ -632,11 +634,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(basisSheetFixtures.STATES),
   },
   {
-    id: 'C-RecordReportSheet',
-    slug: 'record-report-sheet',
-    states: Object.keys(recordReportSheetFixtures.STATES),
-  },
-  {
     id: 'C-LabelChangeRow',
     slug: 'label-change-row',
     states: Object.keys(labelChangeRowFixtures.STATES),
@@ -673,11 +670,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     id: 'C-CompositionLine',
     slug: 'composition-line',
     states: Object.keys(compositionLineFixtures.STATES),
-  },
-  {
-    id: 'C-RecordFooters',
-    slug: 'record-footers',
-    states: Object.keys(recordFootersFixtures.STATES),
   },
   {
     id: 'C-RecordCoverage',
@@ -921,7 +913,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-DealLine',
       'C-Meter',
       'C-MeterInputs',
-      'C-WinPath',
       'C-PositionSummary',
       'C-DeadlineRing',
       'C-DeadlineBlock',
@@ -973,6 +964,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FilterSheet',
       'C-ChecklistStep',
       'C-ElectionOfficeRow',
+      'C-OfficialLink',
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
@@ -1012,7 +1004,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommitteeFacts',
       'C-CommitteeTotals',
       'C-BasisSheet',
-      'C-RecordReportSheet',
       'C-LabelChangeRow',
       'C-MethodSection',
       'C-MethodTable',
@@ -1027,7 +1018,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-RecordSummary',
       'C-RecordTopic',
       'C-CompositionLine',
-      'C-RecordFooters',
       'C-RecordCoverage',
       'C-TopicMoneyLine',
       'C-ReplyEditor',
@@ -1560,18 +1550,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     });
   });
 
-  it('a part of the win path and the quotes of a position open and close when pressed', () => {
-    draw({ only: 'win-path' });
-    const part = screen.getByTestId('gallery.win-path-one-open-record');
-    const toggle = part.matches('[aria-expanded]')
-      ? part
-      : (part.querySelector<HTMLElement>('[aria-expanded]') as HTMLElement);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-
+  it('the quotes of a position open and close when pressed', () => {
     draw({ only: 'position-summary' });
-    const quotes = screen.getByTestId('gallery.position-summary-model-quotes');
+    const quotes = screen.getByTestId('gallery.position-summary-closed-quotes');
     expect(quotes.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(quotes);
     expect(quotes.getAttribute('aria-pressed')).toBe('true');

@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from 'react';
+import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -22,8 +22,6 @@ const CELL: ViewStyle = { alignItems: 'flex-start', gap: space.x1, paddingVertic
 // Words that wrap to a second line fill a row of the table's least height: they keep room above
 // and below them, so they never touch the rows on either side.
 const WORDS: ViewStyle = { paddingVertical: space.x1 };
-const SEAT: ViewStyle = { marginTop: space.x1 };
-
 export type OfficeResultWordsProps = { text: string; testID?: string };
 
 /**
@@ -54,20 +52,6 @@ export function OfficeResultYear({ year, seat, unofficial }: OfficeResultYearPro
         </Text>
       )}
       {unofficial === null ? null : <Tag variant="outline" label={unofficial} />}
-    </View>
-  );
-}
-
-export type OfficeResultSeatProps = { seat: string; children?: ReactNode };
-
-/** The seat of a past result in the sheet its row opens, under the winner's name and over everyone who ran. */
-export function OfficeResultSeat({ seat, children }: OfficeResultSeatProps): JSX.Element {
-  return (
-    <View style={SEAT}>
-      <Text role="body" tone="secondary" testID={OFFICE_TEST_IDS.resultSheetSeat}>
-        {seat}
-      </Text>
-      {children}
     </View>
   );
 }

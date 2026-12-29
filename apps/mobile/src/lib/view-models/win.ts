@@ -243,27 +243,16 @@ export function winFactsOf(
   };
 }
 
-/** The card line of an office, money and record clauses included as sent; null when it says nothing. */
+/**
+ * The card line of an office: what is of the office alone. The money and the record of the person who
+ * holds it stand on that person's page, so they never reach a line (D-1179). Null when it says nothing.
+ */
 export function winLineOf(summary: Pick<OfficeSummary, 'winLine' | 'seats'>): WinLineView | null {
-  const line = summary.winLine;
-  const empty =
-    line.result === null &&
-    line.turnout === null &&
-    line.votes === null &&
-    line.ballot === null &&
-    line.money === null &&
-    line.record === null;
-  if (empty) {
-    return null;
-  }
-  const sources: WinSource[] = [];
-  for (const proof of [line.money?.proof, line.record?.proof]) {
-    const source = sourceOf(proof);
-    if (source !== null) {
-      sources.push(source);
-    }
-  }
-  return { line, seats: summary.seats, sources };
+  const line = { ...summary.winLine, money: null, record: null };
+  const { result, turnout, votes, ballot } = line;
+  return result === null && turnout === null && votes === null && ballot === null
+    ? null
+    : { line, seats: summary.seats };
 }
 
 /** Whether an entry has anything to say: a model summary, or a template with an item or words. */

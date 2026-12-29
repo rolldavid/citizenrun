@@ -10,7 +10,6 @@ import {
 } from '@citizenrun/shared';
 import type {
   BallotLine,
-  FieldMeta,
   FilingTrack,
   FormView,
   RunPlan,
@@ -30,15 +29,16 @@ import type { CalendarListProps } from '@/ui/components/calendar-list';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import type { PetitionTrackerProps } from '@/ui/components/petition-tracker';
 import { toDisplayValue } from '@/ui/display-value';
-import type { DisplayValue } from '@/ui/display-value';
 import {
   deadlineDate,
   deadlineInputOfElection,
   deadlineInputOfTrack,
-  sourceDomain,
-  sourceLine,
+  disputedWindow,
+  officialRuleUrl,
 } from '@/ui/present';
-import type { DeadlineInput, EligibilityCheck, SourceProof } from '@/ui/present';
+import type { DeadlineInput, EligibilityCheck } from '@/ui/present';
+
+import { homeStepId } from './step-forms';
 
 // SCR-office-slug-run: the words of the run plan. Pure: each takes `t` and the locale and time it
 // formats for, and reads no clock.
@@ -135,22 +135,49 @@ export function stepBody(stepId: string, t: TFunction, line: BallotLine | null =
   }
 }
 
+/** Whether sources give two values for the date a step is due by: it is then not one to act on. */
+export function stepDateDisputed(
+  step: RunPlanStep,
+  conflict: RunPlan['deadlineConflict'],
+): boolean {
+  return conflict?.some((entry) => entry.field === step.deadlineSource?.field) === true;
+}
+
+/** The plan's dates that can be said: a day sources give two values for is left out (D-1175). */
+export function sureEvents(
+  events: readonly RunCalendarEvent[],
+  conflict: RunPlan['deadlineConflict'],
+): readonly RunCalendarEvent[] {
+  const disputed = disputedWindow(conflict);
+  return events
+    .filter(
+      ({ kind }) =>
+        !(kind === 'opens' && disputed.opens) &&
+        !(kind === 'deadline' && disputed.closes) &&
+        !(kind === 'petition' && conflict?.some(({ field }) => field === 'petition_due') === true),
+    )
+    .map((event) =>
+      event.kind === 'deadline' && disputed.hour ? { ...event, closesTime: null } : event,
+    );
+}
+
 /**
  * A step's date as C-ChecklistStep draws it: null for a step with no date, the unknown words for a
- * date nobody knows, and a flag while seven days or fewer remain. The hour is said only where the
+ * date nobody knows or that sources give two values for, and a flag while seven days or fewer remain. The hour is said only where the
  * source states one, in its own zone.
  */
 export function stepDeadline(
   step: RunPlanStep,
   t: TFunction,
   ctx: PresentCtx,
+  conflict: RunPlan['deadlineConflict'] = null,
 ): ChecklistStepProps['deadline'] {
   if (step.deadlineSource === null) {
     return null;
   }
   const { deadline } = step;
-  if (deadline === null) {
-    return { text: t('run:steps.dateUnknown'), flagLabel: null };
+  if (deadline === null || stepDateDisputed(step, conflict)) {
+    return { text: t('common:dateUnavailable'), flagLabel: null };
   }
   const date = deadlineDate(deadline.date, deadline.timezone, ctx);
   if (step.passed) {
@@ -187,7 +214,7 @@ export function eligibilityRow(
   check: EligibilityCheck,
   answer: EligibilityAnswer | undefined,
   t: TFunction,
-): { status: 'meets' | 'check' | 'unknown'; statusLabel: string } {
+): { status: 'meets' | 'check'; statusLabel: string } {
   switch (answer) {
     case 'meets':
       return { status: 'meets', statusLabel: t('run:eligibility.meets') };
@@ -196,9 +223,14 @@ export function eligibilityRow(
     case 'notSure':
       return { status: 'check', statusLabel: t('run:eligibility.notSure') };
     case undefined:
-      return check.quote === null && check.sourceUrl === null && check.confidence === 'low'
-        ? { status: 'unknown', statusLabel: t('run:eligibility.noSource') }
-        : { status: 'check', statusLabel: t('run:eligibility.unanswered') };
+      return {
+        status: 'check',
+        // A requirement nobody has the rule of: whom to ask, and nothing said of the rule.
+        statusLabel:
+          check.quote === null && check.sourceUrl === null && check.confidence === 'low'
+            ? t('run:eligibility.askOffice')
+            : t('run:eligibility.unanswered'),
+      };
   }
 }
 
@@ -263,7 +295,7 @@ function calendarEventName(event: RunCalendarEvent, t: TFunction): string {
   }
 }
 
-/** What is said under a day: its closing time, or that the day is not sure. */
+/** What is said under a day: its closing time, that it is expected, or that the agency should be asked. */
 function calendarEventNote(event: RunCalendarEvent, t: TFunction): string | null {
   if (event.expected === true) {
     return t('run:calendar.expected');
@@ -281,8 +313,6 @@ function calendarEventNote(event: RunCalendarEvent, t: TFunction): string | null
 export function presentCalendarMonths(
   events: readonly RunCalendarEvent[],
   t: TFunction,
-  // The calendar prints whole dates, so the time is not read; the context keeps the presenters alike.
-  _ctx: PresentCtx,
 ): CalendarListProps['months'] {
   // A `YYYY-MM-DD` string sorts as its date does.
   const ordered = [...events].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -302,8 +332,7 @@ export function presentCalendarMonths(
       weekday: words.weekday,
       event: calendarEventName(event, t),
       note: calendarEventNote(event, t),
-      // A link that is not https is read as no link.
-      href: sourceDomain(event.sourceUrl) === null ? null : event.sourceUrl,
+      href: null,
     });
   }
   return months;
@@ -399,21 +428,17 @@ export function presentPetition(
   };
 }
 
-/** A form's row: its title, its lines (never joined into one string) and what its button does. */
+/** A form's row: its title, the sheets a petition needs and what its button does. */
 export function presentFormRow(
   form: FormView,
   t: TFunction,
-  ctx: PresentCtx,
-): { title: string; lines: readonly string[]; action: 'fill' | 'open' } {
-  const lines = [
-    t('run:forms.checked', { date: formatDate(form.preparedOn, ctx.locale, 'medium') }),
-  ];
-  if (form.kind === 'petition' && form.sheetsToPrint !== null) {
-    lines.push(t('run:forms.sheets', { count: form.sheetsToPrint }));
-  }
+): { title: string; line: string | null; action: 'fill' | 'open' } {
   return {
     title: form.title,
-    lines,
+    line:
+      form.kind === 'petition' && form.sheetsToPrint !== null
+        ? t('run:forms.sheets', { count: form.sheetsToPrint })
+        : null,
     action: form.status === 'fillable' && form.fieldMap !== null ? 'fill' : 'open',
   };
 }
@@ -502,48 +527,12 @@ export function toFillValues(
 }
 
 /**
- * The source row under the votes to win: the host and the day it was checked, in the words of a
- * page's source line, or the host alone for a source checked at no known time.
- */
-export function winSourceText(
-  winSource: { url: string; checkedAt: string | null },
-  t: TFunction,
-  ctx: PresentCtx,
-): string {
-  if (winSource.checkedAt === null) {
-    return sourceDomain(winSource.url) ?? t('run:steps.sourceNotKnown');
-  }
-  // The line reads the link and the date only; the entry carries no confidence, and none is drawn.
-  const proof: SourceProof = {
-    sourceUrl: winSource.url,
-    checkedAt: winSource.checkedAt,
-    quote: null,
-    ruleCitation: null,
-    confidence: 'low',
-  };
-  return sourceLine(proof, t, ctx);
-}
-
-/** The proof of a track's closing date: the date's own, else the track's. */
-export function trackClosesProof(track: FilingTrack): SourceProof {
-  return (
-    track.fieldMeta.closesOn ?? {
-      sourceUrl: track.sourceUrl,
-      quote: track.quote,
-      confidence: track.confidence,
-      checkedAt: track.checkedAt,
-      ruleCitation: track.ruleCitation,
-    }
-  );
-}
-
-/**
- * The filing window the plan counts to, with the proof of its closing date and any conflict: the
- * line's own track, else the election's headline window. Null with no next election known.
+ * The filing window the plan counts to, with any conflict: the line's own track, else the election's
+ * headline window. Null with no next election known.
  */
 export function planDeadline(
   data: Pick<PlanData, 'declaration' | 'plan'>,
-): Pick<DeadlineInput, 'window' | 'proof' | 'conflict'> | null {
+): Pick<DeadlineInput, 'window' | 'conflict'> | null {
   const { declaration, plan } = data;
   if (plan.election === null) {
     return null;
@@ -551,7 +540,6 @@ export function planDeadline(
   if (plan.track !== null) {
     return {
       ...deadlineInputOfTrack(plan.track),
-      proof: trackClosesProof(plan.track),
       conflict: plan.deadlineConflict,
     };
   }
@@ -561,9 +549,9 @@ export function planDeadline(
   };
 }
 
-export type TrackFact = { key: string; label: string; value: DisplayValue };
+export type TrackFact = { key: string; label: string; value: string };
 
-/** A filing track's dates, fee and signatures as facts, each "not known yet" where it has no value. */
+/** A filing track's dates, fee and signatures as facts: the ones it has a value for. */
 export function presentTrackFacts(
   track: FilingTrack,
   t: TFunction,
@@ -579,78 +567,176 @@ export function presentTrackFacts(
         })
       : day;
   };
-  return [
+  const facts: { key: string; label: string; value: string | null }[] = [
     {
       key: 'opensOn',
       label: t('run:track.opens'),
-      value: toDisplayValue({ value: track.opensOn, meta: fieldMeta.opensOn ?? null }, (date) =>
-        deadlineDate(date, timezone, ctx),
-      ),
+      value: track.opensOn === null ? null : deadlineDate(track.opensOn, timezone, ctx),
     },
     {
       key: 'closesOn',
       label: t('run:track.closes'),
-      value: toDisplayValue({ value: track.closesOn, meta: fieldMeta.closesOn ?? null }, closes),
+      value: track.closesOn === null ? null : closes(track.closesOn),
     },
     {
       key: 'feeCents',
       label: t('run:track.fee'),
-      value: feeValue({ value: track.feeCents, meta: fieldMeta.feeCents ?? null }, t, ctx),
+      value: track.feeCents === null ? null : feeWords(track.feeCents, t, ctx),
     },
     {
       key: 'signatures',
       label: t('run:track.signatures'),
-      value: toDisplayValue(
-        { value: track.signatures, meta: fieldMeta.signatures ?? null },
-        (count) => formatNumber(count, ctx.locale),
-      ),
+      value: track.signatures === null ? null : formatNumber(track.signatures, ctx.locale),
     },
   ];
+  return facts.filter((fact): fact is TrackFact => fact.value !== null);
 }
 
-/** A filing fee as a fact: its amount, and the words for a fee of nothing. */
-export function feeValue(
-  fee: { value: number | null; meta: FieldMeta | null },
-  t: TFunction,
-  ctx: PresentCtx,
-): DisplayValue {
-  return toDisplayValue(fee, (cents) =>
-    cents === 0 ? t('office:filing.noFee') : formatMoney(cents, ctx.locale),
+/** A filing fee: its amount, and the words for a fee of nothing. */
+function feeWords(cents: number, t: TFunction, ctx: PresentCtx): string {
+  return cents === 0 ? t('office:filing.noFee') : formatMoney(cents, ctx.locale);
+}
+
+/** One fact of a step, with the page it was read on and the name of the way to that page. */
+export type StepFact = {
+  key: 'fee' | 'signatures' | 'notarization' | 'notices' | 'where' | 'childcare';
+  label: string;
+  value: string;
+  sourceUrl: string | null;
+  linkLabel: string;
+};
+
+/** The official text of a step: the rule its note is read from, else the one its date is read from. */
+export function stepRuleUrl(step: RunPlanStep): string | null {
+  return (
+    officialRuleUrl(step.note?.sourceUrl) ?? officialRuleUrl(step.deadlineSource?.meta?.sourceUrl)
   );
 }
 
-type Assumption = NonNullable<RunPlan['costToRun']['effort']>['assumptions'][number];
-
 /**
- * One assumption of the cost estimate, in the office page's words. Null for one this build has no
- * words for and for one with no value to state: the fee's own fact says a fee nobody knows.
+ * The facts a person needs to do a step, each beside the step it belongs to and only where it is
+ * known: the fee in the step that pays it, else in the one that files; what the law adds to it; where
+ * to file. The time and the cost of a campaign are estimates and are said nowhere (D-1175).
  */
-export function assumptionSentence(
-  entry: Assumption,
+export function stepFacts(
+  step: RunPlanStep,
+  { plan }: Pick<PlanData, 'plan'>,
   t: TFunction,
   ctx: PresentCtx,
-): string | null {
-  const { value } = entry;
-  if (value === null) {
-    return null;
+): readonly StepFact[] {
+  const has = (id: string): boolean => plan.steps.some((each) => each.id === id);
+  const home = homeStepId(plan.steps);
+  /** Whether a fact that belongs to the step `id` stands in this one. */
+  const here = (id: string): boolean => step.id === (has(id) ? id : home);
+  const money = (cents: number): string => formatMoney(cents, ctx.locale);
+  const { fee, signatures, whereToFile, costToRun } = plan;
+  const facts: StepFact[] = [];
+  if (here('collect_signatures') && signatures.required.value !== null) {
+    const { value, meta } = signatures.required;
+    // The count and the need are drawn together once there is a count.
+    if (value > 0 && (step.id !== 'collect_signatures' || plan.petition.collected === null)) {
+      facts.push({
+        key: 'signatures',
+        label: t('run:track.signatures'),
+        value:
+          meta?.confidence === 'low'
+            ? t('common:aboutValue', { value: formatNumber(value, ctx.locale) })
+            : formatNumber(value, ctx.locale),
+        sourceUrl: meta?.sourceUrl ?? null,
+        linkLabel: t('run:rule.signatures'),
+      });
+    }
   }
-  const number = formatNumber(value, ctx.locale);
-  switch (entry.key) {
-    case 'conversations_per_vote':
-      return t('office:effort.conversationsPerVote', { value: number });
-    case 'conversations_per_hour':
-      return t('office:effort.conversationsPerHour', { value: number });
-    case 'paperwork_hours':
-      return t('office:effort.paperworkHours', { value: number });
-    case 'dollars_per_vote':
-      return t('office:effort.dollarsPerVote', { amount: formatMoney(value, ctx.locale) });
-    case 'dollars_floor':
-      return t('office:effort.dollarsFloor', { amount: formatMoney(value, ctx.locale) });
-    case 'filing_fee':
-      return t('office:effort.filingFee', { amount: formatMoney(value, ctx.locale) });
-    default:
-      return null;
+  if (here('pay_filing_fee') && fee.value !== null) {
+    facts.push({
+      key: 'fee',
+      label: t('run:cost.fee'),
+      value: feeWords(fee.value, t, ctx),
+      sourceUrl: fee.meta?.sourceUrl ?? null,
+      linkLabel: t('run:rule.fee'),
+    });
   }
+  if (here('prepare_declaration') && costToRun.notarizationCents !== null) {
+    facts.push({
+      key: 'notarization',
+      label: t('run:cost.notarization'),
+      value: money(costToRun.notarizationCents),
+      sourceUrl: null,
+      linkLabel: '',
+    });
+  }
+  if (here('file_paperwork') && whereToFile.value !== null) {
+    facts.push({
+      key: 'where',
+      label: t('run:steps.whereToFile'),
+      value: whereToFile.value,
+      sourceUrl: whereToFile.meta?.sourceUrl ?? null,
+      linkLabel: t('run:rule.where'),
+    });
+  }
+  if (here('file_paperwork') && costToRun.requiredAdsCents !== null) {
+    facts.push({
+      key: 'notices',
+      label: t('run:cost.notices'),
+      value: money(costToRun.requiredAdsCents),
+      sourceUrl: null,
+      linkLabel: '',
+    });
+  }
+  if (here('register_committee') && costToRun.campaignFundsChildcare !== null) {
+    facts.push({
+      key: 'childcare',
+      label: t('run:cost.childcare.label'),
+      value: costToRun.campaignFundsChildcare.allowed
+        ? t('run:cost.childcare.allowed')
+        : t('run:cost.childcare.notAllowed'),
+      sourceUrl: null,
+      linkLabel: '',
+    });
+  }
+  return facts;
+}
+
+/** The steps that send a person to the election office, whichever line they run on. */
+const OFFICE_STEPS: ReadonlySet<string> = new Set([
+  'pay_filing_fee',
+  'file_paperwork',
+  'confirm_on_ballot',
+]);
+/** The steps whose write-in words tell a person to ask. */
+const WRITE_IN_STEPS: ReadonlySet<string> = new Set(['choose_ballot_line', 'prepare_declaration']);
+
+/** Which of the plan's resources stand beside a step. */
+export function stepHolds(
+  step: RunPlanStep,
+  { plan }: Pick<PlanData, 'plan'>,
+): {
+  /** The official forms: the step asks for a kind of them, or holds the ones no step asks for. */
+  forms: boolean;
+  /** The state's filing instructions. */
+  instructions: boolean;
+  /** An official form this build links to by itself. */
+  officialForm: (id: string) => boolean;
+  /** The election office, to call or to open. */
+  office: boolean;
+} {
+  const home = homeStepId(plan.steps);
+  const has = (id: string): boolean => plan.steps.some((each) => each.id === id);
+  const isHome = step.id === home;
+  return {
+    forms: isHome || step.formKinds.length > 0,
+    instructions: isHome,
+    officialForm: (id) => {
+      const first = id === 'ny-independent' ? 'collect_signatures' : 'prepare_declaration';
+      return (
+        step.id === (has(first) ? first : has('prepare_declaration') ? 'prepare_declaration' : home)
+      );
+    },
+    office:
+      isHome ||
+      OFFICE_STEPS.has(step.id) ||
+      (plan.ballotLine === 'write_in' && WRITE_IN_STEPS.has(step.id)),
+  };
 }
 
 /** The label of a form field, by the source it fills. */

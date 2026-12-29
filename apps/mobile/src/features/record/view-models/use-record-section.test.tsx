@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reportClientError } from '@/lib/client-errors';
 import type * as ClientErrors from '@/lib/client-errors';
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -21,7 +21,6 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import {
   DANA,
-  LEE,
   TOPIC_A,
   TOPIC_B,
   body,
@@ -282,9 +281,6 @@ describe('useRecordSection', () => {
     expect(ready.record).toEqual(RECORD);
     expect(ready.record.topics.map((each) => each.issueId)).toEqual(['climate', 'rent-housing']);
     expect(ready.personName).toBe('Dana Fixture');
-    expect(ready.methodHref).toBe('/how-we-count#record');
-    expect(ready.coverageHref).toBe('/how-we-count#coverage');
-    expect(ready.topicListHref('climate')).toBe('/how-we-count#topic-climate');
     expect(ready.fundingHref({ cycle: 2026, committees: ['fec:C00000001'] })).toBe(
       '/c/dana-fixture/funding?cycle=2026&committees=fec%3AC00000001',
     );
@@ -453,125 +449,6 @@ describe('useRecordSection', () => {
     });
     expect(readyOf(hook.result.current).quoteHistory.issueId).toBeNull();
   });
-
-  it('a held report refetches the record', async () => {
-    setSessionPresence('present');
-    answer(json(200, RECORD), [
-      {
-        method: 'POST',
-        path: '/v1/record-reports',
-        reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-      },
-    ]);
-    const hook = render();
-    await settle();
-    const claim = RECORD.topics[0]?.families[0]?.reportTarget;
-    if (claim === undefined) throw new Error('the fixture has a family');
-    act(() => {
-      readyOf(hook.result.current).report.onOpen({ ...claim, subject: CLIMATE.name });
-    });
-    act(() => {
-      readyOf(hook.result.current).report.onSubmit({
-        reason: 'wrong_value',
-        sourceUrl: OFFICIAL,
-        note: null,
-      });
-    });
-    await settle();
-    expect(readyOf(hook.result.current).report.status).toBe('sent');
-    expect(sent('POST', '/v1/record-reports')).toHaveLength(1);
-    expect(gets(RECORD_PATH)).toHaveLength(2);
-  });
-
-  it.each([
-    { cached: true, sending: false },
-    { cached: false, sending: false },
-    { cached: true, sending: true },
-    { cached: false, sending: true },
-  ])(
-    'closes a section report when the person changes (cached=$cached, sending=$sending)',
-    async ({ cached, sending }) => {
-      setSessionPresence('present');
-      const words = quote({ topic: CLIMATE });
-      const original = record({ topics: [topic({ topic: CLIMATE, ownWords: words })] });
-      const other = record({ person: LEE });
-      const otherPath = `/v1/people/${LEE.id}/record`;
-      answer(json(200, original), [
-        { method: 'GET', path: otherPath, reply: json(200, other) },
-        {
-          method: 'POST',
-          path: '/v1/record-reports',
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-      ]);
-      const hook = renderHookWithClient(
-        (person: typeof DANA) =>
-          useRecordSection({
-            personId: person.id,
-            slug: person.slug,
-            personName: person.name,
-            shown: true,
-            focus: null,
-            isOwner: false,
-          }),
-        { initialProps: cached ? LEE : DANA },
-      );
-      const current = () => readyOf(hook.result.current);
-      if (cached) {
-        await settle();
-        expect(current().record).toEqual(other);
-        hook.rerender(DANA);
-      }
-      await settle();
-      expect(current().record).toEqual(original);
-      act(() => {
-        current().quoteHistory.onOpen(CLIMATE.issueId);
-      });
-      await settle();
-      expect(current().quoteHistory.quotes.items).toEqual([words]);
-      act(() => {
-        current().quoteHistory.onClose();
-      });
-      const form = { reason: 'not_theirs', sourceUrl: OFFICIAL, note: null } as const;
-      act(() => {
-        current().report.onOpen({ ...words.reportTarget, subject: CLIMATE.name });
-      });
-      const draft = current().report;
-      expect(draft.target?.targetKey).toBe(words.reportTarget.targetKey);
-      if (sending) {
-        act(() => {
-          draft.onSubmit(form);
-        });
-        expect(current().report.status).toBe('sending');
-      }
-      hook.rerender(LEE);
-      await settle();
-      expect(current().record).toEqual(other);
-      expect(current().report.target).toBeNull();
-      act(() => {
-        draft.onSubmit(form);
-        current().report.onSubmit(form);
-      });
-      await settle();
-      expect(sent('POST', '/v1/record-reports').map(({ body }) => body)).toEqual(
-        sending ? [{ ...form, ...words.reportTarget }] : [],
-      );
-      expect(current().report).toMatchObject({ status: 'idle', target: null, result: null });
-      expect(gets(RECORD_PATH)).toHaveLength(1);
-      expect(gets(otherPath)).toHaveLength(cached ? 2 : 1);
-      queryClientFake.setOnline(false);
-      hook.rerender(DANA);
-      const expected = sending
-        ? { ...words, quote: '', line: line('record.under_review'), underReview: true }
-        : words;
-      expect(current().record.topics[0]?.ownWords).toEqual(expected);
-      act(() => {
-        current().quoteHistory.onOpen(CLIMATE.issueId);
-      });
-      expect(current().quoteHistory.quotes.items).toEqual([expected]);
-      expect(gets(QUOTES_PATH)).toHaveLength(1);
-    },
-  );
 
   it('the reply text is never logged', async () => {
     const MARKER = 'reply-marker-5c1e';

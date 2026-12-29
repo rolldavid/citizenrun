@@ -5,19 +5,24 @@ import type { PersonReadyData } from './person.types';
 /** The sections of a person's page that stand on the page itself. */
 export type PersonTab = 'posts' | 'record' | 'funding' | 'filings';
 
-type TabFacts = Pick<PersonReadyData, 'record' | 'funding'>;
-type OpeningFacts = TabFacts & Pick<PersonReadyData, 'person' | 'posts'>;
+type TabFacts = Pick<PersonReadyData, 'record' | 'funding' | 'person'>;
+type OpeningFacts = TabFacts & Pick<PersonReadyData, 'posts'>;
 
 /** The coverages with votes to read; every other one is a sentence that says why there are none. */
 const WITH_VOTES: readonly PersonRecordCoverage[] = ['covered', 'incomplete', 'prior_office_only'];
 
-/** The page's sections, in order: Record and Funding only where they stand on this screen. */
+/**
+ * The page's sections, in order: Record and Funding only where they stand on this screen, and the
+ * filings only where a race or an office is on file.
+ */
 export function personTabsOf(data: TabFacts): readonly PersonTab[] {
   return [
     'posts',
     ...(data.record !== null && data.record.section !== null ? (['record'] as const) : []),
     ...(data.funding !== null && data.funding.section !== null ? (['funding'] as const) : []),
-    'filings',
+    ...(data.person.seats.length > 0 || data.person.candidacies.length > 0
+      ? (['filings'] as const)
+      : []),
   ];
 }
 

@@ -10,13 +10,11 @@ export const PERSON_TEST_IDS = {
   notFoundAction: 'person.not-found-action',
   retry: 'person.screen-retry',
   seat: 'person.seat',
-  seatSource: 'person.term-source',
   fundingEntry: 'person.funding-entry',
   recordEntry: 'person.record-entry',
   tab: 'person.tab',
   /** What the page holds beside its tabs at expanded, and under them elsewhere. */
   aside: 'person.aside',
-  nameAsFiled: 'person.name-as-filed',
   postsRetry: 'person.posts-retry',
   sectionRetry: 'person.section-retry',
   share: 'person.share',
@@ -27,13 +25,12 @@ export const PERSON_TEST_IDS = {
   /** Around the posts that tag the person: their head and their grid. */
   posts: 'person.posts',
   // The header's parts, named through C-CandidateHeader.
-  badge: 'person.badge',
-  unclaimedNote: 'person.unclaimed-note',
   website: 'person.website',
-  // The office the header names: a link in its line, and a row beside the page.
+  // The office held and the race, each a link in its line, and the words under each by its name.
   office: 'person.office',
-  officeRow: 'person.office-row',
-  /** What the person does inside the body they sit in, in the header; its source is one press away. */
+  race: 'person.race',
+  under: 'person.under',
+  /** What the person does inside the body they sit in, in the header. */
   duty: 'person.duty',
   /** What is known of the person beside the office: the group, a line by its kind, and its control. */
   about: 'person.about',
@@ -78,16 +75,11 @@ export const PERSON_TEST_IDS = {
   timeline: 'person.timeline',
   candidacyOffice: 'person.candidacy-office',
   candidacyResults: 'person.candidacy-results',
-  candidacyMenu: 'person.candidacy-menu',
-  matchMenu: 'person.match-menu',
-  timelineSource: 'person.timeline-source',
-  // "On your issues": the group, a summary by its issue's id, and the sentence for none.
+  // "On your issues": the group, and a summary by its issue's id.
   positions: 'person.positions',
   position: 'person.position',
-  positionsNone: 'person.positions-none',
   // The person's votes and money, in two figures over the tabs.
   trackRecord: 'person.track-record',
-  // The campaign's own links: the block, a link by its kind, a source page by its place from 1.
+  // The campaign's own links: the block, and a link by its kind.
   support: 'person.support',
-  supportSource: 'person.support-source',
 } as const;

@@ -41,7 +41,6 @@ const STATE_NAMES = [
   'oneOrTwo',
   'listedOnly',
   'sponsorship',
-  'underReview',
   'withBody',
 ] as const;
 
@@ -54,7 +53,6 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const OFFLINE = 'Needs a connection';
 const RULE_LABEL = 'How a vote is placed on this side';
 const CAPTION_LINE = typography.caption.style.lineHeight ?? 0;
 
@@ -142,7 +140,6 @@ describe('FamilyLines', () => {
             ...(fixture.body === null ? [] : [fixture.body]),
             ...(fixture.figure === null ? [] : [fixture.figure.text]),
             ...fixture.lines,
-            ...(fixture.report === null ? [] : [fixture.report.label]),
           ]);
           if (fixture.body !== null) {
             // A body's name leads its counts.
@@ -151,7 +148,7 @@ describe('FamilyLines', () => {
             expect(body.style.color, name).toBe(written(color[theme].text));
           }
           // Every sentence in the secondary caption, all alike.
-          for (const text of fixture.underReview ? [] : fixture.lines) {
+          for (const text of fixture.lines) {
             const line = screen.getByText(text);
             expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
             expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
@@ -184,8 +181,6 @@ describe('FamilyLines', () => {
     expect(STATES.withCategory.lines.at(-1)).toBe('Votes: mostly for fixture program A.');
     expect(STATES.withBody.lines.at(-1)).toBe('Votes: mostly against fixture program A.');
     expect(STATES.tooFew.lines.at(-1)).toBe('Too few counted votes for a category.');
-    expect(STATES.underReview.underReview).toBe(true);
-    expect(STATES.underReview.lines).toEqual(['Under review']);
     expect(STATES.withBody.body).toBe('Fixture House');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -206,24 +201,12 @@ describe('FamilyLines', () => {
         // Its mark is hidden: the name says what the line opens.
         expect(rule.querySelector('svg')?.closest('[aria-hidden="true"]'), state).not.toBeNull();
       }
-      if (fixture.underReview) {
-        expect(within(root).getByRole('status').textContent, state).toBe(fixture.lines[0]);
-      }
-      if (fixture.report !== null) {
-        expect(within(root).getByRole('button', { name: fixture.report.label }), state).toBe(
-          screen.getByTestId(`${fixture.testID}-report`),
-        );
-      }
+      // Nothing asks a reader to judge or report the lines.
+      expect(within(root).queryByRole('link'), state).toBeNull();
+      expect(within(root).queryAllByRole('button'), state).toHaveLength(
+        fixture.sideRule === null ? 0 : 1,
+      );
     }
-    // For a reader with no session the report control is a link to the correction form.
-    const signedOut = draw({
-      ...STATES.oneDirection,
-      report: { label: 'Report a problem with the correction form', href: '/support' },
-    });
-    const form = within(signedOut).getByRole('link', {
-      name: 'Report a problem with the correction form',
-    });
-    expect(form.getAttribute('href')).toBe('/support');
   });
 
   it('has a testID', () => {
@@ -234,9 +217,6 @@ describe('FamilyLines', () => {
       expect(root.getAttribute('data-testid'), state).toBe(fixture.testID);
       expect(screen.queryByTestId(`${fixture.testID}-side-rule`) !== null, state).toBe(
         fixture.sideRule !== null,
-      );
-      expect(screen.queryByTestId(`${fixture.testID}-report`) !== null, state).toBe(
-        fixture.report !== null,
       );
       // Everything a person can press carries an id built on the family's.
       for (const element of root.querySelectorAll(PRESSABLE)) {
@@ -279,10 +259,6 @@ describe('FamilyLines', () => {
         if (rule !== null) {
           expect(targetHeight(rule, CAPTION_LINE), name).toBeGreaterThanOrEqual(size.target);
         }
-        const report = screen.queryByTestId(`${fixture.testID}-report`);
-        if (report !== null) {
-          expect(targetHeight(report), name).toBeGreaterThanOrEqual(size.target);
-        }
       }
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
@@ -292,9 +268,7 @@ describe('FamilyLines', () => {
     for (const state of STATE_NAMES) {
       const root = draw(ALL[state], { textScale: 1.3 });
       // Every sentence wraps and grows: nothing cuts it and nothing holds its height.
-      const sentences = words(root).filter(
-        (node) => node.closest(`[data-testid="${ALL[state].testID}-report"]`) === null,
-      );
+      const sentences = words(root);
       expect(sentences.length, state).toBeGreaterThanOrEqual(ALL[state].lines.length);
       for (const node of sentences) {
         expect(node.style.height, state).toBe('');
@@ -306,27 +280,6 @@ describe('FamilyLines', () => {
         expect(rule.style.height, state).toBe('');
       }
     }
-  });
-
-  it('offline form is disabled', () => {
-    const root = draw({ ...STATES.oneDirection, report: { label: OFFLINE, disabled: true } });
-    // The control keeps its id and says why it cannot be used; no press reaches anything.
-    const control = screen.getByTestId(`${STATES.oneDirection.testID}-report`);
-    expect(control.getAttribute('role')).toBe('button');
-    expect(control.getAttribute('aria-disabled')).toBe('true');
-    expect(control.getAttribute('href')).toBeNull();
-    expect(control.textContent).toBe(OFFLINE);
-    fireEvent.click(control);
-    expect(within(root).queryByRole('link')).toBeNull();
-    // The sentences stay as they were, and the rule can still be read.
-    expect(
-      words(root)
-        .map((node) => node.textContent)
-        .slice(0, 1 + STATES.oneDirection.lines.length),
-    ).toEqual([STATES.oneDirection.figure.text, ...STATES.oneDirection.lines]);
-    expect(
-      screen.getByTestId(`${STATES.oneDirection.testID}-side-rule`).getAttribute('aria-disabled'),
-    ).not.toBe('true');
   });
 
   it('category is a sentence', () => {
@@ -432,36 +385,6 @@ describe('FamilyLines', () => {
     expect(words(screen.getByTestId(fixture.testID)).map((node) => node.textContent)).toEqual([
       fixture.figure.text,
       ...fixture.lines,
-      fixture.report.label,
     ]);
-  });
-
-  it('held family', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      // A held family sent with a rule and a control still draws only the notice.
-      const full: FamilyLinesProps = {
-        ...STATES.oneDirection,
-        lines: ['Under review'],
-        sideRule: { index: 0, text: 'A rule', label: RULE_LABEL },
-        underReview: true,
-        testID: 'gallery.family-lines-under-review',
-      };
-      for (const fixture of [STATES.underReview, full]) {
-        const root = draw(fixture, { theme });
-        expect(root.textContent, theme).toBe('Under review');
-        expect(words(root), theme).toHaveLength(1);
-        expect(within(root).getByRole('status').textContent, theme).toBe('Under review');
-        // No sentence, no rule to open and nothing to press.
-        expect(root.querySelectorAll(PRESSABLE), theme).toHaveLength(0);
-        expect(screen.queryByTestId(`${fixture.testID}-side-rule`), theme).toBeNull();
-        expect(screen.queryByTestId(`${fixture.testID}-report`), theme).toBeNull();
-      }
-      // The body's name stays over the notice, so a reader knows whose lines are held.
-      const named = draw({ ...STATES.underReview, body: 'Fixture House' }, { theme });
-      expect(
-        words(named).map((node) => node.textContent),
-        theme,
-      ).toEqual(['Fixture House', 'Under review']);
-    }
   });
 });

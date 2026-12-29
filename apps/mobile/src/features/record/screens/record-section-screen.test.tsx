@@ -10,10 +10,9 @@ import { Text } from '@/ui/components/text';
 import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { color } from '@/ui/tokens';
 
-import { FOOTERS, TOPIC_A, TOPIC_B, family, line } from '../view-models/record-fixture-builders';
+import { TOPIC_A, TOPIC_B, family, line } from '../view-models/record-fixture-builders';
 import * as fixtures from '../view-models/record-section.fixtures';
 import type { RecordSectionData, RecordSectionModel } from '../view-models/record-section.types';
-import * as reportFlowStates from '../view-models/report-flow-states';
 
 import { RecordSectionBlock, RecordSectionScreenView } from './record-section-screen';
 
@@ -218,7 +217,7 @@ describe('RecordSectionScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const names = Object.keys(fixtures);
-    expect(names).toHaveLength(59);
+    expect(names).toHaveLength(58);
     expect(names).toEqual(expect.arrayContaining([...COVERAGE_AND_PRIOR_OFFICE]));
     for (const name of names) {
       const vm = FIXTURES[name] ?? null;
@@ -248,20 +247,11 @@ describe('RecordSectionScreenView', () => {
           sent.filter((topic) => drawn.includes(topic)),
           name,
         ).toEqual(drawn);
-        // The way to how the section is counted is always there, and the two links at its foot.
-        expect(screen.getByTestId('record.method-link').getAttribute('href'), name).toBe(
-          '/how-we-count#record',
+        // No state says how the section was made, asks for a report or leads to the method.
+        expect(region.textContent, name).not.toMatch(
+          /how this is counted|how votes are|votes as of|under review|report a|not known yet/i,
         );
-        // The foot comes with the votes, so they never push it down.
-        const votesComing = vm.data.votes?.status === 'loading';
-        expect(screen.queryByTestId('record.footers') === null, name).toBe(votesComing);
-        if (votesComing) continue;
-        expect(screen.getByTestId('record.footers-link-0').getAttribute('href'), name).toBe(
-          '/how-we-count#record',
-        );
-        expect(screen.getByTestId('record.footers-link-1').getAttribute('href'), name).toBe(
-          '/how-we-count#coverage',
-        );
+        expect(region.querySelector('a[href^="/how-we-count"]'), name).toBeNull();
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -270,29 +260,13 @@ describe('RecordSectionScreenView', () => {
     warnings.mockRestore();
   });
 
-  it('renders every new fixture', () => {
-    for (const name of COVERAGE_AND_PRIOR_OFFICE) {
-      draw(FIXTURES[name] ?? null);
-      const region = screen.getByRole('region', { name: 'Record' });
-      expect(within(region).getByTestId('record.method-link').getAttribute('href'), name).toBe(
-        '/how-we-count#record',
-      );
-      expect(within(region).getByTestId('record.footers-link-1').getAttribute('href'), name).toBe(
-        '/how-we-count#coverage',
-      );
-    }
-  });
-
   it('documents only', () => {
     draw(fixtures.recordDocumentsOnly);
     const root = section();
     expect(words(root).map((node) => node.textContent)).toEqual([
       'Record',
-      'How this is counted',
       'This body publishes votes only as documents.',
       "The body's minutes and votes page",
-      'How votes are selected and counted',
-      'Which bodies are covered',
     ]);
     const link = within(screen.getByTestId('record.coverage')).getByRole('link');
     expect(link).toBe(screen.getByTestId(RECORD_SECTION_TEST_IDS.coverageLink));
@@ -300,7 +274,6 @@ describe('RecordSectionScreenView', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toContain('nofollow');
     expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
-    expect(within(screen.getByTestId('record.footers')).getAllByRole('link')).toHaveLength(2);
   });
 
   it('no recorded votes', () => {
@@ -308,10 +281,7 @@ describe('RecordSectionScreenView', () => {
     const root = section();
     expect(words(root).map((node) => node.textContent)).toEqual([
       'Record',
-      'How this is counted',
       'This office does not cast recorded votes.',
-      'How votes are selected and counted',
-      'Which bodies are covered',
     ]);
     expect(within(screen.getByTestId('record.coverage')).queryByRole('link')).toBeNull();
     expect(screen.queryByTestId(RECORD_SECTION_TEST_IDS.coverageLink)).toBeNull();
@@ -328,11 +298,9 @@ describe('RecordSectionScreenView', () => {
     expect(house.textContent).toContain('31 measures counted in the Fixture House since 2019');
     const blocks = [
       within(root).getAllByText('Fixture Senate')[0],
-      within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture Senate).'),
       screen.getByTestId('record.summary'),
       senate,
       within(root).getAllByText('Earlier office: Fixture House')[0],
-      within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture House).'),
       house,
       screen.getByTestId('record.topic-0'),
     ];
@@ -394,10 +362,8 @@ describe('RecordSectionScreenView', () => {
       'recordOwnWords',
       'recordReplyOwner',
       'recordTopicLineNames',
-      'recordTopicLineNoneUnchecked',
       'recordCandidateTopicLines',
       'recordFamilyUnderReview',
-      'recordNoCoveredOffice',
       ...COVERAGE_AND_PRIOR_OFFICE,
     ] as const) {
       draw(fixture(name));
@@ -513,20 +479,15 @@ describe('RecordSectionScreenView', () => {
         'recordOwnWords',
         'recordReply',
         'recordTopicLineNames',
-        'recordTopicLineNone',
-        'recordTopicLineUnderReview',
-        'recordMemberIncomplete',
-        'recordNoCoveredOffice',
         ...COVERAGE_AND_PRIOR_OFFICE,
       ] as const) {
         const vm = readyOf(fixture(name));
         draw(vm, { i18n });
-        // What the section holds that is neither a line nor a fixed label: names, the site a
-        // statement is from and the owner's own words, as data, and the captions built round a date.
+        // What the section holds that is neither a line nor a fixed label: names and the owner's own
+        // words, as data, and the captions built round a date.
         const data = new Set(
           vm.data.record.topics.flatMap((topic) => [
             topic.topicName,
-            topic.ownWords?.sourceDomain ?? '',
             ...(topic.reply?.text.split('\n') ?? []),
             topic.reply?.text ?? '',
           ]),
@@ -552,7 +513,7 @@ describe('RecordSectionScreenView', () => {
               data.has(text) ||
               COUNTS.test(text) ||
               inControl(node) ||
-              /^(Reply from|Updated|Checked) /u.test(text),
+              /^(Reply from|Updated) /u.test(text),
             `${name}: ${text}`,
           ).toBe(true);
         }
@@ -583,53 +544,28 @@ describe('RecordSectionScreenView', () => {
     expect(sent).toHaveLength(6);
     expect(drawn).toHaveLength(5);
     expect(section().textContent).not.toContain('not_in_this_build');
-    // The note stands once, in the footers.
+    // The note stands once, at the foot.
     expect(within(section()).getAllByText(NEWER)).toHaveLength(1);
-    expect(within(screen.getByTestId('record.footers')).getByText(NEWER)).toBeDefined();
+    expect(screen.getByTestId('record.note').textContent).toBe(NEWER);
     // A section with every line known has no note.
     draw(fixture('recordDirected'));
     expect(screen.queryByText(NEWER)).toBeNull();
   });
 
-  it('under review hides the value', () => {
-    setViewport(...COMPACT);
-    // A held family: the notice where its lines stood, and the parts after it where they were.
-    draw(fixture('recordDirected'));
-    const before = idsIn(screen.getByTestId('record.topic-0')).filter(
-      (id) => id === 'record.topic-0-family-0' || id === 'record.topic-0-votes',
-    );
+  it('what is held is not drawn, and the parts after it keep their ids', () => {
     draw(fixture('recordFamilyUnderReview'));
-    const held = screen.getByTestId('record.topic-0-family-0');
-    expect(within(held).getByRole('status').textContent).toBe(UNDER_REVIEW);
-    expect(held.textContent).toBe(UNDER_REVIEW);
-    expect(held.textContent).not.toMatch(/\d/u);
-    expect(held.querySelectorAll(CONTROL)).toHaveLength(0);
-    expect(
-      idsIn(screen.getByTestId('record.topic-0')).filter(
-        (id) => id === 'record.topic-0-family-0' || id === 'record.topic-0-votes',
-      ),
-    ).toEqual(before);
-    // The topic after it is untouched.
+    expect(screen.queryByTestId('record.topic-0-family-0')).toBeNull();
+    expect(section().textContent).not.toContain(UNDER_REVIEW);
+    // The way to the topic's votes stays, and the topic after it is untouched.
+    expect(screen.getByTestId('record.topic-0-votes')).toBeTruthy();
     expect(screen.getByTestId('record.topic-1-family-0').textContent).toContain('Voted for 2 of 3');
 
-    // A held quote: neither its words nor its source, in the place the quote has.
+    // A held quote: neither its words nor its page.
     draw(fixture('recordOwnWords'));
-    const order = idsIn(screen.getByTestId('record.topic-0')).filter((id) =>
-      ['record.topic-0-family-0', 'record.topic-0-votes', 'record.topic-0-quote'].includes(id),
-    );
     expect(screen.getByTestId('record.topic-0-quote').textContent).toContain('We will keep');
     draw(fixture('recordQuoteUnderReview'));
-    const quote = screen.getByTestId('record.topic-0-quote');
-    expect(within(quote).getByRole('status').textContent).toBe(UNDER_REVIEW);
-    expect(quote.textContent).not.toContain('We will keep');
-    expect(quote.textContent).not.toContain('example.org');
-    expect(screen.queryByTestId('record.topic-0-quote-source')).toBeNull();
-    expect(quote.querySelectorAll('a[href^="http"]')).toHaveLength(0);
-    expect(
-      idsIn(screen.getByTestId('record.topic-0')).filter((id) =>
-        ['record.topic-0-family-0', 'record.topic-0-votes', 'record.topic-0-quote'].includes(id),
-      ),
-    ).toEqual(order);
+    expect(screen.queryByTestId('record.topic-0-quote')).toBeNull();
+    expect(section().textContent).not.toMatch(/We will keep|under review/i);
   });
 
   it('same section for everyone', () => {
@@ -684,11 +620,21 @@ describe('RecordSectionScreenView', () => {
 
   it('topic line: all or nothing', () => {
     setViewport(...COMPACT);
-    // Not live: no line, no footer of one, and no room kept for either.
-    draw(fixture('recordTopicLineNotLive'));
-    expect(idsIn(section()).filter((id) => id.includes('money-line'))).toEqual([]);
-    expect(section().textContent).not.toContain(LIMITS);
-    for (const name of ['recordTopicLineNames', 'recordTopicLineNone'] as const) {
+    // A line that names no committee is not drawn: no line, no footer of one, and no room kept.
+    for (const name of [
+      'recordTopicLineNotLive',
+      'recordTopicLineNone',
+      'recordTopicLineNoneUnchecked',
+      'recordTopicLineUnderReview',
+    ] as const) {
+      draw(fixture(name));
+      expect(
+        idsIn(section()).filter((id) => id.includes('money-line')),
+        name,
+      ).toEqual([]);
+      expect(section().textContent, name).not.toContain(LIMITS);
+    }
+    for (const name of ['recordTopicLineNames'] as const) {
       draw(fixture(name));
       const topic = screen.getByTestId('record.topic-0');
       const line = screen.getByTestId('record.topic-0-money-line');
@@ -710,17 +656,10 @@ describe('RecordSectionScreenView', () => {
       ).toBe(true);
       expect(within(section()).getAllByText(LIMITS), name).toHaveLength(1);
     }
-    // A line that names committees leads to those rows of Funding; a "none" line to the list.
+    // The line leads to those rows of Funding.
     draw(fixture('recordTopicLineNames'));
     expect(screen.getByTestId('record.topic-0-money-line').getAttribute('href')).toBe(
       '/c/dana-fixture/funding?cycle=2026&committees=fec%3AC00000001%2Cfec%3AC00000002',
-    );
-    expect(screen.getByTestId('record.topic-0-money-line-list').getAttribute('href')).toBe(
-      '/how-we-count#topic-topic-a',
-    );
-    draw(fixture('recordTopicLineNone'));
-    expect(screen.getByTestId('record.topic-0-money-line').getAttribute('href')).toBe(
-      '/how-we-count#topic-topic-a',
     );
   });
 
@@ -788,64 +727,6 @@ describe('RecordSectionScreenView', () => {
       );
       expect(tooFew.style.cssText, theme).toBe(category.style.cssText);
     }
-  });
-
-  it('report from a family', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
-    // On a family's lines: the claim helper and its one reason, so there is nothing to choose.
-    draw(fixture('recordReportClaim'));
-    settle();
-    const claim = screen.getByTestId(SHEET);
-    expect(
-      within(claim).getByText(
-        'To report one vote or one measure, use Report a problem on its row.',
-      ),
-    ).toBeDefined();
-    expect(within(claim).queryByRole('radiogroup')).toBeNull();
-    expect(within(claim).queryAllByRole('radio')).toHaveLength(0);
-
-    // On a quote: its two reasons, and none chosen.
-    draw(withData(fixture('recordOwnWords'), { report: reportFlowStates.reportOpenQuote }));
-    settle();
-    const quote = screen.getByTestId(SHEET);
-    const reasons = within(quote).getAllByRole('radio');
-    expect(reasons.map((reason) => reason.getAttribute('data-testid'))).toEqual([
-      `${SHEET}-reason-not_theirs`,
-      `${SHEET}-reason-newer_statement`,
-    ]);
-    expect(reasons.filter((reason) => reason.getAttribute('aria-checked') === 'true')).toEqual([]);
-
-    // A control opens the sheet for its own item.
-    const onOpen = vi.fn();
-    draw(
-      withData(fixture('recordOwnWords'), {
-        report: { ...reportFlowStates.reportIdleSignedIn, onOpen },
-      }),
-    );
-    expect(screen.queryByTestId(SHEET)).toBeNull();
-    fireEvent.click(screen.getByTestId('record.topic-0-family-0-report'));
-    expect(onOpen).toHaveBeenLastCalledWith(
-      expect.objectContaining({ targetType: 'claim', subject: TOPIC_A.name }),
-    );
-    fireEvent.click(screen.getByTestId('record.topic-0-quote-report'));
-    expect(onOpen).toHaveBeenLastCalledWith(
-      expect.objectContaining({ targetType: 'person_quote', subject: TOPIC_A.name }),
-    );
-
-    // With no session each control is a link to the correction form, and there is no sheet.
-    draw(withData(fixture('recordOwnWords'), { report: reportFlowStates.reportLoggedOut }));
-    settle();
-    expect(screen.queryByTestId(SHEET)).toBeNull();
-    const controls = idsIn(section()).filter((id) => id.endsWith('-report'));
-    expect(controls.length).toBeGreaterThanOrEqual(3);
-    for (const id of controls) {
-      const control = screen.getByTestId(id);
-      expect(control.getAttribute('role'), id).toBe('link');
-      expect(control.getAttribute('href'), id).toBe(reportFlowStates.reportLoggedOut.supportHref);
-      expect(control.textContent, id).toBe(REPORT_FORM);
-    }
-    expect(within(section()).queryByRole('button', { name: REPORT })).toBeNull();
   });
 
   it("owner's reply", () => {
@@ -931,10 +812,10 @@ describe('RecordSectionScreenView', () => {
     expect(second.textContent).toContain('Fixture program A needs a second look.');
     expect(follows(first, second)).toBe(true);
     expect(screen.queryByTestId(`${HISTORY}-2`)).toBeNull();
-    // Each has its own source and report control, and none opens a further history.
+    // Each has its own page, and none opens a further history or asks for a report.
     for (const index of [0, 1]) {
       expect(screen.getByTestId(`${HISTORY}-${String(index)}-source`)).toBeDefined();
-      expect(screen.getByTestId(`${HISTORY}-${String(index)}-report`).textContent).toBe(REPORT);
+      expect(screen.queryByTestId(`${HISTORY}-${String(index)}-report`)).toBeNull();
       expect(screen.queryByTestId(`${HISTORY}-${String(index)}-history`)).toBeNull();
     }
     // The topic's own quote opens the history for its topic.
@@ -945,32 +826,6 @@ describe('RecordSectionScreenView', () => {
     expect(screen.queryByTestId(HISTORY)).toBeNull();
     fireEvent.click(screen.getByTestId('record.topic-0-quote-history'));
     expect(onOpen).toHaveBeenCalledWith(TOPIC_A.issueId);
-  });
-
-  it('unchecked detail', () => {
-    vi.useFakeTimers();
-    for (const viewport of [COMPACT, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      draw(fixture('recordTopicLineUncheckedOpen'));
-      const detail = 'record.topic-0-money-line-detail';
-      expect(screen.queryByTestId(detail)).toBeNull();
-      expect(section().textContent).not.toContain('Fixture Committee A PAC');
-      fireEvent.click(screen.getByTestId('record.topic-0-money-line'));
-      settle();
-      const overlay = screen.getByTestId(detail);
-      expect(screen.getByRole('dialog', { name: 'Could not be checked yet' })).toBe(overlay);
-      for (const committee of [
-        'Fixture Committee A PAC',
-        'Fixture Committee B Fund',
-        'Fixture Committee C Action Fund',
-        'Fixture Committee D Fund',
-      ]) {
-        expect(within(overlay).getByText(committee).closest(CONTROL)).toBeNull();
-      }
-      expect(screen.getByTestId('record.topic-0-money-line-detail-list').getAttribute('href')).toBe(
-        '/how-we-count#topic-topic-a',
-      );
-    }
   });
 
   it('stale writes are disabled', () => {
@@ -993,15 +848,10 @@ describe('RecordSectionScreenView', () => {
       stale: true,
     };
     const onOpen = vi.fn();
-    draw(withData(stale, { report: { ...reportFlowStates.reportIdleSignedIn, onOpen } }));
-    const writes = idsIn(section()).filter((id) => /-(report|reply-edit)$/u.test(id));
-    expect(writes).toEqual([
-      'record.topic-0-family-0-report',
-      'record.topic-0-quote-report',
-      'record.topic-0-reply-edit',
-      'record.topic-1-family-0-report',
-      'record.topic-1-reply-edit',
-    ]);
+    if (owner.data.reply === null) throw new Error('the owner fixture has no editor');
+    draw(withData(stale, { reply: { ...owner.data.reply, onOpen } }));
+    const writes = idsIn(section()).filter((id) => /-reply-edit$/u.test(id));
+    expect(writes).toEqual(['record.topic-0-reply-edit', 'record.topic-1-reply-edit']);
     for (const id of writes) {
       const control = screen.getByTestId(id);
       expect(control.textContent, id).toBe(OFFLINE);
@@ -1010,21 +860,13 @@ describe('RecordSectionScreenView', () => {
       fireEvent.click(control);
     }
     expect(onOpen).not.toHaveBeenCalled();
-    // Reading stays: the votes link, the method link and the quote's source still lead on.
+    // Reading stays: the votes link and the quote's page still lead on.
     expect(screen.getByTestId('record.topic-0-votes').getAttribute('href')).toBe(
       '/c/dana-fixture/record/topic-a',
     );
-    expect(screen.getByTestId('record.method-link').getAttribute('aria-disabled')).not.toBe('true');
-    // The plain stale fixture: its report controls read the same.
-    draw(fixture('recordStale'));
-    const controls = idsIn(section()).filter((id) => id.endsWith('-report'));
-    expect(controls.length).toBeGreaterThanOrEqual(2);
-    for (const id of controls) {
-      expect(screen.getByTestId(id).textContent, id).toBe(OFFLINE);
-    }
-    // Fresh, the same controls can be used.
-    draw(fixture('recordDirected'));
-    expect(screen.getByTestId('record.topic-0-family-0-report').textContent).toBe(REPORT);
+    expect(screen.getByTestId('record.topic-0-quote-source').getAttribute('href')).toMatch(
+      /^https:/u,
+    );
   });
 
   it('text scale and long phrases', () => {
@@ -1048,8 +890,6 @@ describe('RecordSectionScreenView', () => {
     }
     // The long topic name is its heading in full.
     expect(within(section()).getByRole('heading', { level: 3 }).textContent).toHaveLength(120);
-    // The fixed footers are part of every record that has them.
-    expect(FOOTERS).toHaveLength(2);
   });
 
   it('the lens shows only my topics', () => {
@@ -1072,10 +912,6 @@ describe('RecordSectionScreenView', () => {
         expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(topic.topicName);
       }
     });
-    // The lens hides topics and nothing else: the as-of line and the footers stand.
-    expect(screen.getByTestId('record.as-of')).toBeDefined();
-    expect(screen.getByTestId('record.footers')).toBeDefined();
-
     // "All topics" lists every topic of the record, in the order sent.
     const all = readyOf(fixture('recordLensAll'));
     draw(all);
@@ -1139,12 +975,7 @@ describe('RecordSectionScreenView', () => {
     const [signed, vetoed] = rows.map((row) => words(row)[0]);
     expect(signed?.style.cssText).toBe(vetoed?.style.cssText);
     expect(block.querySelectorAll('svg:not([aria-hidden="true"] svg)')).toHaveLength(0);
-    // Each act carries the report control on its own target.
-    executive.latest.forEach((_row, n) => {
-      expect(screen.getByTestId(`record.executive-row-${String(n)}-report`).textContent).toBe(
-        'Report a problem',
-      );
-    });
+    expect(within(block).queryByRole('button')).toBeNull();
     // The way to the whole list carries the count the server sent.
     const all = screen.getByTestId('record.executive-all');
     expect(all.textContent).toContain('See all 548 actions');
@@ -1178,9 +1009,7 @@ describe('RecordSectionScreenView', () => {
     expect(words(attendance).map((node) => node.textContent)).toEqual([
       'Voted on 1,182 of 1,190 roll calls held from Monday, January 13, 2025 to Friday, October 30, 2026.',
       '6 absences were excused.',
-      'legislature.example.org',
       'Voted on 1,001 of 1,044 roll calls held from Monday, January 9, 2023 to Friday, December 20, 2024.',
-      'legislature.example.org',
     ]);
     expect(attendance.textContent).not.toContain('%');
     expect(
@@ -1199,14 +1028,8 @@ describe('RecordSectionScreenView', () => {
       'Co-chair, Fixture Subcommittee on Rail.',
     ]);
     expect(service.committees).toHaveLength(3);
-    // Each seat carries the report control on its own target.
-    service.committees.forEach((_seat, n) => {
-      expect(
-        screen.getByTestId(`record.body-0-committees-seat-${String(n)}-report`).textContent,
-      ).toBe('Report a problem');
-    });
-    // Both stand in the body's own group, after its as-of line and before the first topic.
-    expect(follows(screen.getByTestId('record.as-of'), attendance)).toBe(true);
+    expect(within(committees).queryAllByRole('link')).toHaveLength(0);
+    // Both stand in the body's own group, before the first topic.
     expect(follows(committees, screen.getByTestId('record.topic-0'))).toBe(true);
 
     // Each family shows alone where only it was sent.
@@ -1223,16 +1046,15 @@ describe('RecordSectionScreenView', () => {
     expect(section().textContent).not.toContain('Committees');
   });
 
-  it('documents are listed as themselves, and reported from their row', () => {
+  it('documents are listed as themselves, and a held one is left out', () => {
     setViewport(...COMPACT);
     vi.useFakeTimers();
-    const onOpen = vi.fn<RecordSectionData['report']['onOpen']>();
     const vm = readyOf(fixture('recordDocuments'));
     const documents = vm.data.documents;
     if (documents === null) {
       throw new Error('the fixture holds documents');
     }
-    draw(withData(vm, { report: { ...reportFlowStates.reportIdleSignedIn, onOpen } }));
+    draw(vm);
     const block = within(section()).getByRole('group', { name: 'Disclosures and ethics records' });
     expect(block).toBe(screen.getByTestId('record.documents'));
     // The disclosures, then the ethics documents, each family in the order sent.
@@ -1252,35 +1074,13 @@ describe('RecordSectionScreenView', () => {
     // Nothing counts, rates or marks them.
     expect(block.textContent).not.toMatch(/\b3 (documents|records)\b|violation|cleared/i);
     expect(block.querySelectorAll('svg:not(a svg)')).toHaveLength(0);
-    // Report a problem opens the sheet for that document.
-    fireEvent.click(screen.getByTestId('record.document-2-report'));
-    expect(onOpen.mock.calls).toEqual([[{ ...sent[2]?.reportTarget, subject: sent[2]?.title }]]);
+    expect(within(block).queryByRole('button')).toBeNull();
 
-    // A held document keeps its title and shows the notice in place of its words and its link.
-    const held = readyOf(fixture('recordDocumentHeld'));
-    draw(held);
-    const heldRow = screen.getByTestId('record.document-2');
-    expect(words(heldRow)[0]?.textContent).toBe(sent[2]?.title);
-    expect(
-      screen.getByTestId('record.document-2-under-review').querySelector('[role="status"]')
-        ?.textContent,
-    ).toBe(UNDER_REVIEW);
-    expect(heldRow.textContent).not.toContain(sent[2]?.quote);
-    expect(screen.queryByTestId('record.document-2-open')).toBeNull();
-    expect(screen.queryByTestId('record.document-2-report')).toBeNull();
+    draw(fixture('recordDocumentHeld'));
+    expect(screen.queryByTestId('record.document-2')).toBeNull();
+    expect(section().textContent).not.toMatch(/under review/i);
     // The documents around it stand as they were.
     expect(screen.getByTestId('record.document-0-open')).toBeDefined();
-
-    // While the answer is stale the control is shown and cannot be used.
-    draw({ ...vm, stale: true });
-    const offline = screen.getByTestId('record.document-2-report');
-    expect(offline.textContent).toBe(OFFLINE);
-    expect(
-      offline.getAttribute('aria-disabled') ?? offline.getAttribute('disabled'),
-    ).not.toBeNull();
-    // A reader with no session gets the correction form's link.
-    draw(withData(vm, { report: reportFlowStates.reportLoggedOut }));
-    expect(screen.getByTestId('record.document-2-report').textContent).toBe(REPORT_FORM);
   });
 
   it('a line of the depth parts this build has no words for is left out and counted', () => {
@@ -1310,7 +1110,7 @@ describe('RecordSectionScreenView', () => {
       'Member, Fixture Committee on Transportation.',
       'Co-chair, Fixture Subcommittee on Rail.',
     ]);
-    expect(within(screen.getByTestId('record.footers')).getByText(NEWER)).toBeDefined();
+    expect(screen.getByTestId('record.note').textContent).toBe(NEWER);
   });
 
   it('the newest votes stand after the topics, with a rule between two and the way to all of them', () => {
@@ -1348,14 +1148,26 @@ describe('RecordSectionScreenView', () => {
   });
 
   it('the newest votes while they load, and when they fail', () => {
-    draw(fixture('recordVotesLoading'));
+    const loading = readyOf(fixture('recordVotesLoading'));
+    // A line this app has no words for puts the note at the foot, under the votes.
+    const noted = (vm: RecordSectionModel): ReadyModel =>
+      withRecord(vm, (record) => ({
+        ...record,
+        bodies: record.bodies.map((each) => ({
+          ...each,
+          lines: [
+            { template: 'record.newer', values: {} } as unknown as (typeof each.lines)[number],
+          ],
+        })),
+      }));
+    draw(noted(loading));
     expect(screen.getByTestId('record.all-votes-loading').getAttribute('aria-busy')).toBe('true');
     // Nothing stands under them yet that they would push down.
-    expect(screen.queryByTestId('record.footers')).toBeNull();
-    const vm = readyOf(fixture('recordVotesFailed'));
+    expect(screen.queryByTestId('record.note')).toBeNull();
+    const vm = noted(fixture('recordVotesFailed'));
     const onRetry = vi.fn<() => void>();
     draw(withData(vm, { votes: { status: 'failed', code: 'internal', onRetry } }));
-    expect(screen.getByTestId('record.footers')).toBeTruthy();
+    expect(screen.getByTestId('record.note')).toBeTruthy();
     fireEvent.click(screen.getByTestId('record.all-votes-retry'));
     expect(onRetry).toHaveBeenCalledTimes(1);
     draw(withData(vm, { votes: { status: 'failed', code: null, onRetry } }));

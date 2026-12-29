@@ -4,12 +4,10 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { ShareMenuViewModel } from '../data/share';
 
-import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
 import { publicPageVisitor } from './public-page-states';
 import {
   DANA,
   FIXTURE_AS_OF,
-  FOOTERS,
   FX_LOCAL_BODY,
   ROBIN,
   SENATE,
@@ -30,12 +28,6 @@ import type {
 } from './record-issue.types';
 import { fundingTopicHref } from './record-section.build';
 import { recordDirected, recordPriorOffice } from './record-section.fixtures';
-import {
-  reportIdleSignedIn,
-  reportLoggedOut,
-  reportMeasureRecentlyReviewed,
-  reportOpenLabel,
-} from './report-flow-states';
 import { dayBefore, provisionQuote, voteRow } from './vote-fixture-builders';
 
 // SCR-c-slug-record-issue's states: Dana Fixture's receipts on topic A in the invented senate of ZZ.
@@ -93,7 +85,6 @@ function paged(items: readonly RecordVoteRow[], status: Paged['status'] = 'end')
 const SECTION: RecordIssueReadyData['section'] = {
   personName: DANA.name,
   fundingHref: (input) => fundingTopicHref(DANA.slug, input),
-  topicListHref,
   quoteHistory: {
     issueId: null,
     quotes: { items: [], status: 'loading', onEndReached: noop, onRetryMore: noop },
@@ -101,11 +92,7 @@ const SECTION: RecordIssueReadyData['section'] = {
     onClose: noop,
   },
   reply: null,
-  report: reportIdleSignedIn,
   share: { onShare: noop },
-  onOpenLink: noop,
-  methodHref: RECORD_METHOD_HREF,
-  coverageHref: RECORD_COVERAGE_HREF,
 };
 
 const READY: RecordIssueReadyData = {
@@ -123,7 +110,6 @@ const READY: RecordIssueReadyData = {
   group: 'votes',
   onSelectGroup: noop,
   votes: paged(DIRECTED_ROWS),
-  footers: FOOTERS,
   measureHref: (slug) => '/measures/' + slug,
   section: SECTION,
   shareMenu: SHARE_MENU_CLOSED,
@@ -344,9 +330,8 @@ export const recordIssueMoreFailed: RecordIssueViewModel = ready({
 
 export const recordIssueNotFound: RecordIssueViewModel = { status: 'notFound' };
 
-// The web with no session: the public footer, and "Report a problem" is the correction form's link.
+// The web with no session: the public footer.
 export const recordIssueLoggedOut: RecordIssueViewModel = ready({
-  section: { ...SECTION, report: reportLoggedOut },
   publicPage: publicPageVisitor,
 });
 
@@ -365,16 +350,6 @@ export const recordIssueVoteFocused: RecordIssueViewModel = ready({
   focus: { param: 'vote', value: DIRECTED_ROWS[3]?.rollCallKey ?? '' },
 });
 
-// The report sheet open on a measure's label.
-export const recordIssueReportLabel: RecordIssueViewModel = ready({
-  section: { ...SECTION, report: reportOpenLabel },
-});
-
-// The measure was reviewed in the last 30 days: the sheet's error notice.
-export const recordIssueRecentlyReviewed: RecordIssueViewModel = ready({
-  section: { ...SECTION, report: reportMeasureRecentlyReviewed },
-});
-
 const PRIOR = recordPriorOffice.data.record;
 const PRIOR_BODIES = issueBodies(PRIOR);
 const PRIOR_TOPIC = topicOf(PRIOR, TOPIC_A.issueId);
@@ -385,7 +360,6 @@ export const recordIssueTwoBodies = ready({
   bodies: PRIOR_BODIES,
   bodyKey: initialBody(PRIOR_BODIES, null),
   votes: paged(DIRECTED_ROWS.slice(0, 3)),
-  footers: PRIOR.footers,
 });
 
 const COUNCIL = { key: FX_LOCAL_BODY, name: 'Fixture City Council', scope: 'ZZ' };
@@ -467,7 +441,6 @@ export const recordIssueLocal = ready({
   topic: LOCAL_TOPIC,
   bodies: issueBodies(LOCAL),
   bodyKey: null,
-  footers: LOCAL.footers,
   votes: paged([
     localVote({
       vote: '1003',

@@ -18,8 +18,6 @@ export type TrackBodyShape = {
   relation: 'current' | 'prior_office';
   years: { from: number; to: number };
   votesCast: number | null;
-  /** True where some of the votes are on file and not all; absent from an older server. */
-  incomplete?: boolean;
 };
 
 export type TrackRecordShape = {
@@ -39,47 +37,40 @@ function placeAndYears(body: TrackBodyShape, t: TrackRecordT): string {
 }
 
 /**
- * Votes cast: the first body sent leads with its number and every other is a line of its own. Votes
- * of two bodies are never added.
+ * Votes cast: the first body with a count leads with its number and every other is a line of its own.
+ * Votes of two bodies are never added, and one with no count is not named. Null with no count at all.
  */
 function votesOf(
   bodies: readonly TrackBodyShape[],
   t: TrackRecordT,
   ctx: PresentCtx,
-): TrackRecordHalf {
-  const [lead, ...others] = bodies;
-  const label = t('record:ui.track.votes');
+): TrackRecordHalf | null {
+  const [lead, ...others] = bodies.flatMap((body) =>
+    body.votesCast === null ? [] : [{ count: body.votesCast, place: placeAndYears(body, t) }],
+  );
   if (lead === undefined) {
-    return { label, figure: null, lines: [] };
+    return null;
   }
   return {
-    label,
-    figure: lead.votesCast === null ? null : formatNumber(lead.votesCast, ctx.locale),
-    ...(lead.incomplete === true ? { missing: t('record:ui.track.notComplete') } : {}),
+    label: t('record:ui.track.votes'),
+    figure: formatNumber(lead.count, ctx.locale),
     lines: [
-      placeAndYears(lead, t),
-      ...others.map((body) => {
-        const place = placeAndYears(body, t);
-        return body.votesCast === null
-          ? body.incomplete === true
-            ? t('record:ui.track.otherNotComplete', { place })
-            : t('record:ui.track.otherNotKnown', { place })
-          : t('record:ui.track.otherVotes', { count: body.votesCast, place });
-      }),
+      lead.place,
+      ...others.map(({ count, place }) => t('record:ui.track.otherVotes', { count, place })),
     ],
   };
 }
 
-/** The money of the one period sent, by its own label: a state's total is not "raised". */
+/** The money of the one period sent, by its own label: a state's total is not "raised"; null without one. */
 function moneyOf(
   funding: TrackRecordFunding,
   t: TrackRecordT,
   ctx: PresentCtx,
   form: TrackRecordProps['form'],
-): TrackRecordHalf {
+): TrackRecordHalf | null {
   const { period } = funding;
   if (period === null) {
-    return { label: t('record:ui.track.money'), figure: null, lines: [] };
+    return null;
   }
   const { through, smallDonorShareBp, giftCount, averageGiftCents } = period;
   return {
@@ -115,7 +106,7 @@ function moneyOf(
   };
 }
 
-/** A person's track record, by one rule for everyone; null when neither half is shown to anyone. */
+/** A person's track record, by one rule for everyone; null when neither half says a figure. */
 export function presentTrackRecord(
   record: TrackRecordShape,
   name: string,
@@ -123,13 +114,15 @@ export function presentTrackRecord(
   ctx: PresentCtx,
   bind: { form: TrackRecordProps['form']; testID: string },
 ): TrackRecordProps | null {
-  if (record.votes === null && record.funding === null) {
+  const votes = record.votes === null ? null : votesOf(record.votes.bodies, t, ctx);
+  const money = record.funding === null ? null : moneyOf(record.funding, t, ctx, bind.form);
+  if (votes === null && money === null) {
     return null;
   }
   return {
     label: t('record:ui.track.label', { name }),
-    votes: record.votes === null ? null : votesOf(record.votes.bodies, t, ctx),
-    money: record.funding === null ? null : moneyOf(record.funding, t, ctx, bind.form),
+    votes,
+    money,
     form: bind.form,
     testID: bind.testID,
   };

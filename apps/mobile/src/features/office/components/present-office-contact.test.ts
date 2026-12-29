@@ -33,7 +33,7 @@ function blockOf(
   over: Partial<OfficeReadyData['office']> = {},
 ): ContactBlock {
   const office = { ...TOWN, ...over, contactPoints: points.map((p) => ({ ...POINT, ...p })) };
-  const block = presentContact({ office, contact: officeContactOf(office, ctx.now) }, t, ctx);
+  const block = presentContact({ office, contact: officeContactOf(office) }, t);
   if (block === null) throw new Error('expected a block');
   return block;
 }
@@ -49,8 +49,8 @@ function rowOf(
 
 describe('the contact block of an office in words', () => {
   it('is none without a contact, and holds no row where nothing is known', () => {
-    expect(presentContact(dataOf(fixtures.officeReady), t, ctx)).toBeNull();
-    expect(blockOf([])).toEqual({ rows: [], first: [], source: null });
+    expect(presentContact(dataOf(fixtures.officeReady), t)).toBeNull();
+    expect(blockOf([])).toEqual({ rows: [], first: [] });
   });
 
   it('puts a way to call first, then to write, to look up, to visit, the hours, the meetings', () => {
@@ -237,33 +237,14 @@ describe('the contact block of an office in words', () => {
     });
   });
 
-  it('says in words that a value read over a year ago may have changed', () => {
-    expect(rowOf({ checkedOn: '2025-12-24' }).note).toBeNull();
-    expect(rowOf({ checkedOn: '2025-12-23' }).note).toBe('May be out of date.');
-  });
-
-  it('names the source once where it is the same for all, and on each row where it is not', () => {
-    const same = blockOf([{}, { value: '(336) 555-7001' }]);
-    expect(same.source).toEqual({
-      text: 'All from wrentown.example. Checked Dec 20.',
-      url: POINT.sourceUrl,
-    });
-    expect(same.rows.map(({ source }) => source)).toEqual([null, null]);
-    for (const other of [
-      { value: '(336) 555-7001', checkedOn: '2026-12-01' },
-      { value: '(336) 555-7001', sourceUrl: 'https://www.wrentown.example/clerk' },
-    ]) {
-      const mixed = blockOf([{}, other]);
-      expect(mixed.source).toBeNull();
-      expect(mixed.rows.every(({ source }) => source !== null)).toBe(true);
+  it('says the contact and whose it is, and nothing of where or when it was read', () => {
+    for (const checkedOn of ['2026-12-20', '2025-12-23']) {
+      const row = rowOf({ checkedOn });
+      expect(Object.keys(row).sort()).toEqual(
+        ['action', 'dialled', 'id', 'key', 'lines', 'title', 'whose'].sort(),
+      );
+      expect(JSON.stringify(row)).not.toMatch(/checked|out of date|wrentown\.example/iu);
     }
-    expect(rowOf({}).source).toEqual({
-      text: 'wrentown.example. Checked Dec 20.',
-      url: POINT.sourceUrl,
-    });
-    expect(rowOf({ checkedOn: '2025-12-31' }).source?.text).toBe(
-      'wrentown.example. Checked Dec 31, 2025.',
-    );
   });
 
   it("holds the government's contact page once", () => {
@@ -276,7 +257,6 @@ describe('the contact block of an office in words', () => {
         lines: ['wrentown.example'],
         whose: 'The whole town government',
         action: { name: 'Open Contact the town, wrentown.example, opens in your browser' },
-        source: null,
       },
     ]);
     const page = { kind: 'contact_page' as const };

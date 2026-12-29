@@ -7,7 +7,7 @@ import type { OfficeBlockId } from './present-office';
 const SETTLE_MS = 1000;
 
 /** The blocks that answer an address, the first one the page has. */
-const BLOCKS: Readonly<Record<OfficeSectionAddress, readonly OfficeBlockId[]>> = {
+export const SECTION_BLOCKS: Readonly<Record<OfficeSectionAddress, readonly OfficeBlockId[]>> = {
   // While the last vote has no result, its ballot is what the page has of it, above older results.
   // An office won by electoral votes has its results, state by state, in how it is won.
   results: ['lastBallot', 'results', 'electoral'],
@@ -40,7 +40,7 @@ export function useSectionLanding(
   }, []);
   const onPlaced = useCallback((): void => {
     if (waiting.current === null) return;
-    if (!BLOCKS[waiting.current].some((id) => land(id, !landed.current))) return;
+    if (!SECTION_BLOCKS[waiting.current].some((id) => land(id, !landed.current))) return;
     landed.current = true;
     timer.current ??= setTimeout(onTaken, SETTLE_MS);
   }, [land, onTaken]);

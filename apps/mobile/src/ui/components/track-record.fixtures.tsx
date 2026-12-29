@@ -17,11 +17,6 @@ const MONEY = {
   figure: '$4,123,456',
   lines: ['Federal, 2025-26', 'Reports through Wednesday, September 30, 2026'],
 };
-const NOT_KNOWN = {
-  votes: { label: 'Recorded votes', figure: null, lines: [] },
-  money: { label: 'Campaign money', figure: null, lines: [] },
-};
-
 export const STATES = {
   card: {
     label: 'Track record of Dana Fixture',
@@ -43,32 +38,7 @@ export const STATES = {
     form: 'row',
     testID: 'gallery.track-record-row',
   },
-  notKnown: {
-    label: 'Track record of Lee Fixture',
-    ...NOT_KNOWN,
-    form: 'row',
-    testID: 'gallery.track-record-not-known',
-  },
-  notKnownCard: {
-    label: 'Track record of Lee Fixture',
-    ...NOT_KNOWN,
-    form: 'card',
-    testID: 'gallery.track-record-not-known-card',
-  },
-  // Some of the votes are on file, not all.
-  notComplete: {
-    label: 'Track record of Lee Fixture',
-    votes: {
-      label: 'Recorded votes',
-      figure: null,
-      missing: 'not complete',
-      lines: ['Fixture House of Representatives, 2023 to 2026'],
-    },
-    money: NOT_KNOWN.money,
-    form: 'card',
-    testID: 'gallery.track-record-not-complete',
-  },
-  // Funding is off for everyone: the votes stand alone.
+  // No amount is on file, or Funding is off for everyone: the votes stand alone.
   votesOnly: {
     label: 'Track record of Dana Fixture',
     votes: VOTES,

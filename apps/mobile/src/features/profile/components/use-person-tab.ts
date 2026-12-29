@@ -40,7 +40,8 @@ export function usePersonTab(data: PersonReadyData, stale: boolean): PersonTabSt
   const choice = chosen !== null && chosen.of === id ? chosen : null;
   const own = choice?.tab ?? null;
   // The filings are in the page's own answer, so nothing of theirs can fail.
-  const opening = nothing === id ? 'filings' : openingTab(data);
+  const opening =
+    nothing === id && personTabsOf(data).includes('filings') ? 'filings' : openingTab(data);
   const answered =
     (data.posts !== null || data.onRetryPosts !== null) &&
     !(opening === 'filings' && data.seatPending);

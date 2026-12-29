@@ -633,7 +633,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await test.step('the slash key finds search', async () => {
       const { officeWithDeadline } = seedFacts();
       await page.goto(`/office/${officeWithDeadline}`);
-      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.getByTestId(office.now)).toBeVisible();
       const searchFocused = (): Promise<boolean> => focusIsIn(page, explore.searchField);
       await blurFocus(page);
       await page.keyboard.press('/');

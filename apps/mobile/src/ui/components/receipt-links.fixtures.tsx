@@ -9,21 +9,18 @@ const open = (): void => undefined;
 const COMMITTEE_PAGE = {
   id: '0',
   label: 'Fixture Committee A PAC on fec.gov.',
-  host: 'www.fec.gov',
   url: 'https://www.fec.gov/data/committee/C00000001/',
 };
 const REPORT = {
   id: '0',
   label:
     "Fixture Committee A PAC's October quarterly report, Wednesday, July 1, 2026 to Wednesday, September 30, 2026, on the FEC's site. Its Schedule B lists every contribution the committee made, and every earmarked contribution it passed on, in that period, not only these.",
-  host: 'docquery.fec.gov',
   url: 'https://docquery.fec.gov/cgi-bin/forms/C00000001/1000001/',
 };
 const DISBURSEMENTS = {
   id: '1',
   label:
     "All of Fixture Committee A PAC's itemized disbursements for 2025-26 on fec.gov. The table can't be opened on one recipient, and may not yet include reports filed after Wednesday, September 30, 2026.",
-  host: 'www.fec.gov',
   url: 'https://www.fec.gov/data/disbursements/?committee_id=C00000001&two_year_transaction_period=2026',
 };
 
@@ -54,7 +51,6 @@ export const STATES = {
       {
         id: '0',
         label: 'The report as filed with the Fixture Disclosure Commission.',
-        host: 'disclosure.example.org',
         url: 'https://disclosure.example.org/search',
       },
     ],

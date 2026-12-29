@@ -45,6 +45,7 @@ import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
 import { ElectionOfficeRow } from '@/ui/components/election-office-row';
+import { OfficialLink } from '@/ui/components/official-link';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
@@ -144,12 +145,10 @@ import { Prose } from '@/ui/components/prose';
 import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
-import { RecordReportSheet } from '@/ui/components/record-report-sheet';
 import { RecordSection } from '@/ui/components/record-section';
 import { RecordSummary } from '@/ui/components/record-summary';
 import { RecordTopic } from '@/ui/components/record-topic';
 import { RecordCoverage } from '@/ui/components/record-coverage';
-import { RecordFooters } from '@/ui/components/record-footers';
 import { RecordPointer } from '@/ui/components/record-pointer';
 import { CompositionLine } from '@/ui/components/composition-line';
 import { PageDots } from '@/ui/components/page-dots';
@@ -196,8 +195,6 @@ import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
 import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
-import { WinPath } from '@/ui/components/win-path';
-import type { WinPathProps } from '@/ui/components/win-path';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -252,7 +249,6 @@ import type {
   RadioGroupProps,
   ReplyEditorProps,
   RadioProps,
-  RecordReportSheetProps,
   ReportSheetProps,
   RightColumnProps,
   SearchFieldProps,
@@ -308,6 +304,7 @@ import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
+import * as officialLinkFixtures from '@/ui/components/official-link.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -402,12 +399,10 @@ import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
-import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
-import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
 import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
 import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
@@ -453,7 +448,6 @@ import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
 import { ZipField } from '@/ui/components/zip-field';
 import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
-import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -794,25 +788,6 @@ function FieldProofSheetSpecimen({
         }
       />
     </>
-  );
-}
-
-/** One state of C-WinPath in a column as wide as a feed's, holding the part that is open. */
-function WinPathSpecimen({ fixture }: { fixture: WinPathProps }): JSX.Element {
-  const [open, setOpen] = useState(fixture.parts.find((part) => part.open)?.key ?? null);
-  return (
-    <View style={FEED_COLUMN}>
-      <WinPath
-        {...fixture}
-        parts={fixture.parts.map((part) => ({
-          ...part,
-          open: part.key === open,
-          onToggle: () => {
-            setOpen((held) => (held === part.key ? null : part.key));
-          },
-        }))}
-      />
-    </View>
   );
 }
 
@@ -2319,50 +2294,6 @@ function ReplyEditorSpecimen({
 }
 
 /**
- * One state of C-RecordReportSheet: the button that opens it, and the sheet, closed until then. The
- * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
- * nothing is sent, and closing the sheet puts the state's values back.
- */
-function RecordReportSheetSpecimen({
-  state,
-  fixture,
-}: {
-  state: string;
-  fixture: RecordReportSheetProps;
-}): JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(fixture.reason);
-  const [source, setSource] = useState(fixture.source.value);
-  const [note, setNote] = useState(fixture.note.value);
-  return (
-    <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-record-report-sheet-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <RecordReportSheet
-        {...fixture}
-        open={open}
-        onClose={() => {
-          setOpen(false);
-          setReason(fixture.reason);
-          setSource(fixture.source.value);
-          setNote(fixture.note.value);
-        }}
-        reason={reason}
-        onReasonChange={setReason}
-        source={{ ...fixture.source, value: source, onChange: setSource }}
-        note={{ ...fixture.note, value: note, onChange: setNote }}
-      />
-    </>
-  );
-}
-
-/**
  * One state of C-ReportSheet: the button that opens it, and the sheet, closed until then. The
  * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
  * nothing is sent, and closing the sheet puts the state's values back.
@@ -2813,9 +2744,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
   section('C-MeterInputs', 'meter-inputs', 'wide', MeterInputs, meterInputsFixtures),
-  fixtureSection<WinPathProps>('C-WinPath', 'win-path', 'full', winPathFixtures, (fixture) => (
-    <WinPathSpecimen fixture={fixture} />
-  )),
   fixtureSection<PositionSummaryProps>(
     'C-PositionSummary',
     'position-summary',
@@ -3080,6 +3008,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     ElectionOfficeRow,
     electionOfficeRowFixtures,
   ),
+  section('C-OfficialLink', 'official-link', 'narrow', OfficialLink, officialLinkFixtures),
   section('C-EligibilityRow', 'eligibility-row', 'wide', EligibilityRow, eligibilityRowFixtures),
   section(
     'C-PetitionTracker',
@@ -3193,13 +3122,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     basisSheetFixtures,
     (fixture, state) => <BasisSheetSpecimen state={state} fixture={fixture} />,
   ),
-  fixtureSection<RecordReportSheetProps>(
-    'C-RecordReportSheet',
-    'record-report-sheet',
-    'wide',
-    recordReportSheetFixtures,
-    (fixture, state) => <RecordReportSheetSpecimen state={state} fixture={fixture} />,
-  ),
   section('C-LabelChangeRow', 'label-change-row', 'wide', LabelChangeRow, labelChangeRowFixtures),
   section('C-MethodSection', 'method-section', 'full', MethodSection, methodSectionFixtures),
   section('C-MethodTable', 'method-table', 'full', MethodTable, methodTableFixtures),
@@ -3231,7 +3153,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     CompositionLine,
     compositionLineFixtures,
   ),
-  section('C-RecordFooters', 'record-footers', 'wide', RecordFooters, recordFootersFixtures),
   section('C-RecordCoverage', 'record-coverage', 'wide', RecordCoverage, recordCoverageFixtures),
   section('C-TopicMoneyLine', 'topic-money-line', 'wide', TopicMoneyLine, topicMoneyLineFixtures),
   fixtureSection<ReplyEditorProps>(

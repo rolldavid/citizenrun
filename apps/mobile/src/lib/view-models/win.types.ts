@@ -70,12 +70,10 @@ export type WinFacts = {
   holderRecord: readonly WinRecordTopic[] | null;
 };
 
-/** The card line: the API's line and the sources of its money and record clauses. */
+/** The card line: the API's line without the holder's money and record. */
 export type WinLineView = {
-  line: OfficeWinLine;
+  line: OfficeWinLine & { money: null; record: null };
   seats: number;
-  /** The money and record clauses' sources, for a canvas's sources sheet. */
-  sources: readonly WinSource[];
 };
 
 /** One of the viewer's issues, as their picks hold it. */

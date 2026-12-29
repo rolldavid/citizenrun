@@ -4,14 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Paged } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
-import { links } from '@/platform/links';
 
 import { usePersonBySlugQuery } from '../data/person';
 import { usePersonRecordQuery } from '../data/person-record';
 import { useRecordLinkShare } from '../data/share';
 import { usePersonRecordVotesPages } from '../data/votes';
 
-import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
 import { answeredNotFound, recordShownFor } from './person-record.build';
 import {
   initialBody,
@@ -26,7 +24,6 @@ import type { RecordIssueBody, RecordIssueViewModel } from './record-issue.types
 import { fundingTopicHref } from './record-section.build';
 import type { ItemFocus, ReceiptShare } from './shared.types';
 import { useQuoteHistory } from './use-quote-history';
-import { useRecordReportFlow } from './use-record-report-flow';
 import { useReplyEditor } from './use-reply-editor';
 
 type Group = 'votes' | 'larger';
@@ -178,26 +175,6 @@ export function useRecordIssueViewModel(
     refetch: refetchRecord,
   });
 
-  // The observer's refetch follows the selected office. Keep the key from the
-  // page that opened the report, even if the sheet closes before it answers.
-  const voteQueryKey = selected.queryKey;
-  const refetchHistory = quotes.refetch;
-  const report = useRecordReportFlow({
-    personId,
-    onHeld: (target, samePerson) => {
-      if (
-        samePerson &&
-        (target.targetType === 'member_vote' || target.targetType === 'measure_label')
-      ) {
-        void client.invalidateQueries({ queryKey: voteQueryKey, exact: true, refetchType: 'all' });
-      }
-    },
-    refetch: () => {
-      void refetchRecordQuery({ cancelRefetch: false });
-      refetchHistory();
-    },
-  });
-
   const share = useRecordLinkShare();
   const { onShare } = share;
   const receiptShare = useMemo<ReceiptShare>(
@@ -212,9 +189,6 @@ export function useRecordIssueViewModel(
     (each: { cycle: number; committees: readonly string[] }) => fundingTopicHref(slug, each),
     [slug],
   );
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
   // A reader's selection stops the initial lookup, even if its first page is still pending.
   const onSelectBody = useCallback(
     (next: string) => {
@@ -292,7 +266,7 @@ export function useRecordIssueViewModel(
   if (!quoteDone && quoteKey !== null && topic !== null) {
     setSelection({ ...current, quoteDone: true });
     if (quoteKey !== topic.ownWords?.reportTarget.targetKey) {
-      quotes.history.onOpen(issueId);
+      quotes.onOpen(issueId);
     }
   }
 
@@ -352,19 +326,13 @@ export function useRecordIssueViewModel(
       group,
       onSelectGroup,
       votes,
-      footers: recordView.data.footers,
       measureHref,
       section: {
         personName: person.name,
         fundingHref,
-        topicListHref,
-        quoteHistory: quotes.history,
+        quoteHistory: quotes,
         reply,
-        report,
         share: receiptShare,
-        onOpenLink,
-        methodHref: RECORD_METHOD_HREF,
-        coverageHref: RECORD_COVERAGE_HREF,
       },
       shareMenu: share.menu,
       focus,

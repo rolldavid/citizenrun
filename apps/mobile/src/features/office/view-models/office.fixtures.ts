@@ -42,8 +42,6 @@ import {
 } from '@/lib/view-models/__fixtures__/civic';
 import {
   RACE_KNOWN,
-  RACE_MANY,
-  RACE_NOT_KNOWN,
   TRACK_KNOWN,
   TRACK_NOT_KNOWN,
   TRACK_STATE,
@@ -57,13 +55,10 @@ import {
   buildCandidates,
   declaredRunnerEntry,
   firstPastHolders,
-  officeWinOf,
   rolesByHolder,
 } from './office.build';
-import type { OfficeOpenState } from './office.build';
 import { officeContactOf } from './office-contact';
-import { officeSectionsOf } from './office-sections';
-import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
+import type { OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
 // of Fixture Wren County in the state ZZ, its holder Carol Wynn and the candidates Dana Okafor and
@@ -724,14 +719,6 @@ function declaration(n: number, user: UserSummary, declaredAt: string): PublicDe
   };
 }
 
-const FIELD_REPORT_IDLE: OfficeFieldReport = {
-  status: 'idle',
-  errorCode: null,
-  onSubmit: noop,
-  onReset: noop,
-};
-
-// The office-share dialog, closed.
 const REPOST_CLOSED: RepostFlow = {
   target: null,
   status: 'idle',
@@ -745,29 +732,12 @@ const REPOST_CLOSED: RepostFlow = {
 /** The ready data every fixture but the generic states starts from. */
 // ready() builds these again from the fixture's own office, issues and candidates.
 const officeDepth = officeDepthOf(OFFICE);
-const officeWinPath = officeWinOf({
-  office: OFFICE,
-  issues: [],
-  candidates: [],
-  open: { part: null, person: null },
-  onTogglePart: noop,
-  onTogglePerson: noop,
-});
-
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
   depth: officeDepth,
-  ...officeWinPath,
   contact: null,
   roles: {},
   pastHolders: firstPastHolders(OFFICE),
-  sections: officeSectionsOf({
-    office: OFFICE,
-    depth: officeDepth,
-    win: officeWinPath.win,
-    run: officeWinPath.run,
-    now: OFFICE_NOW,
-  }),
   actions: {
     ...runStateFor(OFFICE, true),
     following: false,
@@ -776,24 +746,7 @@ const officeReadyData: OfficeReadyData = {
     onToggleFollow: noop,
     onToggleBookmark: noop,
   },
-  issues: [
-    {
-      id: 'property-taxes',
-      name: 'Property taxes and fair assessment',
-      icon: 'property-taxes',
-      sort: 6,
-    },
-    {
-      id: 'corporate-subsidies',
-      name: 'Corporate tax breaks and subsidies',
-      icon: 'corporate-subsidies',
-      sort: 5,
-    },
-    { id: 'public-money', name: 'Public money and divestment', icon: 'public-money', sort: 17 },
-    { id: 'rent-housing', name: 'Rent and housing costs', icon: 'rent-housing', sort: 1 },
-  ],
   signedIn: true,
-  singleIssue: null,
   candidates: { entries: [], total: 0, onShowAll: null },
   declaredRunners: { entries: [], total: 0, onShowAll: null },
   officeholders: [
@@ -804,9 +757,6 @@ const officeReadyData: OfficeReadyData = {
   ],
   posts: null,
   where: { ...PLACE, outline: OFFICE.outline, style: null, onOpen: noop },
-  fieldReport: FIELD_REPORT_IDLE,
-  onSignInToReport: null,
-  reportWaits: false,
   share: noop,
   shareMenu: fixtureShareMenu(),
   menu: fixtureItemMenu({ onShare: noop }),
@@ -815,7 +765,6 @@ const officeReadyData: OfficeReadyData = {
   repostFlow: REPOST_CLOSED,
   publicPage: null,
   userContentPending: false,
-  onOpenSource: noop,
   onOpenContact: () => Promise.resolve('opened'),
   onRefresh: noop,
 };
@@ -834,34 +783,15 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
         ? null
         : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
   };
-  const open: OfficeOpenState = { part: data.win.openPart, person: data.openPerson.id };
-  const depth = officeDepthOf(data.office);
-  const winPath = officeWinOf({
-    office: data.office,
-    issues: data.issues,
-    candidates: data.candidates.entries.map((entry) => entry.candidacy),
-    open,
-    onTogglePart: noop,
-    onTogglePerson: noop,
-  });
   return {
     status: 'ready',
     data: {
       ...data,
-      // The depth facts, the win block and the rows' positions and links are always those of the
-      // fixture's own office, as the page builds them.
-      depth,
-      contact: officeContactOf(data.office, OFFICE_NOW),
+      // The depth facts are always those of the fixture's own office, as the page builds them.
+      depth: officeDepthOf(data.office),
+      contact: officeContactOf(data.office),
       roles: rolesByHolder(data.office),
       pastHolders: data.pastHolders.total > 0 ? data.pastHolders : firstPastHolders(data.office),
-      ...winPath,
-      sections: officeSectionsOf({
-        office: data.office,
-        depth,
-        win: winPath.win,
-        run: winPath.run,
-        now: OFFICE_NOW,
-      }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },
     },
@@ -1034,10 +964,6 @@ function withDeclaredRunners(
   });
 }
 
-function withReport(report: Partial<OfficeFieldReport>): OfficeViewModel {
-  return ready({ ...officeReadyData, fieldReport: { ...FIELD_REPORT_IDLE, ...report } });
-}
-
 const BOARD_HOLDERS = [
   {
     ...holder(CAROL_WYNN, '2019-01-01'),
@@ -1076,9 +1002,6 @@ export const officeSignedOut: OfficeViewModel = ready({
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   }),
   signedIn: false,
-  fieldReport: null,
-  onSignInToReport: noop,
-  reportWaits: false,
   repostFlow: null,
 });
 
@@ -1392,7 +1315,6 @@ function endedData(office: Partial<OfficeDetail>): OfficeReadyData {
     }),
     candidates: { ...officeReadyData.candidates, entries: [], total: 0 },
     declaredRunners: { entries: [], total: 0, onShowAll: null },
-    fieldReport: null,
     officeholders: [
       { holder: last, entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null } },
     ],
@@ -2367,20 +2289,10 @@ export const officeCandidatesShowAll: OfficeViewModel = ready(
   withCandidates(FOUR_FILED, 27, [AMES_RUNNING]),
 );
 
-// The report sheet open on Lee's filing match, chosen from the candidate's row.
-export const officeCandidateReport: OfficeViewModel = ready({
-  ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
-  report: fixtureReportFlow({ target: { type: 'candidacy', id: LEE_FILED.id }, status: 'idle' }),
-});
-
-// A visitor: no follow and no report control on the rows, no field report; the page's menu is
-// Share alone, as for every viewer.
+// A visitor: no follow, and the page's menu is Share alone, as for every viewer.
 export const officeCandidatesSignedOut: OfficeViewModel = ready({
   ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING], false),
   signedIn: false,
-  fieldReport: null,
-  onSignInToReport: noop,
-  reportWaits: false,
   repostFlow: null,
 });
 
@@ -2401,7 +2313,6 @@ export const officeSingleIssue: OfficeViewModel = ready({
       ],
     },
   }),
-  singleIssue: { issueId: 'property-taxes', onSelect: noop },
 });
 
 /** Six live posts that tag the fixture office, each with one photo. */
@@ -2465,9 +2376,6 @@ const loggedOutData: OfficeReadyData = {
   },
   actions: { ...SINGLE_ISSUE_DATA.actions, following: false, bookmarked: false },
   signedIn: false,
-  fieldReport: null,
-  onSignInToReport: noop,
-  reportWaits: false,
   repostFlow: null,
   declaredRunners: {
     entries: LOGGED_OUT_RUNNERS.map(declaredRunnerEntry),
@@ -2503,35 +2411,9 @@ export const officeLoggedOutPlaceholder: OfficeViewModel = {
 };
 
 // The report sheet open on a declared runner, chosen from the runner's row.
-export const officeReportSheet: OfficeViewModel = (() => {
-  const data = dataOf(officeDeclaredRunners);
-  const [first] = data.declaredRunners.entries;
-  if (first === undefined) {
-    throw new Error('expected a declared runner');
-  }
-  return ready({
-    ...data,
-    report: fixtureReportFlow({ target: { type: 'declaration', id: first.declaration.id } }),
-  });
-})();
-
 export const officeLongName: OfficeViewModel = ready(longNameData);
 
 export const officeTextScale: OfficeViewModel = ready(longNameData);
-
-export const officeReportSending: OfficeViewModel = withReport({ status: 'sending' });
-
-export const officeReportSent: OfficeViewModel = withReport({ status: 'sent' });
-
-export const officeReportError: OfficeViewModel = withReport({
-  status: 'error',
-  errorCode: 'account_too_new',
-});
-
-export const officeReportLinkInvalid: OfficeViewModel = withReport({
-  status: 'error',
-  errorCode: 'link_invalid',
-});
 
 export const officePrimaryDecides: OfficeViewModel = ready(
   withOffice({
@@ -2670,8 +2552,6 @@ export const officeTrackRecords: OfficeViewModel = withDepth(
   RACE_NONE,
 );
 export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_STATE], RACE_KNOWN);
-export const officeRaceOutsideMany: OfficeViewModel = withDepth([TRACK_KNOWN], RACE_MANY);
-export const officeRaceOutsideNotKnown: OfficeViewModel = withDepth([], RACE_NOT_KNOWN);
 
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(
@@ -3630,18 +3510,6 @@ const WIN_OFFICE: OfficeDetail = {
   },
 };
 
-/** The ready office with the win part and the person row open as given. */
-function opened(
-  data: OfficeReadyData,
-  open: { part?: OfficeOpenState['part']; person?: string },
-): OfficeReadyData {
-  return {
-    ...data,
-    win: { ...data.win, openPart: open.part ?? null },
-    openPerson: { ...data.openPerson, id: open.person ?? null },
-  };
-}
-
 export const officeWinAllKnown: OfficeViewModel = ready(depthData(WIN_OFFICE));
 
 export const officeWinSomeUnknown: OfficeViewModel = ready(
@@ -3742,13 +3610,11 @@ function positionsOffice(method: 'model' | 'template'): OfficeDetail {
   };
 }
 
-// The holder's row open on her positions.
-export const officePositionsModel: OfficeViewModel = ready(
-  opened(depthData(positionsOffice('model')), { person: CAROL_WYNN.id }),
-);
+// People whose positions are on file: the page leaves them to the person's own page.
+export const officePositionsModel: OfficeViewModel = ready(depthData(positionsOffice('model')));
 
 export const officePositionsTemplate: OfficeViewModel = ready(
-  opened(depthData(positionsOffice('template')), { person: CAROL_WYNN.id }),
+  depthData(positionsOffice('template')),
 );
 
 // The run plan's page and two reports due after filing. The API sends no ballot-access steps on
@@ -3764,41 +3630,35 @@ export const officeRunNoObligations: OfficeViewModel = ready(
 
 // Dana Okafor's campaign publishes its site, donation and volunteer pages; Luis Marrero's its site.
 export const officeSupportLinks: OfficeViewModel = ready(
-  opened(
-    depthData({
-      ...WIN_OFFICE,
-      candidates: [
-        { ...LUIS_FILED, campaignLinks: fixtureCampaignLinks('luis-marrero', ['website']) },
-        {
-          ...DANA_COMMITTEE,
-          campaignLinks: fixtureCampaignLinks('dana-okafor', ['website', 'donate', 'volunteer']),
-        },
-      ],
-    }),
-    { person: DANA_OKAFOR.id },
-  ),
+  depthData({
+    ...WIN_OFFICE,
+    candidates: [
+      { ...LUIS_FILED, campaignLinks: fixtureCampaignLinks('luis-marrero', ['website']) },
+      {
+        ...DANA_COMMITTEE,
+        campaignLinks: fixtureCampaignLinks('dana-okafor', ['website', 'donate', 'volunteer']),
+      },
+    ],
+  }),
 );
 
 // A four-line title and long names in the money and record sentences, for text at 130%.
 export const officeWinTextScale: OfficeViewModel = ready(
-  opened(
-    depthData({
-      ...WIN_OFFICE,
-      title: LONG_TITLE,
-      winPath: {
-        ...fixtureWinPathAllKnown,
-        money: {
-          ...fixtureWinPathAllKnown.money,
-          holders: fixtureWinPathAllKnown.money.holders.map((each) => ({
-            ...each,
-            name: LONG_HOLDER.name,
-          })),
-        },
-        record: { ...fixtureWinPathAllKnown.record, name: LONG_HOLDER.name },
+  depthData({
+    ...WIN_OFFICE,
+    title: LONG_TITLE,
+    winPath: {
+      ...fixtureWinPathAllKnown,
+      money: {
+        ...fixtureWinPathAllKnown.money,
+        holders: fixtureWinPathAllKnown.money.holders.map((each) => ({
+          ...each,
+          name: LONG_HOLDER.name,
+        })),
       },
-    }),
-    { part: 'money' },
-  ),
+      record: { ...fixtureWinPathAllKnown.record, name: LONG_HOLDER.name },
+    },
+  }),
 );
 
 /** The phone of the county's elections office, under the deadline's caution. */

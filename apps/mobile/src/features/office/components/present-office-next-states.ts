@@ -7,7 +7,7 @@ import type { TableProps } from '@/ui/components/table';
 
 import { OfficeResultWords } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { NUMBER_WIDTH, absentStates, placesOf, sourcesOf } from './present-office-states';
+import { NUMBER_WIDTH, placesOf } from './present-office-states';
 import type { StateLine } from './present-office-states';
 
 /** The states of one presidential election, as the page draws them. */
@@ -17,10 +17,6 @@ export type NextStatesProps = {
   table: TableProps;
   /** The same rows, a line each, for a phone and for larger text. */
   lines: readonly StateLine[];
-  /** The states whose electoral votes are not on file; null when every state's are. */
-  missing: string | null;
-  /** The pages the electoral votes were read from, each once. */
-  sources: readonly { text: string; url: string }[];
 };
 
 /**
@@ -49,7 +45,6 @@ export function presentNextStates(
     place,
     votes: contest.electoralVotes,
   }));
-  const absent = absentStates(shown, t, ctx);
   return {
     labels: {
       open: t('office:electoral.nextStates.show', { year }),
@@ -81,14 +76,5 @@ export function presentNextStates(
       votes: t('office:electoral.states.votesOf', { count: votes }),
       winner: null,
     })),
-    missing: absent === null ? null : t('office:electoral.nextStates.missing', { states: absent }),
-    sources: sourcesOf(
-      shown.map(({ fieldMeta }) => ({
-        sourceUrl: fieldMeta.electoralVotes?.sourceUrl ?? null,
-        checkedAt: fieldMeta.electoralVotes?.checkedAt ?? null,
-      })),
-      t,
-      ctx,
-    ),
   };
 }

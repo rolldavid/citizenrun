@@ -18,7 +18,6 @@ import {
   fixtureRunProof,
   fixtureRunSteps,
 } from './run-plan.fixture-data';
-import { winSourceOf } from './run-plan.build';
 import type { RunPlanFill, RunPlanReady, RunPlanViewModel } from './run-plan.types';
 
 // SCR-office-slug-run's states, each derived from the invented base of run-plan.fixture-data.ts.
@@ -39,7 +38,6 @@ const BASE: PlanReady = {
   plan: BASE_PLAN,
   officeHref: OFFICE_HREF,
   forms: fixtureRunForms.map((form) => ({ form, onOpenOfficial: noop })),
-  winSource: winSourceOf(fixtureRunOffice.easeInputs),
   saving: null,
   errorCode: null,
   fill: null,
@@ -344,7 +342,6 @@ export const runPlanNotOpen = ready(
         winNumber: { ...later.winNumber, votesEstimated: true },
       };
     })(),
-    { winSource: null },
   ),
 ) satisfies RunPlanViewModel;
 
@@ -401,9 +398,7 @@ export const runPlanDeadlinePassed = ready(
   ),
 ) satisfies RunPlanViewModel;
 
-export const runPlanAllUnknown = ready(
-  withPlan(UNKNOWN_PLAN, { winSource: null }),
-) satisfies RunPlanViewModel;
+export const runPlanAllUnknown = ready(withPlan(UNKNOWN_PLAN)) satisfies RunPlanViewModel;
 
 export const runPlanConflict = ready(
   withPlan({

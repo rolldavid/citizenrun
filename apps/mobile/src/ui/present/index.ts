@@ -1,6 +1,8 @@
+export { officialRuleUrl } from './official-rule';
 export { eligibilityRequirement } from './eligibility';
 export type { EligibilityCheck } from './eligibility';
 export { formatList } from './list';
+export { joinDots } from './present-over-time';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 export { dayOfCheck, oldestCheck, proofDayWords, sheetDayWords } from './proof-day';
@@ -8,10 +10,10 @@ export type { ProofCtx } from './proof-day';
 export { presentSources, sourceDayLine, sourceDomain, sourceLine } from './present-sources';
 export type { SheetSource, SourceEntry, SourceProof } from './present-sources';
 export {
-  deadlineConflictText,
   deadlineDate,
   deadlineInputOfElection,
   deadlineInputOfTrack,
+  disputedWindow,
   presentDeadlineBlock,
 } from './present-deadline-block';
 export type { DeadlineInput } from './present-deadline-block';
@@ -20,6 +22,7 @@ export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
 export {
   partyClaimText,
+  partyWords,
   presentPartyFacts,
   presentPartyProof,
   presentPartyTags,
@@ -51,14 +54,7 @@ export { presentRowCard } from './present-row-card';
 export { presentMapPlaceOffice } from './present-map-place-office';
 export { presentMapSheetOffice } from './present-map-sheet-office';
 export type { MapSheetOffice } from './present-map-sheet-office';
-export { presentWinLine, presentWinPath } from './present-win';
-export type { WinContext, WinPathBind } from './present-win';
+export { presentWinLine } from './present-win';
 export { presentPosition } from './present-position';
 export type { PositionBind, PositionContext } from './present-position';
-export {
-  presentRoleLine,
-  presentRoleProof,
-  roleLineSource,
-  rolesLeftOut,
-  withRoleSources,
-} from './present-over-time';
+export { presentRoleLine } from './present-over-time';

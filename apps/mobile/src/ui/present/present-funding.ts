@@ -1261,7 +1261,6 @@ export function presentLobbyingRowDetail(
               {
                 id: '0',
                 label: t('funding:ui.receipt.plain'),
-                host: parsed.domain,
                 url: row.sourceUrl,
               },
             ],

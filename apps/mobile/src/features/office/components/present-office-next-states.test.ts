@@ -48,20 +48,12 @@ describe('the electoral votes of the election to come', () => {
       0,
     );
     expect(sum).toBe(538);
-    expect(states?.missing).toBeNull();
   });
 
-  it('cite the page the electors were read from', () => {
-    expect(present(BOTH)?.sources).toEqual([
-      { url: 'https://example.test/fixture-electoral-college', text: expect.any(String) },
-    ]);
-    expect(present(NEXT.map((contest) => ({ ...contest, fieldMeta: {} })))?.sources).toEqual([]);
-  });
-
-  it('name each state whose electors are not on file', () => {
-    expect(present(NEXT.filter(({ state }) => !['OH', 'DC'].includes(state)))?.missing).toBe(
-      'The electoral votes of District of Columbia and Ohio are not known yet.',
-    );
+  it('are the states on file, with no word of the others', () => {
+    const states = present(NEXT.filter(({ state }) => !['OH', 'DC'].includes(state)));
+    expect(states?.lines).toHaveLength(54);
+    expect(JSON.stringify(states)).not.toMatch(/Ohio|not known/u);
   });
 
   it('are nothing where that election is not on file, or already has a winner', () => {

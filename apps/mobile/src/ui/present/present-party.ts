@@ -102,6 +102,19 @@ export function presentPartyFacts(facts: PartyFacts, t: TFunction): PartyTags {
   );
 }
 
+/**
+ * The party of a holder or a candidate in words, for the line under the name: one party, or the
+ * parties a fusion candidate runs under. Null where no party is known, where the sources name more
+ * than one, and on a ballot that names none: the row then says nothing of it (D-1175).
+ */
+export function partyWords(facts: PartyFacts, t: TFunction): string | null {
+  if (facts.partisan === false || facts.disputed) {
+    return null;
+  }
+  const [tag] = presentPartyFacts(facts, t).tags;
+  return tag === undefined || tag.variant === 'unknown' ? null : tag.text;
+}
+
 /** A party claim as a field proof prints it: the party's word, or that the source lists none. */
 export function partyClaimText(value: string | null, t: TFunction): string {
   return value === null ? t('common:party.noneListed') : partyLabel(value, t);

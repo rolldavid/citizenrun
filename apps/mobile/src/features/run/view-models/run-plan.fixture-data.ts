@@ -31,7 +31,7 @@ export function fixtureInstant(dayOffset: number): string {
   return `${fixtureDate(dayOffset)}T15:00:00.000Z`;
 }
 
-export const FIXTURE_RUN_SOURCE = 'https://example.test/elections';
+export const FIXTURE_RUN_SOURCE = 'https://elections.example.gov/candidates';
 export const FIXTURE_RUN_OFFICE_ID = '01890000-0000-7000-8000-000000000601';
 export const FIXTURE_RUN_DECLARATION_ID = '01890000-0000-7000-8000-000000000606';
 export const FIXTURE_RUN_ELECTION_ID = '01890000-0000-7000-8000-000000000604';

@@ -3,22 +3,16 @@ import type { CommitteeDetail } from '@citizenrun/shared';
 
 import type { ItemFocus } from '@/features/record';
 import { searchParamOf } from '@/lib/navigation';
-import type { Href } from '@/lib/view-models/common.types';
 
 import { readApiFailure } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
 
-import { FEC_COMMITTEE_ID, TOPIC_LIST_HREF_PREFIX } from './constants';
+import { FEC_COMMITTEE_ID } from './constants';
 import type { CommitteeReadyData, CommitteeViewModel } from './committee.types';
 
 /** Whether an id can name a committee page at all; any other id is answered without a request. */
 export function isCommitteeId(fecId: string): boolean {
   return FEC_COMMITTEE_ID.test(fecId);
-}
-
-/** Where a topic's name on the committee page leads: that topic's list on SCR-how-we-count. */
-export function topicListHref(issueId: string): Href {
-  return TOPIC_LIST_HREF_PREFIX + issueId;
 }
 
 type Param = string | readonly string[] | undefined;

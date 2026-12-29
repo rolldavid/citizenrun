@@ -2,10 +2,9 @@ import type { CommitteeDetail, IssueId } from '@citizenrun/shared';
 import { entityLinkKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { itemUrl, line } from '@citizenrun/shared/record';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
+import { publicPageVisitor } from '@/features/record/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
-import { topicListHref } from './committee.build';
 import type { CommitteeReadyData, CommitteeViewModel } from './committee.types';
 import {
   COMMITTEE_A,
@@ -227,8 +226,6 @@ const SUPER_PAC: CommitteeDetail = committeeDetail({
 const READY_DATA: CommitteeReadyData = {
   committee: RULE_M_PAC,
   focus: null,
-  topicListHref,
-  report: reportFlowStates.reportIdleSignedIn,
   share: noop,
   shareMenu: SHARE_MENU_CLOSED,
   publicPage: null,
@@ -375,17 +372,7 @@ export const committeeNotFound: CommitteeViewModel = { status: 'notFound' };
 export const committeeLoggedOut: CommitteeViewModel = ready({
   ...READY_DATA,
   committee: SUPER_PAC,
-  report: reportFlowStates.reportLoggedOut,
   publicPage: publicPageVisitor,
-});
-
-// No item carries a report target: no "Report a problem" is drawn on any fact.
-export const reportUnavailable: CommitteeViewModel = ready({
-  ...READY_DATA,
-  committee: {
-    ...SUPER_PAC,
-    facts: SUPER_PAC.facts.map((fact) => ({ ...fact, reportTarget: null })),
-  },
 });
 
 export const committeeError: CommitteeViewModel = {
@@ -417,7 +404,6 @@ export const committeeTopicFocus: CommitteeViewModel = ready({
 export const committeeListedLoggedOut: CommitteeViewModel = ready({
   ...READY_DATA,
   committee: LISTED,
-  report: reportFlowStates.reportLoggedOut,
   publicPage: publicPageVisitor,
 });
 

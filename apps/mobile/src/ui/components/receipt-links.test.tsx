@@ -68,14 +68,8 @@ describe('ReceiptLinks', () => {
             expect(parseFloat(run.style.fontSize), name).toBeCloseTo(16 * scale);
             expect(words.style.textDecorationLine, name).toBe('underline');
             expect(words.style.whiteSpace, name).toBe('normal');
-            // Its host stands under it, in the secondary meta line.
-            const under = anchor.parentElement?.nextElementSibling as HTMLElement;
-            const host = under.firstElementChild as HTMLElement;
-            // A press on the host opens the link, whose target reaches under it.
-            expect(window.getComputedStyle(under).pointerEvents, name).toBe('none');
-            expect(host.textContent, name).toBe(link.host);
-            expect(parseFloat(host.style.fontSize), name).toBeCloseTo(12 * scale);
-            expect(host.style.color, name).toBe(written(color[theme].textSecondary));
+            // Nothing stands under it: no site is named as proof.
+            expect(anchor.parentElement?.nextElementSibling ?? null, name).toBeNull();
           });
           // A seam between two links with no line, and none before the first or after the last.
           expect(rules(), name).toHaveLength(Math.max(fixture.links.length - 1, 0));
@@ -104,7 +98,6 @@ describe('ReceiptLinks', () => {
     for (const state of STATE_NAMES) {
       for (const link of ALL[state].links) {
         expect(new URL(link.url).protocol, state).toBe('https:');
-        expect(new URL(link.url).host, state).toBe(link.host);
       }
     }
     expect(PREVIEW).toEqual({});
@@ -194,17 +187,13 @@ describe('ReceiptLinks', () => {
     [
       'form3l',
       'The Form 3L Fixture for Congress filed for Tuesday, July 1, 2025 to Wednesday, December 31, 2025.',
-      'docquery.fec.gov',
     ],
-    [
-      'stateReport',
-      'The report as filed with the Fixture Disclosure Commission.',
-      'disclosure.example.org',
-    ],
-  ] as const)('%s', (state, label, host) => {
+    ['stateReport', 'The report as filed with the Fixture Disclosure Commission.'],
+  ] as const)('%s', (state, label) => {
     draw(STATES[state]);
     const link = screen.getByRole('link', { name: nameOf(label) });
-    expect(link.parentElement?.nextElementSibling?.textContent).toBe(host);
+    expect(link.getAttribute('href')).toBe(STATES[state].links[0].url);
+    expect(link.textContent).toBe(label);
   });
 
   it('no link draws nothing', () => {

@@ -1,16 +1,7 @@
 import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
 
-// `run` holds the titles of the run plan's steps, which "How to run" lists.
-const OFFICE_NAMESPACES = [
-  'office',
-  'desks',
-  'funding',
-  'common',
-  'errors',
-  'profile',
-  'run',
-] as const;
+const OFFICE_NAMESPACES = ['office', 'desks', 'common', 'errors', 'profile'] as const;
 
 /** The page's translate function as the presenters take it. */
 export function useOfficeT(): { t: TFunction; locale: string } {

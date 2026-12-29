@@ -1,6 +1,6 @@
 import type { MoneyGroupName, MoneyRow, PersonMoney } from '@citizenrun/shared';
 
-import type { ItemFocus, ReceiptShare, RecordReportFlow, SectionState } from '@/features/record';
+import type { ItemFocus, ReceiptShare, SectionState } from '@/features/record';
 import type { Href } from '@/lib/view-models/common.types';
 
 import type { ShareMenuViewModel } from './share-menu.types';
@@ -38,7 +38,6 @@ export type FundingSectionData = {
   /** The committees a topic line named: the `campaign` and `earmarked` groups list their rows from E-FND-02 with `committee`. null otherwise, and after onClear. */
   committees: TopicRows | null;
   focus: ItemFocus; // 'row', 'link', 'none' or 'committees' on SCR-c-slug-funding; null inline on the person's page
-  report: RecordReportFlow;
   share: ReceiptShare;
   shareMenu: ShareMenuViewModel; // the share menu `share` opens: open, or closed
   onOpenLink: (url: string) => void; // links.openExternal

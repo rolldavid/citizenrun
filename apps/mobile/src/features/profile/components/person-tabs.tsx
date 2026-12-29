@@ -97,9 +97,14 @@ export function PersonTabs({
   active: PersonTab | null;
   onChange: (tab: PersonTab) => void;
   t: TFunction;
-}): JSX.Element {
+}): JSX.Element | null {
   const { record, funding, soliciting } = data;
   const tabs = personTabsOf(data);
+  const entries = soliciting && (record !== null || funding !== null);
+  // One section alone is the page: there is nothing to choose.
+  if (tabs.length === 1 && !entries) {
+    return null;
+  }
   return (
     <View style={ROW}>
       <View style={TABS}>

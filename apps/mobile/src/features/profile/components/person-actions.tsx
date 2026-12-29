@@ -1,4 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
+import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -19,6 +20,8 @@ export type PersonActionsInput = {
   stale: boolean;
   /** Record or Funding is on the screen: nothing of the app's own asks the reader to act. */
   besideMoney: boolean;
+  /** Beside Follow; null draws nothing and keeps no room. */
+  discuss: ReactElement | null;
   /** The campaign's own pages as public records give them, for a profile that names none itself. */
   support: PersonSupport | null;
 };
@@ -106,6 +109,9 @@ export function personActions(
         testID={PERSON_TEST_IDS.follow}
       />,
     );
+  }
+  if (input.discuss !== null) {
+    actions.push(<Fragment key="discuss">{input.discuss}</Fragment>);
   }
   if (help !== null && !input.besideMoney) {
     actions.push(<HelpButton key="help" help={help} stale={input.stale} t={t} />);

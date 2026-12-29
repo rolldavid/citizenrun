@@ -37,8 +37,6 @@ export type RunPlanReady =
       plan: RunPlan;
       officeHref: Href;
       forms: readonly RunFormEntry[] | 'loading' | 'error';
-      // The votes_to_win entry of the office's easeInputs; null when it has no sourceUrl (an estimate) or easeInputs is null.
-      winSource: { url: string; checkedAt: string | null } | null;
       saving:
         'step' | 'public' | 'ballotLine' | 'alerts' | 'petition' | 'filed' | 'withdraw' | null;
       // account_too_new, public_limit, declaration_hidden, ballot_line_invalid, declaration_ended, rate_limited

@@ -25,15 +25,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = [
-  'meets',
-  'check',
-  'unknown',
-  'longRequirement',
-  'hovered',
-  'pressed',
-  'focused',
-] as const;
+const STATE_NAMES = ['meets', 'check', 'longRequirement', 'hovered', 'pressed', 'focused'] as const;
 
 const ALL: Readonly<Record<StateName, EligibilityRowProps>> = STATES;
 
@@ -44,7 +36,6 @@ const AT_REST = ['', 'scale(1)'];
 const CHECK = 'M5 12.500 9.500 17 19 7.500';
 const WARNING = 'M12 4.500 20.500 19h-17zM12 10v4.500M12 16.800v.010';
 const CHEVRON = 'M9.500 5l7 7-7 7';
-const UNKNOWN = 'not known yet';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -146,10 +137,7 @@ describe('EligibilityRow', () => {
     for (const state of STATE_NAMES) {
       const row = drawState(state);
       const fixture = ALL[state];
-      const name =
-        fixture.status === 'unknown'
-          ? `${fixture.requirement}. Not known yet. ${fixture.statusLabel}`
-          : `${fixture.requirement}. ${fixture.statusLabel}`;
+      const name = `${fixture.requirement}. ${fixture.statusLabel}`;
       expect(screen.getByRole('button', { name }), state).toBe(row);
       expect(row.getAttribute('aria-label'), state).toBe(name);
       expect(document.querySelectorAll('[role="button"], a, button'), state).toHaveLength(1);
@@ -200,7 +188,7 @@ describe('EligibilityRow', () => {
     }
   });
 
-  it('the three looks', () => {
+  it('the two looks', () => {
     for (const theme of ['light', 'dark'] as const) {
       // Meets it: the check, in the brand text color.
       const meets = iconsOf(drawState('meets', { theme }));
@@ -218,32 +206,15 @@ describe('EligibilityRow', () => {
       for (const icon of iconsOf(check)) {
         expect(icon.stroke, theme).not.toBe(color[theme].danger);
       }
-      // Not known yet: the words in the dashed tag, and no mark.
-      const unknown = drawState('unknown', { theme });
-      const words = screen.getByText(UNKNOWN);
-      expect(words.style.color, theme).toBe(written(color[theme].text));
-      expect(words.parentElement?.style.borderStyle, theme).toBe('dashed');
-      expect(iconsOf(unknown), theme).toEqual([{ d: CHEVRON, stroke: color[theme].textSecondary }]);
-      expect(unknown.getAttribute('aria-label'), theme).toBe(
-        'Registered voter in the district. Not known yet. We could not find the rule. Ask your election office.',
-      );
-      // The requirement, the tag and the line under it are three parts of the row's text, as its
-      // name says them: the tag's last word does not run into the line's first.
-      expect(unknown.textContent, theme).toBe(
-        `Registered voter in the district ${UNKNOWN} We could not find the rule. Ask your election office.`,
-      );
     }
-    // Only the unknown row says so.
-    drawState('meets');
-    expect(screen.queryByText(UNKNOWN)).toBeNull();
-    // The mark's column is kept where there is none, so every requirement starts on one edge.
+    // The mark stands in a column of one width, so every requirement starts on one edge.
     const edge = (state: StateName): string | undefined => {
       drawState(state);
       const column = screen.getByText(ALL[state].requirement).parentElement
         ?.previousElementSibling as HTMLElement | null;
       return column?.style.width;
     };
-    expect(edge('unknown')).toBe(`${String(size.icon.medium)}px`);
+    expect(edge('check')).toBe(`${String(size.icon.medium)}px`);
     expect(edge('meets')).toBe(`${String(size.icon.medium)}px`);
   });
 

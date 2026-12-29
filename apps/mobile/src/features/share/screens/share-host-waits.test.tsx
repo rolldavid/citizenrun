@@ -58,7 +58,7 @@ vi.mock('@citizenrun/shared', async (importOriginal) => ({
   loadShareCatalogs: () => code.arrival,
 }));
 
-const VOTE = VOTES.tagged;
+const VOTE = VOTES.full;
 const PROOF = PROOFS.single.proof;
 const targetOf = (key: string): { type: 'office'; key: string } => ({ type: 'office', key });
 

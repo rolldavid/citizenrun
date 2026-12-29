@@ -1810,7 +1810,7 @@ describe('the money in depth', () => {
       share: null,
     });
     expect(detail?.links.links).toEqual([
-      { id: '0', label: 'Filings', host: HOST, url: `https://${HOST}/lobbying/lobby-1` },
+      { id: '0', label: 'Filings', url: `https://${HOST}/lobbying/lobby-1` },
     ]);
     // Every word of the group and of the detail is the organisation's, the official's or the app's.
     const said = JSON.stringify([drawn, detail]);

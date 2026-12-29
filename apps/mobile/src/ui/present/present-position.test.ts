@@ -76,7 +76,6 @@ describe('presentPosition', () => {
     const sent = `  Backed {{count}} rent measures;  office:winPath.record.vote ${'and more '.repeat(30)}`;
     const props = presentPosition(model(sent), null, t, ctx, bind());
     expect(props.text).toBe(sent);
-    expect(props.provenance).toBe('Summarized by an AI model from the record. Medium confidence.');
     // Several sentences keep their order, one space between them.
     const view = model('First.');
     const two: PositionView = {
@@ -98,7 +97,6 @@ describe('presentPosition', () => {
   it('a template line is rendered from the catalog', () => {
     const props = presentPosition(template(), null, t, ctx, bind());
     expect(props.text).toBe(RULE_TEXT);
-    expect(props.provenance).toBe('Written from the record by a fixed rule.');
     // The issue takes the neutral topic name the API sends, and the issue's own tile.
     expect(props.issue).toEqual({ name: 'Housing costs', tile: { issueId: 'rent-housing' } });
     // A page that has a name of its own for the issue gives it.
@@ -110,43 +108,24 @@ describe('presentPosition', () => {
     ).toBe('Carol Wynn has 2 recorded votes on Housing costs.');
   });
 
-  it('the only difference is the provenance', () => {
+  it('a sentence is drawn alike whoever wrote it, with nothing of who did or of how sure it is', () => {
     const byRule = presentPosition(template(), null, t, ctx, bind());
     const byModel = presentPosition(model(RULE_TEXT), null, t, ctx, bind());
-    expect(byModel.provenance).not.toBe(byRule.provenance);
-    expect({ ...byModel, provenance: '' }).toEqual({ ...byRule, provenance: '' });
-    expect(Object.keys(byModel).sort()).toEqual(Object.keys(byRule).sort());
+    expect(byModel).toEqual(byRule);
+    expect(JSON.stringify(byModel)).not.toMatch(/confidence|model|fixed rule|based on/iu);
   });
 
-  it('basis counts with plurals', () => {
-    const basisOf = (basis: Basis): string =>
-      presentPosition(template(basis), null, t, ctx, bind()).basis;
-    expect(basisOf({ votes: 6, bills: 0, statements: 2 })).toBe(
-      'Based on 6 votes and 2 statements.',
-    );
-    expect(basisOf({ votes: 1, bills: 1, statements: 1 })).toBe(
-      'Based on 1 vote, 1 bill, and 1 statement.',
-    );
-    expect(basisOf({ votes: 1204, bills: 3, statements: 0 })).toBe(
-      'Based on 1,204 votes and 3 bills.',
-    );
-    expect(basisOf({ votes: 0, bills: 0, statements: 1 })).toBe('Based on 1 statement.');
-    // Nothing counted: no line, never "0 votes".
-    expect(basisOf({ votes: 0, bills: 0, statements: 0 })).toBe('');
-  });
-
-  it('quotes carry what they are, their date where it is known, and their page', () => {
+  it('quotes carry their date where it is known, and their page', () => {
     const props = presentPosition(template(), null, t, ctx, bind({ open: true }));
     expect(props.quotes).toEqual([
       {
         text: WORDS,
-        meta: 'Statement, Oct 1, 2026',
+        date: 'Oct 1, 2026',
         url: 'https://example.test/fixture-words/carol-wynn',
-        host: 'example.test',
       },
     ]);
     expect(props.open).toBe(true);
-    // A quote the facts do not date says what it is and no more.
+    // A quote the facts do not date has no date.
     const view = model('A fixture sentence.');
     const undated: PositionView = {
       ...view,
@@ -155,12 +134,11 @@ describe('presentPosition', () => {
     expect(presentPosition(undated, null, t, ctx, bind()).quotes).toEqual([
       {
         text: 'Other words.',
-        meta: 'Statement',
+        date: null,
         url: 'https://wrencounty.example/board/minutes',
-        host: 'wrencounty.example',
       },
     ]);
-    // A quote whose page is not https is never shown without its source.
+    // A quote whose page is not https is never shown without the way to it.
     const unsafe: PositionView = {
       ...view,
       quotes: [{ text: 'Other words.', sourceUrl: 'http://wrencounty.example/minutes' }],

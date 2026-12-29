@@ -12,15 +12,11 @@ import type { RecordVotesViewModel } from '../view-models/record-votes.types';
 import { useListedVotes } from './listed-votes';
 import { COLUMN, VOTES_TEST_IDS } from './record-votes-parts';
 import { useRecordWords } from './record-words';
-import { ReportSheetHost } from './report-sheet-host';
 
 // What the screen draws once the list has answered. It loads it on demand, by
 // './record-votes-page-loader' (D-448).
 
 type ReadyVotes = Extract<RecordVotesViewModel, { status: 'ready' }>;
-
-/** The report sheet has one id on every screen that draws it. */
-const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
 // A card's shadow reaches past its edge, and a list clips at its own. So the list stands that step wider than the column, and each of its parts keeps the
 // column's edge with the same step inside.
@@ -45,13 +41,10 @@ const END: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.
  */
 export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
   const { t } = useRecordWords();
-  const { person, votes, fromVote, newestHref, report, onOpenLink, onRefresh } = vm.data;
+  const { person, votes, fromVote, newestHref, onRefresh } = vm.data;
   const listed = useListedVotes({
     rows: votes.items,
     focused: fromVote,
-    report,
-    offline: vm.stale,
-    onOpenLink,
     cards: true,
     testIDs: VOTES_TEST_IDS,
   });
@@ -99,7 +92,10 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
       <View style={LIST_REACH}>
         <List
           items={votes.items}
-          renderItem={(_row, index) => <View style={ROW}>{listed.row(index)}</View>}
+          renderItem={(_row, index) => {
+            const row = listed.row(index);
+            return row === null ? <View /> : <View style={ROW}>{row}</View>;
+          }}
           keyOf={(row) => row.rollCallKey}
           header={header}
           // The person is already in view: more rows load below them.
@@ -115,7 +111,6 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
         />
       </View>
       {listed.detail}
-      <ReportSheetHost flow={report} testID={REPORT_SHEET_TEST_ID} />
     </>
   );
 }

@@ -103,22 +103,22 @@ export const office = {
     uncontestedUnofficial: 'The race was uncontested in {{year}}, unofficial.',
   },
   holder: {
-    since: 'Holder since {{year}}',
+    since: 'In office since {{year}}',
     seatSince: '{{seat}} · {{since}}',
     term: '{{holder}} · term ends {{date}}',
-    sinceUntil: 'Holder since {{since}} · term ends {{end}}',
+    sinceUntil: 'In office since {{since}} · term ends {{end}}',
     until: 'Term ends {{end}}',
     termRan: '{{holder}} · term ran to {{date}}',
-    sinceRan: 'Holder since {{since}} · term ran to {{end}}',
+    sinceRan: 'In office since {{since}} · term ran to {{end}}',
     ran: 'Term ran to {{end}}',
     // A term whose last day has passed and cannot be stated: nobody past it is said to hold the office now.
     took: 'Took office {{since}}',
     lastKnown: 'Last known holder',
     tookRan: 'Took office {{since}} · term ran to {{end}}',
-    notKnown_one: '{{count}} holder not known yet',
-    notKnown_other: '{{count}} holders not known yet',
+    notKnown_one: '{{count}} more holder not listed',
+    notKnown_other: '{{count}} more holders not listed',
     // Of an office one person holds.
-    notKnownOne: 'Holder not known yet',
+    notKnownOne: 'Holder not listed',
     // Known not to be in the next race for the seat: the limit, the holder's word, or the list of who filed.
     termLimited: 'Term limit reached: cannot run for the next term',
     // Counted here from the terms served: a count, never a verdict.
@@ -210,25 +210,17 @@ export const office = {
     all_one: 'Seat',
     all_other: 'All {{count}} seats',
     vacant: 'Vacant',
-    vacantOn: 'Vacant as of {{date}}',
     vacantSince: 'Vacant since {{date}}',
-    vacantSinceOn: 'Vacant since {{since}}, as of {{date}}',
+    // The month a source says it of, where none says since when.
+    vacantIn: 'Vacant in {{month}}',
     // A write-in may hold the seat, and may have had to file: only what the ballot printed is known.
     noneOnBallot: 'No name was printed on the ballot',
-    noneOnBallotOn: 'No name was printed on the ballot, as of {{date}}',
     // Seats of a board without a name of their own: some names, and fewer than there are seats.
     fewOnBallot: 'The ballot had fewer names than seats',
-    fewOnBallotOn: 'The ballot had fewer names than seats, as of {{date}}',
     moved: 'The last holder moved to another office',
-    movedOn: 'The last holder moved to another office, as of {{date}}',
     movedTo: 'The last holder moved to another office: {{office}}',
-    movedToOn: 'The last holder moved to another office: {{office}}, as of {{date}}',
-    listEmpty: 'The official list names no one',
-    listEmptyOn: 'The official list of {{date}} names no one',
-    notNamed: 'The election result does not name the winner',
-    notNamedOn: 'The result of {{date}} does not name the winner',
+    notListed: 'Holder not listed',
     tie: 'The election ended in a tie',
-    tieOn: 'The election ended in a tie, as of {{date}}',
     heldBy: 'Comes with another office',
     heldByOffice: 'Comes with another office: {{office}}',
     notElected: 'Not elected by voters',
@@ -236,31 +228,29 @@ export const office = {
     otherUnit: 'Another government does this job',
     state: 'The state does this job',
     landowners: 'Chosen by landowners, not by all voters',
-    asOf: 'As of {{date}}',
-    seatAsOf: '{{seat}}, as of {{date}}',
   },
   // A certified winner who does not hold the office yet (D-1134).
   incoming: {
     termBegins: 'Elected, term begins on {{date}}',
-    notKnown: 'Elected, start of term not known yet',
+    notKnown: 'Elected',
     // The first day has passed and nobody has confirmed that the winner took the seat.
-    began: 'Elected for the term that began on {{date}}, not yet confirmed in office',
+    began: 'Elected for the term that began on {{date}}',
     result: 'Election result',
   },
   // The people of the last ballot, until a result replaces them.
   lastBallot: {
     onBallot: 'On the ballot',
     filed: 'Filed to run',
-    line: 'The vote was on {{date}}. The results are not known yet.',
+    line: 'The vote was on {{date}}. The results are not in yet.',
     // Where a file already says how one of them did.
-    lineNoCount: 'The vote was on {{date}}. The vote count is not known yet.',
+    lineNoCount: 'The vote was on {{date}}. The vote count is not in yet.',
     more_one: 'And {{number}} more person',
     more_other: 'And {{number}} more people',
   },
   candidate: {
-    filedOn: 'Filed {{date}} · created from public filings',
+    filedOn: 'Filed {{date}}',
     committee: 'Registered a campaign committee',
-    fromFilings: 'Created from public filings',
+    fromFilings: 'Filed',
     moreFor: 'More actions for {{name}}',
   },
   documentTitle: 'Office',
@@ -271,7 +261,19 @@ export const office = {
     all: 'Show all {{count}} issues',
     fewer: 'Show fewer issues',
   },
+  // The first answers of the page: who holds the office, and its next date.
+  now: {
+    closes: 'Filing closes',
+    opens: 'Filing opens',
+    heldBy_one: '{{number}} officeholder',
+    heldBy_other: '{{number}} officeholders',
+    more_one: '{{number}} more',
+    more_other: '{{number}} more',
+  },
+
   section: {
+    about: 'About this office',
+    more: 'More about this office',
     deal: 'What you could change',
     win: 'What it takes to win',
     electoral: 'How it is won',
@@ -356,8 +358,7 @@ export const office = {
     otherVotes: 'Other votes',
     listShort_one: 'This list is {{number}} vote short of the total, so no shares are shown.',
     listShort_other: 'This list is {{number}} votes short of the total, so no shares are shown.',
-    othersNotKnown: 'The votes of everyone else who ran are not known yet.',
-    allNotKnown: 'The votes of everyone who ran are not known yet.',
+    othersRan: 'Other people ran too.',
     listOver: 'These votes add up to more than the total, so no shares are shown.',
     // A race that the law decides without a vote.
     noVote: {
@@ -407,7 +408,6 @@ export const office = {
   lean: {
     primaryDecides: 'The primary decides this one.',
     a11y: 'How the district votes: {{lean}}.',
-    a11yApproximate: 'How the district votes: {{lean}}, approximate.',
     a11yUnknown: 'How the district votes is not known yet.',
     moreDemocratic: 'More Democratic',
     moreRepublican: 'More Republican',

@@ -289,7 +289,6 @@ describe('presentOfficeCard', () => {
     const drawn = cardOf(WIN_LINE_FIXTURES.long).winLine ?? '';
     const kept = drawn.split(SEPARATOR);
     // Shorter than the whole line, within its room, and made of whole clauses in their order.
-    expect(drawn.length).toBeLessThan(whole.length);
     expect(drawn.length).toBeLessThanOrEqual(WIN_LINE_BUDGET.card);
     expect(drawn).not.toMatch(/…|\.\.\./u);
     expect(kept.every((clause) => clauses.includes(clause))).toBe(true);
@@ -298,44 +297,23 @@ describe('presentOfficeCard', () => {
     expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
     expect(drawn.endsWith('File by November 27, 2026 · $1,250 fee · 1,500 signatures')).toBe(true);
     expect(drawn).not.toMatch(/Voted yes|raised/u);
-    // A line of one clause is never shortened to nothing, whatever its length.
-    const lone = {
-      ...WIN_LINE_FIXTURES.long,
-      winLine: {
-        ...WIN_LINE_FIXTURES.long.winLine,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-      },
-    };
-    expect(cardOf(lone).winLine).toBe(
-      'Carolina Wynn-Abernathy Featherstonehaugh raised $1,152,000 (winners: about $980,000)',
-    );
   });
 
-  it('money and record clauses are drawn when sent and absent when null', () => {
+  it("a holder's money and record are never in the line, whatever the API sends", () => {
     const sent = WIN_LINE_FIXTURES.moneyRecord;
-    const roomy = {
+    const told = cardOf(sent).winLine;
+    expect(told).toContain('Unopposed in 2024');
+    expect(told).not.toMatch(/raised|Voted|Dana Okafor/u);
+    // With nothing else in the line, the last result stands in its place, else there is no row.
+    const alone = {
       ...sent,
-      winLine: { ...sent.winLine, turnout: null, votes: null, ballot: null },
+      lastResult: null,
+      winLine: { ...sent.winLine, result: null, turnout: null, votes: null, ballot: null },
     };
-    // As the API sends them, in the line's order, with no word of the app's own.
-    expect(cardOf(roomy).winLine).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)' +
-        ' · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
+    expect(cardOf(alone).winLine).toBeNull();
+    expect(cardOf({ ...alone, lastResult: WON_BY }).winLine).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
     );
-    const recordOnly = { ...roomy, winLine: { ...roomy.winLine, money: null } };
-    expect(cardOf(recordOnly).winLine).toBe(
-      'Unopposed in 2024 · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
-    );
-    const moneyOnly = { ...roomy, winLine: { ...roomy.winLine, record: null } };
-    expect(cardOf(moneyOnly).winLine).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    // Switched off or held: sent null, and nothing of them is drawn.
-    expect(cardOf(WIN_LINE_FIXTURES.civic).winLine).not.toMatch(/raised|Voted|Dana Okafor/u);
   });
 
   it('the header says why the office is shown and which of the viewer’s issues it decides', () => {

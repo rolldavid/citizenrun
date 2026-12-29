@@ -27,18 +27,17 @@ export const record = {
     too_few: 'Too few counted votes for a category.',
     one_or_two_one: 'Counted votes: 1. It is listed below.',
     one_or_two_other: 'Counted votes: {{count}}. They are listed below.',
-    listed_only_one: 'No votes counted under our rules. 1 related vote is listed below.',
-    listed_only_other:
-      'No votes counted under our rules. {{count}} related votes are listed below.',
+    listed_only_one: '1 related vote is listed below.',
+    listed_only_other: '{{count}} related votes are listed below.',
     larger_bills_one: '1 larger or mixed bill touches this topic. It is listed, not counted.',
     larger_bills_other:
       '{{count}} larger or mixed bills touch this topic. They are listed, not counted.',
     absences_one: 'Did not vote on {{count}} more.',
     absences_other: 'Did not vote on {{count}} more.',
     summary_lead_one:
-      '1 vote counted under our rules, of {{recorded}} recorded votes cast since {{sinceYear}} ({{body}}).',
+      '1 vote counted by topic, of {{recorded}} recorded votes cast since {{sinceYear}} ({{body}}).',
     summary_lead_other:
-      '{{count}} votes counted under our rules, of {{recorded}} recorded votes cast since {{sinceYear}} ({{body}}).',
+      '{{count}} votes counted by topic, of {{recorded}} recorded votes cast since {{sinceYear}} ({{body}}).',
     summary_topic_one: '{{topic}}: {{k}} of {{count}} vote on the side of {{outcome}}.',
     summary_topic_other: '{{topic}}: {{k}} of {{count}} votes on the side of {{outcome}}.',
     summary_more_one: '1 more topic has votes listed and too few counted.',
@@ -56,7 +55,7 @@ export const record = {
     footer_one_part:
       'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
     no_votes_yet: 'No votes in this office yet.',
-    no_vote_data: 'No vote data for this body yet: {{reason}}.',
+    no_vote_data: 'No votes to show for this body yet.',
     no_covered_office: 'No votes in an office we cover.',
     prior_office_only: 'The votes here are from an earlier office, not a current one.',
     member_incomplete: "This member's vote data is incomplete.",
@@ -70,7 +69,7 @@ export const record = {
     tagged_by_model: "Tagged by an AI model from the measure's own text. Check the source.",
     effect: 'A measure that would {{phrase}}.',
     under_review: 'Under review',
-    has_said: "Has said: '{{quote}}' ({{source}}, {{date, date}}).",
+    has_said: "Has said: '{{quote}}' ({{date, date}}).",
     sponsored_one: 'Sponsored 1 measure that would {{phrase}}.',
     sponsored_other: 'Sponsored {{count}} measures that would {{phrase}}.',
     office_pointer_one:
@@ -197,8 +196,7 @@ export const record = {
     section: {
       title: 'Record',
       method: 'How this is counted',
-      topicsNote:
-        'Recorded votes we could match to an issue. Each row says which side it counts. Press a row to see every vote.',
+      topicsNote: 'Each row says which side it counts. Press a row to see every vote.',
     },
     lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
     priorOffice: 'Earlier office: {{name}}',
@@ -250,7 +248,7 @@ export const record = {
     topicLine: { list: 'The list for this topic' },
     sideRule: { open: 'How a vote is placed on this side' },
     quote: {
-      checked: 'Checked {{date, date}}',
+      open: 'Read the whole statement',
       history: 'Earlier statements',
       historyTitle: 'Statements on this topic',
     },
@@ -274,7 +272,7 @@ export const record = {
     allVotes: {
       title: 'All votes',
       pageTitle: 'All votes of {{name}}',
-      note: 'Newest first. A vote with no topic is not counted under any topic.',
+      note: 'Newest first.',
       all: 'See all votes',
       topic: 'Topic: {{topic}}',
       empty: 'No votes are listed for this person yet.',
@@ -287,18 +285,12 @@ export const record = {
       motion: 'Motion: {{motion}}',
       // Names the share of one vote among others about the same bill: "Share HR 1234, On passage, ...".
       shareName: '{{identifier}}, {{motion}}, {{date, date}}',
-      receipt: 'Official record · {{host}}',
-      receiptOpen: 'Sources for this vote',
-      measurePage: 'The measure and its labels',
-      measureOnly: 'The measure',
-      minutesQuote: 'In the minutes',
+      more: 'More about this vote',
+      official: 'Official record',
+      outsideCount: 'Listed, not counted.',
+      measurePage: 'The measure',
       // A roll call worked out from its result: its counts are ours, so the result stands alone.
       resultOnly: 'Result: {{result}}.',
-      workedOut: 'The record does not say how each member voted.',
-      workedOutHow:
-        'The record does not say how each member voted. This vote is worked out from the result and who was present.',
-      workedOutAttendance:
-        'The record does not say how each member voted. The absence is taken from the attendance.',
     },
     option: {
       yes: 'Voted yes',
@@ -339,18 +331,14 @@ export const record = {
     },
     measure: {
       title: 'Measure',
-      versions: 'Text versions',
-      labels: 'Labels',
+      versions: 'The texts',
+      topics: 'Topics',
+      version: 'Version {{code}}',
+      versionOf: 'Version {{code}}, {{date, date}}',
       rollCalls: 'Roll calls',
-      changes: 'Changes',
       quoted: '"{{title}}"',
-      fromVersion: 'From version {{code}}',
       onVersion: 'On version {{code}}',
-      clean: 'Single subject',
       mixed: 'Carries other provisions',
-      made: 'Rubric {{rubric}} · {{model}} · checked {{date, date}}',
-      noChanges: 'No changes recorded.',
-      noRollCalls: 'No roll calls loaded for this measure.',
     },
     column: {
       version: 'Version',

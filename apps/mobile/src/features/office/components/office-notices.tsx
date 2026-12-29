@@ -5,12 +5,10 @@ import type { ViewStyle } from 'react-native';
 
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
-import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
-import { useOfficeSheets } from './office-sheets';
-import type { OfficeBlockProps } from './office-sheets';
+import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentEndedNotice, presentNotices } from './present-office';
 
@@ -24,15 +22,14 @@ const SUCCESSOR_LINK: ViewStyle = {
 
 /**
  * What the notice of an ended government says under its sentence (D-1111): the government that
- * took its place, the way to the same office there, and the source of both.
+ * took its place, and the way to the same office there.
  */
 function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
-  const page = useOfficeSheets();
-  const ended = presentEndedNotice(data.office, t, ctx, page);
+  const ended = presentEndedNotice(data.office, t, ctx);
   if (ended === null) {
     return null;
   }
-  const { text, successor, link, source } = ended;
+  const { text, successor, link } = ended;
   return (
     <Notice
       kind="warning"
@@ -50,7 +47,6 @@ function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
               <Text role="label">{link.label}</Text>
             </Link>
           )}
-          {source === null ? null : <SourceLink {...source} />}
         </>
       }
     />
@@ -59,7 +55,7 @@ function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
 
 /** Block 2: the notices that stand under the hero. Nothing, and no room, where none holds. */
 export function OfficeNotices({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
-  const notices = presentNotices(data.office, t, data.onOpenSource, data.depth.partySeat);
+  const notices = presentNotices(data.office, t, data.depth.partySeat);
   if (sentOrNull(data.office.ended) === null && notices.length === 0) {
     return null;
   }

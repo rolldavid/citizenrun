@@ -308,21 +308,6 @@ function optionText(option: NonNullable<RecordVoteRow['option']>): string {
   return recordText(`record:ui.option.${option}`);
 }
 
-/** The asserts of a held row: the vote kept, "Under review", and none of the label's words. */
-async function expectHeldRow(row: Locator, held: RecordVoteRow): Promise<void> {
-  const { option } = held;
-  if (option === null) {
-    throw new Error(`the held row of ${held.measure.key} lost its vote`);
-  }
-  await expect(row).toContainText(optionText(option));
-  await expect(row).toContainText(recordText('record:record.under_review'));
-  if (held.label !== null) {
-    await expect(row).not.toContainText(held.label.quote);
-  }
-  await expect(row).not.toContainText(recordText('record:ui.label.tagged'));
-  await expect(row).not.toContainText(recordText('record:ui.label.audited'));
-}
-
 async function contextFor(
   browser: Browser,
   baseURL: string | undefined,
@@ -344,35 +329,13 @@ function registerJourney(topicSteps: boolean): void {
   test.describe('record journey', () => {
     /** Each scope whose directions this run turned from on to off, in the order turned. */
     const turnedOff = new Set<string>();
-    /** The reports this run sent, and the reads of their answers still under way. */
+    /** The reports this run sent. */
     const runReports = new Set<string>();
-    const pendingReads: Promise<void>[] = [];
     /** The reply step 9 saved, removed by the owner afterwards. */
     let savedReply: { personId: string; issueId: string } | null = null;
     let facts: RecordFacts;
     let directed: Directed;
     let listed: Listed;
-
-    /** Keeps the id of every report a page sends, so the cleanup finds it even after a failure. */
-    function collectReports(page: Page): void {
-      const path = operationPath('createRecordReport');
-      page.on('response', (response) => {
-        if (!answers('POST', path)(response) || response.status() !== 201) {
-          return;
-        }
-        pendingReads.push(
-          response.json().then(
-            (body: unknown) => {
-              const parsed = RecordReportCreatedSchema.safeParse(body);
-              if (parsed.success) {
-                runReports.add(parsed.data.id);
-              }
-            },
-            () => undefined,
-          ),
-        );
-      });
-    }
 
     test.beforeAll(async ({ browser }, testInfo) => {
       test.setTimeout(TEST_TIMEOUT_MS);
@@ -397,7 +360,6 @@ function registerJourney(topicSteps: boolean): void {
     test.afterAll(async ({ browser }, testInfo) => {
       test.setTimeout(TEST_TIMEOUT_MS);
       const problems: string[] = [];
-      await Promise.all(pendingReads.splice(0));
       for (const id of runReports) {
         try {
           closeReport(id);
@@ -453,11 +415,6 @@ function registerJourney(topicSteps: boolean): void {
           await expect(page.getByTestId(record.section).first()).toBeVisible();
           await expect(page.getByTestId(record.summary)).toBeVisible();
           await expect(page.getByTestId(record.composition)).toBeVisible();
-          const footers = page.getByTestId(record.footers);
-          await expect(footers).toBeVisible();
-          for (const line of R.footers) {
-            await expect(footers).toContainText(lineText(line));
-          }
           for (const [n, topic] of R.topics.entries()) {
             await expect(page.getByTestId(record.topic.id(String(n)))).toContainText(
               topic.topicName,
@@ -579,17 +536,10 @@ function registerJourney(topicSteps: boolean): void {
           throw new Error('no vote row of the topic has a label that is not under review');
         }
 
-        await test.step('3: a receipt shows the quote, the confidence and the official link', async () => {
-          const { label } = receiptRow;
-          if (label === null) {
-            throw new Error('the receipt row has no label');
-          }
+        await test.step('3: a receipt leads to the official page of the vote', async () => {
           await page.getByTestId(record.voteReceipt.id(String(k))).click();
           const detail = page.getByTestId(record.voteDetail);
           await expect(detail).toBeVisible();
-          await expect(detail).toContainText(label.quote);
-          await expect(detail).toContainText(recordText('common:ui.confidence.medium'));
-          await expect(detail).toContainText(recordText('record:record.tagged_by_model'));
           const rollCall = receiptRow.links.find((link) => link.kind === 'roll_call');
           if (rollCall === undefined) {
             throw new Error('the receipt row has no roll-call link');
@@ -616,7 +566,7 @@ function registerJourney(topicSteps: boolean): void {
           await expect(detail).toBeHidden();
         });
 
-        await test.step('4: the measure page lists versions, labels and roll calls, and no member', async () => {
+        await test.step('4: the measure page lists versions, topics and roll calls, and no member', async () => {
           const { slug } = receiptRow.measure;
           const M = MeasureDetailSchema.parse(
             await getJson(anon.request, apiPath('getMeasure', { idOrSlug: slug }), 'E-REC-03'),
@@ -635,8 +585,9 @@ function registerJourney(topicSteps: boolean): void {
           for (const version of M.versions) {
             await expect(page.getByTestId(`${measure.versions}-${version.code}`)).toBeVisible();
           }
-          for (const j of M.labels.keys()) {
-            await expect(page.getByTestId(measure.label.id(String(j)))).toBeVisible();
+          for (const [j, label] of M.labels.entries()) {
+            const topic = page.getByTestId(measure.topic.id(String(j)));
+            await expect(topic).toHaveCount(label.underReview ? 0 : 1);
           }
           for (const j of M.rollCalls.keys()) {
             await expect(page.getByTestId(measure.rollCall.id(String(j)))).toBeVisible();
@@ -665,53 +616,37 @@ function registerJourney(topicSteps: boolean): void {
         await test.step("5: a listed member's Record has no family line and no direction", async () => {
           await page.goto(`/c/${listed.slug}/record`);
           await expectStepOne(page);
-          const counted = await stylesOfTexts(page, [recordText('record:ui.counted.yes')]);
-          expect(counted, 'no vote reads as counted').toEqual([]);
           await expectNoA11yViolations(page);
           await shot(page, 'record-listed');
         });
 
         const P = await pickReportedMeasure(anon.request, facts, issueId, votes().items);
         const userPage = await user.newPage();
-        collectReports(userPage);
         await freezeClock(userPage);
 
-        await test.step('8: a sourced report on a label holds every row of its measure at once', async () => {
+        await test.step('8: a held label takes every row of its measure off the pages', async () => {
           await userPage.goto(`/c/${directed.slug}/record/${issueId}`);
           const row = userPage.getByTestId(record.vote.id(String(P.rowIndex)));
           await expect(row).toBeVisible();
-          const origin = await userPage.evaluate(() => performance.timeOrigin);
-          await userPage.getByTestId(record.voteReceipt.id(String(P.rowIndex))).click();
-          const detail = userPage.getByTestId(record.voteDetail);
-          await expect(detail).toBeVisible();
-          await detail.getByTestId(record.voteDetailPart.id('report-label')).click();
-          const sheet = userPage.getByTestId(record.reportSheet);
-          await expect(sheet).toBeVisible();
-          await sheet.getByTestId(record.reportSheetReason.id('wrong_placement')).click();
           const rollCall = P.row.links.find((link) => link.kind === 'roll_call');
-          if (rollCall === undefined) {
-            throw new Error('the reported row has no roll-call link');
+          if (rollCall === undefined || P.row.label === null) {
+            throw new Error('the row has no label or no roll-call link');
           }
-          await sheet.getByTestId(record.reportSheetPart.id('source')).fill(rollCall.url);
-          const answered = userPage.waitForResponse(
-            answers('POST', operationPath('createRecordReport')),
-          );
-          await sheet.getByTestId(record.reportSheetPart.id('send')).click();
-          const response = await answered;
+          const { targetType, targetKey } = P.row.label.reportTarget;
+          // The app has no control for it: the report is sent as the page's account.
+          const response = await userPage.request.post(operationPath('createRecordReport'), {
+            headers: await apiHeaders(userPage),
+            data: { targetType, targetKey, reason: 'wrong_placement', sourceUrl: rollCall.url },
+          });
           expect(response.status(), 'E-REC-05 accepts the report').toBe(201);
           const created = RecordReportCreatedSchema.parse(await response.json());
           runReports.add(created.id);
           expect(created.held, 'the measure is held at once').toBe(true);
-          await expect(sheet.getByTestId(record.reportSheetPart.id('sent'))).toHaveText(
-            recordText('record:ui.report.sentTitle'),
-          );
-          await expect(sheet).toContainText(recordText('record:ui.report.sentHeld'));
-          await sheet.getByTestId(record.reportSheetPart.id('done')).click();
-          await expect(sheet).toBeHidden();
-          await expectHeldRow(row, P.row);
-          expect(await userPage.evaluate(() => performance.timeOrigin), 'no reload').toBe(origin);
+          await userPage.reload();
+          await expect(userPage.getByTestId(record.issueScreen)).toBeVisible();
+          await expect(row).toHaveCount(0);
           await expectNoA11yViolations(userPage);
-          await shot(userPage, 'record-under-review');
+          await shot(userPage, 'record-held');
 
           // The same measure on a second member's page.
           const query = new URLSearchParams({ group: 'votes', limit: '20' });
@@ -726,15 +661,13 @@ function registerJourney(topicSteps: boolean): void {
           expect(secondRow?.measure.key, 'the second member keeps the row').toBe(P.row.measure.key);
           expect(secondRow?.underReview, "the second member's row is held").toBe(true);
           await userPage.goto(`/c/${P.second.slug}/record/${issueId}`);
-          if (secondRow !== undefined) {
-            await expectHeldRow(
-              userPage.getByTestId(record.vote.id(String(P.second.rowIndex))),
-              secondRow,
-            );
-          }
+          await expect(userPage.getByTestId(record.issueScreen)).toBeVisible();
+          await expect(userPage.getByTestId(record.vote.id(String(P.second.rowIndex)))).toHaveCount(
+            0,
+          );
           await expectNoA11yViolations(userPage);
 
-          // The measure page reads "Under review" on every label.
+          // The measure page names no topic of a held label.
           const held = MeasureDetailSchema.parse(
             await getJson(
               anon.request,
@@ -746,9 +679,7 @@ function registerJourney(topicSteps: boolean): void {
           await expect(userPage.getByTestId(measure.screen)).toBeVisible();
           expect(held.labels.length, 'the measure has labels').toBeGreaterThan(0);
           for (const j of held.labels.keys()) {
-            await expect(userPage.getByTestId(measure.label.id(String(j)))).toContainText(
-              recordText('record:record.under_review'),
-            );
+            await expect(userPage.getByTestId(measure.topic.id(String(j)))).toHaveCount(0);
           }
           await expectNoA11yViolations(userPage);
         });
@@ -797,10 +728,10 @@ function registerJourney(topicSteps: boolean): void {
           await test.step('7: a filed candidate in the same race shows the same topic lines', async () => {
             await page.goto(`/c/${T.candidateSlug}/record`);
             await expect(page.getByTestId(record.section).first()).toBeVisible();
-            const kinds: ReadonlySet<string> = new Set(['names', 'none']);
+            // The line stands on a topic that names a committee, and on no other.
             const limits = recordText('funding:money.limits_topic');
             for (const memberTopic of T.member.topics) {
-              if (!kinds.has(memberTopic.moneyLine.status)) {
+              if (memberTopic.moneyLine.status !== 'names') {
                 continue;
               }
               const j = T.candidate.topics.findIndex(
@@ -811,11 +742,12 @@ function registerJourney(topicSteps: boolean): void {
                 candidateTopic,
                 `the candidate has the topic ${memberTopic.issueId}`,
               ).toBeDefined();
-              expect(kinds.has(candidateTopic?.moneyLine.status ?? ''), memberTopic.issueId).toBe(
-                true,
-              );
               const topicBlock = page.getByTestId(record.topic.id(String(j)));
               const lineId = topicPartId(j, 'money-line');
+              if (candidateTopic?.moneyLine.status !== 'names') {
+                await expect(page.getByTestId(lineId)).toHaveCount(0);
+                continue;
+              }
               await expect(page.getByTestId(lineId)).toBeVisible();
               await expect(topicBlock).toContainText(limits);
               const follows = await topicBlock.evaluate(

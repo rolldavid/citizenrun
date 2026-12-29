@@ -8,7 +8,6 @@ import type { PersonReadyData } from '@/features/profile/view-models/person.type
 import { GroupCard } from '@/ui/components/group-card';
 import { PositionSummary } from '@/ui/components/position-summary';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -30,7 +29,6 @@ const CARDS: ViewStyle = {
   maxWidth: size.longForm,
   gap: space.x3,
 };
-const NONE: ViewStyle = { paddingVertical: space.x3, maxWidth: size.longForm };
 
 /** Stands where C-PositionSummary asks for a handler: an outside link opens itself. */
 function nothing(): void {
@@ -39,11 +37,9 @@ function nothing(): void {
 
 /**
  * "On your issues" (D-943, D-948): where the person stands on each of the viewer's issues, one
- * card to an issue, the starred ones first. Each is one sentence with what it is based on and who
- * wrote it, and the words it rests on one press away. Every person gets the same group in the same
- * form, whoever wrote a summary and whatever it says: nothing is tinted, tagged or scored. Where
- * no issue has anything to summarize, one sentence says so; nothing is drawn while the summaries
- * are switched off.
+ * card to an issue, the starred ones first, with the person's own words one press away. Every person
+ * gets the same group in the same form: nothing is tinted, tagged or scored. Nothing is drawn where no
+ * issue has a summary, or while the summaries are switched off.
  */
 export function PersonPositionsGroup({ data, t, ctx }: PersonPositionsProps): JSX.Element | null {
   // The issues whose quotes are open: each opens and closes by itself, so nothing above moves.
@@ -64,21 +60,13 @@ export function PersonPositionsGroup({ data, t, ctx }: PersonPositionsProps): JS
   return (
     <View style={SECTION} testID={PERSON_TEST_IDS.positions}>
       <SectionHeader label={shown.heading} />
-      {shown.kind === 'none' ? (
-        <View style={NONE}>
-          <Text role="body" testID={PERSON_TEST_IDS.positionsNone}>
-            {shown.text}
-          </Text>
-        </View>
-      ) : (
-        <View style={CARDS}>
-          {shown.summaries.map((summary) => (
-            <GroupCard key={summary.testID}>
-              <PositionSummary {...summary} />
-            </GroupCard>
-          ))}
-        </View>
-      )}
+      <View style={CARDS}>
+        {shown.summaries.map((summary) => (
+          <GroupCard key={summary.testID}>
+            <PositionSummary {...summary} />
+          </GroupCard>
+        ))}
+      </View>
     </View>
   );
 }

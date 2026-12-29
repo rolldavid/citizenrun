@@ -326,8 +326,6 @@ describe('SettingsAccountScreenView', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
 
     expect(draw(fixtures.accountOffline).textContent).toContain('No connection.');
-    expect(draw(fixtures.accountStale).textContent).toContain(
-      'No connection. This may be out of date.',
-    );
+    expect(draw(fixtures.accountStale).textContent).toContain('No connection.');
   });
 });

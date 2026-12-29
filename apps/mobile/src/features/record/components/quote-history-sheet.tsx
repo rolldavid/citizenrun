@@ -15,14 +15,11 @@ import { Rule } from '@/ui/components/rule';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useKeptForm } from '@/ui/components/use-kept-form';
-import type { ReportControl } from '@/ui/present/present-funding';
 import { presentOwnWords } from '@/ui/present/present-record';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import type { RecordSectionData } from '../view-models/record-section.types';
-import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { useRecordWords } from './record-words';
 
@@ -62,42 +59,19 @@ function useScrollArea(open: boolean): ViewStyle {
   return { ...SHRINKS, maxHeight: Math.max(size.listRowMin * 3, layout.height - chrome) };
 }
 
-/** A report control that closes the history before it opens the report sheet: one overlay at a time. */
-function afterClosing(control: ReportControl, close: () => void): ReportControl {
-  if (control === null || !('onPress' in control)) {
-    return control;
-  }
-  return {
-    label: control.label,
-    onPress: () => {
-      close();
-      control.onPress();
-    },
-  };
-}
-
 /**
  * A topic's statements, newest first as they were sent: the current one first, known by its place
- * alone. Each is the person's own words with the page they are from and its own report control,
- * and a held one is the notice in its place. The list asks for its next page when its end is
+ * alone. Each is the person's own words with the page they stand on. The list asks for its next page when its end is
  * reached. A link that names an older statement lands on it once.
  */
 export function QuoteHistorySheet({
   history,
-  topicName,
-  report,
-  offline,
   focusKey,
-  onOpenLink,
 }: {
   history: RecordSectionData['quoteHistory'];
-  topicName: string;
-  report: RecordReportFlow;
-  offline: boolean;
   focusKey: string | null;
-  onOpenLink: (url: string) => void;
 }): JSX.Element {
-  const { t: words, record: t, report: reportT, ctx } = useRecordWords();
+  const { t: words, record: t } = useRecordWords();
   const area = useScrollArea(history.issueId !== null);
   const { quotes } = history;
   const { status, onEndReached } = quotes;
@@ -113,6 +87,15 @@ export function QuoteHistorySheet({
     landed.current = true;
     if (typeof target.focus === 'function') target.focus();
   }, [lands]);
+
+  // A held statement and one this build has no words for are not drawn.
+  const drawn = quotes.items.flatMap((quote, index) => {
+    const { props } = presentOwnWords(quote, t, {
+      onOpenHistory: null,
+      testID: `${QUOTE_HISTORY_TEST_ID}-${String(index)}`,
+    });
+    return props === null ? [] : [{ quote, props }];
+  });
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -149,20 +132,7 @@ export function QuoteHistorySheet({
             ))}
           </View>
         ) : null}
-        {quotes.items.map((quote, index) => {
-          const { props } = presentOwnWords(quote, t, ctx, {
-            onOpenHistory: null,
-            report: afterClosing(
-              reportControl(report, quote.reportTarget, topicName, reportT, offline),
-              history.onClose,
-            ),
-            onOpen: onOpenLink,
-            testID: `${QUOTE_HISTORY_TEST_ID}-${String(index)}`,
-          });
-          // A statement this build has no words for keeps its place and draws nothing.
-          if (props.line === null && props.underReview === null) {
-            return null;
-          }
+        {drawn.map(({ quote, props }, index) => {
           const named = focusKey !== null && quote.reportTarget.targetKey === focusKey;
           return (
             <View key={quote.id}>

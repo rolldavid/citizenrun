@@ -2,19 +2,12 @@ import type { MoneyGroupName, MoneyRow, PersonMoney } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useRecordReportFlow } from '@/features/record';
 import type { ItemFocus, ReceiptShare } from '@/features/record';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
 import { useMoneyRowsPages, useTopicRowsPages } from '../data/money-rows';
-import {
-  cachedReceiptScope,
-  cachedScope,
-  holdFundingNone,
-  holdMoneyRow,
-  usePersonMoneyQuery,
-} from '../data/person-money';
+import { cachedReceiptScope, cachedScope, usePersonMoneyQuery } from '../data/person-money';
 import { useFundingLinkShare } from '../data/share';
 
 import { FEDERAL_SCOPE, FUNDING_GROUPS, METHOD_HREF, NOT_SHOWN_HREF } from './constants';
@@ -424,27 +417,6 @@ export function useFundingSection(input: {
     if (!focusFound && focusCanPage && focusFetchNext !== null) void focusFetchNext();
   }, [focusFound, focusCanPage, focusFetchNext]);
 
-  // After a report that placed a hold: E-FND-01 and every open E-FND-02 query, read again.
-  const report = useRecordReportFlow({
-    personId,
-    onHeld: (target) => {
-      if (personId === null) return;
-      if (target.targetType === 'money_row') {
-        holdMoneyRow(client, personId, target.targetKey);
-      } else if (target.targetType === 'funding_none') {
-        holdFundingNone(client, personId, target.targetKey);
-      }
-    },
-    refetch: () => {
-      void moneyQuery.refetch();
-      for (const group of groups) {
-        if (group.entry !== null) void group.pages.refetch({ cancelRefetch: false });
-      }
-      namedCampaign.refetch();
-      namedEarmarked.refetch();
-    },
-  });
-
   const onSelectCycle = useCallback((cycle: number) => {
     setSelection((previous) => ({ ...previous, chosen: cycle }));
   }, []);
@@ -512,7 +484,6 @@ export function useFundingSection(input: {
       onShowAll,
       committees,
       focus,
-      report,
       share: receiptShare,
       shareMenu: share.menu,
       onOpenLink,

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color } from '@/ui/tokens';
 
 import { MoneySources } from './money-sources';
 import type { MoneySourcesProps } from './money-sources';
@@ -120,7 +120,7 @@ function rowsOf(root: HTMLElement): string[][] {
 }
 
 describe('MoneySources', () => {
-  it('ready: the lines, the table in the order given, the method and the filing', () => {
+  it('ready: the lines and the table in the order given, and nothing of how they were made', () => {
     setViewport(...COMPACT);
     for (const theme of ['light', 'dark'] as const) {
       const root = draw(STATES.ready, { theme });
@@ -148,27 +148,9 @@ describe('MoneySources', () => {
         expect(['end', 'right'], group.id).toContain(share.style.textAlign);
         expect(parseFloat(share.style.fontSize), group.id).toBe(16);
       }
-      // How the groups were made, quietly, with the way to the published rule.
-      const method = within(root).getByText(
-        'Grouped by employer and occupation; some with an AI model.',
-      );
-      expect(parseFloat(method.style.fontSize)).toBe(13);
-      expect(method.style.color).toBe(written(color[theme].textSecondary));
-      const link = within(root).getByTestId('funding.sources-method');
-      expect(link.textContent).toBe('How donors are grouped');
-      expect(link.getAttribute('href')).toBe('/how-we-count#sources');
-      expect(link.getAttribute('target')).toBeNull();
-      // The filing the figures were read from opens outside the app.
-      const receipt = within(root).getByTestId('funding.sources-receipt');
-      expect(receipt.textContent).toBe('disclosure.example.org. Checked Oct 30.');
-      expect(receipt.getAttribute('href')).toBe('https://disclosure.example.org/filings/summary');
-      expect(receipt.getAttribute('target')).toBe('_blank');
-      expect(receipt.getAttribute('rel')).toBe('noopener noreferrer nofollow');
-      // Each link in a line of its own keeps a target's height.
-      for (const target of [link, receipt]) {
-        const holder = target.querySelector<HTMLElement>('[style*="min-height"]');
-        expect(parseFloat(holder?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
-      }
+      expect(within(root).queryAllByRole('link')).toHaveLength(0);
+      expect(within(root).queryAllByRole('button')).toHaveLength(0);
+      expect(root.textContent).not.toMatch(/AI model|checked|how donors|example\.org/i);
     }
   });
 
@@ -210,7 +192,6 @@ describe('MoneySources', () => {
     const cell = share.closest<HTMLElement>('[role="cell"]');
     expect(parseFloat(cell?.style.width ?? '0')).toBeGreaterThan(0);
     expect(rowsOf(root)).toHaveLength(STATES.textScale.groups.length);
-    expect(root.textContent).toContain('How donors are grouped');
   });
 
   it('no color per group', () => {
@@ -253,16 +234,12 @@ describe('MoneySources', () => {
     });
     expect(rowsOf(whole)).toEqual([['Smaller groups together, as sent.', '']]);
     expect(whole.textContent).not.toContain('not known yet');
-    // No group: no table. No method line and no filing: neither is drawn, and the link stays.
+    // No group: no table.
     const bare = draw({
       ...READY,
       groups: [],
-      method: { ...READY.method, text: null },
-      receipt: null,
     });
     expect(within(bare).queryByRole('table')).toBeNull();
-    expect(within(bare).queryByTestId('funding.sources-receipt')).toBeNull();
-    expect(bare.textContent).not.toContain('Grouped by employer');
-    expect(within(bare).getByTestId('funding.sources-method')).toBeTruthy();
+    expect(within(bare).getByText(READY.lines[0] ?? '')).toBeTruthy();
   });
 });

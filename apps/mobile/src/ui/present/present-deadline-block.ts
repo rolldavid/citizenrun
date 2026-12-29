@@ -17,32 +17,24 @@ import type { CardContext } from '@citizenrun/cards';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 
 import { COUNTED_DAYS } from './counted-days';
-import { sourceDomain, sourceLine } from './present-sources';
-import type { SourceProof } from './present-sources';
 
 export type DeadlineInput = {
   /** The window's dates, its closing time and the zone they are read in (L-filing-window-state). */
   window: FilingWindowInput;
-  /** The proof of the closing date; null when it has none. */
-  proof: SourceProof | null;
   conflict: ElectionView['deadlineConflict'];
-  onOpenSource: () => void;
   itemKey: string;
   testID: string;
-  sourceTestID: string;
 };
 
-type DeadlineData = Omit<DeadlineInput, 'onOpenSource' | 'itemKey' | 'testID' | 'sourceTestID'>;
+type DeadlineData = Omit<DeadlineInput, 'itemKey' | 'testID'>;
 
 /** The days left at which an open window is flagged (C-DeadlineBlock). */
 const FLAG_FROM_DAYS = 7;
 
-const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/u;
-
-/** An election's headline filing window, with the office's proof of the deadline. */
+/** An election's headline filing window. */
 export function deadlineInputOfElection(
   election: ElectionView,
-  office: Pick<OfficeDetail, 'fieldMeta' | 'jurisdiction'>,
+  office: Pick<OfficeDetail, 'jurisdiction'>,
 ): DeadlineData {
   return {
     window: {
@@ -51,12 +43,11 @@ export function deadlineInputOfElection(
       closesTime: election.filingDeadline?.time ?? null,
       zone: election.filingDeadline?.timezone ?? office.jurisdiction.timezone,
     },
-    proof: office.fieldMeta.filingDeadline ?? null,
     conflict: election.deadlineConflict,
   };
 }
 
-/** One filing track's window, with the track's proof of its closing date. */
+/** One filing track's window. */
 export function deadlineInputOfTrack(track: FilingTrack): DeadlineData {
   return {
     window: {
@@ -65,7 +56,6 @@ export function deadlineInputOfTrack(track: FilingTrack): DeadlineData {
       closesTime: track.closesTime,
       zone: track.timezone,
     },
-    proof: track.fieldMeta.closesOn ?? null,
     conflict: null,
   };
 }
@@ -118,65 +108,62 @@ function linesOf(
   }
 }
 
+/** The parts of a filing window that sources of an election give different values for. */
+export type DisputedWindow = { opens: boolean; closes: boolean; hour: boolean };
+
 /**
- * The sentence of a deadline conflict: both dates, each with where it comes from. The entry about
- * the closing date when there is one, else the first; null when there is none, a value is missing,
- * or a value is not a calendar date.
+ * Which parts of the window are disputed. Such a date or hour is never said as certain, and none of
+ * the two is picked: a summary leaves it out (D-1175). A conflict about a field this build does not
+ * know is taken as one about the closing day.
  */
-export function deadlineConflictText(
-  conflict: ElectionView['deadlineConflict'],
-  zone: string | null,
-  t: TFunction,
-  ctx: CardContext,
-  surface: 'summary' | 'step' = 'summary',
-): string | null {
-  const entry = conflict?.find((each) => each.field === 'closes_on') ?? conflict?.[0];
-  if (entry === undefined) {
-    return null;
+export function disputedWindow(conflict: ElectionView['deadlineConflict']): DisputedWindow {
+  const found: DisputedWindow = { opens: false, closes: false, hour: false };
+  for (const { field, computed, scraped } of conflict ?? []) {
+    if (computed.value === null || scraped.value === null || computed.value === scraped.value) {
+      continue;
+    }
+    if (field === 'opens_on') found.opens = true;
+    else if (field === 'closes_time') found.hour = true;
+    else found.closes = true;
   }
-  const { computed, scraped } = entry;
-  if (computed.value === null || scraped.value === null) {
-    return null;
-  }
-  if (!CALENDAR_DATE.test(computed.value) || !CALENDAR_DATE.test(scraped.value)) {
-    return null;
-  }
-  const dates = {
-    computed: deadlineDate(computed.value, zone, ctx),
-    scraped: deadlineDate(scraped.value, zone, ctx),
-  };
-  const domain = sourceDomain(scraped.sourceUrl);
-  // A step shows both sources without selecting either date.
-  if (surface === 'step') {
-    if (domain === null) return t('common:deadline.stepConflictPlain', dates);
-    return computed.ruleCitation === null
-      ? t('common:deadline.stepConflictNoCitation', { ...dates, domain })
-      : t('common:deadline.stepConflict', { ...dates, citation: computed.ruleCitation, domain });
-  }
-  if (domain === null) {
-    return t('common:deadline.conflictPlain', dates);
-  }
-  return computed.ruleCitation === null
-    ? t('common:deadline.conflictNoCitation', { ...dates, domain })
-    : t('common:deadline.conflict', { ...dates, citation: computed.ruleCitation, domain });
+  return found;
 }
 
 /**
- * C-DeadlineBlock's props for one filing window at `ctx.now`: where the window stands, its dates,
- * the source row of its proof, the caution every state carries (D-515) and a conflict's sentence.
+ * C-DeadlineBlock's props for one filing window at `ctx.now`: where the window stands and its dates. A
+ * date or an hour that sources give two values for is left out and never said as certain (D-1175); a
+ * window with no closing date to give says that the date is unavailable.
  */
 export function presentDeadlineBlock(
   input: DeadlineInput,
   t: TFunction,
   ctx: CardContext,
 ): DeadlineBlockProps {
-  const { window, proof } = input;
+  const disputed = disputedWindow(input.conflict);
+  const window: FilingWindowInput = {
+    ...input.window,
+    closesOn: disputed.closes ? null : input.window.closesOn,
+    closesTime: disputed.closes || disputed.hour ? null : input.window.closesTime,
+  };
+  const { itemKey, testID } = input;
   const state = filingWindowState(window, ctx.now);
+  if (state.state === 'unknown') {
+    return {
+      state: 'unknown',
+      daysLeft: null,
+      headline: t('office:field.filingDeadline'),
+      flagLabel: null,
+      lines: [t('common:dateUnavailable')],
+      itemKey,
+      testID,
+    };
+  }
   const daysLeft = state.state === 'open' ? state.daysLeft : null;
+  const opensUnsure = state.state === 'not_open' && disputed.opens;
   const ahead = state.state === 'not_open' ? state.opensInDays : daysLeft;
-  const lines = linesOf(state.state, window, t, ctx);
-  // Too far ahead to count the days: the date the headline would count to is the headline.
-  const [date] = ahead !== null && ahead > COUNTED_DAYS ? lines : [];
+  const lines = linesOf(state.state, opensUnsure ? { ...window, opensOn: null } : window, t, ctx);
+  // Too far ahead to count the days, or no sure day to count to: the date is the headline.
+  const [date] = opensUnsure || (ahead !== null && ahead > COUNTED_DAYS) ? lines : [];
   return {
     state: state.state,
     daysLeft,
@@ -186,18 +173,7 @@ export function presentDeadlineBlock(
         ? t('common:deadline.flag', { count: daysLeft })
         : null,
     lines: date === undefined ? lines : lines.slice(1),
-    source:
-      state.state === 'unknown' || proof === null
-        ? null
-        : {
-            confidence: proof.confidence,
-            text: sourceLine(proof, t, ctx),
-            onPress: input.onOpenSource,
-            testID: input.sourceTestID,
-          },
-    caution: t('common:confirmBeforeFiling'),
-    conflict: deadlineConflictText(input.conflict, window.zone, t, ctx),
-    itemKey: input.itemKey,
-    testID: input.testID,
+    itemKey,
+    testID,
   };
 }

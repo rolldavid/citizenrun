@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import type { ReportControl } from '@/ui/present/present-funding';
 import type { RecordLensChoice } from '@/ui/present/present-record';
 import { color, size } from '@/ui/tokens';
 
@@ -34,20 +33,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 // Every committee, office, agency, publisher and document here is invented.
-const REPORT_LABEL = 'Report a problem';
-const FORM_LABEL = 'Report a problem with the correction form';
-const OFFLINE_LABEL = 'Needs a connection';
-const UNDER_REVIEW = 'Under review';
 const THEMES = ['light', 'dark'] as const;
-
-/** The three forms a report control arrives in, each under the id it is drawn with. */
-function reportForms(onPress: () => void): readonly (readonly [string, ReportControl])[] {
-  return [
-    ['opens the sheet', { label: REPORT_LABEL, onPress }],
-    ['the correction form', { label: FORM_LABEL, href: '/support' }],
-    ['offline', { label: OFFLINE_LABEL, disabled: true }],
-  ];
-}
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -98,32 +84,18 @@ const SEATS: CommitteeListProps = {
       key: 'zz-senate-ways-and-means:0',
       line: 'Chair, Fixture Committee on Ways and Means.',
       parent: null,
-      sources: [
-        {
-          host: 'legislature.example.org',
-          url: 'https://legislature.example.org/committees/ways-and-means',
-        },
-      ],
-      report: null,
-      underReview: null,
     },
     {
       key: 'zz-senate-transportation-rail:1',
       line: 'Co-chair, Fixture Subcommittee on Rail.',
       parent: 'Fixture Committee on Transportation',
-      sources: [
-        { host: 'legislature.example.org', url: 'https://legislature.example.org/committees/rail' },
-        { host: 'roster.example.org', url: 'https://roster.example.org/members' },
-      ],
-      report: null,
-      underReview: null,
     },
   ],
   testID: 'record.body-0-committees',
 };
 
 describe('CommitteeList', () => {
-  it('one sentence per seat, in the order given, with where each is listed', () => {
+  it('one sentence per seat, in the order given, and nothing of where it was read', () => {
     for (const theme of THEMES) {
       const list = draw(<CommitteeList {...SEATS} />, SEATS.testID, { theme });
       expect(within(list).getByText('Committees')).not.toBeNull();
@@ -137,16 +109,7 @@ describe('CommitteeList', () => {
       expect(
         within(items[0] as HTMLElement).queryByText('Fixture Committee on Transportation'),
       ).toBe(null);
-      // Every source is a link that opens outside the app, named by its host.
-      const links = within(items[1] as HTMLElement).getAllByRole('link');
-      expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-        ['legislature.example.org', 'https://legislature.example.org/committees/rail'],
-        ['roster.example.org', 'https://roster.example.org/members'],
-      ]);
-      for (const link of links) {
-        expect(link.getAttribute('target')).toBe('_blank');
-      }
-      // A seat sent with no report target carries no control.
+      expect(within(list).queryByRole('link')).toBeNull();
       expect(within(list).queryByRole('button')).toBeNull();
     }
   });
@@ -166,46 +129,6 @@ describe('CommitteeList', () => {
       );
     }
   });
-
-  it('a seat that can be reported carries the control in each of its forms', () => {
-    const onPress = vi.fn<() => void>();
-    for (const [name, report] of reportForms(onPress)) {
-      const props = {
-        ...SEATS,
-        seats: [{ ...(SEATS.seats[0] as CommitteeListProps['seats'][number]), report }],
-      };
-      draw(<CommitteeList {...props} />, SEATS.testID);
-      const control = screen.getByTestId(`${SEATS.testID}-seat-0-report`);
-      expect(control.textContent, name).toBe(report === null ? '' : report.label);
-      withoutLeaving(() => {
-        fireEvent.click(control);
-      });
-    }
-    // Only the form that opens the sheet answers a press.
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
-
-  it('a held seat is the notice and nothing of the seat', () => {
-    const first = SEATS.seats[0] as CommitteeListProps['seats'][number];
-    const props: CommitteeListProps = {
-      ...SEATS,
-      seats: [
-        { ...first, line: UNDER_REVIEW, parent: null, sources: [], underReview: UNDER_REVIEW },
-        SEATS.seats[1] as CommitteeListProps['seats'][number],
-      ],
-    };
-    draw(<CommitteeList {...props} />, SEATS.testID);
-    const notice = screen.getByTestId(`${SEATS.testID}-seat-0-under-review`);
-    expect(notice.querySelector('[role="status"]')?.textContent).toBe(UNDER_REVIEW);
-    const seat = screen.getByTestId(`${SEATS.testID}-seat-0`);
-    expect(seat.textContent).toBe(UNDER_REVIEW);
-    expect(within(seat).queryByRole('link')).toBeNull();
-    expect(within(seat).queryByRole('button')).toBeNull();
-    // The other seat is drawn as before.
-    expect(screen.getByTestId(`${SEATS.testID}-seat-1`).textContent).toContain(
-      'Co-chair, Fixture Subcommittee on Rail.',
-    );
-  });
 });
 
 const ORDER: ExecActionRowProps = {
@@ -214,19 +137,15 @@ const ORDER: ExecActionRowProps = {
   links: [
     {
       id: '0',
-      label: 'Official record · governor.example.org',
-      host: null,
+      label: 'Official record',
       url: 'https://governor.example.org/actions/7',
     },
     {
       id: '1',
       label: 'Open the document',
-      host: 'governor.example.org',
       url: 'https://governor.example.org/orders/7.pdf',
     },
   ],
-  report: null,
-  underReview: null,
   testID: 'record.executive-row-0',
 };
 const SIGNED: ExecActionRowProps = {
@@ -248,9 +167,8 @@ describe('ExecActionRow', () => {
       expect(words(row).map((node) => node.textContent)).toEqual([
         ORDER.line,
         ORDER.date,
-        'Official record · governor.example.org',
+        'Official record',
         'Open the document',
-        'governor.example.org',
       ]);
       const line = within(row).getByText(ORDER.line as string);
       expect(line.style.fontSize).toBe('16px');
@@ -265,7 +183,7 @@ describe('ExecActionRow', () => {
       for (const link of links) {
         expect(link.getAttribute('target')).toBe('_blank');
         // Each outside link keeps a target's height to itself.
-        expect(link.closest<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+        expect(link.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
           `${String(size.target)}px`,
         );
       }
@@ -288,35 +206,6 @@ describe('ExecActionRow', () => {
       expect(signed.style.backgroundColor).toBe('');
     }
   });
-
-  it('a held act is the notice and nothing of the act', () => {
-    const held: ExecActionRowProps = {
-      ...ORDER,
-      line: null,
-      date: null,
-      links: [],
-      underReview: UNDER_REVIEW,
-    };
-    const row = draw(<ExecActionRow {...held} />, held.testID);
-    const notice = screen.getByTestId(`${held.testID}-under-review`);
-    expect(notice.querySelector('[role="status"]')?.textContent).toBe(UNDER_REVIEW);
-    expect(row.textContent).toBe(UNDER_REVIEW);
-    expect(within(row).queryByRole('link')).toBeNull();
-    expect(within(row).queryByRole('button')).toBeNull();
-  });
-
-  it('an act that can be reported carries the control in each of its forms', () => {
-    const onPress = vi.fn<() => void>();
-    for (const [name, report] of reportForms(onPress)) {
-      draw(<ExecActionRow {...SIGNED} report={report} />, SIGNED.testID);
-      const control = screen.getByTestId(`${SIGNED.testID}-report`);
-      expect(control.textContent, name).toBe(report === null ? '' : report.label);
-      withoutLeaving(() => {
-        fireEvent.click(control);
-      });
-    }
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
 });
 
 const LETTER: DocumentRowProps = {
@@ -325,11 +214,8 @@ const LETTER: DocumentRowProps = {
   meta: 'Fixture State Ethics Commission · Friday, August 21, 2026',
   link: {
     label: 'Open the document',
-    host: 'ethics.example.org',
     url: 'https://ethics.example.org/documents/ethics-2026-03.pdf',
   },
-  report: { label: REPORT_LABEL, onPress: () => undefined },
-  underReview: null,
   testID: 'record.document-0',
 };
 const FILING: DocumentRowProps = {
@@ -349,8 +235,6 @@ describe('DocumentRow', () => {
         LETTER.meta,
         LETTER.quote,
         'Open the document',
-        'ethics.example.org',
-        REPORT_LABEL,
       ]);
       const quote = within(row).getByText(LETTER.quote as string);
       expect(quote.style.fontSize).toBe('16px');
@@ -360,7 +244,7 @@ describe('DocumentRow', () => {
       expect(within(row).getByRole('link', { name: /^Open the document, / })).toBe(link);
       expect(link.getAttribute('href')).toBe(LETTER.link?.url);
       expect(link.getAttribute('target')).toBe('_blank');
-      expect(within(row).getByRole('button', { name: REPORT_LABEL })).not.toBeNull();
+      expect(within(row).queryByRole('button')).toBeNull();
     }
   });
 
@@ -383,43 +267,6 @@ describe('DocumentRow', () => {
         expect(row.textContent).not.toMatch(/violation|cleared|guilty|dismissed/i);
       }
     }
-  });
-
-  it('a held document keeps its title and shows the notice in place of the rest', () => {
-    const held: DocumentRowProps = {
-      ...LETTER,
-      quote: null,
-      link: null,
-      report: null,
-      underReview: UNDER_REVIEW,
-    };
-    const row = draw(<DocumentRow {...held} />, held.testID);
-    expect(words(row).map((node) => node.textContent)).toEqual([
-      LETTER.title,
-      LETTER.meta,
-      UNDER_REVIEW,
-    ]);
-    expect(
-      screen.getByTestId(`${held.testID}-under-review`).querySelector('[role="status"]'),
-    ).not.toBeNull();
-    expect(within(row).queryByRole('link')).toBeNull();
-    expect(within(row).queryByRole('button')).toBeNull();
-  });
-
-  it('the report control in each of its forms', () => {
-    const onPress = vi.fn<() => void>();
-    for (const [name, report] of reportForms(onPress)) {
-      draw(<DocumentRow {...LETTER} report={report} />, LETTER.testID);
-      const control = screen.getByTestId(`${LETTER.testID}-report`);
-      expect(control.textContent, name).toBe(report === null ? '' : report.label);
-      withoutLeaving(() => {
-        fireEvent.click(control);
-      });
-    }
-    expect(onPress).toHaveBeenCalledTimes(1);
-    // A document with no target carries none.
-    draw(<DocumentRow {...LETTER} report={null} />, LETTER.testID);
-    expect(screen.queryByTestId(`${LETTER.testID}-report`)).toBeNull();
   });
 });
 
@@ -464,27 +311,18 @@ describe('RecordLens', () => {
 });
 
 describe('the groups of the section', () => {
-  it('attendance is its sentences, with the page they are counted from', () => {
+  it('attendance is its sentences and nothing else', () => {
     const attendance = {
       periods: [
-        {
-          lines: [
-            'Voted on 1,182 of 1,190 roll calls held from Monday, January 13, 2025 to Friday, October 30, 2026.',
-            '6 absences were excused.',
-          ],
-          source: {
-            host: 'legislature.example.org',
-            url: 'https://legislature.example.org/journal/2025-2026',
-          },
-        },
+        [
+          'Voted on 1,182 of 1,190 roll calls held from Monday, January 13, 2025 to Friday, October 30, 2026.',
+          '6 absences were excused.',
+        ],
       ],
       testID: 'record.body-0-attendance',
     };
     const part = draw(<BodyDepth attendance={attendance} committees={SEATS} />, attendance.testID);
-    expect(words(part).map((node) => node.textContent)).toEqual([
-      ...(attendance.periods[0]?.lines ?? []),
-      'legislature.example.org',
-    ]);
+    expect(words(part).map((node) => node.textContent)).toEqual(attendance.periods[0]);
     // A sentence and nothing drawn from its figures: no bar, ring, meter or share.
     expect(
       part.querySelectorAll('svg, img, canvas, [role="progressbar"], [role="meter"]'),

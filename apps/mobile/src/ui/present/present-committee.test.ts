@@ -13,11 +13,9 @@ import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
 import type { LabelChangeRowProps } from '@/ui/components/label-change-row';
 import type { MethodSectionProps } from '@/ui/components/method-section';
 import type { MethodTableProps } from '@/ui/components/method-table';
-import type { RecordReportSheetProps } from '@/ui/components/record-report-sheet';
 
 import { presentBasisSheet, presentCommittee, presentCommitteeTopics } from './present-committee';
 import type { CommitteePresentation } from './present-committee';
-import type { ReportControl } from './present-funding';
 
 const { t } = createI18n();
 const ctx = { locale: 'en', now: new FakeClock('2026-11-15T17:00:00.000Z').now() };
@@ -172,13 +170,10 @@ function detail(over: Partial<CommitteeDetail> = {}): CommitteeDetail {
   };
 }
 
-const REPORT: ReportControl = { label: 'Report a problem', onPress: () => undefined };
-
 function bind() {
   return {
     onOpenLink: vi.fn<(url: string) => void>(),
     sourcesMethodHref: '/how-we-count#sources',
-    factReport: vi.fn<(fact: Fact) => ReportControl>(() => REPORT),
   };
 }
 
@@ -218,7 +213,7 @@ describe('where a committee’s money comes from', () => {
     method: line('money.sources_method', {}),
   };
 
-  it('is a block for each period, newest first as sent, with the filing it was read from', () => {
+  it('is a block for each period, newest first as sent', () => {
     const { sources } = present({
       sources: [
         {
@@ -273,7 +268,7 @@ describe('what a committee’s organization reported to a state', () => {
     checkedAt: '2026-10-30T12:00:00.000Z',
   };
 
-  it('keeps pay and expenses apart, says a missing one is not known, and links each page once', () => {
+  it('keeps pay and expenses apart, and says a missing one is not known', () => {
     const { lobbying } = present({
       stateLobbying: [
         reported,
@@ -295,11 +290,8 @@ describe('what a committee’s organization reported to a state', () => {
     expect(first?.rows.map((row) => row.cells.year.text)).toEqual(['2026', '2025']);
     expect(first?.rows[0]?.cells.pay.text).toBe('$182,500');
     expect(first?.rows[0]?.cells.expenses.text).toBe('Not known yet');
-    expect(first?.sources).toHaveLength(1);
-    // Only the year the two lists differ in says so.
-    expect(first?.notes).toEqual([
-      '2026: another list of the state gives $210,000 for both together. Both figures are shown as filed.',
-    ]);
+    // Two lists that differ, and the pages both were read from, stay in the answer.
+    expect(JSON.stringify(lobbying)).not.toMatch(/another list|as filed|https?:|pdc\.wa\.gov/i);
   });
 
   it('is left out when nothing is on file', () => {
@@ -335,26 +327,11 @@ describe('presentCommittee', () => {
       t('common:no'),
       'Fixture Industries Group',
     ]);
-    expect(made.kind.rows.map((row) => row.caption)).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
-      "From the FEC's committee file",
-    ]);
-    // Each fact is its sentence, with the control the screen gives for it.
+    // Each fact is its sentence.
     expect(made.facts?.facts).toEqual([
-      {
-        text: `${NAME} reported receiving $1,250,000 from ${FUNDER} in 2025-26, 26.6% of its receipts.`,
-        report: REPORT,
-      },
-      {
-        text: `${FUNDER} describes ${NAME} as 'our affiliated political committee' (fixtureone.example, read Monday, November 2, 2026).`,
-        report: REPORT,
-      },
+      `${NAME} reported receiving $1,250,000 from ${FUNDER} in 2025-26, 26.6% of its receipts.`,
+      `${FUNDER} describes ${NAME} as 'our affiliated political committee' (fixtureone.example, read Monday, November 2, 2026).`,
     ]);
-    expect(calls.factReport.mock.calls.map(([fact]) => fact)).toEqual([FUNDED, OWN_WORDS]);
     // What the committee reported: a figure nobody has is unknown, and a reported zero is a zero.
     expect(made.totals.reported.rows).toEqual([
       {
@@ -378,25 +355,12 @@ describe('presentCommittee', () => {
         },
       },
     ]);
-    // The filing status, one entry per period: each line's sentence, then where the reading stands.
-    expect(made.status.entries).toEqual([
-      {
-        period: '2025-26',
-        lines: [t('funding:ui.status.complete'), t('funding:ui.spendStatus.lagging')],
-        filerAsOf: expect.stringContaining(NAME) as string,
-        notShown: null,
-      },
-    ]);
-    expect(present({ filers: [{ ...FILER, notShown: true }] }).status.entries[0]?.notShown).toBe(
-      'Its rows are not shown: our reading of its filings did not match the total it reported.',
-    );
-    // The official links open through the screen, and the change log is the corrections row.
+    // The official links open through the screen.
     expect(made.links.form).toBe('list');
     expect(made.links.links).toEqual([
       {
         id: '0',
         label: expect.stringContaining(NAME) as string,
-        host: 'www.fec.gov',
         url: `https://www.fec.gov/data/committee/${FEC_ID}/`,
       },
     ]);
@@ -404,20 +368,11 @@ describe('presentCommittee', () => {
     expect(calls.onOpenLink).toHaveBeenCalledExactlyOnceWith(
       `https://www.fec.gov/data/committee/${FEC_ID}/`,
     );
-    expect(made.changes.rows).toEqual([
-      {
-        date: 'Wednesday, November 18, 2026',
-        // The page is not linked to itself.
-        subject: null,
-        line: 'Corrected on Wednesday, November 18, 2026 after a report. The next data update will carry the correction.',
-      },
-    ]);
-    expect(made.changes.empty).toBeNull();
-    expect(present({ changes: [] }).changes).toEqual({
-      title: 'Changes',
-      rows: [],
-      empty: 'No changes recorded.',
-    });
+    // Where the reading of its filings stands, how many rows are shown and what was corrected are in
+    // the answer and not on the page.
+    expect(JSON.stringify(made)).not.toMatch(
+      /our reading|not known yet|corrected|bulk|committee file|shown here|under review/i,
+    );
     expect(made.dropped).toBe(0);
   });
 
@@ -429,7 +384,7 @@ describe('presentCommittee', () => {
     }
     const made = present();
     const all = strings(made);
-    expect(all.length).toBeGreaterThan(40);
+    expect(all.length).toBeGreaterThan(30);
     for (const person of PEOPLE) {
       expect(
         all.some((text) => text === person || text.includes(person)),
@@ -500,17 +455,18 @@ describe('presentCommittee', () => {
       },
       connectedOrganisation: null,
     });
-    const [type, designation, orgType, multicandidate, registrant, connected] = made.kind.rows;
+    const [type, designation, orgType] = made.kind.rows;
     // A code this build has no words for reads as its family's "other", never as the code.
     expect(type?.value.text).toBe(t('funding:fecKind.other'));
     expect(designation?.value.text).toBe('Other');
     expect(orgType?.value.text).toBe(t('funding:ui.orgType.other'));
     expect(strings(made.kind)).not.toContain('9');
-    // What the FEC's file leaves empty is a value nobody knows: the unknown tag, never "No".
-    for (const row of [multicandidate, registrant, connected]) {
-      expect(row?.value).toEqual({ text: null, about: false });
-    }
-    expect(connected?.caption).toBeNull();
+    // What the FEC's file leaves empty has no row: never "No", and never a row of nothing.
+    expect(made.kind.rows.map((row) => row.label)).toEqual([
+      'Type',
+      'Designation',
+      'Organization type',
+    ]);
     const empty = present({
       fecKind: {
         committeeType: null,
@@ -520,9 +476,7 @@ describe('presentCommittee', () => {
         isMulticandidate: null,
       },
     });
-    for (const row of empty.kind.rows.slice(0, 5)) {
-      expect(row.value, row.label).toEqual({ text: null, about: false });
-    }
+    expect(empty.kind.rows.map((row) => row.label)).toEqual(['Connected organization']);
     expect(made.dropped).toBe(0);
   });
 
@@ -535,37 +489,8 @@ describe('presentCommittee', () => {
     );
   });
 
-  it('shown totals keep the order sent and add no total row', () => {
-    const sent = detail();
-    const { shown, reach, reported } = present().totals;
-    // One row per row sent, in the order sent: spending before contributions here, and the later
-    // period first. Nothing is sorted by amount and no row adds two kinds or two periods.
-    expect(shown.rows.map((row) => row.id)).toEqual([
-      '2026-ie_support',
-      '2026-direct',
-      '2024-direct',
-    ]);
-    expect(shown.rows).toHaveLength(sent.shownTotals.length);
-    expect(shown.rows.map((row) => row.cells)).toEqual([
-      {
-        period: { text: '2025-26', about: false },
-        kind: { text: 'Independent spending, supporting', about: false },
-        amount: { text: '$1,250,000', about: false },
-        rows: { text: '7', about: false },
-      },
-      {
-        period: { text: '2025-26', about: false },
-        kind: { text: "A committee's own contribution", about: false },
-        amount: { text: '$412,500', about: false },
-        rows: { text: '61', about: false },
-      },
-      {
-        period: { text: '2023-24', about: false },
-        kind: { text: "A committee's own contribution", about: false },
-        amount: { text: '$388,000', about: false },
-        rows: { text: '58', about: false },
-      },
-    ]);
+  it('the tables keep the order sent and add no total row', () => {
+    const { reach, reported } = present().totals;
     // No amount on the page is a sum of two rows sent.
     const amounts = strings(present());
     for (const sum of ['$1,662,500', '$800,500', '$2,050,500', '$843,000']) {
@@ -577,46 +502,40 @@ describe('presentCommittee', () => {
     expect(reach.rows.map((row) => row.id)).toEqual(['2026-ie_support', '2026-direct']);
     expect(reported.rows.map((row) => row.id)).toEqual(['2026', '2024']);
     // The tables carry the ids the screen's journeys read.
-    expect([reported.testID, shown.testID, reach.testID]).toEqual([
+    expect([reported.testID, reach.testID]).toEqual([
       'committee.totals-reported',
-      'committee.totals-shown',
       'committee.reach',
     ]);
     // A kind this build has no words for is left out and counted, never printed as its code.
     const newerKind = present({
-      shownTotals: [
-        ...sent.shownTotals,
+      reach: [
+        ...detail().reach,
         // Every channel of this build has words, so the newer kind is one a later build adds.
         {
           cycle: 2026,
-          channel: 'newer_channel' as (typeof sent.shownTotals)[number]['channel'],
-          amountCents: 100_000,
-          rows: 5,
+          channel: 'newer_channel' as CommitteeDetail['reach'][number]['channel'],
+          house: 1,
+          senate: 2,
         },
       ],
     });
-    expect(newerKind.totals.shown.rows).toHaveLength(sent.shownTotals.length);
+    expect(newerKind.totals.reach.rows).toHaveLength(2);
     expect(newerKind.dropped).toBe(1);
     expect(strings(newerKind).some((text) => text.includes('newer_channel'))).toBe(false);
   });
 
-  it('a status with no sentence here is left out and counted', () => {
-    const made = present({
-      filers: [
-        { ...FILER, line23Status: 'partial', filerAsOf: newer('money.from_a_newer_server') },
-      ],
-    });
-    // The spending line keeps its sentence; the two with no words are dropped, never printed raw.
-    expect(made.status.entries).toEqual([
-      {
-        period: '2025-26',
-        lines: [t('funding:ui.spendStatus.lagging')],
-        filerAsOf: null,
-        notShown: null,
-      },
+  it('a period nobody knows has no row, and spending nobody knows has no column', () => {
+    const nothing = { line23Cents: null, line23Through: null, ieCents: null, ieThrough: null };
+    const [known] = detail().reported;
+    if (known === undefined) throw new Error('the fixture has a period');
+    const { reported } = present({ reported: [{ ...nothing, cycle: 2028 }, known] }).totals;
+    expect(reported.rows.map((row) => row.id)).toEqual(['2026']);
+    expect(reported.columns.map((column) => column.id)).toEqual([
+      'period',
+      'line23',
+      'line23Through',
     ]);
-    expect(made.dropped).toBe(2);
-    expect(strings(made).some((text) => text.includes('partial'))).toBe(false);
+    expect(present({ reported: [{ ...nothing, cycle: 2028 }] }).totals.reported.rows).toEqual([]);
   });
 
   it('a held fact is simply absent', () => {
@@ -624,8 +543,7 @@ describe('presentCommittee', () => {
     const calls = bind();
     const made = presentCommittee(detail({ facts: [OWN_WORDS] }), t, ctx, calls);
     expect(made.facts?.facts).toHaveLength(1);
-    expect(made.facts?.facts[0]?.text).toContain('our affiliated political committee');
-    expect(calls.factReport).toHaveBeenCalledExactlyOnceWith(OWN_WORDS);
+    expect(made.facts?.facts[0]).toContain('our affiliated political committee');
     expect(strings(made).some((text) => /under review/i.test(text))).toBe(false);
     expect(made.dropped).toBe(0);
     // With every fact held or none sent there is no block at all, and no sentence for none.
@@ -636,41 +554,22 @@ describe('presentCommittee', () => {
     const newerFact = present({ facts: [{ ...FUNDED, line: newer('money.from_a_newer_server') }] });
     expect(newerFact.facts).toBeNull();
     expect(newerFact.dropped).toBe(1);
-    // A fact with no target gets whatever the screen gives for it, which is no control.
-    const untargeted = presentCommittee(
-      detail({ facts: [{ ...FUNDED, reportTarget: null }] }),
-      t,
-      ctx,
-      {
-        ...calls,
-        factReport: (fact) => (fact.reportTarget === null ? null : REPORT),
-      },
-    );
-    expect(untargeted.facts?.facts[0]?.report).toBeNull();
   });
 });
 
-describe('the props of the seven components', () => {
+describe('the props of the components', () => {
   it('case 16: no props type carries a vote key', () => {
     // No props type of the committee, dispute and method components can carry a vote: none has a
     // key a vote would use.
     type VoteKey = 'vote' | 'option' | 'tallies' | 'partyTallies' | 'counted' | 'motion';
     type Element<T> = T extends readonly (infer Item)[] ? Item : never;
-    type Fact = Element<CommitteeFactsProps['facts']>;
     type Table = MethodTableProps;
     type Keys =
       | keyof CommitteeHeaderProps
       | keyof CommitteeFactsProps
-      | keyof Fact
-      | keyof NonNullable<Fact['report']>
       | keyof CommitteeTotalsProps
       | keyof CommitteeTotalsProps['reach']
       | keyof CommitteeTotalsProps['partTestIDs']
-      | keyof RecordReportSheetProps
-      | keyof Element<RecordReportSheetProps['reasons']>
-      | keyof RecordReportSheetProps['source']
-      | keyof RecordReportSheetProps['note']
-      | keyof NonNullable<RecordReportSheetProps['sent']>
       | keyof LabelChangeRowProps
       | keyof NonNullable<LabelChangeRowProps['subject']>
       | keyof MethodSectionProps
@@ -742,116 +641,42 @@ const LIST_ITEM: ListItem = {
 };
 
 describe('presentCommitteeTopics', () => {
-  const report = { label: 'Report a problem', onPress: (): void => undefined };
-  const bind = {
-    topicListHref: (issueId: string): string => `/how-we-count#topic-${issueId}`,
-    topicReport: (): ReportControl => report,
-  };
-
   it('no topics, no block', () => {
-    expect(presentCommitteeTopics([], t, bind)).toBeNull();
+    expect(presentCommitteeTopics([], t)).toBeNull();
   });
 
-  it('entries keep the order sent', () => {
-    const asked: string[] = [];
-    const block = presentCommitteeTopics([BY_NAME, BY_OWN_STATEMENT, BY_CONNECTED_ORG], t, {
-      ...bind,
-      topicReport: (each) => {
-        asked.push(each.reportTarget.targetKey);
-        return report;
-      },
+  it('each topic is its neutral name, in the order sent, and nothing of why it is there', () => {
+    const block = presentCommitteeTopics([BY_NAME, BY_OWN_STATEMENT, BY_CONNECTED_ORG], t);
+    expect(block).toEqual({
+      title: 'Topics',
+      // Not by name and not by issue id: as the server sent them.
+      entries: [
+        { issueId: 'schools', name: 'Fixture Topic C', testID: 'committee.topic-0' },
+        { issueId: 'climate', name: 'Fixture Topic A', testID: 'committee.topic-1' },
+        { issueId: 'healthcare', name: 'Fixture Topic B', testID: 'committee.topic-2' },
+      ],
     });
-    expect(block?.title).toBe('Topic lists');
-    // Not by name and not by issue id: as the server sent them.
-    expect(block?.entries.map((entry) => entry.topic)).toEqual([
-      'Fixture Topic C',
-      'Fixture Topic A',
-      'Fixture Topic B',
-    ]);
-    expect(block?.entries.map((entry) => entry.href)).toEqual([
-      '/how-we-count#topic-schools',
-      '/how-we-count#topic-climate',
-      '/how-we-count#topic-healthcare',
-    ]);
-    expect(block?.entries.map((entry) => entry.basis)).toEqual([
-      "On this topic's list because its name includes 'fixture term one'.",
-      "On this topic's list because its own description says: 'a committee that supports fixture program A' (fixture-committee-a.example, read Monday, March 1, 2027).",
-      "On this topic's list because its FEC registration names Fixture Industries Group as its connected organization, whose own description says: 'we work for fixture program B' (fixture-industries-group.example, read Tuesday, March 2, 2027).",
-    ]);
-    expect(block?.entries.every((entry) => entry.underReview === null)).toBe(true);
-    expect(block?.entries.every((entry) => entry.report === report)).toBe(true);
-    // Each report control is asked for with its own placement, and ids go by position.
-    expect(asked).toEqual([
-      'fixture-topic-key-schools',
-      'fixture-topic-key-climate',
-      'fixture-topic-key-healthcare',
-    ]);
-    expect(block?.entries.map((entry) => entry.testIDs)).toEqual([
-      {
-        row: 'committee.topic-0',
-        link: 'committee.topic-link-0',
-        report: 'committee.topic-report-0',
-      },
-      {
-        row: 'committee.topic-1',
-        link: 'committee.topic-link-1',
-        report: 'committee.topic-report-1',
-      },
-      {
-        row: 'committee.topic-2',
-        link: 'committee.topic-link-2',
-        report: 'committee.topic-report-2',
-      },
-    ]);
-    expect(block?.dropped).toBe(0);
   });
 
-  it('a held placement shows only under review', () => {
-    const topicReport = vi.fn<() => ReportControl>(() => report);
-    const block = presentCommitteeTopics([BY_NAME, { ...BY_OWN_STATEMENT, underReview: true }], t, {
-      ...bind,
-      topicReport,
-    });
-    const held = block?.entries[1];
-    // The held entry keeps its place and its topic's name, and carries nothing else of itself.
-    expect(held?.topic).toBe('Fixture Topic A');
-    expect(held?.underReview).toBe('Under review');
-    expect(held?.basis).toBeNull();
-    expect(held?.report).toBeNull();
-    expect(held?.testIDs.row).toBe('committee.topic-1');
-    expect(JSON.stringify(block)).not.toContain('a committee that supports fixture program A');
-    expect(topicReport).toHaveBeenCalledTimes(1);
-    expect(block?.entries[0]?.underReview).toBeNull();
-    expect(block?.dropped).toBe(0);
-  });
-
-  it('an unknown basis template is dropped and counted', () => {
-    const block = presentCommitteeTopics(
-      [BY_NAME, { ...BY_OWN_STATEMENT, line: newer('money.basis_from_a_newer_server') }],
-      t,
-      bind,
-    );
-    // The entry stays with its topic's name and its control; only its sentence is left out.
-    expect(block?.entries).toHaveLength(2);
-    expect(block?.entries[1]?.topic).toBe('Fixture Topic A');
-    expect(block?.entries[1]?.basis).toBeNull();
-    expect(block?.entries[1]?.report).toBe(report);
-    expect(block?.dropped).toBe(1);
+  it('a held placement is left out, and each other keeps the id of its place', () => {
+    const held = { ...BY_OWN_STATEMENT, underReview: true };
+    expect(presentCommitteeTopics([held, BY_NAME], t)?.entries).toEqual([
+      { issueId: 'schools', name: 'Fixture Topic C', testID: 'committee.topic-1' },
+    ]);
+    expect(presentCommitteeTopics([held], t)).toBeNull();
   });
 });
 
 describe('presentBasisSheet', () => {
   const onClose = (): void => undefined;
-  const report = { label: 'Report a problem', onPress: (): void => undefined };
   const bind = {
     committeeHref: (fecId: string): string => `/committees/${fecId}`,
-    report,
     onClose,
     testID: 'method.basis-sheet',
   };
 
   it('the basis sheet carries the review date', () => {
-    const props = presentBasisSheet(LIST_ITEM, 'Fixture Topic A', t, ctx, bind);
+    const props = presentBasisSheet(LIST_ITEM, 'Fixture Topic A', t, bind);
     expectTypeOf(props).toEqualTypeOf<BasisSheetProps>();
     expect(props).toEqual({
       open: true,
@@ -863,7 +688,6 @@ describe('presentBasisSheet', () => {
       underReview: null,
       reviewedOn: 'Reviewed Wednesday, March 3, 2027',
       committee: { label: NAME, href: `/committees/${FEC_ID}` },
-      report,
       testID: 'method.basis-sheet',
     });
   });
@@ -873,7 +697,6 @@ describe('presentBasisSheet', () => {
       { ...LIST_ITEM, underReview: true },
       'Fixture Topic A',
       t,
-      ctx,
       bind,
     );
     expect(props.underReview).toBe('Under review');
@@ -889,7 +712,6 @@ describe('presentBasisSheet', () => {
       { ...LIST_ITEM, line: newer('money.basis_from_a_newer_server') },
       'Fixture Topic A',
       t,
-      ctx,
       bind,
     );
     expect(props.basis).toBeNull();
@@ -920,17 +742,14 @@ describe('lobbying registration', () => {
     });
   });
 
+  it('codes nobody read have no row', () => {
+    for (const issueCodes of [null, []]) {
+      const page = present({ registrant: { ...registrant, issueCodes } });
+      expect(page.registrant?.rows.map((row) => row.label)).toEqual(['Registrant']);
+    }
+  });
+
   it('no registrant, no block', () => {
     expect(present().registrant).toBeNull();
-  });
-
-  it('codes not read are not known yet', () => {
-    const page = present({ registrant: { ...registrant, issueCodes: null } });
-    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
-  });
-
-  it('an empty code list is not known yet', () => {
-    const page = present({ registrant: { ...registrant, issueCodes: [] } });
-    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
   });
 });

@@ -7,5 +7,4 @@ export * as recordIssueFixtures from './view-models/record-issue.fixtures';
 export * as measureFixtures from './view-models/measure.fixtures';
 export * as recordActionsFixtures from './view-models/record-actions.fixtures';
 export * as recordVotesFixtures from './view-models/record-votes.fixtures';
-export * as reportFlowStates from './view-models/report-flow-states';
 export { publicPageVisitor } from './view-models/public-page-states';

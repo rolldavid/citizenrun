@@ -4,8 +4,6 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record/fixtures';
-import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -69,7 +67,6 @@ const EXPANDED = [1440, 900] as const;
 
 const SECTION = 'funding.section';
 const DETAIL = 'funding.detail';
-const REPORT_FORM = 'Report a problem with the correction form';
 
 type ReadyModel = Extract<FundingSectionModel, { status: 'ready' }>;
 
@@ -96,11 +93,6 @@ function readyOf(vm: FundingSectionModel): ReadyModel {
 function withData(vm: FundingSectionModel, over: Partial<FundingSectionData>): ReadyModel {
   const ready = readyOf(vm);
   return { ...ready, data: { ...ready.data, ...over } };
-}
-
-/** A report flow that records what it is asked to open. */
-function signedIn(onOpen: (target: ReportSheetTarget) => void): RecordReportFlow {
-  return { ...reportFlowStates.reportIdleSignedIn, onOpen };
 }
 
 /** Lets a sheet that was closed finish leaving. */
@@ -368,7 +360,7 @@ describe('FundingSectionScreenView', () => {
     expect(new Set(styles).size).toBe(1);
     expect(spending.querySelector('img, svg:not([role="button"] svg), [role="meter"]')).toBeNull();
 
-    // One tap behind a payment: its sentence again and the filing, with its host.
+    // One tap behind a payment: its sentence again and the filing.
     fireEvent.click(screen.getByTestId('funding.group-spending-row-1-receipt'));
     const detail = screen.getByTestId(DETAIL);
     expect(within(detail).getByRole('heading').textContent).toBe(
@@ -381,7 +373,7 @@ describe('FundingSectionScreenView', () => {
     expect(filing.textContent).toBe('The payments as filed');
     expect(filing.getAttribute('href')).toBe('https://disclosure.example.org/filings/spend-1');
     expect(filing.getAttribute('target')).toBe('_blank');
-    expect(detail.textContent).toContain('disclosure.example.org');
+    expect(detail.textContent).not.toMatch(/report a|example\.org/iu);
 
     // People only: the heading and the one total, which names no one.
     draw(fixtures.fundingSpendingPeopleOnly);
@@ -474,20 +466,9 @@ describe('FundingSectionScreenView', () => {
       ['Environmental groups', '10.0%'],
       ['Not classified', '28.0%'],
     ]);
-    // How the groups were made, and the way to the rule.
-    expect(block.textContent).toContain(
-      'Grouped by employer and occupation; some with an AI model.',
-    );
-    const method = screen.getByTestId('funding.sources-method');
-    expect(method.textContent).toBe('How donors are grouped');
-    expect(method.getAttribute('href')).toBe('/how-we-count#sources');
-    // The filing the breakdown was read from, with the date it was checked.
-    const receipt = screen.getByTestId('funding.sources-receipt');
-    expect(receipt.textContent).toBe('docquery.fec.gov. Checked Oct 30.');
-    expect(receipt.getAttribute('href')).toBe(
-      'https://docquery.fec.gov/cgi-bin/forms/C00000099/1234567/',
-    );
-    expect(receipt.getAttribute('target')).toBe('_blank');
+    // How the groups were made and what they were read from is not said.
+    expect(within(block).queryByRole('link')).toBeNull();
+    expect(block.textContent).not.toMatch(/AI model|Checked|fec\.gov/u);
 
     // Few could be classified: the same table, and the not-classified share is the largest row
     // and still the last.
@@ -567,7 +548,6 @@ describe('FundingSectionScreenView', () => {
     expect(detail.textContent).toContain(
       'The report as filed with the Fixture Disclosure Commission.',
     );
-    expect(detail.textContent).toContain('disclosure.example.org');
   });
 
   it.each([
@@ -632,7 +612,6 @@ describe('FundingSectionScreenView', () => {
     fireEvent.click(screen.getByTestId('funding.group-bundled-row-0-receipt'));
     const detail = screen.getByTestId(DETAIL);
     expect(detail.textContent).toContain('The Form 3L');
-    expect(detail.textContent).toContain('docquery.fec.gov');
   });
 
   it('a switch keeps the control', () => {
@@ -1001,15 +980,11 @@ describe('FundingSectionScreenView', () => {
     expect(campaign.textContent).not.toContain('Cash on hand');
   });
 
-  it('gives one sum of the named gifts, and the other behind a control', () => {
+  it('gives one sum of the named gifts, and the committees behind a control', () => {
     draw(fixtures.fundingCampaignMoney);
     const sources = screen.getByTestId('funding.sources');
     expect(screen.getByTestId(SECTION).textContent).not.toContain('$1,900,050');
-    fireEvent.click(screen.getByTestId('funding.sources-basis'));
-    expect(sources.textContent).toContain(
-      "The shares are of $1,900,050 in named gifts, added up from the gifts the campaign's reports list. The campaign's own summary gives $1,842,200.",
-    );
-    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/gave \$[\d,]+ in total/u);
+    expect(sources.textContent).not.toContain('The shares are of');
     // The committees that gave are a block of their own, behind a control.
     expect(sources.textContent).not.toContain('Labor unions');
     fireEvent.click(screen.getByTestId('funding.sources-committees'));
@@ -1440,102 +1415,6 @@ describe('FundingSectionScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('report control by session', () => {
-    vi.useFakeTimers();
-    setViewport(...COMPACT);
-    // With no session each control is the correction form's link, and no sheet is drawn.
-    draw(withData(fixtures.fundingNoSpending, { report: reportFlowStates.reportLoggedOut }));
-    const noneReport = screen.getByTestId('funding.ie-none-report');
-    expect(noneReport.getAttribute('role') ?? noneReport.tagName.toLowerCase()).toMatch(
-      /link|^a$/u,
-    );
-    expect(nameOf(noneReport)).toBe(REPORT_FORM);
-    expect(noneReport.getAttribute('href')).toMatch(/\/support$/u);
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    const formLink = screen.getByTestId('funding.detail-report');
-    expect(nameOf(formLink)).toBe(REPORT_FORM);
-    expect(formLink.getAttribute('href')).toMatch(/\/support$/u);
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
-
-    // With a session it opens the sheet for the row, named by the row's committee.
-    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
-    const vm = withData(fixtures.fundingNoSpending, { report: signedIn(onOpen) });
-    draw(vm);
-    const row = vm.data.money.periods[0]?.groups[0]?.rows[0];
-    if (row === undefined) {
-      throw new Error('the fixture has no row');
-    }
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    const open = screen.getByTestId('funding.detail-report');
-    expect(nameOf(open)).toBe('Report a problem');
-    expect(open.getAttribute('href')).toBeNull();
-    fireEvent.click(open);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenLastCalledWith({
-      targetType: row.reportTarget.targetType,
-      targetKey: row.reportTarget.targetKey,
-      subject: row.committee.name,
-    });
-    // One overlay at a time: asking for the sheet closes the detail.
-    settle();
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
-
-    // The line that says no spending was found is reported under the person's name.
-    fireEvent.click(screen.getByTestId('funding.ie-none-report'));
-    const target = vm.data.money.periods[0]?.noneReportTargets.ie;
-    expect(target).not.toBeNull();
-    expect(onOpen).toHaveBeenLastCalledWith({
-      targetType: target?.targetType,
-      targetKey: target?.targetKey,
-      subject: FIXTURE_PERSON.name,
-    });
-  });
-
-  it('report sheet takes the entry as typed and starts again for each item', () => {
-    setViewport(...COMPACT);
-    const onSubmit = vi.fn<RecordReportFlow['onSubmit']>();
-    const open: RecordReportFlow = { ...reportFlowStates.reportOpenMoneyRow, onSubmit };
-    const vm = withData(fixtures.fundingNoSpending, { report: open });
-    cleanup();
-    const view = renderWithProviders(
-      <NowOverrideContext.Provider value={NOW}>
-        <FundingSectionScreenView vm={vm} />
-      </NowOverrideContext.Provider>,
-    );
-    const sheet = screen.getByTestId('record.report-sheet');
-    expect(screen.getAllByTestId('record.report-sheet')).toHaveLength(1);
-    const source = within(sheet).getByTestId('record.report-sheet-source');
-    const note = within(sheet).getByTestId('record.report-sheet-note');
-    const reason = open.reasons[1];
-    if (reason === undefined) {
-      throw new Error('the flow offers one reason only');
-    }
-    fireEvent.click(within(sheet).getByTestId(`record.report-sheet-reason-${reason}`));
-    fireEvent.change(source, { target: { value: 'https://www.fec.gov/data/receipts/' } });
-    fireEvent.change(note, { target: { value: ' The refund is on page 4. ' } });
-    fireEvent.click(within(sheet).getByTestId('record.report-sheet-send'));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit).toHaveBeenLastCalledWith({
-      reason,
-      sourceUrl: 'https://www.fec.gov/data/receipts/',
-      note: ' The refund is on page 4. ',
-    });
-
-    // Another item: nothing of the last entry is left.
-    view.rerender(
-      <NowOverrideContext.Provider value={NOW}>
-        <FundingSectionScreenView
-          vm={withData(vm, { report: { ...reportFlowStates.reportOpenPlatform, onSubmit } })}
-        />
-      </NowOverrideContext.Provider>,
-    );
-    const next = screen.getByTestId('record.report-sheet');
-    expect(within(next).getByTestId<HTMLInputElement>('record.report-sheet-source').value).toBe('');
-    expect(within(next).getByTestId<HTMLTextAreaElement>('record.report-sheet-note').value).toBe(
-      '',
-    );
-  });
-
   it('show all', () => {
     setViewport(...COMPACT);
     const onShowAll = vi.fn<FundingSectionData['onShowAll']>();
@@ -1657,51 +1536,6 @@ describe('FundingSectionScreenView', () => {
     );
     fireEvent.click(screen.getByTestId('funding.show-more-campaign-retry'));
     expect(onRetry).toHaveBeenCalledTimes(1);
-  });
-
-  it('stale disables the report controls', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
-    const onOpen = vi.fn<() => void>();
-    const stale = readyOf(fixtures.fundingStale);
-    draw({
-      ...stale,
-      data: {
-        ...stale.data,
-        report: { ...stale.data.report, onOpen },
-      },
-    });
-    // Opening a row's detail while stale shows the disabled offline button.
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    settle();
-    const detailReport = screen.getByTestId('funding.detail-report');
-    expect(detailReport.textContent).toBe('Needs a connection');
-    expect(detailReport.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(detailReport);
-    expect(onOpen).not.toHaveBeenCalled();
-
-    // A none-line report control while stale is also disabled.
-    const staleNoSpending = readyOf(fixtures.fundingNoSpending);
-    draw({
-      ...staleNoSpending,
-      stale: true,
-      data: {
-        ...staleNoSpending.data,
-        report: { ...staleNoSpending.data.report, onOpen },
-      },
-    });
-    const ieReport = screen.getByTestId('funding.ie-none-report');
-    expect(ieReport.textContent).toBe('Needs a connection');
-    expect(ieReport.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(ieReport);
-    expect(onOpen).not.toHaveBeenCalled();
-
-    // When fresh, the same control opens the report flow as usual.
-    draw(fixtures.fundingReady);
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    settle();
-    expect(screen.getByTestId('funding.detail-report').textContent).toBe('Report a problem');
-    expect(screen.getByTestId('funding.detail-report').getAttribute('aria-disabled')).toBeNull();
   });
 });
 

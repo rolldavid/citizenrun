@@ -166,16 +166,23 @@ describe('CandidateHeader', () => {
     expect(inOneRow(WIDE, STATES.claimed)).toBe(false);
   });
 
-  it('an unclaimed page says it is a record, and shows no handle and no count', () => {
+  it('an unclaimed page shows no handle, no count and nothing of where it came from', () => {
     const header = draw(STATES.unclaimed);
-    expect(within(header).getByTestId('gallery.candidate-header-origin').textContent).toBe(
-      'Created from public filings',
-    );
     expect(header.textContent).not.toContain('@');
-    expect(header.textContent).not.toMatch(/followers?/);
+    expect(header.textContent).not.toMatch(/followers?|created|public records/iu);
     expect(avatarOf(header).textContent).toBe('CW');
     // A claimed one shows both.
     expect(within(draw(STATES.claimed)).getByText('@test_dana · 31 followers')).toBeDefined();
+  });
+
+  it('the office held stands before the race, each on lines of its own', () => {
+    for (const viewport of [COMPACT, WIDE]) {
+      const header = within(draw(STATES.duty, viewport));
+      const office = header.getByText(/^Council member/u);
+      const race = header.getByText(/^Running for Mayor/u);
+      expect(office.compareDocumentPosition(race) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(header.getByText('Council president')).toBeDefined();
+    }
   });
 
   it('nothing in it takes a color of its own for a party', () => {
@@ -202,7 +209,7 @@ describe('CandidateHeader', () => {
     }
   });
 
-  it('a long name wraps, its tag moves under it, and large text is never cut', () => {
+  it('a long name wraps, and large text is never cut', () => {
     for (const viewport of [COMPACT, WIDE]) {
       const header = draw(STATES.longText, viewport);
       const heading = within(header).getByRole('heading');

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -13,7 +13,7 @@ import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { DeadlineBlock } from './deadline-block';
 import type { DeadlineBlockProps } from './deadline-block';
 import { GROUND, PREVIEW, STATES } from './deadline-block.fixtures';
-import { keepDates } from './keep-together';
+import { Text } from './text';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -46,21 +46,11 @@ vi.mock('@/ui/motion', async (importOriginal) => {
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = [
-  'open',
-  'openSoon',
-  'notOpen',
-  'closed',
-  'unknown',
-  'conflict',
-  'withMotion',
-] as const;
+const STATE_NAMES = ['open', 'openSoon', 'notOpen', 'closed', 'unknown', 'withMotion'] as const;
 
 const ALL: Readonly<Record<StateName, DeadlineBlockProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const CAUTION = 'Confirm with your election office.';
-const UNKNOWN = 'not known yet';
 /** Longer than a frame, so the frame after the first one has been drawn. */
 const A_FRAME_MS = 40;
 
@@ -146,9 +136,6 @@ describe('DeadlineBlock', () => {
             expectRole(words, 'body', scale, name);
             expect(words.style.color, name).toBe(written(color[theme].text));
           }
-          const caution = within(block).getByText(props.caution);
-          expectRole(caution, 'label', scale, name);
-          expect(caution.style.color, name).toBe(written(color[theme].text));
           // A ring exactly when the window is open, at its smallest size whatever the text size.
           const ring = ringOf(block);
           expect(ring !== null, name).toBe(props.state === 'open');
@@ -169,18 +156,13 @@ describe('DeadlineBlock', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.deadline-block-${kebab(state)}`);
-      expect(ALL[state].caution, state).toBe(CAUTION);
     }
     expect(STATES.open).toMatchObject({ state: 'open', daysLeft: 12, flagLabel: null });
-    expect(STATES.open.lines).toEqual([
-      'Closes Fri, Nov 27, 2026 at 5:00 pm Pacific.',
-      'File in person at the county clerk.',
-    ]);
-    expect(STATES.open.source.confidence).toBe('medium');
+    expect(STATES.open.lines).toEqual(['Closes Fri, Nov 27, 2026 at 5:00 pm Pacific.']);
     expect(STATES.openSoon).toMatchObject({ daysLeft: 5, flagLabel: '5 days to file' });
     expect(STATES.notOpen).toMatchObject({
       state: 'not_open',
@@ -191,12 +173,9 @@ describe('DeadlineBlock', () => {
     expect(STATES.closed.lines).toEqual(['Closed Fri, Nov 6, 2026.']);
     expect(STATES.unknown).toMatchObject({
       state: 'unknown',
-      headline: 'Filing deadline not known yet',
-      source: null,
+      headline: 'Filing deadline',
+      lines: ['Date unavailable'],
     });
-    expect(STATES.conflict.conflict).toBe(
-      '2 closing dates are listed: Fri, Nov 27 and Mon, Nov 30. The earlier one is shown.',
-    );
     expect(STATES.withMotion).toMatchObject({ daysLeft: 5, itemKey: 'fixture-deadline-block' });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -206,24 +185,13 @@ describe('DeadlineBlock', () => {
     for (const state of STATE_NAMES) {
       const props = ALL[state];
       const block = draw(props);
-      // The block is read as text, in order; its one control is the source row.
+      // The block is read as text, in order, and has no control of its own.
       expect(block.getAttribute('role'), state).toBeNull();
       expect(block.getAttribute('aria-label'), state).toBeNull();
-      const buttons = within(block).queryAllByRole('button');
-      if (props.source === null) {
-        expect(buttons, state).toHaveLength(0);
-      } else {
-        expect(buttons, state).toHaveLength(1);
-        expect(buttons[0]?.getAttribute('aria-label'), state).toBe(
-          `Medium confidence. ${props.source.text}`,
-        );
-      }
+      expect(within(block).queryAllByRole('button'), state).toHaveLength(0);
       // The words beside the ring say the days: they are never hidden with it.
       const lead = within(block).getByText(leadOf(props));
       expect(lead.closest('[aria-hidden="true"]'), state).toBeNull();
-      expect(within(block).getByText(props.caution).closest('[aria-hidden="true"]'), state).toBe(
-        null,
-      );
     }
   });
 
@@ -235,13 +203,7 @@ describe('DeadlineBlock', () => {
       const ids = [...document.querySelectorAll('[data-testid]')].map((part) =>
         part.getAttribute('data-testid'),
       );
-      // The block's id, then its source row's.
-      expect(ids, state).toEqual(
-        props.source === null ? [props.testID] : [props.testID, props.source.testID],
-      );
-      for (const id of ids) {
-        expect(id, state).toMatch(TEST_ID);
-      }
+      expect(ids, state).toEqual([props.testID]);
     }
   });
 
@@ -271,40 +233,21 @@ describe('DeadlineBlock', () => {
     }
   });
 
-  it('shows not known yet', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      const block = draw(STATES.unknown, { theme });
-      // The headline and the tag say it in words, at full contrast: never a dash, never a blank.
-      const headline = within(block).getByText('Filing deadline not known yet');
-      const tag = within(block).getByText(UNKNOWN);
-      expect(headline.style.color, theme).toBe(written(color[theme].text));
-      expect(tag.style.color, theme).toBe(written(color[theme].text));
-      expect(block.textContent, theme).toBe(`Filing deadline not known yet${UNKNOWN}${CAUTION}`);
-      for (const part of block.querySelectorAll<HTMLElement>('*')) {
-        expect(part.style.opacity, theme).toBe('');
-      }
+  it('says nothing of where a date was read or how sure it is', () => {
+    for (const state of STATE_NAMES) {
+      expect(draw(ALL[state]).textContent, state).not.toMatch(
+        /confirm|checked|confidence|source|not known yet|listed/iu,
+      );
     }
   });
 
-  it('the caution in every state', () => {
-    for (const state of STATE_NAMES) {
-      const block = draw(ALL[state]);
-      const caution = within(block).getByText(CAUTION);
-      // The last thing the block says, in every state.
-      expect(block.textContent.endsWith(CAUTION), state).toBe(true);
-      expect(caution.style.color, state).toBe(written(color.light.text));
-    }
-    // It is the caller's sentence, drawn whatever the state.
-    for (const state of ['unknown', 'not_open', 'closed'] as const) {
-      const block = draw({
-        ...STATES.notOpen,
-        state,
-        caution: 'Confirm with the county clerk before you file.',
-      });
-      expect(
-        within(block).getByText('Confirm with the county clerk before you file.'),
-        state,
-      ).toBeDefined();
+  it('the office to ask stands under the lines, with the ring or without', () => {
+    for (const state of ['open', 'unknown'] as const) {
+      const props = ALL[state];
+      const block = draw({ ...props, office: <Text role="body">Fixture County clerk</Text> });
+      const office = within(block).getByText('Fixture County clerk');
+      const line = within(block).getByText(props.lines.at(-1) ?? '');
+      expect(precedes(line, office), state).toBe(true);
     }
   });
 
@@ -322,24 +265,16 @@ describe('DeadlineBlock', () => {
     const headline = within(block).getByText('12 days left to file');
     expectRole(headline, 'heading', 1, 'headline');
     const closes = within(block).getByText('Closes Fri, Nov 27, 2026 at 5:00 pm Pacific.');
-    const where = within(block).getByText('File in person at the county clerk.');
-    const source = screen.getByTestId(STATES.open.source.testID);
-    const caution = within(block).getByText(CAUTION);
-    // The ring, the words beside it 16 points away, then the source row and the caution under them.
+    // The ring, and the words beside it 16 points away.
     expect(ring.parentElement?.style.flexDirection).toBe('row');
     expect(ring.parentElement?.style.columnGap).toBe(`${String(space.x4)}px`);
     expect(ring.parentElement?.contains(headline)).toBe(true);
-    expect(ring.parentElement?.contains(source)).toBe(false);
     for (const [earlier, later] of [
       [ring, headline],
       [headline, closes],
-      [closes, where],
-      [where, source],
-      [source, caution],
     ] as const) {
       expect(precedes(earlier, later)).toBe(true);
     }
-    expect(source.textContent).toContain(keepDates(STATES.open.source.text));
     // Twelve days is not soon: no flag.
     expect(within(block).queryByText('5 days to file')).toBeNull();
   });
@@ -379,60 +314,24 @@ describe('DeadlineBlock', () => {
       const headline = within(block).getByText(props.headline);
       expectRole(headline, 'heading', 1, state);
       const line = within(block).getByText(props.lines[0] ?? '');
-      const source = screen.getByTestId(props.source?.testID ?? '');
-      const caution = within(block).getByText(CAUTION);
       expect(precedes(headline, line), state).toBe(true);
-      expect(precedes(line, source), state).toBe(true);
-      expect(precedes(source, caution), state).toBe(true);
     }
   });
 
-  it('unknown has no source row', () => {
+  it('a window with no day to give', () => {
     const block = draw(STATES.unknown);
-    const headline = within(block).getByText('Filing deadline not known yet');
-    const tag = within(block).getByText(UNKNOWN);
-    const caution = within(block).getByText(CAUTION);
+    const headline = within(block).getByText('Filing deadline');
     expectRole(headline, 'heading', 1, 'headline');
-    expect(precedes(headline, tag)).toBe(true);
-    expect(precedes(tag, caution)).toBe(true);
+    expect(precedes(headline, within(block).getByText('Date unavailable'))).toBe(true);
     expect(ringOf(block)).toBeNull();
-    expect(within(block).queryAllByRole('button')).toHaveLength(0);
     expect(block.querySelectorAll('svg')).toHaveLength(0);
-    // A window nobody knows has no date to say, whatever lines it is handed.
-    const withLines = draw({ ...STATES.unknown, lines: ['Closes Fri, Nov 27, 2026.'] });
-    expect(within(withLines).queryByText('Closes Fri, Nov 27, 2026.')).toBeNull();
   });
 
-  it('conflict notice above', () => {
-    const block = draw(STATES.conflict);
-    const notice = within(block).getByRole('alert');
-    expect(notice.textContent).toBe(
-      '2 closing dates are listed: Fri, Nov 27 and Mon, Nov 30. The earlier one is shown.',
-    );
-    const ring = ringOf(block);
-    if (ring === null) {
-      throw new Error('the conflict state draws no ring');
-    }
-    // First in the block, before the ring and the headline.
-    expect(block.firstElementChild?.contains(notice)).toBe(true);
-    expect(precedes(notice, ring)).toBe(true);
-    expect(precedes(notice, within(block).getByText('12 days left to file'))).toBe(true);
-    // No conflict, no notice.
-    expect(within(draw(STATES.open)).queryByRole('alert')).toBeNull();
-    expect(within(draw({ ...STATES.open, conflict: null })).queryByRole('alert')).toBeNull();
-  });
-
-  it('a missing source throws', () => {
+  it('an open window with no days left to say throws', () => {
     // React reports the throw on the console as well; the case reads the throw itself.
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(() => draw({ ...STATES.open, source: null })).toThrow(/needs its source/);
-    expect(() => draw({ ...STATES.notOpen, source: null })).toThrow(/needs its source/);
-    expect(() => draw({ ...STATES.closed, source: null })).toThrow(/needs its source/);
-    // An open window with no days left to say cannot draw its ring.
     expect(() => draw({ ...STATES.open, daysLeft: null })).toThrow(/needs its days left/);
     errors.mockRestore();
-    // Only a window nobody knows has no source.
-    expect(() => draw(STATES.unknown)).not.toThrow();
   });
 
   it('the flag dips once beside the ring', () => {
@@ -484,12 +383,5 @@ describe('DeadlineBlock', () => {
       vi.advanceTimersByTime(motion.duration.flagDip + A_FRAME_MS);
     });
     expect(dips.plays.every((play) => !play)).toBe(true);
-  });
-
-  it('the source row opens the sources', () => {
-    const onPress = vi.fn();
-    const block = draw({ ...STATES.open, source: { ...STATES.open.source, onPress } });
-    fireEvent.click(within(block).getByRole('button'));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

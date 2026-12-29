@@ -202,7 +202,7 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
     const volunteerUrl = seeded(detail.volunteerUrl, 'volunteer link');
 
     await test.step('the header and the candidate tools', async () => {
-      await expect(page.getByTestId(person.badge)).toBeVisible();
+      await expect(page.getByTestId(person.follow)).toBeVisible();
       await expect(page.getByTestId(person.website)).toContainText(domainOf(website, 'website'));
       await expect(page.getByTestId(person.donateOpen)).toBeVisible();
       await expect(page.getByTestId(person.volunteerOpen)).toBeVisible();
@@ -287,7 +287,6 @@ test('an unclaimed profile says it came from public filings', async ({ browser }
   const { context, page } = await openContext(browser, testInfo);
   try {
     await page.goto(`/c/${unclaimed}`);
-    await expect(page.getByTestId(person.unclaimedNote)).toBeVisible();
     await expect(page.getByTestId(person.follow)).toBeVisible();
     await expect(page.getByTestId(person.claim)).toBeVisible();
     await expect(page.getByTestId(person.donateOpen)).toHaveCount(0);

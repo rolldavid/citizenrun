@@ -172,44 +172,22 @@ describe('presentOfficeRow', () => {
     expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
     expect(drawn.endsWith('$1,250 fee · 1,500 signatures')).toBe(true);
     expect(drawn).not.toMatch(/Voted yes|raised/u);
-    // A line of one clause is never shortened to nothing, whatever its length.
-    const lone = {
-      ...WIN_LINE_FIXTURES.long,
-      winLine: {
-        ...WIN_LINE_FIXTURES.long.winLine,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-      },
-    };
-    expect(presentOfficeRow(lone, t, ctx).win).toBe(
-      'Carolina Wynn-Abernathy Featherstonehaugh raised $1,152,000 (winners: about $980,000)',
-    );
   });
 
-  it('money and record clauses are drawn when sent and absent when null', () => {
+  it("a holder's money and record are never in the line, whatever the API sends", () => {
     const sent = WIN_LINE_FIXTURES.moneyRecord;
-    const roomy = {
+    const told = presentOfficeRow(sent, t, ctx).win;
+    expect(told).toContain('Unopposed in 2024');
+    expect(told).not.toMatch(/raised|Voted|Dana Okafor/u);
+    // With nothing else in the line, the last result stands in its place, else there is no row.
+    const alone = {
       ...sent,
-      winLine: { ...sent.winLine, turnout: null, votes: null, ballot: null },
+      lastResult: null,
+      winLine: { ...sent.winLine, result: null, turnout: null, votes: null, ballot: null },
     };
-    // As the API sends it, in the line's order; the record clause, the later of the two, has no room.
-    expect(presentOfficeRow(roomy, t, ctx).win).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    const recordOnly = { ...roomy, winLine: { ...roomy.winLine, money: null } };
-    expect(presentOfficeRow(recordOnly, t, ctx).win).toBe(
-      'Unopposed in 2024 · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
-    );
-    const moneyOnly = { ...roomy, winLine: { ...roomy.winLine, record: null } };
-    expect(presentOfficeRow(moneyOnly, t, ctx).win).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    // Switched off or held: sent null, and nothing of them is drawn.
-    expect(presentOfficeRow(WIN_LINE_FIXTURES.civic, t, ctx).win).not.toMatch(
-      /raised|Voted|Dana Okafor/u,
+    expect(presentOfficeRow(alone, t, ctx).win).toBeNull();
+    expect(presentOfficeRow({ ...alone, lastResult: WON_BY }, t, ctx).win).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
     );
   });
 

@@ -23,30 +23,25 @@ const BASE: MeasureRollCallProps = {
   motion: 'Motion: On final passage',
   plainWords: null,
   tally: '54 yes, 46 no. Result: Passed.',
-  resultUnknown: null,
   partyTallies: { text: 'Democratic 44 yes, 6 no; Republican 10 yes, 40 no' },
   markers: [],
   onVersion: 'On version ih',
-  counted: 'Counted under our rules.',
-  link: { label: 'Source: clerk.example.org', url: 'https://clerk.example.org/votes/101' },
+  link: { label: 'Official record', url: 'https://clerk.example.org/votes/101' },
   testID: 'measure.roll-call-0',
 };
 
 const STATES = {
-  counted: BASE,
+  whole: BASE,
   procedural: {
     ...BASE,
     plainWords: 'A yes vote stopped this measure.',
     markers: ['Lopsided vote', 'The text changed after this vote.'],
-    counted: 'Listed, not counted: a procedural motion, not a vote on the measure.',
   },
-  unknownResult: {
+  noResult: {
     ...BASE,
     tally: null,
-    resultUnknown: 'not known yet',
     partyTallies: null,
     onVersion: null,
-    counted: null,
     link: null,
   },
 } as const satisfies Readonly<Record<string, MeasureRollCallProps>>;
@@ -69,9 +64,6 @@ describe('MeasureRollCall', () => {
           expect(root.textContent, name).toContain(props.motion);
           if (props.tally !== null) {
             expect(root.textContent, name).toContain(props.tally);
-          }
-          if (props.resultUnknown !== null) {
-            expect(root.textContent, name).toContain(props.resultUnknown);
           }
         }
       }
@@ -101,6 +93,11 @@ describe('MeasureRollCall', () => {
         expect(node.style.cssText).not.toContain('line-clamp');
       }
     }
+  });
+
+  it('says nothing in the place of a result nobody has', () => {
+    const root = draw(STATES.noResult);
+    expect(root.textContent).toBe(`${BASE.meta}${BASE.motion}`);
   });
 
   it('draws no person or member vote option', () => {

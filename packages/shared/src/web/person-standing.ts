@@ -46,6 +46,11 @@ const STANDS: ReadonlySet<CandidacyStatus> = new Set([
 /** From the start of an election's day, in UTC, to the end of it in the last place that votes. */
 const ELECTION_DAY_MS = 36 * 60 * 60 * 1000;
 
+/** Whether an election's day is over in every place that votes in it. */
+export function electionOver(electionDate: string, now: Date): boolean {
+  return now.getTime() >= Date.parse(electionDate) + ELECTION_DAY_MS;
+}
+
 /**
  * The race the person stands in now: of those they filed for and did not leave, whose election is not
  * over, the next one (D-1146). A race that was lost or left, or a committee for a later year, does not
@@ -59,7 +64,7 @@ export function currentRace<C extends { status: CandidacyStatus; electionDate: s
   return person.candidacies.reduce<C | null>(
     (next, race) =>
       STANDS.has(race.status) &&
-      now.getTime() < Date.parse(race.electionDate) + ELECTION_DAY_MS &&
+      !electionOver(race.electionDate, now) &&
       (next === null || race.electionDate < next.electionDate)
         ? race
         : next,

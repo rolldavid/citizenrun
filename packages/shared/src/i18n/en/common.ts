@@ -1,7 +1,8 @@
 export const common = {
   notKnownYet: 'not known yet',
+  dateUnavailable: 'Date unavailable',
   /** Said of a holder whose term ended by law while no successor is on file (D-1111). */
-  termEnded: 'Term ended, successor not confirmed',
+  termEnded: 'Term ended',
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',
@@ -47,9 +48,7 @@ export const common = {
     roleIn: '{{role}}, {{office}}',
     since: 'Since {{date}}',
     chosenBy: 'Chosen by {{who}}',
-    rolePay: 'Pay as {{role}}: {{amount}} a year',
-    noLink: 'No link to the source',
-    checkedNotKnown: 'The day this was checked is not known yet',
+    rolePay: '{{amount}} a year',
   },
   source: {
     line: '{{domain}}. Checked {{date}}.',
@@ -394,18 +393,8 @@ export const common = {
     stale: 'Last confirmed {{date}}.',
   },
   position: {
-    quotes: 'What it is based on',
-    basedOn: 'Based on {{list}}.',
-    basisVotes_one: '{{count, number}} vote',
-    basisVotes_other: '{{count, number}} votes',
-    basisBills_one: '{{count, number}} bill',
-    basisBills_other: '{{count, number}} bills',
-    basisStatements_one: '{{count, number}} statement',
-    basisStatements_other: '{{count, number}} statements',
-    byModel: 'Summarized by an AI model from the record. Medium confidence.',
-    byRule: 'Written from the record by a fixed rule.',
-    kind: { statement: 'Statement' },
-    kindDated: '{{kind}}, {{date}}',
+    quotes: 'In their own words',
+    read: 'Read the whole statement',
   },
   win: {
     whereWeLook: 'Where we look:',
@@ -419,7 +408,7 @@ export const common = {
   ui: {
     loading: 'Loading',
     retry: 'Try again',
-    offline: 'No connection. This may be out of date.',
+    offline: 'No connection.',
     refresh: 'Refresh',
     close: 'Close',
     clear: 'Clear',

@@ -1,15 +1,13 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import type { FactLine, LineSource } from '@/lib/view-models/over-time.types';
+import type { FactLine, LineSource, RoleLine } from '@/lib/view-models/over-time.types';
 
-import { presentAbout } from './present-about';
+import { presentAbout, presentAboutRoles } from './present-about';
 import type { AboutLine } from './present-about';
 
 const t = createI18n().getFixedT('en') as unknown as TFunction;
-const ctx = { locale: 'en', now: new Date('2026-11-15T17:00:00.000Z'), zone: null };
-const bind = { onReport: null, onClose: vi.fn() };
 
 const SOURCE: LineSource = {
   url: 'https://www.wrencounty.example/officials',
@@ -34,7 +32,7 @@ function fact(kind: FactLine['kind'], values: string[], input: Partial<FactLine>
   };
 }
 
-const about = (...facts: FactLine[]): AboutLine[] => presentAbout(facts, t, ctx, bind);
+const about = (...facts: FactLine[]): AboutLine[] => presentAbout(facts, t);
 const textOf = (...facts: FactLine[]): string | undefined => about(...facts)[0]?.text;
 
 describe('what is known of a person beside the office', () => {
@@ -61,12 +59,19 @@ describe('what is known of a person beside the office', () => {
     ]);
   });
 
-  it('is short: what does not fit a line is counted', () => {
-    expect(textOf(fact('job', ['Farmer', 'Insurance agent']))).toBe('Farmer · Insurance agent');
+  it('has the words alone, with nothing of where they were read or who states them', () => {
+    const [line] = about(fact('job', ['Farmer'], { statedBy: 'dataset' }));
+    expect(line).toEqual({
+      kind: 'job',
+      label: 'Job',
+      text: 'Farmer',
+      testID: 'person.about-job',
+    });
+  });
+
+  it('is said whole: nothing is only counted, for nothing opens the rest', () => {
     const long = Array.from({ length: 6 }, (_none, n) => `A job of some twenty l${String(n)}`);
-    expect(textOf(fact('job', long))).toBe(`${long.slice(0, 3).join(' · ')} ·\u00a03\u00a0more`);
-    const one = 'x'.repeat(160);
-    expect(textOf(fact('job', [one])), 'the first always stands whole').toBe(one);
+    expect(textOf(fact('job', long))).toBe(long.join(' · '));
   });
 
   it('never says an evaluation without who made it', () => {
@@ -78,49 +83,44 @@ describe('what is known of a person beside the office', () => {
     expect(about(fact('official_evaluation', said))).toEqual([]);
     expect(about(fact('official_evaluation', said, { issuer: ' ' }))).toEqual([]);
   });
+});
 
-  it('opens every fact of its kind with who states it, the quote and the day', () => {
-    const [line] = about(
-      fact('job', ['Farmer'], { statedBy: 'person' }),
-      fact('job', ['Bookkeeper'], {
-        statedBy: 'ballot',
-        source: { ...SOURCE, confidence: 'medium', url: null, host: null, withheld: true },
-      }),
-    );
-    expect(line?.proof).toMatchObject({
-      label: 'Job',
-      value: 'Farmer · Bookkeeper',
-      confidenceLevel: 'medium',
+describe('the roles of a person inside a body', () => {
+  const role = (text: string, input: Partial<RoleLine> = {}): RoleLine => ({
+    key: text,
+    role: 'other',
+    text,
+    chosenBy: null,
+    since: null,
+    source: SOURCE,
+    pay: null,
+    ...input,
+  });
+  const rolesOf = (...roles: RoleLine[]): string | undefined =>
+    presentAboutRoles(roles, t, 'en')?.text;
+
+  it('are not said again where the line under the name says all of them', () => {
+    expect(rolesOf()).toBeUndefined();
+    expect(rolesOf(role('Council president'), role('Committee chair'))).toBeUndefined();
+  });
+
+  it('are the ones that line has no room for, and what is known of each', () => {
+    expect(
+      presentAboutRoles([role('Whip'), role('Clerk'), role('Chair of Roads')], t, 'en'),
+    ).toEqual({
+      kind: 'roles',
+      label: 'Role',
+      text: 'Chair of Roads',
+      testID: 'person.about-roles',
     });
-    expect(line?.proof.sources).toEqual([
-      {
-        publisher: 'wrencounty.example',
-        url: SOURCE.url,
-        quote: 'the words of the page',
-        checked: 'Checked Nov 9, 2026',
-        value: 'Farmer · Stated by the person',
-      },
-      expect.objectContaining({
-        publisher: 'Address not shown because it holds personal details',
-        value: 'Bookkeeper · Stated on the ballot',
-      }),
-    ]);
-  });
-
-  it('leaves out a quote that only says the fact again', () => {
-    const quoteOf = (quote: string): string | null | undefined =>
-      about(fact('job', ['Farmer', 'Bookkeeper'], { source: { ...SOURCE, quote } }))[0]?.proof
-        .sources[0]?.quote;
-    expect(quoteOf('farmer, bookkeeper')).toBeNull();
-    expect(quoteOf('Farmer and bookkeeper in Wren')).toBe('Farmer and bookkeeper in Wren');
-  });
-
-  it('says of one fact only who states it: its words head the sheet', () => {
-    const by = (statedBy: string): string | null | undefined =>
-      about(fact('job', ['Farmer'], { statedBy: statedBy as FactLine['statedBy'] }))[0]?.proof
-        .sources[0]?.value;
-    expect(by('official_page')).toBe('Stated on an official page');
-    expect(by('dataset')).toBe('From a public data set');
-    expect(by('a later word')).toBeNull();
+    expect(
+      rolesOf(
+        role('Council president', {
+          since: '2026-01',
+          chosenBy: 'the council',
+          pay: { annualCents: 6_000_000, source: SOURCE },
+        }),
+      ),
+    ).toBe('Council president · Since Jan 2026 · Chosen by the council · $60,000 a year');
   });
 });

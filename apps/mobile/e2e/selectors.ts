@@ -198,25 +198,18 @@ export const SELECTORS = {
     repostCancel: 'post.repost-cancel',
     repostConfirm: 'post.repost-confirm',
   },
-  // The field proof sheet every fact opens (D-944).
-  common: {
-    fieldProofSheet: 'common.field-proof-sheet',
-  },
   office: {
     screen: 'office.screen',
     hero: 'office.hero',
-    // What the page does not know: one line per section, and the card that names the empty ones.
-    missing: derived('office.missing', (section: string) => `office.missing-${section}`),
-    stillCollecting: 'office.still-collecting',
-    dealLine: 'office.deal-line',
-    // One element per field, by its camelCase name: among them the fact rows `costToRunCents`,
-    // `effortHours`, `effortCostCents` and `cashOnHandCents`.
+    // Who holds the office and its next date, over the hero's edge: every page that knows one has it.
+    now: 'office.now',
+    heldBy: 'office.held-by',
+    nextDate: 'office.next-date',
+    about: 'office.about',
+    // A section link and the part it opens, by the part.
+    detail: derived('office.detail', (part: string) => `office.detail-${part}`),
+    // One element per field, by its camelCase name.
     field: derived('office.field', (field: string) => `office.field-${field}`),
-    // A section's source rows (`pay-1`, `filing-2`) and the deadline's (`deadline`).
-    sourceLink: derived('office.source-link', (part: string) => `office.source-link-${part}`),
-    // The rows of the sources section, from 1 in display order.
-    sourcesOpen: derived('office.sources-open', (n: string) => `office.sources-open-${n}`),
-    sourcesSheet: 'office.sources-sheet',
     actions: 'office.actions',
     runButton: 'office.run-button',
     followButton: 'office.follow-button',
@@ -226,41 +219,18 @@ export const SELECTORS = {
       'office.mini-map',
       (part: 'frame' | 'credit' | 'map') => `office.mini-map-${part}`,
     ),
-    stepsOpen: 'office.steps-open',
-    stepsSheet: 'office.steps-sheet',
-    reportOpen: 'office.report-open',
-    reportSheet: 'office.report-sheet',
-    reportSend: 'office.report-send',
     actionCard: 'office.action-card',
     results: 'office.results',
     lean: 'office.lean',
     leanPrimaryDecides: 'office.lean-primary-decides',
-    holderEntrenched: 'office.holder-entrenched',
-    meterEase: 'office.meter-ease',
-    meterImpact: 'office.meter-impact',
-    easeInputs: 'office.ease-inputs',
-    impactInputs: 'office.impact-inputs',
-    easeInputsSources: 'office.ease-inputs-sources',
-    impactInputsSources: 'office.impact-inputs-sources',
-    // One sentence per stored effort assumption, by its key.
-    effortAssumption: derived(
-      'office.effort-assumption',
-      (key: string) => `office.effort-assumption-${key}`,
-    ),
-    // Each candidate who filed, and the `more` button of each such row, which offers Report.
+    // Each candidate who filed.
     candidateRow: 'office.candidate-row',
-    candidateMenu: 'office.candidate-menu',
     // The people who say they are running: the block, each row from 0 in order, and Show all.
     declaredRunners: 'office.declared-runners',
     declaredRunner: derived('office.declared-runner', (index: string) => {
       return `office.declared-runner-${index}`;
     }),
     declaredShowAll: 'office.declared-show-all',
-    // The funding pointer under each listed person; the list is read by position.
-    fundingPointer: 'office.funding-pointer',
-    recordPointer: 'office.record-pointer',
-    trackRecord: 'office.track-record',
-    raceOutside: 'office.race-outside',
     share: 'office.share',
     // The posts block that tags the office, and its grid.
     posts: 'office.posts',
@@ -504,7 +474,6 @@ export const SELECTORS = {
   person: {
     trackRecord: 'person.track-record',
     facts: 'person.facts',
-    partyNote: 'person.party-note',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
       'person.mini-map',
@@ -518,7 +487,6 @@ export const SELECTORS = {
     ),
     // The office the header names, and its row beside the page.
     office: 'person.office',
-    officeRow: 'person.office-row',
     menu: 'person.menu',
     // The posts block of a person's page, and its grid.
     posts: 'person.posts',
@@ -527,8 +495,6 @@ export const SELECTORS = {
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
     // The header's parts: the status tag, "Created from public filings" and the campaign's website.
-    badge: 'person.badge',
-    unclaimedNote: 'person.unclaimed-note',
     website: 'person.website',
     // The actions of a person's page. "I'll help" is the same button on an account's page.
     follow: 'person.follow',
@@ -566,9 +532,6 @@ export const SELECTORS = {
     linksSave: 'person.links-save',
     // The filing timeline: a candidacy's menu, its one action's menu and the list's own page.
     timeline: 'person.timeline',
-    candidacyMenu: 'person.candidacy-menu',
-    matchMenu: 'person.match-menu',
-    timelineSource: 'person.timeline-source',
   },
   settings: {
     rowProfile: 'settings.row-profile',
@@ -777,24 +740,17 @@ export const SELECTORS = {
     facts: 'committee.facts',
     // Each fact by position, and its report control.
     fact: derived('committee.fact', (n: string) => `committee.fact-${n}`),
-    factReport: derived('committee.fact', (n: string) => `committee.fact-report-${n}`),
     totals: 'committee.totals',
     totalsReported: 'committee.totals-reported',
-    totalsShown: 'committee.totals-shown',
     reach: 'committee.reach',
     transfers: 'committee.transfers',
-    status: 'committee.status',
     registrant: 'committee.registrant',
     links: 'committee.links',
-    changes: 'committee.changes',
-    report: 'committee.report',
     notFound: 'committee.not-found',
     // The topic lists the committee is on, each by position from 0: its row, its topic name's link
     // and its report control.
     topics: 'committee.topics',
     topic: derived('committee.topic', (n: string) => `committee.topic-${n}`),
-    topicLink: derived('committee.topic-link', (n: string) => `committee.topic-link-${n}`),
-    topicReport: derived('committee.topic-report', (n: string) => `committee.topic-report-${n}`),
   },
   method: {
     screen: 'method.screen',
@@ -818,7 +774,6 @@ export const SELECTORS = {
       'method.basis-sheet',
       () => 'method.basis-sheet-committee',
     ),
-    basisSheetReport: derived<'report'>('method.basis-sheet', () => 'method.basis-sheet-report'),
     // The coverage section's table of each scope and each asymmetry table, by position from 0.
     coverage: derived('method.coverage', (n: string) => `method.coverage-${n}`),
     asymmetry: derived('method.asymmetry', (n: string) => `method.asymmetry-${n}`),
@@ -831,28 +786,12 @@ export const SELECTORS = {
     notFound: 'corrections.not-found',
   },
   record: {
-    // The report sheet, on every screen that draws it, and its parts.
-    reportSheet: 'record.report-sheet',
-    reportSheetPart: derived(
-      'record.report-sheet',
-      (part: 'reason' | 'source' | 'note' | 'send' | 'error' | 'sent' | 'done') =>
-        `record.report-sheet-${part}`,
-    ),
-    // One reason of the sheet's choice, by its value.
-    reportSheetReason: derived(
-      'record.report-sheet',
-      (reason: string) => `record.report-sheet-reason-${reason}`,
-    ),
     // The Record section, on a person's page and on its own screen.
     section: 'record.section',
-    methodLink: 'record.method-link',
     coverage: 'record.coverage',
     coverageLink: 'record.coverage-link',
-    asOf: 'record.as-of',
     summary: 'record.summary',
     composition: 'record.composition',
-    footers: 'record.footers',
-    footersLink: derived('record.footers', (n: string) => `record.footers-link-${n}`),
     otherTopic: 'record.section-other-topic',
     // A topic of the section, by position from 0, and its parts.
     topic: derived('record.topic', (n: string) => `record.topic-${n}`),
@@ -935,13 +874,10 @@ export const SELECTORS = {
     issueMoneyLine: 'record.issue-money-line',
     vote: derived('record.vote', (n: string) => `record.vote-${n}`),
     voteReceipt: derived('record.vote', (n: string) => `record.vote-${n}-receipt`),
-    // Where a vote row was read: its marker, by position from 0.
-    voteSource: derived('record.vote-source', (n: string) => `record.vote-source-${n}`),
     voteDetail: 'record.vote-detail',
     voteDetailPart: derived(
       'record.vote-detail',
-      (part: 'source' | 'measure' | 'report-vote' | 'report-label' | 'share') =>
-        `record.vote-detail-${part}`,
+      (part: 'source' | 'measure' | 'share') => `record.vote-detail-${part}`,
     ),
   },
   // A person's executive actions on a page of their own.
@@ -954,10 +890,8 @@ export const SELECTORS = {
     header: 'measure.header',
     source: 'measure.source',
     versions: 'measure.versions',
-    label: derived('measure.label', (n: string) => `measure.label-${n}`),
-    report: 'measure.report',
+    topic: derived('measure.topic', (n: string) => `measure.topic-${n}`),
     rollCall: derived('measure.roll-call', (n: string) => `measure.roll-call-${n}`),
-    changes: 'measure.changes',
     notFound: 'measure.not-found',
   },
   // The copy a shared transition flies over the pages.

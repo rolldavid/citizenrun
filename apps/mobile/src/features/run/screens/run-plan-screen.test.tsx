@@ -105,7 +105,10 @@ function expectNamedControls(fixture: string): void {
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const OFFICE = '/office/fixture-county-treasurer';
-const CAUTION = 'Confirm with your election office.';
+/** What the plan never says: nothing about its own data (D-1175). */
+const TALK =
+  /not known yet|confidence|checked|source|disagree|earlier (?:one|date)|still looking|estimate|campaign time|Confirm with your election office/iu;
+const FILING_SITE = 'https://elections.example.gov/candidates';
 const DECLARATION_FORM = '01890000-0000-7000-8000-000000000611';
 const LINK_ONLY_FORM = '01890000-0000-7000-8000-000000000613';
 /** A value no fixture holds, to follow where typed text goes. */
@@ -163,6 +166,12 @@ function precedes(first: Element, second: Element): boolean {
     (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) ===
     Node.DOCUMENT_POSITION_FOLLOWING
   );
+}
+
+/** Opens a step of the plan that is drawn, and gives what its sheet holds. */
+function openStep(id: string): ReturnType<typeof within> {
+  fireEvent.click(screen.getByTestId(`run.step-${id}`));
+  return within(screen.getByTestId('run.step-sheet'));
 }
 
 const CONTROLS = [
@@ -461,7 +470,7 @@ describe('RunPlanScreenView', () => {
     draw(fixtures.runPlanOpen);
     const calendar = screen.getByTestId('run.calendar');
     expect(screen.getByTestId('run.sheet-scroll').contains(calendar)).toBe(true);
-    expect(precedes(screen.getByTestId(`run.form-${DECLARATION_FORM}`), calendar)).toBe(true);
+    expect(precedes(screen.getByTestId('run.step-file-paperwork'), calendar)).toBe(true);
     expect(precedes(calendar, screen.getByTestId('run.petition'))).toBe(true);
   });
 
@@ -505,22 +514,15 @@ describe('RunPlanScreenView', () => {
     expect(heads).toEqual([
       'Check you can run',
       'Steps',
-      'Paperwork',
       'Calendar',
       'Petition',
       'Votes to win',
-      'Cost to run',
       'Training',
       'Going public',
     ]);
-    // The caution closes the page.
-    const cautions = within(column).getAllByText(CAUTION);
-    const last = cautions.at(-1);
-    expect(last).toBeDefined();
-    for (const control of within(column).queryAllByRole('button')) {
-      expect(last !== undefined && precedes(control, last), nameOf(control)).toBe(true);
-    }
-    expect(column.textContent.trim().endsWith(CAUTION)).toBe(true);
+    // Nothing in it is about the data, and the way to stop running closes the page.
+    expect(column.textContent).not.toMatch(TALK);
+    expect(within(column).getAllByRole('button').at(-1)).toBe(screen.getByTestId('run.withdraw'));
     // The office names the plan and leads back to its page.
     const office = screen.getByTestId('run.office-link');
     expect(nameOf(office)).toBe('Fixture County Treasurer. Wren County');
@@ -630,56 +632,59 @@ describe('RunPlanScreenView', () => {
     }
   });
 
-  it('names the election office once, under the deadline whose caution means it', () => {
+  it('names the election office beside the steps that need it, not over the plan', () => {
     const onOpenContact = vi.fn<PlanData['onOpenContact']>(() => Promise.resolve('opened'));
     for (const [width, height] of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
       setViewport(width, height);
       draw(planWith(fixtures.runPlanElectionOffice, { onOpenContact }));
-      const row = screen.getByTestId('run.election-office');
-      expect(row.textContent).toContain('Town clerk Fixture Wren town (336) 555-2368');
-      expect(precedes(screen.getAllByText(CAUTION)[0] as HTMLElement, row)).toBe(true);
-      // It stands on the deadline's own card.
-      expect(screen.getByTestId('run.deadline-live').contains(row)).toBe(true);
+      expect(screen.queryByTestId('run.election-office')).toBeNull();
+      const sheet = openStep('file-paperwork');
+      expect(sheet.getByRole('heading', { name: 'Your election office' })).toBeTruthy();
+      expect(sheet.getByTestId('run.step-office').textContent).toContain(
+        'Town clerk Fixture Wren town (336) 555-2368',
+      );
     }
-    fireEvent.click(screen.getByTestId('run.election-office-call'));
+    fireEvent.click(screen.getByTestId('run.step-office-call'));
     expect(onOpenContact).toHaveBeenCalledOnce();
-    expect(nameOf(screen.getByTestId('run.election-office-open'))).toBe(
+    expect(nameOf(screen.getByTestId('run.step-office-open'))).toBe(
       'Open Town clerk, contact page, wrentown.example, opens in your browser',
     );
+    // Signatures are gathered without it.
+    draw(fixtures.runPlanElectionOffice);
+    expect(openStep('collect-signatures').queryByTestId('run.step-office')).toBeNull();
   });
 
-  it('a plan stored before the election office was sent is drawn as it was', () => {
+  it('a plan stored before the election office was sent is drawn without it', () => {
     const { electionOffice, ...stored } = planOf(fixtures.runPlanElectionOffice).plan;
     expect(electionOffice).not.toBeNull();
     draw(planWith(fixtures.runPlanElectionOffice, { plan: stored as PlanData['plan'] }));
-    expect(screen.queryByTestId('run.election-office')).toBeNull();
-    expect(screen.getAllByText(CAUTION).length).toBeGreaterThan(0);
+    expect(openStep('file-paperwork').queryByTestId('run.step-office')).toBeNull();
   });
 
-  it('shows competing dates in the affected step without presenting a single due date', () => {
-    draw(fixtures.runPlanConflict);
-    expect(nameOf(screen.getByTestId('run.step-file-paperwork'))).toContain(
-      'Sources disagree on the date',
-    );
-    expect(nameOf(screen.getByTestId('run.step-collect-signatures'))).not.toContain(
-      'Sources disagree',
-    );
-    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
-    expect(screen.getByTestId('run.step-conflict').textContent).toContain(
-      'Two sources give different dates',
-    );
-    expect(screen.getByTestId('run.step-conflict').textContent).not.toContain(
-      'earlier date is shown',
-    );
-    expect(screen.queryByTestId('run.step-due')).toBeNull();
-    expect(screen.getByTestId('run.step-source')).toBeTruthy();
-    expect(screen.getByTestId('run.step-sheet').textContent).toContain(CAUTION);
+  it('never says a date that two sources differ on, and offers the office to ask', () => {
+    const { electionOffice } = planOf(fixtures.runPlanElectionOffice).plan;
+    const data = planOf(fixtures.runPlanConflict);
+    const closes = data.plan.track?.closesOn;
+    if (closes === null || closes === undefined) throw new Error('the fixture has no closing date');
+    draw(planWith(fixtures.runPlanConflict, { plan: { ...data.plan, electionOffice } }));
+    const deadline = screen.getByTestId('run.deadline-live');
+    expect(deadline.textContent).toContain('Filing deadline');
+    expect(deadline.textContent).toContain('Date unavailable');
+    expect(within(deadline).getByTestId('run.election-office')).toBeTruthy();
+    expect(nameOf(screen.getByTestId('run.step-file-paperwork'))).toContain('Date unavailable');
+    expect(nameOf(screen.getByTestId('run.step-collect-signatures'))).toMatch(/Due /u);
+    // The calendar beside it does not say the day either.
+    expect(screen.getByTestId('run.calendar').textContent).not.toContain('Filing deadline');
+    expect(screen.getByTestId('run.calendar').textContent).toContain('Election day');
+    const sheet = openStep('file-paperwork');
+    expect(sheet.getByTestId('run.step-due').textContent).toBe('Date unavailable');
+    expect(sheet.getByTestId('run.step-office')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(TALK);
   });
 
   it('steps and their sheets', () => {
     const onToggleStep = vi.fn();
-    const onOpenSource = vi.fn();
-    draw(planWith(fixtures.runPlanSoon, { onToggleStep, onOpenSource }));
+    draw(planWith(fixtures.runPlanSoon, { onToggleStep }));
     const dated = planOf(fixtures.runPlanSoon).plan.steps.filter((step) => step.deadline !== null);
     const deadlines = screen.getAllByTestId('run.step-deadline');
     expect(deadlines).toHaveLength(dated.length);
@@ -691,21 +696,13 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.steps-progress').textContent).toBe('1 of 6 done');
 
     expect(screen.queryByTestId('run.step-sheet')).toBeNull();
-    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
-    const sheet = screen.getByTestId('run.step-sheet');
-    expect(within(sheet).getByRole('heading', { name: 'File your paperwork' })).toBeTruthy();
-    expect(within(sheet).getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
-    const due = within(sheet).getByTestId('run.step-due');
+    const sheet = openStep('file-paperwork');
+    expect(sheet.getByRole('heading', { name: 'File your paperwork' })).toBeTruthy();
+    expect(sheet.getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
+    const due = sheet.getByTestId('run.step-due');
     expect(due.textContent).toContain('5 days to file');
     expect(due.textContent).toContain('Due ');
-    const source = within(sheet).getByTestId('run.step-source');
-    expect(nameOf(source)).toContain('example.test');
-    expect(nameOf(source)).toMatch(/High confidence|Medium confidence|Low confidence/u);
-    expect(sheet.textContent.trim().endsWith(CAUTION)).toBe(true);
-    // The link opens outside the app; no sources sheet is laid over this sheet.
-    fireEvent.click(source);
-    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/elections');
-    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
+    expect(screen.getByTestId('run.step-sheet').textContent).not.toMatch(TALK);
 
     fireEvent.click(screen.getByTestId('run.step-file-paperwork-toggle'));
     expect(onToggleStep).toHaveBeenCalledWith('file_paperwork', true);
@@ -713,25 +710,76 @@ describe('RunPlanScreenView', () => {
     expect(onToggleStep).toHaveBeenLastCalledWith('check_eligibility', false);
   });
 
-  it("a note's source is 44 to press and never reaches under the words next to it", () => {
+  it('a step opens the one official text it stands in, and none where there is none', () => {
     const { plan } = planOf(fixtures.runPlanSoon);
     const quote = 'File in person at the fixture office.';
-    for (const [ruleCitation, reached] of [
-      ['Fixture Code 1.2', ['-16px', '-4px']],
-      [null, ['-4px', '-16px']],
-    ] as const) {
-      const steps = plan.steps.map((step) =>
-        step.id === 'file_paperwork'
-          ? { ...step, note: { quote, sourceUrl: 'https://example.test/note', ruleCitation } }
+    const stepWith = (sourceUrl: string | null, dateUrl: string | null): PlanData['plan'] => ({
+      ...plan,
+      steps: plan.steps.map((step) =>
+        step.id === 'file_paperwork' && step.deadlineSource?.meta != null
+          ? {
+              ...step,
+              note: sourceUrl === null ? null : { quote, sourceUrl, ruleCitation: 'Fixture 1.2' },
+              deadlineSource: {
+                ...step.deadlineSource,
+                meta: { ...step.deadlineSource.meta, sourceUrl: dateUrl },
+              },
+            }
           : step,
-      );
-      draw(planWith(fixtures.runPlanSoon, { plan: { ...plan, steps } }));
-      fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
-      const link = screen.getByTestId('run.step-note-link');
-      expect(link.getAttribute('href')).toBe('https://example.test/note');
-      const reach = link.firstElementChild as HTMLElement;
-      expect([reach.style.top, reach.style.bottom], String(ruleCitation)).toEqual(reached);
+      ),
+    });
+    const law = 'https://law.example.gov/code/1.2';
+    for (const [note, date, opens] of [
+      [law, FILING_SITE, law],
+      [null, FILING_SITE, FILING_SITE],
+      ['https://example.test/note', FILING_SITE, FILING_SITE],
+      ['https://example.test/note', null, null],
+      [null, null, null],
+    ] as const) {
+      draw(planWith(fixtures.runPlanSoon, { plan: stepWith(note, date) }));
+      const sheet = openStep('file-paperwork');
+      const link = sheet.queryByTestId('run.step-rule');
+      expect(link?.getAttribute('href') ?? null, `${String(note)} ${String(date)}`).toBe(opens);
+      if (link !== null) {
+        expect(nameOf(link)).toContain('Read the official rule for this step');
+        expect(link.textContent).toBe('');
+      }
+      expect(screen.getByTestId('run.step-sheet').textContent).not.toContain(quote);
     }
+  });
+
+  it('the fee, the forms and where to file stand in their steps', () => {
+    draw(fixtures.runPlanOpen);
+    const pay = openStep('pay-filing-fee');
+    expect(pay.getByTestId('run.step-fact-fee').textContent).toBe('Filing fee $25');
+    draw(fixtures.runPlanOpen);
+    const prepare = openStep('prepare-declaration');
+    expect(prepare.getByTestId('run.step-fact-notarization').textContent).toContain('$10');
+    expect(prepare.getByTestId(`run.step-form-${DECLARATION_FORM}`)).toBeTruthy();
+    expect(prepare.queryByTestId('run.step-fact-fee')).toBeNull();
+    draw(fixtures.runPlanOpen);
+    const file = openStep('file-paperwork');
+    expect(file.getByTestId('run.step-fact-where').textContent).toContain('Where to file');
+    expect(file.getByTestId('run.step-fact-childcare').textContent).toContain(
+      'Campaign funds can pay for childcare.',
+    );
+    // A form that no step asks for is not lost: it stands where the paperwork is filed.
+    expect(file.getByTestId(`run.step-form-${LINK_ONLY_FORM}`)).toBeTruthy();
+
+    // A plan without a step for the fee says a fee of nothing where the paperwork is filed.
+    const { plan } = planOf(fixtures.runPlanOpen);
+    const free = (value: number | null): PlanData['plan'] => ({
+      ...plan,
+      fee: { ...plan.fee, value },
+      steps: plan.steps.filter((step) => step.id !== 'pay_filing_fee'),
+    });
+    draw(planWith(fixtures.runPlanOpen, { plan: free(0) }));
+    expect(openStep('file-paperwork').getByTestId('run.step-fact-fee').textContent).toContain(
+      english('office:filing.noFee'),
+    );
+    // A fee that is not known is not mentioned.
+    draw(planWith(fixtures.runPlanOpen, { plan: free(null) }));
+    expect(openStep('file-paperwork').queryByTestId('run.step-fact-fee')).toBeNull();
   });
 
   it("a step's forms open the form sheet after the step sheet closes", () => {
@@ -742,10 +790,6 @@ describe('RunPlanScreenView', () => {
     expect(within(sheet).getByRole('heading', { name: 'Forms for this step' })).toBeTruthy();
     fireEvent.click(within(sheet).getByTestId(`run.step-form-${DECLARATION_FORM}-fill`));
     expect(onOpenForm).toHaveBeenCalledWith(DECLARATION_FORM);
-    // A step with no date ends with no caution of its own.
-    draw(fixtures.runPlanOpen);
-    fireEvent.click(screen.getByTestId('run.step-confirm-on-ballot'));
-    expect(screen.getByTestId('run.step-sheet').textContent).not.toContain(CAUTION);
   });
 
   it.each(['party:democratic', 'write_in'] as const)(
@@ -835,8 +879,7 @@ describe('RunPlanScreenView', () => {
       ];
       const prepare = (changes: Partial<PlanData['plan']>) => {
         draw(planWith(fixtures.runPlanOpen, { declaration, plan: { ...plan, ...changes }, forms }));
-        fireEvent.click(screen.getByTestId('run.step-prepare-declaration'));
-        return within(screen.getByTestId('run.step-sheet'));
+        return openStep('prepare-declaration');
       };
       const sheet = prepare({});
       expect(sheet.getByTestId(`run.step-form-${DECLARATION_FORM}-fill`)).toBeTruthy();
@@ -865,21 +908,6 @@ describe('RunPlanScreenView', () => {
     },
   );
 
-  it('a dated step with no proof says its source is not known', () => {
-    const data = planOf(fixtures.runPlanOpen);
-    const steps = data.plan.steps.map((step) =>
-      step.id === 'file_paperwork' && step.deadlineSource !== null
-        ? { ...step, deadlineSource: { ...step.deadlineSource, meta: null } }
-        : step,
-    );
-    draw(planWith(fixtures.runPlanOpen, { plan: { ...data.plan, steps } }));
-    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
-    const sheet = screen.getByTestId('run.step-sheet');
-    expect(within(sheet).getByText('Source not known yet.')).toBeTruthy();
-    expect(within(sheet).queryByTestId('run.step-source')).toBeNull();
-    expect(sheet.textContent.trim().endsWith(CAUTION)).toBe(true);
-  });
-
   it('eligibility stays on the device', () => {
     const spies = {
       onToggleStep: vi.fn(),
@@ -897,14 +925,17 @@ describe('RunPlanScreenView', () => {
     const row = screen.getByTestId('run.eligibility-0');
     expect(nameOf(row)).toContain('Minimum age: 18');
     expect(nameOf(row)).toContain('Not answered yet');
-    // A rule with no quote and no link says so.
+    // A rule with no quote and no link says whom to ask, and nothing of the rule.
     expect(nameOf(screen.getByTestId('run.eligibility-2'))).toContain(
-      english('run:eligibility.noSource'),
+      'Ask your election office about this.',
     );
     fireEvent.click(row);
     const sheet = screen.getByTestId('run.eligibility-sheet');
     expect(within(sheet).getByText('Minimum age: 18')).toBeTruthy();
-    expect(within(sheet).getByTestId('run.eligibility-source')).toBeTruthy();
+    const rule = within(sheet).getByTestId('run.eligibility-rule');
+    expect(rule.getAttribute('href')).toBe(FILING_SITE);
+    expect(nameOf(rule)).toContain('Read the official eligibility rule');
+    expect(sheet.textContent).not.toMatch(TALK);
     fireEvent.click(within(sheet).getByTestId('run.eligibility-answer-meets'));
     expect(nameOf(screen.getByTestId('run.eligibility-0'))).toContain('You said you meet this');
     expect(nameOf(screen.getByTestId('run.eligibility-1'))).toContain('Not answered yet');
@@ -928,19 +959,26 @@ describe('RunPlanScreenView', () => {
   });
 
   it('forms states', () => {
+    // An office without forms has nothing to say of them.
     draw(fixtures.runPlanNoForms);
-    expect(screen.getByText(english('run:forms.none'))).toBeTruthy();
+    expect(
+      openStep('prepare-declaration').queryByRole('heading', { name: 'Forms for this step' }),
+    ).toBeNull();
 
     draw(fixtures.runPlanFormsLoading);
-    const waiting = screen.getByTestId('run.forms-loading');
-    expect(waiting.children).toHaveLength(3);
+    const waiting = openStep('prepare-declaration').getByTestId('run.forms-loading');
+    expect(waiting.children).toHaveLength(2);
     // A form's row has no mark at its start, and neither has the row that stands for it.
     expect(waiting.querySelectorAll('[style*="border-radius: 9999px"]')).toHaveLength(0);
+    // A step that asks for no form waits for none.
+    draw(fixtures.runPlanFormsLoading);
+    expect(openStep('pay-filing-fee').queryByTestId('run.forms-loading')).toBeNull();
 
     const onRetryForms = vi.fn();
     draw(planWith(fixtures.runPlanFormsError, { onRetryForms }));
-    expect(screen.getByText(english('run:forms.loadFailed'))).toBeTruthy();
-    fireEvent.click(screen.getByTestId('run.forms-retry'));
+    const sheet = openStep('prepare-declaration');
+    expect(sheet.getByText(english('run:forms.loadFailed'))).toBeTruthy();
+    fireEvent.click(sheet.getByTestId('run.forms-retry'));
     expect(onRetryForms).toHaveBeenCalledTimes(1);
   });
 
@@ -981,9 +1019,15 @@ describe('RunPlanScreenView', () => {
             ...over,
           }),
         );
+      const held = (over: Partial<PlanData>) => {
+        show(over);
+        const sheet = openStep('file-paperwork');
+        expect(sheet.queryByTestId('run.filing-instructions')).toBeNull();
+      };
       show({});
-      expect(screen.getByText(english('run:forms.confirmEdition'))).toBeTruthy();
-      expect(screen.queryByText(english('run:forms.none'))).toBeNull();
+      expect(
+        openStep('file-paperwork').getByText(english('run:forms.confirmEdition')),
+      ).toBeTruthy();
       expect(onOpenSource).not.toHaveBeenCalled();
       fireEvent.click(screen.getByTestId('run.filing-instructions'));
       expect(onOpenSource).toHaveBeenCalledWith(
@@ -991,17 +1035,17 @@ describe('RunPlanScreenView', () => {
       );
       expect(onOpenForm).not.toHaveBeenCalled();
       show({ forms: data.forms });
-      expect(screen.getByTestId('run.filing-instructions')).toBeTruthy();
-      expect(screen.getByTestId(`run.form-${DECLARATION_FORM}-fill`)).toBeTruthy();
-      show({ plan: { ...plan, state: 'NC' } });
-      expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
-      show({ plan: { ...plan, election: { ...election, electionDate: '2026-11-03' } } });
-      expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
+      expect(openStep('file-paperwork').getByTestId('run.filing-instructions')).toBeTruthy();
+      show({ forms: data.forms });
+      expect(
+        openStep('prepare-declaration').getByTestId(`run.step-form-${DECLARATION_FORM}-fill`),
+      ).toBeTruthy();
+      held({ plan: { ...plan, state: 'NC' } });
+      held({ plan: { ...plan, election: { ...election, electionDate: '2026-11-03' } } });
       if (state !== 'NM') {
-        show({
+        held({
           declaration: { ...declaration, office: { ...declaration.office, officeTypeId: 'mayor' } },
         });
-        expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
       }
     },
   );
@@ -1023,7 +1067,7 @@ describe('RunPlanScreenView', () => {
     const onOpenForm = vi.fn();
     const local = { declaration, plan, onOpenSource, onOpenForm };
     draw(planWith(fixtures.runPlanOpen, { ...local, forms: [] }));
-    expect(screen.queryByText(english('run:forms.none'))).toBeNull();
+    openStep('prepare-declaration');
     expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
     expect(onOpenSource).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('run.mn-affidavit'));
@@ -1038,13 +1082,19 @@ describe('RunPlanScreenView', () => {
     if (!entry) throw Error('Missing link-only fixture');
     const duplicate = {
       ...entry,
-      form: { ...entry.form, sourceUrl: url + '#office-type=township-board' },
+      form: {
+        ...entry.form,
+        kind: 'declaration' as const,
+        sourceUrl: url + '#office-type=township-board',
+      },
     };
     draw(planWith(fixtures.runPlanOpen, { ...local, forms: [duplicate] }));
+    openStep('prepare-declaration');
     expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
-    expect(screen.getByTestId(`run.form-${LINK_ONLY_FORM}-open`)).toBeTruthy();
+    expect(screen.getByTestId(`run.step-form-${LINK_ONLY_FORM}-open`)).toBeTruthy();
     expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
     draw(planWith(fixtures.runPlanOpen, { ...local, forms: 'error' }));
+    openStep('prepare-declaration');
     expect(screen.getByTestId('run.mn-affidavit')).toBeTruthy();
     expect(screen.getByTestId('run.forms-retry')).toBeTruthy();
     draw(
@@ -1054,6 +1104,7 @@ describe('RunPlanScreenView', () => {
         plan: { ...plan, ballotLine: 'write_in' },
       }),
     );
+    openStep('prepare-declaration');
     expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
     expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
   });
@@ -1105,6 +1156,7 @@ describe('RunPlanScreenView', () => {
     draw(
       planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
     );
+    openStep('prepare-declaration');
     expect(screen.getByText(english('run:forms.moExample'))).toBeTruthy();
     expect(screen.getByText(english('run:forms.moSource'))).toBeTruthy();
     expect(onOpenSource).not.toHaveBeenCalled();
@@ -1118,6 +1170,7 @@ describe('RunPlanScreenView', () => {
         forms: [],
       }),
     );
+    openStep('prepare-declaration');
     expect(screen.queryByTestId('run.mo-primary-example')).toBeNull();
   });
 
@@ -1156,6 +1209,7 @@ describe('RunPlanScreenView', () => {
     draw(
       planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
     );
+    openStep('prepare-declaration');
     expect(screen.getByText(english('run:forms.miWriteIn'))).toBeTruthy();
     expect(screen.queryByTestId('run.mi-affidavit')).toBeNull();
     expect(onOpenSource).not.toHaveBeenCalled();
@@ -1204,6 +1258,7 @@ describe('RunPlanScreenView', () => {
       draw(
         planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
       );
+      openStep('collect-signatures');
     };
     renderRoute('N.Y. Election Law § 6-158(9)');
     expect(screen.getByText(english('run:forms.nyIndependent'))).toBeTruthy();
@@ -1228,23 +1283,28 @@ describe('RunPlanScreenView', () => {
         : data.forms.map((entry) =>
             entry.form.id === LINK_ONLY_FORM ? { ...entry, onOpenOfficial } : entry,
           );
-    draw(planWith(fixtures.runPlanOpen, { onOpenForm, forms }));
-    const row = screen.getByTestId(`run.form-${DECLARATION_FORM}`);
+    const vm = planWith(fixtures.runPlanOpen, { onOpenForm, forms });
+    draw(vm);
+    const row = openStep('prepare-declaration').getByTestId(`run.step-form-${DECLARATION_FORM}`);
     expect(within(row).getByText('Fixture Declaration of Candidacy')).toBeTruthy();
-    expect(row.textContent).toContain('Official form, checked');
-    const fill = screen.getByTestId(`run.form-${DECLARATION_FORM}-fill`);
+    expect(row.textContent).not.toMatch(TALK);
+    const fill = within(row).getByTestId(`run.step-form-${DECLARATION_FORM}-fill`);
     expect(nameOf(fill)).toBe('Fill in this form');
     fireEvent.click(fill);
-    expect(onOpenForm).toHaveBeenCalledTimes(1);
-    expect(onOpenForm).toHaveBeenCalledWith(DECLARATION_FORM);
-    expect(screen.queryByTestId(`run.form-${LINK_ONLY_FORM}-fill`)).toBeNull();
-    fireEvent.click(screen.getByTestId(`run.form-${LINK_ONLY_FORM}-open`));
+    expect(onOpenForm).toHaveBeenCalledExactlyOnceWith(DECLARATION_FORM);
+    draw(vm);
+    const file = openStep('file-paperwork');
+    expect(file.queryByTestId(`run.step-form-${LINK_ONLY_FORM}-fill`)).toBeNull();
+    fireEvent.click(file.getByTestId(`run.step-form-${LINK_ONLY_FORM}-open`));
     expect(onOpenOfficial).toHaveBeenCalledTimes(1);
-    // The petition says how many sheets to print, on a line of its own.
+    // The petition says how many sheets to print.
+    draw(vm);
     expect(
-      within(screen.getByTestId('run.form-01890000-0000-7000-8000-000000000612')).getByText(
-        'Print 11 sheets',
-      ),
+      within(
+        openStep('collect-signatures').getByTestId(
+          'run.step-form-01890000-0000-7000-8000-000000000612',
+        ),
+      ).getByText('Print 11 sheets'),
     ).toBeTruthy();
   });
 
@@ -1781,11 +1841,7 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText('The filing deadline has passed.')).toBeTruthy();
 
     draw(fixtures.runPlanNoElection);
-    expect(
-      screen.getByText(
-        "We don't know the next election date for this line yet. We are still looking for it.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText('The date of the next election is unavailable.')).toBeTruthy();
     expect(screen.queryByTestId('run.deadline-live')).toBeNull();
 
     // Of an office that is no longer listed none is looked for.
@@ -1816,21 +1872,17 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.withdraw')).toBeTruthy();
     expect(screen.queryByTestId('run.filed')).toBeNull();
     expect(screen.queryByTestId('run.public')).toBeNull();
-    expect(screen.queryByText('Confirm with the election office before you file.')).toBeNull();
 
-    // While its last day is still to come the plan says that day, with its source.
+    // While its last day is still to come the plan says that day.
     draw(fixtures.runPlanGovernmentEnds);
     expect(screen.getByTestId('run.notice-government-ends').textContent).toMatch(
-      /^This government ends on [A-Z][a-z]+ \d+, \d{4}\./u,
+      /^This government ends on [A-Z][a-z]+ \d+, \d{4}\.$/u,
     );
-    expect(screen.getByTestId('run.notice-government-ends-source')).toBeTruthy();
     expect(screen.getByTestId('run.deadline-live')).toBeTruthy();
     expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
 
     draw(fixtures.runPlanGovernmentEndsNoElection);
-    expect(screen.getByTestId('run.notice-government-ends').textContent).toContain(
-      'We know of no election for this line before then.',
-    );
+    expect(screen.getByTestId('run.notice-government-ends')).toBeTruthy();
     expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
 
     // An answer kept from before the day was sent says nothing of one.
@@ -1839,10 +1891,6 @@ describe('RunPlanScreenView', () => {
     draw(planWith(fixtures.runPlanOpen, { plan: plan as PlanData['plan'] }));
     expect(screen.queryByTestId('run.notice-government-ends')).toBeNull();
 
-    draw(fixtures.runPlanConflict);
-    const deadline = screen.getByTestId('run.deadline-live');
-    expect(within(deadline).getByText(/^Two sources give different dates/u)).toBeTruthy();
-
     // A plan with nothing in its way says none of them.
     draw(fixtures.runPlanOpen);
     for (const key of ['ended', 'closed', 'no-election', 'hidden']) {
@@ -1850,19 +1898,14 @@ describe('RunPlanScreenView', () => {
     }
   });
 
-  it('the deadline shows its date, its source and the caution', () => {
+  it('the deadline shows its day and nothing of where it was read', () => {
     draw(fixtures.runPlanOpen);
     const deadline = screen.getByTestId('run.deadline-live');
-    expect(deadline.textContent).toContain(CAUTION);
-    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
-    fireEvent.click(screen.getByTestId('run.deadline-source'));
-    const sheet = screen.getByTestId('run.sources-sheet');
-    expect(sheet.textContent).toContain('Closes');
-    expect(sheet.textContent).toContain(CAUTION);
-    // The fee has the same sheet, with the fee's own source.
-    draw(fixtures.runPlanOpen);
-    fireEvent.click(screen.getByTestId('run.fee-source'));
-    expect(screen.getByTestId('run.sources-sheet').textContent).toContain('Filing fee');
+    expect(deadline.textContent).toMatch(/Filing closes in \d+ days/u);
+    expect(deadline.textContent).toMatch(/Closes .+ noon Eastern/u);
+    expect(deadline.textContent).not.toMatch(TALK);
+    expect(within(deadline).queryAllByRole('button')).toHaveLength(0);
+    expect(within(deadline).queryAllByRole('link')).toHaveLength(0);
   });
 
   it("a holder's own dates", () => {
@@ -1880,42 +1923,23 @@ describe('RunPlanScreenView', () => {
       screen.getByRole('heading', { level: 3, name: 'For the current officeholder' }),
     ).toBeTruthy();
     expect(screen.getByTestId('run.incumbent-closesOn').textContent).toContain('Closes');
-    expect(screen.getByTestId('run.incumbent-feeCents').textContent).toContain('not known yet');
+    // What is not known of it is not drawn.
+    expect(screen.queryByTestId('run.incumbent-feeCents')).toBeNull();
     draw(fixtures.runPlanOpen);
     expect(screen.queryByTestId('run.incumbent-closesOn')).toBeNull();
   });
 
-  it('unknowns are words', () => {
+  it('a plan nobody has the facts for offers the steps and says nothing of the gaps', () => {
     draw(fixtures.runPlanAllUnknown);
-    expect(screen.getByTestId('run.deadline-live').textContent.toLowerCase()).toContain(
-      'not known yet',
-    );
-    expect(screen.getByTestId('run.cost-fee').textContent).toContain('not known yet');
-    expect(screen.getByTestId('run.petition').textContent.toLowerCase()).toContain('not known yet');
-    const win = screen.getByTestId('run.win');
-    expect(nameOf(win)).toBe('Votes to win not known yet.');
-    expect(win.textContent).toContain('not known yet');
-    // No zero stands in for a value nobody knows.
-    expect(win.textContent).not.toMatch(/\d/u);
-    expect(screen.getByTestId('run.cost-fee').textContent).not.toMatch(/\d/u);
-    expect(screen.getByTestId('run.cost-time').textContent).not.toMatch(/\b0\b/u);
-    expect(screen.queryByTestId('run.fee-source')).toBeNull();
-  });
-
-  it('an unknown deadline says not known yet once', () => {
-    draw(fixtures.runPlanAllUnknown);
-    const block = screen.getByTestId('run.deadline-live');
-    // The field's name heads the block, the tag under it says what is true of it, and the caution
-    // stays with it.
-    expect(block.textContent.startsWith('Filing deadline')).toBe(true);
-    expect(block.textContent.toLowerCase().split('not known yet')).toHaveLength(2);
-    expect(block.textContent).toContain(english('common:confirmBeforeFiling'));
-    expect(block.textContent).not.toMatch(/\d/u);
-    // A date that is known keeps the headline that counts to it.
-    draw(fixtures.runPlanOpen);
-    expect(screen.getByTestId('run.deadline-live').textContent).toMatch(
-      /Filing closes in \d+ days/u,
-    );
+    const deadline = screen.getByTestId('run.deadline-live');
+    expect(deadline.textContent).toBe('Filing deadlineDate unavailable');
+    for (const id of ['run.win', 'run.eligibility-0']) {
+      expect(screen.queryByTestId(id), id).toBeNull();
+    }
+    expect(screen.queryByRole('heading', { level: 2, name: 'Votes to win' })).toBeNull();
+    const column = screen.getByTestId('run.sheet-scroll');
+    expect(column.textContent).not.toMatch(TALK);
+    expect(screen.getAllByTestId(/^run\.step-(?!deadline).+-toggle$/u).length).toBeGreaterThan(0);
   });
 
   it("the office's name is a target of 44 points", () => {
@@ -1926,43 +1950,34 @@ describe('RunPlanScreenView', () => {
     expect(Number.parseFloat(box?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
   });
 
-  it('votes to win and its source', () => {
-    const onOpenSource = vi.fn();
-    draw(planWith(fixtures.runPlanOpen, { onOpenSource }));
-    const source = screen.getByTestId('run.win-source');
-    expect(source.getAttribute('role')).toBe('button');
-    expect(nameOf(source)).toMatch(/^example\.test\. Checked .+\.$/u);
-    expect(nameOf(source)).not.toMatch(/confidence/iu);
-    fireEvent.click(source);
-    expect(onOpenSource).toHaveBeenCalledTimes(1);
-    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/elections');
-    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
+  it('votes to win', () => {
+    draw(fixtures.runPlanOpen);
     expect(nameOf(screen.getByTestId('run.win'))).toBe('2,100 votes to win.');
-    expect(screen.getByTestId('run.win-range').textContent).toBe('Likely between 1,800 and 2,500');
-
     draw(fixtures.runPlanNotOpen);
     expect(nameOf(screen.getByTestId('run.win'))).toBe('About 2,100 votes to win.');
-    expect(screen.getByTestId('run.win').textContent).toContain('about');
-    expect(screen.getByTestId('run.win-range')).toBeTruthy();
-    expect(screen.queryByTestId('run.win-source')).toBeNull();
-
-    draw(fixtures.runPlanAllUnknown);
-    expect(screen.getByTestId('run.win').textContent).toContain('not known yet');
-    expect(screen.queryByTestId('run.win-source')).toBeNull();
+    // One number: no range beside it and no page it was read on.
+    const section = screen.getByRole('heading', { level: 2, name: 'Votes to win' }).parentElement
+      ?.parentElement;
+    expect(section?.textContent).not.toMatch(/1,800|2,500|Likely between/u);
+    // Decided in the primary: said, also where the number is not known.
+    const { plan } = planOf(fixtures.runPlanOpen);
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        plan: { ...plan, winNumber: { ...plan.winNumber, votesToWin: null, decidedIn: 'primary' } },
+      }),
+    );
+    expect(screen.queryByTestId('run.win')).toBeNull();
+    expect(screen.getByTestId('run.win-primary')).toBeTruthy();
   });
 
-  it('the cost to run', () => {
+  it('says no time and no cost of a campaign', () => {
+    const { plan } = planOf(fixtures.runPlanOpen);
+    expect(plan.costToRun.effort).toMatchObject({ hours: 120, costCents: 150000 });
     draw(fixtures.runPlanOpen);
-    expect(screen.getByTestId('run.cost-fee').textContent).toContain('$25');
-    expect(screen.getByTestId('run.cost-time').textContent).toContain('about 120 hours');
-    expect(screen.getByTestId('run.cost-estimate').textContent).toContain('about $1,500');
-    expect(screen.getByTestId('run.cost-notarization').textContent).toContain('$10');
-    expect(screen.queryByTestId('run.cost-notices')).toBeNull();
-    expect(screen.getByText('Campaign funds can pay for childcare.')).toBeTruthy();
-    expect(screen.getByText('ZZ Fixture Code 1-1')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/120 hours|\$1,500|Cost to run/u);
   });
 
-  it('keeps fees and citations visible while estimates and longer training lists open on demand', () => {
+  it('a longer training list opens on demand', () => {
     const { plan } = planOf(fixtures.runPlanOpen);
     const onOpenSource = vi.fn();
     const first = plan.trainingLinks[0];
@@ -1972,26 +1987,10 @@ describe('RunPlanScreenView', () => {
         onOpenSource,
         plan: {
           ...plan,
-          costToRun: {
-            ...plan.costToRun,
-            effort: {
-              hours: 120,
-              costCents: 150000,
-              assumptions: [{ key: 'paperwork_hours', value: 12, unit: 'hours' }],
-            },
-          },
           trainingLinks: [first, { ...first, name: 'Second' }, { ...first, name: 'Third' }],
         },
       }),
     );
-    const details = screen.getByTestId('run.estimate-details');
-    expect(screen.queryByText('12 hours of filing and paperwork')).toBeNull();
-    expect(screen.getByTestId('run.cost-fee').textContent).toContain('$25');
-    expect(screen.getByText('ZZ Fixture Code 1-1')).toBeTruthy();
-    fireEvent.click(details);
-    expect(screen.getByText('12 hours of filing and paperwork')).toBeTruthy();
-    fireEvent.click(details);
-    expect(screen.queryByText('12 hours of filing and paperwork')).toBeNull();
     expect(screen.getByTestId('run.training-1')).toBeTruthy();
     expect(screen.queryByTestId('run.training-2')).toBeNull();
     fireEvent.click(screen.getByTestId('run.training-more'));
@@ -2100,7 +2099,6 @@ describe('RunPlanScreenView', () => {
       const layers = [
         ['run.step-file-paperwork', 'run.step-sheet'],
         ['run.eligibility-0', 'run.eligibility-sheet'],
-        ['run.deadline-source', 'run.sources-sheet'],
         ['run.public-toggle', 'run.public-dialog'],
         ['run.withdraw', 'run.withdraw-dialog'],
         ['run.petition-edit', 'run.petition-dialog'],

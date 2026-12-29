@@ -197,7 +197,6 @@ function readyWith(items: Paged<Entry>, data: Partial<Ready['data']> = {}, stale
     data: {
       items,
       howHref: '/how-we-count#corrections',
-      supportHref: 'https://example.test/support',
       publicPage: null,
       onRefresh: noop,
       ...data,

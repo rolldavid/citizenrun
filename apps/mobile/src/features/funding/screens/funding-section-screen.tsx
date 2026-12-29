@@ -24,7 +24,6 @@ import {
 } from '@/ui/present/present-funding';
 import type {
   FundingT,
-  ReportControl,
   ShowAllState,
   SpendingRowShape,
   TopicRowsGroupState,
@@ -35,20 +34,14 @@ import {
   presentCoverageLink,
   presentMoneyHistory,
 } from '@/ui/present/present-money-depth';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
-import {
-  FUNDING_TEST_IDS,
-  REPORT_SHEET_TEST_ID,
-  SOURCES_METHOD_HREF,
-} from '../components/funding-ids';
+import { FUNDING_TEST_IDS, SOURCES_METHOD_HREF } from '../components/funding-ids';
 import { FundingLoading, SECTION } from '../components/funding-section-loading';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
 import { canShareMoney, MoneyShare } from '../components/money-share';
 import { MoneySources } from '../components/money-sources';
-import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
 import { allKey, historyOf, levelOf } from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
@@ -147,28 +140,14 @@ function findPayment(
   return null;
 }
 
-/** A report control that closes the row's detail before it opens the sheet: one overlay at a time. */
-function afterClosing(control: ReportControl, close: () => void): ReportControl {
-  if (control === null || 'href' in control || 'disabled' in control) {
-    return control;
-  }
-  return {
-    label: control.label,
-    onPress: () => {
-      close();
-      control.onPress();
-    },
-  };
-}
-
 const nothing = (): void => undefined;
 
 /**
  * The section with its answer: every line as the server sent it, in its order. The screen holds
  * what is visual only: which groups stand open and which row's detail is shown.
  */
-function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolean }): JSX.Element {
-  const { t, funding, report: reportT, ctx } = useFundingWords();
+function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
+  const { t, funding, ctx } = useFundingWords();
   const { money, selectedCycle, focus } = data;
   const requestedScope = data.scope?.value ?? money.scope;
   const periodLoading = requestedScope !== money.scope;
@@ -311,8 +290,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         const key = allKey(cycle, group);
         setExpanded((current) => new Set([...current].filter((each) => each !== key)));
       },
-      noneReport: (which) =>
-        reportControl(data.report, period.noneReportTargets[which], money.name, reportT, stale),
+      noneReport: () => null,
       topicRows,
       onClearTopicRows: data.committees?.onClear ?? nothing,
     });
@@ -374,10 +352,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
           open: detail.open,
           onClose: closeDetail,
           onOpenLink: data.onOpenLink,
-          report: afterClosing(
-            reportControl(data.report, row.reportTarget, row.committee.name, reportT, stale),
-            closeDetail,
-          ),
+          report: null,
           // No share control: the app has no share menu to offer the row's link from.
           share: null,
           testID: FUNDING_TEST_IDS.detail,
@@ -450,7 +425,6 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         testID={FUNDING_TEST_IDS.section}
       />
       {detailProps === null ? null : <MoneyRowDetail {...detailProps} />}
-      <ReportSheetHost flow={data.report} testID={REPORT_SHEET_TEST_ID} />
     </View>
   );
 }
@@ -469,7 +443,7 @@ export function FundingSectionBlock({ model }: { model: FundingSectionModel }): 
     case 'error':
       return <FundingFailed code={model.code} onRetry={model.onRetry} />;
     case 'ready':
-      return <FundingReady key={model.data.money.personId} data={model.data} stale={model.stale} />;
+      return <FundingReady key={model.data.money.personId} data={model.data} />;
     default:
       return assertNever(model);
   }

@@ -1,6 +1,6 @@
 import { sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
@@ -9,9 +9,8 @@ import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { PostGrid } from '@/features/profile/components/post-grid';
 import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
 import {
-  presentPersonFacts,
+  presentPersonDuty,
   presentPersonHeader,
-  presentPersonOrigin,
   presentPersonSupport,
   presentWholePhoto,
 } from '@/features/profile/components/present-person';
@@ -23,19 +22,14 @@ import { TrackRecordBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
 import { useShareOffer } from '@/lib/shares-open';
 import type { Paged } from '@/lib/view-models/common.types';
-import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
 import { EmptyState } from '@/ui/components/empty-state';
-import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
-import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { ShareIconButton } from '@/ui/components/share-icon-button';
 import { Menu } from '@/ui/components/menu';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
-import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
-import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 import { noSnippet } from '@/ui/web-attrs';
@@ -46,11 +40,9 @@ import { MoreButton } from './more-button';
 import { PersonAbout } from './person-about';
 import { personActions } from './person-actions';
 import { hasPersonAside, hasPersonColumn, PersonAside } from './person-aside';
-import { PersonDuty } from './person-duty';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
-import { PersonOffice } from './person-office';
 import { PersonPhoto } from './person-photo';
 import { PersonTabs } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -67,10 +59,7 @@ const TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
 const END: ViewStyle = { paddingBottom: space.x12 };
 // The box of the posts fills the screen: their grid scrolls the page.
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-// The tag's holder stands where the tag itself would.
-const TAG: ViewStyle = { alignSelf: 'center' };
 const TRACK: ViewStyle = { marginTop: space.x4 };
-const OFFICE: ViewStyle = { paddingBottom: space.x4 };
 const PAGE_BUTTONS: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
@@ -220,17 +209,24 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
 }
 
 /**
- * The page of a candidate or an officeholder: the header every person gets, what the page has to
- * say under it and the person's votes and money in two figures, then its sections as tabs, open on
- * the first that has something to read. Posts are the ones that tag the person, as every profile's
- * grid; Record and Funding stand in tabs where the page does not ask for help for the
- * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings, the offices held and the map of where the office is. At expanded that map
- * stands in a column beside every tab, under the office, which the filings name themselves; elsewhere
- * the office stands under the tabs, above what they show. One sheet shows the footing of whichever fact was pressed (D-943 item 5). The screen loads this module
- * on demand (D-1058).
+ * The page of a candidate or an officeholder: the header every person gets, with the office held, the
+ * race and the next date, and what the page has to say under it; the person's votes and money in two
+ * figures where they are known; then its sections as tabs, open on the first that has something to
+ * read. Posts are the ones that tag the person; Record and Funding stand in tabs where the page does
+ * not ask for help for the person, and are links to their own screens where it does (D-948); Filings
+ * holds the races, the offices held and the map of where the office is. At expanded that map stands in
+ * a column beside every tab. The screen loads this module on demand (D-1058).
  */
-export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
+export function PersonPage({
+  vm,
+  onBack,
+  discuss = null,
+}: {
+  vm: ReadyPerson;
+  onBack: () => void;
+  /** The entry "Discuss", beside Follow; null draws nothing and keeps no room. */
+  discuss?: ReactElement | null;
+}): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
   // Whoever holds an office has their days of proof by its clock, so "today" ends when its day does
@@ -278,28 +274,15 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const failed = data.posts === null && data.onRetryPosts !== null;
   const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
 
-  // The footing on show: the one sheet of the page, for every fact.
-  const [proof, setProof] = useState<FieldProofProps | null>(null);
-  const bind = useMemo<FieldProofBind>(
-    () => ({
-      // A person's page has no report of one field: the sheet offers none.
-      onReport: null,
-      onClose: () => {
-        setProof(null);
-      },
-    }),
-    [],
-  );
-
-  const { tag, line, ...header } = presentPersonHeader(data, t, ctx);
-  const support = presentPersonSupport(data, t, ctx);
+  const { lines, ...header } = presentPersonHeader(data, t, ctx);
+  const support = presentPersonSupport(data, t);
   const { actions, quiet } = personActions(data, t, {
     onEditLinks: linksSheet.onOpen,
     stale,
     besideMoney,
+    discuss,
     support,
   });
-  const origin = presentPersonOrigin(data, t);
 
   // A person is no account: the menu names none, so it never offers a block.
   // While sharing is open the page has the share icon in its own place, so the menu is without it.
@@ -320,10 +303,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       support={support}
       column={column}
       besideMoney={besideMoney}
-      besideFilings={frame === 'filings'}
       stale={stale}
-      bind={bind}
-      onOpenProof={setProof}
       t={t}
       ctx={ctx}
     />
@@ -333,26 +313,14 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     <View style={compact ? TOP : TOP_NO_BAR}>
       <CandidateHeader
         {...header}
-        tag={
-          tag === null ? null : (
-            <View style={TAG} testID={PERSON_TEST_IDS.badge}>
-              <Tag label={tag.label} variant={tag.variant} />
-            </View>
-          )
-        }
-        line={line === null ? null : <PersonLineText line={line} />}
-        duty={
-          data.roles.length === 0 ? null : (
-            <PersonDuty data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
-          )
-        }
-        notes={[
-          ...header.notes,
-          ...(origin === null ? [] : [{ text: origin, testID: PERSON_TEST_IDS.unclaimedNote }]),
-          ...(owner?.photoPending === true
+        lines={lines.map((line) => (
+          <PersonLineText key={line.id} line={line} duty={presentPersonDuty(data, line, t)} />
+        ))}
+        notes={
+          owner?.photoPending === true
             ? [{ text: t('profile:own.photoPending'), testID: PERSON_TEST_IDS.photoPending }]
-            : []),
-        ]}
+            : []
+        }
         actions={actions}
         quiet={quiet}
         more={
@@ -382,7 +350,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
         t={t}
       />
-      <PersonAbout facts={data.facts} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
+      <PersonAbout facts={data.facts} roles={data.roles} locale={locale} t={t} />
       {/* A page that asks for help for the person shows no amount: its links lead to the sections. */}
       {data.soliciting || (data.record === null && data.funding === null) ? null : (
         <View style={TRACK}>
@@ -396,12 +364,6 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         </View>
       )}
       <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
-      {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
-      {column || frame === 'filings' ? null : (
-        <View style={OFFICE}>
-          <PersonOffice data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
-        </View>
-      )}
     </View>
   );
 
@@ -439,15 +401,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       case 'filings':
         return section(
           t('profile:person.tabFilings'),
-          <PersonFilings
-            data={data}
-            facts={presentPersonFacts(data, t, ctx, bind, compact)}
-            placeBeside={column}
-            bind={bind}
-            onOpenProof={setProof}
-            t={t}
-            ctx={ctx}
-          />,
+          <PersonFilings data={data} placeBeside={column} t={t} ctx={ctx} />,
         );
       case 'posts': {
         return (
@@ -556,7 +510,6 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       {owner === null ? null : (
         <LinksSheet owner={owner} person={person} state={linksSheet} t={t} />
       )}
-      <FieldProofSheet proof={proof} testID={DEPTH_TEST_IDS.fieldProofSheet} />
       <SafetyOverlays report={data.report} block={data.block} />
     </>
   );

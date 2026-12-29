@@ -74,11 +74,6 @@ let unsink: () => void = () => undefined;
 
 function serve(office: OfficeDetail = OFFICE): void {
   installApiStub([
-    {
-      method: 'GET',
-      path: '/v1/issues',
-      reply: json(200, { items: FIXTURE.issues, nextCursor: null }),
-    },
     { method: 'GET', path: `/v1/offices/${SLUG}`, reply: json(200, office) },
     {
       method: 'GET',

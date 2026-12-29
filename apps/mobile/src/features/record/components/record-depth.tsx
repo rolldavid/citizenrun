@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { GroupCard } from '@/ui/components/group-card';
-import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Text } from '@/ui/components/text';
 import type {
@@ -22,13 +21,10 @@ const PERIODS: ViewStyle = { gap: space.x2 };
 const PARTS: ViewStyle = { gap: space.x3 };
 const AFTER_TITLE: ViewStyle = { marginTop: space.x2 };
 const ROWS: ViewStyle = { marginTop: space.x3, gap: space.x4 };
-// The source of a period keeps a target's height to itself.
-const SOURCE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
-const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 
 /**
  * What stands under a body of a person's record: how often they voted, one group of sentences per
- * period with the page it is counted from, then the committees they sit on. Attendance is its
+ * period, then the committees they sit on. Attendance is its
  * sentences and nothing else: no share, ring, meter or mark is drawn from it.
  */
 export function BodyDepth({ attendance, committees }: RecordBodyDepth): JSX.Element {
@@ -37,25 +33,12 @@ export function BodyDepth({ attendance, committees }: RecordBodyDepth): JSX.Elem
       {attendance === null ? null : (
         <View style={PERIODS} testID={attendance.testID}>
           {attendance.periods.map((period, index) => (
-            <View key={index}>
-              <View style={LINES}>
-                {period.lines.map((line, at) => (
-                  <Text key={at} role="body" selectable={true}>
-                    {line}
-                  </Text>
-                ))}
-              </View>
-              {period.source === null ? null : (
-                <Link
-                  external={true}
-                  href={period.source.url}
-                  row={SOURCE}
-                  line={SOURCE_LINE}
-                  testID={`${attendance.testID}-source-${String(index)}`}
-                >
-                  {period.source.host}
-                </Link>
-              )}
+            <View key={index} style={LINES}>
+              {period.map((line, at) => (
+                <Text key={at} role="body" selectable={true}>
+                  {line}
+                </Text>
+              ))}
             </View>
           ))}
         </View>

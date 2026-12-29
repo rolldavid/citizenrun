@@ -192,7 +192,7 @@ describe('PersonFundingScreenView', () => {
 
     // Shown from what was kept: the page stays, under the line that says so.
     draw(fixtures.personFundingStale);
-    expect(screen.getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(screen.getByText('No connection.')).toBeTruthy();
     expect(screen.getByTestId('funding.section')).toBeTruthy();
   });
 
@@ -291,14 +291,10 @@ describe('PersonFundingScreenView', () => {
     view.rerender(frame(withData(vm, { publicPage: { ...publicPageVisitor, onReady } })));
     expect(onReady).toHaveBeenCalledTimes(1);
 
-    // "Report a problem" is the correction form's link, and there is no sheet to open.
     withoutLeaving(() => {
       fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
     });
-    const report = screen.getByTestId('funding.detail-report');
-    expect(nameOf(report)).toBe('Report a problem with the correction form');
-    expect(report.getAttribute('href')).toMatch(/\/support$/u);
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
+    expect(screen.getByTestId('funding.detail').textContent).not.toMatch(/report a problem/iu);
     // Nothing asks the visitor to do anything for the person.
     for (const control of controls()) {
       expect(nameOf(control)).not.toMatch(/^(?:I'll help|Message|Claim|Run|Donate|Volunteer)\b/iu);

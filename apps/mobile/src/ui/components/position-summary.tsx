@@ -20,12 +20,8 @@ export type PositionSummaryProps = {
   issue: { name: string; tile: IssueTileProps };
   /** The summary, drawn as given: a model's words are never edited here. */
   text: string;
-  /** "Based on 6 votes and 2 statements."; empty where nothing is counted. */
-  basis: string;
-  /** Who wrote the summary: a model, or a fixed rule. The one line that differs between the two. */
-  provenance: string;
-  /** The words the summary rests on, each with what it is, its page and the page's host. */
-  quotes: readonly { text: string; meta: string; url: string; host: string }[];
+  /** The person's own words on the issue, each with its day where that is known, and its page. */
+  quotes: readonly { text: string; date: string | null; url: string }[];
   open: boolean;
   onToggle: () => void;
   /** Kept for the pages that bind it. An outside link opens itself. */
@@ -49,16 +45,13 @@ const HOST_ROOM = { top: space.x1 };
 
 /**
  * C-PositionSummary: where a person stands on one issue, in one sentence (D-943, D-948). The
- * issue's tile and name, the summary, what it is based on, and who wrote it; a quiet button opens
- * the words it rests on, each in quotation marks with what it is and a link to its page. A summary
- * a model wrote and one a fixed rule wrote are the same frame and the same lines: only the
- * provenance line says which. Nothing in it is tinted and nothing is scored.
+ * issue's tile and name and the summary; a quiet button opens the person's own words, each in
+ * quotation marks with its day and a link to the whole of it. Nothing in it is tinted and nothing is
+ * scored.
  */
 export function PositionSummary({
   issue,
   text,
-  basis,
-  provenance,
   quotes,
   open,
   onToggle,
@@ -87,14 +80,6 @@ export function PositionSummary({
         </View>
       </View>
       <Text role="body">{text}</Text>
-      {basis === '' ? null : (
-        <Text role="caption" tone="secondary">
-          {basis}
-        </Text>
-      )}
-      <Text role="meta" tone="secondary">
-        {provenance}
-      </Text>
       {quotes.length === 0 ? null : (
         <View style={ACTION}>
           <Button
@@ -119,9 +104,11 @@ export function PositionSummary({
               <Text role="body" selectable={true}>
                 {t('ui.sources.quote', { quote: quote.text })}
               </Text>
-              <Text role="meta" tone="secondary">
-                {quote.meta}
-              </Text>
+              {quote.date === null ? null : (
+                <Text role="meta" tone="secondary">
+                  {quote.date}
+                </Text>
+              )}
               <Link
                 href={quote.url}
                 external={true}
@@ -129,7 +116,7 @@ export function PositionSummary({
                 room={HOST_ROOM}
                 testID={`${testID}-quote-${String(index + 1)}`}
               >
-                {quote.host}
+                {t('position.read')}
               </Link>
             </View>
           ))}

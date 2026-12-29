@@ -11,7 +11,7 @@ import type { CorrectionsViewModel } from './corrections.types';
 import { useCorrectionsViewModel } from './use-corrections-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
-// The record feature's index, which this view-model reads its support link from, also holds the
+// The record feature's index, which this view-model reads through, also holds the
 // record screens, so loading it loads what they draw with.
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -123,7 +123,6 @@ describe('useCorrectionsViewModel', () => {
       { item: item(2), href: '/committees/C00000002' },
     ]);
     expect(data.howHref).toBe('/how-we-count#corrections');
-    expect(data.supportHref).toBe('http://api.test/support');
     expect(data.publicPage).toBeNull();
 
     act(() => {

@@ -14,10 +14,10 @@ import { presentWinLine } from './present-win';
  */
 export const WIN_LINE_BUDGET = { card: 150, row: 115 } as const;
 
-type WinClause = 'result' | 'turnout' | 'votes' | 'money' | 'record';
+type WinClause = 'result' | 'turnout' | 'votes';
 
 /** The clauses a line too long for its place leaves out, in order: from the end, the ballot clause never. */
-const LEFT_OUT_IN_ORDER: readonly WinClause[] = ['record', 'money', 'votes', 'turnout', 'result'];
+const LEFT_OUT_IN_ORDER: readonly WinClause[] = ['votes', 'turnout', 'result'];
 
 /** The length of a line in characters as a reader counts them. */
 function lengthOf(text: string): number {
@@ -25,8 +25,8 @@ function lengthOf(text: string): number {
 }
 
 /**
- * The win line of an office as a card or a row draws it (D-943, D-948): the clauses the API sends,
- * the holder's money and record included, worded by L-win-path. A line over `budget` leaves out
+ * The win line of an office as a card or a row draws it (D-943): the clauses about the office that
+ * the API sends, worded by L-win-path, and nothing of the holder's money or record (D-1179). A line over `budget` leaves out
  * whole clauses from the end, the ballot clause last, so no figure is ever cut; a clause the API
  * sends null is never drawn. An office with no win line yet says how its last general election
  * went, where that is known, and so does one whose government has ended (D-1111).

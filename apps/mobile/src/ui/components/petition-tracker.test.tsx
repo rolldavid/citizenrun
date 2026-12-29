@@ -39,7 +39,6 @@ const STATE_NAMES = [
 const ALL: Readonly<Record<StateName, PetitionTrackerProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const UNKNOWN = 'not known yet';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -174,27 +173,20 @@ describe('PetitionTracker', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('a need nobody states leaves the count alone', () => {
     for (const theme of ['light', 'dark'] as const) {
       const root = draw(STATES.unknown, { theme });
-      // The words, at full contrast, in the dashed tag: never a dash, a zero or a blank.
-      const words = screen.getByText(UNKNOWN);
-      expect(words.style.color, theme).toBe(written(color[theme].text));
-      expect(words.parentElement?.style.borderStyle, theme).toBe('dashed');
-      // The count stays the true figure over its plain line.
-      expect(screen.getByText('61'), theme).toBeTruthy();
-      expect(screen.getByText('signatures'), theme).toBeTruthy();
-      expect(root.textContent, theme).toBe(`61signatures${UNKNOWN}Due Fri, Nov 27Update count`);
-      for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
-        expect(part.style.opacity, theme).toBe('');
-      }
+      expect(root.textContent, theme).toBe('61signaturesDue Fri, Nov 27Update count');
+      expect(barOf(), theme).toBeNull();
     }
-    // An estimate says "about", in the line under the figure.
+    // Words without their number draw no bar either.
+    draw({ ...STATES.partway, neededCount: null });
+    expect(barOf()).toBeNull();
+    // An estimate says "about", in the line under the figure; a known need does not.
     draw(STATES.about);
     expect(screen.getByText('of about 150 signatures')).toBeTruthy();
-    // A known need says neither.
+    expect(barOf()?.getAttribute('aria-valuemax')).toBe('150');
     draw(STATES.partway);
-    expect(screen.queryByText(UNKNOWN)).toBeNull();
     expect(document.body.textContent).not.toContain('about');
   });
 
@@ -232,20 +224,6 @@ describe('PetitionTracker', () => {
     draw(STATES.complete);
     expect(barOf()?.getAttribute('aria-valuenow')).toBe('85');
     expect(screen.getByText('85')).toBeTruthy();
-  });
-
-  it('about and unknown', () => {
-    draw(STATES.about);
-    expect(screen.getByText('of about 150 signatures')).toBeTruthy();
-    expect(barOf()?.getAttribute('aria-valuemax')).toBe('150');
-    draw(STATES.unknown);
-    expect(screen.getByText(UNKNOWN)).toBeTruthy();
-    expect(screen.getByText('signatures')).toBeTruthy();
-    expect(barOf()).toBeNull();
-    // Words without their number draw no bar either.
-    draw({ ...STATES.partway, neededCount: null });
-    expect(barOf()).toBeNull();
-    expect(screen.getByText(UNKNOWN)).toBeTruthy();
   });
 
   it('one sentence for screen readers', () => {

@@ -22,9 +22,7 @@ import type {
   PartyTalliesProps,
   ReceiptLinksProps,
   RecordCoverageProps,
-  RecordFootersProps,
   RecordPointerProps,
-  RecordReportSheetProps,
   RecordSectionProps,
   RecordSummaryProps,
   RecordTopicProps,
@@ -71,7 +69,6 @@ describe('money rows and vote rows stay in their own families', () => {
     expectTypeOf<Mixed<CommitteeTotalsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<BasisSheetProps>>().toEqualTypeOf<false>();
     // Disputes and method.
-    expectTypeOf<Mixed<RecordReportSheetProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<UnderReviewProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<LabelChangeRowProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<MethodSectionProps>>().toEqualTypeOf<false>();
@@ -86,7 +83,6 @@ describe('money rows and vote rows stay in their own families', () => {
     expectTypeOf<Mixed<PartyTalliesProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<LargerBillsProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<CompositionLineProps>>().toEqualTypeOf<false>();
-    expectTypeOf<Mixed<RecordFootersProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<RecordCoverageProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<RecordPointerProps>>().toEqualTypeOf<false>();
     expectTypeOf<Mixed<TopicMoneyLineProps>>().toEqualTypeOf<false>();

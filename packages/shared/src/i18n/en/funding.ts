@@ -532,7 +532,7 @@ export const funding = {
       notShown:
         'Its rows are not shown: our reading of its filings did not match the total it reported.',
       noChanges: 'No changes recorded.',
-      topics: 'Topic lists',
+      topics: 'Topics',
       sources: 'Where money comes from',
       campaignOf:
         "This is a campaign committee of {{name}}. The whole campaign's money is shown together on their page.",

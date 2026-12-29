@@ -2,15 +2,11 @@ import { createI18n } from '@citizenrun/shared';
 import type { ElectionOfficeView, JurisdictionKind, TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
+import { contactTargetOf } from '@/lib/contact-target';
+
 import { presentElectionOffice } from './present-election-office';
-import type { ProofCtx } from './proof-day';
 
 const t = createI18n().getFixedT('en') as unknown as TFunction;
-const CTX: ProofCtx = {
-  locale: 'en',
-  now: new Date('2026-12-27T17:00:00.000Z'),
-  zone: 'America/New_York',
-};
 const SOURCE = 'https://www.wrencounty.example/elections';
 
 const OFFICE: ElectionOfficeView = {
@@ -28,7 +24,7 @@ const nameFor = (
   kind: JurisdictionKind,
   state = 'OH',
 ): string | undefined =>
-  presentElectionOffice({ ...OFFICE, desk, place: { name, kind, state } }, t, CTX)?.name;
+  presentElectionOffice({ ...OFFICE, desk, place: { name, kind, state } }, t)?.name;
 
 describe('presentElectionOffice', () => {
   it('names the office by the kind of its place', () => {
@@ -47,24 +43,20 @@ describe('presentElectionOffice', () => {
     );
   });
 
-  it('gives the number to call, the page to open and the footing of both', () => {
-    expect(presentElectionOffice(OFFICE, t, CTX)).toMatchObject({
+  it('gives the number to call, and the page to open, with no word on where either was read', () => {
+    expect(presentElectionOffice(OFFICE, t)).toEqual({
       name: 'County elections office',
       place: 'Fixture Wren County',
       number: '(336) 555-2368',
-      note: null,
-      call: { label: 'Call', name: 'Call County elections office, 336 555 2368' },
-      page: null,
-      source: {
-        name: 'County elections office, see the source',
-        publisher: 'wrencounty.example',
-        url: SOURCE,
-        checked: 'Checked Dec 20, 2026',
+      call: {
+        target: contactTargetOf({ kind: 'phone', value: '336-555-2368' }),
+        label: 'Call',
+        name: 'Call County elections office, 336 555 2368',
+        noApp: t('office:contact.noApp'),
       },
+      page: null,
     });
-    expect(
-      presentElectionOffice({ ...OFFICE, phone: null, pageUrl: SOURCE }, t, CTX),
-    ).toMatchObject({
+    expect(presentElectionOffice({ ...OFFICE, phone: null, pageUrl: SOURCE }, t)).toMatchObject({
       number: null,
       call: null,
       page: {
@@ -75,16 +67,9 @@ describe('presentElectionOffice', () => {
     });
   });
 
-  it('says that a check of more than a year ago may be out of date', () => {
-    const noteOn = (checkedOn: string): string | null | undefined =>
-      presentElectionOffice({ ...OFFICE, checkedOn }, t, CTX)?.note;
-    expect(noteOn('2025-12-27')).toBeNull();
-    expect(noteOn('2025-12-26')).toBe('May be out of date.');
-  });
-
   it('is nothing without an office, without a way to reach it, and in an answer of an older server', () => {
-    expect(presentElectionOffice(null, t, CTX)).toBeNull();
-    expect(presentElectionOffice(undefined, t, CTX)).toBeNull();
-    expect(presentElectionOffice({ ...OFFICE, phone: null }, t, CTX)).toBeNull();
+    expect(presentElectionOffice(null, t)).toBeNull();
+    expect(presentElectionOffice(undefined, t)).toBeNull();
+    expect(presentElectionOffice({ ...OFFICE, phone: null }, t)).toBeNull();
   });
 });

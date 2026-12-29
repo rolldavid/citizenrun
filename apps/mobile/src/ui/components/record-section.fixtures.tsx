@@ -2,22 +2,10 @@ import type { ColorToken } from '@/ui/tokens';
 
 import type { InteractionPreviewState } from './pressable';
 import { STATES as COVERAGE } from './record-coverage.fixtures';
-import type { RecordFootersProps } from './record-footers';
 import type { RecordSectionProps } from './record-section';
 import type { RecordTopicProps } from './record-topic';
 
-const press = (): void => undefined;
-
 // Every person, body, program and committee here is invented.
-const REPORT = { label: 'Report a problem', onPress: press };
-const FOOTER_LINES = [
-  'Only votes in the public record appear. Many decisions are made by voice vote or consent.',
-  'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
-];
-const FOOTER_LINKS = [
-  { label: 'How votes are selected and counted', href: '/how-we-count#record' },
-  { label: 'Which bodies are covered', href: '/how-we-count#coverage' },
-];
 const MONEY_FOOTER =
   'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.';
 
@@ -62,8 +50,6 @@ function countedTopic(
           text: `A vote is on this side when it is for a measure that would expand ${program} or against a measure that would end ${program}.`,
           label: 'How a vote is placed on this side',
         },
-        underReview: false,
-        report: REPORT,
         testID: `${id}-family-0`,
       },
     ],
@@ -92,18 +78,15 @@ function frame(
   slug: string,
 ): Pick<
   RecordSectionProps,
-  'title' | 'method' | 'coverage' | 'ownerReply' | 'partTestIDs' | 'headingLevel' | 'testID'
+  'title' | 'coverage' | 'ownerReply' | 'partTestIDs' | 'headingLevel' | 'testID'
 > {
   const testID = `gallery.record-section-${slug}`;
   return {
     title: 'Record',
-    method: { label: 'How this is counted', href: '/how-we-count#record' },
     coverage: null,
     ownerReply: null,
     partTestIDs: {
-      method: `${testID}-method`,
-      asOf: `${testID}-as-of`,
-      footers: `${testID}-footers`,
+      note: `${testID}-note`,
       otherTopic: `${testID}-other-topic`,
       composition: `${testID}-composition`,
     },
@@ -112,8 +95,7 @@ function frame(
   };
 }
 
-const AS_OF_SENATE = 'Votes as of Sunday, November 1, 2026 (Fixture Senate).';
-const AS_OF_HOUSE = 'Votes as of Sunday, November 1, 2026 (Fixture House).';
+const HOUSE_LINE = 'A member from 2019 to 2022 (Fixture House).';
 const SENATE_COMPOSITION =
   'Of the 40 measures counted in the Fixture Senate since 2023, 18 were backed by most Republicans and opposed by most Democrats, 15 the reverse, and 7 had majorities of both.';
 const PRIOR_TOPIC = countedTopic(
@@ -123,18 +105,8 @@ const PRIOR_TOPIC = countedTopic(
   'for',
 );
 
-/** The fixed footers; the section names them by its own id for them. */
-function footers(slug: string, lines: readonly string[] = FOOTER_LINES): RecordFootersProps {
-  return {
-    lines,
-    links: FOOTER_LINKS,
-    note: null,
-    testID: `gallery.record-section-${slug}-footers`,
-  };
-}
-
 export const STATES = {
-  // A body whose votes are counted: the as-of line, the summary, what the counted votes are made
+  // A body whose votes are counted: the summary, what the counted votes are made
   // of, and two topics whose categories read both ways in the same type.
   directed: {
     ...frame('directed'),
@@ -142,9 +114,9 @@ export const STATES = {
       {
         id: 'zz-senate',
         name: null,
-        lines: [AS_OF_SENATE],
+        lines: [],
         summary: {
-          lead: '18 votes counted under our rules, of 640 recorded votes cast since 2023 (Fixture Senate).',
+          lead: '18 votes counted by topic, of 640 recorded votes cast since 2023 (Fixture Senate).',
           topics: [
             'Fixture topic A: 7 of 9 votes on the side of fixture program A.',
             'Fixture topic B: 2 of 9 votes on the side of fixture program B.',
@@ -160,23 +132,20 @@ export const STATES = {
       countedTopic('gallery.record-section-directed-topic-0', 'A', null, 'for'),
       countedTopic('gallery.record-section-directed-topic-1', 'B', null, 'against'),
     ],
-    footers: footers('directed'),
+    note: null,
   },
   // A body whose votes are listed: no family line, no summary and nothing of what was counted.
   listed: {
     ...frame('listed'),
-    bodies: [
-      { id: 'zz-house', name: null, lines: [AS_OF_HOUSE], summary: null, composition: null },
-    ],
+    bodies: [{ id: 'zz-house', name: null, lines: [], summary: null, composition: null }],
     topicsNote: null,
     topics: [
       listedTopic('gallery.record-section-listed-topic-0', 'A', 4),
       listedTopic('gallery.record-section-listed-topic-1', 'B', 2),
     ],
-    footers: footers('listed'),
+    note: null,
   },
-  // A person with no covered office: the one line, then the topics that hold a quote or a money
-  // line, and the two links.
+  // A person with no covered office: the one line, then the topics that hold a quote or a money line.
   fixedState: {
     ...frame('fixed-state'),
     coverage: {
@@ -191,13 +160,12 @@ export const STATES = {
         ...EMPTY_TOPIC,
         name: 'Fixture topic A',
         ownWords: {
-          line: "Has said: 'We will keep fixture program A open.' (www.example.org, Monday, May 4, 2026).",
-          source: { label: 'www.example.org', url: 'https://www.example.org/statements/fixture' },
-          checked: 'Checked Friday, October 30, 2026',
+          line: "Has said: 'We will keep fixture program A open.' (Monday, May 4, 2026).",
+          source: {
+            label: 'Read the whole statement',
+            url: 'https://www.example.org/statements/fixture',
+          },
           history: null,
-          report: REPORT,
-          underReview: null,
-          onOpen: press,
           testID: 'gallery.record-section-fixed-state-topic-0-quote',
         },
         testID: 'gallery.record-section-fixed-state-topic-0',
@@ -208,18 +176,13 @@ export const STATES = {
         moneyLine: {
           line: "Committees on this topic's list that gave to Lee Fixture's campaign, or passed on individuals' earmarked contributions to it, in 2025-26: Fixture Committee C Action Fund. Amounts and filings are in Funding.",
           footer: MONEY_FOOTER,
-          onPress: null,
           href: '/c/lee-fixture/funding?cycle=2026&committees=fec%3AC00000003',
-          list: { label: 'The list for this topic', href: '/how-we-count#topic-topic-b' },
-          unchecked: null,
-          report: REPORT,
-          underReview: false,
           testID: 'gallery.record-section-fixed-state-topic-1-money-line',
         },
         testID: 'gallery.record-section-fixed-state-topic-1',
       },
     ],
-    footers: footers('fixed-state', []),
+    note: null,
   },
   // Two bodies: each is named, and each family says which body its lines are from.
   twoBodies: {
@@ -228,9 +191,9 @@ export const STATES = {
       {
         id: 'zz-senate',
         name: 'Fixture Senate',
-        lines: [AS_OF_SENATE],
+        lines: [],
         summary: {
-          lead: '9 votes counted under our rules, of 640 recorded votes cast since 2023 (Fixture Senate).',
+          lead: '9 votes counted by topic, of 640 recorded votes cast since 2023 (Fixture Senate).',
           topics: ['Fixture topic A: 7 of 9 votes on the side of fixture program A.'],
           more: null,
           testID: 'gallery.record-section-two-bodies-summary',
@@ -240,7 +203,7 @@ export const STATES = {
       {
         id: 'zz-house',
         name: 'Fixture House',
-        lines: [AS_OF_HOUSE],
+        lines: [HOUSE_LINE],
         summary: null,
         composition: null,
       },
@@ -249,7 +212,7 @@ export const STATES = {
     topics: [
       countedTopic('gallery.record-section-two-bodies-topic-0', 'A', 'Fixture Senate', 'for'),
     ],
-    footers: footers('two-bodies'),
+    note: null,
   },
   priorOffice: {
     ...frame('prior-office'),
@@ -257,9 +220,9 @@ export const STATES = {
       {
         id: 'zz-senate',
         name: 'Fixture Senate',
-        lines: [AS_OF_SENATE],
+        lines: [],
         summary: {
-          lead: '9 votes counted under our rules, of 640 recorded votes cast since 2023 (Fixture Senate).',
+          lead: '9 votes counted by topic, of 640 recorded votes cast since 2023 (Fixture Senate).',
           topics: ['Fixture topic A: 7 of 9 votes on the side of fixture program A.'],
           more: null,
           testID: 'gallery.record-section-prior-office-summary',
@@ -269,7 +232,7 @@ export const STATES = {
       {
         id: 'zz-house',
         name: 'Fixture House',
-        lines: [AS_OF_HOUSE],
+        lines: [HOUSE_LINE],
         summary: null,
         composition: [
           'Of the 31 measures counted in the Fixture House since 2019, 12 were backed by most Republicans and opposed by most Democrats, 14 the reverse, and 5 had majorities of both.',
@@ -289,15 +252,13 @@ export const STATES = {
               'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
             ],
             sideRule: null,
-            underReview: false,
-            report: REPORT,
             testID: `${PRIOR_TOPIC.testID}-family-1`,
           },
         ],
         votes: { label: 'See 14 listed votes', href: '/c/dana-fixture/record/topic-a' },
       },
     ],
-    footers: footers('prior-office'),
+    note: null,
   },
   documentsOnly: {
     ...frame('documents-only'),
@@ -308,7 +269,7 @@ export const STATES = {
     bodies: [],
     topicsNote: null,
     topics: [],
-    footers: footers('documents-only', []),
+    note: null,
   },
 } as const satisfies Readonly<Record<string, RecordSectionProps>>;
 

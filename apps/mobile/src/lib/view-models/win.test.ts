@@ -176,15 +176,15 @@ describe('winHeadlineOf', () => {
 });
 
 describe('winLineOf', () => {
-  it('the win line keeps money and record clauses when sent', () => {
-    const line = winLineOf(officeSummaryWinLineMoneyRecord);
-    expect(line?.line.money?.name).toBe('Dana Okafor');
-    expect(line?.line.record?.topicName).toBe('Housing costs');
-    expect(line?.sources).toHaveLength(2);
-    const civic = winLineOf(officeSummaryWinLine);
-    expect(civic?.line.money).toBeNull();
-    expect(civic?.line.record).toBeNull();
-    expect(civic?.sources).toEqual([]);
+  it("a holder's money and record never reach the line of the office", () => {
+    const sent = officeSummaryWinLineMoneyRecord.winLine;
+    expect(sent.money).not.toBeNull();
+    expect(sent.record).not.toBeNull();
+    const view = winLineOf(officeSummaryWinLineMoneyRecord);
+    expect(view?.line).toEqual({ ...sent, money: null, record: null });
+    // Where the answer holds nothing else, the office has no line.
+    const alone = { ...sent, result: null, turnout: null, votes: null, ballot: null };
+    expect(winLineOf({ seats: 1, winLine: alone })).toBeNull();
   });
 
   it('a line with nothing in it is none', () => {

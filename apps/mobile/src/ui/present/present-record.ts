@@ -14,7 +14,6 @@ import type {
   RecordBodyView,
   RecordTopic,
   RecordVoteRow,
-  ReportTarget,
 } from '@citizenrun/shared';
 import { topicLineToRendered } from '@citizenrun/shared/funding';
 import type { TFunction } from 'i18next';
@@ -31,7 +30,6 @@ import type { TopicMoneyLineProps } from '@/ui/components/topic-money-line';
 import type { VoteRowProps } from '@/ui/components/vote-row';
 import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
-import type { PresentCtx, ReportControl } from './present-funding';
 import { presentLine, presentLines } from './present-line';
 import { RECORD_SECTION_TEST_IDS } from './record-section-ids';
 
@@ -56,19 +54,20 @@ export type RollCallShape = Pick<
 /** What a roll call says of itself, whoever's vote stands on it. */
 export type RollCallWords = {
   plainWords: string | null;
+  /** Null where the roll call has no result. */
   tally: string | null;
-  resultUnknown: string | null;
   partyTallies: PartyTalliesProps | null;
   markers: string[];
-  counted: string | null;
+  /** Said of a vote that stands outside the count; null for one inside it. */
+  outsideCount: string | null;
   /** The official page of the roll call; null where none is sent. */
-  link: { host: string; url: string } | null;
+  link: string | null;
   /** The lines this build had no words for. */
   dropped: number;
 };
 
-const UNDER_REVIEW: RenderedLine = { template: 'record.under_review', values: {} };
-const TAGGED_BY_MODEL: RenderedLine = { template: 'record.tagged_by_model', values: {} };
+/** The line sent in place of a held item. The item is left out, and nothing is said of it. */
+const UNDER_REVIEW = 'record.under_review';
 const SIDE_LINE = 'record.side_line';
 const ALL_FOR = 'record.all_for';
 const ALL_AGAINST = 'record.all_against';
@@ -80,11 +79,27 @@ const DIRECTION_LINES: readonly RenderedLine['template'][] = [
   ALL_AGAINST,
 ];
 
-/** The ids of the detail's links and report controls. */
+/** The ids of the detail's links. */
 const SOURCE_ID = 'source';
 const MEASURE_ID = 'measure';
-const REPORT_VOTE_ID = 'report-vote';
-const REPORT_LABEL_ID = 'report-label';
+
+/** The lines that say what the page holds and not what the person did: they are left out. */
+const PAGE_LINES: ReadonlySet<RenderedLine['template']> = new Set([
+  'record.as_of',
+  'record.member_incomplete',
+  'record.no_covered_office',
+]);
+
+/** Why a vote stands outside the count, where the reason is the vote's own and not ours (D-1175). */
+const OWN_REASONS: ReadonlySet<NonNullable<RecordVoteRow['notCountedReason']>> = new Set([
+  'motion_kind',
+  'not_deciding',
+  'two_deciding_kinds',
+  'not_contested',
+  'mixed',
+  'text_changed',
+  'non_binding',
+]);
 
 /** The length of a calendar date at the start of an instant. */
 const DATE_LENGTH = 'YYYY-MM-DD'.length;
@@ -93,7 +108,7 @@ const DATE_LENGTH = 'YYYY-MM-DD'.length;
  * The parts of a row that describe the roll call itself. The only lines filled here are those
  * tied one to one to a field: the tally and result, one segment per party in the order sent, the
  * lopsided marker and the changed-text marker, in that order. A roll call with no result has no
- * tally line: it says "not known yet" in its place. A roll call worked out from its result gives the
+ * tally line. A roll call worked out from its result gives the
  * result alone: its counts are ours, and so is a margin read from them (D-1138). The counts of those
  * present and of those not voting are never printed.
  */
@@ -142,60 +157,40 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
       markers.push(text);
     }
   }
-  let counted: string | null = null;
-  if (roll.counted === true) {
-    counted = t('record:ui.counted.yes');
-  } else if (roll.counted === false && roll.notCountedReason !== null) {
-    counted = t(`record:ui.notCounted.${roll.notCountedReason}`);
-  }
+  const outsideCount =
+    roll.counted === false && roll.notCountedReason !== null
+      ? OWN_REASONS.has(roll.notCountedReason)
+        ? t(`record:ui.notCounted.${roll.notCountedReason}`)
+        : t('record:ui.vote.outsideCount')
+      : null;
   const official = roll.links.find((link) => link.kind === 'roll_call');
 
   return {
     plainWords,
     tally,
-    resultUnknown: roll.result === null ? t('common:notKnownYet') : null,
     partyTallies: segments.length === 0 ? null : { text: segments.join('; ') },
     markers,
-    counted,
-    link: official === undefined ? null : { host: official.host, url: official.url },
+    outsideCount,
+    link: official?.url ?? null,
     dropped,
   };
 }
 
 /**
- * A vote row's props. Every option has its words, so not voting is shown as recorded. Where the
- * server sends no effect and no counted flag, none is drawn: the stage of a body is never tested
- * here. `dropped` counts the lines this build had no words for.
+ * A vote row's props; null for a held vote, which is not drawn. Every option has its words, so not
+ * voting is shown as recorded. Where the server sends no effect, none is drawn: the stage of a body
+ * is never tested here. `dropped` counts the lines this build had no words for.
  */
 export function presentVoteRow(
   row: RecordVoteRow,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: {
-    onOpenReceipt: () => void;
-    focused: boolean;
-    testID: string;
-    /** The id of the marker that says where the vote was read; the row's own id with `-source` when left out. */
-    sourceTestID?: string;
-  },
-): { props: VoteRowProps; dropped: number } {
+  bind: { onOpenMore: () => void; focused: boolean; testID: string },
+): { props: VoteRowProps | null; dropped: number } {
+  if (row.option === null) {
+    return { props: null, dropped: 0 };
+  }
   const roll = presentRollCall(row, t);
   let { dropped } = roll;
-
-  // Where the vote was read, as sent: the last marker before the local line.
-  let sourceMarker: NonNullable<VoteRowProps['sourceMarker']> | null = null;
-  if (row.sourceLine !== null) {
-    const marker = presentLine(row.sourceLine, t);
-    if (marker === null) {
-      dropped += 1;
-    } else {
-      sourceMarker = {
-        index: roll.markers.length,
-        testID: bind.sourceTestID ?? `${bind.testID}-source`,
-      };
-      roll.markers.push(marker);
-    }
-  }
 
   if (row.localLine !== null) {
     const marker = presentLine(row.localLine, t);
@@ -206,26 +201,18 @@ export function presentVoteRow(
     }
   }
 
+  // A held measure keeps the vote on it and loses what its label said.
+  const label = row.underReview ? null : row.label;
   let effect: string | null = null;
-  if (row.label !== null && row.label.effect !== null) {
-    effect = presentLine(row.label.effect, t);
+  if (label !== null && label.effect !== null) {
+    effect = presentLine(label.effect, t);
     if (effect === null) {
       dropped += 1;
     }
   }
-  let underReview: string | null = null;
-  if (row.underReview) {
-    underReview = presentLine(UNDER_REVIEW, t);
-    if (underReview === null) {
-      dropped += 1;
-    }
-  }
 
-  // The receipt row is named by the words it shows, so its spoken name holds its visible label.
-  const receiptLabel =
-    roll.link === null
-      ? t('record:ui.vote.receiptOpen')
-      : t('record:ui.vote.receipt', { host: roll.link.host });
+  // The last line is named by the words it shows, so its spoken name holds its visible label.
+  const more = t('record:ui.vote.more');
 
   return {
     props: {
@@ -236,33 +223,21 @@ export function presentVoteRow(
       meta: t('record:ui.vote.meta', { date: row.date, body: row.bodyName }),
       motion: t('record:ui.vote.motion', { motion: row.motion }),
       plainWords: roll.plainWords,
-      vote:
-        row.option === null
-          ? null
-          : row.voteBasis === 'tally_derived'
-            ? t(`record:ui.optionWorkedOut.${row.option}`)
-            : t(`record:ui.option.${row.option}`),
       // A vote the record does not name never reads as one it names (D-1138).
-      ...(row.option !== null && row.voteBasis === 'tally_derived'
-        ? { workedOut: t('record:ui.vote.workedOut') }
-        : {}),
+      vote:
+        row.voteBasis === 'tally_derived'
+          ? t(`record:ui.optionWorkedOut.${row.option}`)
+          : t(`record:ui.option.${row.option}`),
       tally: roll.tally,
-      resultUnknown: roll.resultUnknown,
       partyTallies: roll.partyTallies,
       markers: roll.markers,
-      ...(sourceMarker === null ? {} : { sourceMarker }),
       effect,
-      counted: roll.counted,
+      outsideCount: row.underReview ? null : roll.outsideCount,
       provisionQuote:
-        row.group === 'larger' && row.label !== null
-          ? t('record:ui.measure.quoted', { title: row.label.quote })
+        row.group === 'larger' && label !== null
+          ? t('record:ui.measure.quoted', { title: label.quote })
           : null,
-      receipt: {
-        label: receiptLabel,
-        accessibilityLabel: receiptLabel,
-        onPress: bind.onOpenReceipt,
-      },
-      underReview,
+      receipt: { label: more, accessibilityLabel: more, onPress: bind.onOpenMore },
       focused: bind.focused,
       testID: bind.testID,
     },
@@ -270,123 +245,34 @@ export function presentVoteRow(
   };
 }
 
-type DetailReport = VoteRowDetailProps['reports'][number];
-
-/** One report control of the detail under its own words; the offline form keeps its own label. */
-function detailReport(control: ReportControl, id: string, label: string): DetailReport[] {
-  if (control === null) {
-    return [];
-  }
-  if ('disabled' in control) {
-    return [{ id, label: control.label, disabled: true }];
-  }
-  if ('href' in control) {
-    return [{ id, label: control.label, href: control.href }];
-  }
-  return [{ id, label, onPress: control.onPress }];
-}
-
-/**
- * The detail behind a vote row: the quote that put the measure under the topic, the line that
- * says a model made the label, whether a person has checked it, the official page and the
- * measure's page, and the report controls. A reader with no session gets one link to the
- * correction form in their place. A row with no label shows the links only. A vote read from the
- * minutes shows the minutes' own sentence above the links, whose first is the minutes themselves.
- */
+/** What stands behind a vote row: the official page of the roll call, the measure's page and the share. */
 export function presentVoteRowDetail(
   row: RecordVoteRow,
   t: RecordT,
-  ctx: PresentCtx,
   bind: {
     open: boolean;
     onClose: () => void;
-    onOpenLink: (url: string) => void;
     measureHref: string;
-    reports: { vote: ReportControl; label: ReportControl };
-    signedIn: boolean;
-    supportHref: string;
-    share: { label: string; onPress: () => void } | null;
-    /** False for a vote with no topic: the measure's link then promises no labels. Default true. */
-    labelled?: boolean;
+    share: VoteRowDetailProps['share'];
     testID: string;
   },
 ): VoteRowDetailProps {
-  const { label } = row;
   const official = row.links.find((link) => link.kind === 'roll_call');
-  const workedOut = row.option !== null && row.voteBasis === 'tally_derived';
-
-  let reports: DetailReport[];
-  if (bind.signedIn) {
-    reports = [
-      ...detailReport(
-        bind.reports.vote,
-        REPORT_VOTE_ID,
-        workedOut ? t('record:ui.report.voteWorkedOut') : t('record:ui.report.vote'),
-      ),
-      ...detailReport(bind.reports.label, REPORT_LABEL_ID, t('record:ui.report.label')),
-    ];
-  } else if (bind.reports.vote !== null && 'disabled' in bind.reports.vote) {
-    reports = detailReport(bind.reports.vote, REPORT_VOTE_ID, t('record:ui.report.form'));
-  } else {
-    reports = [{ id: REPORT_VOTE_ID, label: t('record:ui.report.form'), href: bind.supportHref }];
-  }
-
   return {
     open: bind.open,
     onClose: bind.onClose,
     title: row.measure.identifier,
-    quote:
-      label === null
-        ? null
-        : {
-            text: t('record:ui.measure.quoted', { title: label.quote }),
-            source: label.quoteSource,
-          },
-    // Every label on a person's row is model-made.
-    confidenceLine: label === null ? null : presentLine(TAGGED_BY_MODEL, t),
-    labelStatus: label === null ? null : t(`record:ui.label.${label.status}`),
-    ...(workedOut
-      ? {
-          workedOut:
-            row.option === 'absent' || row.option === 'excused'
-              ? t('record:ui.vote.workedOutAttendance')
-              : t('record:ui.vote.workedOutHow'),
-        }
-      : {}),
-    // The minutes' vote sentence as printed; a structured row and a held one send none.
-    ...(row.sourceQuote === null
-      ? {}
-      : {
-          minutes: {
-            label: t('record:ui.vote.minutesQuote'),
-            quote: t('record:ui.measure.quoted', { title: row.sourceQuote }),
-          },
-        }),
     links: [
       ...(official === undefined
         ? []
-        : [
-            {
-              id: SOURCE_ID,
-              label: t('record:ui.vote.receipt', { host: official.host }),
-              host: official.host,
-              url: official.url,
-              href: null,
-            },
-          ]),
+        : [{ id: SOURCE_ID, label: t('record:ui.vote.official'), url: official.url, href: null }]),
       {
         id: MEASURE_ID,
-        label:
-          bind.labelled === false
-            ? t('record:ui.vote.measureOnly')
-            : t('record:ui.vote.measurePage'),
-        host: null,
+        label: t('record:ui.vote.measurePage'),
         url: null,
         href: bind.measureHref,
       },
     ],
-    onOpen: bind.onOpenLink,
-    reports,
     share: bind.share,
     testID: bind.testID,
   };
@@ -427,20 +313,22 @@ function figureOf(lines: readonly RenderedLine[], t: RecordT): FamilyLinesProps[
 
 /**
  * One family's lines as they were sent, in their order. The side line opens the rule that places
- * a vote on a side: its place is counted among the lines this build has words for. A held family
- * is the one line that says so. `dropped` counts the lines left out.
+ * a vote on a side: its place is counted among the lines this build has words for. A held family has
+ * no lines. `dropped` counts the lines left out.
  */
 export function presentFamilyLines(
   claim: FamilyClaim,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { bodyName: string | null; report: ReportControl; testID: string },
+  bind: { bodyName: string | null; testID: string },
 ): { props: FamilyLinesProps; dropped: number } {
   const lines: string[] = [];
   const shown: RenderedLine[] = [];
   let dropped = 0;
   let sideIndex: number | null = null;
   for (const line of claim.lines) {
+    if (line.template === UNDER_REVIEW) {
+      continue;
+    }
     const text = presentLine(line, t);
     if (text === null) {
       dropped += 1;
@@ -463,16 +351,12 @@ export function presentFamilyLines(
     }
   }
 
-  const [only] = claim.lines;
   return {
     props: {
       body: bind.bodyName,
       figure: figureOf(shown, t),
       lines,
       sideRule,
-      underReview:
-        claim.lines.length === 1 && only !== undefined && only.template === UNDER_REVIEW.template,
-      report: bind.report,
       testID: bind.testID,
     },
     dropped,
@@ -480,51 +364,34 @@ export function presentFamilyLines(
 }
 
 /**
- * A person's own quoted words on a topic: the line as sent, the page it is from and the date the
- * page was checked. No word is added before or after the quote. A held quote shows neither its
- * words nor its source. `dropped` counts the lines this build had no words for.
+ * A person's own quoted words on a topic: the line as sent with the day it names, and the page the
+ * words stand on. No word is added before or after the quote. Null for a held quote, and for one
+ * this build has no words for, which `dropped` counts.
  */
 export function presentOwnWords(
   quote: PersonQuote,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: {
-    onOpenHistory: (() => void) | null;
-    report: ReportControl;
-    onOpen: (url: string) => void;
-    testID: string;
-  },
-): { props: OwnWordsProps; dropped: number } {
-  let dropped = 0;
-  let line: string | null = null;
-  let underReview: string | null = null;
+  bind: { onOpenHistory: (() => void) | null; testID: string },
+): { props: OwnWordsProps | null; dropped: number } {
   if (quote.underReview) {
-    underReview = presentLine(UNDER_REVIEW, t);
-    if (underReview === null) {
-      dropped += 1;
-    }
-  } else {
-    line = presentLine(quote.line, t);
-    if (line === null) {
-      dropped += 1;
-    }
+    return { props: null, dropped: 0 };
+  }
+  const line = presentLine(quote.line, t);
+  if (line === null) {
+    return { props: null, dropped: 1 };
   }
   const { onOpenHistory } = bind;
   return {
     props: {
       line,
-      source: quote.underReview ? null : { label: quote.sourceDomain, url: quote.sourceUrl },
-      checked: t('record:ui.quote.checked', { date: quote.checkedOn }),
+      source: { label: t('record:ui.quote.open'), url: quote.sourceUrl },
       history:
         onOpenHistory === null
           ? null
           : { label: t('record:ui.quote.history'), onPress: onOpenHistory },
-      report: bind.report,
-      underReview,
-      onOpen: bind.onOpen,
       testID: bind.testID,
     },
-    dropped,
+    dropped: 0,
   };
 }
 
@@ -533,7 +400,6 @@ export function presentReplyBlock(
   reply: PersonReply,
   personName: string,
   t: RecordT,
-  ctx: PresentCtx,
   bind: { onEdit: (() => void) | null; testID: string },
 ): ReplyBlockProps {
   const { onEdit } = bind;
@@ -584,15 +450,12 @@ export type RecordTopicBind = {
   /** The topic's place in the section, from 0. */
   index: number;
   bodies: { names: ReadonlyMap<string, string>; several: boolean };
-  report: (target: ReportTarget | null, subject: string) => ReportControl;
   onOpenHistory: (issueId: string) => void;
-  onOpenLink: (url: string) => void;
   /** Set for the person who owns the profile. */
   reply: { onOpen: (issueId: string) => void } | null;
   /** True while the data is stale: the controls that write take their disabled form. */
   offline: boolean;
   fundingHref: (input: { cycle: number; committees: readonly string[] }) => string;
-  topicListHref: (issueId: string) => string;
 };
 
 /** The section and the votes page name the same bodies, independent of the selected list. */
@@ -616,13 +479,10 @@ export function familyBodyName(
 }
 
 /**
- * The line that names listed committees under a topic, with its footer. Null where topic lines are
- * not live: nothing is drawn then, not even a gap. A line is never drawn without its footer, so
- * where this build has no words for either, the line is left out and counted. The sentence is the
- * shared renderer's; this adds where a press leads. A line that names committees leads to those
- * rows of Funding, and the topic's list is a control of its own. A "none" line leads to the list,
- * unless some committees could not be checked: then its press names them. A held line and the
- * coverage lines lead nowhere.
+ * The line that names the listed committees that gave, with the sentence that says what giving does
+ * not show. The sentence is the shared renderer's; this adds where a press leads: to those rows of
+ * Funding. Every other line, one that names none or
+ * says what could not be read, is not drawn. A line this build has no words for is counted.
  */
 export function presentTopicMoneyLine(
   topic: RecordTopic,
@@ -630,68 +490,33 @@ export function presentTopicMoneyLine(
   t: RecordSectionT,
   bind: {
     fundingHref: (input: { cycle: number; committees: readonly string[] }) => string;
-    topicListHref: (issueId: string) => string;
-    report: ReportControl;
     testID: string;
   },
-): { props: TopicMoneyLineProps; dropped: number } | null {
+): { props: TopicMoneyLineProps | null; dropped: number } {
   const { moneyLine } = topic;
-  const rendered = topicLineToRendered(moneyLine, personName);
+  const rendered = moneyLine.status === 'names' ? topicLineToRendered(moneyLine, personName) : null;
   if (rendered === null) {
-    return null;
+    return { props: null, dropped: 0 };
   }
   const line = presentLine(rendered.line, t);
   const footer = presentLine(rendered.footer, t);
   if (line === null || footer === null) {
-    return { props: emptyMoneyLine(bind.testID), dropped: 1 };
+    return { props: null, dropped: 1 };
   }
-
-  const list = { label: t('record:ui.topicLine.list'), href: bind.topicListHref(topic.issueId) };
-  const props: TopicMoneyLineProps = {
-    ...emptyMoneyLine(bind.testID),
-    line,
-    footer,
-  };
-  // The coverage lines (no link, a gap in the window, a race not matched yet) lead nowhere.
-  const { status } = moneyLine;
-  if (status === 'names') {
-    if (moneyLine.window !== null) {
-      props.href = bind.fundingHref({
-        cycle: moneyLine.window.toCycle,
-        committees: moneyLine.committees.map((committee) => committee.key),
-      });
-    }
-    props.list = list;
-    props.report = bind.report;
-  } else if (status === 'none') {
-    if (moneyLine.uncheckedCommittees.length === 0) {
-      props.href = list.href;
-    } else {
-      props.unchecked = {
-        title: t('funding:ui.topicLine.unchecked'),
-        names: moneyLine.uncheckedCommittees.map((committee) => committee.name),
-        list,
-      };
-    }
-    props.report = bind.report;
-  } else if (status === 'under_review') {
-    props.underReview = true;
-  }
-  return { props, dropped: 0 };
-}
-
-/** A topic line with nothing in it: the form the presenter fills, and what a dropped line returns. */
-function emptyMoneyLine(testID: string): TopicMoneyLineProps {
   return {
-    line: '',
-    footer: '',
-    onPress: null,
-    href: null,
-    list: null,
-    unchecked: null,
-    report: null,
-    underReview: false,
-    testID,
+    props: {
+      line,
+      footer,
+      href:
+        moneyLine.window === null
+          ? null
+          : bind.fundingHref({
+              cycle: moneyLine.window.toCycle,
+              committees: moneyLine.committees.map((committee) => committee.key),
+            }),
+      testID: bind.testID,
+    },
+    dropped: 0,
   };
 }
 
@@ -704,7 +529,6 @@ export function presentRecordTopic(
   topic: RecordTopic,
   personName: string,
   t: RecordSectionT,
-  ctx: PresentCtx,
   bind: RecordTopicBind,
 ): { props: RecordTopicProps; dropped: number } | null {
   const testID = `${RECORD_SECTION_TEST_IDS.topic}-${String(bind.index)}`;
@@ -713,9 +537,8 @@ export function presentRecordTopic(
 
   const families: RecordTopicProps['families'][number][] = [];
   topic.families.forEach((claim, at) => {
-    const family = presentFamilyLines(claim, t, ctx, {
+    const family = presentFamilyLines(claim, t, {
       bodyName: familyBodyName(claim, bind.bodies),
-      report: bind.report(claim.reportTarget, topic.topicName),
       testID: `${testID}-family-${String(at)}`,
     });
     dropped += family.dropped;
@@ -730,19 +553,14 @@ export function presentRecordTopic(
 
   let ownWords: RecordTopicProps['ownWords'] = null;
   if (topic.ownWords !== null) {
-    const quote = topic.ownWords;
-    const words = presentOwnWords(quote, t, ctx, {
+    const words = presentOwnWords(topic.ownWords, t, {
       onOpenHistory: () => {
         bind.onOpenHistory(issueId);
       },
-      report: bind.report(quote.reportTarget, topic.topicName),
-      onOpen: bind.onOpenLink,
       testID: `${testID}-quote`,
     });
     dropped += words.dropped;
-    if (words.props.line !== null || words.props.underReview !== null) {
-      ownWords = words.props;
-    }
+    ownWords = words.props;
   }
 
   const owner = bind.reply;
@@ -750,7 +568,7 @@ export function presentRecordTopic(
   let reply: RecordTopicProps['reply'] = null;
   let addReply: RecordTopicProps['addReply'] = null;
   if (topic.reply !== null) {
-    reply = presentReplyBlock(topic.reply, personName, t, ctx, {
+    reply = presentReplyBlock(topic.reply, personName, t, {
       onEdit:
         owner === null
           ? null
@@ -775,12 +593,10 @@ export function presentRecordTopic(
 
   const money = presentTopicMoneyLine(topic, personName, t, {
     fundingHref: bind.fundingHref,
-    topicListHref: bind.topicListHref,
-    report: bind.report(topic.reportTarget, topic.topicName),
     testID: `${testID}-money-line`,
   });
-  dropped += money?.dropped ?? 0;
-  const moneyLine = money === null || money.dropped > 0 ? null : money.props;
+  dropped += money.dropped;
+  const moneyLine = money.props;
 
   const votes =
     topic.listedCount >= 1
@@ -852,17 +668,14 @@ function presentSummary(
 
 /**
  * The Record section of one person: the frame's labels, the coverage line where the record cannot
- * be shown in full, each body and each topic in the order sent, and the fixed footers.
+ * be shown in full, and each body and each topic in the order sent.
  * If a line has no translation in this build, the section ends with a single note.
  */
 export function presentRecordSection(
   record: PersonRecord,
   personName: string,
   t: RecordSectionT,
-  ctx: PresentCtx,
   bind: {
-    methodHref: string;
-    coverageHref: string;
     topic: Omit<RecordTopicBind, 'index' | 'bodies'>;
     ownerReply: {
       otherTopics: readonly { issueId: string; topicName: string }[];
@@ -881,7 +694,11 @@ export function presentRecordSection(
   let dropped = bind.alsoDropped ?? 0;
 
   let coverage: RecordSectionProps['coverage'] = null;
-  if (record.coverage !== 'covered' && record.coverageLine !== null) {
+  if (
+    record.coverage !== 'covered' &&
+    record.coverageLine !== null &&
+    !PAGE_LINES.has(record.coverageLine.template)
+  ) {
     const text = presentLine(record.coverageLine, t);
     if (text === null) {
       dropped += 1;
@@ -896,7 +713,10 @@ export function presentRecordSection(
 
   const bodyNames = recordBodyNames(record.bodies);
   const bodies = record.bodies.map((body) => {
-    const lines = presentLines(body.lines, t);
+    const lines = presentLines(
+      body.lines.filter((line) => !PAGE_LINES.has(line.template)),
+      t,
+    );
     const summary =
       body.summary === null ? { props: null, dropped: 0 } : presentSummary(body.summary, t);
     const composition = body.composition === null ? null : presentLines(body.composition, t);
@@ -922,7 +742,7 @@ export function presentRecordSection(
     if (listed !== null && !listed.has(topic.issueId)) {
       return;
     }
-    const presented = presentRecordTopic(topic, personName, t, ctx, {
+    const presented = presentRecordTopic(topic, personName, t, {
       ...bind.topic,
       index,
       bodies: bodyNames,
@@ -933,29 +753,17 @@ export function presentRecordSection(
     }
   });
 
-  const footers = presentLines(record.footers, t);
-  dropped += footers.dropped;
-
   const { ownerReply } = bind;
   return {
     props: {
       title: t('record:ui.section.title'),
-      method: { label: t('record:ui.section.method'), href: bind.methodHref },
       coverage,
       bodies,
       topicsNote: topics.some(({ families }) => families.some((family) => family.figure !== null))
         ? t('record:ui.section.topicsNote')
         : null,
       topics,
-      footers: {
-        lines: footers.texts,
-        links: [
-          { label: t('record:ui.footer.method'), href: bind.methodHref },
-          { label: t('record:ui.footer.coverage'), href: bind.coverageHref },
-        ],
-        note: dropped > 0 ? t('record:ui.newerLines') : null,
-        testID: RECORD_SECTION_TEST_IDS.footers,
-      },
+      note: dropped > 0 ? t('record:ui.newerLines') : null,
       ownerReply:
         ownerReply === null || ownerReply.otherTopics.length === 0
           ? null
@@ -968,9 +776,7 @@ export function presentRecordSection(
               onSelect: ownerReply.onSelect,
             },
       partTestIDs: {
-        method: RECORD_SECTION_TEST_IDS.method,
-        asOf: RECORD_SECTION_TEST_IDS.asOf,
-        footers: RECORD_SECTION_TEST_IDS.footers,
+        note: RECORD_SECTION_TEST_IDS.note,
         otherTopic: RECORD_SECTION_TEST_IDS.otherTopic,
         composition: RECORD_SECTION_TEST_IDS.composition,
       },
@@ -980,12 +786,6 @@ export function presentRecordSection(
     dropped,
   };
 }
-
-/** A source of a line: its host, which is the link's words, and its address. */
-export type RecordSourceLink = { host: string; url: string };
-
-/** One period's attendance sentences, as sent, with the page they are counted from. */
-export type AttendanceProps = { lines: readonly string[]; source: RecordSourceLink | null };
 
 /** The props of C-CommitteeList. */
 export type CommitteeListProps = {
@@ -998,26 +798,18 @@ export type CommitteeListProps = {
     line: string;
     /** The committee a subcommittee belongs to, as its source writes it. */
     parent: string | null;
-    /** Every source that lists the seat: both, where two disagree. */
-    sources: readonly RecordSourceLink[];
-    report: ReportControl;
-    /** The line of a held seat, drawn alone in place of the seat; null otherwise. */
-    underReview: string | null;
   }[];
   testID: string;
 };
 
 /** The props of C-ExecActionRow. */
 export type ExecActionRowProps = {
-  /** The act as a sentence, as sent; null for a held act. */
-  line: string | null;
-  /** The act's date, worded; null for a held act. */
-  date: string | null;
-  /** The official pages of the act, each outside the app; `host` where the label does not name it. */
-  links: readonly { id: string; label: string; host: string | null; url: string }[];
-  report: ReportControl;
-  /** The line of a held act; null otherwise. */
-  underReview: string | null;
+  /** The act as a sentence, as sent. */
+  line: string;
+  /** The act's date, worded. */
+  date: string;
+  /** The official pages of the act, each outside the app. */
+  links: readonly { id: string; label: string; url: string }[];
   testID: string;
 };
 
@@ -1030,10 +822,7 @@ export type DocumentRowProps = {
   /** Who published it, and when. */
   meta: string;
   /** The document itself, outside the app. */
-  link: { label: string; host: string; url: string } | null;
-  report: ReportControl;
-  /** The line of a held document; null otherwise. */
-  underReview: string | null;
+  link: { label: string; url: string } | null;
   testID: string;
 };
 
@@ -1070,7 +859,7 @@ export type RecordDocumentsProps = {
 
 /** What stands under one body: its attendance per period and the committee seats. */
 export type RecordBodyDepth = {
-  attendance: { periods: readonly AttendanceProps[]; testID: string } | null;
+  attendance: { periods: readonly (readonly string[])[]; testID: string } | null;
   committees: CommitteeListProps | null;
 };
 
@@ -1088,11 +877,10 @@ export const RECORD_DEPTH_PART_IDS = {
 /** The kind of an act's link that is the act's own document. */
 const DOCUMENT_LINK = 'document';
 
-/** A source's address under its host, or null for an address that is not acceptable. */
-function sourceLink(url: string): RecordSourceLink | null {
+/** Whether an address may be opened. */
+function opens(url: string): boolean {
   // Never `URL`, which a phone implements only in part (L-links).
-  const safe = parseSafeUrl(url, SOURCE_URL_MAX);
-  return safe === null ? null : { host: safe.domain, url };
+  return parseSafeUrl(url, SOURCE_URL_MAX) !== null;
 }
 
 /**
@@ -1121,44 +909,30 @@ export function presentRecordLens(
 
 /**
  * A person's committee seats as one list: each seat's sentence as it was sent, in the order sent,
- * with the committee a subcommittee belongs to and every source that lists the seat. Null where no
- * seat has words in this build. `dropped` counts the seats left out. A seat's role is its sentence:
- * nothing here ranks, counts or marks one.
+ * with the committee a subcommittee belongs to. A held seat is left out. Null where no seat has
+ * words in this build; `dropped` counts the seats without. A seat's role is its sentence: nothing
+ * here ranks, counts or marks one.
  */
 export function presentCommitteeList(
   seats: readonly CommitteeSeatView[],
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { report: (seat: CommitteeSeatView) => ReportControl; testID: string },
+  bind: { testID: string },
 ): { props: CommitteeListProps | null; dropped: number } {
   let dropped = 0;
   const shown: CommitteeListProps['seats'][number][] = [];
   seats.forEach((seat, index) => {
+    if (seat.underReview || seat.line.template === UNDER_REVIEW) {
+      return;
+    }
     const line = presentLine(seat.line, t);
     if (line === null) {
       dropped += 1;
       return;
     }
-    const key = `${seat.committeeKey}:${String(index)}`;
-    if (seat.underReview || seat.line.template === UNDER_REVIEW.template) {
-      // A held seat is the notice and nothing of the seat.
-      shown.push({ key, line, parent: null, sources: [], report: null, underReview: line });
-      return;
-    }
-    const sources: RecordSourceLink[] = [];
-    for (const source of seat.sources) {
-      const link = sourceLink(source.url);
-      if (link !== null && !sources.some((other) => other.url === link.url)) {
-        sources.push(link);
-      }
-    }
     shown.push({
-      key,
+      key: `${seat.committeeKey}:${String(index)}`,
       line,
       parent: seat.parent === null ? null : seat.parent.name,
-      sources,
-      report: bind.report(seat),
-      underReview: null,
     });
   });
   return {
@@ -1171,21 +945,21 @@ export function presentCommitteeList(
 }
 
 /**
- * Attendance per period, in the order sent: each period's sentences and the page they are counted
- * from. A period none of whose lines this build has words for is left out. The figures stay inside
- * their sentences: nothing here divides, rounds or compares them.
+ * Attendance per period, in the order sent: each period's sentences. A period none of whose lines
+ * this build has words for is left out. The figures stay inside their sentences: nothing here
+ * divides, rounds or compares them.
  */
 export function presentAttendance(
   periods: readonly AttendancePeriod[],
   t: RecordT,
-): { periods: AttendanceProps[]; dropped: number } {
+): { periods: (readonly string[])[]; dropped: number } {
   let dropped = 0;
-  const shown: AttendanceProps[] = [];
+  const shown: (readonly string[])[] = [];
   for (const period of periods) {
     const lines = presentLines(period.lines, t);
     dropped += lines.dropped;
     if (lines.texts.length > 0) {
-      shown.push({ lines: lines.texts, source: sourceLink(period.sourceUrl) });
+      shown.push(lines.texts);
     }
   }
   return { periods: shown, dropped };
@@ -1201,8 +975,6 @@ export function presentRecordService(
   service: PersonService | null,
   bodies: readonly Pick<RecordBodyView, 'bodyKey' | 'scope' | 'relation'>[],
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { seatReport: (seat: CommitteeSeatView) => ReportControl },
 ): {
   /** By the body's key. */
   bodies: ReadonlyMap<string, RecordBodyDepth>;
@@ -1234,10 +1006,7 @@ export function presentRecordService(
     seats: readonly CommitteeSeatView[],
     place: number,
   ): CommitteeListProps | null => {
-    const presented = presentCommitteeList(seats, t, ctx, {
-      report: bind.seatReport,
-      testID: idOf(place, 'committees'),
-    });
+    const presented = presentCommitteeList(seats, t, { testID: idOf(place, 'committees') });
     dropped += presented.dropped;
     return presented.props;
   };
@@ -1295,55 +1064,34 @@ export function presentRecordService(
 }
 
 /**
- * One executive act as a row: its sentence as sent, its date, and its official pages. An act sent
- * as the under-review line is that notice and nothing of the act. Null where this build has no
- * words for the act's line; `dropped` counts it. A signature and a veto are sentences alike: no
- * kind is marked, tinted or counted here.
+ * One executive act as a row: its sentence as sent, its date, and its official pages. Null for a
+ * held act, and where this build has no words for the act's line, which `dropped` counts. A
+ * signature and a veto are sentences alike: no kind is marked, tinted or counted here.
  */
 export function presentExecActionRow(
   row: ExecutiveActionRow,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { report: ReportControl; testID: string },
+  bind: { testID: string },
 ): { props: ExecActionRowProps | null; dropped: number } {
+  if (row.line.template === UNDER_REVIEW) {
+    return { props: null, dropped: 0 };
+  }
   const line = presentLine(row.line, t);
   if (line === null) {
     return { props: null, dropped: 1 };
-  }
-  if (row.line.template === UNDER_REVIEW.template) {
-    return {
-      props: {
-        line: null,
-        date: null,
-        links: [],
-        report: null,
-        underReview: line,
-        testID: bind.testID,
-      },
-      dropped: 0,
-    };
   }
   return {
     props: {
       line,
       date: t('common:date', { date: row.date }),
-      links: row.links.map((link, index) =>
-        link.kind === DOCUMENT_LINK
-          ? {
-              id: String(index),
-              label: t('record:ui.documents.open'),
-              host: link.host,
-              url: link.url,
-            }
-          : {
-              id: String(index),
-              label: t('record:ui.vote.receipt', { host: link.host }),
-              host: null,
-              url: link.url,
-            },
-      ),
-      report: bind.report,
-      underReview: null,
+      links: row.links.map((link, index) => ({
+        id: String(index),
+        label:
+          link.kind === DOCUMENT_LINK
+            ? t('record:ui.documents.open')
+            : t('record:ui.vote.official'),
+        url: link.url,
+      })),
       testID: bind.testID,
     },
     dropped: 0,
@@ -1358,15 +1106,12 @@ export function presentExecActionRow(
 export function presentExecutive(
   executive: PersonExecutive,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { report: (row: ExecutiveActionRow) => ReportControl },
 ): { props: RecordExecutiveProps | null; dropped: number } {
   const summary = presentLines(executive.summary, t);
   let { dropped } = summary;
   const rows: ExecActionRowProps[] = [];
   executive.latest.forEach((row, index) => {
-    const presented = presentExecActionRow(row, t, ctx, {
-      report: bind.report(row),
+    const presented = presentExecActionRow(row, t, {
       testID: `${RECORD_DEPTH_PART_IDS.executiveRow}-${String(index)}`,
     });
     dropped += presented.dropped;
@@ -1400,15 +1145,16 @@ export function presentExecutive(
 /**
  * One filed document as a row: its title as filed, its own words in quotation marks where it is
  * sent with them, who published it and when, and the document itself. Nothing is summarised and
- * no outcome is named. A held document keeps its title and shows the notice in place of the rest.
- * Null where a held document's notice has no words in this build; `dropped` counts it.
+ * no outcome is named. Null for a held document.
  */
 export function presentDocumentRow(
   document: PersonDocument,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { report: ReportControl; testID: string },
-): { props: DocumentRowProps | null; dropped: number } {
+  bind: { testID: string },
+): DocumentRowProps | null {
+  if (document.underReview) {
+    return null;
+  }
   const issuer = document.publisher.name;
   let meta = issuer;
   if (document.date !== null) {
@@ -1416,36 +1162,14 @@ export function presentDocumentRow(
   } else if (document.year !== null) {
     meta = t('record:ui.documents.metaYear', { issuer, year: String(document.year) });
   }
-  if (document.underReview) {
-    const underReview = presentLine(UNDER_REVIEW, t);
-    return underReview === null
-      ? { props: null, dropped: 1 }
-      : {
-          props: {
-            title: document.title,
-            quote: null,
-            meta,
-            link: null,
-            report: null,
-            underReview,
-            testID: bind.testID,
-          },
-          dropped: 0,
-        };
-  }
-  const link = sourceLink(document.documentUrl) ?? sourceLink(document.sourceUrl);
+  const url = [document.documentUrl, document.sourceUrl].find(opens);
   return {
-    props: {
-      title: document.title,
-      quote:
-        document.quote === null ? null : t('record:ui.documents.quoted', { quote: document.quote }),
-      meta,
-      link: link === null ? null : { label: t('record:ui.documents.open'), ...link },
-      report: bind.report,
-      underReview: null,
-      testID: bind.testID,
-    },
-    dropped: 0,
+    title: document.title,
+    quote:
+      document.quote === null ? null : t('record:ui.documents.quoted', { quote: document.quote }),
+    meta,
+    link: url === undefined ? null : { label: t('record:ui.documents.open'), url },
+    testID: bind.testID,
   };
 }
 
@@ -1457,30 +1181,20 @@ export function presentDocumentRow(
 export function presentDocuments(
   documents: PersonDocuments,
   t: RecordT,
-  ctx: PresentCtx,
-  bind: { report: (document: PersonDocument) => ReportControl },
-): { props: RecordDocumentsProps | null; dropped: number } {
-  let dropped = 0;
-  const rows: DocumentRowProps[] = [];
-  [...documents.financialDisclosures, ...documents.ethics].forEach((document, index) => {
-    const presented = presentDocumentRow(document, t, ctx, {
-      report: bind.report(document),
-      testID: `${RECORD_DEPTH_PART_IDS.document}-${String(index)}`,
-    });
-    dropped += presented.dropped;
-    if (presented.props !== null) {
-      rows.push(presented.props);
-    }
-  });
-  return {
-    props:
-      rows.length === 0
-        ? null
-        : {
-            title: t('record:ui.documents.title'),
-            rows,
-            testID: RECORD_DEPTH_PART_IDS.documents,
-          },
-    dropped,
-  };
+): RecordDocumentsProps | null {
+  const rows = [...documents.financialDisclosures, ...documents.ethics].flatMap(
+    (document, index) => {
+      const row = presentDocumentRow(document, t, {
+        testID: `${RECORD_DEPTH_PART_IDS.document}-${String(index)}`,
+      });
+      return row === null ? [] : [row];
+    },
+  );
+  return rows.length === 0
+    ? null
+    : {
+        title: t('record:ui.documents.title'),
+        rows,
+        testID: RECORD_DEPTH_PART_IDS.documents,
+      };
 }

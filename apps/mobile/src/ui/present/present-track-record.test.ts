@@ -77,25 +77,20 @@ describe('a track record', () => {
     expect(of(local)).toBe('Local, 2023 election year');
   });
 
-  it('what is not known keeps its place', () => {
-    expect(present(TRACK_NOT_KNOWN)).toMatchObject({
-      votes: { figure: null, lines: [] },
-      money: { label: 'Campaign money', figure: null, lines: [] },
-    });
-    expect(present(TRACK_NOT_KNOWN)?.votes).not.toHaveProperty('missing');
+  it('a half with no figure is not drawn, nor a record with neither', () => {
+    expect(present(TRACK_NOT_KNOWN)).toBeNull();
+    expect(present({ ...TRACK_NOT_KNOWN, funding: TRACK_KNOWN.funding })?.votes).toBeNull();
+    expect(present({ ...TRACK_KNOWN, funding: TRACK_NOT_KNOWN.funding })?.money).toBeNull();
   });
 
-  it('votes on file in part are not complete, on the lead and on another body', () => {
-    expect(present(TRACK_STATE)?.votes).toEqual({
+  it('a body with no count has no line, and the next one leads', () => {
+    expect(present(TRACK_STATE)?.votes).toBeNull();
+    const bodies = [...TRACK_STATE.votes.bodies, ...VOTES_NOW.bodies];
+    expect(present({ votes: { bodies }, funding: null })?.votes).toEqual({
       label: 'Recorded votes',
-      figure: null,
-      missing: 'not complete',
-      lines: ['Earlier office: Fixture House of Representatives, 2015 to 2018'],
+      figure: '3,812',
+      lines: ['U.S. House, 2019 to 2026'],
     });
-    const bodies = [...VOTES_NOW.bodies, ...TRACK_STATE.votes.bodies];
-    expect(present({ votes: { bodies }, funding: null })?.votes?.lines[1]).toBe(
-      'Earlier office: Fixture House of Representatives, 2015 to 2018 · not complete',
-    );
   });
 
   it('a half that is switched off for everyone is not drawn, nor a record with neither', () => {

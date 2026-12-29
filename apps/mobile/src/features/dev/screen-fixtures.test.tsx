@@ -17,7 +17,6 @@ import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadTrackRecordParts } from '@/features/track-record';
-import { loadOfficeFundingPointer } from '@/features/office';
 import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { avatarInitials } from '@/ui/components/avatar';
@@ -439,11 +438,9 @@ beforeAll(async () => {
   // first screen asks for them, so no load is still running when the file ends.
   await loadGestureParts();
   await loadExploreMapParts();
-  // The person page's Funding and Record blocks and the office page's funding lines load on demand
-  // too.
+  // The person page's Funding and Record blocks load on demand too.
   await loadPersonFunding();
   await loadPersonRecord();
-  await loadOfficeFundingPointer();
   await loadTrackRecordParts();
   // What draws a loaded post, person, office and account loads on demand as well.
   await loadOnDemandPages();

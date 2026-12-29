@@ -252,7 +252,7 @@ describe('SettingsScreenView', () => {
 
     // Shown from the cache: the rows, under the line that says so.
     const stale = draw(fixtures.settingsStale);
-    expect(stale.textContent).toContain('No connection. This may be out of date.');
+    expect(stale.textContent).toContain('No connection.');
     expect(rowIds(stale)).toEqual(ROWS);
   });
 });
