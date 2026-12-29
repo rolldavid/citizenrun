@@ -62,8 +62,8 @@ function group(m: RegExpExecArray, name: string): string {
 /** Trailing primary/runoff party marker sometimes attached to contest headings. */
 const PARTY_TAIL = String.raw`(?: (?:DEM|REP|DEMOCRATIC|REPUBLICAN|LIBERTARIAN|GREEN|LIB|GRN))?`;
 
-/** Optional unexpired-term qualifier attached to Texas county contest titles. */
-const UNEXPIRED_TAIL = String.raw`(?: UNEXPIRED(?: TERM)?)?`;
+/** Optional term or vote-for qualifier attached to Texas county contest titles. */
+const UNEXPIRED_TAIL = String.raw`(?: (?:UNEXPIRED|FULL|SHORT|PARTIAL|4 YEAR|2 YEAR|4YR|2YR)(?: TERM)?| VOTE FOR 1)*`;
 
 /** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date; else null. */
 function pickOne(
@@ -168,20 +168,35 @@ function countyForRow(row: AllowedFilingRow, parse: ParseContext): ContestJurisd
   return bare?.groups?.['county'] ? txCounty(bare.groups['county'], parse) : null;
 }
 
-/** Rewrite abbreviated and SOS county titles (`COUNTY COMM PCT 2`, `COMMISSIONER PCT NO 4`, `ALPHA CO COMM 3`) into forms `resolveTxOffice` reads. */
-function canonicalCountyOfficeText(text: string): string {
+/** Rewrite abbreviated and SOS county titles (`COUNTY COMM PCT 2`, `COMMISSIONER PCT NO 4`, `PCT 1 COUNTY COMMISSIONER`, `ALPHA CO COMM 3`) into forms `resolveTxOffice` reads. */
+function canonicalCountyOfficeText(text: string, districtText?: string | null): string {
+  const pctFirst =
+    /^(?:(?<prefix>.+?) )?(?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4]) (?:(?:COUNTY|CO) )?COMM(?:ISSIONER)?$/u.exec(
+      text,
+    );
+  if (pctFirst !== null) {
+    const prefix = pctFirst.groups?.['prefix'] ? `${pctFirst.groups['prefix']} ` : '';
+    const pctNum = pctFirst.groups?.['pct'] ?? '';
+    return `${prefix}COUNTY COMMISSIONER PRECINCT ${pctNum}`;
+  }
   const withCounty =
-    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])| 0*(?<pctBare>[1-4]))?$/u.exec(
+    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])| 0*(?<pctBare>[1-4]))?$/u.exec(
       text,
     );
   if (withCounty !== null) {
     const prefix = withCounty.groups?.['prefix'] ? `${withCounty.groups['prefix']} ` : '';
-    const pctNum = withCounty.groups?.['pct'] || withCounty.groups?.['pctBare'] || '';
+    let pctNum = withCounty.groups?.['pct'] || withCounty.groups?.['pctBare'] || '';
+    if (pctNum === '' && districtText !== null && districtText !== undefined) {
+      const distNorm = normaliseTxOfficeText(districtText);
+      const fromDist =
+        /^(?:(?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? )?0*([1-4])$/u.exec(distNorm)?.[1] ?? '';
+      pctNum = fromDist;
+    }
     const pct = pctNum !== '' ? ` PRECINCT ${pctNum}` : '';
     return `${prefix}COUNTY COMMISSIONER${pct}`;
   }
   const bareComm =
-    /^COMM(?:ISSIONER)? (?:(?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])|0*(?<pctBare>[1-4]))$/u.exec(
+    /^COMM(?:ISSIONER)? (?:(?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? 0*(?<pct>[1-4])|0*(?<pctBare>[1-4]))$/u.exec(
       text,
     );
   if (bareComm !== null) {
@@ -198,7 +213,8 @@ function canonicalCountyOfficeText(text: string): string {
     .replace(/\bCO SURVEYOR\b/u, 'COUNTY SURVEYOR')
     .replace(/\bCRIM DIST (?:ATTY|ATTORNEY)\b/u, 'CRIMINAL DISTRICT ATTORNEY')
     .replace(/\bDIST CLERK\b/u, 'DISTRICT CLERK')
-    .replace(/\bTAX ASSESSOR(?:\s+AND)?\s+COLLECTOR\b/u, 'TAX ASSESSOR COLLECTOR');
+    .replace(/\bTAX ASSESSOR(?:\s+AND)?\s+COLLECTOR\b/u, 'TAX ASSESSOR COLLECTOR')
+    .replace(/\b(?:PCT|PREC)\s+(?:NO\s+)?0*([1-8])\b/gu, 'PRECINCT $1');
 }
 
 /** Resolves a county-scoped single-seat office by exact normalised title within `county`. */
@@ -536,16 +552,17 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:(?:COUNTY|CO) )?COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT)(?: NO)? 0*[1-4]| 0*[1-4])|(?:COUNTY|CO) COMM(?:ISSIONER)?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${UNEXPIRED_TAIL}${PARTY_TAIL}`,
+      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? 0*[1-4] (?:(?:COUNTY|CO) )?COMM(?:ISSIONER)?|(?:(?:COUNTY|CO) )?COMM(?:ISSIONER)?(?: (?:PCT|PREC|PRECINCT|DIST|DISTRICT)(?: NO)? 0*[1-4]| 0*[1-4])|(?:COUNTY|CO) COMM(?:ISSIONER)?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE|(?:(?:COUNTY|CO) )?CONSTABLE(?: (?:PCT|PREC|PRECINCT)(?: NO)? 0*[1-8]| 0*[1-8])?|(?:(?:COUNTY|CO) )?(?:JUSTICE OF THE PEACE|JP)(?: (?:PCT|PREC|PRECINCT)(?: NO)? 0*[1-8]| 0*[1-8])?(?: (?:PLACE|PL) 0*[1-4])?)${UNEXPIRED_TAIL}${PARTY_TAIL}${UNEXPIRED_TAIL}`,
     ),
     resolve: (_m, row, parse) => {
       const county = countyForRow(row, parse);
       if (county === null) return null;
       const stripped = normaliseTxOfficeText(row.office_text)
+        .replace(new RegExp(`${UNEXPIRED_TAIL}$`, 'u'), '')
         .replace(new RegExp(`${PARTY_TAIL}$`, 'u'), '')
         .replace(new RegExp(`${UNEXPIRED_TAIL}$`, 'u'), '')
         .trim();
-      const officeText = canonicalCountyOfficeText(stripped);
+      const officeText = canonicalCountyOfficeText(stripped, row.district_text);
       const baseCounty = normaliseTxOfficeText(county.name).replace(/ COUNTY$/u, '');
       const roleOnly = officeText
         .replace(new RegExp(`^${baseCounty} (?:COUNTY )?`, 'u'), '')
@@ -573,6 +590,43 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
       }
       if (roleOnly === 'COUNTY PROBATE COURT JUDGE') {
         return countyOfficeByTitle(county, 'trial-judge', 'Probate Court Judge', row, parse);
+      }
+      const constableMatch =
+        /^(?:COUNTY )?CONSTABLE(?: PRECINCT 0*(?<pct>[1-8])| 0*(?<pctBare>[1-8]))?$/u.exec(
+          roleOnly,
+        );
+      if (constableMatch !== null) {
+        const pct =
+          constableMatch.groups?.['pct'] ||
+          constableMatch.groups?.['pctBare'] ||
+          (/^(?:(?:PCT|PREC|PRECINCT)(?: NO)? )?0*([1-8])$/u.exec(
+            normaliseTxOfficeText(row.district_text ?? ''),
+          )?.[1] ??
+            '');
+        if (pct !== '') {
+          return countyOfficeByTitle(county, 'constable', `Constable, Precinct ${pct}`, row, parse);
+        }
+      }
+      const jpMatch =
+        /^(?:COUNTY )?(?:JUSTICE OF THE PEACE|JP)(?: PRECINCT 0*(?<pct>[1-8])| 0*(?<pctBare>[1-8]))?(?: (?:PLACE|PL) 0*(?<place>[1-4]))?$/u.exec(
+          roleOnly,
+        );
+      if (jpMatch !== null) {
+        const pct =
+          jpMatch.groups?.['pct'] ||
+          jpMatch.groups?.['pctBare'] ||
+          (/^(?:(?:PCT|PREC|PRECINCT)(?: NO)? )?0*([1-8])$/u.exec(
+            normaliseTxOfficeText(row.district_text ?? ''),
+          )?.[1] ??
+            '');
+        const place = jpMatch.groups?.['place'] ?? '';
+        if (pct !== '') {
+          const suffix =
+            place !== ''
+              ? `Justice of the Peace, Precinct ${pct}, Place ${place}`
+              : `Justice of the Peace, Precinct ${pct}`;
+          return countyOfficeByTitle(county, 'trial-judge', suffix, row, parse);
+        }
       }
       return resolveTxOffice({ ...row, office_text: officeText }, parse, county);
     },

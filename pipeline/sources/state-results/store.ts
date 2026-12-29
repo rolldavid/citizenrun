@@ -83,6 +83,14 @@ const ContestTallySchema = z.strictObject({
     .optional(),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
   unopposedNoVotes: z.boolean().optional(),
+  noVote: z
+    .strictObject({
+      seats: z.int().min(1).max(200),
+      law: z.string().min(1).max(300),
+      law_url: z.string().min(1).nullable(),
+    })
+    .nullable()
+    .optional(),
   jointContestKey: z.string().min(1).max(1000).nullable().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
   holdWinner: z.boolean().optional(),

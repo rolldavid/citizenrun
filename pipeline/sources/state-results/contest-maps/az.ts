@@ -26,19 +26,33 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|lib|grn|d|r|l|g|np)\))+$/u;
 const TERM_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:\(?(?:unexpired|short|partial|2[- ]?year|4[- ]?year|2yr|4yr|to fill (?:a )?vacancy)(?: term)?\)?|special(?: election)?))+$/u;
+  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:\(?(?:unexpired|full|short|partial|2[- ]?year|4[- ]?year|2yr|4yr|2[- ]?yr|4[- ]?yr|to fill (?:a )?vacancy)(?: term)?\)?|special(?: election)?|\(?(?:vote for|elect)(?: up to)? \d{1,2}\)?))+$/u;
 
 function cleanHeading(raw: string): string {
   let text = normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bu\.?\s*s\.?\s*d\.?\b/gu, 'usd')
+    .replace(/\be\.?\s*s\.?\s*d\.?\b/gu, 'esd')
+    .replace(/\bu\.?\s*h\.?\s*s\.?\s*d\.?\b/gu, 'uhsd')
+    .replace(/\bh\.?\s*s\.?\s*d\.?\b/gu, 'hsd')
+    .replace(/\bs\.?\s*d\.?\b/gu, 'sd')
+    .replace(/\bf\.?\s*d\.?\b/gu, 'fd')
+    .replace(/\bno\.\s*/gu, 'no ')
+    .replace(/#\s*(\d{1,3})\b/gu, 'no $1')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
-  text = text.replace(PARTY_PREFIX, '').replace(PARTY_TAIL, '').replace(TERM_TAIL, '').trim();
-  text = text
-    .replace(PARTY_TAIL, '')
-    .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
-    .trim();
+  for (let i = 0; i < 3; i += 1) {
+    const next = text
+      .replace(PARTY_PREFIX, '')
+      .replace(PARTY_TAIL, '')
+      .replace(TERM_TAIL, '')
+      .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    if (next === text) break;
+    text = next;
+  }
   return text;
 }
 
@@ -157,27 +171,141 @@ function azCity(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+function expandAzSchoolTokens(value: string): string {
+  return normaliseOfficeText(value)
+    .replace(/\bu\.?\s*s\.?\s*d\.?\b/gu, 'unified school district')
+    .replace(/\be\.?\s*s\.?\s*d\.?\b/gu, 'elementary school district')
+    .replace(/\bu\.?\s*h\.?\s*s\.?\s*d\.?\b/gu, 'union high school district')
+    .replace(/\bh\.?\s*s\.?\s*d\.?\b/gu, 'high school district')
+    .replace(/\bs\.?\s*d\.?\b/gu, 'school district')
+    .replace(/\bcted\b/gu, 'career technical education district')
+    .replace(/\bjted\b/gu, 'joint technical education district')
+    .replace(/#\s*(\d{1,3})\b/gu, 'no $1')
+    .replace(/\bno\.?\s*0*(\d{1,3})\b/gu, 'no $1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function extractAzDistrictNumber(value: string): string | null {
+  const expanded = expandAzSchoolTokens(value);
+  const m =
+    /(?:\bno\s+|(?:school district|unified|elementary|union high|high school|sd)\s+)0*(\d{1,3})$/u.exec(
+      expanded,
+    );
+  return m?.[1] ?? null;
+}
+
+function stripAzSchoolSuffixes(value: string, dropNumber: boolean): string {
+  let s = expandAzSchoolTokens(value);
+  if (dropNumber) {
+    s = s.replace(/\s+(?:no\s+)?0*\d{1,3}$/u, '').trim();
+  }
+  s = s
+    .replace(/\b(?:public schools?|school district|district)\b/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return s;
+}
+
+function narrowByCounty(
+  units: readonly ContestJurisdiction[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): readonly ContestJurisdiction[] {
+  if (units.length <= 1 || row.jurisdiction_text === null) return units;
+  const county = azCounty('', row, parse);
+  if (county === null) return units;
+  const scoped = units.filter((u) => u.parentKey === county.key);
+  return scoped.length > 0 ? scoped : units;
+}
+
 function azSchool(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const cleanSchool = (value: string): string =>
-    normaliseOfficeText(value)
-      .replace(/\bno\.?\s*\d{1,3}$/u, '')
-      .trim()
-      .replace(/\b(?:school district|sd|district)$/u, '')
-      .trim();
-  const norm = cleanSchool(raw);
-  if (norm === '') return null;
-  const found = parse.jurisdictions.filter(
-    (unit) =>
-      unit.kind === 'school_district' &&
-      (normaliseOfficeText(unit.name) === normaliseOfficeText(raw) ||
-        cleanSchool(unit.name) === norm),
+  const expandedRaw = expandAzSchoolTokens(raw);
+  const baseNoNum = stripAzSchoolSuffixes(raw, true);
+  if (baseNoNum === '') return null;
+  const rawNum = extractAzDistrictNumber(raw);
+
+  const schoolUnits = parse.jurisdictions.filter((unit) => unit.kind === 'school_district');
+
+  // Tier 1: exact normalized match (preserving district numbers when both carry them).
+  const exact = narrowByCounty(
+    schoolUnits.filter((unit) => expandAzSchoolTokens(unit.name) === expandedRaw),
+    row,
+    parse,
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (exact.length === 1) return exact[0] ?? null;
+
+  // Tier 2: base-name match enforcing district number agreement whenever BOTH sides carry one.
+  const matched = narrowByCounty(
+    schoolUnits.filter((unit) => {
+      const unitNum = extractAzDistrictNumber(unit.name);
+      if (rawNum !== null && unitNum !== null && rawNum !== unitNum) return false;
+      const unitBase = stripAzSchoolSuffixes(unit.name, true);
+      if (unitBase === baseNoNum) return true;
+      // Also allow matching when contest omitted "unified"/"elementary"/"union high" (e.g. `Holbrook SD #3` vs `Holbrook Unified School District`).
+      const looseRaw = baseNoNum
+        .replace(/\b(?:unified|elementary|union high|high)\b/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      const looseUnit = unitBase
+        .replace(/\b(?:unified|elementary|union high|high)\b/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      return looseRaw !== '' && looseRaw === looseUnit;
+    }),
+    row,
+    parse,
+  );
+  return matched.length === 1 ? (matched[0] ?? null) : null;
+}
+
+function cleanAzSpecialDistrict(value: string): string {
+  return normaliseOfficeText(value)
+    .replace(/\bf\.?\s*d\.?\b/gu, 'fire district')
+    .replace(/\bdwid\b/gu, 'domestic water improvement district')
+    .replace(/\bfire\s*(?:&|and)\s*medical(?:\s+(?:authority|district))?\b/gu, 'fire district')
+    .replace(/\bhealth\s*care\s+district\b/gu, 'hospital district')
+    .replace(/\bcted\b/gu, 'career technical education district')
+    .replace(/\bjted\b/gu, 'joint technical education district')
+    .replace(/#\s*(\d{1,3})\b/gu, 'no $1')
+    .replace(/\bno\.?\s*0*(\d{1,3})\b/gu, 'no $1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function azSpecialDistrict(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const norm = cleanAzSpecialDistrict(raw);
+  if (norm === '') return null;
+  const noNum = norm.replace(/\s+(?:no\s+)?0*\d{1,3}$/u, '').trim();
+  const units = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'special_district' || unit.kind === 'school_district',
+  );
+  const exact = narrowByCounty(
+    units.filter((unit) => cleanAzSpecialDistrict(unit.name) === norm),
+    row,
+    parse,
+  );
+  if (exact.length === 1) return exact[0] ?? null;
+  const matched = narrowByCounty(
+    units.filter((unit) => {
+      const unitNorm = cleanAzSpecialDistrict(unit.name);
+      const unitNoNum = unitNorm.replace(/\s+(?:no\s+)?0*\d{1,3}$/u, '').trim();
+      return unitNorm === norm || (noNum !== '' && unitNoNum === noNum);
+    }),
+    row,
+    parse,
+  );
+  return matched.length === 1 ? (matched[0] ?? null) : null;
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -453,7 +581,7 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:governing board )?(?<school>[a-z0-9 -]+? (?:unified|elementary|union high)(?: school district| sd)?(?: no\.? \d{1,3})?)(?: governing)?(?: board(?: member)?)?(?: district (?<n>[1-5]))?`,
+      String.raw`(?:(?:member of the )?(?:governing|school) board(?: member)? |board member |trustee )?(?<school>[a-z0-9 '&.-]+? (?:(?:unified|elementary|union high|high)(?: school district| sd)?|usd|esd|uhsd|hsd|school district|sd|public schools?|career technical education district|joint technical education district|technical education district|cted|jted)(?: (?:no )?\d{1,3})?)(?: (?:governing|school)? ?board(?: member)?| board member| member| trustee)?(?: (?:district|ward) (?<n>[1-5]))?`,
     ),
     resolve: (m, row, parse) => {
       const school = azSchool(m.groups?.['school'] ?? '', row, parse);
@@ -477,6 +605,31 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'special-district-board',
+    test: rx(
+      String.raw`(?:(?:governing )?board(?: member| of directors)? |director |trustee )?(?<dist>[a-z0-9 '&.-]+? (?:fire(?: (?:&|and) medical)?(?: protection)?(?: district| authority)?|fd|domestic water improvement district|dwid|water(?: conservation)?(?: improvement)? district|irrigation(?: and drainage)? district|sanitary district|hospital district|health ?care district|career technical education district|joint technical education district|technical education district|cted|jted)(?: (?:no )?\d{1,3})?)(?: (?:governing )?board(?: member| of directors)?| board member| director)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const unit = azSpecialDistrict(m.groups?.['dist'] ?? '', row, parse);
+      if (unit === null) return null;
+      const allowedTypes = new Set([
+        'fire-district-board',
+        'water-district-board',
+        'sanitary-district-board',
+        'hospital-district-board',
+        'special-district-board',
+        'school-board',
+      ]);
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          allowedTypes.has(office.officeTypeId),
+      );
+      return pickOne(seats, row, parse);
     },
   },
 ];

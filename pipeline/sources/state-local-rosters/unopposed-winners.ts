@@ -38,7 +38,14 @@ export type UnopposedWinnerPath =
 export type ExplicitUnopposedFormat =
   'ca-cfmr009' | 'ca-san-diego' | 'fl-unopposed' | 'la-unopposed';
 
-export type CancellationNoticeFormat = 'ut-pmn' | 'de-canceled' | 'az-cancellation' | 'tx-form-13';
+export type CancellationNoticeFormat =
+  | 'ut-pmn'
+  | 'de-canceled'
+  | 'az-cancellation'
+  | 'tx-form-13'
+  | 'co-cancellation'
+  | 'ok-unopposed'
+  | 'md-municipal-cancellation';
 
 export type UnopposedSourceFormat =
   ExplicitUnopposedFormat | 'set-subtraction' | CancellationNoticeFormat;
@@ -527,7 +534,7 @@ export function officeLevelFromTypeId(
     return 'school';
   }
   if (
-    /\b(?:fire|water|sanitary|hospital|library|park|cemetery|conservation|improvement)\s+district\b/u.test(
+    /\b(?:fire(?:\s+protection)?|water|sanitary|hospital|library|park|cemetery|conservation|improvement|metro(?:politan)?|community\s+services|irrigation|recreation|utility)\s+district\b/u.test(
       title,
     )
   ) {
@@ -1867,13 +1874,34 @@ const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
     triggerPattern:
       /\b(?:form\s*13-[12]|order\s+of\s+cancel(?:ed|lation)|certification\s+of\s+unopposed\s+candidates|2\.05[123])\b/iu,
   },
+  'co-cancellation': {
+    state: 'CO',
+    format: 'co-cancellation',
+    statutoryBasis: 'C.R.S. 1-5-208(1.5) / 1-13.5-513 / 31-10-507 (Notice of Cancellation)',
+    triggerPattern:
+      /\b(?:1-5-208|1-13\.5-513|31-10-507|notice\s+of\s+cancel(?:ed|lation)\s+of\s+(?:regular\s+)?election|election\s+(?:has\s+been\s+|is\s+hereby\s+|is\s+)?cancel(?:ed|led)|deemed\s+elected\s+by\s+acclamation)\b/iu,
+  },
+  'ok-unopposed': {
+    state: 'OK',
+    format: 'ok-unopposed',
+    statutoryBasis: '26 O.S. 6-102 (Unopposed Candidate Certificate of Election)',
+    triggerPattern:
+      /\b(?:26\s+o\.?s\.?\s*§?\s*6-102|certificate\s+of\s+election\s*[-–—]?\s*unopposed|elected\s+unopposed|unopposed\s+candidates?\s+declared\s+elected)\b/iu,
+  },
+  'md-municipal-cancellation': {
+    state: 'MD',
+    format: 'md-municipal-cancellation',
+    statutoryBasis: 'MD Municipal Charter (Cancelled Unopposed Municipal Election)',
+    triggerPattern:
+      /\b(?:municipal\s+election\s+(?:has\s+been\s+|is\s+)?cancel(?:ed|led)|notice\s+of\s+cancel(?:ed|lation)\s+of\s+(?:the\s+)?(?:town|city|municipal)\s+election|no\s+(?:town|city|municipal)\s+election\s+(?:will|shall)\s+be\s+held)\b/iu,
+  },
 };
 
 const NOTICE_HEADER_SKIP =
   /^(?:office|contest|position|title)\s*[\t|:]\s*(?:candidate|name|unopposed)/iu;
 
 const NOTICE_OFFICE_CANDIDATE_LINE =
-  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag1>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:(?:Candidate|Winner|Appointed|Declared\s+Elected|Unopposed\s+Candidate)\s*:\s*)?(?<cand>[A-Za-z][A-Za-z.'’ -]{2,90}?)(?:\s*\((?<party>Democrat(?:ic)?|Republican|Libertarian|Independent|Nonpartisan|DEM|REP|LIB|IND|NP|D|R)\))?(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag2>\d+)\))?(?:\s*[-–—]\s*(?:declared\s+elected|elected|appointed|unopposed))?\.?$/iu;
+  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag1>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:(?:Candidate|Winner|Appointed|Declared\s+Elected|Unopposed\s+Candidate)\s*:\s*)?(?<cand>[A-Za-z][A-Za-z.'’; -]{2,140}?)(?:\s*\((?<party>Democrat(?:ic)?|Republican|Libertarian|Independent|Nonpartisan|DEM|REP|LIB|IND|NP|D|R)\))?(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag2>\d+)\))?(?:\s*[-–—]\s*(?:declared\s+elected|elected|appointed|unopposed))?\.?$/iu;
 
 const NOTICE_PROSE_DECLARED =
   /\b(?<cand>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s+(?:is\s+hereby\s+|has\s+been\s+|is\s+)?(?:declared\s+elected|appointed(?:\s+in\s+lieu\s+of\s+election)?|deemed\s+elected)\s+(?:to\s+(?:the\s+office\s+of\s+)?|as\s+)(?<office>[A-Za-z0-9][A-Za-z0-9 ,.'#/-]{2,90}?)(?:\.|;|$)/gu;

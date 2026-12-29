@@ -23,6 +23,7 @@ import {
   repeatedScopedWinners,
   suspiciousWinnerReason,
 } from '../../sources/state-results/winner-guard.ts';
+import { buildNoVoteProof } from './unopposed-no-vote.ts';
 
 export type UnifiedWinnerInput = {
   /** Verified office slug when pre-resolved by an adapter; otherwise matched uniquely by title/seat. */
@@ -370,6 +371,16 @@ export function mergeUnifiedWinnersIntoResults(input: {
       continue;
     }
 
+    const certified = deduped.every((entry) => entry.item.certified !== false);
+    const seats = Math.max(first.office.seats, first.item.winner.magnitude, deduped.length);
+    const noVote = certified
+      ? buildNoVoteProof({
+          seats,
+          law: first.item.winner.statutoryBasis,
+          lawUrl: null,
+        })
+      : null;
+
     const row = BResultSchema.parse({
       source_key: first.sourceKey,
       office_key: first.office.slug,
@@ -390,9 +401,10 @@ export function mergeUnifiedWinnersIntoResults(input: {
           votes: 0,
           winner: true,
         })),
-      certified: deduped.every((entry) => entry.item.certified !== false),
+      certified,
       source_url: first.item.winner.sourceUrl,
       checked_at: input.checkedAt,
+      ...(noVote !== null ? { no_vote: noVote } : {}),
     });
     added.push(row);
   }

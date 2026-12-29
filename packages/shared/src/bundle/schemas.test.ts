@@ -696,6 +696,44 @@ describe('bundle row schemas', () => {
     });
   });
 
+  it('a result carries optional no_vote proof only on uncontested zero-vote non-retention rows with winners', () => {
+    const validNoVote = {
+      ...ROW_FIXTURES.results,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: [{ name: 'Fixture Candidate One', party: null, votes: 0, winner: true }],
+      no_vote: {
+        seats: 1,
+        law: 'Fixture Election Code 10515',
+        law_url: 'https://example.test/law',
+      },
+    };
+    expect(BResultSchema.safeParse(validNoVote).success).toBe(true);
+    // Rows from earlier revisions without no_vote stay valid.
+    expect(BResultSchema.safeParse(ROW_FIXTURES.results).success).toBe(true);
+    // Rejects no_vote when votes were cast, contested is true, winners exceed seats, or source_url is null.
+    expect(BResultSchema.safeParse({ ...validNoVote, total_votes: 100 }).success).toBe(false);
+    expect(BResultSchema.safeParse({ ...validNoVote, contested: true }).success).toBe(false);
+    expect(BResultSchema.safeParse({ ...validNoVote, source_url: null }).success).toBe(false);
+    expect(
+      BResultSchema.safeParse({
+        ...validNoVote,
+        candidates: [
+          { name: 'Fixture One', party: null, votes: 0, winner: true },
+          { name: 'Fixture Two', party: null, votes: 0, winner: true },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      BResultSchema.safeParse({
+        ...validNoVote,
+        candidates: [{ name: 'Fixture One', party: null, votes: 0, winner: false }],
+      }).success,
+    ).toBe(false);
+  });
+
   it('a field proof carries an agreeing second source and at most five conflicts', () => {
     const conflict = {
       value: '2027-12-01',
