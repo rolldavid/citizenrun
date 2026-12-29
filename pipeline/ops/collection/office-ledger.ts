@@ -29,6 +29,7 @@ import {
   SourceChannelSchema,
   sourceOrder,
 } from './source-routing.ts';
+import type { OfficeWatchDueCheck } from '../../stages/derive/office-watch-shadow.ts';
 
 const token = z.string().regex(/^[a-zA-Z][a-zA-Z0-9-]{0,90}$/u);
 const index = z.int().nonnegative();
@@ -199,6 +200,15 @@ const OFFICIAL_PAGE_FIELDS: ReadonlySet<string> = new Set([
   'schedule',
 ]);
 
+export type LedgerWatchSummary = {
+  readonly dueOffices: number;
+  readonly openOffices: number;
+  readonly vacancyFollowupOffices: number;
+  readonly filledOffices: number;
+  readonly filledWithoutRouteOffices: number;
+  readonly unknownSizeOffices: number;
+};
+
 export type LedgerBuildOptions = {
   /** Bounded parser-recovery probe allowance per method for this state. */
   readonly recoveryProbes?: ReadonlyMap<string, number>;
@@ -211,6 +221,8 @@ export type LedgerBuildOptions = {
    * Placed first in the work list with daily refresh cadence to check minutes, vacancy notices, and county lists.
    */
   readonly vanishedOffices?: ReadonlyMap<string, string>;
+  /** Optional shadow-mode office watch daily due checks indexed by office slug. */
+  readonly watchDueChecks?: ReadonlyMap<string, OfficeWatchDueCheck>;
 };
 
 export function buildLedger(
@@ -253,9 +265,38 @@ export function buildLedger(
   const untriedRouteUnits = new Map<string, Set<string>>();
   const probeUnitsByMethod = new Map<string, Set<string>>();
   const signals = new Map<string, number>(fields.map((f, i) => [f, i]));
+  let watchDueOffices = 0;
+  let watchOpenOffices = 0;
+  let watchVacancyFollowupOffices = 0;
+  let watchFilledOffices = 0;
+  let watchFilledWithoutRouteOffices = 0;
+  let watchUnknownSizeOffices = 0;
   for (const office of [...inventory.keys()].sort()) {
     const o = inventory.get(office);
     if (!o) throw Error('Missing office');
+    const watchCheck = opts.watchDueChecks?.get(office);
+    if (watchCheck !== undefined) {
+      watchDueOffices += 1;
+      if (watchCheck.capacity_mode === 'unknown_size') {
+        watchUnknownSizeOffices += 1;
+      } else if (watchCheck.capacity_mode !== 'placeholder') {
+        const editionHasHolder = Boolean(o.hits & bit('withHolder'));
+        const editionSeatOpen =
+          watchCheck.sized_slots === 1
+            ? watchCheck.seat_open && !editionHasHolder
+            : watchCheck.seat_open;
+        if (editionSeatOpen) {
+          watchOpenOffices += 1;
+        } else if (watchCheck.check_kind === 'vacancy_followup') {
+          watchVacancyFollowupOffices += 1;
+        } else {
+          watchFilledOffices += 1;
+          if (!watchCheck.has_primary_route) {
+            watchFilledWithoutRouteOffices += 1;
+          }
+        }
+      }
+    }
     const { unit, type, district, seats, due, hits } = o;
     const row: Row = {
       office,
@@ -505,7 +546,22 @@ export function buildLedger(
   }
   const untriedByRoute = new Map<string, number>();
   for (const [routeKey, units] of untriedRouteUnits) untriedByRoute.set(routeKey, units.size);
-  return { book, scores, refresh, untriedByRoute, ...routes.finish(book.offices.length) };
+  const watchSummary: LedgerWatchSummary = {
+    dueOffices: watchDueOffices,
+    openOffices: watchOpenOffices,
+    vacancyFollowupOffices: watchVacancyFollowupOffices,
+    filledOffices: watchFilledOffices,
+    filledWithoutRouteOffices: watchFilledWithoutRouteOffices,
+    unknownSizeOffices: watchUnknownSizeOffices,
+  };
+  return {
+    book,
+    scores,
+    refresh,
+    untriedByRoute,
+    watchSummary,
+    ...routes.finish(book.offices.length),
+  };
 }
 
 // Expand a single office lazily, including conditional checks that have no measuring
@@ -556,13 +612,8 @@ export async function publishLedger(
 ) {
   const key = ledgerKey(plan.state);
   const previous = await readLedger(bucket, plan.state);
-  const { book, scores, refresh, dispatch, order, body, roster, untriedByRoute } = buildLedger(
-    plan,
-    offices,
-    previous,
-    capacity,
-    opts,
-  );
+  const { book, scores, refresh, dispatch, order, body, roster, untriedByRoute, watchSummary } =
+    buildLedger(plan, offices, previous, capacity, opts);
   await bucket.putJson(key, book, LedgerSchema);
   await bucket.putJson(dispatchKey(plan.state), dispatch, DispatchSchema);
   // Only actual link losses on the same office can re-open a crawl priority.
@@ -603,6 +654,7 @@ export async function publishLedger(
     dispatch,
     partyRoutes,
     untriedByRoute,
+    watchSummary,
     offices: book.offices.length,
     paths: book.fields.length,
     losses,

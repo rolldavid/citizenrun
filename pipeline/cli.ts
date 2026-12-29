@@ -374,6 +374,7 @@ import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
+import { runProtectedPriorityPlan } from './ops/ops-recovery.ts';
 import {
   DEFAULT_LOOKAHEAD_DAYS,
   formatLawWatchGroups,
@@ -4292,22 +4293,37 @@ const opsSnapshotCommand: Command = {
         console.log('::warning title=Data delivery::' + warning);
       // This runs in the scheduled operations job and on an explicit operations refresh.
       const coverage = result.snapshot.coverage;
-      if (coverage) {
-        try {
-          const priorities = await publishPriorities(ctx, coverage.version, ctx.today);
-          appendFileSync(summaryPath, '\n' + priorities.markdown);
-          if (priorities.missing.length)
-            console.log('::warning title=Office inventory::Missing state inventory');
-        } catch {
-          console.error(
-            '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
+      const planOutcome = await runProtectedPriorityPlan(ctx, {
+        snapshotCoverageVersion: coverage?.version ?? null,
+        publish: publishPriorities,
+      });
+      if (planOutcome.ok) {
+        if (planOutcome.monitoredMode === 'fallback_active') {
+          console.log(
+            `::warning title=Office inventory::Monitoring last active edition ${planOutcome.monitoredVersion} while waiting on loading edition ${planOutcome.waitingOnVersion ?? 'pending'}`,
           );
-          return 1;
         }
-      } else {
+        appendFileSync(summaryPath, '\n' + planOutcome.priorities.markdown);
+        if (planOutcome.priorities.missing.length) {
+          console.log('::warning title=Office inventory::Missing state inventory');
+        }
+        if (
+          !planOutcome.alarmClearance.cleared &&
+          planOutcome.alarmClearance.errorCode === 'missing_receipt'
+        ) {
+          console.log(
+            `::warning title=Office inventory::[${planOutcome.alarmClearance.errorCode}] Zero-work report retained prior alarm (${planOutcome.alarmClearance.reason})`,
+          );
+        }
+      } else if (planOutcome.monitoredMode === 'none') {
         console.log(
           '::warning title=Office inventory::No publication available for crawl priorities',
         );
+      } else {
+        console.error(
+          `::error title=Office inventory::[${planOutcome.errorCode}] Could not verify edition ${planOutcome.monitoredVersion ?? 'unknown'} (pending checks preserved)`,
+        );
+        return 1;
       }
     }
     for (const line of snapshotLines(result)) {
