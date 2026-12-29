@@ -361,7 +361,8 @@ export async function deliverMessagePhoto(
         sql`select ${c.status} as status, ${visibleConversation(locked.other, c, s)} as visible,
                  not exists (select 1 from messages e
                              where e.conversation_id = ${c.id} and e.sender_id = ${s.id}
-                               and e.id < ${messageId}::uuid) as first
+                               and e.id < ${messageId}::uuid and e.status in ('sent', 'hidden')
+                               and e.deleted_at is null) as first
           from ${conversations} ${c}
           join ${users} ${s} on ${s.id} = ${senderId}::uuid
           where ${c.id} = ${conversationId}::uuid`,

@@ -305,6 +305,26 @@ describe('J-media.process for a message photo', () => {
     expect(await peekQueue('notify.event')).toHaveLength(1);
   });
 
+  it('a photo delivered after one that was refused or removed announces the chat', async () => {
+    const clock = new FakeClock();
+    for (const before of [
+      sql`status = 'blocked', media_key = 'fixture'`,
+      sql`deleted_at = now()`,
+    ]) {
+      const fixture = await messagePhoto(clock, await solidJpeg(800, 600), { earlier: true });
+      await getTestDb().execute(
+        sql`update messages set ${before}
+            where conversation_id = ${fixture.conversationId}::uuid and id <> ${fixture.messageId}::uuid`,
+      );
+      await run(fixture, { clock });
+      expect((await peekQueue('notify.event')).map((job) => job.data)).toContainEqual({
+        event: 'chat_started',
+        conversationId: fixture.conversationId,
+        userId: fixture.other.id,
+      });
+    }
+  });
+
   it('a request delivers its photo with no push job', async () => {
     const clock = new FakeClock();
     const fixture = await messagePhoto(clock, await solidJpeg(800, 600), { status: 'request' });
