@@ -284,7 +284,12 @@ async function everyCardWorld(): Promise<{ viewerId: string; districtId: string 
   // sleeper_win: an uncontested stage result a year old on an office of the viewer's issue B.
   const sleeper = await insertOffice(db, { districtId: home.districtId });
   await setOfficeIssues(db, sleeper.id, [{ issueId: issueB, relevance: 2 }]);
-  await insertResult(db, { officeId: sleeper.id, contested: false });
+  await insertResult(db, {
+    officeId: sleeper.id,
+    contested: false,
+    totalVotes: 900,
+    winnerVotes: 900,
+  });
   // results: a result two days old in the viewer's state; the office's own card was seen.
   const today = localDateTimeIn(ZONE, now).date;
   const resulted = await insertOffice(db, { districtId: elsewhereInState.id });
@@ -610,13 +615,13 @@ describe('buildSnapshot', () => {
     });
 
     const now = app.deps.clock.now();
-    const first = await db.transaction((tx) => loadDropContext(tx, viewer.id, false, now));
+    const first = await db.transaction((tx) => loadDropContext(tx, viewer.id, null, now));
     expect(first).toEqual({
       hiddenKeys: new Set([hiddenKey]),
       recentlySeenKeys: new Set([seenRecently]),
       servedKeys: new Set(),
     });
-    const continued = await db.transaction((tx) => loadDropContext(tx, viewer.id, true, now));
+    const continued = await db.transaction((tx) => loadDropContext(tx, viewer.id, 0, now));
     expect(continued.servedKeys).toEqual(new Set([recentA.key, recentB.key]));
     expect(continued.hiddenKeys).toEqual(first.hiddenKeys);
     expect(continued.recentlySeenKeys).toEqual(first.recentlySeenKeys);

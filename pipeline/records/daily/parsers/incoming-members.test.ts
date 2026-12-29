@@ -27,6 +27,7 @@ import {
   parseMoHouseIncomingMembers,
   parseMtIncomingMembers,
   parseNhIncomingLegislators,
+  parseNvIncomingMembers,
   parseOkHouseIncomingMembers,
   parseOkSenateSoleFilers,
   parseSdIncomingMembers,
@@ -449,10 +450,94 @@ describe('incoming legislative members for NameIndex', () => {
     expect(JSON.stringify(wy)).not.toContain('Private Ave');
   });
 
+  it('parses Nevada 84th (2027) Assembly and Senate member pages with Term Ends while stripping PII', () => {
+    const assemblyHtml = `
+      <div class="list-group">
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/401">Rivera, Elena</a>
+          <div>Democrat | District No. 1 | Term Ends: 11/7/2028</div>
+          <div>Email: elena@example.test | Phone: 775-555-0101 | 100 Capitol Way</div>
+        </div>
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/402">Brooks, Marcus</a>
+          <div>Republican | District 42 | Term Ends: Nov 2028</div>
+        </div>
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/403">Vacant</a>
+          <div>District 3 | Term Ends: 11/7/2028</div>
+        </div>
+      </div>
+    `;
+    const assembly = parseNvIncomingMembers(assemblyHtml, 'lower');
+    expect(assembly).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: '401',
+        name: 'Elena Rivera',
+        givenName: 'Elena',
+        familyName: 'Rivera',
+        district: '1',
+        party: 'Democratic',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+      {
+        chamber: 'lower',
+        sourceId: '402',
+        name: 'Marcus Brooks',
+        givenName: 'Marcus',
+        familyName: 'Brooks',
+        district: '42',
+        party: 'Republican',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+    ]);
+    const serialized = JSON.stringify(assembly);
+    expect(serialized).not.toContain('elena@example.test');
+    expect(serialized).not.toContain('775-555-0101');
+    expect(serialized).not.toContain('Capitol Way');
+
+    const senateHtml = `
+      <table>
+        <tr><th>Name</th><th>District</th><th>Party</th><th>Term Ends</th><th>Email</th></tr>
+        <tr><td><a href="/App/Legislator/A/Senate/84th2027/501">Chen, Dana</a></td><td>2</td><td>Democrat</td><td>November 5, 2030</td><td>dana@example.test</td></tr>
+        <tr><td><a href="/App/Legislator/A/Senate/84th2027/502">Ward, Ellis</a></td><td>6</td><td>Republican</td><td>2028</td><td>ellis@example.test</td></tr>
+      </table>
+    `;
+    const senate = parseNvIncomingMembers(senateHtml, 'upper');
+    expect(senate).toEqual([
+      {
+        chamber: 'upper',
+        sourceId: '501',
+        name: 'Dana Chen',
+        givenName: 'Dana',
+        familyName: 'Chen',
+        district: '2',
+        party: 'Democratic',
+        start: '2026-11-04',
+        end: '2030-11-05',
+      },
+      {
+        chamber: 'upper',
+        sourceId: '502',
+        name: 'Ellis Ward',
+        givenName: 'Ellis',
+        familyName: 'Ward',
+        district: '6',
+        party: 'Republican',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+    ]);
+    expect(JSON.stringify(senate)).not.toContain('@example.test');
+  });
+
   it('registers all configured incoming session states and fails closed when a fetch fails', async () => {
     expect(Object.keys(JAN_2027_SESSION_SOURCES).sort()).toEqual([
       'MO',
       'MT',
+      'NV',
       'OK',
       'SD',
       'VT',

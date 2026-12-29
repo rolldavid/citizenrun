@@ -2,7 +2,6 @@ import {
   assertNever,
   filledAt,
   formatDate,
-  formatLocalTime,
   formatMoney,
   formatWholeMoney,
   isAbout,
@@ -14,6 +13,7 @@ import type { CardContext } from '@citizenrun/cards';
 
 import { closingPartText, closingRowText } from '@/ui/components/deadline-line';
 
+import { officeClosing } from './office-closing';
 import { officePayMaximum, officeRowClosing, officeRowPlace } from './office-row-parts';
 import { presentMapSheetOffice } from './present-map-sheet-office';
 import type { MapSheetOffice } from './present-map-sheet-office';
@@ -90,8 +90,15 @@ function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | 
   return payWords(max.period, amount, false, t);
 }
 
+/** "Nov 27", with the year where it is not this one. The line may wrap, and a date is never split. */
+function placeDay(date: string, zone: string | null, ctx: CardContext): string {
+  const thisYear = localDateTimeIn(zone, ctx.now).date.slice(0, 4);
+  const style = date.slice(0, 4) === thisYear ? 'short' : 'medium';
+  return formatDate(date, ctx.locale, style).replaceAll(' ', NO_BREAK);
+}
+
 /**
- * "closes Nov 27", with the year where it is not this one; null where there is no date to name.
+ * "closes Nov 27", or "opens Nov 5" before filing opens; null where there is no date to name.
  * `leads`: nothing stands before it, and it begins with a capital letter.
  */
 function closingOf(
@@ -104,14 +111,9 @@ function closingOf(
   const { state, text } = officeRowClosing(office, t, ctx, !leads);
   // A party seat that no one files for has no date: where it is filled is known and said.
   if (deadline === null && filledAt(office) !== null) return text;
-  if (deadline === null || state === 'none' || state === 'unknown') return null;
-  const zone = deadline.timezone ?? office.jurisdiction.timezone;
-  const thisYear = localDateTimeIn(zone, ctx.now).date.slice(0, 4);
-  const style = deadline.date.slice(0, 4) === thisYear ? 'short' : 'medium';
-  // The line may wrap, and a date is never split over two lines.
-  const date = formatDate(deadline.date, ctx.locale, style).replaceAll(' ', NO_BREAK);
-  const time = deadline.time === null ? null : formatLocalTime(deadline.time, zone, t);
-  return (leads ? closingRowText : closingPartText)({ state, date, time }, t);
+  if (state === 'none' || state === 'unknown') return null;
+  const { input } = officeClosing(office, t, ctx, placeDay);
+  return (leads ? closingRowText : closingPartText)(input, t);
 }
 
 /**

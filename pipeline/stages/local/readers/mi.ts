@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { MI_SOS, readMichiganSos } from '../../../sources/state-local-rosters/mi.ts';
 import {
@@ -183,6 +184,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...MI_BATCH23_READERS,
   [MI_CALHOUN_PRECINCT_DELEGATES.key, (ctx) => readMiCalhounPrecinctDelegates(ctx)],
   ...countyLocalDirectoryReaders('MI').filter(([key]) => !MI_REBUILD_KEYS.has(key)),
+  civicPatchVerifiedReader('MI'),
 ];
 
 export const GATED_READERS: readonly string[] = [

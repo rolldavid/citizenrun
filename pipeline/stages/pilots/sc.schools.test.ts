@@ -384,13 +384,18 @@ describe('South Carolina statute pass, school', () => {
     expect(powerRows(mergedOffice('Greenville County School District').slug)).toEqual([]);
   });
 
-  it('school trustee term starts follow S.C. Code 59-19-315 while the superintendent stays unset', () => {
-    // S.C. Code 59-19-315 starts elected school trustees one week after election certification
-    // (window 7 to 21 days after election); the State Superintendent stays null.
+  it('school trustee term starts follow S.C. Code 59-19-315 and the superintendent follows S.C. Const. art. VI sec. 7', () => {
     const trusteeWindow = {
       kind: 'window',
       not_before: { kind: 'days_after_election', days: 7 },
       not_after: { kind: 'days_after_election', days: 21 },
+    };
+    const scStateStart = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 9,
+      weekday: 'wed',
+      year_offset: 1,
     };
     expect(
       [...OWN_KEYS].sort().map((key) => [key, mergedEntry(key).term_start?.value ?? null]),
@@ -399,7 +404,7 @@ describe('South Carolina statute pass, school', () => {
       ['berkeley-board-of-education-at-large', trusteeWindow],
       ['charleston-board-of-trustees', trusteeWindow],
       ['clarendon-board-of-trustees', trusteeWindow],
-      ['state-superintendent-of-education', null],
+      ['state-superintendent-of-education', scStateStart],
     ]);
   });
 

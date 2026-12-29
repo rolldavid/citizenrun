@@ -58,7 +58,7 @@ export function templateDefaultEvidence(value: unknown, checkedAt: string): Evid
  */
 export function computedEvidence(
   value: unknown,
-  c: Citation,
+  c: Pick<Citation, 'citation' | 'sourceUrl' | 'quote'>,
   checkedOn: string | null,
   now: Date,
 ): Evidence {

@@ -110,7 +110,7 @@ export const OH_FRANKLIN_REPUBLICAN_CENTRAL_COMMITTEE: DirectorySource = {
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-23' },
   fields: [...PRIMARY_FIELDS],
   notes:
-    'Official Franklin County Board of Elections May 5, 2026 Primary Canvass Summary PDF. Emits deterministic Republican County Central Committee winners strictly outvoting write-ins and omitting ties; zero personal contact fields.',
+    'Official Franklin County Board of Elections May 5, 2026 Primary Canvass Summary PDF. Emits deterministic Republican County Central Committee winners (including declared named write-in winners) strictly outvoting unresolved write-ins and omitting ties; zero personal contact fields.',
 };
 
 export const OR_JACKSON_DEMOCRATIC_PCP: DirectorySource = {
@@ -511,7 +511,9 @@ export function parseFranklinOhCentralCommitteeLines(
   let curTitle = '';
   let curVoteFor = 1;
   let curTallies: CandidateTally[] = [];
-  let curWriteIns = 0;
+  let curWriteInTotals = 0;
+  let curUnnamedWriteIns = 0;
+  let curHasWriteInBreakdown = false;
   let vacant = 0;
   const winners: {
     readonly seat: string;
@@ -521,7 +523,10 @@ export function parseFranklinOhCentralCommitteeLines(
 
   const flush = (): void => {
     if (!curSeat) return;
-    const picked = pickDeterministicWinners(curTallies, curVoteFor, curWriteIns);
+    const unresolvedWriteIns = curHasWriteInBreakdown
+      ? curUnnamedWriteIns
+      : curWriteInTotals + curUnnamedWriteIns;
+    const picked = pickDeterministicWinners(curTallies, curVoteFor, unresolvedWriteIns);
     if (!picked.length) vacant++;
     for (const w of picked) {
       winners.push({ seat: curSeat, rawTitle: curTitle, winner: w });
@@ -530,13 +535,16 @@ export function parseFranklinOhCentralCommitteeLines(
     curTitle = '';
     curVoteFor = 1;
     curTallies = [];
-    curWriteIns = 0;
+    curWriteInTotals = 0;
+    curUnnamedWriteIns = 0;
+    curHasWriteInBreakdown = false;
   };
 
   for (const line of lines) {
-    const startMatch = /^Rep\s+For\s+Member\s+of\s+County\s+Central\s+Committee\s+(.+)$/iu.exec(
-      line,
-    );
+    const startMatch =
+      /^Rep\s+For\s+Member\s+of\s+County\s+Central\s+Committee\s+(?:\(write-ins?\)\s+)?(.+)$/iu.exec(
+        line,
+      );
     if (startMatch?.[1]) {
       flush();
       curTitle = line;
@@ -553,9 +561,20 @@ export function parseFranklinOhCentralCommitteeLines(
       curVoteFor = vf;
       continue;
     }
-    const wiMatch = /^Write-In(?:\s+Totals)?\s+([\d,]+)/iu.exec(line);
-    if (wiMatch?.[1]) {
-      curWriteIns += parseIntVotes(wiMatch[1]);
+    const wiTotalsMatch = /^Write-In\s+Totals\s+([\d,]+)/iu.exec(line);
+    if (wiTotalsMatch?.[1]) {
+      curWriteInTotals += parseIntVotes(wiTotalsMatch[1]);
+      continue;
+    }
+    const notAssignedMatch = /^Not\s+Assigned\s+([\d,]+)/iu.exec(line);
+    if (notAssignedMatch?.[1]) {
+      curHasWriteInBreakdown = true;
+      curUnnamedWriteIns += parseIntVotes(notAssignedMatch[1]);
+      continue;
+    }
+    const bareWiMatch = /^Write-In\s+([\d,]+)/iu.exec(line);
+    if (bareWiMatch?.[1]) {
+      curUnnamedWriteIns += parseIntVotes(bareWiMatch[1]);
       continue;
     }
     if (
@@ -568,14 +587,42 @@ export function parseFranklinOhCentralCommitteeLines(
     const candMatch = /^(.+?)\s+([\d,]+)\s+\d+(?:\.\d+)?%(?:\s|$)/u.exec(line);
     if (candMatch?.[1] && candMatch[2]) {
       const nameRaw = words(candMatch[1]);
-      if (isWriteInLabel(nameRaw)) {
-        curWriteIns += parseIntVotes(candMatch[2]);
+      const votes = parseIntVotes(candMatch[2]);
+      const namedWriteIn = /^Write-In\s*:\s*(.+)$/iu.exec(nameRaw);
+      if (namedWriteIn?.[1]) {
+        curHasWriteInBreakdown = true;
+        const wiName = words(namedWriteIn[1]);
+        // Explicitly disqualified/invalid write-in votes (R.C. 3513.041) are not valid votes for any candidate.
+        if (
+          /^[-–—\s]*invalid[-–—\s]*$/iu.test(wiName) ||
+          /\b(?:invalid|unqualified|disqualified)\b/iu.test(wiName)
+        ) {
+          continue;
+        }
+        if (isNoCandidateLabel(wiName)) continue;
+        if (
+          isWriteInLabel(wiName) ||
+          /\b(?:scattered|scattering|unassigned|unresolved|other|misc)\b/iu.test(wiName)
+        ) {
+          curUnnamedWriteIns += votes;
+          continue;
+        }
+        const holder = cleanPartyHolder(wiName);
+        if (holder) {
+          curTallies.push({ holder, votes, rawName: wiName });
+        } else {
+          curUnnamedWriteIns += votes;
+        }
+        continue;
+      }
+      if (isWriteInLabel(nameRaw) || /\b(?:scattered|scattering|unresolved)\b/iu.test(nameRaw)) {
+        curUnnamedWriteIns += votes;
         continue;
       }
       if (isNoCandidateLabel(nameRaw)) continue;
       const holder = cleanPartyHolder(nameRaw);
       if (holder) {
-        curTallies.push({ holder, votes: parseIntVotes(candMatch[2]), rawName: nameRaw });
+        curTallies.push({ holder, votes, rawName: nameRaw });
       }
     }
   }
@@ -1213,8 +1260,8 @@ export function parseSalineKsCommitteeLines(
       holder: w.winner.holder,
       party: w.party,
       selection: 'elected',
-      termStart: '2026-08-04',
-      termEnd: '2028-08-01',
+      termStart: '2026-08-05',
+      termEnd: '2028-08-02',
       bodyPage: sourceUrl,
       sourceUrl,
       quote: ['Saline County Clerk', w.rawTitle, w.winner.holder.full].join(SEP),
@@ -1373,8 +1420,8 @@ export function parseJeffersonKsCommitteeLines(
       holder: w.winner.holder,
       party: w.party,
       selection: 'elected',
-      termStart: '2026-08-04',
-      termEnd: '2028-08-01',
+      termStart: '2026-08-05',
+      termEnd: '2028-08-02',
       bodyPage: sourceUrl,
       sourceUrl,
       quote: ['Jefferson County Clerk', w.rawTitle, w.winner.holder.full].join(SEP),

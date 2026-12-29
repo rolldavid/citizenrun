@@ -10,11 +10,15 @@ export const SHARED_CTX: CardContext = { locale: 'en', now: new Date('2027-01-15
 
 const { officeOpen, officeThin, resultWon } = sharedFixtures;
 
-/** The open office, with filing that closes on `date`. */
-export function officeClosingOn(date: string): SharedThing {
+/** The open office, with filing that closes on `date`, and where it is not open, when it opens. */
+export function officeClosingOn(
+  date: string,
+  filing: Partial<Pick<OfficeSummary, 'filingStatus' | 'filingOpens'>> = {},
+): SharedThing {
   const office: OfficeSummary = {
     ...officeOpen.details.office,
     filingDeadline: { date, time: null, timezone: 'America/Chicago' },
+    ...filing,
   };
   return {
     ...officeOpen,
@@ -32,6 +36,11 @@ export const SHARED_CARD_FIXTURES = {
   ...sharedFixtures,
   /** Five days to file: the count takes the kicker's place, on coral. */
   officeSoon: officeClosingOn('2027-01-20'),
+  /** Filing that opens in three days: both of its days, and no count. */
+  officeNotOpen: officeClosingOn('2027-01-20', {
+    filingStatus: 'not_open_yet',
+    filingOpens: '2027-01-18',
+  }),
   /** Eleven months to file: the day itself, and no count. */
   officeFar: officeClosingOn('2027-12-17'),
   /** No deadline: what the office pays and the votes that win it. */

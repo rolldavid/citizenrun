@@ -1,0 +1,12 @@
+{
+  "url": "https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000",
+  "fetchedAt": "2026-12-27T10:23:00.000Z",
+  "contentType": "application/json",
+  "sha256": "6b74c13b73bc9e73003646885be66bcfa3f80532f949241b6c081b0a53aa9aaa",
+  "originalSha256": "88898a45ecd8a5f71842a7c0723faec6062e25816b1adf9b21ef79b357f30cf5",
+  "transformations": [
+    "Filtered to all 47 Type 19 (911 Boards) political subdivision rows sorted by polysub_key.",
+    "Redacted official, address, zip, and phone contact fields to empty strings.",
+    "Retained core Polysub, PolysubType, and Report metadata fields."
+  ]
+}

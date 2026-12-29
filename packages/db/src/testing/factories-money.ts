@@ -32,6 +32,8 @@ import {
   moneyPersonCycles,
   moneyReceipts,
   moneyScopes,
+  moneyReports,
+  moneySeatCycles,
   moneyWinBenchmarks,
 } from '../schema/money.ts';
 import type {
@@ -46,6 +48,8 @@ import type {
   MoneyPersonCycleRow,
   MoneyReceiptRow,
   MoneyScopeRow,
+  MoneyReportRow,
+  MoneySeatCycleRow,
   MoneyWinBenchmarkRow,
   NewDonorEntityNameRow,
   NewDonorEntityRow,
@@ -58,6 +62,8 @@ import type {
   NewMoneyPersonCycleRow,
   NewMoneyReceiptRow,
   NewMoneyScopeRow,
+  NewMoneyReportRow,
+  NewMoneySeatCycleRow,
   NewMoneyWinBenchmarkRow,
 } from '../schema/money.ts';
 import { insertUser } from './factories/accounts.ts';
@@ -808,6 +814,48 @@ export async function insertMoneyWinBenchmark(
   );
 }
 
+/** The columns a fixture seat campaign names itself: the office, the day of the race and who it was. */
+type SeatCycleOverrides = Partial<NewMoneySeatCycleRow> &
+  Pick<NewMoneySeatCycleRow, 'officeId' | 'electionDate' | 'finish'>;
+
+/** A federal campaign of a decided race of a seat, by the candidate id given (T-money_seat_cycles). */
+export async function insertMoneySeatCycle(
+  db: Db | Tx,
+  overrides: SeatCycleOverrides,
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<MoneySeatCycleRow> {
+  const scope = overrides.scope ?? 'federal';
+  const federal = scope === 'federal';
+  const fecCandidateId = federal ? (overrides.fecCandidateId ?? 'H9ZZ00091') : null;
+  const stateFilerId = federal ? null : (overrides.stateFilerId ?? 'FIXTURE-SEAT-1');
+  const { officeId, electionDate } = overrides;
+  const sourceKey =
+    overrides.sourceKey ??
+    `${scope}|${officeId}|${electionDate}|${fecCandidateId ?? stateFilerId ?? ''}`;
+  return firstRow(
+    await db
+      .insert(moneySeatCycles)
+      .values({
+        cycle: Number(electionDate.slice(0, 4)),
+        personId: null,
+        filerKind: federal ? 'fec_candidate' : 'state_filer',
+        totalReceiptsCents: 100_000_000,
+        totalSpentCents: 90_000_000,
+        through: null,
+        sourceUrl: 'https://www.fec.gov/data/candidate/H9ZZ00091/',
+        checkedAt: ctx.now,
+        ...overrides,
+        scope,
+        fecCandidateId,
+        stateFilerId,
+        id: overrides.id ?? civicId('money_seat_cycles', sourceKey),
+        sourceKey,
+      })
+      .returning(),
+    'money_seat_cycles',
+  );
+}
+
 // The dispute factories. Rows the API and the worker write take idAt(createdAt) when a
 // `createdAt` is given, else newId(); `label_changes`, loaded from bundles, takes its civic id.
 
@@ -1028,5 +1076,33 @@ export async function insertRecordNotice(
   return firstRow(
     await db.insert(recordNotices).values(makeRecordNotice(overrides)).returning(),
     'record_notices',
+  );
+}
+
+/** One report of a federal campaign committee, by the days it covers (T-money_reports). */
+export async function insertMoneyReport(
+  db: Db | Tx,
+  overrides: Partial<NewMoneyReportRow> &
+    Pick<NewMoneyReportRow, 'coverageFrom' | 'coverageThrough' | 'receiptsCents'>,
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<MoneyReportRow> {
+  const fecCommitteeId = overrides.fecCommitteeId ?? 'C00000901';
+  const sourceKey = overrides.sourceKey ?? `federal|${fecCommitteeId}|${overrides.coverageThrough}`;
+  return firstRow(
+    await db
+      .insert(moneyReports)
+      .values({
+        scope: 'federal',
+        cycle: 2026,
+        filerKind: 'fec_committee',
+        sourceUrl: `https://docquery.fec.gov/cgi-bin/forms/${fecCommitteeId}/1/`,
+        checkedAt: ctx.now,
+        ...overrides,
+        fecCommitteeId,
+        id: overrides.id ?? civicId('money_reports', sourceKey),
+        sourceKey,
+      })
+      .returning(),
+    'money_reports',
   );
 }

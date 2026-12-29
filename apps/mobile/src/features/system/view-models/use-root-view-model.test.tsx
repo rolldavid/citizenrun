@@ -2,7 +2,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
@@ -38,7 +38,7 @@ import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { resetColdStartAgeCheck } from '../data/age-signal';
-import { readMeFromCache, writeMeToCache } from '../data/me';
+import { adoptMe, readMeFromCache, writeMeToCache } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
@@ -82,6 +82,14 @@ const DELETION = {
 };
 
 let stub: ApiStub;
+
+// What carries a kept press out and what logs out load with the press. Loaded here once: the first load
+// can take longer than a case waits.
+beforeAll(async () => {
+  await import('../data/pending-action-perform');
+  await import('../data/end-session');
+  await import('@/features/auth');
+}, 60_000);
 
 beforeEach(() => {
   splash.hidden = 0;
@@ -852,7 +860,10 @@ describe('useRootViewModel', () => {
 
   it("leads the account menu's rows, and logs out once", async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.account).not.toBeNull();
@@ -875,14 +886,44 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
 
+  it('goes on telling the server of a logout it has not confirmed, and restores nobody', async () => {
+    sessionFake.scriptPresence('absent');
+    sessionFake.scriptUnconfirmedEnd(null);
+    stub.use([{ method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+    });
+    expect(requestsTo('POST', '/v1/auth/logout').map((request) => request.body)).toEqual([
+      { again: true },
+    ]);
+    expect(result.current.shell.viewer).toBe('visitor');
+    expect(requestsTo('GET', '/v1/me')).toEqual([]);
+  });
+
+  it('takes what others wrote off the device once it is known who is here', async () => {
+    const drop = vi.spyOn(storage, 'dropOthersData');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(drop).toHaveBeenCalled();
+    drop.mockRestore();
+  });
+
   it('says it where the code of Log out does not arrive, and the next press logs out', async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const failures: OptimisticFailure[] = [];
     const stop = subscribeOptimisticFailures((failure) => {
       failures.push(failure);
@@ -912,6 +953,99 @@ describe('useRootViewModel', () => {
     });
     expect(failures).toHaveLength(1);
     stop();
+  });
+
+  describe('Log out pressed by a person who is gone before its code is here', () => {
+    const SECOND = fixtureMe({ id: '0190a1b2-0000-7000-8000-0000000000b2', handle: 'second' });
+
+    /** The first person presses, their session runs out, and the second signs in before the code comes. */
+    async function pressedByTheFirst(code: 'comes' | 'fails') {
+      sessionFake.scriptPresence('present');
+      let me = fixtureMe();
+      stub.use([
+        { method: 'GET', path: '/v1/me', reply: () => json(200, me) },
+        { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+      ]);
+      const failures: OptimisticFailure[] = [];
+      const stop = subscribeOptimisticFailures((failure) => {
+        failures.push(failure);
+      });
+      const { result } = await readyHook();
+      await waitFor(() => {
+        expect(result.current.shell.account).not.toBeNull();
+      });
+      let arrive: () => void = () => undefined;
+      const ready = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      vi.doMock('../data/end-session', async () => {
+        await ready;
+        if (code === 'fails') throw new Error('the code did not arrive');
+        return vi.importActual('../data/end-session');
+      });
+      act(() => {
+        result.current.onLogOut();
+      });
+      me = SECOND;
+      await act(async () => {
+        await session.endLocal('unauthorized');
+        await session.adopt({ token: 'fixture', expiresAt: '2028-01-01T00:00:00.000Z' });
+        queryClient.get().clear();
+        adoptMe(queryClient.get(), SECOND);
+      });
+      const letCodeCome = () =>
+        act(async () => {
+          arrive();
+          await vi.dynamicImportSettled();
+        });
+      return { result, failures, letCodeCome, stop };
+    }
+
+    function logoutsHere() {
+      return endLocalCalls().filter((call) => call.reason === 'logout');
+    }
+
+    afterEach(() => {
+      vi.doUnmock('../data/end-session');
+    });
+
+    it('logs out nobody else, who can still log out themselves', async () => {
+      const { result, letCodeCome, stop } = await pressedByTheFirst('comes');
+      await letCodeCome();
+      expect(logoutsHere()).toEqual([]);
+      expect(requestsTo('POST', '/v1/auth/logout')).toEqual([]);
+      expect(readMeFromCache(queryClient.get())?.id).toBe(SECOND.id);
+      expect(routerCalls).toEqual([]);
+
+      act(() => {
+        result.current.onLogOut();
+      });
+      await waitFor(() => {
+        expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
+      });
+      stop();
+    });
+
+    it("does not hold up the next person's own press", async () => {
+      const { result, letCodeCome, stop } = await pressedByTheFirst('comes');
+      act(() => {
+        result.current.onLogOut();
+      });
+      await letCodeCome();
+      await waitFor(() => {
+        expect(logoutsHere()).toHaveLength(1);
+      });
+      expect(getSessionPresence()).toBe('absent');
+      stop();
+    });
+
+    it('tells the next person nothing where the code does not come', async () => {
+      const { failures, letCodeCome, stop } = await pressedByTheFirst('fails');
+      await letCodeCome();
+      expect(failures).toEqual([]);
+      expect(logoutsHere()).toEqual([]);
+      stop();
+    });
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {

@@ -31,7 +31,12 @@ import {
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
-import { exportKey, mediaUrl, postMediaKeys } from '@citizenrun/shared/storage';
+import {
+  exportIdOfKey,
+  exportUserPrefix,
+  mediaUrl,
+  postMediaKeys,
+} from '@citizenrun/shared/storage';
 import { FakeClock, marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -69,6 +74,18 @@ async function objectText(key: string): Promise<string | null> {
   return bytes === null ? null : new TextDecoder().decode(bytes);
 }
 
+// The file the export is ready with; null when it names none.
+async function exportedText(exportId: string): Promise<string | null> {
+  const key = (await exportRow(exportId))?.objectKey ?? null;
+  return key === null ? null : objectText(key);
+}
+
+// Every file under the user's prefix that is of this export, whatever its row says.
+async function filesOf(userId: string, exportId: string): Promise<string[]> {
+  const keys = await listTestKeys('media', exportUserPrefix(userId));
+  return keys.filter((key) => exportIdOfKey(key) === exportId);
+}
+
 async function handleOf(userId: string): Promise<string | null> {
   const [row] = await getTestDb()
     .select({ handle: users.handle })
@@ -84,7 +101,7 @@ async function exportedFile(
 ): Promise<{ file: ReturnType<typeof ExportFileSchema.parse>; text: string }> {
   const exportId = await queuedExport(userId);
   expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
-  const text = (await objectText(exportKey(userId, exportId))) ?? '';
+  const text = (await exportedText(exportId)) ?? '';
   return { file: ExportFileSchema.parse(JSON.parse(text)), text };
 }
 
@@ -107,7 +124,7 @@ describe('J-account.export', () => {
     const result = await runJob(accountExport, { exportId }, { clock });
 
     expect(result.outcome).toBe('completed');
-    const text = await objectText(exportKey(kind.user.id, exportId));
+    const text = await exportedText(exportId);
     expect(text).not.toBeNull();
     const file = ExportFileSchema.parse(JSON.parse(text ?? ''));
     expect(Object.keys(file).sort()).toEqual([
@@ -207,7 +224,7 @@ describe('J-account.export', () => {
 
     await runJob(accountExport, { exportId }, { clock });
 
-    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     expect(text.length).toBeGreaterThan(0);
     expect(kind.forbidden.length).toBeGreaterThan(10);
     for (const value of kind.forbidden) {
@@ -262,9 +279,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const file = ExportFileSchema.parse(
-      JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? ''),
-    );
+    const file = ExportFileSchema.parse(JSON.parse((await exportedText(exportId)) ?? ''));
     const [first, second] = kind.social.postIds;
     const [firstMedia, secondMedia] = kind.social.postMediaIds;
     const urlOf = async (postId: string, mediaId: string): Promise<string> =>
@@ -371,7 +386,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     expect(ExportFileSchema.parse(JSON.parse(text)).posts).toMatchObject([
       {
         id: share.id,
@@ -412,9 +427,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const file = ExportFileSchema.parse(
-      JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? ''),
-    );
+    const file = ExportFileSchema.parse(JSON.parse((await exportedText(exportId)) ?? ''));
     const urls = Object.fromEntries(file.posts.map((post) => [post.id, post.mediaUrls.length]));
     expect(urls).toEqual(
       expect.objectContaining({
@@ -449,7 +462,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     expect(text.length).toBeGreaterThan(0);
     // Moderation flags, admin actions, legal holds and bans.
     for (const value of [
@@ -496,7 +509,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const parsed: unknown = JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? '');
+    const parsed: unknown = JSON.parse((await exportedText(exportId)) ?? '');
     const result = ExportFileSchema.safeParse(parsed);
     expect(result.success).toBe(true);
     // The written file is the parsed file: no key outside the schema, in the schema's order.
@@ -677,7 +690,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     const file = ExportFileSchema.parse(JSON.parse(text));
     // The user's own report, with its note; the report the user decided as an admin is another's.
     expect(file.recordReportsFiled).toEqual([
@@ -703,7 +716,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     const file = ExportFileSchema.parse(JSON.parse(text));
     expect(file.repliesWritten.map((reply) => reply.body)).toEqual([kind.civic.replyBody]);
     expect(text).not.toContain(kind.civic.otherReplyBody);
@@ -725,7 +738,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     const file = ExportFileSchema.parse(JSON.parse(text));
     expect(file.recordReportsFiled).toEqual([
       expect.objectContaining({
@@ -768,7 +781,7 @@ describe('J-account.export', () => {
 
     expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
 
-    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     const file = ExportFileSchema.parse(JSON.parse(text));
     expect(file.recordReportsFiled.map((entry) => entry.targetKey)).toEqual([own.targetKey]);
     expect(text).not.toContain('Fixture support note');
@@ -781,7 +794,7 @@ describe('J-account.export', () => {
 
     await runJob(accountExport, { exportId }, { clock });
 
-    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const text = (await exportedText(exportId)) ?? '';
     const file = ExportFileSchema.parse(JSON.parse(text));
     expect(file.declarations.map((entry) => entry.id).sort()).toEqual(
       [kind.run.privateDeclarationId, kind.run.publicDeclarationId].sort(),
@@ -833,9 +846,10 @@ describe('J-account.export', () => {
     await runJob(accountExport, { exportId }, { clock });
 
     const row = await exportRow(exportId);
-    const key = exportKey(kind.user.id, exportId);
+    const key = row?.objectKey ?? '';
     expect(row?.status).toBe('ready');
-    expect(row?.objectKey).toBe(key);
+    expect(exportIdOfKey(key)).toBe(exportId);
+    expect(key.startsWith(exportUserPrefix(kind.user.id))).toBe(true);
     expect(row?.readyAt?.toISOString()).toBe('2027-03-05T23:30:00.000Z');
     expect(row?.expiresAt?.getTime()).toBe(clock.now().getTime() + 24 * HOUR_MS);
     expect(EXPORT_FILE_TTL_MS).toBe(24 * HOUR_MS);
@@ -854,7 +868,7 @@ describe('J-account.export', () => {
     const exportId = await queuedExport(kind.user.id);
     await runJob(accountExport, { exportId }, { clock });
     const rowBefore = await exportRow(exportId);
-    const key = exportKey(kind.user.id, exportId);
+    const key = rowBefore?.objectKey ?? '';
     const textBefore = await objectText(key);
 
     clock.advance(HOUR_MS);
@@ -876,7 +890,7 @@ describe('J-account.export', () => {
 
     expect(result.outcome).toBe('completed');
     expect((await exportRow(exportId))?.status).toBe('failed');
-    expect(await getTestObject('media', exportKey(kind.user.id, exportId))).toBeNull();
+    expect(await filesOf(kind.user.id, exportId)).toEqual([]);
   });
 
   it('removes its file when the account starts being deleted during the upload', async () => {
@@ -910,7 +924,7 @@ describe('J-account.export', () => {
 
     expect(result.outcome).toBe('completed');
     expect((await exportRow(exportId))?.status).toBe('failed');
-    expect(await getTestObject('media', exportKey(kind.user.id, exportId))).toBeNull();
+    expect(await filesOf(kind.user.id, exportId)).toEqual([]);
     expect(lines('account.exported')).toHaveLength(0);
     // The file of an account being deleted leaves no trash copy (OPS-media-trash).
     expect(await listTestKeys('media', 'trash/')).toEqual([]);

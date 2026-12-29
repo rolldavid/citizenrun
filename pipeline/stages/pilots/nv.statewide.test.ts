@@ -270,16 +270,15 @@ describe('NV statewide family', () => {
       ['state-controller', 2],
       ['attorney-general', 2],
     ]);
-    // NRS 223.030 and 224.030: the oath on the first Monday of January after the election.
-    for (const key of ['governor', 'lieutenant-governor']) {
-      expect(entry(key).term_start?.value).toEqual({
+    // NRS 223.030, 224.030 and Nev. Const. art. 5, §§ 2, 19: first Monday of January after the election.
+    for (const [key] of EXECUTIVES) {
+      expect(entry(key).term_start?.value, key).toEqual({
         month: 1,
         day: null,
         nth_weekday: { n: 1, weekday: 'mon' },
         year_offset: 1,
       });
     }
-    expect(entry('secretary-of-state').term_start).toBeNull();
     // The Open States executives carry no Wikidata position; the treasurer and the controller
     // carry their items.
     expect(
@@ -635,11 +634,15 @@ describe('Nevada statute pass, statewide', () => {
   });
 
   it('terms start as the law says', () => {
-    // NRS 223.030 and 224.030: the oath on the first Monday of January after the election, so the
-    // 2026 winners take office on 4 January 2027.
+    // NRS 223.030, 224.030 and Nev. Const. art. 5, §§ 2, 19: the first Monday of January after
+    // the election, so all six statewide 2026 winners take office on 4 January 2027.
     for (const [key, citation] of [
       ['governor', 'NRS 223.030'],
       ['lieutenant-governor', 'NRS 224.030'],
+      ['secretary-of-state', 'Nev. Const. art. 5, sec. 2 and 19'],
+      ['state-treasurer', 'Nev. Const. art. 5, sec. 2 and 19'],
+      ['state-controller', 'Nev. Const. art. 5, sec. 2 and 19'],
+      ['attorney-general', 'Nev. Const. art. 5, sec. 2 and 19'],
     ] as const) {
       const rule = mergedEntry(key).term_start;
       expect(rule?.citation, key).toBe(citation);
@@ -647,11 +650,6 @@ describe('Nevada statute pass, statewide', () => {
     }
     // Nev. Const. art. 4, secs. 3 and 4: legislators' terms run from the day next after election.
     const nextDay = { kind: 'days_after_election', days: 1, nth_weekday: null };
-    expect(
-      ['secretary-of-state', 'state-treasurer', 'state-controller', 'attorney-general'].map(
-        (key) => mergedEntry(key).term_start,
-      ),
-    ).toEqual([null, null, null, null]);
     expect(merged.template.template.legislature.map((c) => c.term_start?.value)).toEqual([
       nextDay,
       nextDay,

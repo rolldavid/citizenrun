@@ -35,6 +35,8 @@ import { parseOpenStatesCsv } from '../sources/openstates.ts';
 import type { Legislator } from '../sources/congress.ts';
 import { LEGISLATORS_YAML_URL } from '../sources/congress-terms.ts';
 import type { CongressMember, CongressTerm } from '../sources/congress-terms.ts';
+import { OPENSTATES_SETTINGS_URL } from '../sources/openstates-executive.ts';
+import { parseOpenStatesSettingsVacancies } from '../sources/openstates-legislature.ts';
 import type { LegislatorRoles } from '../sources/openstates-legislature.ts';
 import { ConflictRowSchema } from '../lib/conflicts.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
@@ -1007,6 +1009,135 @@ describe('federal elections and Congress pay', () => {
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
 
+  it('the five U.S. territory delegates stand on January 3, 2027 with party, term, and PR four-year statutory end', async () => {
+    const JAN3_2027 = '2027-01-03';
+    const JAN3_NOW = new Date('2027-01-03T18:00:00.000Z');
+    const territories = [
+      {
+        code: 'AS',
+        fips: '60',
+        name: 'American Samoa',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000060',
+        party: 'Republican',
+        expectedParty: 'republican',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'GU',
+        fips: '66',
+        name: 'Guam',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000066',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'MP',
+        fips: '69',
+        name: 'Northern Mariana Islands',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000069',
+        party: 'Republican',
+        expectedParty: 'republican',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'PR',
+        fips: '72',
+        name: 'Puerto Rico',
+        districtName: 'Resident Commissioner District (at Large)',
+        bioguide: 'Z000072',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 4,
+        start: '2025-01-03',
+        yamlEnd: '2027-01-03', // upstream YAML bug corrected by 48 U.S.C. 891
+      },
+      {
+        code: 'VI',
+        fips: '78',
+        name: 'U.S. Virgin Islands',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000078',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+    ] as const;
+
+    for (const t of territories) {
+      const member: Legislator = {
+        bioguide: t.bioguide,
+        type: 'rep',
+        state: t.code,
+        district: 0,
+        senateClass: null,
+        party: t.party,
+        firstName: 'Fixture',
+        middleName: null,
+        lastName: t.code,
+        suffix: null,
+        fullName: `Fixture ${t.code}`,
+        nickname: null,
+        url: null,
+        wikipediaTitle: null,
+      };
+      const termsRow: CongressMember = {
+        bioguide: t.bioguide,
+        terms: [
+          {
+            type: 'rep',
+            start: t.start,
+            end: t.yamlEnd,
+            state: t.code,
+            district: 0,
+            senateClass: null,
+          },
+        ],
+      };
+      const out = buildKnownBodies(
+        await knownInput({
+          state: t.code,
+          stateFips: t.fips,
+          stateName: t.name,
+          today: JAN3_2027,
+          now: JAN3_NOW,
+          districts: [
+            district(t.code, `tiger:state:${t.fips}`, t.name),
+            district(t.code, `tiger:cd:${t.fips}98`, t.districtName),
+          ],
+          legislators: [member],
+          federalMarks: federalMarks({ term_start: GROUNDED }),
+          congressTerms: {
+            rows: new Map([[t.bioguide, termsRow]]),
+            checkedAt: JAN3_NOW.toISOString(),
+          },
+        }),
+      );
+      expect(out.offices).toHaveLength(1);
+      expect(out.offices[0]?.term_years).toBe(t.termYears);
+      expect(out.people).toHaveLength(1);
+      expect(out.people[0]?.party).toBe(t.expectedParty);
+      expect(out.officeholders).toHaveLength(1);
+      expect(out.officeholders[0]?.since).toBe(t.start);
+      expect(out.officeholders[0]?.term_end).toBe('2029-01-03');
+      expect(out.conflicts).toEqual([]);
+      expect(out.elections.map((e) => e.election_date)).toEqual(
+        t.code === 'PR' ? ['2028-11-07'] : ['2026-11-03', '2028-11-07'],
+      );
+    }
+  });
+
   it('writes both constitutional Senate offices of a state even when one Senate seat is vacant', async () => {
     const mnClass1Senator = {
       ...senator('Z000101', 1),
@@ -1899,5 +2030,136 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
     const staleH17 = stale.officeholders.find((h) => h.person_key === 'openstates:ocd-person/co17');
     expect(staleH17?.term_limited).toBeNull();
     expect(staleH17?.since).toBeNull();
+  });
+
+  it('records Open States archive settings.yml vacancies for Colorado CD-4 and state seats without touching vacant_seats_up_next', async () => {
+    const coDistricts = [
+      district('CO', 'tiger:state:08', 'Colorado', 5_800_000),
+      district('CO', 'tiger:cd:0804', 'Congressional District 4', 725_000),
+      district('CO', 'tiger:sldu:08017', 'State Senate District 17'),
+    ];
+    const parsedSettings = parseOpenStatesSettingsVacancies(
+      [
+        'co:',
+        '  vacancies:',
+        '  - chamber: upper',
+        "    district: '17'",
+        '    vacant_until: 2027-01-11',
+        'us:',
+        '  vacancies:',
+        '  - chamber: lower',
+        '    district: CO-4',
+        '    vacant_until: 2027-01-03',
+      ].join('\n'),
+    );
+    const staleCsvSenator = fixtureLegislator('co17', 'upper', '17', {
+      name: 'Fixture Departed',
+      givenName: 'Fixture',
+      familyName: 'Departed',
+    });
+    const xmlDec22 = parseClerkMemberRoster(
+      '<MemberData publish-date="December 22, 2026">' +
+        '<title-info><congress-num>119</congress-num></title-info>' +
+        '<members><member><statedistrict>CO04</statedistrict>' +
+        '<member-info><bioguideID/><footnote>Vacancy due to resignation, December 21, 2026.</footnote></member-info>' +
+        '<predecessor-info cause="R"><pred-memindex>Z000804</pred-memindex>' +
+        '<pred-vacate-date date="20261221">December 21, 2026</pred-vacate-date></predecessor-info>' +
+        '</member></members></MemberData>',
+    );
+
+    // Before vacant_until (2026-12-27): both CO-4 and SD-17 are actively vacant; stale CSV holder is suppressed;
+    // offices.vacant_seats_up_next stays null so openSeatOf never mislabels the next race.
+    const active = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2026-12-27',
+        now: new Date('2026-12-27T12:00:00.000Z'),
+        districts: coDistricts,
+        openStates: [staleCsvSenator],
+        legislators: [],
+        clerkHouse: { rows: xmlDec22, checkedAt: '2026-12-27T12:00:00.000Z' },
+        openStatesVacancies: {
+          rows: parsedSettings.vacancies,
+          checkedAt: '2026-12-27T12:00:00.000Z',
+        },
+      }),
+    );
+    const co04Office = officeOn(active, 'tiger:cd:0804', 'us-house')[0];
+    const sd17Office = officeOn(active, 'tiger:sldu:08017', 'state-senate')[0];
+    expect(active.officeholders).toEqual([]);
+    expect(co04Office?.vacant_seats_up_next).toBeNull();
+    expect(sd17Office?.vacant_seats_up_next).toBeNull();
+    expect(active.counts.openstates_vacancies_active).toBe(2);
+    expect(active.counts.openstates_vacancies_expired_review).toBe(0);
+    expect(active.counts.openstates_vacancies_stale_holder_suppressed).toBe(1);
+    expect(active.vacancies).toEqual([
+      {
+        office_key: sd17Office?.slug,
+        source: 'openstates-settings',
+        status: 'vacant',
+        vacated_on: null,
+        vacant_until: '2027-01-11',
+        source_url: OPENSTATES_SETTINGS_URL,
+        checked_at: '2026-12-27T12:00:00.000Z',
+      },
+      {
+        office_key: co04Office?.slug,
+        source: 'openstates-settings',
+        status: 'vacant',
+        vacated_on: '2026-12-21',
+        vacant_until: '2027-01-03',
+        source_url: OPENSTATES_SETTINGS_URL,
+        checked_at: '2026-12-27T12:00:00.000Z',
+      },
+    ]);
+
+    // Once vacant_until passes (2027-01-03 for CO-4) with no new holder seated, open a review question
+    // (`status: 'review_due'`) rather than auto-filling the seat.
+    const expired = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2027-01-04',
+        now: new Date('2027-01-04T12:00:00.000Z'),
+        districts: coDistricts,
+        openStates: [],
+        legislators: [],
+        openStatesVacancies: {
+          rows: parsedSettings.vacancies,
+          checkedAt: '2027-01-04T12:00:00.000Z',
+        },
+      }),
+    );
+    expect(expired.counts.openstates_vacancies_active).toBe(1);
+    expect(expired.counts.openstates_vacancies_expired_review).toBe(1);
+    expect(expired.officeholders).toEqual([]);
+    expect(expired.vacancies.find((v) => v.office_key === co04Office?.slug)).toMatchObject({
+      status: 'review_due',
+      vacant_until: '2027-01-03',
+    });
+
+    // Once a new House member IS seated after vacant_until, the expired CO-4 review clears cleanly.
+    const filled = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2027-01-04',
+        now: new Date('2027-01-04T12:00:00.000Z'),
+        districts: coDistricts,
+        openStates: [],
+        legislators: [rep('CO', 'Z000899', 4)],
+        openStatesVacancies: {
+          rows: parsedSettings.vacancies,
+          checkedAt: '2027-01-04T12:00:00.000Z',
+        },
+      }),
+    );
+    expect(filled.counts.openstates_vacancies_expired_review).toBe(0);
+    expect(filled.officeholders.map((h) => h.person_key)).toEqual(['bioguide:Z000899']);
+    expect(filled.vacancies.find((v) => v.office_key === co04Office?.slug)).toBeUndefined();
   });
 });

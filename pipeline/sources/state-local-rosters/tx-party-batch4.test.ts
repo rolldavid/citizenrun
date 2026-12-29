@@ -191,15 +191,15 @@ describe('Texas party batch 4 (Lubbock, Gillespie, Atascosa, Hays, Rockwall)', (
     if (read.kind !== 'ok') return;
     expect(read.directory).toBe(TX_HAYS_DEMOCRATIC_CHAIRS.key);
     expect(read.counts.droppedContact).toBe(0);
-    expect(read.rows).toHaveLength(28);
-    expect(read.rows[0]?.seat).toBe('000110');
+    expect(read.rows).toHaveLength(29);
+    expect(read.rows[0]?.seat).toBe('0110');
     expect(read.rows[0]?.quote).not.toContain('mailto');
 
     const first = read.rows[0];
     expect(first?.holder).toBeTruthy();
     if (!first?.holder) return;
     expect(txBatch4Title(first.unit.name, first.officeTitle ?? '', first.seat)).toBe(
-      'Hays County Democratic Party Precinct Chair, Precinct 000110',
+      'Hays County Democratic Party Precinct Chair, Precinct 0110',
     );
     const holder: DirectoryHolder = {
       directory: TX_HAYS_DEMOCRATIC_CHAIRS.key,
@@ -226,7 +226,7 @@ describe('Texas party batch 4 (Lubbock, Gillespie, Atascosa, Hays, Rockwall)', (
       quote: first.quote,
       read_on: '2026-12-22',
     };
-    expect(txBatch4District(holder)).toBe('tiger:vtd:48209000110');
+    expect(txBatch4District(holder)).toBe('precinct:TX:48209:2090110');
     const haysUnits = [
       {
         source_key: 'party:TX:48209:democratic',
@@ -243,12 +243,12 @@ describe('Texas party batch 4 (Lubbock, Gillespie, Atascosa, Hays, Rockwall)', (
     expect(txBatch4Unit(holder, haysUnits, '2027-02-21', true)).toBeNull();
   });
 
-  it('parses Rockwall County GOP cards, skips OPEN and post-2020 split precincts', () => {
+  it('parses Rockwall County GOP cards on the November 2026 map, keeping alphanumeric precincts and skipping OPEN', () => {
     const cardList: readonly (readonly [string, string])[] = [
       ['Precinct 1', 'Alex Sample'],
       ['Precinct 1A', 'Jordan Example'],
       ['Precinct 1B', 'OPEN'],
-      ['Precinct 1E', 'Taylor Placeholder'], // post-2020 split -> skipped
+      ['Precinct 1E', 'Taylor Placeholder'],
       ['Precinct 2', 'Casey Synthetic'],
       ['Precinct 2A', 'Morgan Fixture'],
       ['Precinct 2B', 'Riley Dummy'],
@@ -268,8 +268,8 @@ describe('Texas party batch 4 (Lubbock, Gillespie, Atascosa, Hays, Rockwall)', (
     if (read.kind !== 'ok') return;
     expect(read.directory).toBe(TX_ROCKWALL_REPUBLICAN_CHAIRS.key);
     expect(read.counts.droppedContact).toBe(0);
-    expect(read.rows).toHaveLength(8);
-    expect(read.rows.some((r) => r.seat === '00001E')).toBe(false);
+    expect(read.rows).toHaveLength(9);
+    expect(read.rows.some((r) => r.seat === '001E')).toBe(true);
     expect(read.rows.some((r) => r.holder?.full === 'OPEN')).toBe(false);
   });
 });

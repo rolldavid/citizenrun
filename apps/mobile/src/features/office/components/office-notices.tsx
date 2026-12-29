@@ -12,7 +12,12 @@ import { size, space } from '@/ui/tokens';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentEndedNotice, presentNotices } from './present-office';
+import {
+  NO_DATE_NOTICE,
+  presentEndedNotice,
+  presentNoDateSource,
+  presentNotices,
+} from './present-office';
 
 const STACK: ViewStyle = { gap: space.x3, paddingTop: space.x4 };
 const SUCCESSOR: ViewStyle = { paddingTop: space.x1 };
@@ -59,16 +64,31 @@ function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
 
 /** Block 2: the notices that stand under the hero. Nothing, and no room, where none holds. */
 export function OfficeNotices({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
-  const notices = presentNotices(data.office, t, data.onOpenSource, data.depth.partySeat);
+  const page = useOfficeSheets();
+  const notices = presentNotices(
+    data.office,
+    t,
+    data.onOpenSource,
+    data.depth.partySeat,
+    ctx.locale,
+  );
   if (sentOrNull(data.office.ended) === null && notices.length === 0) {
     return null;
   }
   return (
     <View style={STACK}>
       <EndedNotice data={data} t={t} ctx={ctx} />
-      {notices.map(({ key, ...notice }) => (
-        <Notice key={key} {...notice} />
-      ))}
+      {notices.map(({ key, ...notice }) => {
+        const source =
+          key === NO_DATE_NOTICE ? presentNoDateSource(data.office, t, ctx, page) : null;
+        return (
+          <Notice
+            key={key}
+            {...notice}
+            {...(source === null ? {} : { below: <SourceLink {...source} /> })}
+          />
+        );
+      })}
     </View>
   );
 }

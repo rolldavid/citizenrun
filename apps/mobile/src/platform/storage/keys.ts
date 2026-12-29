@@ -2,8 +2,10 @@ import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS, NUDGE_IDS } from '@citizenrun/sha
 
 import type {
   DraftText,
+  EndingSession,
   PendingAction,
   PendingActionRecord,
+  SessionEpoch,
   StorageKey,
   ThemeChoice,
   WaitingShare,
@@ -191,7 +193,12 @@ function pendingRecordOf(value: unknown): PendingActionRecord | null {
   if (action === null || (from !== 'page' && from !== 'explore') || !isIsoInstant(savedAt)) {
     return null;
   }
-  return { action, from, savedAt };
+  // The version before kept no person.
+  const person = 'person' in value ? value.person : undefined;
+  if (person === undefined) {
+    return { action, from, savedAt };
+  }
+  return isMatch(person, UUID) ? { action, from, savedAt, person } : null;
 }
 
 /** Past its hour, or saved after `now`: a clock that moved back gives no longer life. */
@@ -223,6 +230,27 @@ function isWaitingShare(value: unknown): value is WaitingShare {
     (path === null || (typeof path === 'string' && path.startsWith('/'))) &&
     typeof note === 'string' &&
     isIsoInstant(savedAt)
+  );
+}
+
+const SESSION_MARK = /^\d+(-\d+){3}$/;
+
+export function isSessionEpoch(value: unknown): value is SessionEpoch {
+  if (typeof value !== 'object' || value === null || !('id' in value) || !('signedInAt' in value)) {
+    return false;
+  }
+  const { id, signedInAt } = value;
+  return (
+    (id === null || isMatch(id, SESSION_MARK)) && (signedInAt === null || isIsoInstant(signedInAt))
+  );
+}
+
+function isEndingSession(value: unknown): value is EndingSession {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'signedInAt' in value &&
+    (value.signedInAt === null || isIsoInstant(value.signedInAt))
   );
 }
 
@@ -309,6 +337,20 @@ export const STORAGE_KEY_RULES = {
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
     normalize: asIs,
   },
+  'session.epoch': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isSessionEpoch,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
+  'session.ending': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isEndingSession,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
 } as const satisfies Record<FixedStorageKey, StorageKeyRule>;
 
 export type StorageKeyFamily = Readonly<{
@@ -379,6 +421,24 @@ export function ruleFor(key: string): StorageKeyRule | null {
     return STORAGE_KEY_RULES[key];
   }
   return familyOf(key)?.rule ?? null;
+}
+
+/** True for what one person wrote and may outlive the page: it is kept with that person's id. */
+export function hasOwner(rule: StorageKeyRule): boolean {
+  return rule.userData && rule.scope === 'persistent';
+}
+
+export type OwnedValue = { owner: string; value: unknown };
+
+/** What the device holds for a key with an owner. A value an earlier version kept names nobody and is none. */
+export function isOwnedValue(stored: unknown): stored is OwnedValue {
+  return (
+    typeof stored === 'object' &&
+    stored !== null &&
+    'owner' in stored &&
+    isMatch(stored.owner, UUID) &&
+    'value' in stored
+  );
 }
 
 export const STORAGE_FILE_NAME = 'kv-v1.json'; // PM-storage

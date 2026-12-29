@@ -640,6 +640,7 @@ export function historyEntry(over: Partial<MoneyHistoryEntry> = {}): MoneyHistor
     raisedCents: null,
     raisedNotKnown: null,
     totalsConflict: false,
+    severalCampaigns: false,
     smallDonors: null,
     gifts: null,
     outside: [],

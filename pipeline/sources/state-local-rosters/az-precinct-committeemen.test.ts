@@ -1,9 +1,11 @@
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { FetchRequest, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { matchDirectoryUnit, matchPartyOffice } from '../../stages/local/directory-match.ts';
 import { directoryHolderOf } from '../../stages/s09-local.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   AZ_PRECINCT_COMMITTEEMEN_SOURCES,
   AZ_PRECINCT_TERM_END,
@@ -34,11 +36,23 @@ import {
   readAzMaricopaPrecinctCommitteemen,
   readAzPimaPrecinctCommitteemen,
 } from './az-precinct-committeemen.ts';
+import type { YumaPageBorders } from './az-precinct-committeemen.ts';
 import { isPublicPartyReader, officialPartyLabel } from './official-affiliation.ts';
 import { rowCarriesContact } from './types.ts';
 import type { PdfItem } from './va.ts';
 
 const DAY = '2026-12-27';
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'az-precinct-committeemen');
+
+async function loadJsonFixture<T>(name: string): Promise<T> {
+  const { bytes } = await readSavedSample(join(FIXTURES, name));
+  return JSON.parse(Buffer.from(bytes).toString('utf8')) as T;
+}
+
+async function loadTextFixture(name: string): Promise<string> {
+  const { bytes } = await readSavedSample(join(FIXTURES, name));
+  return Buffer.from(bytes).toString('utf8');
+}
 
 function item(x: number, y: number, str: string): PdfItem {
   return { x, y, str, width: str.length * 5 };
@@ -675,5 +689,307 @@ describe('Arizona precinct committeemen (eight counties)', () => {
       directory: 'az-gila-precinct-committeemen',
       url: GILA_ITEM_URL,
     });
+  });
+
+  it('parses Pima split Last/First/MI columns across multiple pages and reports streamed HTTP 403 Akamai refusals cleanly', async () => {
+    const page1: PdfItem[] = [
+      item(180, 740, 'Pima County Board of Supervisors - Matter 21233'),
+      item(36, 700, 'Precinct Number'),
+      item(120, 700, 'Political Party'),
+      item(200, 700, 'Last Name'),
+      item(280, 700, 'First Name'),
+      item(350, 700, 'MI'),
+      item(390, 700, 'Residential Address'),
+      item(520, 700, 'Email'),
+      item(36, 680, '007'),
+      item(120, 680, 'Democratic'),
+      item(200, 680, 'ALVAREZ'),
+      item(280, 680, 'MARIA'),
+      item(350, 680, 'E'),
+      item(390, 680, '100 W Congress St Tucson AZ 85701'),
+      item(520, 680, 'maria@example.test'),
+    ];
+    const page2: PdfItem[] = [
+      item(36, 700, '088'),
+      item(120, 700, 'Republican'),
+      item(200, 700, 'WALKER'),
+      item(280, 700, 'THOMAS'),
+      item(350, 700, 'J'),
+      item(390, 700, '200 N Stone Ave Tucson AZ 85701'),
+      item(520, 700, 'tom@example.test'),
+    ];
+    const res = parsePimaPrecinctCommitteemen([page1, page2], DAY, PIMA_URL);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.counts.unread).toBe(0);
+    expect(res.rows.map((r) => [r.party, r.seat, r.holder?.full])).toEqual([
+      ['democratic', '007', 'Maria E Alvarez'],
+      ['republican', '088', 'Thomas J Walker'],
+    ]);
+    for (const row of res.rows) {
+      expect(rowCarriesContact(row)).toBe(false);
+      expect(row.quote).not.toMatch(/Congress|Stone|example\.test|85701/i);
+    }
+
+    const akamai403Ctx = makeStreamContext(() => ({
+      status: 403,
+      bytes: new TextEncoder().encode(
+        "<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD><BODY>You don't have permission</BODY></HTML>",
+      ),
+    }));
+    expect(await readAzPimaPrecinctCommitteemen(akamai403Ctx)).toEqual({
+      kind: 'refused',
+      directory: 'az-pima-precinct-committeemen',
+      url: PIMA_URL,
+      status: 403,
+    });
+  });
+
+  it('verifies real Maricopa DEM, REP, and LBT cancellation exhibit fixtures with zero unread or PII', async () => {
+    const [demPages, repPages, lbtPages] = await Promise.all([
+      loadJsonFixture<readonly (readonly PdfItem[])[]>('maricopa-dem-2026.items.json'),
+      loadJsonFixture<readonly (readonly PdfItem[])[]>('maricopa-rep-2026.items.json'),
+      loadJsonFixture<readonly (readonly PdfItem[])[]>('maricopa-lbt-2026.items.json'),
+    ]);
+
+    const res = parseMaricopaPrecinctCommitteemen(
+      [
+        { party: 'democratic', sourceUrl: MARICOPA_DEM_URL, pages: demPages },
+        { party: 'republican', sourceUrl: MARICOPA_REP_URL, pages: repPages },
+        { party: 'libertarian', sourceUrl: MARICOPA_LBT_URL, pages: lbtPages },
+      ],
+      DAY,
+    );
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.documents).toBe(3);
+    expect(res.counts.unread).toBe(0);
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.rows.filter((r) => r.party === 'libertarian')).toHaveLength(11);
+    expect(res.rows.some((r) => r.party === 'democratic' && r.seat === '0111: CARRIAGE LANE')).toBe(
+      true,
+    );
+    expect(res.rows.some((r) => r.party === 'democratic' && r.seat === '0785: ST FRANCIS')).toBe(
+      true,
+    );
+    expect(
+      res.rows.some(
+        (r) =>
+          r.party === 'democratic' &&
+          r.seat === '0658: PORTOBELLO' &&
+          r.holder?.full === 'Christopher "Adams" Adam Windes, II',
+      ),
+    ).toBe(true);
+    expect(
+      res.rows.some(
+        (r) =>
+          r.party === 'republican' &&
+          r.seat === '0717: SAHUARO RANCH' &&
+          r.holder?.full === 'Nalan D. Furniss',
+      ),
+    ).toBe(true);
+    expect(
+      res.rows.some(
+        (r) =>
+          r.party === 'republican' &&
+          r.seat === '0954: MEDLOCK' &&
+          r.holder?.full === 'Shirley Leach',
+      ),
+    ).toBe(true);
+    for (const row of res.rows) {
+      expect(row.termStart).toBe(AZ_PRECINCT_TERM_START);
+      expect(row.termEnd).toBe(AZ_PRECINCT_TERM_END);
+      expect(rowCarriesContact(row)).toBe(false);
+      expect(JSON.stringify(row)).not.toContain('tiger:vtd:');
+    }
+  });
+
+  it('verifies real Pinal Resolution No. 052726-ED fixture across DEM, REP, LIB and closing columns', async () => {
+    const pages = await loadJsonFixture<readonly (readonly PdfItem[])[]>(
+      'pinal-052726-ed.items.json',
+    );
+    const res = parsePinalPrecinctCommitteemen(pages, DAY, PINAL_URL);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.unread).toBe(0);
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.rows.some((r) => r.party === 'democratic')).toBe(true);
+    expect(res.rows.some((r) => r.party === 'republican')).toBe(true);
+    expect(res.rows.some((r) => r.party === 'libertarian' && r.seat === '70')).toBe(true);
+    for (const row of res.rows) {
+      expect(row.termStart).toBe(AZ_PRECINCT_TERM_START);
+      expect(row.termEnd).toBe(AZ_PRECINCT_TERM_END);
+      expect(rowCarriesContact(row)).toBe(false);
+    }
+  });
+
+  it('verifies real Cochise party-switch fixture where every page header says Democratic while party switches on pages 8 and 10', async () => {
+    const pages = await loadJsonFixture<readonly (readonly PdfItem[])[]>(
+      'cochise-2026-2028.items.json',
+    );
+    // Confirm the real-file trap: EVERY excerpt page repeats "Democratic" in the top running header!
+    for (const page of pages) {
+      expect(page.some((i) => /2026-2028 Democratic Precinct Committeemen/i.test(i.str))).toBe(
+        true,
+      );
+    }
+
+    const res = parseCochisePrecinctCommitteemen(pages, DAY, COCHISE_URL);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.unread).toBe(0);
+    expect(res.counts.droppedContact).toBe(0);
+
+    const dem = res.rows.filter((r) => r.party === 'democratic');
+    const lbt = res.rows.filter((r) => r.party === 'libertarian');
+    const rep = res.rows.filter((r) => r.party === 'republican');
+
+    expect(
+      dem.some((r) => r.seat === '01: BE BENSON' && r.holder?.full === 'Belinda M Hernandez'),
+    ).toBe(true);
+    expect(dem.some((r) => r.seat === '24: ST DAVID')).toBe(true);
+    expect(
+      dem.some((r) => r.seat === '52: THREE CANYONS' && r.holder?.full === 'Joan Lancaster'),
+    ).toBe(true);
+    expect(lbt.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['33: SV ESTATES', 'Eli Dalton-Webb'],
+      ['47: WI KANSAS SETTLEMENT', 'Brice Yokem'],
+    ]);
+    expect(rep.some((r) => r.seat === '01: BE BENSON' && r.holder?.full === 'Ron Brooks')).toBe(
+      true,
+    );
+    expect(rep.some((r) => r.seat === '53: GREENBUSH' && r.holder?.full === 'Lloyd Bias')).toBe(
+      true,
+    );
+    expect(rep.some((r) => r.seat === '54: PARKER' && r.holder?.full === 'Dorothy Spain')).toBe(
+      true,
+    );
+    for (const row of res.rows) {
+      expect(row.asOf).toBe('2026-12-11');
+      expect(row.termStart).toBe(AZ_PRECINCT_TERM_START);
+      expect(row.termEnd).toBe(AZ_PRECINCT_TERM_END);
+      expect(rowCarriesContact(row)).toBe(false);
+    }
+  });
+
+  it('verifies full real Yuma Attachment A fixture (196 rows: 106 DEM, 4 LBT, 86 REP) with exact cell borders', async () => {
+    const fixture = await loadJsonFixture<{
+      readonly pages: readonly (readonly PdfItem[])[];
+      readonly borders: readonly YumaPageBorders[];
+    }>('yuma-attachment-a.items.json');
+    const res = parseYumaPrecinctCommitteemen(fixture.pages, DAY, {
+      sourceUrl: YUMA_URL,
+      borders: fixture.borders,
+    });
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.unread).toBe(0);
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.rows).toHaveLength(196);
+    expect(res.rows.filter((r) => r.party === 'democratic')).toHaveLength(106);
+    expect(res.rows.filter((r) => r.party === 'libertarian')).toHaveLength(4);
+    expect(res.rows.filter((r) => r.party === 'republican')).toHaveLength(86);
+    expect(
+      res.rows.some(
+        (r) => r.party === 'democratic' && r.seat === '39' && r.holder?.full === 'Maria Guzman',
+      ),
+    ).toBe(true);
+    expect(
+      res.rows.some(
+        (r) => r.party === 'republican' && r.seat === '25' && r.holder?.full === 'Chris Tennant',
+      ),
+    ).toBe(true);
+    expect(
+      res.rows.some(
+        (r) => r.party === 'republican' && r.seat === '26' && r.holder?.full === 'Joseph Corby',
+      ),
+    ).toBe(true);
+  });
+
+  it('verifies real Gila agenda item 10110 HTML link extraction and full Order Attachment A fixture (113 rows: 12 DEM, 101 REP)', async () => {
+    const html = await loadTextFixture('gila-item-10110.html');
+    const orderUrl = extractGilaOrderPdfUrl(html);
+    expect(orderUrl).toBe(
+      'https://public.destinyhosted.com/gilacdocs/2026/REGULAR/20260602_733/10110_Order%20to%20Cancel%20Precinct%20Elections%20and%20Appoint%20Precinct%20Committeemen%20%2726.pdf',
+    );
+
+    const pages = await loadJsonFixture<readonly (readonly PdfItem[])[]>(
+      'gila-order-2026-06-02.items.json',
+    );
+    const res = parseGilaPrecinctCommitteemen(pages, DAY, orderUrl ?? GILA_ITEM_URL);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.unread).toBe(0);
+    expect(res.counts.droppedContact).toBe(0);
+    expect(res.rows).toHaveLength(113);
+    expect(res.rows.filter((r) => r.party === 'democratic')).toHaveLength(12);
+    expect(res.rows.filter((r) => r.party === 'republican')).toHaveLength(101);
+    expect(
+      res.rows.some(
+        (r) =>
+          r.party === 'republican' && r.seat === 'Payson 3' && r.holder?.full === 'Richard Dean',
+      ),
+    ).toBe(true);
+    expect(
+      res.rows.some(
+        (r) =>
+          r.party === 'republican' && r.seat === 'Payson 5' && r.holder?.full === 'Gayle Christy',
+      ),
+    ).toBe(true);
+    // Same person listed in two separate precincts stays distinct by precinct seat
+    expect(res.rows.filter((r) => r.holder?.full === 'Denise Bacon').map((r) => r.seat)).toEqual([
+      'Payson 1',
+      'Payson 6',
+    ]);
+  });
+
+  it('verifies full real La Paz Exhibit A fixture (22 rows: 8 DEM, 14 REP) and Greenlee PII-redacted fixtures (7 rows: 3 DEM, 4 REP)', async () => {
+    const lpPages = await loadJsonFixture<readonly (readonly PdfItem[])[]>(
+      'la-paz-26-28-pcs.items.json',
+    );
+    const lpRes = parseLaPazPrecinctCommitteemen(lpPages, DAY, LA_PAZ_URL);
+    expect(lpRes.kind).toBe('ok');
+    if (lpRes.kind !== 'ok') return;
+    expect(lpRes.counts.unread).toBe(0);
+    expect(lpRes.counts.droppedContact).toBe(0);
+    expect(lpRes.rows).toHaveLength(22);
+    expect(lpRes.rows.filter((r) => r.party === 'democratic')).toHaveLength(8);
+    expect(lpRes.rows.filter((r) => r.party === 'republican')).toHaveLength(14);
+    expect(
+      lpRes.rows.filter((r) => r.party === 'republican' && r.seat === '51: Parker'),
+    ).toHaveLength(8);
+    expect(lpRes.rows[0]?.asOf).toBe('2026-10-05');
+
+    const [grDemPages, grRepPages] = await Promise.all([
+      loadJsonFixture<readonly (readonly PdfItem[])[]>('greenlee-dem-2026.items.json'),
+      loadJsonFixture<readonly (readonly PdfItem[])[]>('greenlee-rep-2026.items.json'),
+    ]);
+    const grRes = parseGreenleePrecinctCommitteemen(
+      [
+        { party: 'democratic', sourceUrl: GREENLEE_DEM_URL, pages: grDemPages },
+        { party: 'republican', sourceUrl: GREENLEE_REP_URL, pages: grRepPages },
+      ],
+      DAY,
+    );
+    expect(grRes.kind).toBe('ok');
+    if (grRes.kind !== 'ok') return;
+    expect(grRes.counts.unread).toBe(0);
+    expect(grRes.counts.droppedContact).toBe(0);
+    expect(grRes.rows).toHaveLength(7);
+    expect(grRes.rows.map((r) => [r.party, r.seat, r.holder?.full, r.role])).toEqual([
+      ['democratic', '3: Clifton', 'B. Waddell Reyes', null],
+      ['democratic', '3: Clifton', 'Cassandra Lejoly', null],
+      ['democratic', '3: Clifton', 'Susan Breen', 'Chairman'],
+      ['republican', '5: York/Sheldon', 'Daniel Rees', null],
+      ['republican', '5: York/Sheldon', 'Mary Alyce Martinez-McCormick', null],
+      ['republican', '6: Duncan', 'Dale Sloan', null],
+      ['republican', '6: Duncan', 'Terri Sloan', null],
+    ]);
+    for (const row of [...lpRes.rows, ...grRes.rows]) {
+      expect(row.termStart).toBe(AZ_PRECINCT_TERM_START);
+      expect(row.termEnd).toBe(AZ_PRECINCT_TERM_END);
+      expect(rowCarriesContact(row)).toBe(false);
+    }
   });
 });

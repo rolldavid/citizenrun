@@ -787,12 +787,24 @@ describe('South Carolina statute pass, county', () => {
     ]) {
       expect(mergedEntry(key).term_start?.value, key).toEqual(jan2After);
     }
-    for (const key of [
-      'berkeley-county-supervisor',
-      'county-commission-placeholder',
-      'solicitor-circuit-13',
-    ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
-    }
+    expect(mergedEntry('berkeley-county-supervisor').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 1,
+      weekday: 'tue',
+      year_offset: 1,
+    });
+    expect(mergedEntry('berkeley-county-supervisor').term_start?.citation).toBe(
+      'S.C. Code 4-11-10',
+    );
+    expect(mergedEntry('solicitor-circuit-13').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 9,
+      weekday: 'wed',
+      year_offset: 1,
+    });
+    expect(mergedEntry('solicitor-circuit-13').term_start?.citation).toBe('S.C. Code 1-7-310');
+    expect(mergedEntry('county-commission-placeholder').term_start).toBeNull();
   });
 });

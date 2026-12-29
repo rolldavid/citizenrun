@@ -1,0 +1,1150 @@
+<?xml version="1.0"?>
+<!--Election result snapshot imported from Tabulation System
+-->
+<ElectionResult>
+    <Timestamp>6/1/2026 2:54:17 PM EDT</Timestamp>
+    <ElectionName>2026 General Primary Election</ElectionName>
+    <ElectionDate>5/19/2026</ElectionDate>
+    <Region>Pike</Region>
+    <VoterTurnout totalVoters="47005" ballotsCast="3540" voterTurnout="7.53">
+        <Precincts>
+            <Precinct name="BLOOMING GROVE TWP" totalVoters="3255" ballotsCast="373" voterTurnout="11.46" percentReporting="4" />
+            <Precinct name="DELAWARE TWP #1" totalVoters="2194" ballotsCast="175" voterTurnout="7.98" percentReporting="4" />
+            <Precinct name="DELAWARE TWP #2" totalVoters="2251" ballotsCast="170" voterTurnout="7.55" percentReporting="4" />
+            <Precinct name="DINGMAN TWP #1" totalVoters="3800" ballotsCast="389" voterTurnout="10.24" percentReporting="4" />
+            <Precinct name="DINGMAN TWP #2" totalVoters="3731" ballotsCast="317" voterTurnout="8.50" percentReporting="4" />
+            <Precinct name="GREENE TWP" totalVoters="2278" ballotsCast="181" voterTurnout="7.95" percentReporting="4" />
+            <Precinct name="LACKAWAXEN TWP #1" totalVoters="1865" ballotsCast="158" voterTurnout="8.47" percentReporting="4" />
+            <Precinct name="LACKAWAXEN TWP #2" totalVoters="1594" ballotsCast="133" voterTurnout="8.34" percentReporting="4" />
+            <Precinct name="LEHMAN TWP #1" totalVoters="2900" ballotsCast="274" voterTurnout="9.45" percentReporting="4" />
+            <Precinct name="LEHMAN TWP #2" totalVoters="3227" ballotsCast="338" voterTurnout="10.47" percentReporting="4" />
+            <Precinct name="MATAMORAS  BORO" totalVoters="1336" ballotsCast="132" voterTurnout="9.88" percentReporting="4" />
+            <Precinct name="MILFORD BORO" totalVoters="695" ballotsCast="116" voterTurnout="16.69" percentReporting="4" />
+            <Precinct name="MILFORD TWP" totalVoters="986" ballotsCast="104" voterTurnout="10.55" percentReporting="4" />
+            <Precinct name="PALMYRA TWP" totalVoters="2386" ballotsCast="240" voterTurnout="10.06" percentReporting="4" />
+            <Precinct name="PORTER TWP" totalVoters="340" ballotsCast="23" voterTurnout="6.76" percentReporting="4" />
+            <Precinct name="SHOHOLA TWP" totalVoters="1649" ballotsCast="179" voterTurnout="10.86" percentReporting="4" />
+            <Precinct name="WESTFALL TWP" totalVoters="2005" ballotsCast="238" voterTurnout="11.87" percentReporting="4" />
+        </Precincts>
+    </VoterTurnout>
+    <Contest key="13" text="D - MEMBER DEMOCRATIC STATE COMMITTEE" voteFor="1" isQuestion="false" precinctsReporting="17" precinctsReported="17">
+        <VoteType name="Undervotes" votes="147">
+            <Precinct name="BLOOMING GROVE TWP" votes="14" />
+            <Precinct name="DELAWARE TWP #1" votes="2" />
+            <Precinct name="DELAWARE TWP #2" votes="7" />
+            <Precinct name="DINGMAN TWP #1" votes="20" />
+            <Precinct name="DINGMAN TWP #2" votes="12" />
+            <Precinct name="GREENE TWP" votes="8" />
+            <Precinct name="LACKAWAXEN TWP #1" votes="4" />
+            <Precinct name="LACKAWAXEN TWP #2" votes="3" />
+            <Precinct name="LEHMAN TWP #1" votes="4" />
+            <Precinct name="LEHMAN TWP #2" votes="16" />
+            <Precinct name="MATAMORAS  BORO" votes="8" />
+            <Precinct name="MILFORD BORO" votes="6" />
+            <Precinct name="MILFORD TWP" votes="10" />
+            <Precinct name="PALMYRA TWP" votes="5" />
+            <Precinct name="PORTER TWP" votes="2" />
+            <Precinct name="SHOHOLA TWP" votes="12" />
+            <Precinct name="WESTFALL TWP" votes="14" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="0">
+            <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            <Precinct name="DELAWARE TWP #1" votes="0" />
+            <Precinct name="DELAWARE TWP #2" votes="0" />
+            <Precinct name="DINGMAN TWP #1" votes="0" />
+            <Precinct name="DINGMAN TWP #2" votes="0" />
+            <Precinct name="GREENE TWP" votes="0" />
+            <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+            <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+            <Precinct name="LEHMAN TWP #1" votes="0" />
+            <Precinct name="LEHMAN TWP #2" votes="0" />
+            <Precinct name="MATAMORAS  BORO" votes="0" />
+            <Precinct name="MILFORD BORO" votes="0" />
+            <Precinct name="MILFORD TWP" votes="0" />
+            <Precinct name="PALMYRA TWP" votes="0" />
+            <Precinct name="PORTER TWP" votes="0" />
+            <Precinct name="SHOHOLA TWP" votes="0" />
+            <Precinct name="WESTFALL TWP" votes="0" />
+        </VoteType>
+        <Choice key="15" text="P.J. Jahn" party="DEM" totalVotes="3373">
+            <VoteType name="Election Day" votes="1144">
+                <Precinct name="BLOOMING GROVE TWP" votes="93" />
+                <Precinct name="DELAWARE TWP #1" votes="73" />
+                <Precinct name="DELAWARE TWP #2" votes="51" />
+                <Precinct name="DINGMAN TWP #1" votes="93" />
+                <Precinct name="DINGMAN TWP #2" votes="96" />
+                <Precinct name="GREENE TWP" votes="68" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="61" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="43" />
+                <Precinct name="LEHMAN TWP #1" votes="85" />
+                <Precinct name="LEHMAN TWP #2" votes="146" />
+                <Precinct name="MATAMORAS  BORO" votes="59" />
+                <Precinct name="MILFORD BORO" votes="54" />
+                <Precinct name="MILFORD TWP" votes="42" />
+                <Precinct name="PALMYRA TWP" votes="57" />
+                <Precinct name="PORTER TWP" votes="7" />
+                <Precinct name="SHOHOLA TWP" votes="64" />
+                <Precinct name="WESTFALL TWP" votes="52" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="2224">
+                <Precinct name="BLOOMING GROVE TWP" votes="266" />
+                <Precinct name="DELAWARE TWP #1" votes="95" />
+                <Precinct name="DELAWARE TWP #2" votes="111" />
+                <Precinct name="DINGMAN TWP #1" votes="272" />
+                <Precinct name="DINGMAN TWP #2" votes="206" />
+                <Precinct name="GREENE TWP" votes="104" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="93" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="86" />
+                <Precinct name="LEHMAN TWP #1" votes="184" />
+                <Precinct name="LEHMAN TWP #2" votes="172" />
+                <Precinct name="MATAMORAS  BORO" votes="64" />
+                <Precinct name="MILFORD BORO" votes="56" />
+                <Precinct name="MILFORD TWP" votes="52" />
+                <Precinct name="PALMYRA TWP" votes="177" />
+                <Precinct name="PORTER TWP" votes="14" />
+                <Precinct name="SHOHOLA TWP" votes="102" />
+                <Precinct name="WESTFALL TWP" votes="170" />
+            </VoteType>
+            <VoteType name="Provisional" votes="5">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="2" />
+                <Precinct name="GREENE TWP" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="1" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="1" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="179" text="Write-In (Total)" party="DEM" totalVotes="20">
+            <VoteType name="Election Day" votes="17">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="5" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="4" />
+                <Precinct name="DINGMAN TWP #2" votes="1" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="3" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="3">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="1" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="1" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="0" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+<Contest key="15" text="R - COUNTY COMMITTEEPERSON AT LARGE" voteFor="5" isQuestion="false" precinctsReporting="17" precinctsReported="17">
+        <VoteType name="Undervotes" votes="6184">
+            <Precinct name="BLOOMING GROVE TWP" votes="602" />
+            <Precinct name="DELAWARE TWP #1" votes="277" />
+            <Precinct name="DELAWARE TWP #2" votes="269" />
+            <Precinct name="DINGMAN TWP #1" votes="561" />
+            <Precinct name="DINGMAN TWP #2" votes="512" />
+            <Precinct name="GREENE TWP" votes="673" />
+            <Precinct name="LACKAWAXEN TWP #1" votes="409" />
+            <Precinct name="LACKAWAXEN TWP #2" votes="489" />
+            <Precinct name="LEHMAN TWP #1" votes="262" />
+            <Precinct name="LEHMAN TWP #2" votes="269" />
+            <Precinct name="MATAMORAS  BORO" votes="199" />
+            <Precinct name="MILFORD BORO" votes="103" />
+            <Precinct name="MILFORD TWP" votes="146" />
+            <Precinct name="PALMYRA TWP" votes="622" />
+            <Precinct name="PORTER TWP" votes="101" />
+            <Precinct name="SHOHOLA TWP" votes="388" />
+            <Precinct name="WESTFALL TWP" votes="302" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="45">
+            <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            <Precinct name="DELAWARE TWP #1" votes="5" />
+            <Precinct name="DELAWARE TWP #2" votes="5" />
+            <Precinct name="DINGMAN TWP #1" votes="10" />
+            <Precinct name="DINGMAN TWP #2" votes="0" />
+            <Precinct name="GREENE TWP" votes="10" />
+            <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+            <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+            <Precinct name="LEHMAN TWP #1" votes="0" />
+            <Precinct name="LEHMAN TWP #2" votes="0" />
+            <Precinct name="MATAMORAS  BORO" votes="0" />
+            <Precinct name="MILFORD BORO" votes="0" />
+            <Precinct name="MILFORD TWP" votes="0" />
+            <Precinct name="PALMYRA TWP" votes="0" />
+            <Precinct name="PORTER TWP" votes="0" />
+            <Precinct name="SHOHOLA TWP" votes="10" />
+            <Precinct name="WESTFALL TWP" votes="5" />
+        </VoteType>
+        <Choice key="20" text="Ray Tonkin" party="REP" totalVotes="2941">
+            <VoteType name="Election Day" votes="2046">
+                <Precinct name="BLOOMING GROVE TWP" votes="163" />
+                <Precinct name="DELAWARE TWP #1" votes="68" />
+                <Precinct name="DELAWARE TWP #2" votes="104" />
+                <Precinct name="DINGMAN TWP #1" votes="191" />
+                <Precinct name="DINGMAN TWP #2" votes="156" />
+                <Precinct name="GREENE TWP" votes="226" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="137" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="153" />
+                <Precinct name="LEHMAN TWP #1" votes="65" />
+                <Precinct name="LEHMAN TWP #2" votes="52" />
+                <Precinct name="MATAMORAS  BORO" votes="105" />
+                <Precinct name="MILFORD BORO" votes="30" />
+                <Precinct name="MILFORD TWP" votes="94" />
+                <Precinct name="PALMYRA TWP" votes="212" />
+                <Precinct name="PORTER TWP" votes="30" />
+                <Precinct name="SHOHOLA TWP" votes="145" />
+                <Precinct name="WESTFALL TWP" votes="115" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="882">
+                <Precinct name="BLOOMING GROVE TWP" votes="101" />
+                <Precinct name="DELAWARE TWP #1" votes="32" />
+                <Precinct name="DELAWARE TWP #2" votes="32" />
+                <Precinct name="DINGMAN TWP #1" votes="119" />
+                <Precinct name="DINGMAN TWP #2" votes="48" />
+                <Precinct name="GREENE TWP" votes="76" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="53" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="56" />
+                <Precinct name="LEHMAN TWP #1" votes="44" />
+                <Precinct name="LEHMAN TWP #2" votes="24" />
+                <Precinct name="MATAMORAS  BORO" votes="7" />
+                <Precinct name="MILFORD BORO" votes="20" />
+                <Precinct name="MILFORD TWP" votes="19" />
+                <Precinct name="PALMYRA TWP" votes="138" />
+                <Precinct name="PORTER TWP" votes="10" />
+                <Precinct name="SHOHOLA TWP" votes="34" />
+                <Precinct name="WESTFALL TWP" votes="69" />
+            </VoteType>
+            <VoteType name="Provisional" votes="13">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="1" />
+                <Precinct name="DINGMAN TWP #2" votes="2" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="4" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="2" />
+            </VoteType>
+        </Choice>
+        <Choice key="21" text="Rick Apgar" party="REP" totalVotes="1919">
+            <VoteType name="Election Day" votes="1340">
+                <Precinct name="BLOOMING GROVE TWP" votes="118" />
+                <Precinct name="DELAWARE TWP #1" votes="111" />
+                <Precinct name="DELAWARE TWP #2" votes="107" />
+                <Precinct name="DINGMAN TWP #1" votes="204" />
+                <Precinct name="DINGMAN TWP #2" votes="182" />
+                <Precinct name="GREENE TWP" votes="76" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="70" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="66" />
+                <Precinct name="LEHMAN TWP #1" votes="43" />
+                <Precinct name="LEHMAN TWP #2" votes="53" />
+                <Precinct name="MATAMORAS  BORO" votes="30" />
+                <Precinct name="MILFORD BORO" votes="25" />
+                <Precinct name="MILFORD TWP" votes="37" />
+                <Precinct name="PALMYRA TWP" votes="67" />
+                <Precinct name="PORTER TWP" votes="23" />
+                <Precinct name="SHOHOLA TWP" votes="65" />
+                <Precinct name="WESTFALL TWP" votes="63" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="569">
+                <Precinct name="BLOOMING GROVE TWP" votes="58" />
+                <Precinct name="DELAWARE TWP #1" votes="35" />
+                <Precinct name="DELAWARE TWP #2" votes="33" />
+                <Precinct name="DINGMAN TWP #1" votes="98" />
+                <Precinct name="DINGMAN TWP #2" votes="83" />
+                <Precinct name="GREENE TWP" votes="31" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="14" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="22" />
+                <Precinct name="LEHMAN TWP #1" votes="41" />
+                <Precinct name="LEHMAN TWP #2" votes="35" />
+                <Precinct name="MATAMORAS  BORO" votes="3" />
+                <Precinct name="MILFORD BORO" votes="8" />
+                <Precinct name="MILFORD TWP" votes="2" />
+                <Precinct name="PALMYRA TWP" votes="37" />
+                <Precinct name="PORTER TWP" votes="13" />
+                <Precinct name="SHOHOLA TWP" votes="25" />
+                <Precinct name="WESTFALL TWP" votes="31" />
+            </VoteType>
+            <VoteType name="Provisional" votes="10">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="1" />
+                <Precinct name="GREENE TWP" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="2" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="2" />
+            </VoteType>
+        </Choice>
+        <Choice key="22" text="Thomas Foran" party="REP" totalVotes="1981">
+            <VoteType name="Election Day" votes="1407">
+                <Precinct name="BLOOMING GROVE TWP" votes="110" />
+                <Precinct name="DELAWARE TWP #1" votes="62" />
+                <Precinct name="DELAWARE TWP #2" votes="83" />
+                <Precinct name="DINGMAN TWP #1" votes="164" />
+                <Precinct name="DINGMAN TWP #2" votes="156" />
+                <Precinct name="GREENE TWP" votes="121" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="79" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="75" />
+                <Precinct name="LEHMAN TWP #1" votes="48" />
+                <Precinct name="LEHMAN TWP #2" votes="51" />
+                <Precinct name="MATAMORAS  BORO" votes="60" />
+                <Precinct name="MILFORD BORO" votes="18" />
+                <Precinct name="MILFORD TWP" votes="76" />
+                <Precinct name="PALMYRA TWP" votes="91" />
+                <Precinct name="PORTER TWP" votes="25" />
+                <Precinct name="SHOHOLA TWP" votes="95" />
+                <Precinct name="WESTFALL TWP" votes="93" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="566">
+                <Precinct name="BLOOMING GROVE TWP" votes="53" />
+                <Precinct name="DELAWARE TWP #1" votes="23" />
+                <Precinct name="DELAWARE TWP #2" votes="33" />
+                <Precinct name="DINGMAN TWP #1" votes="101" />
+                <Precinct name="DINGMAN TWP #2" votes="65" />
+                <Precinct name="GREENE TWP" votes="26" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="27" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="26" />
+                <Precinct name="LEHMAN TWP #1" votes="48" />
+                <Precinct name="LEHMAN TWP #2" votes="27" />
+                <Precinct name="MATAMORAS  BORO" votes="3" />
+                <Precinct name="MILFORD BORO" votes="15" />
+                <Precinct name="MILFORD TWP" votes="9" />
+                <Precinct name="PALMYRA TWP" votes="53" />
+                <Precinct name="PORTER TWP" votes="9" />
+                <Precinct name="SHOHOLA TWP" votes="14" />
+                <Precinct name="WESTFALL TWP" votes="34" />
+            </VoteType>
+            <VoteType name="Provisional" votes="8">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="2" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="2" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="23" text="Gail Sebring" party="REP" totalVotes="1808">
+            <VoteType name="Election Day" votes="1309">
+                <Precinct name="BLOOMING GROVE TWP" votes="97" />
+                <Precinct name="DELAWARE TWP #1" votes="48" />
+                <Precinct name="DELAWARE TWP #2" votes="53" />
+                <Precinct name="DINGMAN TWP #1" votes="134" />
+                <Precinct name="DINGMAN TWP #2" votes="91" />
+                <Precinct name="GREENE TWP" votes="112" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="75" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="69" />
+                <Precinct name="LEHMAN TWP #1" votes="39" />
+                <Precinct name="LEHMAN TWP #2" votes="31" />
+                <Precinct name="MATAMORAS  BORO" votes="99" />
+                <Precinct name="MILFORD BORO" votes="23" />
+                <Precinct name="MILFORD TWP" votes="79" />
+                <Precinct name="PALMYRA TWP" votes="99" />
+                <Precinct name="PORTER TWP" votes="19" />
+                <Precinct name="SHOHOLA TWP" votes="104" />
+                <Precinct name="WESTFALL TWP" votes="137" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="491">
+                <Precinct name="BLOOMING GROVE TWP" votes="46" />
+                <Precinct name="DELAWARE TWP #1" votes="21" />
+                <Precinct name="DELAWARE TWP #2" votes="23" />
+                <Precinct name="DINGMAN TWP #1" votes="76" />
+                <Precinct name="DINGMAN TWP #2" votes="32" />
+                <Precinct name="GREENE TWP" votes="37" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="13" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="23" />
+                <Precinct name="LEHMAN TWP #1" votes="28" />
+                <Precinct name="LEHMAN TWP #2" votes="10" />
+                <Precinct name="MATAMORAS  BORO" votes="15" />
+                <Precinct name="MILFORD BORO" votes="9" />
+                <Precinct name="MILFORD TWP" votes="11" />
+                <Precinct name="PALMYRA TWP" votes="48" />
+                <Precinct name="PORTER TWP" votes="4" />
+                <Precinct name="SHOHOLA TWP" votes="22" />
+                <Precinct name="WESTFALL TWP" votes="73" />
+            </VoteType>
+            <VoteType name="Provisional" votes="8">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="1" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="2" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="24" text="Chris Strong" party="REP" totalVotes="1699">
+            <VoteType name="Election Day" votes="1228">
+                <Precinct name="BLOOMING GROVE TWP" votes="113" />
+                <Precinct name="DELAWARE TWP #1" votes="28" />
+                <Precinct name="DELAWARE TWP #2" votes="43" />
+                <Precinct name="DINGMAN TWP #1" votes="114" />
+                <Precinct name="DINGMAN TWP #2" votes="60" />
+                <Precinct name="GREENE TWP" votes="172" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="92" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="106" />
+                <Precinct name="LEHMAN TWP #1" votes="23" />
+                <Precinct name="LEHMAN TWP #2" votes="23" />
+                <Precinct name="MATAMORAS  BORO" votes="40" />
+                <Precinct name="MILFORD BORO" votes="11" />
+                <Precinct name="MILFORD TWP" votes="49" />
+                <Precinct name="PALMYRA TWP" votes="202" />
+                <Precinct name="PORTER TWP" votes="11" />
+                <Precinct name="SHOHOLA TWP" votes="71" />
+                <Precinct name="WESTFALL TWP" votes="70" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="462">
+                <Precinct name="BLOOMING GROVE TWP" votes="54" />
+                <Precinct name="DELAWARE TWP #1" votes="8" />
+                <Precinct name="DELAWARE TWP #2" votes="11" />
+                <Precinct name="DINGMAN TWP #1" votes="24" />
+                <Precinct name="DINGMAN TWP #2" votes="16" />
+                <Precinct name="GREENE TWP" votes="61" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="44" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="43" />
+                <Precinct name="LEHMAN TWP #1" votes="15" />
+                <Precinct name="LEHMAN TWP #2" votes="12" />
+                <Precinct name="MATAMORAS  BORO" votes="1" />
+                <Precinct name="MILFORD BORO" votes="6" />
+                <Precinct name="MILFORD TWP" votes="5" />
+                <Precinct name="PALMYRA TWP" votes="129" />
+                <Precinct name="PORTER TWP" votes="4" />
+                <Precinct name="SHOHOLA TWP" votes="6" />
+                <Precinct name="WESTFALL TWP" votes="23" />
+            </VoteType>
+            <VoteType name="Provisional" votes="9">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="3" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="25" text="Gina Mancato" party="REP" totalVotes="2165">
+            <VoteType name="Election Day" votes="1434">
+                <Precinct name="BLOOMING GROVE TWP" votes="136" />
+                <Precinct name="DELAWARE TWP #1" votes="138" />
+                <Precinct name="DELAWARE TWP #2" votes="137" />
+                <Precinct name="DINGMAN TWP #1" votes="180" />
+                <Precinct name="DINGMAN TWP #2" votes="174" />
+                <Precinct name="GREENE TWP" votes="91" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="79" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="81" />
+                <Precinct name="LEHMAN TWP #1" votes="46" />
+                <Precinct name="LEHMAN TWP #2" votes="42" />
+                <Precinct name="MATAMORAS  BORO" votes="31" />
+                <Precinct name="MILFORD BORO" votes="25" />
+                <Precinct name="MILFORD TWP" votes="39" />
+                <Precinct name="PALMYRA TWP" votes="83" />
+                <Precinct name="PORTER TWP" votes="20" />
+                <Precinct name="SHOHOLA TWP" votes="68" />
+                <Precinct name="WESTFALL TWP" votes="64" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="719">
+                <Precinct name="BLOOMING GROVE TWP" votes="73" />
+                <Precinct name="DELAWARE TWP #1" votes="49" />
+                <Precinct name="DELAWARE TWP #2" votes="50" />
+                <Precinct name="DINGMAN TWP #1" votes="100" />
+                <Precinct name="DINGMAN TWP #2" votes="90" />
+                <Precinct name="GREENE TWP" votes="51" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="33" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="32" />
+                <Precinct name="LEHMAN TWP #1" votes="53" />
+                <Precinct name="LEHMAN TWP #2" votes="31" />
+                <Precinct name="MATAMORAS  BORO" votes="2" />
+                <Precinct name="MILFORD BORO" votes="8" />
+                <Precinct name="MILFORD TWP" votes="12" />
+                <Precinct name="PALMYRA TWP" votes="54" />
+                <Precinct name="PORTER TWP" votes="12" />
+                <Precinct name="SHOHOLA TWP" votes="30" />
+                <Precinct name="WESTFALL TWP" votes="39" />
+            </VoteType>
+            <VoteType name="Provisional" votes="12">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="2" />
+                <Precinct name="GREENE TWP" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="3" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="3" />
+            </VoteType>
+        </Choice>
+        <Choice key="26" text="Chris Brighton" party="REP" totalVotes="1514">
+            <VoteType name="Election Day" votes="1098">
+                <Precinct name="BLOOMING GROVE TWP" votes="81" />
+                <Precinct name="DELAWARE TWP #1" votes="45" />
+                <Precinct name="DELAWARE TWP #2" votes="47" />
+                <Precinct name="DINGMAN TWP #1" votes="100" />
+                <Precinct name="DINGMAN TWP #2" votes="71" />
+                <Precinct name="GREENE TWP" votes="100" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="63" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="46" />
+                <Precinct name="LEHMAN TWP #1" votes="20" />
+                <Precinct name="LEHMAN TWP #2" votes="23" />
+                <Precinct name="MATAMORAS  BORO" votes="99" />
+                <Precinct name="MILFORD BORO" votes="17" />
+                <Precinct name="MILFORD TWP" votes="70" />
+                <Precinct name="PALMYRA TWP" votes="83" />
+                <Precinct name="PORTER TWP" votes="7" />
+                <Precinct name="SHOHOLA TWP" votes="97" />
+                <Precinct name="WESTFALL TWP" votes="129" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="409">
+                <Precinct name="BLOOMING GROVE TWP" votes="26" />
+                <Precinct name="DELAWARE TWP #1" votes="19" />
+                <Precinct name="DELAWARE TWP #2" votes="18" />
+                <Precinct name="DINGMAN TWP #1" votes="63" />
+                <Precinct name="DINGMAN TWP #2" votes="24" />
+                <Precinct name="GREENE TWP" votes="25" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="14" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="26" />
+                <Precinct name="LEHMAN TWP #1" votes="17" />
+                <Precinct name="LEHMAN TWP #2" votes="6" />
+                <Precinct name="MATAMORAS  BORO" votes="11" />
+                <Precinct name="MILFORD BORO" votes="11" />
+                <Precinct name="MILFORD TWP" votes="18" />
+                <Precinct name="PALMYRA TWP" votes="36" />
+                <Precinct name="PORTER TWP" votes="4" />
+                <Precinct name="SHOHOLA TWP" votes="21" />
+                <Precinct name="WESTFALL TWP" votes="70" />
+            </VoteType>
+            <VoteType name="Provisional" votes="7">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="1" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="2" />
+            </VoteType>
+        </Choice>
+        <Choice key="27" text="Carl Will" party="REP" totalVotes="1856">
+            <VoteType name="Election Day" votes="1237">
+                <Precinct name="BLOOMING GROVE TWP" votes="101" />
+                <Precinct name="DELAWARE TWP #1" votes="103" />
+                <Precinct name="DELAWARE TWP #2" votes="91" />
+                <Precinct name="DINGMAN TWP #1" votes="175" />
+                <Precinct name="DINGMAN TWP #2" votes="166" />
+                <Precinct name="GREENE TWP" votes="70" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="76" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="48" />
+                <Precinct name="LEHMAN TWP #1" votes="17" />
+                <Precinct name="LEHMAN TWP #2" votes="44" />
+                <Precinct name="MATAMORAS  BORO" votes="26" />
+                <Precinct name="MILFORD BORO" votes="26" />
+                <Precinct name="MILFORD TWP" votes="62" />
+                <Precinct name="PALMYRA TWP" votes="60" />
+                <Precinct name="PORTER TWP" votes="17" />
+                <Precinct name="SHOHOLA TWP" votes="74" />
+                <Precinct name="WESTFALL TWP" votes="81" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="611">
+                <Precinct name="BLOOMING GROVE TWP" votes="49" />
+                <Precinct name="DELAWARE TWP #1" votes="36" />
+                <Precinct name="DELAWARE TWP #2" votes="27" />
+                <Precinct name="DINGMAN TWP #1" votes="106" />
+                <Precinct name="DINGMAN TWP #2" votes="71" />
+                <Precinct name="GREENE TWP" votes="29" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="18" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="30" />
+                <Precinct name="LEHMAN TWP #1" votes="34" />
+                <Precinct name="LEHMAN TWP #2" votes="24" />
+                <Precinct name="MATAMORAS  BORO" votes="7" />
+                <Precinct name="MILFORD BORO" votes="16" />
+                <Precinct name="MILFORD TWP" votes="13" />
+                <Precinct name="PALMYRA TWP" votes="49" />
+                <Precinct name="PORTER TWP" votes="8" />
+                <Precinct name="SHOHOLA TWP" votes="35" />
+                <Precinct name="WESTFALL TWP" votes="59" />
+            </VoteType>
+            <VoteType name="Provisional" votes="8">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="1" />
+                <Precinct name="DINGMAN TWP #2" votes="2" />
+                <Precinct name="GREENE TWP" votes="1" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="3" />
+            </VoteType>
+        </Choice>
+        <Choice key="28" text="Lisa McAteer" party="REP" totalVotes="2192">
+            <VoteType name="Election Day" votes="1474">
+                <Precinct name="BLOOMING GROVE TWP" votes="130" />
+                <Precinct name="DELAWARE TWP #1" votes="128" />
+                <Precinct name="DELAWARE TWP #2" votes="114" />
+                <Precinct name="DINGMAN TWP #1" votes="211" />
+                <Precinct name="DINGMAN TWP #2" votes="196" />
+                <Precinct name="GREENE TWP" votes="84" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="69" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="69" />
+                <Precinct name="LEHMAN TWP #1" votes="43" />
+                <Precinct name="LEHMAN TWP #2" votes="44" />
+                <Precinct name="MATAMORAS  BORO" votes="39" />
+                <Precinct name="MILFORD BORO" votes="36" />
+                <Precinct name="MILFORD TWP" votes="53" />
+                <Precinct name="PALMYRA TWP" votes="75" />
+                <Precinct name="PORTER TWP" votes="34" />
+                <Precinct name="SHOHOLA TWP" votes="78" />
+                <Precinct name="WESTFALL TWP" votes="71" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="705">
+                <Precinct name="BLOOMING GROVE TWP" votes="88" />
+                <Precinct name="DELAWARE TWP #1" votes="44" />
+                <Precinct name="DELAWARE TWP #2" votes="46" />
+                <Precinct name="DINGMAN TWP #1" votes="116" />
+                <Precinct name="DINGMAN TWP #2" votes="86" />
+                <Precinct name="GREENE TWP" votes="36" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="19" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="28" />
+                <Precinct name="LEHMAN TWP #1" votes="47" />
+                <Precinct name="LEHMAN TWP #2" votes="34" />
+                <Precinct name="MATAMORAS  BORO" votes="6" />
+                <Precinct name="MILFORD BORO" votes="8" />
+                <Precinct name="MILFORD TWP" votes="13" />
+                <Precinct name="PALMYRA TWP" votes="48" />
+                <Precinct name="PORTER TWP" votes="15" />
+                <Precinct name="SHOHOLA TWP" votes="30" />
+                <Precinct name="WESTFALL TWP" votes="41" />
+            </VoteType>
+            <VoteType name="Provisional" votes="13">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="1" />
+                <Precinct name="DINGMAN TWP #2" votes="2" />
+                <Precinct name="GREENE TWP" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="1" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="2" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="1" />
+                <Precinct name="WESTFALL TWP" votes="2" />
+            </VoteType>
+        </Choice>
+        <Choice key="29" text="Matthew Contreras" party="REP" totalVotes="2369">
+            <VoteType name="Election Day" votes="1598">
+                <Precinct name="BLOOMING GROVE TWP" votes="153" />
+                <Precinct name="DELAWARE TWP #1" votes="117" />
+                <Precinct name="DELAWARE TWP #2" votes="101" />
+                <Precinct name="DINGMAN TWP #1" votes="196" />
+                <Precinct name="DINGMAN TWP #2" votes="186" />
+                <Precinct name="GREENE TWP" votes="99" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="102" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="86" />
+                <Precinct name="LEHMAN TWP #1" votes="42" />
+                <Precinct name="LEHMAN TWP #2" votes="50" />
+                <Precinct name="MATAMORAS  BORO" votes="42" />
+                <Precinct name="MILFORD BORO" votes="35" />
+                <Precinct name="MILFORD TWP" votes="65" />
+                <Precinct name="PALMYRA TWP" votes="110" />
+                <Precinct name="PORTER TWP" votes="17" />
+                <Precinct name="SHOHOLA TWP" votes="100" />
+                <Precinct name="WESTFALL TWP" votes="97" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="761">
+                <Precinct name="BLOOMING GROVE TWP" votes="84" />
+                <Precinct name="DELAWARE TWP #1" votes="37" />
+                <Precinct name="DELAWARE TWP #2" votes="28" />
+                <Precinct name="DINGMAN TWP #1" votes="113" />
+                <Precinct name="DINGMAN TWP #2" votes="83" />
+                <Precinct name="GREENE TWP" votes="41" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="34" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="36" />
+                <Precinct name="LEHMAN TWP #1" votes="40" />
+                <Precinct name="LEHMAN TWP #2" votes="38" />
+                <Precinct name="MATAMORAS  BORO" votes="11" />
+                <Precinct name="MILFORD BORO" votes="20" />
+                <Precinct name="MILFORD TWP" votes="13" />
+                <Precinct name="PALMYRA TWP" votes="54" />
+                <Precinct name="PORTER TWP" votes="11" />
+                <Precinct name="SHOHOLA TWP" votes="45" />
+                <Precinct name="WESTFALL TWP" votes="73" />
+            </VoteType>
+            <VoteType name="Provisional" votes="10">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="4" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="1" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="3" />
+            </VoteType>
+        </Choice>
+        <Choice key="162" text="Write-In (Total)" party="REP" totalVotes="77">
+            <VoteType name="Election Day" votes="65">
+                <Precinct name="BLOOMING GROVE TWP" votes="3" />
+                <Precinct name="DELAWARE TWP #1" votes="15" />
+                <Precinct name="DELAWARE TWP #2" votes="3" />
+                <Precinct name="DINGMAN TWP #1" votes="6" />
+                <Precinct name="DINGMAN TWP #2" votes="3" />
+                <Precinct name="GREENE TWP" votes="10" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="2" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="4" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="5" />
+                <Precinct name="PORTER TWP" votes="1" />
+                <Precinct name="SHOHOLA TWP" votes="8" />
+                <Precinct name="WESTFALL TWP" votes="5" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="12">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+                <Precinct name="DELAWARE TWP #1" votes="1" />
+                <Precinct name="DELAWARE TWP #2" votes="2" />
+                <Precinct name="DINGMAN TWP #1" votes="2" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="3" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="2" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="1" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+                <Precinct name="DINGMAN TWP #1" votes="0" />
+                <Precinct name="DINGMAN TWP #2" votes="0" />
+                <Precinct name="GREENE TWP" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #1" votes="0" />
+                <Precinct name="LACKAWAXEN TWP #2" votes="0" />
+                <Precinct name="LEHMAN TWP #1" votes="0" />
+                <Precinct name="LEHMAN TWP #2" votes="0" />
+                <Precinct name="MATAMORAS  BORO" votes="0" />
+                <Precinct name="MILFORD BORO" votes="0" />
+                <Precinct name="MILFORD TWP" votes="0" />
+                <Precinct name="PALMYRA TWP" votes="0" />
+                <Precinct name="PORTER TWP" votes="0" />
+                <Precinct name="SHOHOLA TWP" votes="0" />
+                <Precinct name="WESTFALL TWP" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+<Contest key="16" text="D - BLOOMING GROVE TWP COMMITTEEPERSON" voteFor="6" isQuestion="false" precinctsReporting="1" precinctsReported="1">
+        <VoteType name="Undervotes" votes="345">
+            <Precinct name="BLOOMING GROVE TWP" votes="345" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="6">
+            <Precinct name="BLOOMING GROVE TWP" votes="6" />
+        </VoteType>
+        <Choice key="30" text="Robert E. Gemmel - Male" party="DEM" totalVotes="318">
+            <VoteType name="Election Day" votes="83">
+                <Precinct name="BLOOMING GROVE TWP" votes="83" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="235">
+                <Precinct name="BLOOMING GROVE TWP" votes="235" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="31" text="Roberta Skibber - Female" party="DEM" totalVotes="322">
+            <VoteType name="Election Day" votes="81">
+                <Precinct name="BLOOMING GROVE TWP" votes="81" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="241">
+                <Precinct name="BLOOMING GROVE TWP" votes="241" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="32" text="Sally K. Schwartz - Female" party="DEM" totalVotes="326">
+            <VoteType name="Election Day" votes="81">
+                <Precinct name="BLOOMING GROVE TWP" votes="81" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="245">
+                <Precinct name="BLOOMING GROVE TWP" votes="245" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="33" text="Ronni Terr - Female" party="DEM" totalVotes="305">
+            <VoteType name="Election Day" votes="76">
+                <Precinct name="BLOOMING GROVE TWP" votes="76" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="229">
+                <Precinct name="BLOOMING GROVE TWP" votes="229" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="34" text="Paul E. Bloomberg - Male" party="DEM" totalVotes="310">
+            <VoteType name="Election Day" votes="81">
+                <Precinct name="BLOOMING GROVE TWP" votes="81" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="229">
+                <Precinct name="BLOOMING GROVE TWP" votes="229" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="35" text="Cheryl Ward-Simons - Female" party="DEM" totalVotes="305">
+            <VoteType name="Election Day" votes="78">
+                <Precinct name="BLOOMING GROVE TWP" votes="78" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="227">
+                <Precinct name="BLOOMING GROVE TWP" votes="227" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="191" text="Write-In (Total)" party="DEM" totalVotes="1">
+            <VoteType name="Election Day" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="1">
+                <Precinct name="BLOOMING GROVE TWP" votes="1" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="BLOOMING GROVE TWP" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+<Contest key="18" text="D - DELAWARE TWP 1 COMMITTEEPERSON" voteFor="6" isQuestion="false" precinctsReporting="1" precinctsReported="1">
+        <VoteType name="Undervotes" votes="806">
+            <Precinct name="DELAWARE TWP #1" votes="806" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="0">
+            <Precinct name="DELAWARE TWP #1" votes="0" />
+        </VoteType>
+        <Choice key="46" text="Carole J. Shipman - Female" party="DEM" totalVotes="163">
+            <VoteType name="Election Day" votes="70">
+                <Precinct name="DELAWARE TWP #1" votes="70" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="93">
+                <Precinct name="DELAWARE TWP #1" votes="93" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="185" text="Write-In (Total)" party="DEM" totalVotes="81">
+            <VoteType name="Election Day" votes="68">
+                <Precinct name="DELAWARE TWP #1" votes="68" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="13">
+                <Precinct name="DELAWARE TWP #1" votes="13" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="193" text="Barbara Lee" party="DEM" totalVotes="26">
+            <VoteType name="Election Day" votes="22">
+                <Precinct name="DELAWARE TWP #1" votes="22" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="4">
+                <Precinct name="DELAWARE TWP #1" votes="4" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="194" text="Dominica DeMario" party="DEM" totalVotes="26">
+            <VoteType name="Election Day" votes="22">
+                <Precinct name="DELAWARE TWP #1" votes="22" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="4">
+                <Precinct name="DELAWARE TWP #1" votes="4" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+<Contest key="20" text="R - DELAWARE TWP COMMITTEEPERSON" voteFor="5" isQuestion="false" precinctsReporting="2" precinctsReported="2">
+        <VoteType name="Undervotes" votes="924">
+            <Precinct name="DELAWARE TWP #1" votes="480" />
+            <Precinct name="DELAWARE TWP #2" votes="444" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="10">
+            <Precinct name="DELAWARE TWP #1" votes="5" />
+            <Precinct name="DELAWARE TWP #2" votes="5" />
+        </VoteType>
+        <Choice key="49" text="Edward Hammond" party="REP" totalVotes="314">
+            <VoteType name="Election Day" votes="237">
+                <Precinct name="DELAWARE TWP #1" votes="126" />
+                <Precinct name="DELAWARE TWP #2" votes="111" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="76">
+                <Precinct name="DELAWARE TWP #1" votes="37" />
+                <Precinct name="DELAWARE TWP #2" votes="39" />
+            </VoteType>
+            <VoteType name="Provisional" votes="1">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="50" text="Gina Mancato" party="REP" totalVotes="361">
+            <VoteType name="Election Day" votes="278">
+                <Precinct name="DELAWARE TWP #1" votes="136" />
+                <Precinct name="DELAWARE TWP #2" votes="142" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="82">
+                <Precinct name="DELAWARE TWP #1" votes="44" />
+                <Precinct name="DELAWARE TWP #2" votes="38" />
+            </VoteType>
+            <VoteType name="Provisional" votes="1">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="51" text="Debbie Schueler" party="REP" totalVotes="264">
+            <VoteType name="Election Day" votes="195">
+                <Precinct name="DELAWARE TWP #1" votes="102" />
+                <Precinct name="DELAWARE TWP #2" votes="93" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="68">
+                <Precinct name="DELAWARE TWP #1" votes="32" />
+                <Precinct name="DELAWARE TWP #2" votes="36" />
+            </VoteType>
+            <VoteType name="Provisional" votes="1">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="52" text="Mike Bukaj" party="REP" totalVotes="175">
+            <VoteType name="Election Day" votes="130">
+                <Precinct name="DELAWARE TWP #1" votes="61" />
+                <Precinct name="DELAWARE TWP #2" votes="69" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="45">
+                <Precinct name="DELAWARE TWP #1" votes="23" />
+                <Precinct name="DELAWARE TWP #2" votes="22" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="53" text="Dawn Bukaj" party="REP" totalVotes="208">
+            <VoteType name="Election Day" votes="151">
+                <Precinct name="DELAWARE TWP #1" votes="76" />
+                <Precinct name="DELAWARE TWP #2" votes="75" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="57">
+                <Precinct name="DELAWARE TWP #1" votes="30" />
+                <Precinct name="DELAWARE TWP #2" votes="27" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="54" text="Harold Schueler" party="REP" totalVotes="247">
+            <VoteType name="Election Day" votes="188">
+                <Precinct name="DELAWARE TWP #1" votes="93" />
+                <Precinct name="DELAWARE TWP #2" votes="95" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="58">
+                <Precinct name="DELAWARE TWP #1" votes="30" />
+                <Precinct name="DELAWARE TWP #2" votes="28" />
+            </VoteType>
+            <VoteType name="Provisional" votes="1">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="1" />
+            </VoteType>
+        </Choice>
+        <Choice key="55" text="Aaron Feingold" party="REP" totalVotes="165">
+            <VoteType name="Election Day" votes="121">
+                <Precinct name="DELAWARE TWP #1" votes="54" />
+                <Precinct name="DELAWARE TWP #2" votes="67" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="44">
+                <Precinct name="DELAWARE TWP #1" votes="21" />
+                <Precinct name="DELAWARE TWP #2" votes="23" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="56" text="Dennis Lee" party="REP" totalVotes="227">
+            <VoteType name="Election Day" votes="172">
+                <Precinct name="DELAWARE TWP #1" votes="70" />
+                <Precinct name="DELAWARE TWP #2" votes="102" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="55">
+                <Precinct name="DELAWARE TWP #1" votes="20" />
+                <Precinct name="DELAWARE TWP #2" votes="35" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="183" text="Write-In (Total)" party="REP" totalVotes="20">
+            <VoteType name="Election Day" votes="15">
+                <Precinct name="DELAWARE TWP #1" votes="9" />
+                <Precinct name="DELAWARE TWP #2" votes="6" />
+            </VoteType>
+            <VoteType name="Mail-in" votes="5">
+                <Precinct name="DELAWARE TWP #1" votes="1" />
+                <Precinct name="DELAWARE TWP #2" votes="4" />
+            </VoteType>
+            <VoteType name="Provisional" votes="0">
+                <Precinct name="DELAWARE TWP #1" votes="0" />
+                <Precinct name="DELAWARE TWP #2" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+</ElectionResult>

@@ -436,14 +436,22 @@ describe('ai-submit --urgent', () => {
     });
     expect(bucket.keys()).toContain(bucketKeys.aiLedgerStopped(ledgerMonth(FIXTURE_NOW)));
     expect((await readQueue(bucket)).map(queueKey)).toContain(queueKey(notice));
-    // The stopped month holds the daily run too: one ledger, one stop.
+    // The stopped month holds the daily run too at the same budget: one ledger, one stop.
     const { log, lines } = captureLogger();
-    const daily = fixtureContext(bucket, { log, runId: 'daily-1' });
+    const daily = withEnv(fixtureContext(bucket, { log, runId: 'daily-1' }), {
+      AI_BUDGET_USD: 0.000001,
+    });
     expect(await command('ai-submit', ai).run(daily, parseArgs(['ai-submit']), null)).toBe(0);
     expect(ai.batches).toEqual([]);
     expect(lines.find((line) => line.parsed.event === 'ai_submit.stopped')?.parsed).toMatchObject({
       reason: 'share_exhausted',
     });
+    // Raising the monthly limit clears the stale share_exhausted stop file and resumes cleanly.
+    const raised = fixtureContext(bucket, { log, runId: 'daily-2' });
+    ai.script(customIdFor(notice), { kind: 'findings', findings: [] });
+    expect(await command('ai-submit', ai).run(raised, urgentArgs(), null)).toBe(0);
+    expect(await readStopped(bucket, ledgerMonth(FIXTURE_NOW))).toBeNull();
+    expect(ai.batches).toHaveLength(1);
   });
 
   it("an entry the crawl queued is urgent when the crawl's units file puts its text on a notice page", async () => {
@@ -535,6 +543,60 @@ describe('ai-submit --urgent', () => {
       }),
     ]);
     expect(calls).toEqual([]);
+  });
+
+  it('ai-submit --hourly submits urgent notices and deferred escalated pages, and refuses invalid combinations', async () => {
+    const hourlyArgs = (extra: readonly string[] = []) => {
+      const args = parseArgs(['ai-submit', ...extra]);
+      return { ...args, flags: new Map([...args.flags, ['hourly', '']]) };
+    };
+    const submit = command('ai-submit', new FakeAi());
+    const ctx = fixtureContext(createMemoryBucket());
+    expect(await submit.run(ctx, hourlyArgs(['--kind', 'label']), null)).toBe(2);
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--hourly=yes']), null)).toBe(2);
+    expect(
+      await submit.run(
+        ctx,
+        {
+          ...parseArgs(['ai-submit']),
+          flags: new Map([
+            ['urgent', ''],
+            ['hourly', ''],
+          ]),
+        },
+        null,
+      ),
+    ).toBe(2);
+
+    const bucket = createMemoryBucket();
+    const notice = await storedEntry(bucket, 'Notice of election: candidates file by today.', {
+      urgency_days: 0,
+      page_kind: 'notice',
+    });
+    const escalated = await storedEntry(bucket, 'Council Member: Jane Sample, District 1', {
+      urgency_days: 10,
+      page_kind: 'roster',
+      escalate: 'empty_roster',
+    });
+    const clean = await storedEntry(bucket, 'Board meets on the first Monday.', {
+      urgency_days: 10,
+      page_kind: 'site',
+    });
+    await writeQueue(bucket, [notice, escalated, clean]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    for (const entry of [notice, escalated, clean]) {
+      ai.script(customIdFor(entry), { kind: 'findings', findings: [] });
+    }
+    const exit = await command('ai-submit', ai).run(
+      fixtureContext(bucket, { runId: 'hourly-1' }),
+      hourlyArgs(),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(ai.batches.flatMap((b) => b.customIds).sort()).toEqual(
+      [customIdFor(notice), customIdFor(escalated)].sort(),
+    );
+    expect((await readQueue(bucket)).map(queueKey)).toEqual([queueKey(clean)]);
   });
 });
 

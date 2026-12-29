@@ -1,7 +1,7 @@
 import { users } from '@citizenrun/db';
 import { ApiError, territoryAt } from '@citizenrun/shared';
 import type { SetLocationBody, Territory } from '@citizenrun/shared';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { flagsOf } from '../../deps.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
@@ -11,6 +11,7 @@ import { coveredStatesOf } from '../geo/covered-states.ts';
 import { advanceOnboarding } from './onboarding.ts';
 import { resolveDistricts } from './resolve-districts.ts';
 import type { ResolvedDistrict } from './resolve-districts.ts';
+import { feedRevisionAfter, replaceDistricts } from './user-districts.ts';
 
 // A bare ZIP or ZIP+4 asks for a street address (E-ME-13 step 2).
 const BARE_ZIP = /^[0-9]{5}(-[0-9]{4})?$/;
@@ -127,24 +128,13 @@ export async function setLocation(
 
   // Step 6.
   await deps.db.transaction(async (tx) => {
-    // The user's row is locked first, so a second update sent at the same time waits for this one
-    // and then replaces its districts instead of adding to them.
-    // index: users_pkey
-    await tx.execute(sql`select 1 from users where id = ${viewer.userId} for update`);
-    // index: user_districts_pkey
-    await tx.execute(sql`delete from user_districts where user_id = ${viewer.userId}`);
-    if (districtIds.length > 0) {
-      await tx.execute(
-        sql`insert into user_districts (user_id, district_id, created_at)
-            select ${viewer.userId}::uuid, unnest(${sql.param(districtIds)}::uuid[]), ${now}::timestamptz
-            on conflict do nothing`,
-      );
-    }
+    const changed = await replaceDistricts(tx, { userId: viewer.userId, districtIds, now });
     await tx
       .update(users)
       .set({
         locationPrecision: outcome === 'matched' ? located.precision : null,
         districtsStaleAt: null,
+        feedRevision: feedRevisionAfter(changed),
       })
       .where(eq(users.id, viewer.userId));
     // A user at another step keeps it; the districts are still stored (L-onboarding).

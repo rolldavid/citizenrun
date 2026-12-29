@@ -20,6 +20,7 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { calendarFake } from '@/test/platform/calendar';
@@ -336,6 +337,62 @@ describe('three offices already', () => {
   });
 });
 
+describe('answered in the next session', () => {
+  const fourth = runOf(4, 'County Assessor');
+
+  function held(reply: StubReply): { reply: StubReply; answer: () => void } {
+    let answer = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    return {
+      reply: { kind: 'held', ready, reply },
+      answer: () => {
+        answer();
+      },
+    };
+  }
+
+  /** The person logs out, and signs in again at once: who is here looks the same as before. */
+  async function signInAgain(): Promise<void> {
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+  }
+
+  it.each([
+    ['a swap', THREE, OVER, () => json(201, DETAIL)],
+    ['a drop', [...THREE, fourth], fourth, (): StubReply => ({ kind: 'empty', status: 204 })],
+  ])(
+    '%s: the dates of the ended run leave the phone, and nothing else is done',
+    async (_name, open, chosen, done) => {
+      const client = queryClient.get();
+      const officeKey = getGetOfficeQueryKey(chosen.office.slug);
+      mine = open;
+      const late = held(done());
+      runReply = () => late.reply;
+      more = [{ method: 'DELETE', path: `/v1/declarations/${chosen.id}`, reply: () => late.reply }];
+      useRoutes();
+      mount();
+      await pressRun();
+      await press(rowOf(chosen));
+      await press('run.question-yes');
+      await signInAgain();
+      client.setQueryData(officeKey, chosen.office);
+      late.answer();
+      await pass(motion.duration.sheet);
+      expect(calendarFake.calls).toEqual([
+        { op: 'removeDeclarationEvents', declarationId: chosen.id },
+      ]);
+      expect(client.getQueryData(officeKey)).toEqual(chosen.office);
+      expect(client.getQueryState(officeKey)?.isInvalidated).toBe(false);
+      expect(screen.queryByTestId('run.celebration')).toBeNull();
+      expect(sheet()).toBeNull();
+      expect(onRan).not.toHaveBeenCalled();
+      expect(routerCalls).toEqual([]);
+    },
+  );
+});
+
 describe('where the runs are not known at the press', () => {
   it("the question opens, and the server's refusal turns it into the choice", async () => {
     mineReply = () => ({ kind: 'hang' });
@@ -413,6 +470,33 @@ describe('around the limit', () => {
     await press(rowOf(OVER));
     await press('run.question-yes');
     expect(sent('POST', RUN_PATH).map((request) => request.body)).toEqual([{ insteadOf: OVER.id }]);
+  });
+
+  it.each([
+    ['a swap', THREE],
+    ['a drop alone', [...THREE, runOf(4, 'County Assessor')]],
+  ])('the dates of %s go although the session ended meanwhile', async (_name, open) => {
+    mine = open;
+    const leave = (reply: StubReply): StubReply => {
+      setSessionPresence('absent');
+      return reply;
+    };
+    runReply = () => leave(json(201, DETAIL));
+    more = [
+      {
+        method: 'DELETE',
+        path: `/v1/declarations/${LATER.id}`,
+        reply: () => leave({ kind: 'empty', status: 204 }),
+      },
+    ];
+    useRoutes();
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: LATER.id },
+    ]);
   });
 
   it('reads the runs once for presses close together, and again after they changed', async () => {

@@ -1,12 +1,12 @@
-import { formsForDeclaration } from '@citizenrun/db';
+import { formsForDeclaration, officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { addDays, runPlanTemplate, TRAINING_LINKS } from '@citizenrun/rules';
 import {
   assertNever,
-  daysUntil,
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  filingWindowState,
   GENERIC_ANCHOR_FALLBACK,
   genericRunPlanTemplate,
   localDateTimeIn,
@@ -155,7 +155,7 @@ async function loadRunPlanOffice(
     sql`select o.id, o.state::text as state, o.office_type_id, o.partisan, o.signatures_required,
                o.filing_fee_cents, o.where_to_file, o.field_meta, o.eligibility, o.effort,
                o.votes_to_win, o.votes_low, o.votes_high, o.votes_estimated, o.decided_in,
-               j.timezone, j.ended_on::text as government_ends_on,
+               ${officeZoneSql('j')} as timezone, j.ended_on::text as government_ends_on,
                j.field_meta -> 'ended_on' as government_ends_meta,
                array(select to_jsonb(e) from (${electionOfficeRowsSql({ officeId, now })}) e) as election_office
         from offices o
@@ -484,7 +484,12 @@ export function assembleRunPlan(
         ...base,
         deadline,
         deadlineSource: { field, meta: anchored.meta },
-        passed: daysUntil(deadline.date, zone, now) < 0,
+        // With its closing hour, by the rule of the phase (L-filing-window-state).
+        passed:
+          filingWindowState(
+            { opensOn: null, closesOn: deadline.date, closesTime: deadline.time, zone },
+            now,
+          ).state === 'closed',
       };
     });
 
@@ -494,7 +499,13 @@ export function assembleRunPlan(
     phase = 'no_election';
   } else if (track !== null) {
     phase = filingStatusFor(
-      { opensOn: track.opensOn, closesOn: track.closesOn, closesTime: track.closesTime, zone },
+      {
+        opensOn: track.opensOn,
+        openingBasis: track.openingBasis,
+        closesOn: track.closesOn,
+        closesTime: track.closesTime,
+        zone,
+      },
       now,
     );
   } else {

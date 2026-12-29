@@ -5,6 +5,7 @@ import * as Print from 'expo-print';
 import * as SecureStore from 'expo-secure-store';
 import * as Sharing from 'expo-sharing';
 
+import { holdSession, sessionOwner } from '@/lib/session-generation';
 import { PlatformError } from '@/platform/shared';
 
 import { toHex } from './digest';
@@ -17,6 +18,7 @@ import {
   encodeRemembered,
   rememberChunkKey,
 } from './remember-codec';
+import type { RememberedDetails } from './remember-codec';
 import type {
   FillableForm,
   FormFillValues,
@@ -35,6 +37,9 @@ const SECURE_OPTIONS: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
 const CACHE_FOLDER = 'pdf';
+// An empty file in the document directory that stands while the stored details are being changed, and on when they
+// could not all be removed: until it is gone nothing of them is read.
+const UNFINISHED_MARKER = 'pdf-details-unfinished-v1';
 const COUNT_PATTERN = /^\d{1,3}$/;
 /** expo-print's rejection when the print window closes without printing (iOS). */
 const PRINT_DISMISSED = 'ERR_PRINT_INCOMPLETE';
@@ -68,22 +73,45 @@ function cacheFile(...parts: string[]): CacheFile {
   return file as CacheFile;
 }
 
-const documents = new Map<string, { directory: CacheDirectory; file: CacheFile }>();
+/** The members of expo-file-system's File the marker uses (SDK 58). */
+type MarkerFile = {
+  readonly exists: boolean;
+  create(): void;
+  delete(): void;
+};
+
+function markerFile(): MarkerFile {
+  const file: unknown = new File(Paths.document, UNFINISHED_MARKER);
+  return file as MarkerFile;
+}
+
+type HeldDocument = {
+  directory: CacheDirectory;
+  file: CacheFile;
+  /** How many print and share windows read the file now. */
+  uses: number;
+  isDiscarded: boolean;
+};
+
+const documents = new Map<string, HeldDocument>();
 let leftoversCleared = false;
 
-/** A filled form an ended process left behind holds a legal name and address: removed before the first write. */
+/**
+ * A filled form an ended process left behind holds a legal name and address: removed at the start, and before the
+ * first write when that failed. A document of this process is never among them.
+ */
 function clearLeftovers(): void {
-  if (leftoversCleared) {
+  if (leftoversCleared || documents.size > 0) {
     return;
   }
-  leftoversCleared = true;
   try {
     const root = cacheDirectory(CACHE_FOLDER);
     if (root.exists) {
       root.delete();
     }
+    leftoversCleared = true;
   } catch {
-    // dropped: the next process tries again
+    // dropped: the next write and the next process try again
   }
 }
 
@@ -97,8 +125,15 @@ function removeDirectory(directory: CacheDirectory): void {
   }
 }
 
-async function writeDocument(title: string, filled: Uint8Array): Promise<PdfFillOutcome> {
+async function writeDocument(
+  title: string,
+  filled: Uint8Array,
+  isSameSession: () => boolean,
+): Promise<PdfFillOutcome> {
   clearLeftovers();
+  if (!isSameSession()) {
+    return WRITE_FAILED;
+  }
   const id = newId();
   const fileName = pdfFileName(title);
   let directory: CacheDirectory | null = null;
@@ -107,7 +142,11 @@ async function writeDocument(title: string, filled: Uint8Array): Promise<PdfFill
     directory.create({ intermediates: true });
     const file = cacheFile(CACHE_FOLDER, id, fileName);
     await file.write(filled);
-    documents.set(id, { directory, file });
+    if (!isSameSession()) {
+      removeDirectory(directory);
+      return WRITE_FAILED;
+    }
+    documents.set(id, { directory, file, uses: 0, isDiscarded: false });
     return {
       kind: 'filled',
       document: { id, fileName: file.name, byteLength: filled.byteLength },
@@ -137,6 +176,8 @@ async function fill(
   values: FormFillValues,
   opts: { copies: number; packetNotice: string },
 ): Promise<PdfFillOutcome> {
+  // What one person typed is written for nobody else.
+  const isSameSession = holdSession();
   try {
     const bytes = await download(form.file.url);
     if (bytes === null) {
@@ -158,7 +199,7 @@ async function fill(
       case 'failed':
         return FILL_FAILED;
       case 'filled':
-        return await writeDocument(form.title, result.bytes);
+        return await writeDocument(form.title, result.bytes, isSameSession);
     }
   } catch {
     return FILL_FAILED;
@@ -178,27 +219,20 @@ async function print(uri: string): Promise<PdfOutputOutcome> {
   }
 }
 
-async function output(
-  document: PdfDocumentHandle,
-  action: PdfOutputAction,
-): Promise<PdfOutputOutcome> {
-  const entry = documents.get(document.id);
-  if (entry === undefined) {
-    return 'failed';
-  }
+async function show(file: CacheFile, action: PdfOutputAction): Promise<PdfOutputOutcome> {
   try {
     switch (action) {
       case 'preview':
-        await entry.file.preview();
+        await file.preview();
         return 'done';
       case 'share':
-        await Sharing.shareAsync(entry.file.uri, {
+        await Sharing.shareAsync(file.uri, {
           mimeType: 'application/pdf',
           UTI: 'com.adobe.pdf',
         });
         return 'done';
       case 'print':
-        return await print(entry.file.uri);
+        return await print(file.uri);
       case 'download':
         return 'unsupported';
     }
@@ -207,52 +241,194 @@ async function output(
   }
 }
 
-function discard(document: PdfDocumentHandle): void {
+async function output(
+  document: PdfDocumentHandle,
+  action: PdfOutputAction,
+): Promise<PdfOutputOutcome> {
   const entry = documents.get(document.id);
+  if (entry === undefined || entry.isDiscarded) {
+    return 'failed';
+  }
+  entry.uses += 1;
+  const outcome = await show(entry.file, action);
+  entry.uses -= 1;
+  // Discarded while it was being printed or shared: it goes now.
+  if (documents.get(document.id)?.isDiscarded === true) discardById(document.id);
+  return outcome;
+}
+
+/** Removes the document, or marks it for the end of the printing or sharing that still reads its file. */
+function discardById(id: string): void {
+  const entry = documents.get(id);
   if (entry === undefined) {
     return;
   }
-  documents.delete(document.id);
+  entry.isDiscarded = true;
+  if (entry.uses > 0) {
+    return;
+  }
+  documents.delete(id);
   removeDirectory(entry.directory);
 }
 
-async function forgetRemembered(): Promise<void> {
-  // the count first, so a half-removed set is never read as whole
-  const keys = [REMEMBER_COUNT_KEY];
-  for (let index = 0; index < REMEMBER_MAX_CHUNKS; index += 1) {
-    keys.push(rememberChunkKey(index));
+function discard(document: PdfDocumentHandle): void {
+  discardById(document.id);
+}
+
+function discardAll(): void {
+  for (const id of [...documents.keys()]) discardById(id);
+}
+
+// The stored details have one user at a time, and each forget makes what was asked before it stale.
+let detailsWork: Promise<unknown> = Promise.resolve();
+let forgets = 0;
+/** True when the marker could not say so: something of the details may be left. */
+let isUnfinished = false;
+
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const done = detailsWork.then(work);
+  detailsWork = done.catch(() => undefined);
+  return done;
+}
+
+/** Holds on to this moment; false once the details are to be forgotten or the session is another. */
+function holdDetails(): () => boolean {
+  const own = forgets;
+  const isSameSession = holdSession();
+  return () => own === forgets && isSameSession();
+}
+
+function isMarkedUnfinished(): boolean {
+  try {
+    return isUnfinished || markerFile().exists;
+  } catch {
+    return true;
   }
+}
+
+/** Answers whether the mark is on the device, where the next process finds it. */
+function markUnfinished(): boolean {
+  isUnfinished = true;
+  try {
+    const marker = markerFile();
+    if (!marker.exists) marker.create();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function markFinished(): void {
+  try {
+    const marker = markerFile();
+    if (marker.exists) marker.delete();
+    isUnfinished = false;
+  } catch {
+    // dropped: the next call removes the details once more, and the mark with them
+  }
+}
+
+/** Deletes the keys and answers whether all are gone. */
+async function deleteKeys(keys: readonly string[]): Promise<boolean> {
+  let isGone = true;
   for (const key of keys) {
     try {
       await SecureStore.deleteItemAsync(key, SECURE_OPTIONS);
     } catch {
-      // dropped: every other key is still removed
+      isGone = false; // every other key is still removed
     }
   }
+  return isGone;
+}
+
+function chunkKeys(from: number, to: number): string[] {
+  const keys: string[] = [];
+  for (let index = from; index < to; index += 1) keys.push(rememberChunkKey(index));
+  return keys;
+}
+
+/** How many chunks are stored; null when only a look at every key can tell. */
+async function storedExtent(): Promise<number | null> {
+  if (isMarkedUnfinished()) {
+    return null;
+  }
+  try {
+    const count = await SecureStore.getItemAsync(REMEMBER_COUNT_KEY, SECURE_OPTIONS);
+    const total = count !== null && COUNT_PATTERN.test(count) ? Number(count) : 0;
+    return total < 1 || total > REMEMBER_MAX_CHUNKS ? null : total;
+  } catch {
+    return null;
+  }
+}
+
+/** The count first, so a half-removed set is never read as whole. */
+async function removeDetails(extent: number | null): Promise<boolean> {
+  markUnfinished();
+  const isGone = await deleteKeys([
+    REMEMBER_COUNT_KEY,
+    ...chunkKeys(0, extent ?? REMEMBER_MAX_CHUNKS),
+  ]);
+  if (isGone) markFinished();
+  return isGone;
+}
+
+function forgetRemembered(): Promise<void> {
+  forgets += 1;
+  return inTurn(async () => {
+    await removeDetails(await storedExtent());
+  });
+}
+
+async function store(
+  chunks: readonly string[],
+  extent: number | null,
+  isWanted: () => boolean,
+): Promise<void> {
+  const checkWanted = (): void => {
+    if (!isWanted()) throw new PlatformError('pdf', 'pdf.remember_failed');
+  };
+  checkWanted();
+  // Without the mark a save that is cut short would leave a name and an address no start looks for.
+  if (!markUnfinished()) throw new PlatformError('pdf', 'pdf.remember_failed');
+  const isCleared = await deleteKeys([
+    REMEMBER_COUNT_KEY,
+    ...chunkKeys(chunks.length, extent ?? REMEMBER_MAX_CHUNKS),
+  ]);
+  if (!isCleared) throw new PlatformError('pdf', 'pdf.remember_failed');
+  for (const [index, chunk] of chunks.entries()) {
+    checkWanted();
+    await SecureStore.setItemAsync(rememberChunkKey(index), chunk, SECURE_OPTIONS);
+  }
+  checkWanted();
+  // the count last, so a half-written set is never read as whole
+  await SecureStore.setItemAsync(REMEMBER_COUNT_KEY, String(chunks.length), SECURE_OPTIONS);
+  checkWanted();
+  markFinished();
 }
 
 async function remember(values: FormFillValues): Promise<void> {
-  if (!FormFillValuesSchema.safeParse(values).success) {
+  const owner = sessionOwner();
+  if (owner === null || !FormFillValuesSchema.safeParse(values).success) {
     throw new PlatformError('pdf', 'pdf.remember_failed');
   }
-  const chunks = encodeRemembered(values);
-  await forgetRemembered();
-  if (chunks === null) {
-    throw new PlatformError('pdf', 'pdf.remember_failed');
-  }
-  try {
-    for (const [index, chunk] of chunks.entries()) {
-      await SecureStore.setItemAsync(rememberChunkKey(index), chunk, SECURE_OPTIONS);
+  const chunks = encodeRemembered({ owner, values });
+  const isWanted = holdDetails();
+  await inTurn(async () => {
+    const extent = await storedExtent();
+    try {
+      if (chunks === null) throw new PlatformError('pdf', 'pdf.remember_failed');
+      await store(chunks, extent, isWanted);
+    } catch {
+      await removeDetails(null);
+      throw new PlatformError('pdf', 'pdf.remember_failed');
     }
-    // the count last, so a half-written set is never read as whole
-    await SecureStore.setItemAsync(REMEMBER_COUNT_KEY, String(chunks.length), SECURE_OPTIONS);
-  } catch {
-    await forgetRemembered();
-    throw new PlatformError('pdf', 'pdf.remember_failed');
-  }
+  });
 }
 
-async function readRemembered(): Promise<FormFillValues | null | 'invalid'> {
+async function readRemembered(): Promise<RememberedDetails | null | 'invalid'> {
+  if (isMarkedUnfinished()) {
+    return 'invalid';
+  }
   const count = await SecureStore.getItemAsync(REMEMBER_COUNT_KEY, SECURE_OPTIONS);
   if (count === null) {
     return null;
@@ -273,17 +449,32 @@ async function readRemembered(): Promise<FormFillValues | null | 'invalid'> {
 }
 
 async function loadRemembered(): Promise<FormFillValues | null> {
-  let read: FormFillValues | null | 'invalid';
-  try {
-    read = await readRemembered();
-  } catch {
-    read = 'invalid';
-  }
-  if (read === 'invalid') {
-    await forgetRemembered();
-    return null;
-  }
-  return read;
+  const isWanted = holdDetails();
+  return inTurn(async () => {
+    let read: RememberedDetails | null | 'invalid';
+    try {
+      read = await readRemembered();
+    } catch {
+      read = 'invalid';
+    }
+    const owner = sessionOwner();
+    if (read === null || owner === null || !isWanted()) {
+      return null;
+    }
+    // Unreadable, or somebody else's: neither stays on the phone.
+    if (read === 'invalid' || read.owner !== owner) {
+      await removeDetails(null);
+      return null;
+    }
+    return read.values;
+  });
+}
+
+function tidy(): Promise<void> {
+  clearLeftovers();
+  return inTurn(async () => {
+    if (isMarkedUnfinished()) await removeDetails(null);
+  });
 }
 
 export const pdf: PdfModule = {
@@ -292,9 +483,12 @@ export const pdf: PdfModule = {
   fill,
   output,
   discard,
+  discardAll,
   remember,
   loadRemembered,
   forgetRemembered,
+  isForgetPending: isMarkedUnfinished,
+  tidy,
 };
 
 export type * from './types';

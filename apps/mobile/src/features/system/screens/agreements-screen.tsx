@@ -86,7 +86,13 @@ function errorText(code: ErrorCode | null, t: AgreementsT): string {
  * their account's deletion (D-351, D-464, CTL-77). Nothing is ticked for them, and the sheet has
  * no way to close but its answer. A change to the privacy policy alone is told, not agreed to.
  */
-export function AgreementsScreenView({ vm }: { vm: AgreementsViewModel }): JSX.Element {
+export function AgreementsScreenView({
+  vm,
+  takesOver = false,
+}: {
+  vm: AgreementsViewModel;
+  takesOver?: boolean;
+}): JSX.Element {
   const { t } = useTranslation(AGREEMENTS_NAMESPACES);
   const isSheet = useKeptForm(true);
   const privacyOnly =
@@ -105,6 +111,7 @@ export function AgreementsScreenView({ vm }: { vm: AgreementsViewModel }): JSX.E
       open={true}
       onClose={stay}
       dismissible={false}
+      takesOver={takesOver}
       title={privacyOnly ? t('system:agreements.privacyTitle') : t('system:agreements.title')}
       footer={
         <>
@@ -181,6 +188,7 @@ export function AgreementsScreenView({ vm }: { vm: AgreementsViewModel }): JSX.E
   );
 }
 
-export function AgreementsScreen(): JSX.Element {
-  return <AgreementsScreenView vm={useAgreementsViewModel()} />;
+/** `takesOver`: a sheet stood in its place until its code was here. */
+export function AgreementsScreen({ takesOver }: { takesOver: boolean }): JSX.Element {
+  return <AgreementsScreenView vm={useAgreementsViewModel()} takesOver={takesOver} />;
 }

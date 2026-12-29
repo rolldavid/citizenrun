@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
 import {
+  buildUtahPmnSearchQueries,
+  computeUtahStatutoryTermEnd,
   containsPii,
   deriveUnopposedBySetSubtraction,
   isPiiColumnHeader,
@@ -744,6 +746,164 @@ describe('Path C — Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Form
     expect(result.vacancies).toEqual([]);
   });
 
+  it('parses Yavapai County Board of Supervisors resolutions, skips 0-seat Ventura Ranch, and keeps dual-board holders', () => {
+    const res2179 = [
+      'YAVAPAI COUNTY BOARD OF SUPERVISORS',
+      'RESOLUTION NO. 2179',
+      'WHEREAS, A.R.S. § 16-410(A) provides that the county board of supervisors may cancel the election.',
+      'WHEREAS, two positions on the Board of Directors for Congress Domestic Water Improvement District were open for election and two persons filed nominating papers;',
+      'zero positions on the Board of Directors for Ventura Ranch Water Improvement District were open for election and no one filed nominating papers;',
+      'three positions on the Board of Directors for Big Park Domestic Wastewater Improvement District were open for election and two persons filed nominating papers;',
+      'one position on the Board of Directors for Ash Fork Sanitary District was open for election, and one person filed nominating papers;',
+      'two positions on the Board of Directors for American Ranch Domestic Water Improvement District were open for election and no persons filed nominating papers;',
+      'NOW, THEREFORE, BE IT RESOLVED that the November 3, 2026 elections are canceled and the following persons who filed nominating papers are appointed:',
+      'American Ranch Domestic Water Improvement District – No persons filed',
+      'Congress Domestic Water Improvement District – Billy Bourgeois and Michael Miller',
+      'Ventura Ranch Domestic Water Improvement District – No persons filed',
+      'Big Park Domestic Wastewater Improvement Distric\tt – Patricia Hennessy and David Sheets',
+      'Ash Fork Sanitary District – Don Wood',
+      'Approved and Adopted by the Yavapai County Board of Supervisors this 19th day of August 2026.',
+    ].join('\n');
+
+    const result = parseCancellationNotice('az-cancellation', res2179, {
+      jurisdiction: 'Yavapai County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://public.destinyhosted.com/yavapdocs/2026/BOS/res2179.pdf',
+    });
+
+    expect(result.winners.map((w) => [w.officeTitle, w.candidateName, w.termYears])).toEqual([
+      ['Congress Domestic Water Improvement District', 'Billy Bourgeois', 4],
+      ['Congress Domestic Water Improvement District', 'Michael Miller', 4],
+      ['Big Park Domestic Wastewater Improvement District', 'Patricia Hennessy', 4],
+      ['Big Park Domestic Wastewater Improvement District', 'David Sheets', 4],
+      ['Ash Fork Sanitary District', 'Don Wood', 4],
+    ]);
+    // American Ranch (2 unfilled) and Big Park (1 unfilled) emit vacancies; Ventura Ranch (0 open) does NOT.
+    expect(result.vacancies.some((v) => /Ventura Ranch/iu.test(v.officeTitle))).toBe(false);
+    expect(
+      result.vacancies.find((v) => /American Ranch/iu.test(v.officeTitle))?.unfilledSeats,
+    ).toBe(2);
+    expect(result.vacancies.find((v) => /Big Park/iu.test(v.officeTitle))?.unfilledSeats).toBe(1);
+  });
+
+  it('parses Navajo County school and special district resolutions, strips Write in prefixes, and holds 3-for-2 overfills', () => {
+    const navajoSchools = [
+      'RESOLUTION NO -24',
+      'A RESOLUTION OF THE NAVAJO COUNTY BOARD OF SUPERVISORS, CANCELLING THE ELECTIONS PURSUANT TO ARS § 15-424(E)',
+      'Exhibit A',
+      'Winslow USD #1',
+      'For Three (4yr. term)',
+      'Debbie A. Martinez',
+      'Write in - Isabel Britton',
+      'Holbrook USD #3',
+      'Each for 4 yr. term',
+      'Vacant- Ward #3',
+      'V. Craig Stuart – Ward #4',
+      'Cedar USD #25',
+      'Write in - Matthew Duran – 4 yr. term',
+      'Write in - Iris Yessilth – 2 yr. term',
+      'NAVIT – Holbrook USD #3 -4 yr. term',
+      'Write in - Kamron Reidhead',
+    ].join('\n');
+
+    const schoolRes = parseCancellationNotice('az-cancellation', navajoSchools, {
+      jurisdiction: 'Navajo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/navajdocs/2024/BOS/4182.pdf',
+    });
+
+    expect(
+      schoolRes.winners.map((w) => [w.officeTitle, w.seat, w.candidateName, w.termYears]),
+    ).toEqual([
+      ['Winslow USD #1', null, 'Debbie A. Martinez', 4],
+      ['Winslow USD #1', null, 'Isabel Britton', 4],
+      ['Holbrook USD #3', 'Ward 4', 'V. Craig Stuart', 4],
+      ['Cedar USD #25', null, 'Matthew Duran', 4],
+      ['Cedar USD #25', null, 'Iris Yessilth', 2],
+      ['NAVIT - Holbrook USD #3', null, 'Kamron Reidhead', 4],
+    ]);
+    for (const w of schoolRes.winners) {
+      expect(w.candidateName).not.toMatch(/write[\s-]*in/iu);
+      expect(w.officeTitle).not.toMatch(/write[\s-]*in/iu);
+    }
+
+    const navajoSanitary = [
+      'A RESOLUTION OF THE NAVAJO COUNTY BOARD OF SUPERVISORS, CANCELLING THE ELECTIONS PURSUANT TO ARS § 48-2010 (A)',
+      'Exhibit A',
+      'Heber Overgaard Sanitary Dist.\t(2 Positions Available)',
+      'Vacant\t4 year Term',
+      'Vacant\t4 year Term',
+      '(2 Positions Available)',
+      'Pinetop Sanitary Dist.',
+      'Kenny Keith\t4 year Term',
+      'John Beeler\t4 year Term',
+      'Patrick Place\t4 year Term',
+    ].join('\n');
+
+    const sanitaryRes = parseCancellationNotice('az-cancellation', navajoSanitary, {
+      jurisdiction: 'Navajo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/navajdocs/2024/BOS/4184.pdf',
+    });
+
+    expect(sanitaryRes.winners).toHaveLength(0);
+    expect(sanitaryRes.rejected).toHaveLength(1);
+    expect(sanitaryRes.rejected[0]).toMatchObject({
+      officeTitle: 'Pinetop Sanitary Dist.',
+      reason: 'contested_exceeds_magnitude',
+    });
+    expect(sanitaryRes.vacancies).toHaveLength(1);
+    expect(sanitaryRes.vacancies[0]?.unfilledSeats).toBe(2);
+  });
+
+  it('parses Graham County CANCEABLE list, memo body, and Request for Appointment while stripping all PII', () => {
+    const grahamList = [
+      '2024 GENERAL - NOVEMBER 5TH',
+      'BONITA SCHOOL DIST. 16\tSEATS AVAILABLE\tNAME\tNONPARTISAN BALLOT SECTION TWO',
+      'COUNCIL MEMBER BONITA\t1',
+      'MACUMBER, WENDE',
+      'WHETTEN, JAY',
+      'GIFT THATCHER\tSEATS AVAILABLE\tNAME\tCANCEABLE',
+      'COUNCIL MEMBER THATCHER\t1\tMERRIMAN, BK',
+      'HOSPITAL DIST\tSEATS AVAILABLE\tNAME',
+      'GOODMAN, STEVE',
+      'BOARD MEMBER MT. GRAHAM\t2',
+      'PALMER, JIM',
+    ].join('\n');
+
+    const listRes = parseCancellationNotice('az-cancellation', grahamList, {
+      jurisdiction: 'Graham County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/grahadocs/2024/BOS/508.pdf',
+    });
+    expect(listRes.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['GIFT THATCHER', 'BK Merriman'],
+      ['MT. GRAHAM Hospital District', 'Steve Goodman'],
+      ['MT. GRAHAM Hospital District', 'Jim Palmer'],
+    ]);
+
+    const appointmentPdf = [
+      'REQUEST FOR APPOINTMENT',
+      'To: Graham County Board of Supervisors Date: November 10, 2026',
+      'Request is hereby made that the following named person be appointed to the Safford Rural Fire District Board.',
+      'Name: Kent Larson',
+      'Address: 100 Example Rd.',
+      'Safford, Az 85546',
+      'Phone Number: 555-555-0142',
+      'This position is currently vacant because there were insufficient candidates during the last election.',
+    ].join('\n');
+
+    const apptRes = parseCancellationNotice('az-cancellation', appointmentPdf, {
+      jurisdiction: 'Graham County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://public.destinyhosted.com/grahadocs/2026/BOS/1453.pdf',
+    });
+    expect(apptRes.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Safford Rural Fire District', 'Kent Larson'],
+    ]);
+    assertZeroPiiOutput(apptRes, ['100 Example Rd', '555-555-0142', '85546']);
+  });
+
   it('parses the real Pinal County AZ Resolution 082626-ED-01 (Aug 26, 2026) with 77 winners across 37 bodies, 9 vacancies, and zero PII', () => {
     const fixturePath = join(
       dirname(fileURLToPath(import.meta.url)),
@@ -888,5 +1048,126 @@ describe('State rule table resolution and municipal Class C write-in hold', () =
     });
     expect(blocked.winners).toEqual([]);
     expect(blocked.rejected[0]?.reason).toBe('policy_blocked_writein_can_beat');
+  });
+
+  it('parses all real Utah PMN cancellation layouts while excluding clerks/recorders, drafts, contested races, and home addresses', () => {
+    expect(buildUtahPmnSearchQueries()).toEqual([
+      { title: 'cancel', agenda: 'elected', maxRowsPerWindow: 25 },
+      { title: 'cancel', agenda: 'election', maxRowsPerWindow: 25 },
+    ]);
+    expect(computeUtahStatutoryTermEnd('2025-11-04', 4)).toBe('2029-12-31');
+    expect(computeUtahStatutoryTermEnd('2023-11-07', 2)).toBe('2025-12-31');
+
+    // Form 1: heading + lines below, including "4 YEAR - Name" variant, Utah grid address PII, and Town Clerk signature
+    const form1 = [
+      'Description/Agenda:',
+      'NOTICE OF CANCELLATION OF MUNICIPAL ELECTION (Utah Code 20A-1-206)',
+      'CANDIDATE DECLARED ELECTED TO OFFICE OF MAYOR:',
+      'Nolan Jensen, 125 N 200 E, Bicknell, UT 84715',
+      'CANDIDATES DECLARED ELECTED TO OFFICE OF TOWN COUNCIL:',
+      '4 YEAR - Grace Smith',
+      '2 YEAR - Karl Sorensen',
+      'Karen Blackwood, Town Clerk',
+      'Notice of Special Accommodations:',
+      'Contact Town Clerk Karen Blackwood at (435) 555-0111.',
+    ].join('\n');
+    const r1 = parseCancellationNotice('ut-pmn', form1, {
+      jurisdiction: 'Bicknell',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1001.html',
+    });
+    expect(r1.winners.map((w) => [w.officeTitle, w.candidateName, w.termYears, w.termEnd])).toEqual(
+      [
+        ['Mayor', 'Nolan Jensen', undefined, undefined],
+        ['Town Council', 'Grace Smith', 4, '2029-12-31'],
+        ['Town Council', 'Karl Sorensen', 2, '2027-12-31'],
+      ],
+    );
+    expect(r1.winners.some((w) => w.officeTitle.includes('4 YEAR'))).toBe(false);
+    expect(r1.winners.some((w) => w.candidateName.includes('Karen Blackwood'))).toBe(false);
+    assertZeroPiiOutput(r1, ['125 N 200 E', '84715', '555-0111']);
+
+    // Form 2: office + name on one line without separator, CITY RECORDER signature excluded
+    const form2 = [
+      'NOTICE OF ELECTION CANCELLATION',
+      'Pursuant to Utah Code 20A-1-206, the following candidates were declared elected for the term from January 1, 2026 through December 31, 2029.',
+      'Mayor Rex Worthington',
+      'Council Member Alice Porter',
+      'CITY RECORDER: Lisa Stone',
+    ].join('\n');
+    const r2 = parseCancellationNotice('ut-pmn', form2, {
+      jurisdiction: 'Orderville',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1002.html',
+    });
+    expect(r2.winners.map((w) => [w.officeTitle, w.candidateName, w.termEnd])).toEqual([
+      ['Mayor', 'Rex Worthington', '2029-12-31'],
+      ['Council Member', 'Alice Porter', '2029-12-31'],
+    ]);
+    expect(r2.winners.some((w) => w.candidateName === 'Lisa Stone')).toBe(false);
+
+    // Form 3A, 3B, 3C: running text + statutory term-end fix for +1 year typo + contested section stop
+    const form3 = [
+      'NOTICE OF CANCELLATION OF ELECTION',
+      'Pursuant to 20A-1-206 the following are considered to be elected to office: Mark Lewis (Mayor), Beth Foster (council), Carl Benson (council).',
+      'Contested Races Remaining on the Ballot:',
+      'Mayor | Contested Opponent',
+    ].join('\n');
+    const r3 = parseCancellationNotice('ut-pmn', form3, {
+      jurisdiction: 'Meadow',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1003.html',
+    });
+    expect(r3.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Mayor', 'Mark Lewis'],
+      ['Council Member', 'Beth Foster'],
+      ['Council Member', 'Carl Benson'],
+    ]);
+
+    const form3b = [
+      'Notice of Cancellation of Municipal Election (20A-1-206).',
+      'The Mayoral seat will be filled on January 6, 2026 by: Mary C. Adams. Two Council Member seats will be filled on January 6, 2026 by: John West and Janet Morales.',
+    ].join('\n');
+    const r3b = parseCancellationNotice('ut-pmn', form3b, {
+      jurisdiction: 'Fielding',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1004.html',
+    });
+    expect(r3b.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Mayor', 'Mary C. Adams'],
+      ['Council Member', 'John West'],
+      ['Council Member', 'Janet Morales'],
+    ]);
+
+    const form3c = [
+      'Notice of Cancellation of Election (20A-1-206)',
+      'Jennifer Dawson - Mayor - 4 year term (Jan. 1, 2026 - Dec. 31, 2030)',
+    ].join('\n');
+    const r3c = parseCancellationNotice('ut-pmn', form3c, {
+      jurisdiction: 'Escalante',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1005.html',
+    });
+    expect(r3c.winners).toHaveLength(1);
+    expect(r3c.winners[0]).toMatchObject({
+      officeTitle: 'Mayor',
+      candidateName: 'Jennifer Dawson',
+      termYears: 4,
+      // Printed Dec. 31, 2030 is off by one year; statutory 4-year term ends 2029-12-31.
+      termEnd: '2029-12-31',
+    });
+
+    // Draft resolution is NOT yet a cancellation and must emit 0 winners.
+    const draft = [
+      'AGENDA ITEM: Draft Resolution to consider canceling the municipal election under 20A-1-206',
+      'Mayor | Prospective Candidate',
+    ].join('\n');
+    const rDraft = parseCancellationNotice('ut-pmn', draft, {
+      jurisdiction: 'Hinckley',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1006.html',
+    });
+    expect(rDraft.winners).toEqual([]);
+    expect(rDraft.rejected[0]?.reason).toBe('missing_cancellation_order');
   });
 });

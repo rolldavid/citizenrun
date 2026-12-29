@@ -1,6 +1,5 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import Constants from 'expo-constants';
-import { z } from 'zod';
 
 export type AppEnv = Readonly<{
   /** EXPO_PUBLIC_APP_STORE_URL: the iOS store listing; null while unset (OI-store-records). */
@@ -39,11 +38,6 @@ export function readSignInIds(source: {
   };
 }
 
-const RawAppEnvSchema = z.object({
-  EXPO_PUBLIC_APP_STORE_URL: z.string().optional(),
-  EXPO_PUBLIC_PLAY_STORE_URL: z.string().optional(),
-});
-
 function storeUrl(value: string | undefined): string | null {
   const text = value?.trim() ?? '';
   if (text === '') {
@@ -56,13 +50,9 @@ function storeUrl(value: string | undefined): string | null {
 export function parseAppEnv(
   source: Readonly<Record<string, string | undefined>>,
 ): Omit<AppEnv, keyof SignInIds> {
-  const parsed = RawAppEnvSchema.safeParse(source);
-  if (!parsed.success) {
-    return { appStoreUrl: null, playStoreUrl: null };
-  }
   return {
-    appStoreUrl: storeUrl(parsed.data.EXPO_PUBLIC_APP_STORE_URL),
-    playStoreUrl: storeUrl(parsed.data.EXPO_PUBLIC_PLAY_STORE_URL),
+    appStoreUrl: storeUrl(source['EXPO_PUBLIC_APP_STORE_URL']),
+    playStoreUrl: storeUrl(source['EXPO_PUBLIC_PLAY_STORE_URL']),
   };
 }
 

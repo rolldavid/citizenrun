@@ -1,6 +1,6 @@
-// Refreshes durations.json from the records of a green run (D-1038):
+// Refreshes durations.json from the records of green runs (D-1038):
 //   node scripts/ci-timing/refresh.ts --dir <downloaded ci-timing artifacts>
-// Every file that ran takes its measured duration; when plans of both suites are present, files
+// Every file that ran takes its least measured duration; when plans of both suites are present, files
 // neither suite discovers any more are dropped. The result is reviewed and committed by hand.
 import { realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -434,6 +434,7 @@ describe('OfficeScreenView', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
       ['officeNoElection', 'No date yet'],
+      ['officeNoDateWindow', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
@@ -1728,6 +1729,14 @@ describe('OfficeScreenView', () => {
     expect(
       within(screen.getByTestId('office.results')).getAllByText('Nobody else ran'),
     ).toHaveLength(2);
+
+    // Votes for somebody who is not listed: no more than that nobody else is.
+    const alone = dataOf(fixtures.officeEntrenched);
+    const results = alone.office.results.map((each) => ({ ...each, totalVotes: 40_000 }));
+    draw(readyWith({ ...alone, office: { ...alone.office, results } }));
+    expect(screen.getByTestId('office.holder-entrenched').textContent).toBe(
+      'May be entrenched: nobody else has been listed against the holder in years.',
+    );
   });
 
   it('a holder’s campaign cash opens the report it is from', () => {
@@ -2666,6 +2675,21 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.notice-successor')).toBeNull();
   });
 
+  it('an office whose law leaves the day open says when in the year, and opens the law', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeNoDateWindow);
+      const hero = screen.getByTestId('office.hero').textContent;
+      expect(hero).toContain('Yearly election, usually in January or\u00a0February');
+      expect(hero).not.toContain('Election not known');
+      const notice = screen.getByTestId('office.notice-no-election');
+      expect(notice.textContent).toContain('This election is held once a year');
+      fireEvent.click(within(notice).getByTestId('office.source-link-no-date'));
+      const sheet = screen.getByTestId('office.sources-sheet');
+      expect(sheet.textContent).toContain('shall be held in the month of January or February');
+    }
+  });
+
   it('a party seat filled at a caucus has no deadline', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePartySelection);
@@ -2675,7 +2699,7 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.source-link-filing-1')).toBeTruthy();
     // It has no election day, so none is looked for.
     expect(screen.queryByTestId('office.notice-no-election')).toBeNull();
-    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known yet');
+    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known');
   });
 
   it('single-issue mode makes the chips a choice', () => {
@@ -2961,8 +2985,8 @@ describe('the office in depth', () => {
     draw(fixtures.officeNoVoteHeld);
     fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
     const sheet = screen.getByTestId('office.proof-sheet');
-    expect(sheet.textContent).toContain('Nobody else ran');
-    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+    expect(sheet.textContent).toContain('The votes of everyone who ran are not known yet.');
+    expect(sheet.textContent).not.toMatch(/Nobody else ran|without a vote|\b0 votes/u);
   });
 
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
@@ -3647,9 +3671,12 @@ describe('funding pointer lines on the office page', () => {
       draw(vm);
       const sent =
         vm.data.officeholders.filter(({ holder }) => holder.fundingPointer !== null).length +
-        vm.data.candidates.entries.filter(({ candidacy }) => candidacy.fundingPointer !== null)
-          .length;
-      // The page draws a line exactly where one was sent: it has no condition of its own.
+        // Beside the block of everyone's money, the rows of those who run have no line of their own.
+        (vm.data.office.raceCampaigns.campaigns.length === 0
+          ? vm.data.candidates.entries.filter(({ candidacy }) => candidacy.fundingPointer !== null)
+              .length
+          : 0);
+      // The page draws a line exactly where one was sent and the money is not said below.
       expect(screen.queryAllByTestId('office.funding-pointer'), name).toHaveLength(sent);
     }
   });
@@ -4991,6 +5018,124 @@ describe('track records and outside spending on the office page', () => {
   });
 });
 
+describe('campaign money on the office page', () => {
+  beforeAll(async () => {
+    await loadTrackRecordParts();
+    await loadOfficeFundingPointer();
+  });
+  const MONEY = 'office.race-money';
+  const SEAT = 'office.seat-money';
+
+  it('puts everyone in the race side by side, over what others spent', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeRaceMoney);
+      const race = screen.getByTestId(MONEY);
+      const rows = within(race).getAllByRole('listitem');
+      expect(rows).toHaveLength(5);
+      expect(rows[0]?.textContent).toMatch(/Carol Wynn.*Holds the seat.*\$4\.3M/u);
+      expect(rows.map((row) => row.textContent.includes('Holds the seat'))).toEqual([
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
+      expect(rows[4]?.textContent).toContain(
+        'None on file; the law asks for one only above $5,000.',
+      );
+      expect(race.compareDocumentPosition(screen.getByTestId('office.race-outside'))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('says in one line what the last race cost, and opens the last races', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceMoney);
+    const seat = screen.getByTestId(SEAT);
+    expect(seat.textContent).toContain('The last winner spent $1.9M, the runner-up $850K');
+    expect(seat.textContent).not.toContain('for each vote');
+    fireEvent.click(screen.getByTestId(`${SEAT}-more`));
+    expect(screen.getByTestId(`${SEAT}-detail`).textContent).toContain(
+      '$10.42 spent for each vote',
+    );
+  });
+
+  it('is not said again in the row of each person who runs', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeTrackRecords);
+    const show = (office: typeof data.office): void => {
+      draw({
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...data, office },
+      });
+    };
+    const { raceCampaigns: _race, ...bare } = data.office;
+    show(bare as typeof data.office);
+    const [holders, all] = [
+      data.officeholders.length,
+      screen.getAllByTestId('office.funding-pointer').length,
+    ];
+    const strips = screen.getAllByTestId('office.track-record').length;
+    show({ ...data.office, raceCampaigns: dataOf(fixtures.officeRaceMoney).office.raceCampaigns });
+    expect(screen.getByTestId(MONEY)).toBeTruthy();
+    // Those who hold the office keep theirs; those who run have their votes alone.
+    expect(all).toBeGreaterThan(holders);
+    expect(screen.queryAllByTestId('office.funding-pointer')).toHaveLength(holders);
+    const now = screen.getAllByTestId('office.track-record');
+    expect(now).toHaveLength(strips);
+    expect(now.filter((strip) => /Raised|Campaign money/u.test(strip.textContent))).toHaveLength(
+      holders,
+    );
+  });
+
+  it('says what is not of this race alone, and names no last winner without a result', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceMoneyMixed);
+    const race = screen.getByTestId(MONEY);
+    fireEvent.click(screen.getByTestId(`${MONEY}-all`));
+    const rows = within(race)
+      .getAllByRole('listitem')
+      .map((row) => row.textContent);
+    expect(rows[0]).toMatch(/Carol Wynn.*\$4\.3M/u);
+    expect(rows[1]).toMatch(/Dana Okafor.*The day of the report is not known/u);
+    expect(rows[2]).toMatch(/Luis Marrero.*Not known yet for this race alone/u);
+    expect(rows[3]).toContain('The law asks for no report from this office.');
+    for (const row of rows.slice(4)) expect(row).toContain('No longer running');
+    expect(race.textContent).toContain('Raised in 2025-26, in reports through Sep 30, 2026');
+    expect(screen.getByTestId(SEAT).textContent).not.toMatch(/winner|cost/iu);
+  });
+
+  it('says once that neither kind of money is known', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceMoneyNotKnown);
+    expect(screen.getByTestId(MONEY).textContent).toContain(
+      'What the campaigns in this race raised, and what others spent on it, is not known yet.',
+    );
+    expect(screen.queryByTestId('office.race-outside')).toBeNull();
+    expect(screen.queryByTestId(SEAT)).toBeNull();
+  });
+
+  it('an answer from before the fields has neither block', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeRaceMoney);
+    const { raceCampaigns: _race, seatCampaigns: _seat, ...office } = data.office;
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, office: office as typeof data.office },
+    });
+    expect(screen.queryByTestId(MONEY)).toBeNull();
+    expect(screen.queryByTestId(SEAT)).toBeNull();
+    expect(screen.getByTestId('office.race-outside')).toBeTruthy();
+  });
+});
+
 describe('sharing from the office page', () => {
   const ICON = 'office.results-share';
   const OPENED = 'office.result-share';
@@ -5140,7 +5285,9 @@ describe('an office with little on file', () => {
         'office.notice-placeholder',
       ]);
       // The line of the hero still says that the election is not known.
-      expect(screen.getByTestId('office.hero').textContent).toContain('Election not known yet');
+      expect(screen.getByTestId('office.hero').textContent).toContain(
+        'Election not known\u00a0yet',
+      );
     }
   });
 

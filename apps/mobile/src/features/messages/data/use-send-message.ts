@@ -1,4 +1,4 @@
-import { ApiError, apiResponseStatus } from '@citizenrun/shared';
+import { ApiError, apiResponseStatus, SessionOverError } from '@citizenrun/shared';
 import type { ErrorCode, MessageInput, MessageView, SharedItem } from '@citizenrun/shared';
 import {
   getListMessagesInfiniteQueryKey,
@@ -16,6 +16,7 @@ import { liveSocket } from '@/lib/realtime/live-thread';
 import { oweWhole, pageReads } from '@/lib/realtime/page-reads-holder';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
+import { holdSession } from '@/lib/session-generation';
 import { storage } from '@/platform/storage';
 
 import { releaseLocalPhoto } from './use-message-photo';
@@ -66,6 +67,7 @@ function statusOf(error: unknown): number | null {
 
 /** Up to three automatic retries after a network failure, a 5xx or a 429, never while offline. */
 export function sendRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof SessionOverError) return false;
   if (!isAppOnline()) return false;
   if (failureCount >= SEND_RETRY_DELAYS_MS.length) return false;
   const status = statusOf(error);
@@ -180,6 +182,10 @@ function failedSends(
   });
 }
 
+// The session each send was pressed in. A retry waits, and what one person wrote is never sent in the
+// session of the next.
+const sentIn = new WeakMap<LocalSend, () => boolean>();
+
 /**
  * The send mutation both hooks share: the retry rules, `networkMode: 'always'` (an offline send fails
  * at once; there is no offline write queue) and `gcTime: Infinity` (a failed bubble stays until Retry
@@ -197,7 +203,10 @@ export function useLocalSendMutation<T>(
   const client = useQueryClient();
   const { mutate } = useMutation<T, unknown, LocalSend>({
     mutationKey,
-    mutationFn,
+    mutationFn: (variables) =>
+      sentIn.get(variables)?.() === false
+        ? Promise.reject(new SessionOverError())
+        : mutationFn(variables),
     retry: sendRetry,
     retryDelay: sendRetryDelay,
     networkMode: 'always',
@@ -205,10 +214,15 @@ export function useLocalSendMutation<T>(
     onSuccess: (answer, variables) => {
       onSuccess(client, answer, variables);
     },
+    onError: (error, variables) => {
+      // Its bubble went with the session, and the photo it held goes too.
+      if (error instanceof SessionOverError) releaseLocalPhoto(variables.input.id);
+    },
   });
 
   const send = useCallback(
     (v: LocalSend) => {
+      sentIn.set(v, holdSession());
       mutate(v);
     },
     [mutate],
@@ -221,6 +235,7 @@ export function useLocalSendMutation<T>(
       const variables = failed[0]?.state.variables;
       if (!isLocalSend(variables)) return;
       for (const mutation of failed) client.getMutationCache().remove(mutation);
+      sentIn.set(variables, holdSession());
       mutate(variables);
     },
     [client, mutationKey, mutate],

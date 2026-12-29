@@ -73,7 +73,7 @@ import {
 } from './batch-files.ts';
 import type { BatchResultLine } from './batch-files.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
-import { escalationReasonAfterHaiku } from './escalation.ts';
+import { escalationReasonAfterHaiku, hasOfficerNames } from './escalation.ts';
 import { collectMinutesItem } from './minutes-collect.ts';
 import { AnyManifestSchema } from './manifest.ts';
 import type { AnyManifest } from './manifest.ts';
@@ -782,31 +782,42 @@ async function recheckedStates(ctx: RunContext): Promise<string[]> {
   return states;
 }
 
-/** Merges newly re-queued and pass B entries into the page queue. */
+/** Merges newly re-queued and pass B entries into the page queue and drops completed orphan keys. */
 async function flushPageQueue(
   bucket: DataBucket,
   log: Logger,
   toQueue: readonly QueueEntry[],
+  completedKeys: ReadonlySet<string> = new Set(),
 ): Promise<void> {
-  if (toQueue.length === 0) return;
+  if (toQueue.length === 0 && completedKeys.size === 0) return;
   const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
+  let changed = false;
+  for (const key of completedKeys) {
+    if (queue.delete(key)) {
+      changed = true;
+    }
+  }
   const mismatches: QueueUnionMismatchSample[] = [];
   for (const entry of toQueue) {
     const key = queueKey(entry);
     const existing = queue.get(key);
     if (existing === undefined) {
       queue.set(key, entry);
+      changed = true;
       continue;
     }
     const combined = combineEntries(existing, entry);
     if (combined.kind === 'union') {
       queue.set(key, combined.entry);
+      changed = true;
     } else if (combined.kind === 'mismatch') {
       mismatches.push(combined.sample);
     }
   }
   logUnionMismatches(log, 'collect', mismatches);
-  await writeQueue(bucket, [...queue.values()]);
+  if (changed) {
+    await writeQueue(bucket, [...queue.values()]);
+  }
 }
 
 type CollectedPageItem = {
@@ -1014,6 +1025,7 @@ async function collectPageItem(
           escalate: escalateReason,
           resubmit: true,
           enqueued_at: ctx.now.toISOString(),
+          ...(text === null ? {} : { has_names: hasOfficerNames(text) }),
         },
       ],
       passB: null,
@@ -1107,13 +1119,17 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     batchId: string,
     opts: {
       readonly pageQueue?: readonly QueueEntry[];
+      readonly completedPageKeys?: ReadonlySet<string>;
       readonly labelQueue?: readonly LabelQueueEntry[];
       readonly touchedStates?: ReadonlySet<string>;
       readonly donors?: DonorCollector | null;
     } = {},
   ) => {
-    if (opts.pageQueue !== undefined && opts.pageQueue.length > 0) {
-      await flushPageQueue(bucket, log, opts.pageQueue);
+    if (
+      (opts.pageQueue !== undefined && opts.pageQueue.length > 0) ||
+      (opts.completedPageKeys !== undefined && opts.completedPageKeys.size > 0)
+    ) {
+      await flushPageQueue(bucket, log, opts.pageQueue ?? [], opts.completedPageKeys);
     }
     if (opts.labelQueue !== undefined && opts.labelQueue.length > 0) {
       const added = await enqueueLabels(bucket, opts.labelQueue);
@@ -1368,7 +1384,19 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         manifest.model,
       );
     }
-    await checkpointBatch(batchId, { pageQueue: batchPageQueue, touchedStates: batchTouched });
+    const requeuedKeys = new Set(batchPageQueue.map(queueKey));
+    const completedPageKeys = new Set<string>();
+    for (const item of manifest.items) {
+      const key = queueKey(item.entry);
+      if (!requeuedKeys.has(key)) {
+        completedPageKeys.add(key);
+      }
+    }
+    await checkpointBatch(batchId, {
+      pageQueue: batchPageQueue,
+      completedPageKeys,
+      touchedStates: batchTouched,
+    });
   }
 
   let states: string[] = [];

@@ -6,6 +6,8 @@ import { readMeFromCache } from '@/features/system';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
+import { location } from '@/platform/location';
+import { session } from '@/platform/session';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { linksFake } from '@/test/platform/links';
 import { locationFake } from '@/test/platform/location';
@@ -544,6 +546,27 @@ describe('useLocationFlow device location', () => {
     });
     expect(hook.result.current.device.status).toBe('idle');
     expect(stub.requests).toEqual([]);
+  });
+
+  it('where one person stands is not sent for the next one', async () => {
+    const asked = vi.spyOn(location, 'getCurrentPosition').mockImplementationOnce(async () => {
+      await session.endLocal('logout');
+      return { kind: 'position', lat: 36.1, lng: -79.2, precision: 'exact' };
+    });
+    answer({});
+    const hook = mount();
+    act(() => {
+      hook.result.current.onUseDevice();
+    });
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledTimes(1);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.device.status).toBe('idle');
+    });
+    expect(requestsTo('PUT', '/v1/me/location')).toEqual([]);
+    expect(calls.matched).toEqual([]);
+    asked.mockRestore();
   });
 
   it('sends the device position with its precision', async () => {

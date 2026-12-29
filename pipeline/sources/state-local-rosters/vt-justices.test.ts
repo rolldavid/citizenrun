@@ -1,6 +1,7 @@
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_NOV_2026_WINNERS_ID } from './vt-nov-2026-winners.ts';
+import { VT_SCHOOL_BOARDS_ID } from './vt-school-boards.ts';
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
 import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
 import { vtBooks } from './vt-towns.ts';
@@ -265,8 +266,10 @@ describe('Vermont justice register', () => {
         VT_SAS_STATES_ATTORNEYS.key,
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
         VT_NOV_2026_WINNERS_ID,
+        VT_SCHOOL_BOARDS_ID,
         VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
+        'civicpatch-verified-vt',
       ]),
     );
     expect(reads).toEqual([{ kind: 'format', directory: VT_JP, url: VT_JP_URL }]);
@@ -274,9 +277,10 @@ describe('Vermont justice register', () => {
       'local.vt_justices_release_changed',
       expect.objectContaining({ directory: VT_JP }),
     );
-    expect((await readVtJustices({ ...ctx, today: '2027-02-01' })).kind).toBe('not_found');
+    expect((await readVtJustices({ ...ctx, today: '2027-02-01' })).kind).toBe('format');
+    expect((await readVtJustices({ ...ctx, today: '2026-12-19' })).kind).toBe('not_found');
     expect(bucket.keys()).toEqual([]);
-    expect(attempts).toBe(1);
+    expect(attempts).toBe(2);
     const { read } = fixture();
     expect(directorySchedule(read, new Date('2026-12-20'), ROSTER_REFRESH_DAYS).due).toBe(false);
     expect(directorySchedule(read, new Date('2026-12-21'), ROSTER_REFRESH_DAYS).due).toBe(true);

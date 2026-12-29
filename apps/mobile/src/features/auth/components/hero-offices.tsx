@@ -19,7 +19,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useNow } from '@/lib/now';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { useFontsReady } from '@/ui/fonts';
 import { Text } from '@/ui/components/text';
 import { motion, useFade } from '@/ui/motion';
@@ -265,7 +265,7 @@ function OfficeRow({
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   const words = t as unknown as TFunction;
   const theme = useTheme();
-  const now = useNow();
+  const now = useOfficeNow(offices);
   // The words of a tile are measured with the app's own fonts.
   const ready = useFontsReady();
   // Drawn clear first, so the fade has somewhere to come from.

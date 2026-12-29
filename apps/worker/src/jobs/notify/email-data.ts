@@ -2,20 +2,21 @@ import {
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
   GovernmentEndsTargetSchema,
+  currentDeadline,
   governmentEndSourceSql,
+  loadReminderElections,
   targetSchemaFor,
   declarations,
   jurisdictions,
   notifications,
+  officeZoneSql,
   offices,
   users,
 } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Confidence, Db } from '@citizenrun/db';
 import { SuspendedReasonSchema, localDateTimeIn } from '@citizenrun/shared';
 import type { AccountNoticeKind, SuspendedReason } from '@citizenrun/shared';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
-import type { Confidence } from './reminder-deadline.ts';
+import { and, eq, sql } from 'drizzle-orm';
 
 /** What a deadline email reads from current rows when it is sent */
 export type DeadlineEmailFacts = {
@@ -28,7 +29,7 @@ export type DeadlineEmailFacts = {
     notificationSettings: unknown;
   };
   office: { title: string; slug: string; timezone: string | null };
-  /** The recipient's declaration on the office: the target's for a change, the open one for a reminder. */
+  /** The recipient's declaration the notification was written for, open or ended; null for a follower's. */
   declaration: { isOpen: boolean; isPublic: boolean; nameInAlerts: boolean } | null;
   /** `deadline_reminder` only: the deadline as current rows state it; null when none does. */
   reminder: { electionId: string; closesOn: string; closesTime: string | null } | null;
@@ -89,7 +90,7 @@ export async function loadDeadlineEmailFacts(
     .select({
       title: offices.title,
       slug: offices.slug,
-      timezone: jurisdictions.timezone,
+      timezone: sql<string | null>`${officeZoneSql('jurisdictions')}`,
       governmentEndsOn: jurisdictions.endedOn,
       governmentEndSource: sql<string | null>`${governmentEndSourceSql('jurisdictions')}`,
     })
@@ -100,22 +101,23 @@ export async function loadDeadlineEmailFacts(
     return null;
   }
 
-  // A change and an end name their declaration; a reminder reads the recipient's open declaration on the office.
-  const declarationId = changedTarget?.declaration_id ?? endsTarget?.id;
-  const [declaration] = await db
-    .select(DECLARATION_COLUMNS)
-    .from(declarations)
-    .where(
-      declarationId === undefined
-        ? and(
-            eq(declarations.userId, row.userId),
-            eq(declarations.officeId, officeId),
-            isNull(declarations.endedAt),
-          )
-        : and(eq(declarations.id, declarationId), eq(declarations.userId, row.userId)),
-    )
-    .orderBy(asc(declarations.id))
-    .limit(1);
+  // The very declaration the notification names: a newer one on the office does not stand in for it.
+  const declarationId =
+    reminderTarget?.declaration_id ?? changedTarget?.declaration_id ?? endsTarget?.id ?? null;
+  // index: declarations_pkey
+  const [declaration] =
+    declarationId === null
+      ? []
+      : await db
+          .select(DECLARATION_COLUMNS)
+          .from(declarations)
+          .where(
+            and(
+              eq(declarations.id, declarationId),
+              eq(declarations.userId, row.userId),
+              eq(declarations.officeId, officeId),
+            ),
+          );
 
   // The deadline as it stands now: the stored one may have moved since the row was written.
   const deadline =

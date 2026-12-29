@@ -438,13 +438,19 @@ describe('Minnesota statute pass, court', () => {
     expect(rule?.citation).toBe('Minn. Stat. 480A.02, subd. 2');
     expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-04');
     expect(rule === null ? null : termStartDate(rule.value, 2028)).toBe('2029-01-01');
-    // No statute read fixes the start of a Supreme Court or district court term.
+    // Minn. Const. art. VII, § 7: Supreme Court and district court terms start on the first Monday in January.
     for (const key of [
       'chief-justice-of-the-supreme-court',
       'associate-justice-of-the-supreme-court',
       'district-court-judge-1',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(entry(key).term_start?.citation, key).toBe('Minn. Const. art. VII, sec. 7');
     }
   });
 

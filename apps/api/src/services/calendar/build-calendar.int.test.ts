@@ -300,6 +300,19 @@ describe('buildCalendarBody', () => {
     });
   });
 
+  it("the hour of an office with no zone of its own is said in its state's", async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const [office] = await db.select().from(offices).where(eq(offices.id, declaration.officeId));
+    if (office === undefined) throw new Error('no office');
+    await db
+      .update(jurisdictions)
+      .set({ state: 'HI', timezone: null })
+      .where(eq(jurisdictions.id, office.jurisdictionId));
+    const lines = eventOf(await bodyOf([declaration]), declaration.id, 'deadline');
+    expect(lineOf(lines, 'DESCRIPTION')).toContain('12:00 noon Hawaii');
+  });
+
   it('the track or the election', async () => {
     const { db } = testApp.deps;
     const shape = await insertBallotShape(db, 'PARTY_PRIMARIES', testApp.deps.clock);

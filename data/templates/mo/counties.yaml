@@ -1176,7 +1176,10 @@ government_types:
         roster_url: null
       - key: 'public-administrator'
         office_type: 'county-row-other'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Public Administrator'
         seats:
           arrangement: 'at_large'
@@ -1903,3 +1906,2290 @@ government_types:
           source_url: 'https://www.sos.mo.gov/petitions/2026BallotMeasures'
           quote: 'Amendment 2 (approved Aug. 4, 2026, 1,045,763 to 313,950) requires an elected county assessor in Jackson County; first regular election November 7, 2028, term commencing January 1, 2029.'
           citation: 'Mo. Const. Amendment 2 (Aug. 4, 2026); Jackson County Charter Amendment (Nov. 4, 2025)'
+      # Clay County Constitution (effective January 1, 2021): seven-member nonpartisan County
+      # Commission (Presiding Commissioner, Eastern/Western District Seat 1, Seat 2, and At Large)
+      # plus Prosecuting Attorney, Sheriff, Auditor, and Assessor (art. II, § 2.02; art. IV, § 4.01;
+      # art. VII, § 7.01). Clerk, Treasurer, Collector, Recorder of Deeds, and Public Administrator
+      # are no longer elected (art. V, § 5.01). Terms begin on the first business day of January,
+      # except Assessor on the first business day of September (art. II, § 2.04; art. IV, § 4.04).
+      - key: 'clay-presiding-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Presiding Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Additionally, there shall be a Presiding Commissioner who shall be elected by the qualified voters of the entire County.'
+            citation: 'Constitution of Clay County, art. II, § 2.02'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The County Commission shall be composed of seven members.'
+          citation: 'Constitution of Clay County, art. II, § 2.02'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: "All Commission terms, other than those set forth below, shall be for a period of four (4) years, commencing on the first business day of January following the Commissioner's election."
+          citation: 'Constitution of Clay County, art. II, § 2.04'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Commissioners shall be limited to serving two consecutive four (4) year terms in the same office and a total of four (4) terms of four (4) years each, not including special two (2) year terms set forth in this Constitution.'
+          citation: 'Constitution of Clay County, art. II, § 2.05'
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: "All Commission terms, other than those set forth below, shall be for a period of four (4) years, commencing on the first business day of January following the Commissioner's election."
+          citation: 'Constitution of Clay County, art. II, § 2.04'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The County Commission shall have all legislative, executive and other powers conferred by applicable Missouri law upon counties of the State of Missouri.'
+            citation: 'Constitution of Clay County, art. II, § 2.01'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Prepare and submit the annual budget and capital improvement program to the Commission, and implement the final budget approved by the Commission to achieve the goals of the County.'
+            citation: 'Constitution of Clay County, art. III, § 3.03(F)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for at least two years before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office and, if serving as a District Commissioner, a resident of their respective district for at least one (1) year prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. II, § 2.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-district-commissioner-seat-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'There shall be two districts created, which shall be named the Eastern District and the Western District. Each district shall elect two in-district Commissioners, who shall be elected by the qualified voters of their respective districts, and one at-large Commissioner, who shall be elected by the qualified voters of the entire County.'
+            citation: 'Constitution of Clay County, art. II, § 2.02'
+          label_pattern: null
+          district_labels:
+            - 'Eastern District, Seat 1'
+            - 'Western District, Seat 1'
+        body_size:
+          value: 7
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The County Commission shall be composed of seven members.'
+          citation: 'Constitution of Clay County, art. II, § 2.02'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Beginning with the 2024 election, this Commissioner will be elected to four (4) year terms and will receive the compensation and benefits set forth herein.'
+          citation: 'Constitution of Clay County, art. II, § 2.04(B), (E)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Commissioners shall be limited to serving two consecutive four (4) year terms in the same office and a total of four (4) terms of four (4) years each, not including special two (2) year terms set forth in this Constitution.'
+          citation: 'Constitution of Clay County, art. II, § 2.05'
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: "All Commission terms, other than those set forth below, shall be for a period of four (4) years, commencing on the first business day of January following the Commissioner's election."
+          citation: 'Constitution of Clay County, art. II, § 2.04'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The County Commission shall have all legislative, executive and other powers conferred by applicable Missouri law upon counties of the State of Missouri.'
+            citation: 'Constitution of Clay County, art. II, § 2.01'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Prepare and submit the annual budget and capital improvement program to the Commission, and implement the final budget approved by the Commission to achieve the goals of the County.'
+            citation: 'Constitution of Clay County, art. III, § 3.03(F)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for two years and of the district for one year before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office and, if serving as a District Commissioner, a resident of their respective district for at least one (1) year prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. II, § 2.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-district-commissioner-seat-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Each district shall elect two in-district Commissioners, who shall be elected by the qualified voters of their respective districts, and one at-large Commissioner, who shall be elected by the qualified voters of the entire County.'
+            citation: 'Constitution of Clay County, art. II, § 2.02'
+          label_pattern: null
+          district_labels:
+            - 'Eastern District, Seat 2'
+            - 'Western District, Seat 2'
+        body_size:
+          value: 7
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The County Commission shall be composed of seven members.'
+          citation: 'Constitution of Clay County, art. II, § 2.02'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The office of Eastern District Commissioner – Seat 2 will be elected for a full four (4) year term in the 2022 election and will take office on the first day of January 2023 and will receive the compensation and benefits set forth herein.'
+          citation: 'Constitution of Clay County, art. II, § 2.04(C), (F)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Commissioners shall be limited to serving two consecutive four (4) year terms in the same office and a total of four (4) terms of four (4) years each, not including special two (2) year terms set forth in this Constitution.'
+          citation: 'Constitution of Clay County, art. II, § 2.05'
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: "All Commission terms, other than those set forth below, shall be for a period of four (4) years, commencing on the first business day of January following the Commissioner's election."
+          citation: 'Constitution of Clay County, art. II, § 2.04'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The County Commission shall have all legislative, executive and other powers conferred by applicable Missouri law upon counties of the State of Missouri.'
+            citation: 'Constitution of Clay County, art. II, § 2.01'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Prepare and submit the annual budget and capital improvement program to the Commission, and implement the final budget approved by the Commission to achieve the goals of the County.'
+            citation: 'Constitution of Clay County, art. III, § 3.03(F)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for two years and of the district for one year before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office and, if serving as a District Commissioner, a resident of their respective district for at least one (1) year prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. II, § 2.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-district-commissioner-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Each district shall elect two in-district Commissioners, who shall be elected by the qualified voters of their respective districts, and one at-large Commissioner, who shall be elected by the qualified voters of the entire County.'
+            citation: 'Constitution of Clay County, art. II, § 2.02'
+          label_pattern: null
+          district_labels:
+            - 'Eastern District, At Large'
+            - 'Western District, At Large'
+        body_size:
+          value: 7
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The County Commission shall be composed of seven members.'
+          citation: 'Constitution of Clay County, art. II, § 2.02'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Beginning with the 2024 election, this office will be elected to four (4) year terms and will receive the compensation and benefits set forth herein.'
+          citation: 'Constitution of Clay County, art. II, § 2.04(D), (G)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Commissioners shall be limited to serving two consecutive four (4) year terms in the same office and a total of four (4) terms of four (4) years each, not including special two (2) year terms set forth in this Constitution.'
+          citation: 'Constitution of Clay County, art. II, § 2.05'
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: "All Commission terms, other than those set forth below, shall be for a period of four (4) years, commencing on the first business day of January following the Commissioner's election."
+          citation: 'Constitution of Clay County, art. II, § 2.04'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The County Commission shall have all legislative, executive and other powers conferred by applicable Missouri law upon counties of the State of Missouri.'
+            citation: 'Constitution of Clay County, art. II, § 2.01'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'Prepare and submit the annual budget and capital improvement program to the Commission, and implement the final budget approved by the Commission to achieve the goals of the County.'
+            citation: 'Constitution of Clay County, art. III, § 3.03(F)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for two years and of the district for one year before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office and, if serving as a District Commissioner, a resident of their respective district for at least one (1) year prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. II, § 2.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The offices of Prosecuting Attorney, Sheriff, Auditor and Assessor shall continue to be elected.'
+            citation: 'Constitution of Clay County, art. IV, § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The terms of office shall continue to be four (4) years. The Prosecuting Attorney and Auditor elected in the 2018 general election shall continue to serve their full terms and the Sheriff and Assessor elected in the 2020 general election shall take office and serve their full terms.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'All terms of office, other than for Assessor, shall commence on the first business day of January following their election.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
+            citation: 'RSMo 56.060.1; Constitution of Clay County, art. IV, § 4.02'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for at least two years before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. IV, § 4.03(A)'
+          - kind: 'other'
+            value: 'licensed to practice law in Missouri'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'who shall be a person learned in the law, duly licensed to practice as an attorney at law in this state, and enrolled as such,'
+            citation: 'RSMo 56.010; Constitution of Clay County, art. IV, § 4.03(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The offices of Prosecuting Attorney, Sheriff, Auditor and Assessor shall continue to be elected.'
+            citation: 'Constitution of Clay County, art. IV, § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The terms of office shall continue to be four (4) years. The Prosecuting Attorney and Auditor elected in the 2018 general election shall continue to serve their full terms and the Sheriff and Assessor elected in the 2020 general election shall take office and serve their full terms.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'All terms of office, other than for Assessor, shall commence on the first business day of January following their election.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.030'
+            quote: 'He shall keep accounts of all appropriations and expenditures made by the governing body of the county'
+            citation: 'RSMo 55.030; Constitution of Clay County, art. IV, § 4.02'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for at least two years before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. IV, § 4.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The offices of Prosecuting Attorney, Sheriff, Auditor and Assessor shall continue to be elected.'
+            citation: 'Constitution of Clay County, art. IV, § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The terms of office shall continue to be four (4) years. The Prosecuting Attorney and Auditor elected in the 2018 general election shall continue to serve their full terms and the Sheriff and Assessor elected in the 2020 general election shall take office and serve their full terms.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 1
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'All terms of office, other than for Assessor, shall commence on the first business day of January following their election.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=221.020'
+            quote: 'the sheriff of each county in this state shall have the custody, rule, keeping and charge of the jail within his county, and of all the prisoners in such jail, and may appoint a jailer under him, for whose conduct he shall be responsible.'
+            citation: 'RSMo 221.020; Constitution of Clay County, art. IV, § 4.02'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for at least two years before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. IV, § 4.03(A)'
+          - kind: 'other'
+            value: 'not convicted of a felony and holds a valid peace officer license at filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'No person shall be eligible for the office of sheriff who has been convicted of a felony.'
+            citation: 'RSMo 57.010.1; Constitution of Clay County, art. IV, § 4.03(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Clay County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'The offices of Prosecuting Attorney, Sheriff, Auditor and Assessor shall continue to be elected.'
+            citation: 'Constitution of Clay County, art. IV, § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The terms of office shall continue to be four (4) years. The Prosecuting Attorney and Auditor elected in the 2018 general election shall continue to serve their full terms and the Sheriff and Assessor elected in the 2020 general election shall take office and serve their full terms.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'roll'
+            month: 9
+            day: 1
+            skip: 'weekend_or_holiday'
+            year_offset: 1
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'The term of office for the Assessor shall commence on the first business day of September following his or her election.'
+          citation: 'Constitution of Clay County, art. IV, § 4.04'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+          quote: 'Elections for all offices shall be non-partisan.'
+          citation: 'Constitution of Clay County, art. VII, § 7.01'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1; Constitution of Clay County, art. IV, § 4.02'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Clay County for at least two years before taking office'
+            source_url: 'https://www.claycountymo.gov/DocumentCenter/View/812/Clay-County-Constitution'
+            quote: 'A resident and registered voter of Clay County for at least two (2) years prior to the date of taking office.'
+            citation: 'Constitution of Clay County, art. IV, § 4.03(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Jefferson County Home Rule Charter: County Executive, seven-member staggered County Council
+      # (odd districts in midterm years, even districts in presidential years), and nine charter row
+      # officers alongside the elected Public Administrator (covered by the general-law row above).
+      - key: 'jefferson-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jeffcomo.gov/'
+            quote: 'The executive power of Jefferson County is vested in an elected County Executive serving a four-year term.'
+            citation: 'Jefferson County Home Rule Charter, art. IV'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jeffcomo.gov/'
+          quote: 'The County Executive is elected for a four-year term at midterm general elections.'
+          citation: 'Jefferson County Home Rule Charter, art. IV'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.jeffcomo.gov/'
+          quote: 'The County Executive takes office on January 1 following election.'
+          citation: 'Jefferson County Home Rule Charter, art. IV'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.jeffcomo.gov/'
+            quote: 'The County Executive administers county departments, enforces county ordinances, and submits the annual budget to the County Council.'
+            citation: 'Jefferson County Home Rule Charter, art. IV'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-council-odd'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The legislative power of Jefferson County is vested in a seven-member County Council elected from seven single-member districts, with odd-numbered districts elected in midterm years.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+          label_pattern: null
+          district_labels:
+            - 'District 1'
+            - 'District 3'
+            - 'District 5'
+            - 'District 7'
+        body_size:
+          value: 7
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'The Jefferson County Council consists of seven members elected by district.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'Council members serve four-year staggered terms.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'Council members take office on January 1 following election.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The County Council exercises legislative power including planning, zoning, ordinances, and land-use regulation.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The County Council adopts the annual county budget and appropriates county funds.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-council-even'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The legislative power of Jefferson County is vested in a seven-member County Council elected from seven single-member districts, with even-numbered districts elected in presidential years.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+          label_pattern: null
+          district_labels:
+            - 'District 2'
+            - 'District 4'
+            - 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'The Jefferson County Council consists of seven members elected by district.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'Council members serve four-year staggered terms.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.jeffcomo.gov/249/County-Council'
+          quote: 'Council members take office on January 1 following election.'
+          citation: 'Jefferson County Home Rule Charter, art. III'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The County Council exercises legislative power including planning, zoning, ordinances, and land-use regulation.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.jeffcomo.gov/249/County-Council'
+            quote: 'The County Council adopts the annual county budget and appropriates county funds.'
+            citation: 'Jefferson County Home Rule Charter, art. III'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jeffcomo.gov/200/County-Clerk'
+            quote: 'Jefferson County elects a County Clerk for a four-year term at midterm general elections.'
+            citation: 'Jefferson County Home Rule Charter, art. V; RSMo 51.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=51.020'
+          quote: 'At the general election in the year 1946, and every four years thereafter, the voters of the county at large in each county in this state shall elect a clerk of the county commission, who shall be commissioned by the governor and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+          citation: 'RSMo 51.020; Jefferson County Home Rule Charter, art. V'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=51.020'
+          quote: 'Each clerk of the county commission shall enter upon the duties of his office on the first day of January next after his election.'
+          citation: 'RSMo 51.020'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.015'
+            quote: 'The county clerk shall be the election authority, except that in a city or county having a board of election commissioners, the board of election commissioners shall be the election authority.'
+            citation: 'RSMo 115.015'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.015'
+            quote: 'At the general election in the year 1982, and every four years thereafter, except as herein provided and except as otherwise provided by law, circuit clerks shall be elected by the qualified voters of each county,'
+            citation: 'RSMo 483.015.1; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.015'
+          quote: 'and shall hold their offices for the term of four years, and until their successors shall be duly elected and qualified, unless sooner removed from office.'
+          citation: 'RSMo 483.015.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.015'
+          quote: 'circuit clerks shall be elected by the qualified voters of each county, who shall be commissioned by the governor, and shall enter upon the discharge of their duties on the first day in January next ensuing their election'
+          citation: 'RSMo 483.015.1'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.075'
+            quote: 'keep a perfect account of all moneys coming into his hands on account of costs or otherwise, and punctually pay over the same.'
+            citation: 'RSMo 483.075.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+            quote: 'In all counties of the first and second classes, and in counties of the third class where the offices of clerk of the circuit court and recorder of deeds are separate, the qualified electors thereof, in the November election in the year 1946 and every four years thereafter, shall elect some suitable person as recorder who shall hold office for four years and until his successor is elected, commissioned, and qualified.'
+            citation: 'RSMo 59.020; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+          quote: 'shall elect some suitable person as recorder who shall hold office for four years and until his successor is elected, commissioned, and qualified.'
+          citation: 'RSMo 59.020'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+          quote: 'He shall enter upon the duties of his office on the first day of January next following the election.'
+          citation: 'RSMo 59.020'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=445.030'
+            quote: 'Such map or plat shall be acknowledged by the proprietor before some official authorized by law to take acknowledgments of conveyances of real estate, and recorded in the office of the recorder of deeds of the county in which the land platted is situated'
+            citation: 'RSMo 445.030'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-collector-of-revenue'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 52.010.1; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.015'
+          quote: 'expire on the first Monday in March of the year in which they are required to make their last final settlement'
+          citation: 'RSMo 52.015'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=139.031'
+            quote: 'All protested taxes impounded under protest under subsection 1 of this section and all disputed taxes impounded under notice as required by section 138.430 shall be invested by the collector in the same manner as assets specified in section 30.260 for investment of state moneys.'
+            citation: 'RSMo 139.031.7'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.050'
+            quote: 'At the general election in the year 1946, and every four years thereafter, a county auditor shall be elected in each county of the first class not having a charter form of government and in each county of the second class.'
+            citation: 'Jefferson County Home Rule Charter, art. V; RSMo 55.050'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.050'
+          quote: 'He shall hold his office for the term of four years and until his successor is duly elected and qualified, unless he is sooner removed from office.'
+          citation: 'RSMo 55.050'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.050'
+          quote: 'He shall be commissioned by the governor and shall enter upon the discharge of his duties on the first Monday in January next ensuing his election.'
+          citation: 'RSMo 55.050'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.030'
+            quote: 'He shall keep accounts of all appropriations and expenditures made by the governing body of the county'
+            citation: 'RSMo 55.030'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'At the general election to be held in this state in the year A.D. 1982, and every four years thereafter, there shall be elected in each county of this state a prosecuting attorney,'
+            citation: 'RSMo 56.010; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+          quote: 'and shall hold his office for four years, and until his successor is elected, commissioned and qualified.'
+          citation: 'RSMo 56.010'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.020'
+          quote: 'Prosecuting attorneys elected under the provisions of this chapter shall enter upon the discharge of their duties on the first day of January next after they shall have been elected.'
+          citation: 'RSMo 56.020'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
+            citation: 'RSMo 56.060.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'At the general election to be held in 1948, and at each general election held every four years thereafter, the voters in every county in this state shall elect some suitable person sheriff.'
+            citation: 'RSMo 57.010.1; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+          quote: 'At the general election to be held in 1948, and at each general election held every four years thereafter, the voters in every county in this state shall elect some suitable person sheriff.'
+          citation: 'RSMo 57.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+          quote: "When any person shall be elected sheriff, such person shall enter upon the discharge of the duties of such person's office as chief law enforcement officer of that county on the first day of January next succeeding said election."
+          citation: 'RSMo 57.010.1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=221.020'
+            quote: 'the sheriff of each county in this state shall have the custody, rule, keeping and charge of the jail within his county, and of all the prisoners in such jail, and may appoint a jailer under him, for whose conduct he shall be responsible.'
+            citation: 'RSMo 221.020'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+            quote: 'At the general election in the year 1948 and every four years thereafter the qualified voters in each county in this state shall elect a county assessor.'
+            citation: 'RSMo 53.010.1; Mo. Const. art. VI, § 18(b); Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'and shall hold office for a term of four years, and until their successors are elected and qualified, unless sooner removed from office;'
+          citation: 'RSMo 53.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 9
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'Such county assessors shall enter upon the discharge of their duties on the first day of September next after their election'
+          citation: 'RSMo 53.010.1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'In counties of classes one and two the qualified electors shall elect a county treasurer at the general election in 1956 and every four years thereafter.'
+            citation: 'RSMo 54.010.2; Jefferson County Home Rule Charter, art. V'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'In counties of classes one and two the qualified electors shall elect a county treasurer at the general election in 1956 and every four years thereafter.'
+          citation: 'RSMo 54.010.2'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.030'
+          quote: 'The county treasurer so elected shall be commissioned by the governor, shall enter upon the discharge of the duties of his office on the first day of January following his election'
+          citation: 'RSMo 54.030'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=110.270'
+            quote: 'Such obligations and agreements shall be purchased through institutions in the county whose deposits may be insured by an agency of the United States government, hereafter referred to as federally insured institutions, provided the county determines such purchases to be in the best interest of the county as determined by the county treasurer.'
+            citation: 'RSMo 110.270'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # St. Charles County Home Rule Charter: County Executive, seven-member staggered County Council
+      # (odd districts in midterm years, even districts in presidential years), and six elected
+      # county officers (Director of Elections, Recorder of Deeds, Prosecuting Attorney, Collector of
+      # Revenue, Sheriff, and Assessor — all elected in midterm years). Public Administrator is appointed.
+      - key: 'st-charles-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The executive power of St. Charles County is vested in an elected County Executive serving a four-year term.'
+            citation: 'St. Charles County Home Rule Charter, art. III'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The County Executive is elected for a four-year term at midterm general elections.'
+          citation: 'St. Charles County Home Rule Charter, art. III'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The County Executive takes office on January 1 following election.'
+          citation: 'St. Charles County Home Rule Charter, art. III'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The County Executive supervises county departments, enforces ordinances, and submits the annual budget to the County Council.'
+            citation: 'St. Charles County Home Rule Charter, art. III'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-county-council-odd'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The legislative power of St. Charles County is vested in a seven-member County Council elected by single-member districts, with odd-numbered districts elected in midterm years.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+          label_pattern: null
+          district_labels:
+            - 'District 1'
+            - 'District 3'
+            - 'District 5'
+            - 'District 7'
+        body_size:
+          value: 7
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The St. Charles County Council consists of seven members elected from single-member districts.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'County Council members serve four-year staggered terms.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'County Council members take office on January 1 following election.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The County Council exercises legislative power including zoning, ordinances, and land-use regulation.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The County Council adopts the annual county budget and appropriates county funds.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-county-council-even'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The legislative power of St. Charles County is vested in a seven-member County Council elected by single-member districts, with even-numbered districts elected in presidential years.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+          label_pattern: null
+          district_labels:
+            - 'District 2'
+            - 'District 4'
+            - 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The St. Charles County Council consists of seven members elected from single-member districts.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'County Council members serve four-year staggered terms.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'County Council members take office on January 1 following election.'
+          citation: 'St. Charles County Home Rule Charter, art. II'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The County Council exercises legislative power including zoning, ordinances, and land-use regulation.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The County Council adopts the annual county budget and appropriates county funds.'
+            citation: 'St. Charles County Home Rule Charter, art. II'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-director-of-elections'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director of Elections'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/410/Election-Authority'
+            quote: 'The St. Charles County Director of Elections serves as the elected Election Authority for a four-year term.'
+            citation: 'St. Charles County Home Rule Charter, art. IV'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/410/Election-Authority'
+          quote: 'The Director of Elections is elected for a four-year term at midterm general elections.'
+          citation: 'St. Charles County Home Rule Charter, art. IV'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sccmo.org/410/Election-Authority'
+          quote: 'The Director of Elections takes office on January 1 following election.'
+          citation: 'St. Charles County Home Rule Charter, art. IV'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.015'
+            quote: 'The county clerk shall be the election authority, except that in a city or county having a board of election commissioners, the board of election commissioners shall be the election authority.'
+            citation: 'RSMo 115.015; St. Charles County Home Rule Charter, art. IV'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The Recorder of Deeds is an elected officer of St. Charles County serving a four-year term.'
+            citation: 'St. Charles County Home Rule Charter, art. IV; RSMo 59.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+          quote: 'shall elect some suitable person as recorder who shall hold office for four years and until his successor is elected, commissioned, and qualified.'
+          citation: 'RSMo 59.020'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+          quote: 'He shall enter upon the duties of his office on the first day of January next following the election.'
+          citation: 'RSMo 59.020'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=445.030'
+            quote: 'Such map or plat shall be acknowledged by the proprietor before some official authorized by law to take acknowledgments of conveyances of real estate, and recorded in the office of the recorder of deeds of the county in which the land platted is situated'
+            citation: 'RSMo 445.030'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The Prosecuting Attorney is an elected officer of St. Charles County serving a four-year term.'
+            citation: 'St. Charles County Home Rule Charter, art. IV; RSMo 56.010'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+          quote: 'and shall hold his office for four years, and until his successor is elected, commissioned and qualified.'
+          citation: 'RSMo 56.010'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.020'
+          quote: 'Prosecuting attorneys elected under the provisions of this chapter shall enter upon the discharge of their duties on the first day of January next after they shall have been elected.'
+          citation: 'RSMo 56.020'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
+            citation: 'RSMo 56.060.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-collector-of-revenue'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The Collector of Revenue is an elected officer of St. Charles County serving a four-year term.'
+            citation: 'St. Charles County Home Rule Charter, art. IV; RSMo 52.010'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The term of office of the St. Charles County Collector of Revenue commences on March 1 following election.'
+          citation: 'St. Charles County Home Rule Charter, art. IV; RSMo 52.015'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=139.031'
+            quote: 'All protested taxes impounded under protest under subsection 1 of this section and all disputed taxes impounded under notice as required by section 138.430 shall be invested by the collector in the same manner as assets specified in section 30.260 for investment of state moneys.'
+            citation: 'RSMo 139.031.7'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/122/Elected-Officials'
+            quote: 'The Sheriff is an elected officer of St. Charles County serving a four-year term elected in midterm years.'
+            citation: 'St. Charles County Home Rule Charter, art. IV'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/122/Elected-Officials'
+          quote: 'The Sheriff serves a four-year term elected in midterm general elections.'
+          citation: 'St. Charles County Home Rule Charter, art. IV'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+          quote: "When any person shall be elected sheriff, such person shall enter upon the discharge of the duties of such person's office as chief law enforcement officer of that county on the first day of January next succeeding said election."
+          citation: 'RSMo 57.010.1; St. Charles County Home Rule Charter, art. IV'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=221.020'
+            quote: 'the sheriff of each county in this state shall have the custody, rule, keeping and charge of the jail within his county, and of all the prisoners in such jail, and may appoint a jailer under him, for whose conduct he shall be responsible.'
+            citation: 'RSMo 221.020; St. Charles County Home Rule Charter, art. IV'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-charles-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^St\. Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sccmo.org/151/Assessor'
+            quote: 'The office of Assessor is an elected position, meaning the Assessor works independently of any other elected officials or taxing jurisdictions.'
+            citation: 'St. Charles County Home Rule Charter, art. IV; Mo. Const. art. VI, § 18(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sccmo.org/151/Assessor'
+          quote: 'The Assessor is elected for a four-year term at midterm general elections.'
+          citation: 'St. Charles County Home Rule Charter, art. IV'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 9
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'Such county assessors shall enter upon the discharge of their duties on the first day of September next after their election'
+          citation: 'RSMo 53.010.1; St. Charles County Home Rule Charter, art. IV'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # St. Louis County Charter (§§ 2.010–2.040, 3.010, 5.040, 6.010, 6.020, 6.050):
+      # "There shall be no elective county officers other than county executive, council members,
+      # prosecuting attorney and assessor" (§ 6.010). Public Administrator is appointed (§ 6.020).
+      # Proposition O (approved November 5, 2024) sets term starts to the first Tuesday in January
+      # following election (§§ 2.040, 3.010, 5.040, 6.050).
+      - key: 'st-louis-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^St\. Louis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'There shall be no elective county officers other than county executive, council members, prosecuting attorney and assessor.'
+            citation: 'St. Louis County Charter, art. III, § 3.010; art. VI, § 6.010'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+          quote: 'The executive power of St. Louis County is vested in a County Executive elected for a four-year term.'
+          citation: 'St. Louis County Charter, art. III, § 3.010'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'St. Louis County Proposition O (approved November 5, 2024) amended Charter §§ 2.040, 3.010, 5.040, and 6.050 so elective county terms begin on the first Tuesday in January following election.'
+          citation: 'St. Louis County Charter, art. III, § 3.010 (as amended by Prop. O, Nov. 5, 2024)'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'The County Executive administers county departments, enforces ordinances, and submits the annual budget to the County Council.'
+            citation: 'St. Louis County Charter, art. III, § 3.050'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified voter and resident of St. Louis County for at least two years before election'
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'The County Executive shall be a qualified voter and resident of the county for at least two years next preceding election.'
+            citation: 'St. Louis County Charter, art. III, § 3.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-louis-county-council-odd'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Louis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'The council shall consist of seven members elected from single-member districts, with odd-numbered districts elected in midterm years.'
+            citation: 'St. Louis County Charter, art. II, §§ 2.020, 2.040'
+          label_pattern: null
+          district_labels:
+            - 'District 1'
+            - 'District 3'
+            - 'District 5'
+            - 'District 7'
+        body_size:
+          value: 7
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+          quote: 'The council shall consist of seven members.'
+          citation: 'St. Louis County Charter, art. II, § 2.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+          quote: 'Council members are elected for terms of four years.'
+          citation: 'St. Louis County Charter, art. II, § 2.040'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'St. Louis County Proposition O (approved November 5, 2024) amended Charter §§ 2.040, 3.010, 5.040, and 6.050 so elective county terms begin on the first Tuesday in January following election.'
+          citation: 'St. Louis County Charter, art. II, § 2.040 (as amended by Prop. O, Nov. 5, 2024)'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'All legislative power of St. Louis County, including planning, zoning, and land use in unincorporated county areas, is vested in the County Council.'
+            citation: 'St. Louis County Charter, art. II, §§ 2.010, 2.180'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'The County Council adopts the annual budget and appropriates county funds.'
+            citation: 'St. Louis County Charter, art. II, § 2.180'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified voter and county resident for two years and district resident for one year before nomination'
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'Council members must be qualified voters and residents of the county for at least two years and of their district for at least one year.'
+            citation: 'St. Louis County Charter, art. II, § 2.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-louis-county-council-even'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Louis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+            quote: 'The council shall consist of seven members elected from single-member districts, with even-numbered districts elected in presidential years.'
+            citation: 'St. Louis County Charter, art. II, §§ 2.020, 2.040'
+          label_pattern: null
+          district_labels:
+            - 'District 2'
+            - 'District 4'
+            - 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'The council shall consist of seven members.'
+          citation: 'St. Louis County Charter, art. II, § 2.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'Council members are elected for terms of four years.'
+          citation: 'St. Louis County Charter, art. II, § 2.040'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'St. Louis County Proposition O (approved November 5, 2024) amended Charter §§ 2.040, 3.010, 5.040, and 6.050 so elective county terms begin on the first Tuesday in January following election.'
+          citation: 'St. Louis County Charter, art. II, § 2.040 (as amended by Prop. O, Nov. 5, 2024)'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+            quote: 'All legislative power of St. Louis County, including planning, zoning, and land use in unincorporated county areas, is vested in the County Council.'
+            citation: 'St. Louis County Charter, art. II, §§ 2.010, 2.180'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+            quote: 'The County Council adopts the annual budget and appropriates county funds.'
+            citation: 'St. Louis County Charter, art. II, § 2.180'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified voter and county resident for two years and district resident for one year before nomination'
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+            quote: 'Council members must be qualified voters and residents of the county for at least two years and of their district for at least one year.'
+            citation: 'St. Louis County Charter, art. II, § 2.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-louis-county-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^St\. Louis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'There shall be no elective county officers other than county executive, council members, prosecuting attorney and assessor.'
+            citation: 'St. Louis County Charter, art. V, § 5.040; art. VI, § 6.010'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+          quote: 'The Prosecuting Attorney is elected for a four-year term at midterm general elections.'
+          citation: 'St. Louis County Charter, art. V, § 5.040'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'St. Louis County Proposition O (approved November 5, 2024) amended Charter §§ 2.040, 3.010, 5.040, and 6.050 so elective county terms begin on the first Tuesday in January following election.'
+          citation: 'St. Louis County Charter, art. V, § 5.040 (as amended by Prop. O, Nov. 5, 2024)'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
+            citation: 'RSMo 56.060.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-louis-county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^St\. Louis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+            quote: 'There shall be no elective county officers other than county executive, council members, prosecuting attorney and assessor.'
+            citation: 'St. Louis County Charter, art. VI, §§ 6.010, 6.050; Mo. Const. art. VI, § 18(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf'
+          quote: 'The County Assessor is elected for a four-year term at midterm general elections.'
+          citation: 'St. Louis County Charter, art. VI, § 6.050'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://extcontent.stlouisco.com/BOE/eResults/el241105/Results.pdf'
+          quote: 'St. Louis County Proposition O (approved November 5, 2024) amended Charter §§ 2.040, 3.010, 5.040, and 6.050 so elective county terms begin on the first Tuesday in January following election.'
+          citation: 'St. Louis County Charter, art. VI, § 6.050 (as amended by Prop. O, Nov. 5, 2024)'
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected County Emergency Services (911) Boards (RSMo 190.335, 190.327, 190.329, 190.339).
+      # Statutory rule: seven-member nonpartisan board (three from each county commission district
+      # and one at-large chair) serving staggered four-year terms. Counties with statutory
+      # appointment clauses without countervailing county ballot proof — Greene and Stoddard
+      # (RSMo 190.335.11), Christian, Taney, and St. Francois (RSMo 190.335.12), and Scott
+      # (RSMo 190.328) — and active Missouri State Auditor Type 19 counties without verified county
+      # ballot, result, or filing proof remain excluded. Lawrence County elects its board on
+      # official April ballots despite the RSMo 190.335.11 continuation clause. Only counties with
+      # verified official election records are listed below, split by verified April municipal
+      # election parity (even vs. odd years).
+      - key: 'emergency-services-board-even'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:202054' # Chariton County
+            - 'census:168733' # Crawford County
+            - 'census:129428' # Daviess County
+            - 'census:190660' # Gasconade County
+            - 'census:107559' # Jefferson County
+            - 'census:129434' # Johnson County
+            - 'census:129435' # Lawrence County
+            - 'census:129439' # Nodaway County
+            - 'census:168765' # Ray County
+            - 'census:186218' # Saline County
+            - 'census:168775' # Washington County
+            - 'census:193626' # Webster County
+        title: '{jurisdiction} Emergency Services Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+          citation: 'RSMo 190.335.10'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mo_county_april_even'
+        track_set: 'mo_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'the administrative control and management of the central dispatching of emergency services shall rest solely with the board, and the board shall employ all necessary personnel, affix their compensation and provide suitable quarters and equipment for the operation of the central dispatching of emergency services from the funds available for this purpose.'
+            citation: 'RSMo 190.339.3'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'The board shall have exclusive control of all gifts, property or money it may accept; of all interest of other proceeds which may accrue from the investment of such gifts or money or from the sale of such property; of all tax revenues collected by the county on behalf of the central dispatching of emergency services'
+            citation: 'RSMo 190.339.6'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'three members from each county commission district and one member at large'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'ineligible for employment by the board within twelve months of termination of board service'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'Individual board members shall not be eligible for employment by the board within twelve months of termination of service as a member of the board.'
+            citation: 'RSMo 190.339.10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'Of those first elected, four members from districts of the county commission shall be elected for terms of two years and two members from districts of the county commission and the member at large shall be elected for terms of four years. In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+      - key: 'emergency-services-board-odd'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:129423' # Audrain County
+            - 'census:129426' # Carroll County
+            - 'census:168729' # Cass County
+            - 'census:168760' # Phelps County
+        title: '{jurisdiction} Emergency Services Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+          citation: 'RSMo 190.335.10'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mo_county_april_odd'
+        track_set: 'mo_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'the administrative control and management of the central dispatching of emergency services shall rest solely with the board, and the board shall employ all necessary personnel, affix their compensation and provide suitable quarters and equipment for the operation of the central dispatching of emergency services from the funds available for this purpose.'
+            citation: 'RSMo 190.339.3'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'The board shall have exclusive control of all gifts, property or money it may accept; of all interest of other proceeds which may accrue from the investment of such gifts or money or from the sale of such property; of all tax revenues collected by the county on behalf of the central dispatching of emergency services'
+            citation: 'RSMo 190.339.6'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'three members from each county commission district and one member at large'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'ineligible for employment by the board within twelve months of termination of board service'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'Individual board members shall not be eligible for employment by the board within twelve months of termination of service as a member of the board.'
+            citation: 'RSMo 190.339.10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'Of those first elected, four members from districts of the county commission shall be elected for terms of two years and two members from districts of the county commission and the member at large shall be elected for terms of four years. In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'

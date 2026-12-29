@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { Rect } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
@@ -40,6 +41,8 @@ export const FACT_COLUMNS = [
   { x: TILE_X[0] + TILE.padding, width: INNER_WIDTH },
   { x: TILE_X[1] + TILE.padding, width: INNER_WIDTH },
 ] as const;
+/** The column of a fact that stands alone: its tile takes the room of both. */
+const LONE_COLUMN = { x: FACT_COLUMNS[0].x, width: INNER_WIDTH + TILE.width + TILE.gap } as const;
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -143,7 +146,12 @@ function layoutDateLine(dateLine: string, width: number): NonNullable<FactLayout
 /** One fact in its tile: every size and position, with the measured width of each line. */
 export function layoutFact(fact: FactModel, column: { x: number; width: number }): FactLayout {
   const base = {
-    tile: { x: column.x - TILE.padding, y: TILE.y, width: TILE.width, height: TILE.height },
+    tile: {
+      x: column.x - TILE.padding,
+      y: TILE.y,
+      width: column.width + 2 * TILE.padding,
+      height: TILE.height,
+    },
     x: column.x,
     width: column.width,
   };
@@ -174,10 +182,15 @@ export function layoutFacts(facts: readonly [FactModel, FactModel]): [FactLayout
 }
 
 export type FactsRegionProps = {
-  facts: readonly [FactModel, FactModel];
+  facts: readonly [FactModel, FactModel] | readonly [FactModel];
   colors: CanvasColors;
   ground: Ground;
 };
+
+/** What the region draws: two facts, or one alone. */
+function layoutsOf(facts: FactsRegionProps['facts']): readonly FactLayout[] {
+  return facts.length === 2 ? layoutFacts(facts) : [layoutFact(facts[0], LONE_COLUMN)];
+}
 
 /** A tile's ground and the two colors of its lines. */
 type TileColors = { fill: string; ink: string; secondary: string };
@@ -259,7 +272,7 @@ function drawFact(fact: FactLayout, tone: TileColors, colors: CanvasColors): JSX
 }
 
 /**
- * The two tiles. On paper a tile is the blue tint; on a poster it is white and its lines take the
+ * The two tiles, or the one. On paper a tile is the blue tint; on a poster it is white and its lines take the
  * light theme's text colors in both themes.
  */
 export function FactsRegion(props: FactsRegionProps): JSX.Element {
@@ -268,11 +281,11 @@ export function FactsRegion(props: FactsRegionProps): JSX.Element {
     ground === 'poster'
       ? { fill: colors.onHero, ink: colors.lightText, secondary: colors.lightTextSecondary }
       : { fill: colors.tintBlue, ink: colors.text, secondary: colors.textSecondary };
-  const [first, second] = layoutFacts(facts);
   return (
     <>
-      {drawFact(first, tone, colors)}
-      {drawFact(second, tone, colors)}
+      {layoutsOf(facts).map((fact) => (
+        <Fragment key={fact.x}>{drawFact(fact, tone, colors)}</Fragment>
+      ))}
     </>
   );
 }

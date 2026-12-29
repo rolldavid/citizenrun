@@ -508,6 +508,7 @@ export const DirectoryHolderSchema = z.strictObject({
   meeting_schedule: Text(1000).nullable(),
   unit_site: SafeUrlSchema.nullable(),
   body_page: SafeUrlSchema.nullable(),
+  person_website: SafeUrlSchema.nullable().optional(),
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
@@ -534,6 +535,8 @@ export const StoredDirectoriesSchema = z.strictObject({
     .optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
+  // Latest ISO date on which a directory's holder set changed (added, replaced, or removed names).
+  edition_changed_on: z.record(z.string(), IsoDateSchema).optional(),
   // Per-district last-checked dates for rolling-batch Texas water district reports.
   tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
   // Old-to-new name-key transitions returned by directory readers that normalize surname-first names.

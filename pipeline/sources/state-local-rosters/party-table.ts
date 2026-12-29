@@ -257,6 +257,7 @@ const NICKNAME_GROUPS: readonly (readonly string[])[] = [
   ['barbara', 'barb', 'barbie'],
   ['benjamin', 'ben', 'benny', 'benji'],
   ['bradley', 'brad'],
+  ['brian', 'bryan'],
   ['catherine', 'katherine', 'kathryn', 'kathy', 'cathy', 'kate', 'katie', 'kathi'],
   ['charles', 'charlie', 'chuck', 'chas'],
   ['christopher', 'chris'],
@@ -360,6 +361,49 @@ function givenTokensCompatible(aToken: string, bToken: string): boolean {
   if (bToken.length === 1 && aToken.startsWith(bToken)) return true;
   const peers = NICKNAME_INDEX.get(aToken);
   return peers !== undefined && peers.has(bToken);
+}
+
+function knownShortFirstNameMatch(aToken: string, bToken: string): boolean {
+  if (aToken === '' || bToken === '') return false;
+  if (aToken === bToken) return true;
+  const peers = NICKNAME_INDEX.get(aToken);
+  return peers !== undefined && peers.has(bToken);
+}
+
+/**
+ * True when two parsed names represent the same person via exact normalized readings OR
+ * matching surname, non-conflicting generational suffixes, and an established short first name
+ * or nickname pair (for example Bill/William, Bob/Robert, Pat/Patricia). Never matches on
+ * surname alone or on a bare single initial.
+ */
+export function samePersonByKnownNickname(
+  a: Pick<NameParts, 'first' | 'middle' | 'last' | 'suffix' | 'nickname'>,
+  b: Pick<NameParts, 'first' | 'middle' | 'last' | 'suffix' | 'nickname'>,
+): boolean {
+  if (suffixesConflict(a.suffix, b.suffix)) return false;
+  const aReadings = nameKeyReadings(a);
+  const bReadings = nameKeyReadings(b);
+  if (
+    aReadings.length > 0 &&
+    bReadings.length > 0 &&
+    aReadings.some((k) => bReadings.includes(k))
+  ) {
+    return true;
+  }
+  const aLast = normalizedSurname(a);
+  const bLast = normalizedSurname(b);
+  if (aLast === null || bLast === null || aLast !== bLast) return false;
+
+  const aPrimary = tokenWords(normNameToken(a.first))[0] ?? '';
+  const bPrimary = tokenWords(normNameToken(b.first))[0] ?? '';
+  const aNick = normNameToken(a.nickname);
+  const bNick = normNameToken(b.nickname);
+
+  if (knownShortFirstNameMatch(aPrimary, bPrimary)) return true;
+  if (aNick !== '' && knownShortFirstNameMatch(aNick, bPrimary)) return true;
+  if (bNick !== '' && knownShortFirstNameMatch(aPrimary, bNick)) return true;
+  if (aNick !== '' && bNick !== '' && knownShortFirstNameMatch(aNick, bNick)) return true;
+  return false;
 }
 
 /**

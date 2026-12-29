@@ -677,19 +677,19 @@ describe('Florida statute pass, court', () => {
     // Art. V, s. 10(a): a retained judge's term "shall commence on the first Tuesday after the
     // first Monday in January following the general election", and s. 100.041(1) begins the terms
     // of state offices on the same day. The nearest rule the schema allows, the first Tuesday of
-    // January, gives that day after the 2026 election (5 January 2027) but not after the 2046
-    // election (1 January 2047 is a Tuesday; the term begins on the 8th). So no court entry has one.
-    const firstTuesday = {
+    const firstTueAfterFirstMon = {
+      kind: 'on_or_after' as const,
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' as const },
+      from_day: 2,
+      weekday: 'tue' as const,
       year_offset: 1,
     };
-    expect(termStartDate(firstTuesday, 2026)).toBe('2027-01-05');
-    expect(termStartDate(firstTuesday, 2046)).toBe('2047-01-01');
+    expect(termStartDate(firstTueAfterFirstMon, 2026)).toBe('2027-01-05');
+    expect(termStartDate(firstTueAfterFirstMon, 2046)).toBe('2047-01-08');
     expect(familyEntries()).toHaveLength(94);
     for (const entry of familyEntries()) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_start?.value, entry.key).toEqual(firstTueAfterFirstMon);
+      expect(entry.term_start?.citation, entry.key).toBe('Fla. Const. art. V, sec. 10');
     }
   });
 });

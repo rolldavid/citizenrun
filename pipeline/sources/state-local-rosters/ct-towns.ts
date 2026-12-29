@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
@@ -169,6 +170,12 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
   const cover = pages[0];
   const stampItem = cover?.find((p) => p.y === 54 && parseCtStampDate(p.str) !== null);
   const asOf = stampItem ? parseCtStampDate(stampItem.str) : null;
+  const dateCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: ctDate,
+    requireEditionDate: true,
+  });
   if (
     !ctPeriod(day, book) ||
     pages.length < 2 ||
@@ -176,8 +183,7 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
     !cover.some((p) => p.str === book.header && p.y === 569) ||
     !stampItem ||
     !asOf ||
-    asOf < ctDate ||
-    asOf > day
+    !dateCheck.ok
   )
     return null;
   const edition = { stamp: stampItem.str, asOf };
@@ -218,7 +224,17 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
     );
     if (!keys.has(null) && keys.size === book.size) out.push(...group);
   }
-  return out;
+  const shapeCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: ctDate,
+    requireEditionDate: true,
+    units: [...towns.keys()],
+    expectedUnitCount: 169,
+    rows: out,
+    knownOfficeTitles: new Set([book.title]),
+  });
+  return shapeCheck.ok ? out : null;
 }
 
 export async function readCtTown(

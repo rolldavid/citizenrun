@@ -736,13 +736,15 @@ export function publicDeclarationRow(input: {
  * The row of one filing-deadline reminder: `days` whole days left (0 to 30) at the reminder
  * `threshold`; `declarationId` null for a followed office, `closesTime` null when not sourced.
  * The dedupe key names the day counted to, so tracks closing on one day give one row and a track
- * closing on another day, or a deadline that moved, its own (D-1115). Throws on a value its schema
- * refuses.
+ * closing on another day, or a deadline that moved, its own (D-1115). With `again`, the user ran for
+ * the office before, the key names the run too: a reminder of the ended run is not this one's.
+ * Throws on a value its schema refuses.
  */
 export function deadlineReminderRow(input: {
   electionId: string;
   officeId: string;
   declarationId: string | null;
+  again?: boolean;
   days: number;
   threshold: ReminderThreshold;
   closesOn: string;
@@ -758,12 +760,16 @@ export function deadlineReminderRow(input: {
     closes_on: input.closesOn,
     closes_time: input.closesTime,
   });
+  const key = `deadline:${target.id}:filing:${target.closes_on}:${String(target.threshold)}`;
   return {
     type: 'deadline_reminder',
     actorId: null,
     target,
     groupKey: null,
-    dedupeKey: `deadline:${target.id}:filing:${target.closes_on}:${String(target.threshold)}`,
+    dedupeKey:
+      input.again === true && target.declaration_id !== null
+        ? `${key}:${target.declaration_id}`
+        : key,
     pinned: false,
   };
 }

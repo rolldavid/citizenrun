@@ -1,3 +1,6 @@
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -7,6 +10,7 @@ import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
+  VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
@@ -188,6 +192,27 @@ describe('verified board sizes', () => {
       expect(council?.seats, unitKey).toBe(6);
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
+    // Vacaville Unified School District elects 7 trustees across Trustee Areas 1-7 (replaces default 5).
+    const vacavilleBoard = file.sizes.find(
+      (r) =>
+        r.state === 'CA' && r.unit_key === 'census:115970' && r.office_type_id === 'school-board',
+    );
+    expect(vacavilleBoard?.seats).toBe(7);
+    expect(vacavilleBoard?.replaces_default).toBe(true);
+    // Virginia town council charter overrides from data/board-size-rules/va-town-councils.yaml.
+    for (const [unitKey, expectedSeats] of [
+      ['census:140656', 5], // Port Royal
+      ['census:136032', 7], // Fries
+      ['census:209707', 5], // Waverly
+      ['census:136027', 5], // Berryville (vice mayor + four ward council members)
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'VA' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+      expect(council?.replaces_default, unitKey).toBe(true);
+      expect(council?.mayor_in_number, unitKey).toBeUndefined();
+    }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
     expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
     expect(
@@ -225,8 +250,10 @@ describe('verified board sizes', () => {
     expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
       53,
     );
+    // Port Royal, Fries, and Waverly are replaced with exact charter council sizes in
+    // data/board-size-rules/va-town-councils.yaml, leaving 17 mayor_in_number rows in VA.
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
-      20,
+      17,
     );
     // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
     const charlesCity = file.sizes.find(
@@ -1123,7 +1150,7 @@ describe('verified board sizes', () => {
       expect(wa.sizes.has(`${heldKey}|fire-district-board`), heldKey).toBe(false);
     }
 
-    // replaces_default upgrades a 3-seat default upward to 5, and remove_sized removes appointed fire authorities.
+    // replaces_default upgrades Central Pierce Fire from its 3-seat default to 12 seats, and remove_sized removes appointed fire authorities.
     const out = applyVerifiedBoardSizes({
       data: wa,
       checkedAt: '2026-12-27T00:00:00.000Z',
@@ -1169,7 +1196,7 @@ describe('verified board sizes', () => {
     expect(out.sized).toBe(1);
     expect(out.removed).toBe(1);
     expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
-      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+      ['wa-central-pierce-fire-and-rescue-commissioner', 12, 12],
     ]);
     expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
   });
@@ -2144,6 +2171,863 @@ describe('verified board sizes', () => {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
   });
+  it('loads verified Alaska school board, borough assembly, and home-rule city sizes with citations', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ak = verifiedBoardSizesForState(file, 'AK');
+
+    // Eight Alaska school boards with statutory/ordinance sizes of 7 or 11 seats.
+    const sevenSeatSchools = [
+      'census:100209', // Ketchikan Gateway Borough School District
+      'census:115646', // Haines Borough School District
+      'census:115649', // North Slope Borough School District
+      'census:115650', // Denali Borough School District
+      'census:119215', // Aleutians East Borough School District
+      'census:183694', // Valdez City School District
+      'census:207417', // Lake and Peninsula Borough School District
+    ];
+    for (const unitKey of sevenSeatSchools) {
+      const entry = ak.sizes.get(`${unitKey}|school-board`);
+      expect(entry, unitKey).toMatchObject({
+        seats: 7,
+        replacesDefault: true,
+      });
+      expect(entry?.sourceUrl, unitKey).toContain('maps.commerce.alaska.gov');
+      expect(entry?.quote, unitKey).toBeTruthy();
+    }
+    expect(ak.sizes.get('census:115647|school-board')).toMatchObject({
+      seats: 11,
+      replacesDefault: true,
+    });
+    // Kenai Peninsula Borough School District graduates from blank placeholder to 9 seats.
+    expect(ak.sizes.get('census:160212|school-board')).toMatchObject({
+      seats: 9,
+      grade: 'A',
+    });
+    // Yukon-Koyukuk School District keeps its 9-seat template count (never stale 7-seat polygon).
+    expect(ak.sizes.has('census:226329|school-board')).toBe(false);
+
+    // Six Alaska boroughs (North Slope upgraded from stale 7 to 11; Denali 7 from borough page).
+    expect(ak.sizes.get('census:211265|county-commission')).toMatchObject({
+      seats: 11,
+      replacesDefault: true,
+    });
+    expect(ak.sizes.get('census:137157|county-commission')?.seats).toBe(11);
+    expect(ak.sizes.get('census:122699|county-commission')?.seats).toBe(7);
+    expect(ak.sizes.get('census:122699|county-commission')?.sourceUrl).toContain(
+      'denaliborough.org',
+    );
+    expect(ak.sizes.get('census:213917|county-commission')?.seats).toBe(6);
+    expect(ak.sizes.get('census:219910|county-commission')?.seats).toBe(6);
+    expect(ak.sizes.get('census:239781|city-council')?.seats).toBe(6);
+    // Kodiak Island and Lake and Peninsula assemblies remain 7 seats (never downgraded to 6).
+    expect(ak.sizes.get('census:193065|county-commission')?.seats).toBe(7);
+    expect(ak.sizes.get('census:207526|county-commission')?.seats).toBe(7);
+    // Four home-rule cities (Valdez, Seward, Palmer, Kenai) carry 6 council seats.
+    for (const unitKey of ['census:122726', 'census:189580', 'census:193066', 'census:194907']) {
+      expect(ak.sizes.get(`${unitKey}|city-council`)?.seats, unitKey).toBe(6);
+    }
+
+    // Applying AK sizes graduates Kenai Peninsula School District and upgrades North Slope Assembly.
+    const out = applyVerifiedBoardSizes({
+      data: ak,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ak-kenai-peninsula-borough-school-district',
+          slug: 'ak-kenai-peninsula-borough-school-district',
+          jurisdiction_key: 'census:160212',
+          office_type_id: 'school-board',
+          title: 'Kenai Peninsula Borough School District',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ak-north-slope-borough-assembly',
+          slug: 'ak-north-slope-borough-assembly',
+          jurisdiction_key: 'census:211265',
+          office_type_id: 'county-commission',
+          title: 'North Slope Borough Assembly',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ak-kenai-peninsula-borough-school-district',
+          jurisdiction_key: 'census:160212',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'ak-north-slope-borough-assembly',
+          jurisdiction_key: 'census:211265',
+          office_type_id: 'county-commission',
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(2);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['ak-kenai-peninsula-borough-school-district', 9, 9, false],
+      ['ak-north-slope-borough-assembly', 11, 11, false],
+    ]);
+  });
+
+  it('loads the 77 checked Maine RSU/MSAD school boards and excludes Great Salt Bay and held WI/SD boards', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const me = verifiedBoardSizesForState(file, 'ME');
+    const meSchoolEntries = [...me.sizes.values()].filter((e) => e.officeTypeId === 'school-board');
+    expect(meSchoolEntries).toHaveLength(77);
+    expect(meSchoolEntries.reduce((sum, e) => sum + e.seats, 0)).toBe(840);
+    // RSU 70 / MSAD 70 carries 13 seats (including Linneus's 3 directors), never the unchecked 10.
+    expect(me.sizes.get('census:179713|school-board')?.seats).toBe(13);
+    expect(me.sizes.get('census:179713|school-board')?.sourceUrl).toBe(
+      'https://www.maine.gov/doe/schools/structure/sau-organization-costsharing/rsu',
+    );
+    expect(me.sizes.get('census:179713|school-board')?.quote).toBeTruthy();
+    // Spot-check key Maine RSU/MSAD pilot units.
+    expect(me.sizes.get('census:224164|school-board')?.seats).toBe(9); // RSU 02
+    expect(me.sizes.get('census:179722|school-board')?.seats).toBe(12); // RSU 11/MSAD 11
+    expect(me.sizes.get('census:210404|school-board')?.seats).toBe(11); // RSU 53/MSAD 53
+    expect(me.sizes.get('census:221819|school-board')?.seats).toBe(7); // RSU 01 - LKRSU
+    expect(me.sizes.get('census:116760|school-board')?.seats).toBe(23); // RSU 54/MSAD 54
+
+    // Great Salt Bay CSD (replaced by RSU 48) MUST NOT be loaded with seven seats.
+    expect(me.sizes.has('census:116752|school-board')).toBe(false);
+
+    // Held Wisconsin and South Dakota boards MUST remain absent (Westby, Chester, Madison, Menomonie).
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    const sd = verifiedBoardSizesForState(file, 'SD');
+    expect(wi.sizes.has('census:183593|school-board')).toBe(false); // Westby Area
+    expect(sd.sizes.has('census:210936|school-board')).toBe(false); // Chester Area 39-1
+    expect(sd.sizes.has('census:203706|school-board')).toBe(false); // Madison Central 39-2
+    expect(wi.sizes.has('census:203871|school-board')).toBe(false); // Madison Metropolitan
+    expect(wi.sizes.has('census:203874|school-board')).toBe(false); // Menomonie Area
+
+    // Applying ME sizes graduates unsized seat_count_known: false offices for RSU 70 and SAD 11.
+    const out = applyVerifiedBoardSizes({
+      data: me,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'me-sad-70-board-of-directors',
+          slug: 'me-sad-70-board-of-directors',
+          jurisdiction_key: 'census:179713',
+          office_type_id: 'school-board',
+          title: 'School Administrative District 70 Board of Directors',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'me-sad-11-board-of-directors',
+          slug: 'me-sad-11-board-of-directors',
+          jurisdiction_key: 'census:179722',
+          office_type_id: 'school-board',
+          title: 'School Administrative District 11 Board of Directors',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'me-sad-70-board-of-directors',
+          jurisdiction_key: 'census:179713',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'me-sad-11-board-of-directors',
+          jurisdiction_key: 'census:179722',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(2);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['me-sad-70-board-of-directors', 13, 13, false],
+      ['me-sad-11-board-of-directors', 12, 12, false],
+    ]);
+  });
+
+  it('loads 90 Connecticut school board sizes and 47 town board template-key overrides cleanly with zero conflicts', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ct = verifiedBoardSizesForState(file, 'CT');
+    const ctSchools = file.sizes.filter(
+      (r) =>
+        r.state === 'CT' && r.office_type_id === 'school-board' && r.template_key === undefined,
+    );
+    const ctTemplateOverrides = file.sizes.filter(
+      (r) => r.state === 'CT' && r.template_key !== undefined,
+    );
+
+    // 90 newly verified school boards (plus 14 previously in verified-board-sizes.yaml = 104 total),
+    // leaving the 37 unconfirmed CT school boards untouched.
+    expect(ctSchools.length).toBe(104);
+    expect(ctTemplateOverrides.length).toBe(47);
+    expect(ct.sizesByTemplateKey?.size).toBe(47);
+    expect(
+      ctTemplateOverrides.filter((r) => r.template_key === 'town-board-of-finance'),
+    ).toHaveLength(22);
+    expect(
+      ctTemplateOverrides.filter((r) => r.template_key === 'town-board-of-assessment-appeals'),
+    ).toHaveLength(13);
+    expect(ctTemplateOverrides.filter((r) => r.template_key === 'town-selectmen')).toHaveLength(12);
+    expect(ctTemplateOverrides.every((r) => r.replaces_default === true)).toBe(true);
+
+    // Spot-check verified CT school boards from SOTS Register + 1992 Census agreement.
+    expect(ct.sizes.get('census:116062|school-board')?.seats).toBe(7); // Ansonia
+    expect(ct.sizes.get('census:116059|school-board')?.seats).toBe(11); // Danbury
+    expect(ct.sizes.get('census:101698|school-board')?.seats).toBe(10); // Milford
+    expect(ct.sizes.get('census:101711|school-board')?.seats).toBe(6); // Wilton
+
+    // Spot-check template-key overrides: Haddam finance verified at 7 regular members on town page,
+    // Andover selectmen at 4 (excluding separate First Selectman), Avon assessment appeals at 5.
+    expect(
+      ct.sizesByTemplateKey?.get('census:193137|township-officer|town-board-of-finance')?.seats,
+    ).toBe(7);
+    expect(
+      ct.sizesByTemplateKey?.get('census:193137|township-officer|town-board-of-finance')?.sourceUrl,
+    ).toBe('https://www.haddam.org/board-of-finance');
+    expect(ct.sizesByTemplateKey?.get('census:161508|township-board|town-selectmen')?.seats).toBe(
+      4,
+    );
+    expect(
+      ct.sizesByTemplateKey?.get('census:161463|township-officer|town-board-of-assessment-appeals')
+        ?.seats,
+    ).toBe(5);
+
+    // Apply overrides onto a CT town carrying multiple township-officer and township-board offices:
+    // only the targeted template_key offices change, leaving First Selectman and Town Clerk untouched.
+    const andoverFirst = sampleOffice({
+      source_key: 'ct-andover-first-selectman',
+      slug: 'ct-andover-first-selectman',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-board',
+      title: 'First selectman, Andover town',
+      placeholder: false,
+      seats: 1,
+      body_size: 1,
+    });
+    const andoverSel = sampleOffice({
+      source_key: 'ct-andover-selectmen',
+      slug: 'ct-andover-selectmen',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-board',
+      title: 'Selectman, Andover town',
+      placeholder: false,
+      seats: 2,
+      body_size: 2,
+    });
+    const andoverBof = sampleOffice({
+      source_key: 'ct-andover-finance',
+      slug: 'ct-andover-finance',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-officer',
+      title: 'Board of finance member, Andover town',
+      placeholder: false,
+      seats: 6,
+      body_size: 6,
+    });
+    const andoverClerk = sampleOffice({
+      source_key: 'ct-andover-clerk',
+      slug: 'ct-andover-clerk',
+      jurisdiction_key: 'census:161508',
+      office_type_id: 'township-officer',
+      title: 'Town clerk, Andover town',
+      placeholder: false,
+      seats: 1,
+      body_size: 1,
+    });
+    const refs = [
+      sampleRef({
+        slug: andoverFirst.slug,
+        template_key: 'town-first-selectman',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:161508',
+        seats: 1,
+      }),
+      sampleRef({
+        slug: andoverSel.slug,
+        template_key: 'town-selectmen',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:161508',
+        seats: 2,
+      }),
+      sampleRef({
+        slug: andoverBof.slug,
+        template_key: 'town-board-of-finance',
+        office_type_id: 'township-officer',
+        jurisdiction_key: 'census:161508',
+        seats: 6,
+      }),
+      sampleRef({
+        slug: andoverClerk.slug,
+        template_key: 'town-clerk',
+        office_type_id: 'township-officer',
+        jurisdiction_key: 'census:161508',
+        seats: 1,
+      }),
+    ];
+    const applied = applyVerifiedBoardSizes({
+      data: ct,
+      offices: [andoverFirst, andoverSel, andoverBof, andoverClerk],
+      officeRefs: refs,
+      officePowers: [],
+      checkedAt: '2026-12-27T00:00:00.000Z',
+    });
+    expect(applied.sized).toBe(2);
+    expect(applied.offices.map((o) => [o.slug, o.seats])).toEqual([
+      ['ct-andover-first-selectman', 1],
+      ['ct-andover-selectmen', 4],
+      ['ct-andover-finance', 7],
+      ['ct-andover-clerk', 1],
+    ]);
+  });
+
+  it('loads Connecticut town board sizes and school board sizes and applies template_key overrides without colliding', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ctData = verifiedBoardSizesForState(file, 'CT');
+    const ctTemplateOverrides = file.sizes.filter(
+      (r) => r.state === 'CT' && r.template_key !== undefined,
+    );
+    expect(ctTemplateOverrides).toHaveLength(47);
+    expect(ctData.sizesByTemplateKey?.size).toBe(47);
+    expect(
+      file.sizes.filter((r) => r.state === 'CT' && r.office_type_id === 'school-board').length,
+    ).toBeGreaterThanOrEqual(104);
+
+    // Avon has both a 5-seat Board of Assessment Appeals and a 7-seat Board of Finance on township-officer.
+    const out = applyVerifiedBoardSizes({
+      data: ctData,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ct-avon-baa',
+          slug: 'ct-avon-baa',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Board of assessment appeals member, Avon town',
+          placeholder: false,
+          seats: 3,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-avon-bof',
+          slug: 'ct-avon-bof',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Board of finance member, Avon town',
+          placeholder: false,
+          seats: 6,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-avon-clerk',
+          slug: 'ct-avon-clerk',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          title: 'Town clerk, Avon town',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-haddam-bof',
+          slug: 'ct-haddam-bof',
+          jurisdiction_key: 'census:193137',
+          office_type_id: 'township-officer',
+          title: 'Board of finance member, Haddam town',
+          placeholder: false,
+          seats: 6,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ct-andover-selectmen',
+          slug: 'ct-andover-selectmen',
+          jurisdiction_key: 'census:161508',
+          office_type_id: 'township-board',
+          title: 'Selectman, Andover town',
+          placeholder: false,
+          seats: 2,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ct-avon-baa',
+          template_key: 'town-board-of-assessment-appeals',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'ct-avon-bof',
+          template_key: 'town-board-of-finance',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 6,
+        }),
+        sampleRef({
+          slug: 'ct-avon-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:161463',
+          office_type_id: 'township-officer',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'ct-haddam-bof',
+          template_key: 'town-board-of-finance',
+          jurisdiction_key: 'census:193137',
+          office_type_id: 'township-officer',
+          seats: 6,
+        }),
+        sampleRef({
+          slug: 'ct-andover-selectmen',
+          template_key: 'town-selectmen',
+          jurisdiction_key: 'census:161508',
+          office_type_id: 'township-board',
+          seats: 2,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(4);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['ct-avon-baa', 5, 5],
+      ['ct-avon-bof', 7, 7],
+      ['ct-avon-clerk', 1, null],
+      ['ct-haddam-bof', 7, 7],
+      ['ct-andover-selectmen', 4, 4],
+    ]);
+  });
+
+  it('validates groups seat totals, explicit labels, and term agreement on VerifiedBoardSizeRowSchema', () => {
+    const baseRow = {
+      state: 'OR',
+      unit_key: 'census:154610',
+      office_type_id: 'special-district-other',
+      seats: 3,
+      basis: 'official_source' as const,
+      source: 0,
+    };
+
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        groups: [
+          { seats: 1, every: 4, first: 2027 },
+          { seats: 2, every: 4, first: 2029 },
+        ],
+        schedule: 'or_special_district',
+        track_set: 'or_special_district',
+        term: 4,
+      }).success,
+    ).toBe(true);
+
+    // Groups sum must equal board size.
+    const badSum = VerifiedBoardSizeRowSchema.safeParse({
+      ...baseRow,
+      groups: [
+        { seats: 2, every: 4, first: 2027 },
+        { seats: 2, every: 4, first: 2029 },
+      ],
+    });
+    expect(badSum.success).toBe(false);
+
+    // Explicit group labels must be unique.
+    const dupLabel = VerifiedBoardSizeRowSchema.safeParse({
+      ...baseRow,
+      groups: [
+        { group: 'A', seats: 1, every: 4, first: 2027 },
+        { group: 'A', seats: 2, every: 4, first: 2029 },
+      ],
+    });
+    expect(dupLabel.success).toBe(false);
+
+    // Conflicting term and term_years are rejected; matching values are accepted.
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({ ...baseRow, term: 4, term_years: 6 }).success,
+    ).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({ ...baseRow, term: 4, term_years: 4 }).success,
+    ).toBe(true);
+  });
+
+  it('graduates unsized boards and enriches matching already-sized boards with groups, schedule, track_set, and term', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf',
+            quote: 'Blacksburg: 3 council seats in 2027, 3 in 2029, four-year terms',
+          },
+          {
+            url: 'https://re.bentoncountyor.gov/wp-content/uploads/2025/06/2025May20-Cumulative-Results.pdf',
+          },
+        ],
+        sizes: [
+          // Unsized placeholder board gets seats, groups, schedule, track_set, and term.
+          {
+            state: 'VA',
+            unit_key: 'census:176701',
+            office_type_id: 'city-council',
+            seats: 6,
+            basis: 'official_source',
+            source: 0,
+            groups: [
+              { seats: 3, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            schedule: 'va_november_general',
+            track_set: 'va_nonpartisan',
+            term: 4,
+          },
+          // Already-sized board whose size matches gets groups + term_years without touching seats/body_size meta.
+          {
+            state: 'VA',
+            unit_key: 'census:176702',
+            office_type_id: 'county-commission',
+            seats: 5,
+            basis: 'official_source',
+            source: 1,
+            groups: [
+              { group: 'B', seats: 2, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            term_years: 4,
+          },
+          // Already-sized board whose size differs without replaces_default is held untouched.
+          {
+            state: 'VA',
+            unit_key: 'census:176703',
+            office_type_id: 'school-board',
+            seats: 7,
+            basis: 'official_source',
+            source: 1,
+            groups: [
+              { seats: 3, every: 4, first: 2027 },
+              { seats: 4, every: 4, first: 2029 },
+            ],
+            schedule: 'va_november_general',
+            term_years: 4,
+          },
+          // Already-sized board with replaces_default: true replaces size and attaches seat plan.
+          {
+            state: 'VA',
+            unit_key: 'census:176704',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            replaces_default: true,
+            groups: [
+              { seats: 2, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            schedule: 'va_november_general',
+            term_years: 4,
+          },
+        ],
+        removals: [],
+      },
+      'VA',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'va-blacksburg-council',
+          slug: 'va-blacksburg-council',
+          jurisdiction_key: 'census:176701',
+          office_type_id: 'city-council',
+          placeholder: true,
+          term_years: null,
+        }),
+        sampleOffice({
+          source_key: 'va-county-board',
+          slug: 'va-county-board',
+          jurisdiction_key: 'census:176702',
+          office_type_id: 'county-commission',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+          seats_up_next: 5,
+          term_years: null,
+        }),
+        sampleOffice({
+          source_key: 'va-held-school',
+          slug: 'va-held-school',
+          jurisdiction_key: 'census:176703',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+          term_years: 4,
+        }),
+        sampleOffice({
+          source_key: 'va-replaced-school',
+          slug: 'va-replaced-school',
+          jurisdiction_key: 'census:176704',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+          seats_up_next: 7,
+          term_years: 2,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'va-blacksburg-council',
+          jurisdiction_key: 'census:176701',
+          office_type_id: 'city-council',
+          schedule: null,
+          track_set: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: 'va-county-board',
+          jurisdiction_key: 'census:176702',
+          office_type_id: 'county-commission',
+          seats: 5,
+          body_size: 5,
+          schedule: 'va_november_general',
+          track_set: 'va_nonpartisan',
+          term_years: null,
+        }),
+        sampleRef({
+          slug: 'va-held-school',
+          jurisdiction_key: 'census:176703',
+          office_type_id: 'school-board',
+          seats: 5,
+          body_size: 5,
+          schedule: null,
+          term_years: 4,
+        }),
+        sampleRef({
+          slug: 'va-replaced-school',
+          jurisdiction_key: 'census:176704',
+          office_type_id: 'school-board',
+          seats: 7,
+          body_size: 7,
+          schedule: null,
+          term_years: 2,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    expect(out.planned).toBe(3);
+    expect([...out.updatedSlugs]).toEqual([
+      'va-blacksburg-council',
+      'va-county-board',
+      'va-replaced-school',
+    ]);
+
+    const blacksburg = out.offices.find((o) => o.slug === 'va-blacksburg-council');
+    const blacksburgRef = out.officeRefs.find((r) => r.slug === 'va-blacksburg-council');
+    expect(blacksburg?.placeholder).toBe(false);
+    expect(blacksburg?.seats).toBe(6);
+    expect(blacksburg?.body_size).toBe(6);
+    expect(blacksburg?.term_years).toBe(4);
+    expect(blacksburg?.field_meta['term_years']?.confidence).toBe('medium');
+    expect(blacksburgRef?.schedule).toBe('va_november_general');
+    expect(blacksburgRef?.track_set).toBe('va_nonpartisan');
+    expect(blacksburgRef?.term_years).toBe(4);
+    expect(blacksburgRef?.stagger).toEqual([
+      { group: 'A', seats: 3, every: 4, first: 2027 },
+      { group: 'B', seats: 3, every: 4, first: 2029 },
+    ]);
+
+    const county = out.offices.find((o) => o.slug === 'va-county-board');
+    const countyRef = out.officeRefs.find((r) => r.slug === 'va-county-board');
+    expect(county?.seats).toBe(5);
+    expect(county?.body_size).toBe(5);
+    expect(county?.seats_up_next).toBeNull();
+    expect(county?.term_years).toBe(4);
+    expect(county?.field_meta['seats']).toBeUndefined();
+    expect(county?.field_meta['term_years']?.confidence).toBe('low');
+    expect(countyRef?.stagger).toEqual([
+      { group: 'B', seats: 2, every: 4, first: 2027 },
+      { group: 'A', seats: 3, every: 4, first: 2029 },
+    ]);
+
+    const held = out.offices.find((o) => o.slug === 'va-held-school');
+    const heldRef = out.officeRefs.find((r) => r.slug === 'va-held-school');
+    expect(held?.seats).toBe(5);
+    expect(heldRef?.stagger).toEqual([]);
+    expect(heldRef?.schedule).toBeNull();
+
+    const replaced = out.offices.find((o) => o.slug === 'va-replaced-school');
+    const replacedRef = out.officeRefs.find((r) => r.slug === 'va-replaced-school');
+    expect(replaced?.seats).toBe(5);
+    expect(replaced?.body_size).toBe(5);
+    expect(replaced?.seats_up_next).toBeNull();
+    expect(replaced?.term_years).toBe(4);
+    expect(replacedRef?.seats).toBe(5);
+    expect(replacedRef?.schedule).toBe('va_november_general');
+    expect(replacedRef?.stagger).toEqual([
+      { group: 'A', seats: 2, every: 4, first: 2027 },
+      { group: 'B', seats: 3, every: 4, first: 2029 },
+    ]);
+  });
+
+  it('refuses mismatched groups when mayor_in_number lowers effective seats below the group sum', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/council' }],
+        sizes: [
+          {
+            state: 'VA',
+            unit_key: 'census:176799',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            mayor_in_number: true,
+            groups: [
+              { seats: 2, every: 4, first: 2027 },
+              { seats: 3, every: 4, first: 2029 },
+            ],
+            term_years: 4,
+          },
+        ],
+        removals: [],
+      },
+      'VA',
+    );
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'va-t-mayor',
+          slug: 'va-t-mayor',
+          jurisdiction_key: 'census:176799',
+          office_type_id: 'mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'va-t-council',
+          slug: 'va-t-council',
+          jurisdiction_key: 'census:176799',
+          office_type_id: 'city-council',
+          placeholder: true,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'va-t-mayor',
+          jurisdiction_key: 'census:176799',
+          office_type_id: 'mayor',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'va-t-council',
+          jurisdiction_key: 'census:176799',
+          office_type_id: 'city-council',
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+    });
+    const council = out.offices.find((o) => o.slug === 'va-t-council');
+    const councilRef = out.officeRefs.find((r) => r.slug === 'va-t-council');
+    expect(council?.seats).toBe(4);
+    expect(council?.term_years).toBe(4);
+    // Groups summed to 5, so they are NOT attached to the 4-seat non-mayor council.
+    expect(councilRef?.stagger).toEqual([]);
+  });
+
+  it('merges modular data/board-size-rules seat-plan fields onto matching base rows while preserving base size precedence', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'board-size-seat-plan-'));
+    try {
+      await mkdir(join(dir, 'data', 'board-size-rules'), { recursive: true });
+      await writeFile(
+        join(dir, 'data', 'verified-board-sizes.yaml'),
+        [
+          'schema_version: 1',
+          'sources:',
+          '  - url: https://example.gov/base-size',
+          'sizes:',
+          '  - state: OR',
+          '    unit_key: census:154610',
+          '    office_type_id: special-district-other',
+          '    seats: 3',
+          '    basis: official_source',
+          '    source: 0',
+          'removals: []',
+          '',
+        ].join('\n'),
+      );
+      await writeFile(
+        join(dir, 'data', 'board-size-rules', 'seat-plans.yaml'),
+        [
+          'schema_version: 1',
+          'sources:',
+          '  - url: https://example.gov/county-clerk-plan',
+          '    quote: "1 seat in May 2027, 2 seats in May 2029, four-year terms"',
+          'sizes:',
+          '  - state: OR',
+          '    unit_key: census:154610',
+          '    office_type_id: special-district-other',
+          '    seats: 3',
+          '    basis: official_source',
+          '    source: 0',
+          '    groups:',
+          '      - seats: 1',
+          '        every: 4',
+          '        first: 2027',
+          '      - seats: 2',
+          '        every: 4',
+          '        first: 2029',
+          '    schedule: or_special_district',
+          '    term: 4',
+          'removals: []',
+          '',
+        ].join('\n'),
+      );
+
+      const loaded = await loadVerifiedBoardSizes(dir);
+      const stateData = verifiedBoardSizesForState(loaded, 'OR');
+      const entry = stateData.sizes.get('census:154610|special-district-other');
+      expect(entry?.seats).toBe(3);
+      expect(entry?.sourceUrl).toBe('https://example.gov/base-size');
+      expect(entry?.seatPlanSourceUrl).toBe('https://example.gov/county-clerk-plan');
+      expect(entry?.seatPlanQuote).toBe('1 seat in May 2027, 2 seats in May 2029, four-year terms');
+      expect(entry?.schedule).toBe('or_special_district');
+      expect(entry?.termYears).toBe(4);
+      expect(entry?.groups).toEqual([
+        { group: 'A', seats: 1, every: 4, first: 2027 },
+        { group: 'B', seats: 2, every: 4, first: 2029 },
+      ]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 
   it('loads verified Oklahoma town board and city council sizes, excludes mayors, and leaves incomplete boards open', async () => {
     const file = await loadVerifiedBoardSizes();
@@ -2353,5 +3237,160 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads California county central committee sizes above 100 and seats exact rosters while rejecting over-capacity lists', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    const expected: readonly (readonly [string, number])[] = [
+      ['party:CA:06037:democratic', 168],
+      ['party:CA:06037:republican', 168],
+      ['party:CA:06059:democratic', 54],
+      ['party:CA:06059:republican', 54],
+      ['party:CA:06073:democratic', 42],
+      ['party:CA:06073:republican', 45],
+    ];
+    for (const [unitKey, seats] of expected) {
+      expect(ca.sizes.get(`${unitKey}|party-committee`)?.seats, unitKey).toBe(seats);
+    }
+
+    const laDemSlug = 'ca-los-angeles-county-democratic-party-county-central-committee-member';
+    const ocDemSlug = 'ca-orange-county-democratic-party-county-central-committee-member';
+    const ocRepSlug = 'ca-orange-county-republican-party-county-central-committee-member';
+
+    const applied = applyVerifiedBoardSizes({
+      data: ca,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: laDemSlug,
+          slug: laDemSlug,
+          jurisdiction_key: 'party:CA:06037:democratic',
+          district_key: 'tiger:county:06037',
+          office_type_id: 'party-committee',
+          title: 'Los Angeles County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocDemSlug,
+          slug: ocDemSlug,
+          jurisdiction_key: 'party:CA:06059:democratic',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocRepSlug,
+          slug: ocRepSlug,
+          jurisdiction_key: 'party:CA:06059:republican',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Republican Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: laDemSlug,
+          identity: 'party:CA:06037:democratic|county-central-committee|tiger:county:06037',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06037:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06037',
+          county_geoid: '06037',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocDemSlug,
+          identity: 'party:CA:06059:democratic|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocRepSlug,
+          identity: 'party:CA:06059:republican|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:republican',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'republican',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(3);
+    expect(applied.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      [laDemSlug, false, 168, 168],
+      [ocDemSlug, false, 54, 54],
+      [ocRepSlug, false, 54, 54],
+    ]);
+
+    const makeHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, i) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(i + 1)} Sample${String(i + 1)}`,
+        first: `Member${String(i + 1)}`,
+        middle: null,
+        last: `Sample${String(i + 1)}`,
+        suffix: null,
+        seatLabel: `Assembly District ${String(59 + (i % 9))}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(i + 1)} Sample${String(i + 1)}`,
+          confidence: 'medium',
+          checked_at: '2026-12-27T00:00:00.000Z',
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    // 166 LA Democrats fit inside 168; 54 OC Democrats fit inside 54; 55 OC Republicans exceed 54 -> 0 seated.
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...makeHoldings(laDemSlug, 'ca-los-angeles-democratic-central-committee', 166),
+        ...makeHoldings(ocDemSlug, 'ca-orange-democratic-central-committee', 54),
+        ...makeHoldings(ocRepSlug, 'ca-orange-republican-central-committee', 55),
+      ],
+      seats: new Map([
+        [laDemSlug, 168],
+        [ocDemSlug, 54],
+        [ocRepSlug, 54],
+      ]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
+    expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
+    expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 });

@@ -359,11 +359,17 @@ describe('Minnesota statute pass, special-district', () => {
       expect(termStartDate(atLarge.term_start.value, 2026)).toBe('2027-01-04');
       expect(termStartDate(atLarge.term_start.value, 2028)).toBe('2029-01-01');
     }
-    // 383B.68 fixes the commissioners' terms but no day a term begins.
+    // Minn. Const. art. VII, § 7: Three Rivers Park District commissioners start on the first Monday in January.
     const parks = entriesOf('three-rivers-park-district');
     expect(parks).toHaveLength(5);
     for (const entry of parks) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(entry.term_start?.citation, entry.key).toBe('Minn. Const. art. VII, sec. 7');
     }
   });
 

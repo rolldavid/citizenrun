@@ -11,6 +11,7 @@ import { recentlyConfirmedPeople } from './legislator-archive.ts';
 import {
   LEGISLATURE_PATH,
   PeopleRevisionUnavailable,
+  SETTINGS_PATH,
   isCurrentRole,
   loadExecutives,
   readTarGz,
@@ -37,10 +38,161 @@ export type LegislatorRoles = {
   readonly links?: readonly string[];
 };
 
+/** One vacant seat entry parsed from the archive root `settings.yml` (no person names). */
+export type OpenStatesVacancy = {
+  /** Top-level jurisdiction key in `settings.yml` (`'US'` or two-letter uppercase state code). */
+  readonly jurisdiction: string;
+  /** Target two-letter state code (`'CO'` for both `co` state seats and `us` `CO-4`). */
+  readonly state: string;
+  /** Whether this is a federal congressional seat (`jurisdiction === 'US'`) or state legislative. */
+  readonly level: 'federal' | 'state';
+  readonly chamber: 'upper' | 'lower' | 'legislature';
+  /** District label as written in `settings.yml` (e.g. `'18'`, `'1st Franklin'`, `'21A'`, `'CO-4'`). */
+  readonly district: string;
+  /**
+   * Two-digit congressional district code for `us` `lower` entries (`'04'`, `'34'`, `'00'` for
+   * `'AL'`), or null for state seats and Senate entries.
+   */
+  readonly houseDistrictCode: string | null;
+  /** ISO date (`YYYY-MM-DD`) until which the seat is declared vacant. */
+  readonly vacantUntil: string;
+};
+
+export type ParsedSettingsVacancies = {
+  readonly vacancies: readonly OpenStatesVacancy[];
+  readonly invalid: number;
+};
+
+function validIsoCalendarDate(raw: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (match === null) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  return (
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day
+  );
+}
+
 const DateValue = z
   .union([z.string(), z.date()])
-  .transform((value) => (typeof value === 'string' ? value : value.toISOString().slice(0, 10)))
-  .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
+  .transform((value) =>
+    typeof value === 'string' ? value.trim() : value.toISOString().slice(0, 10),
+  )
+  .pipe(
+    z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine(validIsoCalendarDate, 'invalid calendar date'),
+  );
+
+const SettingsVacancySchema = z.object({
+  chamber: z
+    .string()
+    .transform((value) => value.trim().toLowerCase())
+    .pipe(z.enum(['upper', 'lower', 'legislature'])),
+  district: z
+    .union([z.string().max(100), z.int()])
+    .transform((value) => String(value).trim())
+    .pipe(z.string().min(1)),
+  vacant_until: DateValue,
+});
+
+const JURISDICTION_KEY = /^[A-Z]{2}$/;
+const US_HOUSE_DISTRICT = /^([A-Z]{2})-(AL|AT-LARGE|\d{1,2})$/i;
+const US_SENATE_DISTRICT = /^([A-Z]{2})(?:-\d+)?$/i;
+
+function compareVacancies(a: OpenStatesVacancy, b: OpenStatesVacancy): number {
+  const keyA = `${a.state}|${a.level}|${a.chamber}|${a.district}|${a.vacantUntil}`;
+  const keyB = `${b.state}|${b.level}|${b.chamber}|${b.district}|${b.vacantUntil}`;
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+}
+
+/**
+ * Parses the per-state and federal `vacancies` lists from the `openstates/people` archive root
+ * `settings.yml`. Drops any unrecognised top-level or nested keys and never carries person names.
+ */
+export function parseOpenStatesSettingsVacancies(text: string): ParsedSettingsVacancies {
+  let raw: unknown;
+  try {
+    raw = parseYaml(text, 'settings.yml');
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return { vacancies: [], invalid: 1 };
+    }
+    throw error;
+  }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { vacancies: [], invalid: 1 };
+  }
+  const vacancies: OpenStatesVacancy[] = [];
+  const seen = new Set<string>();
+  let invalid = 0;
+
+  for (const [rawKey, block] of Object.entries(raw as Record<string, unknown>)) {
+    const jurisdiction = rawKey.trim().toUpperCase();
+    if (!JURISDICTION_KEY.test(jurisdiction)) continue;
+    if (block === null || typeof block !== 'object' || Array.isArray(block)) continue;
+    const rawList = (block as Record<string, unknown>)['vacancies'];
+    if (rawList === undefined || rawList === null) continue;
+    if (!Array.isArray(rawList)) {
+      invalid += 1;
+      continue;
+    }
+    for (const item of rawList) {
+      const parsed = SettingsVacancySchema.safeParse(item);
+      if (!parsed.success) {
+        invalid += 1;
+        continue;
+      }
+      const { chamber, district, vacant_until: vacantUntil } = parsed.data;
+      let state = jurisdiction;
+      let level: 'federal' | 'state' = 'state';
+      let houseDistrictCode: string | null = null;
+      if (jurisdiction === 'US') {
+        level = 'federal';
+        if (chamber === 'lower') {
+          const match = US_HOUSE_DISTRICT.exec(district);
+          if (match === null) {
+            invalid += 1;
+            continue;
+          }
+          state = (match[1] ?? '').toUpperCase();
+          const code = (match[2] ?? '').toUpperCase();
+          houseDistrictCode = code === 'AL' || code === 'AT-LARGE' ? '00' : code.padStart(2, '0');
+        } else if (chamber === 'upper') {
+          const match = US_SENATE_DISTRICT.exec(district);
+          if (match === null) {
+            invalid += 1;
+            continue;
+          }
+          state = (match[1] ?? '').toUpperCase();
+        } else {
+          invalid += 1;
+          continue;
+        }
+      }
+      const dedupeKey = `${jurisdiction}|${chamber}|${district}|${vacantUntil}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      vacancies.push({
+        jurisdiction,
+        state,
+        level,
+        chamber,
+        district,
+        houseDistrictCode,
+        vacantUntil,
+      });
+    }
+  }
+
+  vacancies.sort(compareVacancies);
+  return { vacancies, invalid };
+}
 
 // z.object, not strictObject: the keys this module does not read are dropped at parse.
 const LegislatorFileSchema = z.object({
@@ -176,6 +328,10 @@ export type Legislature = {
   readonly people: ReadonlyMap<string, LegislatorRoles>;
   /** Legislator files that did not parse or match. */
   readonly invalid: number;
+  /** Vacant seats declared in the archive root `settings.yml` (state legislative and federal). */
+  readonly vacancies: readonly OpenStatesVacancy[];
+  /** Entries in `settings.yml` that failed validation. */
+  readonly vacanciesInvalid: number;
 };
 
 // Per bucket, so two test contexts with one run id never share a result.
@@ -200,14 +356,28 @@ async function load(ctx: RunContext): Promise<Legislature> {
   );
   const people = new Map<string, LegislatorRoles>();
   let invalid = 0;
+  let vacancies: readonly OpenStatesVacancy[] = [];
+  let vacanciesInvalid = 0;
   const embedded: { commit: string | null } = { commit: null };
-  const entries = readTarGz(selected.stream, (path) => LEGISLATURE_PATH.test(path), {
-    onGlobalHeader(records) {
-      embedded.commit = records.get('comment') ?? null;
+  const entries = readTarGz(
+    selected.stream,
+    (path) => LEGISLATURE_PATH.test(path) || SETTINGS_PATH.test(path),
+    {
+      onGlobalHeader(records) {
+        embedded.commit = records.get('comment') ?? null;
+      },
     },
-  });
+  );
   try {
     for await (const entry of entries) {
+      if (SETTINGS_PATH.test(entry.path)) {
+        const parsedSettings = parseOpenStatesSettingsVacancies(
+          Buffer.from(entry.bytes).toString('utf8'),
+        );
+        vacancies = parsedSettings.vacancies;
+        vacanciesInvalid += parsedSettings.invalid;
+        continue;
+      }
       const state = LEGISLATURE_PATH.exec(entry.path)?.[1] ?? '';
       const person = parseLegislator(Buffer.from(entry.bytes).toString('utf8'), state);
       if (person === null || people.has(person.id)) {
@@ -224,6 +394,7 @@ async function load(ctx: RunContext): Promise<Legislature> {
     ctx.log.warn('openstates_people.date_archive', {
       confirmed: selected.retainedAt,
       legislators: people.size,
+      vacancies: vacancies.length,
     });
   }
   return {
@@ -233,6 +404,8 @@ async function load(ctx: RunContext): Promise<Legislature> {
     ...(selected.retainedAt === null ? {} : { retainedAt: selected.retainedAt }),
     people,
     invalid,
+    vacancies,
+    vacanciesInvalid,
   };
 }
 

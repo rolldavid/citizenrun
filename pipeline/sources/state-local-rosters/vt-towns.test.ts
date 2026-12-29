@@ -128,7 +128,7 @@ describe('Vermont town registers', () => {
     expect(found?.[0]?.quote).toBe(clerk.update + ' … Addison … Example … Town Clerk … River Test');
     expect(JSON.stringify(found)).not.toContain('@');
     expect(vtOfficers(treasurer, input, day)).toBeNull();
-    expect(vtOfficers(clerk, input.slice(0, -1), day)).toBeNull();
+    expect(vtOfficers(clerk, input.slice(0, 200), day)).toBeNull();
     input[2] = ['Last Updated: January 1, 2026'];
     expect(vtOfficers(clerk, input, day)).toBeNull();
     expect(vtMember(clerk, 'Example', 'Addison', 'Interim Officer', day)).toBeNull();
@@ -138,7 +138,7 @@ describe('Vermont town registers', () => {
     expect(found?.map((r) => r.holder?.full)).toEqual(persons);
     expect(JSON.stringify(found)).not.toContain('@');
     for (const n of [2, 4, 5]) expect(vtBoards(pages(n), day)).toEqual([]);
-    expect(vtBoards(pages().slice(0, 11), day)).toBeNull();
+    expect(vtBoards(pages().slice(0, 10), day)).toBeNull();
     const altered = pages();
     altered[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'District 1' });
     expect(vtBoards(altered, day)).toEqual([]);

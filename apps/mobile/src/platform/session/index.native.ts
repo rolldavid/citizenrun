@@ -1,18 +1,27 @@
-import { configureApiClient, WS_PATH } from '@citizenrun/shared';
+import { asSession, configureApiClient, WS_PATH } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+import { advanceSession, endSession, sessionGeneration } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
+import { push } from '@/platform/push';
 import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
 import { PlatformError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 
 import { phoneClientInfo, resolvePhoneApiOrigin } from './origin';
-import type { ClientInfo, Session, SessionCallbacks, SessionPresence } from './types';
+import type {
+  ClientInfo,
+  Session,
+  SessionCallbacks,
+  SessionEndReason,
+  SessionPresence,
+  UnconfirmedEnd,
+} from './types';
 import { toWsOrigin } from './ws-origin';
 
 // PM-session-tokens, D-170
@@ -23,6 +32,13 @@ const STORE_OPTIONS: SecureStore.SecureStoreOptions = {
 };
 // An empty file in the document directory: the iOS keychain can survive an uninstall, the documents cannot.
 const INSTALL_MARKER = 'session-install-v1';
+// An empty file that stands from the end of a session until its token is off the phone: a token that could
+// not be deleted is not taken up again at the next start.
+const ENDED_MARKER = 'session-ended-v1';
+// The tokens of the sessions a person logged out of, kept only to end them on the server.
+const ENDING_KEY = 'session.ending';
+/** One value of the secure store holds this many with room to spare. */
+const ENDING_MAX = 10;
 
 /** The session token in memory; read only by getAuthorization. */
 let token: string | null = null;
@@ -74,10 +90,11 @@ function apiOrigin(): string {
 type MarkerFile = {
   readonly exists: boolean;
   create(): void;
+  delete(): void;
 };
 
-function markerFile(): MarkerFile {
-  const file: unknown = new File(Paths.document, INSTALL_MARKER);
+function markerFile(name: string): MarkerFile {
+  const file: unknown = new File(Paths.document, name);
   return file as MarkerFile; // the web type-check reads the library's web typing, whose File declares none of these members
 }
 
@@ -85,24 +102,126 @@ async function deleteStoredToken(): Promise<void> {
   await SecureStore.deleteItemAsync(TOKEN_KEY, STORE_OPTIONS);
 }
 
+/** Deletes the token, in two tries, and answers whether it is gone. */
+async function removeStoredToken(): Promise<boolean> {
+  try {
+    await deleteStoredToken();
+  } catch {
+    try {
+      await deleteStoredToken();
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isMarkedEnded(): boolean {
+  try {
+    return markerFile(ENDED_MARKER).exists;
+  } catch {
+    return false;
+  }
+}
+
+function markEnded(isEnded: boolean): void {
+  try {
+    const marker = markerFile(ENDED_MARKER);
+    if (isEnded && !marker.exists) marker.create();
+    if (!isEnded && marker.exists) marker.delete();
+  } catch {
+    // dropped: the token is deleted all the same
+  }
+}
+
+// The stored token has one writer at a time: a sign-in waits for the end of the session before it.
+let tokenWork: Promise<void> = Promise.resolve();
+
+function inTurn(work: () => Promise<void>): Promise<void> {
+  const done = tokenWork.then(work);
+  tokenWork = done.catch(() => undefined);
+  return done;
+}
+
+/** The tokens logged out of, in memory too, so a store that fails holds back no try in this process. */
+let ending: readonly string[] = [];
+let endingRead = false;
+
+async function readEnding(): Promise<void> {
+  if (endingRead) {
+    return;
+  }
+  try {
+    const stored = await SecureStore.getItemAsync(ENDING_KEY, STORE_OPTIONS);
+    const tokens = (stored ?? '').split(' ').filter((part) => TOKEN_PATTERN.test(part));
+    ending = [...new Set([...tokens, ...ending])];
+    endingRead = true;
+  } catch {
+    // the next call reads again
+  }
+}
+
+async function writeEnding(): Promise<void> {
+  if (ending.length === 0) {
+    await SecureStore.deleteItemAsync(ENDING_KEY, STORE_OPTIONS);
+  } else {
+    await SecureStore.setItemAsync(ENDING_KEY, ending.join(' '), STORE_OPTIONS);
+  }
+}
+
+/** Keeps them in two tries: a token that is not kept cannot end its session after a restart. */
+async function keepEnding(next: readonly string[]): Promise<void> {
+  ending = next.slice(-ENDING_MAX);
+  try {
+    await writeEnding().catch(writeEnding);
+  } catch {
+    // dropped: the tokens stay in memory, and one the server no longer knows is settled when it is tried again
+  }
+}
+
+async function setAside(ended: string): Promise<void> {
+  await readEnding();
+  await keepEnding([...ending.filter((other) => other !== ended), ended]);
+}
+
+async function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
+  await inTurn(readEnding);
+  return ending.map((ended) => ({
+    signedInAt: null,
+    personId: null,
+    init: asSession(ended),
+    settle: () => inTurn(() => keepEnding(ending.filter((other) => other !== ended))),
+  }));
+}
+
+/** Keeps a stored token nobody is taken up with to end its session on the server, and takes it off the phone. */
+async function endStored(stored: string): Promise<void> {
+  if (TOKEN_PATTERN.test(stored)) await setAside(stored);
+  if (await removeStoredToken()) markEnded(false);
+}
+
 /**
- * Clears a token and remembered form details that survived a reinstall (the marker is gone with the
- * old documents).
+ * Ends the session whose token survived a reinstall, and clears the remembered form details that did
+ * (the marker is gone with the old documents). The server is told of it as of any logout.
  */
 async function checkReinstall(): Promise<void> {
   let marker: MarkerFile;
   try {
-    marker = markerFile();
+    marker = markerFile(INSTALL_MARKER);
     if (marker.exists) {
       return;
     }
   } catch {
     return;
   }
+  // Before the delete, which the keychain may refuse: the token is not taken up at any later start then.
+  markEnded(true);
   try {
-    await deleteStoredToken();
+    const stored = await SecureStore.getItemAsync(TOKEN_KEY, STORE_OPTIONS);
+    if (stored !== null) await endStored(stored);
   } catch {
-    // dropped: a stale token is refused by the API and cleared then
+    // It cannot be read now. Marked, it waits for a start that can; without the mark it goes unread.
+    if (!isMarkedEnded()) await removeStoredToken();
   }
   try {
     await pdf.forgetRemembered();
@@ -118,13 +237,21 @@ async function checkReinstall(): Promise<void> {
 
 async function hydrate(): Promise<SessionPresence> {
   await checkReinstall();
+  void pdf.tidy();
   let stored: string | null;
   try {
     stored = await SecureStore.getItemAsync(TOKEN_KEY, STORE_OPTIONS);
   } catch {
     return 'absent';
   }
+  const isEnded = isMarkedEnded();
   if (stored === null) {
+    if (isEnded) markEnded(false);
+    return 'absent';
+  }
+  if (isEnded) {
+    // The person is logged out: the token only ends its session on the server.
+    await endStored(stored);
     return 'absent';
   }
   if (!TOKEN_PATTERN.test(stored)) {
@@ -147,39 +274,42 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
   if (!TOKEN_PATTERN.test(next)) {
     throw new PlatformError('session', 'session.store_failed');
   }
+  advanceSession();
+  const generation = sessionGeneration();
   // Both marks are about the session before this one.
   restoreKey.setRegistered(false);
   restoreKey.setGivenUp(false);
   try {
-    await SecureStore.setItemAsync(TOKEN_KEY, next, STORE_OPTIONS);
+    await inTurn(async () => {
+      if (generation !== sessionGeneration()) throw new Error('The session is over.');
+      await SecureStore.setItemAsync(TOKEN_KEY, next, STORE_OPTIONS);
+      markEnded(false);
+      token = next;
+    });
   } catch {
     throw new PlatformError('session', 'session.store_failed');
   }
-  token = next;
 }
 
 // CTL-11: every step in its own try, so a failed step never stops the next.
-async function endLocal(): Promise<void> {
+async function endLocal(reason: SessionEndReason): Promise<void> {
+  endSession();
+  const ended = token;
   token = null;
   // D-1078: first, so the key is marked as forgotten before anything else waits. Not awaited: Play
   // services may take 8 seconds, and while the mark stands no restore runs and later calls retry it.
   void restoreKey.clear();
-  try {
-    await deleteStoredToken();
-  } catch {
-    try {
-      await deleteStoredToken();
-    } catch {
-      // dropped: a stale token is refused by the API and cleared then
-    }
-  }
+  markEnded(true);
+  // All of this before the first wait: a person who signs in meanwhile finds nothing of this session, and
+  // nothing of theirs is cleared by a late step.
+  void push.clearDelivered();
   try {
     storage.clearUserData();
   } catch {
     // dropped
   }
   try {
-    await pdf.forgetRemembered();
+    pdf.discardAll();
   } catch {
     // dropped
   }
@@ -188,6 +318,12 @@ async function endLocal(): Promise<void> {
   } catch {
     // dropped
   }
+  const isForgotten = pdf.forgetRemembered().catch(() => undefined);
+  await inTurn(async () => {
+    if (reason === 'logout' && ended !== null) await setAside(ended);
+    if (await removeStoredToken()) markEnded(false);
+  });
+  await isForgotten;
   try {
     await auth.clearProviderState();
   } catch {
@@ -231,6 +367,7 @@ export const session: Session = {
       clientHeader: client().header,
       getAuthorization: () => (token === null ? null : 'Bearer ' + token),
       credentials: 'omit',
+      sessionGeneration,
       onUnauthorized: () => {
         callbacks?.onUnauthorized();
       },
@@ -242,8 +379,8 @@ export const session: Session = {
   },
   hydrate,
   adopt,
-  // the reason is for the callers and the fake; it is not stored
-  endLocal: () => endLocal(),
+  endLocal,
+  unconfirmedEnds,
   openRealtimeSocket,
 };
 

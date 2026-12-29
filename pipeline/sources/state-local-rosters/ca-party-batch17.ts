@@ -64,30 +64,60 @@ export function caPartyBatch17Period(day: string): boolean {
   return validIsoDay(day) && day >= '2026-01-01' && day < '2028-09-01';
 }
 
-function makeCaCentralCommitteeRow(input: {
-  readonly key: (typeof SOURCE_IDS)[number];
+export type CaPartyCode =
+  | 'democratic'
+  | 'republican'
+  | 'green'
+  | 'peace_and_freedom'
+  | 'american_independent'
+  | 'libertarian';
+
+const CA_PARTY_LABELS: Readonly<Record<CaPartyCode, string>> = {
+  democratic: 'Democratic',
+  republican: 'Republican',
+  green: 'Green',
+  peace_and_freedom: 'Peace And Freedom',
+  american_independent: 'American Independent',
+  libertarian: 'Libertarian',
+};
+
+export function makeCaCentralCommitteeRow(input: {
+  readonly key: string;
   readonly county: string;
+  readonly party?: CaPartyCode;
   readonly publisher: string;
   readonly seat: string;
   readonly holder: HolderName;
   readonly url: string;
+  readonly bodyPage?: string;
+  readonly termStart?: string;
+  readonly termEnd?: string;
+  readonly asOf?: string;
   readonly readOn: string;
 }): DirectoryRow {
+  const party: CaPartyCode = input.party ?? 'democratic';
+  const partyLabel = CA_PARTY_LABELS[party];
   return directoryRow({
     directory: input.key,
     unit: {
       state: 'CA',
       kind: null,
-      name: `${input.county} County Democratic Party`,
+      name: `${input.county} County ${partyLabel} Party`,
       county: `${input.county} County`,
     },
     officeTitle: 'County Central Committee Member',
-    bodyName: `${input.county} County Democratic Central Committee`,
+    bodyName:
+      party === 'green'
+        ? `${input.county} County Green Party County Council`
+        : `${input.county} County ${partyLabel} Central Committee`,
     seat: input.seat,
     holder: input.holder,
-    party: 'democratic',
+    party,
     selection: 'elected',
-    bodyPage: input.url,
+    ...(input.termStart ? { termStart: input.termStart } : {}),
+    ...(input.termEnd ? { termEnd: input.termEnd } : {}),
+    ...(input.asOf ? { asOf: input.asOf } : {}),
+    bodyPage: input.bodyPage ?? input.url,
     sourceUrl: input.url,
     quote: [input.publisher, input.seat, input.holder.full].join(PARTY_SEP),
     readOn: input.readOn,

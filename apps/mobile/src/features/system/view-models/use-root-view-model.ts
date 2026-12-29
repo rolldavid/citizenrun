@@ -14,7 +14,6 @@ import {
   navigateTo,
   navTargetFor,
   rememberTabItem,
-  replaceWith,
   signInHref,
   tabItemOf,
   tabRootFor,
@@ -26,6 +25,7 @@ import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
+import { holdSession } from '@/lib/session-generation';
 import {
   getSessionPresence,
   setSessionCheckFailed,
@@ -45,7 +45,7 @@ import { FONT_FACES } from '@/ui/fonts';
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { useMe } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
-import { runPendingAction } from '../data/pending-action-runner';
+import { prepareKeptAction, runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
@@ -98,6 +98,12 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
+  // What somebody else wrote does not stay on the device (CTL-11).
+  const personId = me?.id ?? null;
+  useEffect(() => {
+    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+  }, [personId, g.presence]);
+
   const { checkFailed } = g;
   useEffect(() => {
     setSessionCheckFailed(checkFailed);
@@ -129,6 +135,11 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (isReady && me !== null) void runColdStartAgeCheck(me, client);
   }, [isReady, me, client]);
+
+  // Its code comes while they sign in, so that a release that goes out meanwhile does not take it away.
+  useEffect(() => {
+    if (routeClass === 'auth' || routeClass === 'onboarding') prepareKeptAction();
+  }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
   useEffect(() => {
@@ -269,23 +280,23 @@ function signInFromHere(): void {
   navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
 }
 
-// A second press while the first is on its way changes nothing.
-let loggingOut = false;
+// The session being logged out: a second press in it changes nothing, and one in the next is its own.
+let loggingOut: (() => boolean) | null = null;
 
 /** Ends the session as the Log out row of the settings does. The code loads when it is asked for. */
 async function logOut(): Promise<void> {
-  if (loggingOut) return;
-  loggingOut = true;
+  if (loggingOut?.() === true) return;
+  const isStillHere = holdSession();
+  loggingOut = isStillHere;
   try {
     const { endSession } = await import('../data/end-session');
-    await endSession();
-    replaceWith('/');
+    await endSession(isStillHere);
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
-    reportOptimisticFailure({ action: 'logOut', code: 'internal' });
+    if (isStillHere()) reportOptimisticFailure({ action: 'logOut', code: 'internal' });
     reportClientError(error, { route: null, component: null }, 'app.log_out_failed');
   } finally {
-    loggingOut = false;
+    if (loggingOut === isStillHere) loggingOut = null;
   }
 }
 
@@ -303,6 +314,17 @@ function useStartup(): void {
     started.current = true;
     void start();
   }, []);
+}
+
+/** Tells the server of a logout it never heard of. The code loads only where there is one. */
+async function finishLogouts(): Promise<void> {
+  try {
+    if ((await session.unconfirmedEnds()).length === 0) return;
+    const { resumeLogouts } = await import('../data/end-session');
+    await resumeLogouts();
+  } catch {
+    // Its file did not arrive: the next start asks again.
+  }
 }
 
 async function start(): Promise<void> {
@@ -326,6 +348,7 @@ async function start(): Promise<void> {
   }
   setBoot('ready');
   void ensureRestoreKey();
+  void finishLogouts();
 }
 
 /**

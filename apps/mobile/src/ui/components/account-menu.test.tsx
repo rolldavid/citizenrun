@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 
 import { AccountMenu } from './account-menu';
+import { menuCode } from './account-menu-loader';
 import type { AccountMenuProps } from './account-menu';
 import { STATES } from './account-menu.fixtures';
 
@@ -24,6 +25,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('an interface icon loads no asset');
   },
 }));
+
+// As in the app, where the menu's code is here before the first press.
+beforeAll(async () => {
+  await menuCode.load();
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -121,6 +127,7 @@ describe('AccountMenu', () => {
 
   it('Escape closes it', () => {
     open(draw(STATES.icon));
+    expect(screen.getByRole('menu')).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     settle();

@@ -1,0 +1,11 @@
+{
+  "url": "https://electionsapps.kerncounty.com/ElectionInformation/Results?ID=119",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "b2be280f474603089ac9a6002778fc452003e41c4efaddb0f400e64e52653d38",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "022a16ead7fdbe19d56ee6107be38f25ac9641a7f2acd5218352be043f6ec50c",
+  "transformations": [
+    "cut to the Official Final Results banner and the eight Democratic and Republican Central Committee contest rows",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

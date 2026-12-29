@@ -80,6 +80,7 @@ import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
+import { parseContestTerm } from './contest-term.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
 import { hiElectionOf } from './hi.ts';
@@ -235,9 +236,15 @@ export function contestRow(
 /** A North Carolina contest of a runoff: `... RUNOFF` or `SECOND PRIMARY`. */
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
-/** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE =
-  /\b(?:unexpired|partial\s+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+/** True when a contest title explicitly names a short, unexpired, partial, or vacancy term. */
+function isShortTermContestTitle(contestName: string, electionDate: string): boolean {
+  return parseContestTerm(contestName, { electionDate })?.kind === 'short';
+}
+
+function isPrimaryElectionLabel(label: string | null): boolean {
+  const kind = kindFromLabel(label);
+  return kind === 'primary' || kind === 'primary_runoff';
+}
 
 const ORDINAL_ONES: Readonly<Record<string, number>> = {
   first: 1,
@@ -680,8 +687,11 @@ export function kindFromSource(
   ) {
     return 'primary';
   }
-  // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+  // 1. Contest title: an unexpired/partial/short term or explicit special election title beats the ballot date.
+  if (
+    !isPrimaryElectionLabel(tally.electionLabel) &&
+    isShortTermContestTitle(tally.contestName, electionDate)
+  ) {
     return 'special';
   }
   // Nebraska's unicameral Legislature has 4-year regular terms (Neb. Const. art. III, § 7);
@@ -1111,7 +1121,11 @@ function resolveMtCountyContest(
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+  if (
+    party === null &&
+    !isPrimaryElectionLabel(tally.electionLabel) &&
+    isShortTermContestTitle(tally.contestName, electionDate)
+  ) {
     const special = elections.find((e) => e.kind === 'special' && e.party === null);
     return {
       officeSlug,
@@ -1127,6 +1141,96 @@ function resolveMtCountyContest(
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
   const kind = kindFromSource('MT', tally, electionDate, parse, source.id);
+  if (kind === null) return null;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind ? party : null,
+    electionKey: null,
+  };
+}
+
+/**
+ * Resolves single-county Missouri results (`mo-county-results`, `county-archive-official`)
+ * through the MO contest map while enforcing strict county containment: never places federal,
+ * statewide, state legislative, or multi-county circuit judge offices from one county's returns.
+ */
+function resolveMoCountyContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MO' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    tally.jurisdictionText === null
+  ) {
+    return null;
+  }
+  const rawJurisdiction = tally.jurisdictionText.trim();
+  const isStLouisCity =
+    /^(?:city\s+of\s+)?st\.?\s*louis\s+city(?:\s+board\s+of\s+election\s+commissioners)?$/iu.test(
+      rawJurisdiction,
+    ) || /^city\s+of\s+st\.?\s*louis$/iu.test(rawJurisdiction);
+
+  let reportingUnit: ParseContext['jurisdictions'][number] | undefined;
+  if (isStLouisCity) {
+    reportingUnit = parse.jurisdictions.find(
+      (unit) => unit.kind === 'city' && /^st\.?\s*louis(?:\s+city)?$/iu.test(unit.name.trim()),
+    );
+  } else {
+    const foldedCounty = foldUnitName(rawJurisdiction, COUNTY_STRIP_WORDS);
+    if (foldedCounty === '') return null;
+    const matches = parse.jurisdictions.filter(
+      (unit) =>
+        unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+    );
+    reportingUnit = matches.length === 1 ? matches[0] : undefined;
+  }
+  if (reportingUnit === undefined) return null;
+
+  const officeSlug = resolveWithHeadingVariants(
+    'MO',
+    { ...tally, jurisdictionText: reportingUnit.name },
+    electionDate,
+    sourceUrl,
+    parse,
+    resolveMo,
+  );
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined) return null;
+
+  const isCountyContained =
+    office.jurisdictionKey === reportingUnit.key ||
+    (office.officeTypeId === 'trial-judge' && office.districtKey === reportingUnit.key);
+  if (!isCountyContained) return null;
+
+  const party = contestPartyOf('MO', tally.partyText);
+  const elections = parse.elections.filter(
+    (election) => election.officeSlug === officeSlug && election.date === electionDate,
+  );
+  if (isShortTermContestTitle(tally.contestName, electionDate)) {
+    const special = elections.find((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: special?.key ?? null,
+    };
+  }
+  const [only] = elections;
+  const chosen =
+    elections.length === 1 ? only : elections.find((election) => election.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromSource('MO', tally, electionDate, parse, source.id);
   if (kind === null) return null;
   const partyKind = kind === 'primary' || kind === 'primary_runoff';
   return {
@@ -1190,6 +1294,12 @@ function resolveResultContestUnchecked(
       return resolveMtCountyRetentionContest(tally, electionDate, sourceUrl, parse, source);
     }
     return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
+  }
+  if (
+    state === 'MO' &&
+    (source?.id === 'mo-county-results' || source?.id === 'county-archive-official')
+  ) {
+    return resolveMoCountyContest(tally, electionDate, sourceUrl, parse, source);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
     const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);
@@ -1328,10 +1438,12 @@ function resolveResultContestUnchecked(
     state === 'GA' &&
     (/^(?:special\b)/iu.test(tally.contestName.trim()) ||
       /\((?:s|se)\)\s*$/iu.test(tally.contestName.trim()));
-  // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
-  // so neither collides on the general result key or inherits a full-term general election key.
+  // Keep a vacancy/unexpired/short-term contest distinct from the regular general on the same
+  // ballot date so neither collides on the general result key or inherits a full-term election key.
   if (
-    (SPECIAL_CONTEST_TITLE.test(tally.contestName) || isGaSpecialContest) &&
+    ((isShortTermContestTitle(tally.contestName, electionDate) &&
+      !isPrimaryElectionLabel(tally.electionLabel)) ||
+      isGaSpecialContest) &&
     party === null &&
     !isMnSpecialPrimary
   ) {

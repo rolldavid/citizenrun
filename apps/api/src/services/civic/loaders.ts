@@ -1,8 +1,10 @@
 import {
   electionStandsAloneSql,
   officeSummaryRows,
+  officeZoneSql,
   personTakenDown,
   personToolsStateSql,
+  stateZoneSql,
   wholeElectorateSql,
 } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
@@ -29,6 +31,7 @@ import {
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
@@ -48,6 +51,7 @@ import type {
   Logger,
   OfficeSummary,
   OfficeWinLine,
+  OpeningBasis,
   PartyLabel,
   PersonSummary,
   ResultView,
@@ -170,8 +174,15 @@ function countedVotes(votes: VoteCounts): VoteCounts {
     : votes;
 }
 
-/** The newest general result (L-office-summary step 8b); null when the office has none. */
-function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
+/**
+ * The newest general result (L-office-summary step 8b); null when the office has none. The answer has no
+ * names, so whether nobody else ran is decided here; where the row names nobody who stood (soleRunOf),
+ * `contested` is sent as not known, and no reader says more than the row does.
+ */
+function lastResultOf(
+  row: OfficeSummaryRow,
+  log: Pick<Logger, 'warn'>,
+): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
     return null;
   }
@@ -181,6 +192,24 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
     marginVotes: row.lastResultMarginVotes,
   });
   const { totalVotes: total, marginVotes: margin } = counted;
+  const race = {
+    contested: row.lastResultContested,
+    candidates: row.lastResultCandidates,
+    totalVotes: total,
+    winnerVotes: counted.winnerVotes,
+  };
+  const sole = soleRunOf({
+    ...race,
+    noVote: resultNoVote(
+      {
+        ...race,
+        id: row.lastResultId,
+        sourceUrl: row.lastResultSourceUrl,
+        noVote: row.lastResultNoVote,
+      },
+      log,
+    ),
+  });
   return {
     resultId: row.lastResultId,
     electionDate: row.lastResultElectionDate,
@@ -192,7 +221,8 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
       margin !== null && total !== null && total > 0
         ? roundHalfAwayFromZero((100 * margin) / total, 1)
         : null,
-    contested: row.lastResultContested,
+    contested: race.contested === false && sole === null ? null : race.contested,
+    nobodyElseRan: sole === 'nobody_else',
     certified: row.lastResultCertified ?? false,
     sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
@@ -393,10 +423,12 @@ export function winLineOf(
         ? null
         : { rateBp, baseKind: row.retentionTurnoutBasis };
   } else if (general !== null) {
-    if (general.contested === false) {
+    const sole = soleRunOf(general);
+    if (sole !== null) {
       result = {
         kind: 'unopposed',
         year: yearOf(general.electionDate),
+        nobodyElseRan: sole === 'nobody_else',
         certified: general.certified,
       };
     } else if (general.marginVotes !== null) {
@@ -498,6 +530,7 @@ function toOfficeSummary(
     next?.filingDeadline == null
       ? null
       : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
+  const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
   const status = officeFilingStatus(
     {
       next:
@@ -505,6 +538,7 @@ function toOfficeSummary(
           ? null
           : {
               opensOn: next.filingOpens,
+              openingBasis: headline?.headline_opening_not_set === true ? 'not_set_by_law' : null,
               closesOn: next.filingDeadline,
               closesTime: next.filingDeadlineTime,
               zone,
@@ -550,7 +584,6 @@ function toOfficeSummary(
   const fieldMeta: OfficeSummary['fieldMeta'] = { ...entries };
   if (filingDeadline !== null) {
     // The headline track's proof covers closes_on (T-filing_tracks).
-    const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
     const proof = storedProof(input.ctx, next?.proof, 'closes_on', {
       family: fieldFamily('filing_tracks', 'closes_on'),
       now: input.now,
@@ -679,6 +712,7 @@ function toOfficeSummary(
             kind: nextVote.kind,
             expected: nextVote.electionDateMeta?.derived !== undefined,
           },
+    filingOpens: next === null ? null : next.filingOpens,
     filingDeadline,
     filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,
@@ -689,7 +723,7 @@ function toOfficeSummary(
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
     openSeat: row.openSeat,
-    lastResult: lastResultOf(row),
+    lastResult: lastResultOf(row, input.ctx.log),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,
@@ -895,6 +929,8 @@ type StoredTrack = {
   id: string;
   track: TrackKind;
   opens_on: string | null;
+  /** Not in the tracks an elector contest stores. */
+  opening_basis?: OpeningBasis | null | undefined;
   closes_on: string | null;
   closes_time: string | null;
   petition_opens: string | null;
@@ -995,6 +1031,7 @@ function toFilingTrack(
     id: track.id,
     track: track.track,
     opensOn: track.opens_on,
+    openingBasis: track.opening_basis ?? null,
     closesOn: track.closes_on,
     closesTime: track.closes_time,
     timezone: zone,
@@ -1056,7 +1093,7 @@ export async function loadElectionViews(
                e.deadline_basis as "deadlineBasis",
                e.deadline_conflict as "deadlineConflict",
                e.field_meta -> 'election_date' as "electionDateMeta",
-               j.timezone,
+               ${officeZoneSql('j')} as timezone,
                (select count(*) from candidacies c
                 where c.election_id = e.id
                   and not ${personTakenDown(sql`c.person_id`)})::int as "candidatesCount",
@@ -1065,6 +1102,7 @@ export async function loadElectionViews(
                           'id', ft.id,
                           'track', ft.track,
                           'opens_on', ft.opens_on,
+                          'opening_basis', ft.opening_basis,
                           'closes_on', ft.closes_on,
                           'closes_time', to_char(ft.closes_time, 'HH24:MI'),
                           'petition_opens', ft.petition_opens,
@@ -1094,6 +1132,12 @@ export async function loadElectionViews(
     const filingStatus = filingStatusFor(
       {
         opensOn: row.filingOpens,
+        openingBasis: row.tracks.some(
+          (track) =>
+            track.closes_on === row.filingDeadline && track.opening_basis === 'not_set_by_law',
+        )
+          ? 'not_set_by_law'
+          : null,
         closesOn: row.filingDeadline,
         closesTime: row.filingDeadlineTime,
         zone,
@@ -1440,8 +1484,9 @@ export async function loadElectorContests(
                ec.source_url as "sourceUrl",
                ${isoInstant(sql`ec.checked_at`)} as "checkedAt",
                ec.field_meta as "fieldMeta",
-               (select sj.timezone from jurisdictions sj
-                 where sj.source_key = 'state:' || ec.state::text) as timezone
+               coalesce((select sj.timezone from jurisdictions sj
+                         where sj.source_key = 'state:' || ec.state::text),
+                        ${stateZoneSql(sql`ec.state`)}) as timezone
         from o
         join elector_contests ec on ec.office_id = o.id
         left join past p on p.office_id = o.id

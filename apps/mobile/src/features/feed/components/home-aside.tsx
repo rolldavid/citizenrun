@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { filingWindowState, formatDate, officeFilingWindow } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -9,7 +9,6 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { space } from '@/ui/tokens';
 import type { HomeData } from '../view-models/home.types';
 import { Suggestions } from './feed-items';
-import { feedFilingWindow } from './present-home';
 
 /** The rows that wait while the first module is not known. */
 const WAITING_ROWS = [0, 1, 2, 3] as const;
@@ -63,7 +62,8 @@ export function HomeAside({
             if (!due || office.filingStatus === 'closed' || office.filingStatus === 'no_election') {
               return [];
             }
-            const filing = feedFilingWindow(office, due, now);
+            // The list counts to the day filing closes, whether it is open yet or not.
+            const filing = filingWindowState({ ...officeFilingWindow(office), opensOn: null }, now);
             if (filing.state !== 'open') return [];
             return [
               {

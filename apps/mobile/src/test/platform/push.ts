@@ -7,7 +7,8 @@ export type PushFakeCall =
   | { op: 'requestPermission' }
   | { op: 'register' }
   | { op: 'getToken' }
-  | { op: 'setForegroundFilter' };
+  | { op: 'setForegroundFilter' }
+  | { op: 'clearDelivered' };
 
 type ForegroundFilter = (data: Readonly<Record<string, unknown>>) => boolean;
 
@@ -98,6 +99,10 @@ export const push: Push = {
   setForegroundFilter: (filter) => {
     calls.push({ op: 'setForegroundFilter' });
     state.foregroundFilter = filter;
+  },
+  clearDelivered: () => {
+    calls.push({ op: 'clearDelivered' });
+    return Promise.resolve();
   },
 };
 

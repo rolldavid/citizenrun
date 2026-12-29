@@ -4,6 +4,7 @@ import type { DeclarationView, ErrorCode, OfficeSummary } from '@citizenrun/shar
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { currentPath } from '@/lib/current-path';
+import { onSessionEnd } from '@/lib/session-generation';
 import type { Href } from '@/lib/view-models/common.types';
 
 /** One press on Run. The object is the press: a later one is another object. */
@@ -160,7 +161,8 @@ export function useRunPress(onRun: () => void, offered: boolean): RunPress {
   return { waiting, press };
 }
 
-/** Restores the module's default. Called by tests. */
+/** Ends whatever is asked: at the end of the session it was asked in, and between tests. */
 export function resetRunMoment(): void {
   set(null);
 }
+onSessionEnd(resetRunMoment);

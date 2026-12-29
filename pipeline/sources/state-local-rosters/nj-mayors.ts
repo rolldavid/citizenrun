@@ -20,6 +20,7 @@ import {
 } from './nj-elec-cycles.ts';
 import type { NjElecCycleRegister, NjRegularElectionType } from './nj-elec-cycles.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
@@ -227,7 +228,15 @@ export function boroughRows(
   if (!parsed.success || !njPeriod(day)) return null;
 
   const asOf = options.asOf ?? NJ_AS_OF;
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(asOf) || asOf < MIN_EDITION_DAY || asOf > day) return null;
+  const dateCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: MIN_EDITION_DAY,
+    requireEditionDate: true,
+    rowCount: parsed.data.length,
+    minRowCount: MIN_MUNICIPALITIES,
+  });
+  if (!dateCheck.ok) return null;
 
   const unique = new Set<string>();
   const codes = new Set<string>();
@@ -284,7 +293,16 @@ export function boroughRows(
     rows.push(row);
   }
 
-  return rows.length > 0 ? rows : null;
+  const shapeCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: MIN_EDITION_DAY,
+    requireEditionDate: true,
+    rows,
+    minRowCount: 1,
+    knownOfficeTitles: new Set(['Mayor']),
+  });
+  return shapeCheck.ok ? rows : null;
 }
 
 async function stream(ctx: RunContext, url: string): Promise<string | FetchFailure> {

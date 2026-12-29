@@ -110,19 +110,21 @@ const nonpartisan = (general: string, runoff: string): ElectionRow[] => [
   [runoff, 'general_runoff', null],
 ];
 
-/** The officers every county elects (the counties fragment) and the justice court placeholder. */
-function countyRows(county: string): Row[] {
+/** The officers every county elects (the counties and courts fragments). */
+function countyRows(county: string, districtSeats: number, hasSeparateCollector: boolean): Row[] {
   const out: Row[] = [
     [`${county} Chancery Clerk`, 'county-row-other', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
+    [`${county} Constable`, 'county-row-other', districtSeats, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
     [`${county} Surveyor`, 'county-row-other', 1, false],
     [`${county} Tax Assessor`, 'county-assessor', 1, false],
-    // Art. 6, sec. 171 leaves the number of justice court judges to each county: the courts
-    // fragment's placeholder entry, the only entry of its type.
-    [`${county} Justice Court Judge`, 'justice-of-the-peace', 1, true],
+    [`${county} Justice Court Judge`, 'justice-of-the-peace', districtSeats, false],
   ];
+  if (hasSeparateCollector) {
+    out.push([`${county} Tax Collector`, 'county-treasurer', 1, false]);
+  }
   for (let n = 1; n <= 5; n++) {
     out.push([
       `${county} Board of Supervisors, District ${String(n)}`,
@@ -192,10 +194,10 @@ describe('Mississippi, the merged template', () => {
       'ms_federal',
       'ms_federal',
     ]);
-    // The county type: the counties family's 13 entries and the courts family's 11 (the justice
-    // court placeholder and ten county court entries); the municipal type's 2; the school types.
+    // The county type: the counties family's 18 entries and the courts family's 15 (5 justice
+    // court size bands and 10 county court entries); the municipal type's 2; the school types.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 24],
+      ['county', 'county', 33],
       ['municipality', 'city', 2],
       ['school-district', 'school_district', 4],
       ['community-college-district', 'school_district', 0],
@@ -204,12 +206,7 @@ describe('Mississippi, the merged template', () => {
       .flatMap((t) => t.offices)
       .filter((o) => o.placeholder === true)
       .map((o) => [o.key, o.office_type, o.seats.count, o.body_size]);
-    expect(placeholders).toEqual([
-      // The county type's entries first: the counties family's, then the courts family's.
-      ['constables', 'county-row-other', null, null],
-      ['justice-court-judge', 'justice-of-the-peace', null, null],
-      ['municipal-governing-board', 'city-council', null, null],
-    ]);
+    expect(placeholders).toEqual([['municipal-governing-board', 'city-council', null, null]]);
     expect(template.county_pay).toBe('mixed');
     expect([...template.parties_with_primaries].sort()).toEqual(['democratic', 'republican']);
     expect([template.party_committee.unit, template.party_committee.parties]).toEqual([
@@ -282,14 +279,14 @@ describe('Mississippi, the merged template', () => {
         ] as Row[]
       ).sort(byTitle),
     );
-    // Counties: a county with no county court; the constables' placeholder entry gives no office
-    // while the chancery and circuit clerks, coroner and surveyor are county-row-other too (PIPE-
-    // expand step 2).
-    expect(rows(capture('counties'), ISSAQUENA_COUNTY)).toEqual(countyRows('Issaquena County'));
-    // Hinds County adds its county court's three judges (9-9-15(1)).
+    // Counties: Issaquena has two constable and justice court districts and a combined assessor/collector.
+    expect(rows(capture('counties'), ISSAQUENA_COUNTY)).toEqual(
+      countyRows('Issaquena County', 2, false),
+    );
+    // Hinds County has five constable and justice court districts, a separate tax collector, and its county court's three judges (9-9-15(1)).
     expect(rows(capture('counties'), HINDS_COUNTY)).toEqual(
       [
-        ...countyRows('Hinds County'),
+        ...countyRows('Hinds County', 5, true),
         ['Judge of the County Court of Hinds County', 'trial-judge', 3, false] as Row,
       ].sort(byTitle),
     );
@@ -321,10 +318,10 @@ describe('Mississippi, the merged template', () => {
       levee('Sharkey', 1),
       levee('Washington', 2),
     ]);
-    // Courts: DeSoto County's officers and its county court's two judges (9-9-18.5(1)).
+    // Courts: DeSoto County's officers (5 constable/justice districts, separate collector) and its county court's two judges (9-9-18.5(1)).
     expect(rows(capture('courts'), DESOTO_COUNTY)).toEqual(
       [
-        ...countyRows('DeSoto County'),
+        ...countyRows('DeSoto County', 5, true),
         ['Judge of the County Court of DeSoto County', 'trial-judge', 2, false] as Row,
       ].sort(byTitle),
     );

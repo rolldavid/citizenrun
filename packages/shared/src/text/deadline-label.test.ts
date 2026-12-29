@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
-import { deadlineLabel } from './deadline-label.ts';
+import { deadlineFlag, deadlineLabel } from './deadline-label.ts';
 
 const t = englishT();
 const NEW_YORK = 'America/New_York';
@@ -19,9 +19,9 @@ describe('deadlineLabel', () => {
     ).toBe('Filing opens in 9 days');
   });
 
-  it('closes today with no time', () => {
+  it('closes today at an hour nobody states', () => {
     expect(deadlineLabel({ state: 'open', daysLeft: 0, closesTime: null }, NEW_YORK, t)).toBe(
-      'Filing closes today',
+      'Filing closes today, hour not known',
     );
   });
 
@@ -48,5 +48,13 @@ describe('deadlineLabel', () => {
     expect(() =>
       deadlineLabel({ state: 'open', daysLeft: -1, closesTime: null }, NEW_YORK, t),
     ).toThrow(RangeError);
+  });
+});
+
+describe('deadlineFlag', () => {
+  it('counts the days to file, and never none', () => {
+    expect(deadlineFlag(7, t)).toBe('7 days to file');
+    expect(deadlineFlag(1, t)).toBe('1 day to file');
+    expect(deadlineFlag(0, t)).toBe('Closes today');
   });
 });

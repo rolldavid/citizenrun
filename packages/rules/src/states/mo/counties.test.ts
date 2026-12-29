@@ -6,12 +6,15 @@ import {
 } from '../../__fixtures__/mo/counties/index.ts';
 import {
   COUNTY_CLERK,
+  EMERGENCY_SERVICES_BOARD_EVEN,
+  EMERGENCY_SERVICES_BOARD_ODD,
   MIDTERM_OFFICES,
   PRESIDENTIAL_OFFICES,
   PRESIDING_COMMISSIONER,
   SHERIFF,
 } from '../../__fixtures__/mo/counties/offices.ts';
 import type { FixtureOffice } from '../../__fixtures__/mo/counties/offices.ts';
+import { TUESDAY } from '../../dates.ts';
 import {
   checkCitesStatute,
   checkCyclesPresent,
@@ -23,15 +26,23 @@ import {
   checkZoneProof,
   fixtureOffice,
 } from '../../testing/check-fixtures.ts';
-import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtures.ts';
+import type {
+  NotYetRolled,
+  RuleDeclaration,
+  StateSuiteInput,
+} from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  MO_COUNTY_APRIL_EVEN,
+  MO_COUNTY_APRIL_ODD,
   MO_COUNTY_MIDTERM,
+  MO_COUNTY_NONPARTISAN,
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
   MO_COUNTY_RUN_PLAN_TYPES,
+  MO_COUNTY_YEARS_UNSTATED,
   moCountiesPart,
   moPrimaryDay,
 } from './counties.ts';
@@ -57,6 +68,16 @@ const PRIMARY_NEVER_ROLLS =
 const INDEPENDENT_NEVER_ROLLS =
   'The petition closes on the fifteenth Monday before a general election held 2 to 8 November (RSMo 115.329.1), a Monday from 26 July to 1 August; no legal holiday falls in those days, and no section moves the date.';
 
+const NONPARTISAN_CLOSING_ROLL: NotYetRolled = {
+  published: false,
+  fields: [{ field: 'closesOn', weekday: TUESDAY }],
+  direction: 'next_business_day',
+  searchedYears: [2022, 2023, 2024, 2025, 2026, 2027],
+  rollCase: { year: 2030, field: 'closesOn', unrolled: '2030-01-01', expected: '2030-01-02' },
+  reason:
+    'RSMo 115.127.5 closes filing on the fourteenth Tuesday before the April election (2021 text) and the thirteenth (2026 text), moving it to the next day that is not a holiday; the published calendars of 2022 to 2027 all close on a Tuesday, and the first holiday on the thirteenth Tuesday is New Year’s Day 2030',
+};
+
 const declaredRules: readonly RuleDeclaration[] = [
   {
     id: 'mo.mo_county_partisan.party_primary',
@@ -69,6 +90,12 @@ const declaredRules: readonly RuleDeclaration[] = [
     trackSet: MO_COUNTY_PARTISAN,
     track: 'independent',
     rolled: { never: true, fields: ['closesOn', 'petitionDue'], reason: INDEPENDENT_NEVER_ROLLS },
+  },
+  {
+    id: 'mo.mo_county_nonpartisan.nonpartisan',
+    trackSet: MO_COUNTY_NONPARTISAN,
+    track: 'nonpartisan',
+    rolled: NONPARTISAN_CLOSING_ROLL,
   },
 ];
 
@@ -122,7 +149,15 @@ describe('Missouri counties family rules', () => {
   it('ids carry the family prefix', () => {
     expect(moCountiesPart.family).toBe('counties');
     const ids = [...moCountiesPart.schedules, ...moCountiesPart.trackSets];
-    expect(ids).toEqual([MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL, MO_COUNTY_PARTISAN]);
+    expect(ids).toEqual([
+      MO_COUNTY_MIDTERM,
+      MO_COUNTY_PRESIDENTIAL,
+      MO_COUNTY_YEARS_UNSTATED,
+      MO_COUNTY_APRIL_EVEN,
+      MO_COUNTY_APRIL_ODD,
+      MO_COUNTY_PARTISAN,
+      MO_COUNTY_NONPARTISAN,
+    ]);
     // Each is named by an entry of data/templates/mo/counties.yaml: the fragment's own test
     // (pipeline/stages/pilots/mo.counties.test.ts) checks it, since this package reads no file.
     for (const id of ids) {
@@ -309,6 +344,49 @@ describe('Missouri counties family rules', () => {
       '2028-08-08',
       '2028-11-07',
     ]);
+    const unstated = { ...office(SHERIFF, 'unstated'), schedule: MO_COUNTY_YEARS_UNSTATED };
+    for (const year of [2024, 2026, 2027, 2028]) {
+      expect(rules.contests({ office: unstated, year })).toEqual([]);
+    }
+    const nonpartisan = { ...office(PRESIDING_COMMISSIONER, 'clay'), partisan: false };
+    expect(refs(rules.contests({ office: nonpartisan, year: 2026 }))).toEqual([
+      { date: '2026-08-04', kind: 'primary', party: null },
+      { date: '2026-11-03', kind: 'general', party: null },
+    ]);
+    expect(rules.contests({ office: nonpartisan, year: 2026 })[0]?.electsOutright).toBe(true);
+  });
+
+  it('nonpartisan April county emergency services boards follow RSMo 115.121.3 and 115.127.5', () => {
+    const evenBoard = office(EMERGENCY_SERVICES_BOARD_EVEN, 'even-board');
+    const oddBoard = office(EMERGENCY_SERVICES_BOARD_ODD, 'odd-board');
+    expect(refs(rules.contests({ office: evenBoard, year: 2026 }))).toEqual([
+      { date: '2026-04-07', kind: 'general', party: null },
+    ]);
+    expect(refs(rules.contests({ office: evenBoard, year: 2027 }))).toEqual([]);
+    expect(refs(rules.contests({ office: oddBoard, year: 2026 }))).toEqual([]);
+    expect(refs(rules.contests({ office: oddBoard, year: 2027 }))).toEqual([
+      { date: '2027-04-06', kind: 'general', party: null },
+    ]);
+
+    const track2027 = trackOf(
+      EMERGENCY_SERVICES_BOARD_ODD,
+      { date: '2027-04-06', kind: 'general', party: null },
+      'nonpartisan',
+    );
+    expect([
+      track2027.opensOn?.value,
+      track2027.closesOn.value,
+      track2027.closesTime?.value,
+      track2027.withdrawalDeadline?.value,
+    ]).toEqual(['2026-12-15', '2027-01-05', '17:00', '2027-02-09']);
+    expect(track2027.fee?.value).toEqual({ kind: 'none' });
+    expect(track2027.whereToFile?.value).toBe('County election authority');
+
+    const nonpartisanPlan = rules.runPlan('county-row-other', 'nonpartisan', '2026-12-20');
+    expect(nonpartisanPlan).not.toBeNull();
+    if (nonpartisanPlan !== null) {
+      assertRunPlanTemplate(nonpartisanPlan, 'MO');
+    }
   });
 
   it('county pay keys on assessed valuation: countyPay gives no amount', () => {

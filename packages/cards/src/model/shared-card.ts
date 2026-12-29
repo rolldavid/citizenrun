@@ -269,11 +269,14 @@ function isThisYear(date: string, ctx: CardContext): boolean {
   return Number(date.slice(0, 4)) === ctx.now.getUTCFullYear();
 }
 
-/** The day filing closes, with its hour where a source gives one, and "about" for an estimate. */
+/**
+ * The day filing closes, with its hour where a source gives one, and "about" for an estimate. On the
+ * last day it says that the hour is not known, where nobody gives it.
+ */
 function closingDay(
   office: OfficeSummary,
   closesOn: string,
-  low: boolean,
+  { low, lastDay }: { low: boolean; lastDay: boolean },
   t: TFunction,
   ctx: CardContext,
 ): string {
@@ -284,6 +287,7 @@ function closingDay(
   );
   if (low) return t('cards:sharedCard.dateAbout', { date });
   const deadline = office.filingDeadline;
+  if (lastDay && deadline?.time === null) return t('cards:sharedCard.dateNoHour', { date });
   return deadline === null || deadline.time === null || deadline.date !== closesOn
     ? t('cards:sharedCard.day', { date })
     : t('cards:sharedCard.dateAt', {
@@ -332,18 +336,19 @@ function officeModel(
     const { closesOn } = statement.values;
     const low = isAboutDeadline(statement.values);
     const count = filingCount(office, ctx);
-    const day = closingDay(office, closesOn, low, t, ctx);
     const filing = officeSourceLines(office, t, ctx).filter((line) => line.field === 'filing');
     const sources = [
       ...(filing.length > 0 ? filing.map((line) => line.line) : sourceLine(shared.source, t, ctx)),
       t('common:confirmBeforeFiling'),
     ];
-    // Nobody counts to a day months away: there the day itself leads. An estimated day has no count.
+    // Nobody counts to a day months away, nor while filing is not known to be open: there the day
+    // itself leads. An estimated day has no count.
     const near =
       count.kind === 'countable' && count.date === closesOn && !saysDate(count.days)
         ? count.days
         : null;
     const counted = near !== null && !low;
+    const day = closingDay(office, closesOn, { low, lastDay: near === 0 }, t, ctx);
     const closed = count.kind === 'closed';
     const lead = closed
       ? t('cards:deadline.closed')
@@ -352,9 +357,20 @@ function officeModel(
         : low
           ? t('cards:fact.filingCloses')
           : near === 0
-            ? t('cards:deadline.closesToday')
+            ? t('cards:sharedCard.closesToday')
             : t('cards:deadline.closesIn', { count: near });
     const soon = counted && near <= FLAG_DAYS;
+    // Before filing opens, the day it does stands over the day it closes.
+    const opens =
+      count.kind === 'opens' && count.date === closesOn
+        ? [
+            strong(
+              t('cards:deadline.opensOn', {
+                date: formatDate(count.opensOn, ctx.locale, 'medium'),
+              }),
+            ),
+          ]
+        : [];
     return {
       ...base,
       third: payLine(office, t, ctx),
@@ -364,7 +380,7 @@ function officeModel(
       lines: soon
         ? [strong(day)]
         : near === null && !closed
-          ? [strong(lead)]
+          ? [...opens, strong(lead)]
           : [strong(lead), strong(day)],
       soon,
       sources,

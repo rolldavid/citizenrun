@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { SC_DNR, readScDnr } from '../../../sources/state-local-rosters/sc-conservation.ts';
 import { SC_DIRECTORY, readScDirectory } from '../../../sources/state-local-rosters/sc-county.ts';
@@ -41,17 +42,18 @@ import {
 
 export const READERS: readonly DirectoryReader[] = [
   [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
-  [SC_DIRECTORY.key, readScDirectory],
-  [SC_EC_WINNERS.key, readScEcWinners],
-  [SC_DNR.key, readScDnr],
+  [SC_DIRECTORY.key, (ctx) => readScDirectory(ctx)],
+  [SC_EC_WINNERS.key, (ctx) => readScEcWinners(ctx)],
+  [SC_DNR.key, (ctx) => readScDnr(ctx)],
   [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
   [SC_SCCA_CORONERS.key, readScSccaCoroners],
   [SC_SEC_WEBSITES.key, readScSecWebsites],
-  [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
+  [SC_CPC_SOLICITORS.key, (ctx) => readScCpcSolicitors(ctx)],
   [SC_SCATT_OFFICERS.key, readScScattOfficers],
   [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
   [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
   ...countyLocalDirectoryReaders('SC'),
+  civicPatchVerifiedReader('SC'),
 ];
 
 export const GATED_READERS: readonly string[] = [

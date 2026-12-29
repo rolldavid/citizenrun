@@ -31,14 +31,18 @@ import type { RunContext } from '../../lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
+import { toContestTermRow } from '../../stages/shared/contest-terms.ts';
+import type { ContestTermRow } from '../../stages/shared/contest-terms.ts';
+import { parseContestTerm } from './contest-term.ts';
 import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
+import { asEoResults } from './as-eo.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import {
+  arkansasWinnerThreshold,
   resolveContestMagnitude,
   resultSourceKey,
-  runoffThresholdRule,
   tallyToResult,
   tallyTotalVotes,
 } from './aggregate.ts';
@@ -74,6 +78,7 @@ import {
 import { expandJointGovernorTallies } from './ticket-split.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
+import { guGecResults } from './gu-gec.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
@@ -97,6 +102,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
+import { moCountyResults } from './mo-county-results.ts';
 import { SOURCE as msSosResults } from './ms.ts';
 import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
@@ -188,6 +194,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AK: [akDoeResults],
   AL: [alSosResults],
   AR: [arResults],
+  AS: [asEoResults],
   AZ: [azSosResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
@@ -196,6 +203,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   DE: [deSosResults],
   FL: [flDosResults],
   GA: [gaSosResults],
+  GU: [guGecResults],
   HI: [hiOeResults],
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
@@ -215,7 +223,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ME: [meSosResults],
   MI: [miSosResults],
   MN: [mnSosResults],
-  MO: [moSosResults],
+  MO: [moSosResults, moCountyResults],
   MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],
@@ -362,6 +370,8 @@ export type StateResultsOutcome = {
   readonly refusedByGuard?: number;
   /** Source keys of export rows withheld by the suspicious-winner guard in this run. */
   readonly refusedByGuardKeys?: readonly string[];
+  /** Explicit term metadata parsed from ballot titles, keyed by `BResult.source_key`. */
+  readonly contestTerms?: readonly ContestTermRow[];
 };
 
 /** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
@@ -860,8 +870,8 @@ function rowsOfDate(input: {
   readonly counts: Counts;
   readonly years: Map<string, YearTally>;
   readonly pendingMultiCounty?: PendingMultiCountyGroup<PendingCountySlice>[];
-}): BResult[] {
-  if (input.source.inventoryOnly) return [];
+}): { readonly rows: BResult[]; readonly contestTerms: ContestTermRow[] } {
+  if (input.source.inventoryOnly) return { rows: [], contestTerms: [] };
   const { ctx, state, date, parse, counts } = input;
   // Minnesota's even-year `allracesbycounty.txt` already includes every county race; reading a
   // stored `cntyRaces.txt` alongside it would duplicate every county contest and drop both copies.
@@ -1020,6 +1030,7 @@ function rowsOfDate(input: {
     readonly scopeKey: string;
     readonly jointContestKey: string | null;
     readonly row: BResult;
+    readonly contestTerm: ContestTermRow | null;
   }[] = [];
 
   const unitBenchmarkKey = (
@@ -1158,6 +1169,7 @@ function rowsOfDate(input: {
           scopeKey,
           jointContestKey: tally.jointContestKey ?? null,
           row,
+          contestTerm: null,
         });
         return;
       }
@@ -1191,7 +1203,7 @@ function rowsOfDate(input: {
       certified,
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
-      requireMajority: runoffThresholdRule(state, date, contest.kind, office?.officeTypeId),
+      winnerThreshold: arkansasWinnerThreshold(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
@@ -1204,11 +1216,13 @@ function rowsOfDate(input: {
       bumpYear(input.years, date, 'skipped');
       return;
     }
+    const parsedTerm = parseContestTerm(tally.contestName, { electionDate: date });
     builtWithFile.push({
       fileKey,
       scopeKey,
       jointContestKey: tally.jointContestKey ?? null,
       row: built,
+      contestTerm: parsedTerm === null ? null : toContestTermRow(built.source_key, parsedTerm),
     });
   };
 
@@ -1313,7 +1327,12 @@ function rowsOfDate(input: {
         certified: canCertifyItem(entry.item, entry.contest),
         sourceUrl: entry.item.stored.url,
         checkedAt: ctx.now.toISOString(),
-        requireMajority: runoffThresholdRule(state, date, entry.contest.kind, office?.officeTypeId),
+        winnerThreshold: arkansasWinnerThreshold(
+          state,
+          date,
+          entry.contest.kind,
+          office?.officeTypeId,
+        ),
       });
       if ('skipped' in built) {
         if (built.skipped === 'tie') counts.tie += 1;
@@ -1335,6 +1354,7 @@ function rowsOfDate(input: {
         scopeKey,
         jointContestKey: null,
         row: merged,
+        contestTerm: null,
       });
     }
   }
@@ -1360,18 +1380,20 @@ function rowsOfDate(input: {
       readonly scopeKey: string;
       readonly jointContestKey: string | null;
       readonly winners: readonly string[];
+      readonly contestTerm: ContestTermRow | null;
     }[]
   >();
-  for (const { fileKey, scopeKey, jointContestKey, row } of builtWithFile) {
+  for (const { fileKey, scopeKey, jointContestKey, row, contestTerm } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, scopeKey, jointContestKey, winners });
+    list.push({ row, scopeKey, jointContestKey, winners, contestTerm });
   }
   const rows: BResult[] = [];
+  const keptContestTerms: ContestTermRow[] = [];
   let refusedSuspicious = 0;
   const refusedDetails = new Map<string, { reason: string; label: string; count: number }>();
   for (const entries of byFile.values()) {
@@ -1382,7 +1404,7 @@ function rowsOfDate(input: {
         winners: entry.winners,
       })),
     );
-    for (const { row, scopeKey, winners } of entries) {
+    for (const { row, scopeKey, winners, contestTerm } of entries) {
       const repeatedInScope = repeatedByScope.get(normalizeWinnerScope(scopeKey));
       const badEntries: { readonly reason: string; readonly label: string }[] = [];
       for (const name of winners) {
@@ -1412,6 +1434,7 @@ function rowsOfDate(input: {
         continue;
       }
       rows.push(row);
+      if (contestTerm !== null) keptContestTerms.push(contestTerm);
     }
   }
   if (refusedSuspicious > 0) {
@@ -1422,7 +1445,7 @@ function rowsOfDate(input: {
       reasons: [...refusedDetails.values()],
     });
   }
-  return rows;
+  return { rows, contestTerms: keptContestTerms };
 }
 
 /**
@@ -1454,6 +1477,7 @@ function dropSharedKeys(rows: readonly BResult[], counts: Counts): BResult[] {
 type SourceRun = {
   readonly source: StateResultsSource;
   readonly rows: readonly BResult[];
+  readonly contestTerms: readonly ContestTermRow[];
   readonly datasets: StateResultsOutcome['datasets'];
   readonly failures: number;
   readonly status: 'loaded' | 'robots' | 'terms' | 'none';
@@ -1531,6 +1555,7 @@ async function runSource(
   const done = (
     status: SourceRun['status'],
     rows: readonly BResult[],
+    contestTerms: readonly ContestTermRow[],
     dates: number,
     failures: number,
     datasets: StateResultsOutcome['datasets'],
@@ -1548,12 +1573,23 @@ async function runSource(
       skipped: counts.tooMany + counts.tie,
       durationMs: Date.now() - started,
     });
-    return { source, rows, datasets, failures, status, dates, counts, years, pendingMultiCounty };
+    return {
+      source,
+      rows,
+      contestTerms,
+      datasets,
+      failures,
+      status,
+      dates,
+      counts,
+      years,
+      pendingMultiCounty,
+    };
   };
 
   // A terms-only reader can use a reviewed manual copy without contacting the host.
   if (source.status !== 'export' && !canReadStored(source)) {
-    return done(source.status, [], 0, 0, {}, 0);
+    return done(source.status, [], [], 0, 0, {}, 0);
   }
 
   const { zone } = shared;
@@ -1744,6 +1780,7 @@ async function runSource(
   const exports = await listReadableExports(ctx, source);
   stored = newestByDate(exports);
   const all: BResult[] = [];
+  const allTerms = new Map<string, ContestTermRow>();
   let read = 0;
   for (const [date, list] of exportsByDate(exports)) {
     const outcome = await readDateTallies(
@@ -1770,27 +1807,32 @@ async function runSource(
     }
     if (outcome.read.length === 0) continue;
     read += 1;
-    appendAll(
-      all,
-      rowsOfDate({
-        ctx,
-        state,
-        source,
-        date,
-        exports: outcome.read,
-        parse,
-        certification: input.certificationByElectionKey,
-        archivedCertification: input.archivedCertification ?? null,
-        facts: shared.facts,
-        offices: shared.offices,
-        inventory: input.inventory ?? null,
-        counts,
-        years,
-        pendingMultiCounty,
-      }),
-    );
+    const dayResult = rowsOfDate({
+      ctx,
+      state,
+      source,
+      date,
+      exports: outcome.read,
+      parse,
+      certification: input.certificationByElectionKey,
+      archivedCertification: input.archivedCertification ?? null,
+      facts: shared.facts,
+      offices: shared.offices,
+      inventory: input.inventory ?? null,
+      counts,
+      years,
+      pendingMultiCounty,
+    });
+    appendAll(all, dayResult.rows);
+    for (const term of dayResult.contestTerms) {
+      allTerms.set(term.result_key, term);
+    }
   }
   const rows = dropSharedKeys(all, counts);
+  const keptKeys = new Set(rows.map((r) => r.source_key));
+  const contestTerms = [...allTerms.values()]
+    .filter((term) => keptKeys.has(term.result_key))
+    .sort((a, b) => byteOrder(a.result_key, b.result_key));
 
   const newest = [...stored.values()].sort((a, b) => byteOrder(b.date, a.date))[0];
   const datasets =
@@ -1806,6 +1848,7 @@ async function runSource(
   return done(
     read > 0 ? 'loaded' : refused ? 'terms' : 'none',
     rows,
+    contestTerms,
     read,
     failures,
     datasets,
@@ -1924,9 +1967,11 @@ export async function runStateResults(
     runs.push(await runSource(ctx, state, source, input, shared));
   }
   const rows = new Map<string, BResult>();
+  const contestTerms = new Map<string, ContestTermRow>();
   const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
     {};
   for (const run of runs) {
+    const termsByKey = new Map(run.contestTerms.map((term) => [term.result_key, term] as const));
     for (const row of run.rows) {
       const existing = rows.get(row.source_key);
       if (
@@ -1936,6 +1981,9 @@ export async function runStateResults(
           (row.certified || !existing.certified))
       ) {
         rows.set(row.source_key, row);
+        const term = termsByKey.get(row.source_key);
+        if (term !== undefined) contestTerms.set(row.source_key, term);
+        else contestTerms.delete(row.source_key);
       }
     }
     Object.assign(datasets, run.datasets);
@@ -1993,9 +2041,16 @@ export async function runStateResults(
       const winners = (built.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
       if (winners.some((name) => suspiciousWinnerReason(name) !== null)) continue;
       rows.set(built.source_key, built);
+      const parsedTerm = parseContestTerm(group.tally.contestName, { electionDate: group.date });
+      if (parsedTerm !== null) {
+        contestTerms.set(built.source_key, toContestTermRow(built.source_key, parsedTerm));
+      }
     }
   }
   const sorted = [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const sortedContestTerms = [...contestTerms.values()].sort((a, b) =>
+    byteOrder(a.result_key, b.result_key),
+  );
   const years = yearCounts(runs, sorted, ctx.today);
   for (const [year, counts] of years) {
     ctx.log.info('results_export.year', { state, year, ...counts });
@@ -2023,5 +2078,6 @@ export async function runStateResults(
     coverage: total.coverage,
     refusedByGuard,
     refusedByGuardKeys,
+    ...(sortedContestTerms.length > 0 ? { contestTerms: sortedContestTerms } : {}),
   };
 }

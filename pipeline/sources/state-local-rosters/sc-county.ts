@@ -8,10 +8,12 @@ import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
 import type { Fact } from '../../lib/facts.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
   holderName,
+  parseMonthDayYear,
   readFailure,
   rowCarriesContact,
   words,
@@ -28,7 +30,7 @@ export const SC_DIRECTORY = {
   pdf: host + '/sites/default/files/uploads/resource-files/2026-directory-for-web_compressed.pdf',
   date: '2026-03-26',
 };
-const size = 97378156;
+const MAX_PDF_BYTES = 120_000_000;
 const digest = 'da7e8658f0f617d90ed5677ae755e42815925b0dee830f39c8c7310b758725e5';
 // FIPS order. The print directory orders McCormick after Marlboro.
 export const scCounties =
@@ -68,11 +70,13 @@ export function scHoldPeriod(day: string, role?: string, holdDays = 60): boolean
 const urlFor = (area: string) =>
   host + '/county/' + area.toLowerCase().replace(' ', '-') + '/directory';
 
-function fact(parts: readonly string[], day: string) {
+function fact(parts: readonly string[], day: string, asOf: string = SC_DIRECTORY.date) {
   const [file, area, role, name] = parts;
   if (
     !role ||
     !scHoldPeriod(day, role) ||
+    asOf < SC_DIRECTORY.date ||
+    asOf > day ||
     parts.length !== 4 ||
     file !== SC_DIRECTORY.pdf ||
     !area ||
@@ -99,7 +103,7 @@ function fact(parts: readonly string[], day: string) {
     officeTitle: role,
     holder,
     readOn: day,
-    asOf: SC_DIRECTORY.date,
+    asOf,
     quote: parts.join(' … '),
   });
   return rowCarriesContact(row) ? null : { row, holder, fips: String(45001 + 2 * i) };
@@ -121,18 +125,80 @@ export function scRule(title: string) {
 
 export type ScPage = { area: string; names: ReadonlyMap<string, string> };
 export function scPrint(page: readonly PdfItem[]): ScPage | null {
-  const labels = page.filter((t) => t.y === 761);
-  const area = labels[0]?.str;
-  if (labels.length !== 1 || !area || !scCounties.includes(area)) return null;
+  const headerItems = page.filter((t) => t.y >= 700 && /County$/u.test(t.str));
+  const area = headerItems[0]?.str;
+  if (headerItems.length !== 1 || !area || !scCounties.includes(area)) return null;
   const names = new Map<string, string>();
   for (const [title] of offices) {
-    const roles = page.filter((t) => t.str === title && t.x >= 159 && t.x <= 182);
-    if (roles.length !== 1) continue;
-    const cells = page.filter((t) => t.y === roles[0]?.y && t.x < 159);
+    const roles = page.filter((t) => t.str === title && t.x > 80);
+    if (roles.length !== 1 || !roles[0]) continue;
+    const role = roles[0];
+    const cells = page.filter((t) => Math.abs(t.y - role.y) <= 1 && t.x < role.x);
     const cell = cells[0];
-    if (cells.length === 1 && cell?.x === 60) names.set(title, cell.str);
+    if (cells.length === 1 && cell) names.set(title, cell.str);
   }
   return { area, names };
+}
+
+/** Extracts a printed edition date or year from the SC county directory PDF pages when present. */
+export function extractScEditionDate(pages: readonly (readonly PdfItem[])[]): string | null {
+  for (const page of pages) {
+    for (const item of page) {
+      const fullDate =
+        /\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*20\d{2})\b/iu.exec(
+          item.str,
+        );
+      if (fullDate?.[1]) {
+        const parsed = parseMonthDayYear(fullDate[1]);
+        if (parsed) return parsed;
+      }
+      const dirYear =
+        /\b(20\d{2})\s+(?:South Carolina\s+)?Directory\b/iu.exec(item.str) ??
+        /\bDirectory of County Officials\s+(20\d{2})\b/iu.exec(item.str);
+      if (dirYear?.[1]) {
+        const y = Number(dirYear[1]);
+        if (Number.isSafeInteger(y)) {
+          return y === 2026 ? SC_DIRECTORY.date : `${String(y)}-01-01`;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Extracts county pages by heading across the full SC directory PDF and enforces shape/date checks. */
+export function extractScPages(
+  pdfPages: readonly (readonly PdfItem[])[],
+  today: string,
+): { readonly pages: Map<string, ScPage>; readonly asOf: string } | null {
+  const foundDate = extractScEditionDate(pdfPages);
+  const asOf = foundDate ?? SC_DIRECTORY.date;
+  const dateCheck = acceptEdition({
+    today,
+    editionDate: asOf,
+    minEditionDate: SC_DIRECTORY.date,
+    requireEditionDate: true,
+  });
+  if (!dateCheck.ok) return null;
+
+  const pages = new Map<string, ScPage>();
+  for (const lines of pdfPages) {
+    const page = scPrint(lines);
+    if (!page) continue;
+    if (pages.has(page.area)) return null;
+    pages.set(page.area, page);
+  }
+  const unitCheck = acceptEdition({
+    today,
+    editionDate: asOf,
+    minEditionDate: SC_DIRECTORY.date,
+    requireEditionDate: true,
+    units: [...pages.keys()],
+    knownUnits: new Set(scCounties),
+    expectedUnitCount: scCounties.length,
+    unitCountDeltaRatio: 0.1,
+  });
+  return unitCheck.ok ? { pages, asOf } : null;
 }
 
 export type ScMeetingClass = 'daytime' | 'evenings' | 'weekends';
@@ -261,7 +327,7 @@ export function scCouncilMeetingFact(
   };
 }
 
-export function scPair(page: ScPage, html: string, day: string) {
+export function scPair(page: ScPage, html: string, day: string, asOf: string = SC_DIRECTORY.date) {
   const { area, names } = page;
   const $ = load(html);
   const head = $('h1'),
@@ -296,7 +362,7 @@ export function scPair(page: ScPage, html: string, day: string) {
   const rows: DirectoryRow[] = [];
   for (const [title, name] of names) {
     if (live.get(title) !== name) continue;
-    const proof = fact([SC_DIRECTORY.pdf, area, title, name], day);
+    const proof = fact([SC_DIRECTORY.pdf, area, title, name], day, asOf);
     if (proof) rows.push(proof.row);
   }
   return rows;
@@ -333,16 +399,10 @@ export async function scDocument(
   return bytes.subarray(0, used);
 }
 
-async function extract(bytes: Uint8Array) {
-  if (bytes.byteLength !== size || createHash('sha256').update(bytes).digest('hex') !== digest)
-    return null;
+async function extractPdfTextPages(bytes: Uint8Array): Promise<PdfItem[][]> {
   const pdf = await getDocumentProxy(bytes, { verbosity: 0 });
-  const pages = new Map<string, ScPage>();
-  if (pdf.numPages !== 76) return null;
-  for (let n = 18; n <= 63; n++) {
-    // On these three pages the text layer drops a letter in the county
-    // heading. Do not repair spellings or infer a county from page order.
-    if (n === 30 || n === 36 || n === 37) continue;
+  const pages: PdfItem[][] = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
     const p = await pdf.getPage(n);
     const lines: PdfItem[] = [];
     for (const item of (await p.getTextContent()).items) {
@@ -358,27 +418,39 @@ async function extract(bytes: Uint8Array) {
       });
     }
     p.cleanup();
-    const page = scPrint(lines);
-    if (!page || pages.has(page.area)) return null;
-    pages.set(page.area, page);
+    pages.push(lines);
   }
   return pages;
 }
 
-export async function readScDirectory(ctx: RunContext): Promise<DirectoryRead> {
+export async function readScDirectory(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = extractPdfTextPages,
+): Promise<DirectoryRead> {
   const { key: directory, pdf: url } = SC_DIRECTORY;
   const invalid = { kind: 'format', directory, url } as const;
   if (!scPeriod(ctx.today)) return { kind: 'not_found', directory, url };
-  const bytes = await scDocument(ctx, url, size);
+  const bytes = await scDocument(ctx, url, MAX_PDF_BYTES);
   if (!(bytes instanceof Uint8Array)) return readFailure(directory, bytes);
-  const pages = await extract(bytes).catch(() => null);
-  if (!pages) return invalid;
+  const actualDigest = createHash('sha256').update(bytes).digest('hex');
+  if (actualDigest !== digest) {
+    ctx.log.info('local.sc_directory_edition_changed', { directory, digest: actualDigest });
+  }
+  let rawPages: PdfItem[][];
+  try {
+    rawPages = await parsePdf(bytes);
+  } catch {
+    return invalid;
+  }
+  const extracted = extractScPages(rawPages, ctx.today);
+  if (!extracted) return invalid;
+  const { pages, asOf } = extracted;
   const pending: DirectoryRow[] = [],
     counts = new Map<string, number>();
   for (const page of pages.values()) {
     const html = await scDocument(ctx, urlFor(page.area), 250000);
     if (!(html instanceof Uint8Array)) return readFailure(directory, html);
-    const rows = scPair(page, new TextDecoder().decode(html), ctx.today);
+    const rows = scPair(page, new TextDecoder().decode(html), ctx.today, asOf);
     if (!rows) return { ...invalid, url: urlFor(page.area) };
     for (const row of rows) {
       if (!row.holder) continue;

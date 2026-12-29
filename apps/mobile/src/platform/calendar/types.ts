@@ -18,12 +18,51 @@ export type CalendarEventInput = {
 
 export type CalendarAddOutcome =
   | { kind: 'done'; added: number; updated: number; unchanged: number }
+  /** Some are in the calendar as the plan has them, and `remaining` are not. The same call again does those alone. */
+  | {
+      kind: 'partial';
+      added: number;
+      updated: number;
+      unchanged: number;
+      remaining: readonly CalendarEventKind[];
+      code: CalendarErrorCode;
+    }
+  /** iOS: `changed` were added with another day or other words, and were not added again beside those. */
+  | {
+      kind: 'changed';
+      added: number;
+      unchanged: number;
+      changed: readonly CalendarEventKind[];
+    }
   | { kind: 'denied'; state: PermissionState }
   | { kind: 'unsupported' }
+  /** No event is in the calendar as the plan has it. */
   | { kind: 'failed'; code: CalendarErrorCode };
 
+/** `check_failed`: an event of the app could not be read or corrected, so it may still show old words. */
 export type CalendarErrorCode =
-  'calendar.create_failed' | 'calendar.write_failed' | 'calendar.no_calendar';
+  'calendar.create_failed' | 'calendar.check_failed' | 'calendar.no_calendar';
+
+/** iOS: adds copies the person asked for, of the dates that changed or of all. */
+export type CalendarRepeat = 'changed' | 'all';
+
+/**
+ * `left`: some events could not be deleted and wait for finishRemovals. `kept`: some may stand that the
+ * app cannot tell or cannot delete, because their ids are lost or the person has made them their own.
+ * `stays`: iOS with calendar access, where what was added stays and the app cannot see it.
+ */
+export type CalendarRemoveOutcome = 'removed' | 'left' | 'kept' | 'stays' | 'unsupported';
+
+/** What the events of a run say in the calendar, by which they are known when their ids are lost. */
+export type CalendarRunSigns = {
+  ownCalendarName: string;
+  /** The titles of its opens, deadline, petition and election. */
+  titles: readonly string[];
+  /** How the title of each of its finance reports ends. */
+  reportTitleEnd: string;
+  /** The line that ends the app's text of every event. */
+  lastLine: string;
+};
 
 export interface CalendarModule {
   /** True on phones (one tap); false on the web. */
@@ -32,13 +71,27 @@ export interface CalendarModule {
   readonly updatesSupported: boolean;
   getPermission(): Promise<PermissionState>;
   requestPermission(): Promise<PermissionState>;
-  /** Adds the events. Android: updates an event it added before for the same declaration and kind. Never prompts. */
+  /**
+   * Adds the events. Never prompts. Android: corrects an event it added before for the same declaration
+   * and kind. iOS: leaves out what it added since the app opened, unless `repeat` asks for a copy.
+   */
   addEvents(
     events: readonly CalendarEventInput[],
     ownCalendarName: string,
+    repeat?: CalendarRepeat,
   ): Promise<CalendarAddOutcome>;
-  /** Android: deletes the events it added for this declaration (a withdrawal). iOS and web: nothing. */
-  removeDeclarationEvents(declarationId: string): Promise<void>;
+  /**
+   * Android: deletes the events it added for this declaration (a withdrawal), found by `signs` where
+   * their ids are lost. iOS and web: nothing. Never prompts.
+   */
+  removeDeclarationEvents(
+    declarationId: string,
+    signs: CalendarRunSigns,
+  ): Promise<CalendarRemoveOutcome>;
+  /** Android: deletes what earlier withdrawals had to leave. iOS and web: nothing. Never prompts and never rejects. */
+  finishRemovals(): Promise<void>;
+  /** Android: the declarations whose dates the app has in the calendar. Reads no calendar. iOS and web: none. */
+  runsWithDates(): Promise<readonly string[]>;
   /** Web: downloads GET /v1/declarations/:id/calendar.ics (E-CAL-01) through the browser. Phones: 'unsupported'. */
   downloadDeclarationFile(declarationId: string): 'started' | 'unsupported';
   /** The subscribe link to offer for the feed URLs the feed endpoint returned (E-CAL-04, D-172). */

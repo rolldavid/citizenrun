@@ -1,6 +1,8 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { rowCarriesContact } from './types.ts';
 import {
   SVSU_BOARDS_URL,
@@ -9,6 +11,8 @@ import {
   parseVtSchoolBoardHtml,
   readVtSchoolBoards,
 } from './vt-school-boards.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'vt-school-boards');
 
 describe('vt-school-boards', () => {
   it('registers all eleven Vermont school boards with exact verified seat totals (104 seats)', () => {
@@ -39,15 +43,16 @@ describe('vt-school-boards', () => {
     const html = `
       <html><body>
         <h2>Colchester School Board</h2>
-        <ul>
-          <li>Avery Sample - Chair (Term Expires: March 2028) avery@example.org 802-555-0100</li>
-          <li>Robin Example - Vice Chair (Term Expires: March 2028)</li>
-          <li>Casey Brooks - Clerk (Term Expires: March 2027)</li>
-          <li>Jordan Former - Member (Term Expires: March 2026)</li>
-          <li>Morgan Youth - Student Representative (Term Expires: June 2027)</li>
-          <li>Pat Leader - Superintendent of Schools</li>
-          <li>Taylor Open - Vacant Seat</li>
-        </ul>
+        <table>
+          <tr><th>Name</th><th>Role</th><th>Term</th><th>Contact</th></tr>
+          <tr><td>Avery Sample</td><td>Chair</td><td>Term Expires: March 2028</td><td>avery@example.org 802-555-0100</td></tr>
+          <tr><td>Robin Example</td><td>Vice Chair</td><td>Term Expires: March 2028</td><td></td></tr>
+          <tr><td>Casey Brooks</td><td>Clerk</td><td>Term Expires: March 2027</td><td></td></tr>
+          <tr><td>Jordan Former</td><td>Member</td><td>Term Expires: March 2026</td><td></td></tr>
+          <tr><td>Morgan Youth</td><td>Student Representative</td><td>Term Expires: June 2027</td><td></td></tr>
+          <tr><td>Pat Leader</td><td>Superintendent of Schools</td><td></td><td></td></tr>
+          <tr><td>Taylor Open</td><td>Vacant Seat</td><td></td><td></td></tr>
+        </table>
       </body></html>
     `;
     const parsed = parseVtSchoolBoardHtml(html, colchester, {
@@ -114,14 +119,15 @@ describe('vt-school-boards', () => {
     expect(hartford).toBeDefined();
     if (hartford === undefined) return;
     const overHtml = `
-      <html><body><ul>
-        <li>Alpha One (Term Expires 2028)</li>
-        <li>Beta Two (Term Expires 2028)</li>
-        <li>Gamma Three (Term Expires 2027)</li>
-        <li>Delta Four (Term Expires 2027)</li>
-        <li>Epsilon Five (Term Expires 2029)</li>
-        <li>Zeta Six (Term Expires 2029)</li>
-      </ul></body></html>
+      <html><body>
+        <h2>School Board Members</h2>
+        <div><h3>Alpha One</h3><p>Term Expires 2028</p></div>
+        <div><h3>Beta Two</h3><p>Term Expires 2028</p></div>
+        <div><h3>Gamma Three</h3><p>Term Expires 2027</p></div>
+        <div><h3>Delta Four</h3><p>Term Expires 2027</p></div>
+        <div><h3>Epsilon Five</h3><p>Term Expires 2029</p></div>
+        <div><h3>Zeta Six</h3><p>Term Expires 2029</p></div>
+      </body></html>
     `;
     const parsed = parseVtSchoolBoardHtml(overHtml, hartford, {
       sourceUrl: hartford.url,
@@ -322,5 +328,130 @@ describe('vt-school-boards', () => {
     });
     expect(tooFew.rows).toEqual([]);
     expect(tooFew.unread).toHaveLength(1);
+  });
+
+  it('fails closed on redesigned pages rather than falling back to generic lists, and expires March terms in April', () => {
+    const mmuusd = VT_SCHOOL_BOARD_SPECS.find((b) => b.layout === 'mmuusd');
+    const hartford = VT_SCHOOL_BOARD_SPECS.find((b) => b.layout === 'hsdvt');
+    expect(mmuusd).toBeDefined();
+    expect(hartford).toBeDefined();
+    if (mmuusd === undefined || hartford === undefined) return;
+
+    // Generic list markup on a board with an explicit card layout must return zero rows.
+    const genericListHtml = `
+      <html><body><ul>
+        <li>Facebook Page (2028)</li>
+        <li>Youtube Channel (2028)</li>
+        <li>Avery Sample (2028)</li>
+        <li>Robin Example (2028)</li>
+        <li>Casey Brooks (2028)</li>
+      </ul></body></html>
+    `;
+    expect(
+      parseVtSchoolBoardHtml(genericListHtml, mmuusd, {
+        sourceUrl: mmuusd.url,
+        readOn: '2026-12-27',
+      }).rows,
+    ).toEqual([]);
+
+    // Year-only Vermont school board terms end at March Town Meeting Day (16 V.S.A. § 423(a)):
+    // a 2027 director is current in December 2026 and dropped in April 2027 so March winners prevail.
+    const hartfordHtml = `
+      <html><body>
+        <h2>School Board Members</h2>
+        <div><h3>Avery Sample</h3><p>Chair | Term Expires 2027</p></div>
+        <div><h3>Robin Example</h3><p>Clerk | Term Expires 2028</p></div>
+        <div><h3>Casey Brooks</h3><p>Term Expires 2029</p></div>
+      </body></html>
+    `;
+    const dec2026 = parseVtSchoolBoardHtml(hartfordHtml, hartford, {
+      sourceUrl: hartford.url,
+      readOn: '2026-12-27',
+    });
+    expect(dec2026.rows.map((r) => r.holder?.full)).toEqual([
+      'Avery Sample',
+      'Robin Example',
+      'Casey Brooks',
+    ]);
+    const apr2027 = parseVtSchoolBoardHtml(hartfordHtml, hartford, {
+      sourceUrl: hartford.url,
+      readOn: '2027-04-01',
+    });
+    expect(apr2027.rows.map((r) => r.holder?.full)).toEqual(['Robin Example', 'Casey Brooks']);
+  });
+
+  it('parses all saved real PII-redacted Vermont school board pages cleanly with zero menu words or town-glued surnames', async () => {
+    const readText = async (file: string): Promise<string> => {
+      const { bytes } = await readSavedSample(join(FIXTURES, file));
+      return new TextDecoder('utf-8').decode(bytes);
+    };
+    const boardBy = (
+      pred: (b: (typeof VT_SCHOOL_BOARD_SPECS)[number]) => boolean,
+    ): (typeof VT_SCHOOL_BOARD_SPECS)[number] => {
+      const found = VT_SCHOOL_BOARD_SPECS.find(pred);
+      if (found === undefined) throw new Error('expected Vermont school board spec');
+      return found;
+    };
+
+    const mmuusd = boardBy((b) => b.layout === 'mmuusd');
+    const mmuusdRes = parseVtSchoolBoardHtml(await readText('mmuusd-board-members.html'), mmuusd, {
+      sourceUrl: mmuusd.url,
+      readOn: '2026-12-27',
+    });
+    expect(mmuusdRes.rows).toHaveLength(15);
+    expect(mmuusdRes.unread).toEqual([]);
+    expect(mmuusdRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(mmuusdRes.rows)).not.toMatch(/Facebook|Youtube|Preschool|Toolbar/i);
+
+    const lsHtml = await readText('lamoillesouth-board.html');
+    const elmore = boardBy((b) => b.unitKey === 'census:249462');
+    const stowe = boardBy((b) => b.districtName === 'Stowe School District');
+    const elmoreRes = parseVtSchoolBoardHtml(lsHtml, elmore, {
+      sourceUrl: elmore.url,
+      readOn: '2026-12-27',
+    });
+    const stoweRes = parseVtSchoolBoardHtml(lsHtml, stowe, {
+      sourceUrl: stowe.url,
+      readOn: '2026-12-27',
+    });
+    expect(elmoreRes.rows).toHaveLength(5);
+    expect(stoweRes.rows).toHaveLength(5);
+    for (const row of [...elmoreRes.rows, ...stoweRes.rows]) {
+      expect(rowCarriesContact(row)).toBe(false);
+      expect(row.holder?.last).not.toMatch(/Stowe|Morristown|Elmore/i);
+    }
+
+    const mtnviews = boardBy((b) => b.layout === 'mtnviews');
+    const mtnRes = parseVtSchoolBoardHtml(await readText('mtnviews-board-members.html'), mtnviews, {
+      sourceUrl: mtnviews.url,
+      readOn: '2026-12-27',
+    });
+    expect(mtnRes.rows).toHaveLength(18);
+    expect(mtnRes.unread).toEqual([]);
+    expect(mtnRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    const svsuHtml = await readText('svsu-boards.html');
+    const mountAnthony = boardBy((b) => b.unitKey === 'census:118900');
+    const swvt = boardBy((b) => b.unitKey === 'census:248828');
+    const maRes = parseVtSchoolBoardHtml(svsuHtml, mountAnthony, {
+      sourceUrl: mountAnthony.url,
+      readOn: '2026-12-27',
+    });
+    const swRes = parseVtSchoolBoardHtml(svsuHtml, swvt, {
+      sourceUrl: swvt.url,
+      readOn: '2026-12-27',
+    });
+    expect(maRes.rows).toHaveLength(11);
+    expect(swRes.rows).toHaveLength(8);
+    expect([...maRes.rows, ...swRes.rows].every((r) => !rowCarriesContact(r))).toBe(true);
+
+    const csdvt = boardBy((b) => b.layout === 'csdvt');
+    const csdRes = parseVtSchoolBoardHtml(await readText('csdvt-board-members.html'), csdvt, {
+      sourceUrl: csdvt.url,
+      readOn: '2026-12-27',
+    });
+    expect(csdRes.rows).toHaveLength(5);
+    expect(csdRes.unread).toEqual([]);
+    expect(csdRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

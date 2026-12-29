@@ -8,6 +8,7 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { KY_APPELLATE_JUDGES } from './ky-appellate-judges.ts';
+import { countyLocalDirectoryReaders } from './county-local-directories.ts';
 import { KY_COURTS } from './ky-courts.ts';
 import { KY_KACO_OFFICIALS } from './ky-kaco-officials.ts';
 import { KY_DOR_PVA } from './ky-dor-pva.ts';
@@ -348,6 +349,7 @@ describe('Kentucky conservation district supervisors', () => {
         KY_DOR_PVA.key,
         KY_KACO_OFFICIALS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
+        ...countyLocalDirectoryReaders('KY').map(([key]) => key),
       ]),
     );
     expect(reads).toHaveLength(1);

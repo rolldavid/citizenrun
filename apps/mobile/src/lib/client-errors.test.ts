@@ -1,4 +1,4 @@
-import { ApiError, lastRequestId } from '@citizenrun/shared';
+import { ApiError, CreateClientErrorBodySchema, lastRequestId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -159,6 +159,67 @@ describe('buildClientErrorBody', () => {
       frames: [],
       requestId: null,
     });
+  });
+});
+
+describe('the check of a body', () => {
+  it('passes what the schema passes, and refuses what it refuses', () => {
+    const routes = [
+      null,
+      '/',
+      '/office/[slug]',
+      '/office/wren clerk',
+      'office',
+      `/${'a'.repeat(300)}`,
+    ];
+    const components = [null, 'OfficePage', 'bad component', 'a'.repeat(100), 'a'.repeat(101)];
+    const clients = [
+      CLIENT,
+      { ...CLIENT, appVersion: '2.3' },
+      { ...CLIENT, appVersion: '12345.0.0' },
+      { ...CLIENT, platform: 'desk' as ClientInfo['platform'] },
+    ];
+    const requests = [
+      null,
+      REQUEST_ID,
+      REQUEST_ID.toUpperCase(),
+      '00000000-0000-0000-0000-000000000000',
+      'ffffffff-ffff-ffff-ffff-ffffffffffff',
+      '0195d2c4-1a2b-9c3d-8e4f-5a6b7c8d9e0f',
+      '0195d2c4-1a2b-7c3d-7e4f-5a6b7c8d9e0f',
+      'none',
+    ];
+    const seen = { kept: 0, replaced: 0 };
+    for (const route of routes) {
+      for (const component of components) {
+        for (const client of clients) {
+          for (const requestId of requests) {
+            const context = { route, component };
+            const body = buildClientErrorBody(
+              new TypeError('x'),
+              context,
+              'a.b',
+              client,
+              requestId,
+            );
+            const whole = {
+              ...{ name: 'TypeError', code: 'a.b', route, component },
+              ...{
+                appVersion: client.appVersion,
+                platform: client.platform,
+                frames: [],
+                requestId,
+              },
+            };
+            const passes = CreateClientErrorBodySchema.safeParse(whole).success;
+            seen[passes ? 'kept' : 'replaced'] += 1;
+            expect(body.name === 'TypeError', JSON.stringify(whole)).toBe(passes);
+          }
+        }
+      }
+    }
+    expect(seen.kept).toBeGreaterThan(10);
+    expect(seen.replaced).toBeGreaterThan(10);
   });
 });
 

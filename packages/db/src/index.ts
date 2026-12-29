@@ -71,11 +71,13 @@ export {
   trimHeldConversations,
 } from './message-body.ts';
 export type {
+  ExportMessage,
   MessageMediaJson,
   MessageRow,
   ReportContext,
   StoredMessageStatus,
 } from './message-body.ts';
+export { READ_PAGE_ROWS, readInPages } from './sql/read-in-pages.ts';
 export { emitEvent, notifyCounterparts } from './realtime.ts';
 export {
   BLOCKERS_CLEARED_RECENT_DAYS,
@@ -166,15 +168,17 @@ export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/r
 export { personTakenDown, standingPerson } from './sql/taken-down.ts';
 export { liveSeatFactsSql } from './sql/seat-facts.ts';
 export type { SeatFactRow } from './sql/seat-facts.ts';
+export { officeZoneSql, stateZoneSql } from './sql/office-zone.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
-export { listedNotificationSql } from './sql/listed-notifications.ts';
+export { listedNotificationSql, listedTypeSql } from './sql/listed-notifications.ts';
 export {
   alertMoneyKey,
   alertMoneyRefOf,
   alertVoteKey,
   alertVoteRefOf,
+  alertTypesOn,
   hiddenAlertIds,
   readAlertMoney,
   readAlertVotes,

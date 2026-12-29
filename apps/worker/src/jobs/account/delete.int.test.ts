@@ -115,6 +115,8 @@ const COVERED: readonly string[] = [
   'rate_limits',
   'app_events',
   'data_exports',
+  // Outlives the user until its file is known to be gone.
+  'data_export_attempts',
   'reserved_handles',
   'user_districts',
   'follows',

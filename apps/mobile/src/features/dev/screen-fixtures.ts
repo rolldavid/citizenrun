@@ -116,7 +116,6 @@ import {
 } from '@/features/settings/fixtures';
 import {
   AdultsOnlyScreenView,
-  AgreementsScreenView,
   NotFoundScreenView,
   RootLayoutScreenView,
   SuspendedBanner,
@@ -127,6 +126,7 @@ import {
 } from '@/features/system';
 import {
   adultsOnlyFixtures,
+  AgreementsScreenView,
   agreementsFixtures,
   notFoundFixtures,
   rootFixtures,

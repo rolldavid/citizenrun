@@ -1,13 +1,13 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useNow } from '@/lib/now';
+import { useOfficeNow } from '@/lib/filing-clock';
 import type { Href } from '@/lib/view-models/common.types';
 import { elevationStyle } from '@/ui/elevation';
 import { Icon } from '@/ui/components/icon';
@@ -20,11 +20,16 @@ import { color, issue, radius, rule, size, space } from '@/ui/tokens';
 
 const NAMESPACES = ['feed', 'cards', 'common', 'office', 'post', 'nudges', 'settings'] as const;
 
-/** The translator and the drawing context of the page's canvases and lines. */
-export function useLandingText(): { t: TFunction; ctx: CardContext } {
+const NO_OFFICES: readonly OfficeSummary[] = [];
+
+/**
+ * The translator and the drawing context of the page's canvases and lines, whose time moves with the
+ * filing of the offices they show.
+ */
+export function useLandingText(offices = NO_OFFICES): { t: TFunction; ctx: CardContext } {
   const { t: typed, i18n } = useTranslation(NAMESPACES);
   const locale = i18n.language;
-  const now = useNow();
+  const now = useOfficeNow(offices);
   const ctx = useMemo(() => ({ locale, now }), [locale, now]);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   return { t: typed as unknown as TFunction, ctx };

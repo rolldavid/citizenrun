@@ -184,3 +184,31 @@ it('draws nothing for a failed or an empty list of suggestions', () => {
     view.unmount();
   }
 });
+
+it('counts the days to the closing of filing, and never says they are days to file', () => {
+  const { aside } = candidates();
+  const deadlines = homeExpandedAside.data.aside?.deadlines;
+  const first = typeof deadlines === 'object' ? deadlines[0] : undefined;
+  if (first === undefined) throw new Error('the fixture has no deadline');
+  const filingDeadline = { date: '2026-10-05', time: null, timezone: 'America/New_York' };
+  const states = [
+    { filingStatus: 'open', filingOpens: '2026-09-01' },
+    { filingStatus: 'not_open_yet', filingOpens: '2026-10-03' },
+    { filingStatus: 'opens_not_known', filingOpens: null },
+  ] as const;
+  for (const state of states) {
+    cleanup();
+    const office = { ...first.office, ...state, filingDeadline };
+    const next = { ...first, office: { ...office, id: `${office.id}-next` } };
+    draw(
+      { ...aside, deadlines: [{ ...first, office }, next] },
+      aside.suggestions as SuggestionEntry[],
+    );
+    const module = screen.getByTestId('feed.aside-deadlines-live');
+    expect(module.textContent, state.filingStatus).toContain('Closes in 4 days');
+    // The first leads as a card, and the ones after it are rows.
+    const row = within(module).getAllByRole('link').at(-1);
+    expect(row?.getAttribute('aria-label')).toMatch(/\. 4 days from now\.$/u);
+    expect(module.innerHTML, state.filingStatus).not.toMatch(/to file/u);
+  }
+});

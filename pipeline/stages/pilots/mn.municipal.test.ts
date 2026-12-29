@@ -621,10 +621,12 @@ describe('Minnesota statute pass, municipal', () => {
       'minneapolis-council',
       'st-paul-mayor',
       'st-paul-council',
-      'new-hope-mayor',
-      'new-hope-council',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
+    }
+    for (const key of ['new-hope-mayor', 'new-hope-council']) {
+      expect(entry(key).term_start?.value, key).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+      expect(entry(key).term_start?.citation, key).toBe('Minn. Const. art. VII, sec. 7');
     }
   });
 

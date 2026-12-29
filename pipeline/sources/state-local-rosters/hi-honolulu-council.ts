@@ -58,6 +58,36 @@ const ROMAN_TO_ARABIC: Readonly<Record<string, string>> = Object.freeze({
   VIII: '8',
   IX: '9',
 });
+const ARABIC_TO_ROMAN: Readonly<Record<string, string>> = Object.freeze({
+  '1': 'I',
+  '2': 'II',
+  '3': 'III',
+  '4': 'IV',
+  '5': 'V',
+  '6': 'VI',
+  '7': 'VII',
+  '8': 'VIII',
+  '9': 'IX',
+});
+const DISTRICT_SEAT_RE = /^District\s+(VIII|VII|III|IV|IX|VI|II|I|V|[1-9])$/iu;
+
+/**
+ * Exact office-title resolver for `s09-local` (`exactTitles`), mapping Honolulu City Council
+ * district seat labels (`District 1`–`District 9` or `District I`–`District IX`) to the canonical
+ * template title `Honolulu City Council Member, District <Roman>`.
+ */
+export function hiHonoluluCouncilTitle(
+  _unitName: string,
+  _role: string,
+  seat: string | null,
+): string | null {
+  if (seat === null) return null;
+  const match = DISTRICT_SEAT_RE.exec(words(seat));
+  if (match?.[1] === undefined) return null;
+  const token = match[1].toUpperCase();
+  const roman = ARABIC_TO_ROMAN[token] ?? (ROMAN_TO_ARABIC[token] !== undefined ? token : null);
+  return roman === null ? null : `Honolulu City Council Member, District ${roman}`;
+}
 const DISTRICT_LABEL_RE =
   /^District\s+(VIII|VII|III|IV|IX|VI|II|I|V)(?:\s*(Vice\s+Chair|Floor\s+Leader|Chair))?$/iu;
 const ROLE_ONLY_RE = /^(Vice\s+Chair|Floor\s+Leader|Chair)$/iu;

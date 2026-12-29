@@ -230,6 +230,7 @@ describe('runShard', () => {
       kind: 'changed',
       previous_change_sha256: before.change_sha256,
       change_sha256: hashOf(page('Filing closes on March 13.')),
+      previous_text_sha256: before.text_sha256,
       previous_checked_at: before.checked_at,
     });
     const stored = await h.bucket.getBytes(bucketKeys.textCache(event.text_sha256 ?? ''));
@@ -759,5 +760,42 @@ describe('template pages', () => {
     expect(plan.shards.filter((shard) => shard.key.startsWith('WY-')).map((s) => s.key)).toEqual([
       'WY-0',
     ]);
+  });
+
+  it('persists previous_text_sha256 as null on new events and as the prior hash on changed and gone events', async () => {
+    const oldTextSha = 'a'.repeat(64);
+    const goneBefore = row(`${BASE}/notices`, {
+      last_status: 404,
+      consecutive_failures: 1,
+      text_sha256: oldTextSha,
+    });
+    const h = await harness({
+      handler: (req) => {
+        if (req.url === `${BASE}/notices`) return { status: 404 };
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: page('Brand new home page.'),
+        };
+      },
+      sites: [site()],
+      rows: [goneBefore],
+    });
+    await run(h);
+    const found = await events(h.ctx);
+    const newEvent = found.find((e) => e.url === `${BASE}/`);
+    const goneEvent = found.find((e) => e.url === `${BASE}/notices`);
+    expect(newEvent).toMatchObject({
+      kind: 'new',
+      previous_text_sha256: null,
+    });
+    expect(newEvent?.text_sha256).toMatch(/^[0-9a-f]{64}$/u);
+    expect(goneEvent).toMatchObject({
+      kind: 'gone',
+      previous_change_sha256: goneBefore.change_sha256,
+      change_sha256: null,
+      previous_text_sha256: oldTextSha,
+      text_sha256: null,
+    });
   });
 });

@@ -27,13 +27,14 @@ export {
 } from './policy/links.ts';
 export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
-export { deadlineLabel } from './text/deadline-label.ts';
+export { deadlineFlag, deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { districtTitle } from './text/district-title.ts';
 export { filledAt } from './text/filled-at.ts';
 export { issuesOnFile } from './text/issues-on-file.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { licenseInCredit } from './text/license-in-credit.ts';
+export { noDateText } from './text/no-date.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
@@ -46,6 +47,7 @@ export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export { loadEmojis } from './slide/emoji.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
+export type { NoDateText } from './text/no-date.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.
@@ -102,6 +104,12 @@ export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
+export {
+  filingStanding,
+  officeFilingStanding,
+  officeFilingWindow,
+} from './time/filing-standing.ts';
+export type { FilingStanding, FilingStandingInput, OfficeFiling } from './time/filing-standing.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export { nameMatch } from './search/person-name.ts';
@@ -132,7 +140,7 @@ export type * from './schemas/rooms.ts';
 export type * from './schemas/room-messages.ts';
 export type * from './schemas/chats.ts';
 export type * from './schemas/groups.ts';
-export { MESSAGE_BODY_MAX_CODE_POINTS } from './messages/constants.ts';
+export { MESSAGE_BODY_MAX_CODE_POINTS, UNREAD_COUNT_CAP } from './messages/constants.ts';
 // The feed's shapes as types, and its constants: the card models of `@citizenrun/cards` read both.
 export type * from './schemas/feed.ts';
 export { FEED_CONSTANTS } from './feed/constants.ts';

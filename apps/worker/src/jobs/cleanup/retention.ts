@@ -19,7 +19,7 @@ import {
 } from '@citizenrun/shared';
 import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
-import { postPrefix } from '@citizenrun/shared/storage';
+import { exportKey, postPrefix } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -34,6 +34,7 @@ import {
 import { deleteMediaObjects, purgeExpiredMediaTrash } from '../../lib/media-delete.ts';
 import type { MediaDeleteOptions } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { cleanLostAttempts } from '../account/export-attempts.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { RETENTION_BATCH_MAX, runBatches } from './retention-loop.ts';
@@ -164,6 +165,7 @@ export type RetentionRuleId =
   | 'H8'
   | 'H9'
   | 'H10'
+  | 'H11'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -360,6 +362,17 @@ const H4: RetentionRule = {
   },
 };
 
+type ExportRow = { id: string; user_id: string; object_key: string | null };
+
+/**
+ * Every place an export's file can be when no attempt holds it: the key it was made ready with, and
+ * the one key the version before attempts used for each of its tries. Both are this export's alone.
+ */
+function exportFileKeys(row: ExportRow): string[] {
+  const shared = exportKey(row.user_id, row.id);
+  return row.object_key === null ? [shared] : [row.object_key, shared];
+}
+
 const H5: RetentionRule = {
   id: 'H5',
   scope: 'hourly',
@@ -368,8 +381,8 @@ const H5: RetentionRule = {
     const cutoff = before(now, EXPORT_FILE_TTL_MS);
     return runBatches(async () => {
       // index: data_exports_ready
-      const rows = await ctx.db.execute<{ id: string; object_key: string | null }>(
-        sql`select id::text as id, object_key from data_exports
+      const rows = await ctx.db.execute<ExportRow>(
+        sql`select id::text as id, user_id::text as user_id, object_key from data_exports
             where status = 'ready' and ready_at < ${cutoff}
             limit ${DELETE_BATCH_MAX}`,
         'objects',
@@ -377,9 +390,13 @@ const H5: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      const keys = rows.flatMap((row) => (row.object_key === null ? [] : [row.object_key]));
       // At once, with no trash copy, so an export file keeps its 24 hours.
-      await deleteMediaObjects(ctx.storage.media, keys, 'restricted', mediaOptions(ctx, now));
+      await deleteMediaObjects(
+        ctx.storage.media,
+        rows.flatMap(exportFileKeys),
+        'restricted',
+        mediaOptions(ctx, now),
+      );
       return changed(
         ctx,
         sql`update data_exports set status = 'expired'
@@ -387,6 +404,14 @@ const H5: RetentionRule = {
       );
     }, ctx);
   },
+};
+
+// J-cleanup.retention H11: the files of attempts at an export that did not become its file.
+const H11: RetentionRule = {
+  id: 'H11',
+  scope: 'hourly',
+  tables: ['data_export_attempts'],
+  run: (ctx, now) => cleanLostAttempts(ctx, now),
 };
 
 // J-cleanup.retention H8: the objects of photos blocked a day ago, and the originals of
@@ -595,23 +620,38 @@ const N3: RetentionRule = {
   },
 };
 
+// A row goes only after the store has confirmed that its file is gone: a ready one stays until H5 has
+// deleted the file, and of any other the key of the version before attempts is deleted here, since a
+// failed export of that version may have left a file there. Attempts have rows of their own (H11).
 const N4: RetentionRule = {
   id: 'N4',
   scope: 'nightly',
   tables: ['data_exports'],
   run: (ctx, now) => {
     const floor = floorBefore(now, EXPORT_ROW_KEEP_MS);
-    // index: data_exports_pkey. The objects went with H5.
-    return runBatches(
-      () =>
-        changed(
-          ctx,
-          sql`delete from data_exports where id in (
-                select id from data_exports where id < ${floor}
-                order by id limit ${RETENTION_BATCH_MAX})`,
-        ),
-      ctx,
-    );
+    return runBatches(async () => {
+      // index: data_exports_pkey
+      const rows = await ctx.db.execute<ExportRow>(
+        sql`select id::text as id, user_id::text as user_id, object_key from data_exports
+            where id < ${floor} and status <> 'ready'
+            order by id limit ${DELETE_BATCH_MAX}`,
+        'objects',
+      );
+      if (rows.length === 0) {
+        return 0;
+      }
+      await deleteMediaObjects(
+        ctx.storage.media,
+        rows.flatMap(exportFileKeys),
+        'restricted',
+        mediaOptions(ctx, now),
+      );
+      return changed(
+        ctx,
+        sql`delete from data_exports
+            where id in ${rows.map((row) => row.id)} and status <> 'ready'`,
+      );
+    }, ctx);
   },
 };
 
@@ -1840,6 +1880,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H8,
   H9,
   H10,
+  // Last of the hour: it throws when the store refused a file, and holds up no other rule.
+  H11,
   N1,
   N2,
   N3,

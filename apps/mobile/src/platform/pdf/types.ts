@@ -47,12 +47,23 @@ export interface PdfModule {
   ): Promise<PdfFillOutcome>;
   /** Web: call it synchronously inside the press handler (the browser allows a new tab only during the gesture). */
   output(document: PdfDocumentHandle, action: PdfOutputAction): Promise<PdfOutputOutcome>;
-  /** Forgets the document: deletes its cache file or revokes its blob URL. Safe to call twice. */
+  /** Forgets the document: deletes its cache file, once it is no longer being printed or shared, or
+   *  revokes its blob URL. Safe to call twice. */
   discard(document: PdfDocumentHandle): void;
-  /** Phones: stores the details (D-174). Web: does nothing. Rejects with 'pdf.remember_failed'. */
+  /** discard() for every document there is. Called by session.endLocal(). */
+  discardAll(): void;
+  /** Phones: stores the details (D-174) as the property of the person who is here. Web: does nothing. Rejects with
+   *  'pdf.remember_failed', also when they were to be forgotten or the session ended before they were stored. */
   remember(values: FormFillValues): Promise<void>;
-  /** Phones: the remembered details or null. Web: null. */
+  /** Phones: the details the person who is here had remembered, or null. Web: null. */
   loadRemembered(): Promise<FormFillValues | null>;
-  /** Removes the remembered details. Called by session.endLocal() and by the "forget" control. Never rejects. */
+  /** Removes the remembered details, whoever's they are; nothing being stored at the time outlives it. Called by
+   *  session.endLocal() and by the "forget" control. Never rejects: isForgetPending() says how it went. */
   forgetRemembered(): Promise<void>;
+  /** Phones: true while details that were to go may still be on the device. They are not read again, and the next
+   *  call and the next start try again. Web: false. */
+  isForgetPending(): boolean;
+  /** Phones: removes the filled documents an ended process left and finishes a removal that failed. Called once at
+   *  start. Web: does nothing. Never rejects. */
+  tidy(): Promise<void>;
 }

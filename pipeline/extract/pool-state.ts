@@ -320,7 +320,13 @@ export class PipelinePoolContext {
   async checkStoppedOnStart(): Promise<MonthStopReason | null> {
     if (!this.isTwoKeyMode) {
       const existing = await readStopped(this.#ctx.bucket, this.#month);
-      return existing?.reason ?? null;
+      if (existing === null) return null;
+      // Raising the monthly limit or settling open batches frees headroom under a prior
+      // share_exhausted stop; workspace_limit stays stopped unless a key resting window elapsed.
+      if (existing.reason === 'share_exhausted' && this.remainingTotal() > 0) {
+        return null;
+      }
+      return existing.reason;
     }
     if (this.hasAnyAvailableKey()) {
       if (!this.#ctx.bucket.dryRun) {
@@ -876,21 +882,30 @@ export async function maybeClearStoppedAfterCollect(
   month: string,
   budgetUsd: number,
 ): Promise<boolean> {
-  if (!isAiPool(ai)) return false;
   const stopped = await readStopped(ctx.bucket, month);
   if (stopped === null) return false;
   const objects = await readLedgerObjects(ctx.bucket, month);
-  const poolCtx = await PipelinePoolContext.open({
-    ctx,
-    ai,
-    month,
-    totalCapMicroUsd: shareMicroUsd(budgetUsd),
-    ledgerObjects: objects,
-    workflow: 'ai-collect',
-    runIdPrefix: ctx.runId,
-  });
-  if (!poolCtx.isTwoKeyMode) return false;
-  if (!poolCtx.hasAnyAvailableKey()) return false;
+  const totalCapMicroUsd = shareMicroUsd(budgetUsd);
+  if (isAiPool(ai)) {
+    const poolCtx = await PipelinePoolContext.open({
+      ctx,
+      ai,
+      month,
+      totalCapMicroUsd,
+      ledgerObjects: objects,
+      workflow: 'ai-collect',
+      runIdPrefix: ctx.runId,
+    });
+    if (poolCtx.isTwoKeyMode) {
+      if (!poolCtx.hasAnyAvailableKey()) return false;
+      await clearStopped(ctx.bucket, month);
+      ctx.log.info('ai_collect.stopped_cleared', { month });
+      return true;
+    }
+  }
+  if (stopped.reason !== 'share_exhausted') return false;
+  const state = monthState(objects);
+  if (state.settledMicroUsd + state.reservedMicroUsd >= totalCapMicroUsd) return false;
   await clearStopped(ctx.bucket, month);
   ctx.log.info('ai_collect.stopped_cleared', { month });
   return true;

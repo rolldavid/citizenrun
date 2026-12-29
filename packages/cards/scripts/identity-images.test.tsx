@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { color, fixed, size } from '@citizenrun/shared';
+import { color, fixed, gradient, space } from '@citizenrun/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { MARK, MARK_TILE } from '../src/brand/mark.ts';
+import { MARK, MARK_TILE, markSizeOnTile } from '../src/brand/mark.ts';
 import { pixelDiffRatio } from '../src/server/testing/golden.ts';
 import { renderIdentityImage } from './gen-identity.ts';
 import {
@@ -57,6 +57,34 @@ function hex([r, g, b]: Rgba): string {
   return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
+/**
+ * The mark goes from the first color at its top left to the last at its lower right. `left` is the
+ * near side of its box on both axes, `unit` one unit of its 64 in pixels.
+ */
+function expectMarkGradient(
+  pixels: Pixels,
+  left: number,
+  unit: number,
+  stops: readonly (readonly [string, number])[],
+): void {
+  const colors = stops.map(([stop]) => stop);
+  const channelOf = (stop: string | undefined, from: number): number =>
+    Number.parseInt((stop ?? '').slice(from, from + 2), 16);
+  for (const [x, y] of [
+    [12, 12],
+    [32, 4],
+    [56, 48],
+  ] as const) {
+    const share = (x + y) / 128;
+    const pixel = at(pixels, left + x * unit, left + y * unit);
+    expect(pixel[3]).toBe(255);
+    [1, 3, 5].forEach((from, index) => {
+      const channel = channelOf(colors[0], from) * (1 - share) + channelOf(colors[1], from) * share;
+      expect(Math.abs((pixel[index] ?? 0) - channel)).toBeLessThanOrEqual(3);
+    });
+  }
+}
+
 /** The box of every pixel that is not fully clear, and the farthest such pixel from the centre. */
 function inked(pixels: Pixels): {
   left: number;
@@ -98,8 +126,8 @@ describe('identity images', () => {
         [`${IMAGES}/adaptive-icon-background.png`, 1024, 1024, false],
         [`${IMAGES}/notification-icon.png`, 96, 96, true],
         [`${IMAGES}/favicon.png`, 48, 48, true],
-        [`${IMAGES}/splash-icon.png`, 708, 128, true],
-        [`${IMAGES}/splash-icon-dark.png`, 708, 128, true],
+        [`${IMAGES}/splash-icon.png`, 700, 120, true],
+        [`${IMAGES}/splash-icon-dark.png`, 700, 120, true],
         ['apps/mobile/public/apple-touch-icon.png', 180, 180, false],
         ['apps/mobile/public/icon-192.png', 192, 192, true],
         ['apps/mobile/public/icon-512.png', 512, 512, true],
@@ -141,7 +169,7 @@ describe('identity images', () => {
     expect((MARK.disc / MARK_TILE.size) * ICON_SIDE).toBeCloseTo((ICON_SIDE * 2) / 3, 5);
   });
 
-  it('the iOS dark icon is the mark alone on clear pixels, and the tinted icon is gray all over', async () => {
+  it('the iOS dark icon is the mark alone in its gradient on clear pixels, and the tinted icon is gray all over', async () => {
     const dark = await drawn(`${IMAGES}/ios-icon-dark.png`);
     const box = inked(dark);
     const disc = (MARK.disc / MARK_TILE.size) * ICON_SIDE;
@@ -149,6 +177,13 @@ describe('identity images', () => {
     expect(Math.abs(box.top - (ICON_SIDE - 1 - box.bottom))).toBeLessThanOrEqual(1);
     expect(box.right - box.left + 1).toBeCloseTo(disc, -1);
     expect(at(dark, 0, 0)[3]).toBe(0);
+    const markSide = markSizeOnTile(ICON_SIDE);
+    expectMarkGradient(
+      dark,
+      (ICON_SIDE - markSide) / 2,
+      markSide / MARK.size,
+      gradient.dark.art.stops,
+    );
 
     // The build fills a tinted icon's clear pixels with white, so it has none; and iOS reads its
     // brightness alone, so every pixel is a gray.
@@ -291,22 +326,24 @@ describe('identity images', () => {
     expect(MARK.disc / MARK_TILE.size).toBeLessThan(0.8);
   });
 
-  it('the splash images are the lockup: the tile, then the name in the text color of the theme', async () => {
-    expect(SPLASH).toMatchObject({ tile: size.chipSmall, cap: 20, width: 177, height: 32 });
+  it('the splash images are the lockup: the mark in its gradient, then the name in the text color', async () => {
+    expect(SPLASH).toMatchObject({ mark: 30, gap: space.x2, cap: 20, width: 175, height: 30 });
     for (const theme of ['light', 'dark'] as const) {
       const file = `${IMAGES}/${theme === 'light' ? 'splash-icon' : 'splash-icon-dark'}.png`;
       const splash = await drawn(file);
       const s = SPLASH_SCALE;
-      // The tile's corner is clear and its middle is not; the gap after it is clear.
+      // Nothing behind the circles: the corner of their box, the first ring and the gap are clear.
+      const unit = (SPLASH.mark * s) / 64;
       expect(at(splash, 0, 0)[3], theme).toBe(0);
-      expect(at(splash, 2 * s, 16 * s)[3], theme).toBe(255);
-      expect(at(splash, (SPLASH.tile + SPLASH.gap / 2) * s, 16 * s)[3], theme).toBe(0);
+      expect(at(splash, 32 * unit, 14 * unit)[3], theme).toBe(0);
+      expect(at(splash, (SPLASH.mark + SPLASH.gap / 2) * s, 15 * s)[3], theme).toBe(0);
+      expectMarkGradient(splash, 0, unit, gradient[theme].mark.stops);
       // The stem of the first capital, in the theme's text color.
       const box = inked(splash);
       expect(box.right, theme).toBeGreaterThan((SPLASH.width - 2) * s);
       let name: Rgba | null = null;
-      for (let x = (SPLASH.tile + SPLASH.gap) * s; x < splash.width && name === null; x += 1) {
-        const pixel = at(splash, x, 16 * s);
+      for (let x = (SPLASH.mark + SPLASH.gap) * s; x < splash.width && name === null; x += 1) {
+        const pixel = at(splash, x, 15 * s);
         if (pixel[3] === 255) name = pixel;
       }
       expect(name === null ? null : hex(name), theme).toBe(color[theme].text.toUpperCase());

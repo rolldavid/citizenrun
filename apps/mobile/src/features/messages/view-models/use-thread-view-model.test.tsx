@@ -30,6 +30,7 @@ import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/commo
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { push } from '@/platform/push';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
@@ -356,6 +357,20 @@ describe('useThreadViewModel', () => {
     expect(ok.composer.sharing).toBeNull();
     expect(ok.toast).toEqual({ seq: 1, kind: 'error', code: 'request_text_only' });
     expect(peekPendingShare()).toBeNull();
+  });
+
+  it('a draft that waits is not written in the next session', async () => {
+    answer();
+    const hook = await render();
+    storageFake.reset();
+    await run(() => {
+      data(hook.result.current).composer.onDraftChange('private words');
+    });
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    await advance(DRAFT_WRITE_DELAY_MS);
+    hook.unmount();
+    expect(storageFake.calls).toEqual([]);
   });
 
   it('draft read once and written after 500 ms', async () => {
