@@ -372,19 +372,15 @@ export function Pressable({
     (onPress !== undefined || onPressEvent !== undefined)
       ? {
           accessibilityActions: [{ name: 'activate' }],
+          // An iPhone answers a double tap with a touch at the middle of a control without this handler.
+          onAccessibilityTap: untouched
+            ? (): void => {
+                press();
+              }
+            : undefined,
           onAccessibilityAction: (event: AccessibilityActionEvent): void => {
             if (event.nativeEvent.actionName !== 'activate') return;
             press(event as unknown as GestureResponderEvent); // an action is the press of a screen reader: it carries no touch, and the types name none for it
-          },
-        }
-      : {};
-
-  // An iPhone answers a double tap with a touch at the middle of a control that has no handler for it.
-  const tap =
-    untouched && !disabled && !busy
-      ? {
-          onAccessibilityTap: (): void => {
-            press();
           },
         }
       : {};
@@ -453,7 +449,6 @@ export function Pressable({
       {...(current ? CURRENT_ITEM : {})}
       {...(focusable ? {} : NOT_A_TAB_STOP)}
       {...activation}
-      {...tap}
       {...(selected === undefined || takesSelected ? {} : toggledState(role, selected))}
       role={role}
       aria-label={label === '' ? undefined : label}

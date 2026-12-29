@@ -2,7 +2,7 @@
 // states, keyboard ring, selected-pin marker and hover tooltip. It fetches nothing and never asks
 // which platform it is on: it reads what the surface supports. Camera values and the viewport stay
 // in memory and leave only through the callbacks (MAP-privacy).
-import { OFFICE_ART_IDS, STATE_BOXES, useStatePaths } from '@citizenrun/cards';
+import { OFFICE_ART_IDS, STATE_BOXES } from '@citizenrun/cards';
 import {
   MAP_WEB_CSS,
   REGIONS,
@@ -143,6 +143,7 @@ import {
 } from './selection';
 import type { NeighbourRing, PinContext } from './selection';
 import { levelImage, numberRadiusOf, pinLevelOf } from './expressions';
+import { useCountryShapes } from './use-country-shapes';
 import { firstOpenShows, useMapController } from './use-map-controller';
 import type { HoverTarget } from './use-map-controller';
 
@@ -635,7 +636,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const isOut = goesOut && camera !== null && camera.zoom < MIN_ZOOM;
   // The shapes are asked for with a map that opens on the country, else once the map is up.
   const opensOut = openedOn === null ? home === null : openedOn.zoom < MIN_ZOOM;
-  const paths = useStatePaths(goesOut && (opensOut || live), isOffline);
+  const paths = useCountryShapes(goesOut && (opensOut || live), isOffline);
   const states = useMemo(
     () => (paths === null ? NO_STATES : countryStates(paths, STATE_BOXES)),
     [paths],
