@@ -1,12 +1,13 @@
 # Mississippi: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
 # Title 23, Chapter 15 puts no party office on a public ballot: each party's State Executive Committee
-# determines how the party's county executive committees and its State Executive Committee are selected
-# (Miss. Code Ann. § 23-15-1053), and the State Executive Committee is selected by the party's state
-# convention (§ 23-15-1057(1)). The selection is the party's own meeting, the county executive committee
-# member is the office, and no office has an election or a filing (D-318). The code names no precinct
-# committee, and it fixes neither the number of members of a county executive committee nor their term.
-# Municipal executive committee members, elected at the municipal primaries (§ 23-15-171(1)), are a
-# municipal party unit this county block cannot carry, and are not written here.
+# determines how the party's county executive committees and its State Executive Committee are
+# selected (Miss. Code Ann. § 23-15-1053), and the State Executive Committee is selected by the
+# party's state convention (§ 23-15-1057(1)). The block says that no public ballot fills the seats;
+# how a county executive committee member, the office, is chosen is not stated, and no office has an
+# election or a filing (D-318). The code names no precinct committee, and it fixes neither the number
+# of members of a county executive committee nor their term. Municipal executive committee members,
+# elected at the municipal primaries (§ 23-15-171(1)), are a municipal party unit this county block
+# cannot carry, and are not written here.
 schema_version: 1
 state: MS
 party_committee:
@@ -32,6 +33,8 @@ party_committee:
     # The number of members is the party's to set (§ 23-15-1053): no count is written.
     - key: county-executive-committee-member
       office_type: party-committee
+      # The State Executive Committee determines the method (§ 23-15-1053): the code names none.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Executive Committee Member'
       seats:

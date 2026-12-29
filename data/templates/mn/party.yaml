@@ -16,8 +16,8 @@ party_committee:
   selection:
     value: caucus
     source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
-    quote: (a) In every state general election year, beginning at 7:00 p.m. on the date established pursuant to paragraph (b), there shall be held for every election precinct a party caucus in the manner provided in sections 202A.14 to 202A.19.
-    citation: Minn. Stat. 202A.14, subd. 1(a)
+    quote: '(g) a statement of business to be conducted including the election of a chair and such other officers as may be provided by party rules, and the election of delegates to county or district conventions; (h) number of delegates to be elected; (i) name of the county or legislative district chair issuing the call; (j) name of the present precinct chair or other person who will be the convener of the caucus; (k) a space for entering the names of the officers and delegates elected by the caucus.'
+    citation: Minn. Stat. 202A.14, subd. 2(g) to (k)
   unit: precinct
   seats_rule:
     value: at each precinct caucus, a chair and the other officers party rules provide, and the delegates to county or district conventions the call sets

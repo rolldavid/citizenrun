@@ -23,7 +23,7 @@ const TERMS = [
   'Signatures required',
   'Where to file',
   'Who holds it now',
-  'Filed candidates',
+  'Candidates',
 ];
 
 const electionFixture: ElectionView = {
@@ -115,6 +115,11 @@ describe('the office facts', () => {
       fact('Who holds it now', { seatsKnown: false, ...over });
     expect(who({})).toBe('None listed. How many people hold this office is not known yet.');
     expect(who({ officeholders: [holderFixture(personSummaryFixture)] })).toBe(
+      'Fixture Person. How many people hold this office is not known yet.',
+    );
+    // Of a placeholder nothing is known, and the page says so once: beside a holder only.
+    expect(who({ placeholder: true })).toBe('None listed');
+    expect(who({ placeholder: true, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
       'Fixture Person. How many people hold this office is not known yet.',
     );
     const junior = { ...personSummaryFixture, name: 'Fixture Person Jr.' };
@@ -268,6 +273,7 @@ describe('the office facts', () => {
       lastBallot: {
         electionDate: '2027-01-12',
         electionDateMeta: fixtureProof('high'),
+        otherDateMetas: [],
         people,
         peopleCount: people.length,
       },
@@ -364,6 +370,49 @@ describe('the office facts', () => {
     expect(facts({ upcomingElections: [] }).get('Next vote')).toBe('not known yet');
   });
 
+  it('looks for a filing deadline where the next election of a party seat is known', () => {
+    const seat = {
+      partySelection: 'party_meeting',
+      filingStatus: 'dates_not_known',
+      filingDeadline: null,
+      nextElection: {
+        id: electionFixture.id,
+        electionDate: electionFixture.electionDate,
+        kind: 'general',
+        party: null,
+      },
+    } as const;
+    expect(fact('Filing deadline', seat)).toBe('Filing deadline not known yet');
+    expect(fact('Filing deadline', { ...seat, nextElection: null })).toBe(
+      'Filled at a party meeting, not by filing.',
+    );
+  });
+
+  it('asks nothing about filing for a seat filled at a party meeting', () => {
+    const FILING = ['Filing fee', 'Signatures required', 'Where to file'];
+    const seat: Partial<OfficeDetail> = {
+      partySelection: 'party_meeting',
+      filingStatus: 'no_election',
+      filingDeadline: null,
+      filingFeeCents: null,
+      signaturesRequired: null,
+      whereToFile: null,
+      nextElection: null,
+      upcomingElections: [],
+    };
+    const said = facts(seat);
+    expect(FILING.filter((term) => said.has(term))).toEqual([]);
+    expect(said.has('Who holds it now')).toBe(true);
+    // What is on file is kept, and every other office says what is not known.
+    expect(facts({ ...seat, filingFeeCents: 5_000 }).get('Filing fee')).toBe('$50');
+    const other = facts({ ...seat, partySelection: null });
+    expect(FILING.map((term) => other.get(term))).toEqual([
+      'not known yet',
+      'not known yet',
+      'not known yet',
+    ]);
+  });
+
   it('states the fee and the signatures', () => {
     expect(fact('Filing fee', {})).toBe('not known yet');
     expect(fact('Filing fee', { filingFeeCents: 0 })).toBe('No fee');
@@ -398,7 +447,6 @@ describe('the office facts', () => {
         ],
       }),
     ).toBe('Fixture Person, Second Holder');
-    expect(fact('Filed candidates', {})).toBe('No one has filed yet');
     const lines: Record<CandidacyStatus, string> = {
       committee_registered: 'Fixture Person, registered a campaign committee',
       filed: 'Fixture Person, filed',
@@ -412,18 +460,161 @@ describe('the office facts', () => {
     };
     for (const [status, line] of Object.entries(lines) as [CandidacyStatus, string][]) {
       expect(
-        fact('Filed candidates', { candidates: [candidateFixture(personSummaryFixture, status)] }),
+        fact('Candidates', { candidates: [candidateFixture(personSummaryFixture, status)] }),
         status,
-      ).toBe(line);
+      ).toContain(`<li>${line}</li>`);
     }
     expect(
-      fact('Filed candidates', {
+      fact('Candidates', {
         candidates: [
           candidateFixture(personSummaryFixture, 'filed'),
-          candidateFixture({ ...personSummaryFixture, name: 'Other Person' }, 'won'),
+          candidateFixture({ ...personSummaryFixture, name: 'Other <b>Person' }, 'won'),
         ],
       }),
-    ).toBe('Fixture Person, filed, Other Person, won');
+    ).toContain('<li>Fixture Person, filed</li><li>Other &lt;b&gt;Person, won</li>');
+  });
+
+  it('never says that nobody has filed: with no list on file, who has is not known', () => {
+    for (const filingStatus of ['dates_not_known', 'not_open_yet', 'open', 'closed'] as const) {
+      expect(fact('Candidates', { filingStatus }), filingStatus).toBe(
+        'Who has filed is not known yet.',
+      );
+    }
+    // With no coming election on file there is nothing to file for: the deadline says so.
+    expect(facts({ filingStatus: 'no_election' }).has('Candidates')).toBe(false);
+    // Somebody is on file, but the row cannot be read.
+    expect(fact('Candidates', { filingStatus: 'no_election', candidatesCount: 1 })).toBe(
+      'Who has filed is not known yet.',
+    );
+    // The words are the app's own.
+    const row = officeFacts(officeDetailFixture, echo, NOW).at(-1);
+    expect(row?.definition).toBe('office:running.none');
+  });
+
+  it('names each candidate under the election they stand in', () => {
+    const primary = {
+      ...electionFixture,
+      id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f98',
+      electionDate: '2027-05-04',
+      kind: 'primary',
+      party: 'democratic',
+    } as const;
+    const workedOut = {
+      ...electionFixture,
+      electionDateMeta: {
+        ...fixtureProof('low'),
+        derived: { rule: 'result_cycle', inputCount: 1 },
+      },
+    } as const;
+    const stands = (election: ElectionView, status: CandidacyStatus, name?: string) => ({
+      ...candidateFixture(
+        name === undefined ? personSummaryFixture : { ...personSummaryFixture, name },
+        status,
+      ),
+      electionId: election.id,
+      electionDate: election.electionDate,
+      electionKind: election.kind,
+      electionParty: election.party,
+    });
+    const candidates = [
+      stands(primary, 'on_ballot'),
+      stands(primary, 'withdrawn', 'Other Person'),
+      stands(electionFixture, 'committee_registered'),
+    ];
+    const said = (upcomingElections: ElectionView[]) =>
+      fact('Candidates', { candidates, candidatesCount: 3, upcomingElections });
+    expect(said([primary, electionFixture])).toBe(
+      '<span class="os-hero__group">Primary, May 4, 2027 (Democratic)</span>' +
+        '<ul class="os-hero__names"><li>Fixture Person, on the ballot</li><li>Other Person, no longer running</li></ul>' +
+        '<span class="os-hero__group">General election, November 2, 2027</span>' +
+        '<ul class="os-hero__names"><li>Fixture Person, registered a campaign committee</li></ul>',
+    );
+    // A day that was worked out is expected, and one no source states is not said.
+    expect(said([{ ...primary, electionDateMeta: null }, workedOut])).toMatch(
+      />Primary \(Democratic\)<.*>General election, expected November 2, 2027</u,
+    );
+  });
+
+  it('says how many of the candidates stand further down, and names them there', () => {
+    const many = (length: number) =>
+      Array.from({ length }, (_each, index) =>
+        candidateFixture(
+          { ...personSummaryFixture, name: `Runner ${String(index + 1).padStart(2, '0')}` },
+          'filed',
+        ),
+      );
+    const said = (listed: number, candidatesCount: number) => {
+      const detail = { ...officeDetailFixture, candidates: many(20), candidatesCount };
+      return (
+        officeFacts(detail, t, NOW, many(listed)).find(({ term }) => term === 'Candidates')
+          ?.definition ?? ''
+      );
+    };
+    const [shown = '', rest = ''] = said(32, 32).split('<details class="os-hero__more">');
+    expect(shown.match(/<li>/gu)).toHaveLength(20);
+    expect(rest).toContain('<summary>The other 12 of 32</summary>');
+    expect(rest.match(/<li>/gu)).toHaveLength(12);
+    expect(rest).toContain('<li>Runner 32, filed</li></ul></details>');
+    expect(said(20, 20)).not.toContain('<details');
+    // More than the page reads, or one it cannot read: counted, and not named.
+    expect(said(32, 40)).toContain('</details><span class="os-hero__group">And 8 more</span>');
+    expect(said(19, 20)).toMatch(/<\/ul><span class="os-hero__group">And 1 more<\/span>$/u);
+  });
+
+  it('names whoever was elected and does not hold the office yet, with the page of the result', () => {
+    const day = {
+      names: ['Ada <b>Fixture', 'Bo Fixture'],
+      takesOfficeOn: '2027-02-01',
+      electionDate: '2026-12-01',
+      sourceUrl: 'https://www.results.example.test/runoff',
+      checkedAt: '2026-12-20T10:00:00.000Z',
+    };
+    const earlier = {
+      ...day,
+      names: ['Cy Fixture'],
+      takesOfficeOn: '2027-01-04',
+      sourceUrl: null,
+    };
+    const rows = officeFacts(
+      { ...officeDetailFixture, incomingWinners: { ...day, earlier: [earlier] } },
+      t,
+      NOW,
+    );
+    expect(rows.map(({ term }) => term)).toEqual([
+      ...TERMS.slice(0, 7),
+      'Election result',
+      'Candidates',
+    ]);
+    expect(rows[7]?.definition).toBe(
+      'Ada &lt;b&gt;Fixture, Bo Fixture: Elected, term begins on Feb 1, 2027 ' +
+        '<a class="os-hero__source" href="https://www.results.example.test/runoff" rel="nofollow noopener noreferrer">results.example.test</a> ' +
+        'Cy Fixture: Elected for the term that began on Jan 4, 2027, not yet confirmed in office',
+    );
+    expect(facts({}).has('Election result')).toBe(false);
+  });
+
+  it('counts the people of the last ballot whom the answer does not send', () => {
+    const lastBallot: OfficeDetail['lastBallot'] = {
+      electionDate: '2027-01-12',
+      electionDateMeta: fixtureProof('high'),
+      otherDateMetas: [],
+      people: [
+        {
+          candidacyId: candidateFixture(personSummaryFixture, 'on_ballot').id,
+          person: personSummaryFixture,
+          party: null,
+          partyLabel: personSummaryFixture.partyLabel,
+          electionParty: null,
+          status: 'on_ballot',
+          sourceUrl: null,
+          checkedAt: null,
+        },
+      ],
+      peopleCount: 63,
+    };
+    expect(fact('On the ballot', { lastBallot })).toBe(
+      'January 12, 2027: Fixture Person and 62 more. The results are not known yet.',
+    );
   });
 });
 

@@ -159,6 +159,11 @@ describe('each section', () => {
     const caucus = dataOf(officePartySelection).sections.byId.filing;
     expect(caucus.missing).not.toContain('filingDeadline');
     expect(caucus.known).toContain('partySelection');
+    // With an election known the page does not say it, so the section does not hold it.
+    const known = (partySelection: 'caucus' | 'primary_ballot') =>
+      sectionsWith(officeReady, { partySelection }).byId.filing.known;
+    expect(known('caucus')).not.toContain('partySelection');
+    expect(known('primary_ballot')).toContain('partySelection');
   });
 
   it('lacks neither the day of a vote on file nor the day filing closed once it has closed', () => {

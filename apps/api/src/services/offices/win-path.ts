@@ -83,9 +83,9 @@ export type WinPathInput = {
   today: string;
 };
 
-/** 10000 x ballots / base, rounded half away from zero (L-rounding); null when either is null or base is 0. */
+/** 10000 x ballots / base, rounded half away from zero (L-rounding); null when either is null or 0: a total of no votes is no count. */
 export function turnoutRateBp(ballots: number | null, base: number | null): number | null {
-  if (ballots === null || base === null || base === 0) {
+  if (ballots === null || ballots === 0 || base === null || base === 0) {
     return null;
   }
   return roundHalfAwayFromZero((10000 * ballots) / base);

@@ -433,6 +433,12 @@ describe('officeRowClosing', () => {
       expect(officeRowClosing({ ...OFFICE_FIXTURES.known, partySelection }, t, ctx).text).toBe(
         'Closes Fri, Nov 27',
       );
+      // With an election on file only the closing date is not known.
+      const { nextElection } = OFFICE_FIXTURES.known;
+      const dated = { ...OFFICE_FIXTURES.noDeadline, nextElection };
+      expect(officeRowClosing({ ...dated, partySelection }, t, ctx)).toEqual(
+        officeRowClosing(dated, t, ctx),
+      );
       const retired = { ...OFFICE_FIXTURES.noElection, partySelection, retiredAt: RETIRED_AT };
       expect(officeRowClosing(retired, t, ctx).text).toBe('No longer listed');
     }

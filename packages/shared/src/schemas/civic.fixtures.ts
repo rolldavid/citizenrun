@@ -1150,6 +1150,7 @@ export const resultRetention: ResultView = {
   kind: 'retention',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: 100000,
   turnoutPct: null,

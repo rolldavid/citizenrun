@@ -724,12 +724,12 @@ describe('checks of the other kinds', () => {
     };
     const base = ofKind(kindModelOf('poster'), 'poster');
     const statements = [
-      cards.sleeper.nobodyRan,
       cards.sleeper.wonBy_other?.replace(/\{\{[^}]*\}\}/, '12,345'),
       cards.sleeper.decidedBy_other?.replace(/\{\{[^}]*\}\}/, '12,345'),
       cards.sleeper.wonBy_one?.replace(/\{\{[^}]*\}\}/, '1'),
       cards.results.noOpponent,
       cards.results.uncontested,
+      cards.results.noneListed,
       cards.results.in,
     ];
     for (const statement of statements) {
@@ -775,7 +775,7 @@ describe('checks of the other kinds', () => {
     expect(String(rects[1]?.fill)).toMatch(/^url\(#/);
     // The plate, then the tile with the light theme's pair in both themes; then the picture's plate,
     // 44 under the statement, standing on its foot against the right margin.
-    const size = 351;
+    const size = 374;
     expect(rects.slice(2)).toEqual([
       { x: 54, y: 54, width: 144, height: 144, fill: 'c-on-hero', rx: 46 },
       { x: 66, y: 66, width: 120, height: 120, fill: 'c-issue-tint-light', rx: 36 },
@@ -799,8 +799,7 @@ describe('checks of the other kinds', () => {
     const first = round1(226 + CAP_HEIGHT * 170);
     expect(linesOf([root]).map((line) => [line.text, line.props.x, line.props.y])).toEqual([
       ['Nobody', 62, first],
-      ['ran last', 62, round1(first + 163)],
-      ['time.', 62, round1(first + 326)],
+      ['else ran.', 62, round1(first + 163)],
       ['County Treasurer', 66, 1180],
     ]);
     expect(lineWith([root], 'Nobody').props).toMatchObject({
@@ -814,7 +813,8 @@ describe('checks of the other kinds', () => {
       fill: 'c-poster-text',
     });
 
-    expect(size).toBe(Math.floor(1074 - round1(first + 326) - 44));
+    // Two lines leave room for the largest picture.
+    expect(size).toBeLessThanOrEqual(Math.floor(1074 - round1(first + 163) - 44));
     // The tile's glyph in the issue's light color, then the drawing whole on its plate, 28 units in.
     expect(placedGroups(root).map((group) => group.props.transform)).toEqual([
       'translate(87.6 87.6) scale(3.2)',

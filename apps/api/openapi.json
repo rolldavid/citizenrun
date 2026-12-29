@@ -13409,6 +13409,12 @@
               "electionDateMeta": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "otherDateMetas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldMeta"
+                }
+              },
               "people": {
                 "type": "array",
                 "items": {
@@ -13473,6 +13479,7 @@
             "required": [
               "electionDate",
               "electionDateMeta",
+              "otherDateMetas",
               "people",
               "peopleCount"
             ]
@@ -19852,6 +19859,32 @@
           "credential"
         ]
       },
+      "ResultNoVote": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "law": {
+            "type": "string"
+          },
+          "lawUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "seats",
+          "law",
+          "lawUrl"
+        ]
+      },
       "ResultView": {
         "type": "object",
         "properties": {
@@ -19996,6 +20029,9 @@
               "yesPct",
               "retained"
             ]
+          },
+          "noVote": {
+            "$ref": "#/components/schemas/ResultNoVote"
           }
         },
         "required": [
@@ -20014,7 +20050,8 @@
           "certified",
           "sourceUrl",
           "checkedAt",
-          "retention"
+          "retention",
+          "noVote"
         ]
       },
       "RollCallKind": {

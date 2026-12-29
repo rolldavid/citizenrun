@@ -1534,6 +1534,33 @@ describe('the opening order (L-office-list)', () => {
     expect([...ids].sort()).toEqual(nation.map((row) => row.id).filter((id) => id !== first).sort()); // prettier-ignore
   });
 
+  it('gives an office whose deadline passed since the last run its place by Opportunity again', async () => {
+    const nation = await insertNation();
+    const { db } = testApp.deps;
+    // The weakest of all leads, for it shows a pay and a deadline: today.
+    const last = nation.at(-1)?.id ?? '';
+    await db
+      .update(offices)
+      .set({ payAnnualCents: 5_000_000, nextFilingDeadline: TODAY })
+      .where(eq(offices.id, last));
+    await refreshOfficeOpeningOrder(db, TODAY);
+    const { officeTypeId } = nation.at(-1) ?? { officeTypeId: '' };
+    const [type] = await db.execute<{ level: string }>(
+      sql`select level from office_types where id = ${officeTypeId}`,
+      'objects',
+    );
+    const level = type?.level ?? '';
+    const before = (await visitorPages({ limit: '7' })).flat();
+    expect(before[0]).toBe(last);
+    const ofLevel = (await visitorPages({ limit: '7', level })).flat();
+    expect(ofLevel).toContain(last);
+    testApp.deps.clock.set(new Date(NOW.getTime() + 2 * 86_400_000));
+    const after = (await visitorPages({ limit: '7' })).flat();
+    expect(after).toEqual([...before.slice(1), last]);
+    const levelAfter = (await visitorPages({ limit: '7', level })).flat();
+    expect(levelAfter).toEqual([...ofLevel.filter((id) => id !== last), last]);
+  });
+
   it('leaves every other list as it is', async () => {
     const nation = await insertNation();
     const { db } = testApp.deps;

@@ -328,7 +328,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
     dimensions: ['run', 'holder'],
   }),
-  entry('office.partisan', 'collected', onOffice('partisan', 'partySelection'), {
+  entry('office.partisan', 'collected', [...onOffice('partisan'), ...onOffice('partySelection')], {
     ...OFFICES,
     upstream: ['offices.partisan', 'offices.party_selection'],
     dimensions: ['run'],
@@ -796,13 +796,6 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'A cycle inference stays a lead until a source states the election.',
     },
   ),
-  entry('election.no-date', 'collected', ['OfficeDetail#noDate.**'], {
-    owner: 'api/offices',
-    grain: 'office',
-    upstream: ['offices.no_date'],
-    dimensions: ['run'],
-    note: 'Why the next election has no date, where a law or a result proves it. Null where nothing is proved, and beside a date.',
-  }),
   proof('election.date-proof', ['ElectionView#electionDateMeta'], {
     ...ELECTION,
     upstream: ['elections.field_meta'],
@@ -989,6 +982,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'ResultView#sourceUrl',
       'ResultView#checkedAt',
       'ResultView#candidates[].**',
+      'ResultNoVote#**',
       'OfficeLastResult#electionDate',
       'OfficeLastResult#totalVotes',
       'OfficeLastResult#winnerVotes',
@@ -1616,6 +1610,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     [
       'OfficeDetail#lastBallot.electionDate',
       'OfficeDetail#lastBallot.electionDateMeta',
+      'OfficeDetail#lastBallot.otherDateMetas[]',
       'OfficeDetail#lastBallot.peopleCount',
       'OfficeDetail#lastBallot.people[].candidacyId',
       'OfficeDetail#lastBallot.people[].party',

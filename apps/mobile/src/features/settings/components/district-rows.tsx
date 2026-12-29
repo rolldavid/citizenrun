@@ -1,11 +1,10 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { LocationResult } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { districtTitle } from '@/lib/view-models/district-title';
 import { ListRow } from '@/ui/components/list-row';
 import { space } from '@/ui/tokens';
 

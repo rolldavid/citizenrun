@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
 import type { LocatedPlace } from '../art/locate-place.ts';
@@ -42,7 +42,7 @@ export function posterFrame(office: OfficeSummary, t: TFunction): PosterFrame {
   return {
     kicker: kickerModel(office, t),
     office: officeTitleText(office, t),
-    districtName: foldForCanvas(office.district.name, 'label'),
+    districtName: foldForCanvas(districtTitle(office.district.name), 'label'),
     place: officePlace(office),
     illustrationId: illustrationFor(office.officeTypeId),
   };
