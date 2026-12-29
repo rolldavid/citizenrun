@@ -643,5 +643,12 @@ describe('navigation paths for active government sites', () => {
       '2026-12-27',
       'harquahala valley fire district',
     ]);
+    // Mayer Fire District holds its own Yavapai fire portal page (not Crown King's).
+    expect(parsed.index.get('AZ:census:141451')?.[4]).toBe(
+      'https://www.yavcofire.org/board-members-df6e76e',
+    );
+    expect(parsed.index.get('AZ:census:100294')?.[4]).toBe(
+      'https://www.yavcofire.org/board-members-a2de71c',
+    );
   });
 });

@@ -12,6 +12,7 @@ import type {
   ResolvedResultContest,
   ResultContestSource,
 } from './contest.ts';
+import { resolveOffice as resolveAz } from './contest-maps/az.ts';
 import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
 import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveIl } from './contest-maps/il.ts';
@@ -399,6 +400,7 @@ const SINGLE_COUNTY_MAPS: Readonly<
     Record<ResultsState, (row: ReturnType<typeof contestRow>, parse: ParseContext) => string | null>
   >
 > = {
+  AZ: resolveAz,
   FL: resolveFl,
   IL: resolveIl,
   MI: resolveMi,
@@ -409,6 +411,7 @@ const SINGLE_COUNTY_MAPS: Readonly<
 };
 
 const STATE_FIPS_PREFIX: Readonly<Partial<Record<ResultsState, string>>> = {
+  AZ: '04',
   FL: '12',
   IL: '17',
   MI: '26',

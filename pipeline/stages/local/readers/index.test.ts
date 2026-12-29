@@ -125,6 +125,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'az-maricopa-school-boards',
     'az-maricopa-newly-elected-boards',
     'az-mohave-school-boards',
+    'az-gila-school-boards',
+    'az-greenlee-school-boards',
     'az-lapaz-district-boards',
     'az-unopposed-boards',
     'az-precinct-officers',

@@ -26,10 +26,55 @@
     ],
     [
       "AZ",
+      "census:100286",
+      "special_district",
+      "Pinetop-lakeside Sanitary District",
+      "https://plsd.com/board-of-directors/",
+      "2026-12-29",
+      "pinetop lakeside sanitary district"
+    ],
+    [
+      "AZ",
+      "census:100294",
+      "special_district",
+      "Crown King Fire District",
+      "https://www.yavcofire.org/board-members-a2de71c",
+      "2026-12-29",
+      "crown king fire district"
+    ],
+    [
+      "AZ",
+      "census:100295",
+      "special_district",
+      "Congress Fire District",
+      "https://www.yavcofire.org/board-members-47e7455",
+      "2026-12-29",
+      "congress fire district"
+    ],
+    [
+      "AZ",
       "census:100303",
       "school_district",
       "Concho Elementary District",
       "https://conchoschool.net/governing-board/"
+    ],
+    [
+      "AZ",
+      "census:100331",
+      "school_district",
+      "Gadsden Elementary District",
+      "https://www.gesd32.org/apps/pages/index.jsp?uREC_ID=226856&type=d&pREC_ID=510770",
+      "2026-12-29",
+      "gadsden elementary school district"
+    ],
+    [
+      "AZ",
+      "census:115664",
+      "school_district",
+      "Aguila Elementary District",
+      "https://www.aguilaschool.org/governing-board",
+      "2026-12-29",
+      "aguila elementary school district"
     ],
     [
       "AZ",
@@ -47,10 +92,46 @@
     ],
     [
       "AZ",
+      "census:115683",
+      "school_district",
+      "Heber-overgaard Unified District",
+      "https://www.heberovergaardschools.org/our-governing-board",
+      "2026-12-29",
+      "heber overgaard unified school district"
+    ],
+    [
+      "AZ",
       "census:115703",
       "school_district",
       "Wenden Elementary District",
       "https://www.wendenk8.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:122806",
+      "special_district",
+      "Yarnell Fire District",
+      "https://www.yavcofire.org/board-members-b1e24bc",
+      "2026-12-29",
+      "yarnell fire district"
+    ],
+    [
+      "AZ",
+      "census:141421",
+      "special_district",
+      "Avra Valley Fire District",
+      "https://www.avfire.org/avfd-governing-board",
+      "2026-12-29",
+      "avra valley fire district"
+    ],
+    [
+      "AZ",
+      "census:141451",
+      "special_district",
+      "Mayer Fire District",
+      "https://www.yavcofire.org/board-members-df6e76e",
+      "2026-12-29",
+      "mayer fire district"
     ],
     [
       "AZ",
@@ -84,6 +165,15 @@
     ],
     [
       "AZ",
+      "census:177950",
+      "school_district",
+      "Littleton Elementary District",
+      "https://www.littletonaz.org/governing-board",
+      "2026-12-29",
+      "littleton elementary school district"
+    ],
+    [
+      "AZ",
       "census:177971",
       "school_district",
       "Northland Pioneer College",
@@ -107,10 +197,37 @@
     ],
     [
       "AZ",
+      "census:183867",
+      "special_district",
+      "Fry Fire District",
+      "https://www.fryfiredistrictaz.gov/about-us/board-of-directors/",
+      "2026-12-29",
+      "fry fire district"
+    ],
+    [
+      "AZ",
       "census:188126",
       "school_district",
       "Willcox Unified District",
       "https://www.wusd13.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:194277",
+      "school_district",
+      "Amphitheater Unified District",
+      "https://www.amphi.com/terms-of-office",
+      "2026-12-29",
+      "amphitheater public schools"
+    ],
+    [
+      "AZ",
+      "census:197157",
+      "special_district",
+      "Summit Fire District",
+      "https://www.summitfiredepartment.org/summit-fire-board-members",
+      "2026-12-29",
+      "summit fire district"
     ],
     [
       "AZ",
@@ -120,6 +237,24 @@
       "https://santacruzcenter.org/governing-board/",
       "2026-12-27",
       "santa cruz county provisional community college district"
+    ],
+    [
+      "AZ",
+      "census:202906",
+      "school_district",
+      "Sahuarita Unified District",
+      "https://susd30.us/governing-board",
+      "2026-12-29",
+      "sahuarita unified school district"
+    ],
+    [
+      "AZ",
+      "census:205790",
+      "special_district",
+      "Pinewood Fire District",
+      "https://pinewoodfire.org/about/board-of-directors/",
+      "2026-12-29",
+      "pinewood fire district"
     ],
     [
       "AZ",
@@ -148,6 +283,24 @@
       "school_district",
       "Ajo Unified District",
       "https://www.ajoschools.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:209973",
+      "school_district",
+      "Continental Elementary District",
+      "https://continentalesd.org/91345_2",
+      "2026-12-29",
+      "continental elementary school district"
+    ],
+    [
+      "AZ",
+      "census:224346",
+      "special_district",
+      "Gilbert (maricopa) County Island Fire District",
+      "https://gcifd.com/current-board-members/",
+      "2026-12-29",
+      "gilbert county island fire district"
     ],
     ["CA", "census:100656", "city", "El Cerrito city", "https://elcerrito.gov/113/City-Council"],
     ["CA", "census:100661", "city", "Moraga town", "https://www.moraga.ca.us/230/Town-Council"],
