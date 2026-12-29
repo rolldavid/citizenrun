@@ -5,6 +5,7 @@ import {
   createI18n,
   lngLatToMercator,
   mapThemeTokens,
+  mercatorToLngLat,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
@@ -17,6 +18,7 @@ import {
   fittedZoom,
   isWholeIn,
   paddingOn,
+  pointsBetween,
   regionMaxBounds,
   viewAround,
 } from './camera';
@@ -27,12 +29,13 @@ import {
   countryPress,
   countryStates,
   leastZoomFor,
+  peopleCentre,
   steppedZoom,
   zoomPastChange,
 } from './country';
 import type { CountryState } from './country';
 import { COUNTRY_STATES, LETTERS_BESIDE, LETTERS_CLEAR, SMALL_STATES } from './country-states';
-import { LETTERS_FROM } from './layer-ids';
+import { LETTERS_FROM } from './layer-order';
 import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 
 // The shapes as the app loads them, and the rule every id of the civic data is made by: neither is in
@@ -90,6 +93,7 @@ describe('how far out the map goes', () => {
     ['a large phone', { width: 430, height: 836 }, PHONE, 2.28],
     ['a narrow window', { width: 520, height: 780 }, WIDE, 2.58],
     ['a phone on its side', { width: 844, height: 300 }, paddingOn(300, PHONE), 2.56],
+    ['the narrowest phone', { width: 320, height: 568 }, PHONE, 1.8],
   ])('%s shows the whole country, with air at the sides', (_, size, padding, zoom) => {
     const least = leastZoomFor('lower48', size, padding);
     expect(least).toBeCloseTo(zoom, 1);
@@ -112,6 +116,28 @@ describe('how far out the map goes', () => {
     expect(regionMaxBounds('lower48', size, controlsRoom(padding), MIN_ZOOM)).toEqual(
       regionMaxBounds('lower48', size, controlsRoom(padding)),
     );
+  });
+
+  it.each([
+    [
+      'a common laptop, which has room for nearly all of it',
+      { width: 906, height: 512 },
+      WIDE,
+      2.9,
+      3,
+    ],
+    [
+      'a low window, where neither letters nor numbers would stand',
+      { width: 740, height: 250 },
+      WIDE,
+      0,
+      1.8,
+    ],
+  ])('%s opens where the numbers are', (_, size, padding, from, to) => {
+    const fitted = fittedZoom(REGIONS.lower48.fit, size, padding, MAX_ZOOM);
+    expect(fitted).toBeGreaterThan(from);
+    expect(fitted).toBeLessThan(to);
+    expect(leastZoomFor('lower48', size, padding)).toBe(MIN_ZOOM);
   });
 
   it('no other region goes further out, nor a map with no size', () => {
@@ -331,6 +357,35 @@ describe('what a press means', () => {
     expect(codeAt(-79.4, 27.0, 5)).toBeNull();
   });
 
+  it('the letters of a state are the state, as long as they are drawn', () => {
+    // Florida’s stand in the Gulf, out of reach of its shore.
+    for (const zoom of [2.03, 2.28, 2.99]) expect(codeAt(-84.6, 27.7, zoom)).toBe('FL');
+    expect(codeAt(-84.6, 27.7, 5)).toBeNull();
+    for (const [code, { letters }] of Object.entries(COUNTRY_STATES)) {
+      if (letters === null) continue;
+      expect(codeAt(...letters.at, letters.from), code).toBe(code);
+    }
+    // What lies under the finger comes before letters that only reach there: Illinois, not Indiana.
+    expect(codeAt(-87.9, 39.9)).toBe('IL');
+  });
+
+  it('a finger near the District of Columbia means it, and not the state it stands in', () => {
+    const mercator = lngLatToMercator([-77.02, 38.9]);
+    const scale = (512 * 2 ** 2.28) / 40_075_016.68557849;
+    for (const [x, y] of [
+      [-5, 0],
+      [0, -5],
+      [3, 3],
+      [-3, -3],
+    ] as const) {
+      const [lng, lat] = mercatorToLngLat([mercator[0] + x / scale, mercator[1] + y / scale]);
+      expect(codeAt(lng, lat), `${String(x)}, ${String(y)}`).toEqual(MID_ATLANTIC);
+    }
+    expect(codeAt(-78.6, 37.4)).toBe('VA');
+    // Where it can be told from its neighbours, a press beside it is one on them.
+    expect(codeAt(-77.3, 38.85, 7)).toBe('VA');
+  });
+
   it.each([
     ['Rhode Island', -71.5, 41.6, NEW_ENGLAND],
     ['Vermont', -72.7, 44.0, NEW_ENGLAND],
@@ -348,5 +403,29 @@ describe('what a press means', () => {
     // On the smallest phone the region is close enough for every number of it.
     const zoom = fittedZoom(pressed.bounds, { width: 360, height: 640 }, PHONE, MAX_ZOOM);
     expect(zoom).toBeGreaterThan(4);
+  });
+});
+
+describe('peopleCentre', () => {
+  const SIZE = { width: 336, height: 266 };
+  const CALIFORNIA: LngLatBounds = [-124.41, 32.53, -114.13, 42.01];
+  /** The view of a map of `SIZE` round a point at zoom 5. */
+  const viewOf = (center: LngLat): LngLatBounds =>
+    viewAround(center, 5, SIZE, { top: 0, right: 0, bottom: 0, left: 0 });
+
+  it('is where the people are, along a side that does not fit', () => {
+    const [lng, lat] = peopleCentre(CALIFORNIA, [-119.36, 35.49], 5, SIZE);
+    expect(lng).toBeCloseTo(-119.36, 6);
+    expect(lat).toBeCloseTo(35.49, 6);
+  });
+
+  it('shows no more beside the state than a little, and the middle of what fits', () => {
+    // All its people in one corner.
+    const view = viewOf(peopleCentre(CALIFORNIA, [-117, 32.6], 5, SIZE));
+    const over = pointsBetween([0, 32.53], [0, view[1]], 5).y;
+    expect(over).toBeCloseTo(16, 6);
+    expect(pointsBetween([-114.13, 0], [view[2], 0], 5).x).toBeCloseTo(16, 6);
+    const narrow: LngLatBounds = [-117, 32.53, -114.13, 42.01];
+    expect(peopleCentre(narrow, [-114.2, 36], 5, SIZE)[0]).toBeCloseTo((-117 - 114.13) / 2, 6);
   });
 });

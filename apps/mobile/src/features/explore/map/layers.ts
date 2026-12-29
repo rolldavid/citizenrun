@@ -30,38 +30,29 @@ import type { PinLevel, PinOfficeTypes } from './expressions';
 import { LETTERS_END, NUMBERS_START } from './country';
 import {
   COHORT_LIST,
-  COUNTRY_LAYER,
-  COUNTRY_SOURCE,
   COVER_SOURCE,
   LABEL_LAYERS,
   LEVEL_ORDER,
   MAP_LEVELS,
   LABELS_SOURCE,
-  LETTERS_FROM,
   NUMBER_LAYER,
   RING_SIZES,
   SEA_NAME_LAYER,
   STATE_NAMES_SOURCE,
   STATE_NAME_LAYERS,
-  countryLettersLayerOf,
   isPlaceLevel,
   pictureOf,
   placeLineLayerOf,
 } from './layer-ids';
+import { COUNTRY_LAYER, COUNTRY_SOURCE, LETTERS_FROM, countryLettersLayerOf } from './layer-order';
 import type { LabelLayer, MapLevel, MapPicture } from './layer-ids';
 import type { MapLevelTokens } from './level-tokens';
 import { fadeUnmatched } from './match-count';
 import type { MatchCount } from './match-count';
 import { NAMES_ALONE_FROM, SEA_NAME } from './state-names';
 
-export {
-  LEVEL_ORDER,
-  MAP_LEVELS,
-  SOURCE_ORDER,
-  dataLayerIds,
-  interactiveLayerIds,
-  tilesOf,
-} from './layer-ids';
+export { LEVEL_ORDER, MAP_LEVELS } from './layer-ids';
+export { SOURCE_ORDER, dataLayerIds, interactiveLayerIds, tilesOf } from './layer-order';
 export type { MapLevel, MapPicture } from './layer-ids';
 
 /** The selected district: where its shape is drawn from, and the id its tiles carry. */

@@ -16,7 +16,8 @@ export function provideStatePaths(given: StatePaths): void {
   for (const listener of listeners) listener();
 }
 
-async function load(): Promise<void> {
+/** Asks for the shapes where they are not here yet; what waits for them is told once they are. */
+export async function loadStatePaths(): Promise<void> {
   if (paths !== null || loading) return;
   loading = true;
   try {
@@ -24,7 +25,7 @@ async function load(): Promise<void> {
     provideStatePaths(STATE_PATHS);
   } catch {
     // Offline, or an old file after a new release: what asked keeps what it shows in their place, and
-    // the next picture that needs them asks again.
+    // the next picture that needs them asks again. A map with nothing in their place asks by itself.
   } finally {
     loading = false;
   }
@@ -36,7 +37,7 @@ function watchNothing(): () => void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  void load();
+  void loadStatePaths();
   return () => {
     listeners.delete(listener);
   };

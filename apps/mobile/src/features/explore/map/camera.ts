@@ -241,14 +241,14 @@ export function viewAround(
   size: { width: number; height: number },
   padding: MapPadding,
 ): LngLatBounds {
-  const metresPerPoint = WEB_MERCATOR_WORLD_M / (TILE_SIZE * 2 ** zoom);
+  const unit = metresPerPoint(zoom);
   const [x, y] = lngLatToMercator(center);
   const left = (size.width + padding.left - padding.right) / 2;
   const top = (size.height + padding.top - padding.bottom) / 2;
-  const [west, north] = mercatorToLngLat([x - left * metresPerPoint, y + top * metresPerPoint]);
+  const [west, north] = mercatorToLngLat([x - left * unit, y + top * unit]);
   const [east, south] = mercatorToLngLat([
-    x + (size.width - left) * metresPerPoint,
-    y - (size.height - top) * metresPerPoint,
+    x + (size.width - left) * unit,
+    y - (size.height - top) * unit,
   ]);
   return [west, south, east, north];
 }
@@ -421,12 +421,17 @@ export function selectionMove(input: {
   };
 }
 
+/** What one point of the screen is on a map at `zoom`, in metres of the projection. */
+export function metresPerPoint(zoom: number): number {
+  return WEB_MERCATOR_WORLD_M / (TILE_SIZE * 2 ** zoom);
+}
+
 /** How far one point stands from another on a map at `zoom`, in points of the screen. */
 export function pointsBetween(from: LngLat, to: LngLat, zoom: number): { x: number; y: number } {
-  const metresPerPoint = WEB_MERCATOR_WORLD_M / (TILE_SIZE * 2 ** zoom);
+  const unit = metresPerPoint(zoom);
   const [fromX, fromY] = lngLatToMercator(from);
   const [toX, toY] = lngLatToMercator(to);
-  return { x: (toX - fromX) / metresPerPoint, y: (fromY - toY) / metresPerPoint };
+  return { x: (toX - fromX) / unit, y: (fromY - toY) / unit };
 }
 
 /** The zoom that fits `bounds` into what `padding` leaves of a map of `size`; null where it leaves nothing. */

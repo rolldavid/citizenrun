@@ -239,6 +239,22 @@ describe('openingView', () => {
     expect(openingView({ ...base, last: closer, size: wide })).toEqual(sameView(closer, wide));
   });
 
+  it('opens again on the whole country where a map too low for it had to cut it', () => {
+    const base = { home: null, area: 'lower48' as const, padding: PADDING };
+    const low = { width: 740, height: 360 };
+    const last = { ...sameView({ bounds: REGIONS.lower48.fit, zoom: 3 }, low), zoom: 3 };
+    const tall = { width: 360, height: 740 };
+    expect(openingView({ ...base, last: { ...last, country: true }, size: tall })).toEqual({
+      bounds: REGIONS.lower48.fit,
+      padding: PADDING,
+    });
+    expect(openingView({ ...base, last, size: tall }).padding).toEqual(ZERO);
+    // On the same map it is where it was.
+    expect(openingView({ ...base, last: { ...last, country: true }, size: low }).padding).toEqual(
+      ZERO,
+    );
+  });
+
   it('keeps a view across the antimeridian in one piece', () => {
     const view = sameView({ bounds: [170, 50, -170, 60], zoom: 5 }, PHONE);
     expect((view.bounds[0] + view.bounds[2]) / 2).toBeCloseTo(180, 9);

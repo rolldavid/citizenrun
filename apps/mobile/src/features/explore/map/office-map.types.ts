@@ -36,6 +36,8 @@ export type MapViewport = {
   bounds: LngLatBounds;
   zoom: number;
   area: MapArea;
+  /** The whole country was shown there, also where the map was too low for all of it: a map of another size shows it again. */
+  country?: true;
   chosen?: ShownPlace;
 };
 

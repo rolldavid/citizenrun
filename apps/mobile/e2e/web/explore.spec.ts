@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
-import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
+import { dataLayerIds } from '../../src/features/explore/map/layer-order.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';

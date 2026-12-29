@@ -2,7 +2,7 @@
 // states, keyboard ring, selected-pin marker and hover tooltip. It fetches nothing and never asks
 // which platform it is on: it reads what the surface supports. Camera values and the viewport stay
 // in memory and leave only through the callbacks (MAP-privacy).
-import { OFFICE_ART_IDS, STATE_BOXES, useStatePaths } from '@citizenrun/cards';
+import { OFFICE_ART_IDS, STATE_BOXES } from '@citizenrun/cards';
 import {
   MAP_WEB_CSS,
   REGIONS,
@@ -88,10 +88,12 @@ import {
   countryPress,
   countryStates,
   leastZoomFor,
+  peopleCentre,
   steppedZoom,
   zoomPastChange,
 } from './country';
 import type { CountryPress, CountryState } from './country';
+import { COUNTRY_STATES } from './country-states';
 import { coverOf } from './cover';
 import type { CoverRect } from './cover';
 import { createFlightGoal } from './flight-goal';
@@ -99,8 +101,6 @@ import type { FlightGoal } from './flight-goal';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
 import {
-  COUNTRY_LAYER,
-  COUNTRY_SOURCE,
   COVER_SOURCE,
   NUMBER_LAYER,
   fillLayerOf,
@@ -109,6 +109,7 @@ import {
   isLabelLayer,
   shapeLayersOf,
 } from './layer-ids';
+import { COUNTRY_LAYER, COUNTRY_SOURCE } from './layer-order';
 import {
   LEVEL_ORDER,
   SOURCE_ORDER,
@@ -141,6 +142,7 @@ import {
 } from './selection';
 import type { NeighbourRing, PinContext } from './selection';
 import { levelImage, numberRadiusOf, pinLevelOf } from './expressions';
+import { useCountryShapes } from './use-country-shapes';
 import { firstOpenShows, useMapController } from './use-map-controller';
 import type { HoverTarget } from './use-map-controller';
 
@@ -193,6 +195,9 @@ const NOTHING_OVER: readonly CoverRect[] = [];
 const NO_STATES: readonly CountryState[] = [];
 const NONE_LIT: readonly string[] = [];
 const NO_COVER: MapFeatureCollection = { type: 'FeatureCollection', features: [] };
+/** How large the map of a view is, in points. */
+const sizeOf = ({ bounds: [west, south, east, north], zoom }: Pick<MapCamera, 'bounds' | 'zoom'>) =>
+  pointsBetween([west, north], [east, south], zoom);
 const HOVER_STATE = 'hover';
 const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
 /** The sprite's names: one per pin glyph, one per level, plus the dot. */
@@ -455,7 +460,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   // MAP-first-open-sequence: where the last camera move that counted ended. A surface mounted again
   // opens there.
-  const [settled, setSettled] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
+  const [settled, setSettled] = useState<Pick<MapViewport, 'zoom' | 'bounds' | 'country'> | null>(
+    null,
+  );
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   // The surface that has shown a style: camera moves wait for it, because a map that is still
   // loading its library takes none.
@@ -509,17 +516,29 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [focusedState, setFocusedState] = useState<string | null>(null);
   // The state pressed there, whose neighbours are known once the tiles are drawn.
   const ringOwed = useRef<Aim | null>(null);
-  // Whether the map shows the whole country, and the width it was seen at: another width is no move.
+  // Whether the map shows the whole country, and the view it was seen in: another size of it is no move.
   const showsAll = useRef(false);
+  const seenIn = useRef<Pick<MapCamera, 'bounds' | 'zoom'> | null>(null);
+  // Whether the map is on its way to the country, or opens on it: one too low for all of it shows what it can.
+  const goesToAll = useRef(openedOn === null ? home === null : openedOn.country === true);
+  /** The surface whose opening view has been read. */
+  const openingRead = useRef<string | null>(null);
   /** The zoom the map came to rest at, known before the page is drawn with it. */
   const restsAt = useRef<number | null>(null);
-  const seenAcross = useRef<number | null>(null);
+  /** The small states a press has shown closer, all of them in one box. */
+  const regionShown = useRef<LngLatBounds | null>(null);
   /** A view as it is reported: with what the map knows of the chosen place in it. */
   const viewportOf = (bounds: LngLatBounds, zoom: number): MapViewport => {
     const districtId = chosenNow.current;
-    if (districtId === null) return { bounds, zoom, area };
+    const view: MapViewport = {
+      bounds,
+      zoom,
+      area,
+      ...(showsAll.current ? { country: true } : {}),
+    };
+    if (districtId === null) return view;
     const box = boxes.current.get(districtId) ?? null;
-    return { bounds, zoom, area, chosen: { districtId, moved: movedByHand.current, box } };
+    return { ...view, chosen: { districtId, moved: movedByHand.current, box } };
   };
   // What a press does is said until a place has been chosen, once.
   const hintOwed = usePlaceHint(selection !== null);
@@ -616,7 +635,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const isOut = goesOut && camera !== null && camera.zoom < MIN_ZOOM;
   // The shapes are asked for with a map that opens on the country, else once the map is up.
   const opensOut = openedOn === null ? home === null : openedOn.zoom < MIN_ZOOM;
-  const paths = useStatePaths(goesOut && (opensOut || live));
+  const paths = useCountryShapes(goesOut && (opensOut || live), isOffline);
   const states = useMemo(
     () => (paths === null ? NO_STATES : countryStates(paths, STATE_BOXES)),
     [paths],
@@ -925,10 +944,19 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           ? numbersZoom(next.districtKind, fitted, isWhole === true ? MIN_ZOOM : view.zoom)
           : null;
       const durationMs = moveMs((zoom ?? fitted ?? view.zoom) - view.zoom);
-      if (fitted === null || zoom === null) {
+      if (size === null || fitted === null || zoom === null) {
         fit(handle, move.bounds, { durationMs, padding, maxZoom: move.maxZoom });
       } else {
-        const center = numbersCentre(move.bounds, point, fitted, zoom);
+        const code = next.kind === 'district' && next.districtKind === 'state' ? next.state : null;
+        const people = COUNTRY_STATES[code ?? '']?.people;
+        const box = STATE_BOXES[code ?? '']?.bbox;
+        const center =
+          people === undefined || box === undefined
+            ? numbersCentre(move.bounds, point, fitted, zoom)
+            : peopleCentre(mercatorBoundsToLngLat(box), people, zoom, {
+                width: size.width - padding.left - padding.right,
+                height: size.height - padding.top - padding.bottom,
+              });
         fly(handle, { center, zoom }, { durationMs, padding });
       }
     }
@@ -1062,11 +1090,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  /** What a press here means on the whole country: also beside a shore, and on letters in the sea. */
+  const pressedCountry = (hit: MapHit): CountryPress | null =>
+    isOut || hit.features.some(({ layerId }) => layerId === COUNTRY_LAYER)
+      ? countryPress(states, hit.lngLat, camera?.zoom ?? least)
+      : null;
+
   /** A press on the whole country: a state opens, small ones that lie under one finger are shown closer. */
   const pressCountry = (hit: MapHit, cause: SelectionCause): boolean => {
-    if (!isOut && !hit.features.some(({ layerId }) => layerId === COUNTRY_LAYER)) return false;
-    const zoom = camera?.zoom ?? least;
-    const pressed = countryPress(states, hit.lngLat, zoom);
+    const pressed = pressedCountry(hit);
     if (pressed === null) return false;
     if (pressed.kind === 'state') {
       openState(pressed.state, cause);
@@ -1077,6 +1109,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     setHeld(pressed.states.map(({ code }) => code));
     setUnder(NONE_LIT);
     showRegion(pressed.bounds, REGION_ZOOM);
+    regionShown.current = pressed.bounds;
     return true;
   };
 
@@ -1086,6 +1119,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (handle === null) return;
     shownAt.current = null;
     movedByHand.current = true;
+    goesToAll.current = bounds === REGIONS.lower48.fit;
     const zoom = size === null ? null : fittedZoom(bounds, size, free, maxZoom);
     const change = (zoom ?? maxZoom) - (camera?.zoom ?? MIN_ZOOM);
     fit(handle, bounds, { durationMs: moveMs(change), padding: free, maxZoom });
@@ -1183,9 +1217,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     hovered.current = next;
     syncFeatureStates(false);
     lightNumber(hit?.features.find((feature) => feature.layerId === NUMBER_LAYER)?.id ?? null);
-    const onCountry = hit?.features.some(({ layerId }) => layerId === COUNTRY_LAYER) === true;
-    const state =
-      hit !== null && onCountry ? countryPress(states, hit.lngLat, camera?.zoom ?? MIN_ZOOM) : null;
+    const state = hit === null ? null : pressedCountry(hit);
     lightStates(state);
     const target =
       hit === null
@@ -1217,14 +1249,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     core.hover(target, middle, numberRadiusOf(target.count ?? 0, tokens.dims, camera.zoom));
   };
 
-  /** Whether the whole country is in view: so it stays when the map gets another width. */
+  /** Whether the whole country is shown: so it stays when the map gets another size. */
   const noteCountry = ({ bounds, zoom }: Pick<MapCamera, 'bounds' | 'zoom'>): void => {
     restsAt.current = zoom;
-    const across = pointsBetween([bounds[0], 0], [bounds[2], 0], zoom).x;
-    const before = seenAcross.current;
-    seenAcross.current = across;
-    if (before !== null && Math.abs(across - before) > SAME_PLACE.points) return;
-    showsAll.current = area === 'lower48' && isWholeIn(bounds, REGIONS.lower48.fit);
+    const { current: before } = seenIn;
+    seenIn.current = { bounds, zoom };
+    // A map too low, or as wide as the box it is held in, shows the country up to a level closer.
+    const near = zoom < MIN_ZOOM + 1;
+    const arrived = goesToAll.current && near;
+    goesToAll.current = false;
+    if (before !== null && !arrived) {
+      const [was, now] = [sizeOf(before), sizeOf({ bounds, zoom })];
+      const by = Math.max(Math.abs(now.x - was.x), Math.abs(now.y - was.y));
+      if (by > SAME_PLACE.points && near) return;
+      if (isSameView(before, { bounds, zoom })) return;
+    }
+    showsAll.current = area === 'lower48' && (arrived || isWholeIn(bounds, REGIONS.lower48.fit));
   };
 
   /** Between the letters and the numbers the map would show neither: it goes on, and ends beyond. */
@@ -1261,7 +1301,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         core.cameraIdle(viewportOf(view.bounds, view.zoom), onViewportChange);
       }
     } catch {
-      // A surface that cannot answer says so through its status.
+      // A surface that cannot answer says so through its status, and is asked again with the next one.
+      openingRead.current = null;
     }
   };
 
@@ -1334,7 +1375,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         syncFeatureStates(true);
         lightNumber(hoveredNumber.current, true);
         onStateChange('ready');
-        void readOpeningCamera();
+        // A map says that it is ready again after every tile that fails, in the middle of a flight too.
+        if (openingRead.current !== surfaceKey) {
+          openingRead.current = surfaceKey;
+          void readOpeningCamera();
+        }
         void openOnHome();
         return;
       case 'error':
@@ -1377,7 +1422,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (next.zoom >= MIN_ZOOM) setUnder(NONE_LIT);
     setOpening(null);
     if (byKeyboard) void lightCentre();
-    setSettled({ zoom: next.zoom, bounds: next.bounds });
+    setSettled({
+      zoom: next.zoom,
+      bounds: next.bounds,
+      ...(showsAll.current ? { country: true } : {}),
+    });
     const at = shownAt.current;
     if (at === 'coming') shownAt.current = { center: next.center, zoom: next.zoom };
     else if (at !== null) {
@@ -1414,8 +1463,16 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     // The numbers are the tiles': without them nothing is said of what the states hold.
     if (rests !== null && rests < MIN_ZOOM) return;
     const handle = surface.current;
-    if (level === null || handle === null || isOffline || !match.active) return;
+    if (handle === null || isOffline || !match.active) return;
     if (!whole.current) return;
+    if (level === null) {
+      // With every level shown a part of a state is no empty one: its number may stand out of the view.
+      // Of the small states a press has shown closer, every number is in it.
+      const { current: region } = regionShown;
+      const { current: view } = seenIn;
+      if (region === null || view === null || view.zoom > REGION_ZOOM + SAME_PLACE.zoom) return;
+      if (!isWholeIn(view.bounds, region)) return;
+    }
     const view = views.current;
     const found = await handle.queryRenderedFeatures('viewport', [
       ...HIT_LAYERS,
@@ -1683,31 +1740,45 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // since, only the wide map does.
   const [refits, setRefits] = useState(0);
   const refitted = useRef(0);
-  const roomShown = useRef({ wide: wide?.on ?? false, width: size?.width ?? 0, least });
+  const roomShown = useRef({
+    wide: wide?.on ?? false,
+    width: size?.width ?? 0,
+    height: size?.height ?? 0,
+    least,
+  });
   const wholeOwed = useRef(false);
   const roomWide = wide?.on ?? false;
   const roomWidth = size?.width ?? 0;
+  const roomHeight = size?.height ?? 0;
   useEffect(() => {
     const before = roomShown.current;
-    if (roomWidth === before.width) return;
+    // The whole country stays whole on a map that is, or was, too small for its numbers.
+    const country = showsAll.current && (goesOut || before.least < MIN_ZOOM);
+    // Another height counts where the country is fitted otherwise in it. The bars of a browser that come
+    // and go over a phone's map change nothing.
+    const higher =
+      country &&
+      chosenNow.current === null &&
+      roomHeight !== before.height &&
+      Math.abs(least - before.least) > SAME_PLACE.zoom;
+    if (roomWidth === before.width && !higher) return;
+    const now = { wide: roomWide, width: roomWidth, height: roomHeight, least };
     if (before.width === 0) {
       // The first layout: nothing has been shown in another room yet.
-      roomShown.current = { wide: roomWide, width: roomWidth, least };
+      roomShown.current = now;
       return;
     }
     const widened = roomWide !== before.wide;
-    // The whole country stays whole on a map that is, or was, too small for its numbers.
-    const country = showsAll.current && (goesOut || before.least < MIN_ZOOM);
     const stays = widened || shownAt.current !== null || country;
     const timer = setTimeout(() => {
-      roomShown.current = { wide: roomWide, width: roomWidth, least };
+      roomShown.current = now;
       wholeOwed.current = country;
       if (stays) setRefits((count) => count + 1);
     }, ROOM_SETTLED_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [roomWide, roomWidth, goesOut, least]);
+  }, [roomWide, roomWidth, roomHeight, goesOut, least]);
   useEffect(() => {
     if (refits === refitted.current) return;
     refitted.current = refits;
@@ -1748,6 +1819,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     firstOpen.otherMove();
     const { target } = jump;
     if (target === null) {
+      goesToAll.current = area === 'lower48';
       handle.fitBounds(REGIONS[area].fit, { durationMs: 0, padding, maxZoom: MAX_ZOOM });
     } else if ('point' in target) {
       handle.jumpTo({ center: target.point, zoom: target.zoom });
@@ -1792,8 +1864,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     firstZoom,
   });
   // Until a place is chosen the map says what choosing one gives. It waits for the districts it speaks of.
+  // A map that waits for the shapes of the states has nothing to choose.
   const prompted =
-    hintOwed && !loading && notice === null && levelDrawn && snapshot.layerState.pinsShown;
+    hintOwed &&
+    !loading &&
+    !(isOut && states.length === 0) &&
+    notice === null &&
+    levelDrawn &&
+    snapshot.layerState.pinsShown;
   // One literal call per level, so the catalog check reads every key.
   const promptFor = (chosen: MapLevel | null): string => {
     switch (chosen) {
@@ -1810,8 +1888,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         return t('explore:map.promptDistrict');
     }
   };
+  const onlyLevel = Object.entries(filter).every(
+    ([key, value]) => key === 'level' || value === null || value === false,
+  );
   // One line at a time in the corner: nothing of this level here, else where its borders start, else what to press.
-  const empty = level !== null && emptyFor === filter && !loading && notice !== 'offline';
+  const empty =
+    emptyFor === filter &&
+    !loading &&
+    notice !== 'offline' &&
+    (level === null ? !onlyLevel && selection === null : true);
   const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
   const promptShown = prompted && !empty;
   // Tiles made before they told a fact: gone with the first version that does.
@@ -1826,10 +1911,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           ? t('explore:map.voteNotOnMap')
           : null;
   const filterNote = impactFilterSet || myIssuesSet;
-  const onlyLevel = Object.entries(filter).every(
-    ([key, value]) => key === 'level' || value === null || value === false,
-  );
-  const emptyWords = (offices: string): string => {
+  const emptyWords = (): string => {
+    if (level === null) {
+      return map.knowsEmptyViews ? t('explore:map.placeNoMatch') : t('explore:map.noneShowing');
+    }
+    const offices = levelPhrases.offices(level);
     if (!map.knowsEmptyViews) return t('explore:map.viewNoneShowing', { offices });
     return onlyLevel
       ? t('explore:map.viewEmpty', { offices })
@@ -2126,16 +2212,18 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               aria-live="polite"
               testID="explore.map-empty"
             >
-              <Text role="captionStrong">{emptyWords(levelPhrases.offices(level))}</Text>
-              <Button
-                variant="secondary"
-                size="sm"
-                label={t('explore:map.showAllLevels')}
-                testID="explore.map-empty-all"
-                onPress={() => {
-                  onLevelChange(null);
-                }}
-              />
+              <Text role="captionStrong">{emptyWords()}</Text>
+              {level === null ? null : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  label={t('explore:map.showAllLevels')}
+                  testID="explore.map-empty-all"
+                  onPress={() => {
+                    onLevelChange(null);
+                  }}
+                />
+              )}
             </View>
           ) : null}
           {notesShown && (promptShown || bordersLater || filterNote || tilesNote !== null) ? (
