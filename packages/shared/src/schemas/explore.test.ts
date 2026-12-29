@@ -39,11 +39,14 @@ describe('ListOfficesQuery', () => {
     expect(issuesAt({ issue: 'rent-housing,fixture-unknown' }, 'issue')).toEqual(['invalid_value']);
   });
 
-  it('eleven issues are refused', () => {
-    const ten = ISSUE_IDS.slice(0, 10).join(',');
-    expect(ListOfficesQuerySchema.safeParse({ issue: ten }).success).toBe(true);
-    const eleven = ISSUE_IDS.slice(0, 11).join(',');
-    expect(issuesAt({ issue: eleven }, 'issue')).toContain('invalid_format');
+  it('every issue at once is accepted, and no more than there are', () => {
+    // A person may like them all, and an app of before sends what they like as the filter.
+    const all = ISSUE_IDS.join(',');
+    expect(ISSUE_IDS.length).toBeGreaterThan(10);
+    expect(ListOfficesQuerySchema.safeParse({ issue: all }).success).toBe(true);
+    expect(QueryOfficesBodySchema.safeParse({ issue: [...ISSUE_IDS] }).success).toBe(true);
+    const more = `${all},${ISSUE_IDS[0]}`;
+    expect(issuesAt({ issue: more }, 'issue')).toContain('invalid_format');
   });
 
   it('list values outside their vocabulary or count are refused', () => {

@@ -57,6 +57,7 @@ export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './s
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';
 export * from './schemas/me.ts';
+export type { ChangeIssuesBody, IssuePicks, SetIssuesBody } from './schemas/me-issues.ts';
 export * from './schemas/reference.ts';
 export * from './schemas/safety.ts';
 export * from './schemas/uploads.ts';

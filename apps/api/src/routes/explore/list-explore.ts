@@ -65,6 +65,7 @@ export function listExploreHandler(deps: Deps): Handler<RouterEnv, string, ListE
       viewerId: c.get('viewer')?.userId ?? null,
       home: null,
       issue: query.issue ?? null,
+      allIssues: query.allIssues === 'true',
       scope: query.scope ?? null,
       state: query.state ?? null,
       cursor: query.cursor ?? null,

@@ -11,7 +11,12 @@ import {
   setUserDistricts,
 } from '@citizenrun/db/testing';
 import type { UserOverrides } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, OfficeListPageSchema } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  ISSUE_IDS,
+  OfficeListPageSchema,
+} from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -179,7 +184,8 @@ describe('POST /v1/offices/query', () => {
         fields: { 'bbox.east': 'out_of_range' },
       },
       {
-        body: { issue: Array.from({ length: 11 }, () => 'education') },
+        // Every issue may be named, and no more than there are.
+        body: { issue: Array.from({ length: ISSUE_IDS.length + 1 }, () => 'education') },
         fields: { issue: 'too_many' },
       },
       { body: { minPay: -1 }, fields: { minPay: 'out_of_range' } },

@@ -80,6 +80,7 @@ export function queryExploreHandler(deps: Deps): Handler<RouterEnv, string, Quer
       viewerId: c.get('viewer')?.userId ?? null,
       home: await zipHome(deps.db, body.zip),
       issue: body.issue ?? null,
+      allIssues: body.allIssues === true,
       scope: null,
       state: null,
       cursor: body.cursor ?? null,

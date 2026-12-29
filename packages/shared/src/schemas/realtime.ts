@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UNREAD_NOTIFICATIONS_CAP } from '../constants/accounts.ts';
+import { UNREAD_NOTIFICATIONS_CAP } from '../constants/unread.ts';
 import { UNREAD_COUNT_CAP } from '../messages/constants.ts';
 import { WS_PING_ID_MAX } from '../realtime/constants.ts';
 

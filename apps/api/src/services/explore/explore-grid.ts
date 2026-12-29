@@ -17,6 +17,7 @@ import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cur
 import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
 import type { PostStreamCursor, PostStreamPhase } from './post-stream.ts';
+import { checkWindowCursor, openingWindow, windowedRows } from './opening-window.ts';
 import { nextVisitorCursor, openVisitorPage } from './visitor-page.ts';
 
 // L-explore-mix for E-EXP-03: the office, candidate and post streams of each phase, interleaved in
@@ -34,6 +35,9 @@ export const EXPLORE_PATTERN = [
 ] as const; // L-explore-mix
 export const EXPLORE_LIMIT_DEFAULT = 24; // E-EXP-03
 export const EXPLORE_LIMIT_MAX = 48; // E-EXP-03
+
+/** The grid's own cursor: it carries the place of three streams (E-EXP-03). */
+export const EXPLORE_CURSOR_LENGTH = 700;
 
 export type ExploreStreamKind = (typeof EXPLORE_PATTERN)[number];
 export type ExplorePhase = 'mine' | 'state' | 'nation';
@@ -137,6 +141,11 @@ export type ExploreGridInput = {
   /** The home of a ZIP code (E-EXP-06), read in place of the viewer's districts and state. */
   home: ZipHome | null;
   issue: string | null;
+  /**
+   * Every issue, whatever the viewer likes: the likes only choose and order the first offices
+   * (L-explore-window). Without it and without `issue`, the grid holds the viewer's issues alone.
+   */
+  allIssues: boolean;
   scope: ExplorePhase | null;
   state: string | null;
   cursor: string | null;
@@ -183,6 +192,9 @@ async function gridPage(
         ? { userId: viewerId }
         : NO_HOME;
 
+  if (input.allIssues && input.issue !== null) {
+    throw new ApiError('invalid_request', { fields: { allIssues: 'not_allowed' } });
+  }
   // Step 1: the issue set; an empty set matches every office.
   let issues: IssueId[];
   if (input.issue !== null) {
@@ -191,7 +203,7 @@ async function gridPage(
     }
     issues = [input.issue];
   } else {
-    issues = viewerId === null ? [] : await viewerIssues(deps, viewerId);
+    issues = viewerId === null || input.allIssues ? [] : await viewerIssues(deps, viewerId);
   }
 
   // Step 2: the home state, read only where a phase needs it.
@@ -223,7 +235,7 @@ async function gridPage(
     home === null &&
     issues.length === 0 &&
     phases[0] === 'nation' &&
-    (viewerId === null || scope === null);
+    (viewerId === null || scope === null || input.allIssues);
   // The state phase reads the given state, else the viewer's.
   const stateOfPhase = phaseState ?? homeState;
   const queryOf = (phase: ExplorePhase, count: number): OfficeListQuery => ({
@@ -261,6 +273,19 @@ async function gridPage(
   };
   const todayPagoPago = localDateTimeIn(TODAY_ZONE, now).date;
 
+  const [firstPhase] = phases;
+  const window =
+    input.allIssues && firstPhase !== undefined && start.ph === firstPhase
+      ? await openingWindow(deps, {
+          viewerId,
+          home,
+          phase: firstPhase,
+          state: phaseState,
+          todayPagoPago,
+        })
+      : null;
+  checkWindowCursor(start.o, window);
+
   // Fill limit + 1 slots; the extra one says whether a next page exists.
   const target = limit + 1;
   const filled: Filled[] = [];
@@ -292,17 +317,32 @@ async function gridPage(
     while (filled.length < target) {
       if (buffer.length === 0 && hasMore) {
         const count = target - filled.length;
-        const read = await listOfficeRows(
-          deps,
-          {
-            viewer: viewerId === null ? null : { userId: viewerId },
-            query: queryOf(phase, count),
-            cursor: resume,
-            limit: count,
-            now,
-          },
-          optionsOf(phase),
-        );
+        const listed = (
+          cursor: OfficeListCursor | null,
+          take: number,
+          options = optionsOf(phase),
+        ) =>
+          listOfficeRows(
+            deps,
+            {
+              viewer: viewerId === null ? null : { userId: viewerId },
+              query: queryOf(phase, take),
+              cursor,
+              limit: take,
+              now,
+            },
+            options,
+          );
+        const read =
+          window !== null && phase === firstPhase
+            ? await windowedRows(window, { cursor: resume, limit: count }, (cursor, take) =>
+                listed(cursor, take, {
+                  ...optionsOf(phase),
+                  opening: 'blended',
+                  excludeOfficeIds: window.ids,
+                }),
+              )
+            : await listed(resume, count);
         buffer = read.rows;
         hasMore = read.hasMore && read.rows.length > 0;
       }
@@ -505,7 +545,7 @@ function startOf(raw: string | null, phases: readonly ExplorePhase[]): ExploreCu
       pEnd: false,
     };
   }
-  const cursor = decodeCursor(ExploreCursorSchema, raw);
+  const cursor = decodeCursor(ExploreCursorSchema, raw, EXPLORE_CURSOR_LENGTH);
   if (!phases.includes(cursor.ph)) {
     throw new ApiError('invalid_cursor');
   }

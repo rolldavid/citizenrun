@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LevelSchema } from '../bundle/common.ts';
-import { isIssueId } from '../design/issues.ts';
+import { ISSUE_IDS, isIssueId } from '../design/issues.ts';
 import { SEARCH_MAX_QUERY_CHARS } from '../search/normalize.ts';
 import type { IssueId } from '../design/issues.ts';
 import {
@@ -27,7 +27,8 @@ const StateCodeSchema = z.string().regex(/^[A-Z]{2}$/);
 const ListNameSchema = z.string().trim().min(1).max(100);
 const OfficeListCursorTextSchema = z.string().max(512);
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const ISSUES_MAX = 10;
+/** Every issue: a person may like them all, and an app may ask for the offices of what they like. */
+const ISSUES_MAX = ISSUE_IDS.length;
 const LEVELS_MAX = 5;
 const OFFICE_TYPES_MAX = 10;
 const JURISDICTION_KINDS_MAX = 8;
@@ -66,7 +67,11 @@ export const ListOfficesQuerySchema = z
     jurisdiction: z.uuid().optional(),
     issue: z
       .string()
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$/)
+      .regex(
+        new RegExp(
+          `^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,${String(ISSUES_MAX - 1)}}$`,
+        ),
+      )
       .refine((list) => list.split(',').every(isIssueId), {
         params: { code: 'invalid_value' },
         message: 'An issue is not known.',
@@ -339,6 +344,11 @@ const EXPLORE_CURSOR_MAX_CHARS = 1024; // E-EXP-03
 export const ListExploreQuerySchema = z
   .object({
     issue: IssueIdSchema.optional(),
+    /**
+     * `true`: no issue filters the grid, whatever the viewer likes; their likes only order its first
+     * offices. Not with `issue`. Left out, the grid holds the viewer's own issues, as older apps expect.
+     */
+    allIssues: BooleanText.optional(),
     scope: OfficeListScopeSchema.optional(),
     state: StateCodeSchema.optional(),
     cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
@@ -358,6 +368,8 @@ export const QueryExploreBodySchema = z
   .object({
     zip: ZipCodeSchema,
     issue: IssueIdSchema.optional(),
+    /** `true`: no issue filters the grid, as for `GET /v1/explore`. */
+    allIssues: z.boolean().optional(),
     cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
     limit: z
       .number()
