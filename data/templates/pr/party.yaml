@@ -1,0 +1,53 @@
+# Party internal committees in Puerto Rico are governed by party bylaws and not elected on public general ballots.
+schema_version: 1
+state: 'PR'
+party_committee:
+  selection:
+    value: 'none'
+    source_url: 'https://www.ceepur.org/reglamentos/docs/2026/REGLAMENTO-RADICACION-DE-CANDIDATURAS-DE-LOS-PARTIDOS-POLITICOS-INDEPENDIENTES.pdf'
+    quote: 'Los partidos políticos establecen su organización interna conforme a sus reglamentos.'
+    citation: 'Electoral Code Law 58-2020'
+  unit: 'precinct'
+  seats_rule:
+    value: 'Party committees are governed by each political party internal bylaws rather than public election ballots.'
+    source_url: 'https://www.ceepur.org/reglamentos/docs/2026/REGLAMENTO-RADICACION-DE-CANDIDATURAS-DE-LOS-PARTIDOS-POLITICOS-INDEPENDIENTES.pdf'
+    quote: 'Los partidos políticos establecen su organización interna conforme a sus reglamentos.'
+    citation: 'Electoral Code Law 58-2020'
+  term_years: null
+  parties:
+    - 'pnp'
+    - 'ppd'
+    - 'pip'
+  offices:
+    - key: 'pr-party-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Party Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'pr_party_committee'
+      track_set: 'pr_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://www.ceepur.org/reglamentos/docs/2026/REGLAMENTO-RADICACION-DE-CANDIDATURAS-DE-LOS-PARTIDOS-POLITICOS-INDEPENDIENTES.pdf'
+        quote: 'Los partidos políticos establecen su organización interna conforme a sus reglamentos.'
+        citation: 'Electoral Code Law 58-2020'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

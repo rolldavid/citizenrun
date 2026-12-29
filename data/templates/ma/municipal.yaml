@@ -1138,6 +1138,1497 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: natick-town-meeting-precinct-1
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 1'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-2
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 2'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-3
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 3'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-4
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 4'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-5
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 5'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-6
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 6'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-7
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 7'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-8
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 8'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-9
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 9'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting-precinct-10
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Natick town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 10'
+        seats:
+          arrangement: at_large
+          count:
+            value: 18
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+            citation: 'Natick Home Rule Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 18
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 6
+            every: 3
+            first: 2024
+          - group: B
+            seats: 6
+            every: 3
+            first: 2025
+          - group: C
+            seats: 6
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: 'There shall be a Representative Town Meeting consisting of eighteen members elected from each of the ten precincts for staggered three-year terms.'
+          citation: 'Natick Home Rule Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Natick.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-1
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 1'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-2
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 2'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-3
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 3'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-4
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 4'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-5
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 5'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-6
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 6'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-7
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 7'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-8
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 8'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-9
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 9'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-10
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 10'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting-precinct-11
+        office_type: township-board
+        applies_to:
+          name_pattern: ^Chelmsford town$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Representative Town Meeting, Precinct 11'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+            citation: 'Chelmsford Town Charter Art. 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        stagger:
+          - group: A
+            seats: 5
+            every: 3
+            first: 2024
+          - group: B
+            seats: 5
+            every: 3
+            first: 2025
+          - group: C
+            seats: 5
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: 'Representative Town Meeting consists of fifteen members elected from each of the eleven precincts for staggered three-year terms.'
+          citation: 'Chelmsford Town Charter Art. 2'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the precinct in Chelmsford.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43A/Section4
+            quote: Any town meeting member may resign by filing a written resignation with the town clerk, and such resignation shall take effect on the date of such filing.
+            citation: M.G.L. c. 43A, § 4
+          - kind: residency
+            value: Must reside in the precinct; moving out vacates the seat.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 calendar_pages:
   - url: https://www.boston.gov/departments/elections
     scope: city
