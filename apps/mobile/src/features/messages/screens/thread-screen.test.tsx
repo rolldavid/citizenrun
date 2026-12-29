@@ -750,7 +750,6 @@ describe('ThreadScreenView', () => {
     const onSend = vi.fn();
     await drawView(<ThreadScreenView vm={withComposer('threadAttachmentUploading', { onSend })} />);
     expect(screen.queryByTestId('messages.send')).toBeNull();
-    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
     expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading, 40%');
     // Text does not make up for a photo that is not there yet.
     fireEvent.change(await field(), { target: { value: 'With words.' } });
@@ -762,10 +761,10 @@ describe('ThreadScreenView', () => {
     await drawView(
       <ThreadScreenView vm={withComposer('threadAttachment', { onSend, onRemoveAttachment })} />,
     );
-    // It goes by the button of its own card, and there is no second way beside it.
-    const ready = await screen.findByTestId('messages.attachment-send');
-    expect(ready.textContent).toBe('Send attachment');
-    expect(screen.queryByTestId('messages.send')).toBeNull();
+    // It goes by the arrow, as words do, and no button says so in words.
+    const ready = await screen.findByTestId('messages.send');
+    expect(ready.getAttribute('aria-label')).toBe('Send');
+    expect(screen.queryByText(/^Send/)).toBeNull();
     expect(screen.queryByTestId('messages.attachment-status')).toBeNull();
     const remove = screen.getByTestId('messages.attachment-remove');
     expect(remove.getAttribute('aria-label')).toBe('Remove photo');
@@ -776,8 +775,8 @@ describe('ThreadScreenView', () => {
 
     onSend.mockClear();
     await drawView(<ThreadScreenView vm={withComposer('threadSharing', { onSend })} />);
-    const sharing = await screen.findByTestId('messages.attachment-send');
-    expect(sharing.textContent).toBe('Send');
+    const sharing = await screen.findByTestId('messages.send');
+    expect(screen.queryByText(/^Send/)).toBeNull();
     // The item that is sent is shown as its card, which opens nothing from here.
     const attached = screen.getByTestId('messages.attachment');
     expect(within(attached).getByText('City Council, Ward 3')).toBeTruthy();
@@ -799,7 +798,6 @@ describe('ThreadScreenView', () => {
     );
     fireEvent.change(await field(), { target: { value: 'With words.' } });
     expect(screen.queryByTestId('messages.send')).toBeNull();
-    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
     fireEvent.click(screen.getByTestId('messages.attachment-retry'));
     expect(onRetryAttachment).toHaveBeenCalledTimes(1);
   });

@@ -146,6 +146,65 @@ test('the arrow comes with words, and the field grows up to a few lines', async 
     .toBeLessThanOrEqual(TOLERANCE);
 });
 
+test('"+", emojis and the field stand in their order and keep their places as the arrow comes and goes', async ({
+  page,
+}) => {
+  await open(page, MANY);
+  const field = page.getByTestId(messages.composer);
+  const places = async (): Promise<Box[]> =>
+    Promise.all([messages.attach, messages.emoji, messages.composer].map((id) => boxOf(page, id)));
+  const [plus, emoji, words] = await places();
+  if (plus === undefined || emoji === undefined || words === undefined) throw new Error('no bar');
+  expect(plus.right).toBeLessThanOrEqual(emoji.left);
+  expect(emoji.right).toBeLessThanOrEqual(words.left);
+
+  for (const text of ['Hello', 'Line\nLine\nLine', 'word '.repeat(80)]) {
+    await field.fill(text);
+    const arrow = await boxOf(page, messages.send);
+    const [plusNow, emojiNow, wordsNow] = await places();
+    expect([plusNow?.left, emojiNow?.left, wordsNow?.left]).toEqual([
+      plus.left,
+      emoji.left,
+      words.left,
+    ]);
+    // Inside the frame of the field, at its last line, and beside the words, never over them.
+    const frame = await field.evaluate((element) => {
+      const box = element.parentElement?.parentElement?.getBoundingClientRect();
+      return box === undefined ? null : { right: box.right, top: box.top, bottom: box.bottom };
+    });
+    if (frame === null) throw new Error('no frame');
+    expect(arrow.right).toBeLessThan(frame.right);
+    expect(arrow.top).toBeGreaterThan(frame.top);
+    expect(arrow.bottom).toBeLessThan(frame.bottom);
+    expect(frame.bottom - arrow.bottom).toBeLessThan(arrow.bottom - arrow.top);
+    expect(wordsNow?.right ?? Infinity).toBeLessThanOrEqual(arrow.left);
+    const foot = await boxOf(page, messages.bar);
+    expect(foot.right - frame.right).toBeCloseTo(plus.left - foot.left, 0);
+  }
+
+  // Too much to send: the arrow goes, and no line of the text breaks anew.
+  const long = 'word '.repeat(399);
+  await field.fill(long);
+  await expect(page.getByTestId(messages.send)).toHaveCount(1);
+  const before = await boxOf(page, messages.composer);
+  await field.fill(`${long}words more`);
+  await expect(page.getByTestId(messages.send)).toHaveCount(0);
+  const after = await boxOf(page, messages.composer);
+  expect([after.left, after.right]).toEqual([before.left, before.right]);
+});
+
+test('a photo goes by the arrow, and none stands there while it uploads', async ({ page }) => {
+  await open(page, 'threadAttachment');
+  await expect(page.getByTestId(messages.send)).toHaveCount(1);
+  await expect(page.getByText(/^Send/)).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  const ready = await boxOf(page, messages.bar);
+  await open(page, 'threadAttachmentUploading');
+  await expect(page.getByTestId(messages.send)).toHaveCount(0);
+  // The card is as high, so the thread over it stood still.
+  expect((await boxOf(page, messages.bar)).top).toBeCloseTo(ready.top, 0);
+});
+
 test('an emoji goes in where the caret stands, and the bar stays', async ({ page }) => {
   await open(page, MANY);
   const field = page.getByTestId(messages.composer);

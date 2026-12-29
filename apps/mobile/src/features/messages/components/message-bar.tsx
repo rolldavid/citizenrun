@@ -64,13 +64,12 @@ const PANEL_HEIGHT = 7 * size.target;
 const HALF = 0.5;
 
 // The controls stay at the foot of the row as the field grows, level with its last line.
-const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-end', gap: space.x2 };
+const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-end', gap: space.x1 };
 const BESIDE: ViewStyle = { height: size.input, justifyContent: 'center' };
 // As high as the row it stands in for, so the thread over it is as tall either way.
 const CLOSED: ViewStyle = { minHeight: size.input, justifyContent: 'center' };
 const COUNT: ViewStyle = { marginBottom: space.x1, alignItems: 'flex-end' };
-const SHARED: ViewStyle = { gap: space.x2, marginBottom: space.x2 };
-const SHARED_FOOT: ViewStyle = { minHeight: size.buttonSmall, alignItems: 'flex-start' };
+const SHARED: ViewStyle = { marginBottom: space.x2 };
 // In a narrow window the emojis take their room from the thread, whose last message stays in view.
 const PANEL: ViewStyle = { overflow: 'hidden' };
 const PANEL_IN_FLOW: ViewStyle = { ...PANEL, marginBottom: space.x2, borderRadius: radius.control };
@@ -126,11 +125,17 @@ export function ClosedBar({ text, testID }: { text: string; testID: string }): J
   );
 }
 
-/** A control beside the field: a press on it leaves the focus, and a phone's keyboard, in the field. */
-function Beside({ children }: { children: ReactNode }): JSX.Element {
+/** A control of the bar: a press on it leaves the focus, and a phone's keyboard, in the field. */
+function KeepsKeyboard({
+  style,
+  children,
+}: {
+  style?: ViewStyle;
+  children: ReactNode;
+}): JSX.Element {
   const view = useKeepsFocus(true);
   return (
-    <View ref={view} style={BESIDE}>
+    <View ref={view} style={style}>
       {children}
     </View>
   );
@@ -192,11 +197,12 @@ function AttachButton({
 }
 
 /**
- * The bar a message is written in, the same at the foot of every thread. "+" adds what is sent
- * besides words; the field grows up from its place to a few lines; the emojis open over the bar and
- * go in where the caret stands. The arrow is there while there are words or an emoji to send, and
- * is not drawn otherwise. What is sent without words goes by the button of its own card, so there
- * is never more than one way to send. On a computer Enter sends and Shift with Enter makes a line.
+ * The bar a message is written in, the same at the foot of every thread. From its start: "+" adds
+ * what is sent besides words, the emojis open over the bar and go in where the caret stands, and
+ * the field grows up from its place to a few lines. The arrow stands inside the field, at its end,
+ * while something can be sent: words, an emoji, an attachment that is ready or a shared item. It is
+ * the one way to send, it is not drawn otherwise, and nothing moves as it comes and goes. On a
+ * computer Enter sends and Shift with Enter makes a line.
  *
  * What is typed is held here and handed on as it changes, and nothing of it is written anywhere else.
  */
@@ -250,7 +256,8 @@ export function MessageBar({
   const over = charactersOver(value, most);
   const left = most - Array.from(value).length;
   const meant = hasMeaning(value);
-  const canSend = meant && over === 0 && (attachment === null || attachment.status === 'ready');
+  const canSend =
+    over === 0 && (attachment === null ? meant || shared !== null : attachment.status === 'ready');
   const lines = layout.height < LOW_WINDOW ? LINES_LOW : LINES_MOST;
 
   const closePanel = (): void => {
@@ -286,14 +293,10 @@ export function MessageBar({
   const send = (): void => {
     if (!canSend) return;
     playHaptic('light');
-    onSend(written.current);
+    onSend(hasMeaning(written.current) ? written.current : '');
     write('');
-    // The arrow leaves with the words. Where it had the focus, the next words begin in the field;
+    // The arrow leaves with what it sent. Where it had the focus, the next words begin in the field;
     // a phone's keyboard comes up for nobody who had put it away.
-    if (hasFinePointer()) field.current?.focus();
-  };
-  const sendAlone = (): void => {
-    onSend('');
     if (hasFinePointer()) field.current?.focus();
   };
   const onKey = (key: FieldKey): boolean => {
@@ -326,7 +329,7 @@ export function MessageBar({
   const panel = panelOpen ? (
     <View
       style={[
-        inFlow ? PANEL_IN_FLOW : [PANEL_OVER, { right: layout.gutter }],
+        inFlow ? PANEL_IN_FLOW : [PANEL_OVER, { left: layout.gutter }],
         {
           height: Math.min(PANEL_HEIGHT, Math.round(layout.height * HALF)),
           backgroundColor: theme.color.surface,
@@ -364,33 +367,11 @@ export function MessageBar({
       {attachment === null ? null : (
         <AttachmentCard
           attachment={attachment}
-          withWords={meant}
-          onSend={sendAlone}
           onRetry={onRetryAttachment}
           onRemove={onRemoveAttachment}
         />
       )}
-      {shared === null || attachment !== null ? null : (
-        <View style={SHARED}>
-          {shared}
-          <View style={SHARED_FOOT}>
-            {meant ? (
-              <Text role="caption" tone="secondary">
-                {t('messages:attachment.withMessage')}
-              </Text>
-            ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                label={t('common:ui.composer.send')}
-                haptic="light"
-                onPress={sendAlone}
-                testID="messages.attachment-send"
-              />
-            )}
-          </View>
-        </View>
-      )}
+      {shared === null || attachment !== null ? null : <View style={SHARED}>{shared}</View>}
       {counts ? (
         // Past the most the line is a new element, which is said once, at the next pause.
         <View
@@ -415,6 +396,15 @@ export function MessageBar({
       <View>
         <View style={ROW}>
           {attach.length === 0 ? null : <AttachButton kinds={attach} onAttach={onAttach} />}
+          <KeepsKeyboard style={BESIDE}>
+            <IconButton
+              icon="smile"
+              {...(panelOpen ? { tone: 'brand' as const } : {})}
+              label={panelOpen ? t('messages:emoji.close') : t('messages:emoji.open')}
+              onPress={togglePanel}
+              testID="messages.emoji"
+            />
+          </KeepsKeyboard>
           <GrowingField
             ref={field}
             value={value}
@@ -429,29 +419,21 @@ export function MessageBar({
             }}
             describedBy={counts ? countId : undefined}
             trailing={
-              <Beside>
-                <IconButton
-                  icon="smile"
-                  {...(panelOpen ? { tone: 'brand' as const } : {})}
-                  label={panelOpen ? t('messages:emoji.close') : t('messages:emoji.open')}
-                  onPress={togglePanel}
-                  testID="messages.emoji"
-                />
-              </Beside>
+              canSend ? (
+                <KeepsKeyboard>
+                  <IconButton
+                    icon="send"
+                    variant="primary"
+                    size="sm"
+                    label={t('common:ui.composer.send')}
+                    onPress={send}
+                    testID="messages.send"
+                  />
+                </KeepsKeyboard>
+              ) : null
             }
             testID="messages.composer"
           />
-          {canSend ? (
-            <Beside>
-              <IconButton
-                icon="send"
-                variant="primary"
-                label={t('common:ui.composer.send')}
-                onPress={send}
-                testID="messages.send"
-              />
-            </Beside>
-          ) : null}
         </View>
         {dragging ? (
           <View

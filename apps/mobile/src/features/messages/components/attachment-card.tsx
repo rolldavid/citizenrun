@@ -18,14 +18,15 @@ import { fileSizeText } from './file-size';
 import { useInboxT } from './inbox-t';
 
 const CARD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
   borderWidth: rule.hairline,
   borderRadius: radius.control,
   padding: space.x3,
-  gap: space.x2,
   marginBottom: space.x2,
 };
-const HEAD: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
-const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 2 * size.target, minWidth: 0 };
 const SIGN: ViewStyle = {
   width: size.attachmentPreview,
   height: size.attachmentPreview,
@@ -33,14 +34,16 @@ const SIGN: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-// One height in every state, so the thread over it stands still while a photo goes up.
-const FOOT: ViewStyle = {
-  minHeight: size.buttonSmall,
+// Beside the words where there is room, and under them where there is not.
+const NEWS: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
   flexDirection: 'row',
+  flexWrap: 'wrap',
   alignItems: 'center',
   gap: space.x2,
 };
-const GROW: ViewStyle = { flex: 1, minWidth: 0 };
+const PROGRESS: ViewStyle = { marginTop: space.x1 };
 
 const SIGNS: Readonly<Record<AttachKind, IconName>> = {
   file: 'doc',
@@ -64,21 +67,16 @@ function wordsOf(kind: AttachKind, t: TFunction): { kind: string; remove: string
 
 /**
  * What is about to be sent, over the row a message is written in: a photo or a sign of what it is,
- * its name or kind and its size, and a way to take it off. Under them stands the one thing to know
- * or to do now: how far it has gone up, a second try, or the button that sends it by itself. With
- * words beside it the arrow sends both, and the card says so.
+ * its name or kind, its size, and a way to take it off. While it goes up the size gives its place to
+ * how far it has come, and to a second try if that failed, so the card keeps its height. The arrow
+ * of the bar sends it.
  */
 export function AttachmentCard({
   attachment,
-  withWords,
-  onSend,
   onRetry,
   onRemove,
 }: {
   attachment: BarAttachment;
-  /** Words stand in the field: the arrow is there, and the card holds no second one. */
-  withWords: boolean;
-  onSend: () => void;
   onRetry: () => void;
   onRemove: () => void;
 }): JSX.Element {
@@ -93,55 +91,36 @@ export function AttachmentCard({
   const share = Math.min(Math.max(attachment.progress ?? 0, 0), 1);
   const uploading = t('messages:attachment.uploading');
 
-  let foot: ReactElement;
-  if (status === 'uploading') {
-    foot = (
-      <>
-        <View style={GROW}>
-          <Progress kind="amount" value={share} max={1} label={uploading} />
-        </View>
-        <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-status">
-          {attachment.progress === null
-            ? uploading
-            : t('messages:attachment.uploadingShare', { n: Math.round(share * PER_CENT) })}
-        </Text>
-      </>
-    );
-  } else if (status === 'failed') {
-    foot = (
-      <>
-        <Icon name="warning" size="small" tone="danger" />
-        <View style={GROW}>
-          <Text role="caption" tone="danger" testID="messages.attachment-status">
-            {t('messages:attachment.failed')}
+  let line: ReactElement | null;
+  switch (status) {
+    case 'uploading':
+      line = (
+        <>
+          <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-status">
+            {attachment.progress === null
+              ? uploading
+              : t('messages:attachment.uploadingShare', { n: Math.round(share * PER_CENT) })}
           </Text>
-        </View>
-        <Button
-          variant="secondary"
-          size="sm"
-          label={t('common:ui.retry')}
-          onPress={onRetry}
-          testID="messages.attachment-retry"
-        />
-      </>
-    );
-  } else if (withWords) {
-    foot = (
-      <Text role="caption" tone="secondary" testID="messages.attachment-status">
-        {t('messages:attachment.withMessage')}
-      </Text>
-    );
-  } else {
-    foot = (
-      <Button
-        variant="primary"
-        size="sm"
-        label={t('messages:attachment.send')}
-        haptic="light"
-        onPress={onSend}
-        testID="messages.attachment-send"
-      />
-    );
+          <View style={PROGRESS}>
+            <Progress kind="amount" value={share} max={1} label={uploading} />
+          </View>
+        </>
+      );
+      break;
+    case 'failed':
+      line = (
+        <Text role="caption" tone="danger" testID="messages.attachment-status">
+          {t('messages:attachment.failed')}
+        </Text>
+      );
+      break;
+    case 'ready':
+      line =
+        detail.length === 0 ? null : (
+          <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-size">
+            {detail.join(BETWEEN)}
+          </Text>
+        );
   }
 
   return (
@@ -149,35 +128,39 @@ export function AttachmentCard({
       style={[CARD, { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft }]}
       testID="messages.attachment"
     >
-      <View style={HEAD}>
-        {previewUri === null ? (
-          <View style={[SIGN, { backgroundColor: theme.color.tintBlue }]}>
-            <Icon name={SIGNS[kind]} tone="onTintBlue" />
-          </View>
-        ) : (
-          <AttachmentPreview
-            media={{ kind: 'photo', uri: previewUri }}
-            testID="messages.attachment-preview"
-          />
-        )}
+      {previewUri === null ? (
+        <View style={[SIGN, { backgroundColor: theme.color.tintBlue }]}>
+          <Icon name={SIGNS[kind]} tone="onTintBlue" />
+        </View>
+      ) : (
+        <AttachmentPreview
+          media={{ kind: 'photo', uri: previewUri }}
+          testID="messages.attachment-preview"
+        />
+      )}
+      <View style={NEWS}>
         <View style={WORDS}>
           <Text role="label" numberOfLines={2} testID="messages.attachment-name">
             {name ?? words.kind}
           </Text>
-          {detail.length === 0 ? null : (
-            <Text role="caption" tone="secondary" tabular={true} testID="messages.attachment-size">
-              {detail.join(BETWEEN)}
-            </Text>
-          )}
+          {line}
         </View>
-        <IconButton
-          icon="close"
-          label={words.remove}
-          onPress={onRemove}
-          testID="messages.attachment-remove"
-        />
+        {status === 'failed' ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t('common:ui.retry')}
+            onPress={onRetry}
+            testID="messages.attachment-retry"
+          />
+        ) : null}
       </View>
-      <View style={FOOT}>{foot}</View>
+      <IconButton
+        icon="close"
+        label={words.remove}
+        onPress={onRemove}
+        testID="messages.attachment-remove"
+      />
     </View>
   );
 }

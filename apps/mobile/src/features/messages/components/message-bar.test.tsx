@@ -158,7 +158,8 @@ describe('the arrow', () => {
           '[role="button"], button, textarea, [tabindex="0"]',
         ),
       ].flatMap((stop) => stop.dataset['testid'] ?? []);
-    const empty = ['messages.attach', 'messages.composer', 'messages.emoji'];
+    // In the order they stand on the screen, which is also the order they are read and reached in.
+    const empty = ['messages.attach', 'messages.emoji', 'messages.composer'];
     expect(stops()).toEqual(empty);
     for (const nothing of ['   ', '\n\n', '\u200B', '\uFE0F', '']) {
       type(nothing);
@@ -284,30 +285,43 @@ describe('"+"', () => {
 });
 
 describe('what is sent with the words', () => {
-  it('shows a name, a kind and a size, and goes by its own button while there are no words', () => {
+  it('shows a name, a kind and a size, and goes by the arrow without a word written', () => {
     const { onSend, onRemoveAttachment } = draw({ attachment: AGENDA });
     expect(screen.getByTestId('messages.attachment-name').textContent).toBe('Meeting agenda.pdf');
     expect(screen.getByTestId('messages.attachment-size').textContent).toBe('File · 1.3 MB');
-    expect(arrow()).toBeNull();
-    fireEvent.click(screen.getByTestId('messages.attachment-send'));
+    expect(screen.queryByText(/^Send/)).toBeNull();
+    expect(arrow()?.getAttribute('aria-label')).toBe('Send');
+    // Spaces are no words.
+    type('  ');
+    fireEvent.click(screen.getByTestId('messages.send'));
     expect(vi.mocked(onSend).mock.calls).toEqual([['']]);
+    expect(document.activeElement).toBe(field());
     const remove = screen.getByTestId('messages.attachment-remove');
     expect(remove.getAttribute('aria-label')).toBe('Remove file');
     fireEvent.click(remove);
     expect(onRemoveAttachment).toHaveBeenCalledTimes(1);
   });
 
-  it('with words the arrow sends both, and there is one way to send', () => {
+  it('with words the same arrow sends both', () => {
     const { onSend } = draw({ attachment: PHOTO });
     expect(screen.getByTestId('messages.attachment-name').textContent).toBe('Photo');
     expect(screen.getByTestId('messages.attachment-size').textContent).toBe('412 KB');
     type('The sheet.');
-    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
-    expect(screen.getByTestId('messages.attachment-status').textContent).toBe(
-      'Goes with your message.',
-    );
     fireEvent.click(screen.getByTestId('messages.send'));
     expect(vi.mocked(onSend).mock.calls).toEqual([['The sheet.']]);
+  });
+
+  it('Enter sends it on a computer, and a shared item goes by the arrow as well', () => {
+    const { onSend } = draw({ attachment: AGENDA });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(vi.mocked(onSend).mock.calls).toEqual([['']]);
+    const share = draw({ shared: <div>City Council, Ward 3</div> });
+    expect(screen.queryByText(/^Send/)).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.send'));
+    expect(vi.mocked(share.onSend).mock.calls).toEqual([['']]);
+    // Too many words hold it back too.
+    type('a'.repeat(MOST + 1));
+    expect(arrow()).toBeNull();
   });
 
   it('nothing goes while it is on its way up or after that failed', () => {
@@ -325,8 +339,8 @@ describe('what is sent with the words', () => {
       red.style.backgroundColor,
     );
     draw({ attachment: { ...uploading, progress: null } });
+    expect(arrow()).toBeNull();
     expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading');
-    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
     const { onRetryAttachment } = draw({
       attachment: { ...PHOTO, status: 'failed' },
       draft: 'The sheet.',

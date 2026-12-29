@@ -44,7 +44,11 @@ export type GrowingFieldProps = {
   placeholder: string;
   /** The most lines it is tall; the rest scrolls inside it. */
   lines: number;
-  /** A control at the end of the field, inside its frame and level with the last line. */
+  /**
+   * A control at the end of the field, inside its frame and level with the last line. Null while it
+   * is away: a text that is written keeps the room of it, so no line breaks anew as it comes and
+   * goes, and nothing written is ever under it.
+   */
   trailing?: ReactNode;
   /** Called with each key; true says the key was taken, and it makes no text. */
   onKey?: (key: FieldKey) => boolean;
@@ -87,8 +91,9 @@ const NO_END: ViewStyle = { width: space.x4 };
 const END: ViewStyle = {
   alignSelf: 'flex-end',
   height: size.input - 2 * rule.control,
+  width: size.buttonSmall + 2 * space.x2,
+  alignItems: 'center',
   justifyContent: 'center',
-  paddingHorizontal: space.x1,
 };
 
 /**
@@ -225,7 +230,7 @@ export function GrowingField({
           testID={testID}
         />
       </View>
-      {trailing === undefined || trailing === null ? (
+      {trailing === undefined || (trailing === null && value === '') ? (
         <View style={NO_END} />
       ) : (
         <View style={END}>{trailing}</View>

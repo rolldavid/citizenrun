@@ -445,13 +445,12 @@ export const SELECTORS = {
     thread: 'messages.thread',
     bubble: 'messages.bubble',
     seen: 'messages.seen',
-    // The message bar: its foot, its field, the arrow that is there with words, the photo button,
-    // the button that sends a photo without words, and the emojis.
+    // The message bar: its foot, its field, the arrow that is there with something to send, the
+    // photo button and the emojis.
     bar: 'messages.composer-row',
     composer: 'messages.composer',
     send: 'messages.send',
     attach: 'messages.attach',
-    attachmentSend: 'messages.attachment-send',
     emoji: 'messages.emoji',
     emojiPanel: 'messages.emoji-panel',
     emojiItem: 'messages.emoji-item',

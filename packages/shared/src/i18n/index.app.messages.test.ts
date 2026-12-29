@@ -14,7 +14,7 @@ it('joins the words of an open thread to the instances made before they load and
   for (const { t } of [before, createI18n()]) {
     expect(t('messages:composer.placeholder')).toBe('Message');
     expect(t('messages:emoji.open')).toBe('Emojis');
-    expect(t('messages:attachment.send')).toBe('Send attachment');
+    expect(t('messages:attachment.remove')).toBe('Remove photo');
     expect(t('messages:bubble.failed')).toBe('Not sent.');
     expect(t('messages:title')).toBe(title);
   }

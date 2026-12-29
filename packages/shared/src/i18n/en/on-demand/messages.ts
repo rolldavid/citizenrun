@@ -28,8 +28,6 @@ export const messages = {
     uploading: 'Uploading',
     uploadingShare: 'Uploading, {{n}}%',
     failed: 'Not uploaded.',
-    withMessage: 'Goes with your message.',
-    send: 'Send attachment',
     remove: 'Remove photo',
     removeVideo: 'Remove video',
     removeFile: 'Remove file',
