@@ -12207,12 +12207,11 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
   });
 
   it('holds an entire county local directory book in placeDirectoryRows when one sized office gets more than twice its seats', () => {
-    const town = {
-      source_key: 'census:360991',
+    const town = rowJurisdiction('census:360991', {
       state: 'NY',
-      kind: 'township' as const,
+      kind: 'township',
       name: 'Fixture town',
-    };
+    });
     const supervisorOffice = bodyOfficeOf(
       rowOffice('ny-fixture-town-supervisor', {
         jurisdiction_key: town.source_key,

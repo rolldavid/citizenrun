@@ -301,7 +301,7 @@ export function countOneKnownSeatMultiHolderOffices(
 } {
   const sittingCountByOffice = new Map<string, number>();
   for (const holder of officeholders) {
-    if (holder.ended_on !== null) continue;
+    if (holder.until !== null) continue;
     sittingCountByOffice.set(
       holder.office_key,
       (sittingCountByOffice.get(holder.office_key) ?? 0) + 1,

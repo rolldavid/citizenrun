@@ -494,7 +494,7 @@ export async function readWellesleyTownMeeting(
   const parsed = parseWellesleyTownMeetingPages(pages, {
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
-    minExpected: opts.minExpected,
+    ...(opts.minExpected !== undefined ? { minExpected: opts.minExpected } : {}),
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: fetched.finalUrl };
@@ -535,7 +535,7 @@ export async function readMiltonTownMeeting(
   const parsed = parseMiltonTownMeetingPages(pages, {
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
-    minExpected: opts.minExpected,
+    ...(opts.minExpected !== undefined ? { minExpected: opts.minExpected } : {}),
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: fetched.finalUrl };

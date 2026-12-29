@@ -433,7 +433,7 @@ describe('Sussex clerk district pairs', () => {
       officeTypeId: r.office_type_id,
       jurisdictionKey: repUnit.source_key,
     }));
-    const savedRows = read.rows.map((r) => directoryHolderOf(r));
+    const savedRows = read.rows.map((r) => directoryHolderOf(r)).filter((r) => r !== null);
     const placed = placeDirectoryRows({
       refs: repRefs,
       units: [repUnit],

@@ -675,16 +675,20 @@ describe('mergeFacts', () => {
     });
     const placeholderOne = office('zz-placeholder', { placeholder: true, seats: 1 });
     const multiSeat = office('zz-council', { placeholder: false, seats: 5, body_size: 5 });
-    const mkHolder = (officeKey: string, n: number, endedOn: string | null = null) => ({
+    const mkHolder = (officeKey: string, n: number, until: string | null = null) => ({
       source_key: `${officeKey}|person-${String(n)}`,
       office_key: officeKey,
       person_key: `person-${String(n)}`,
       seat_label: null,
-      role: null,
-      party: null,
       since: null,
+      until,
       term_end: null,
-      ended_on: endedOn,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      not_running_announced: null,
+      appointed: null,
+      party: null,
       field_meta: {},
     });
     const summary = countOneKnownSeatMultiHolderOffices(

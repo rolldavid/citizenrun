@@ -5,6 +5,7 @@ import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
+import { parseTxConstableAgency } from '../../sources/state-local-rosters/tx-constables.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -131,7 +132,7 @@ describe('verified board sizes', () => {
         unitKey,
       ).toBe(expectedSeats);
     }
-    expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
+    expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(70);
     // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
     for (const [unitKey, expectedSeats] of [
       ['census:108299', 5],
@@ -248,7 +249,7 @@ describe('verified board sizes', () => {
       388,
     );
     expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
-      53,
+      48,
     );
     // Port Royal, Fries, and Waverly are replaced with exact charter council sizes in
     // data/board-size-rules/va-town-councils.yaml, leaving 17 mayor_in_number rows in VA.
@@ -3054,7 +3055,7 @@ describe('verified board sizes', () => {
       ['census:133032', 8], // Haileyville city (Wards 1-A/B through 4-A/B)
       ['census:111405', 7], // Skiatook city (7 councilors including mayor/vice mayor)
       ['census:173407', 10], // Sapulpa city (5 wards x 2)
-      ['census:173553', 4], // Stillwater city (4 councilors excluding mayor)
+      ['census:173553', 5], // Stillwater city (5 at-large council seats; Seat 5 serves as mayor)
       ['census:111340', 2], // Newkirk city (2 commissioners excluding mayor)
       ['census:173561', 5], // Ada city (4 wards + 1 at-large)
       ['census:111395', 5], // Antlers city (4 wards + 1 at-large)

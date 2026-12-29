@@ -5360,10 +5360,7 @@ export function placeDirectoryRows(input: {
     const office = officeBySlug.get(officeSlug);
     if (office === undefined) continue;
     const record = input.records?.get(officeSlug);
-    if (
-      record !== undefined &&
-      (record.placeholder || record.seats_known === false || record.seat_count_known === false)
-    ) {
+    if (record !== undefined && (record.placeholder || record.seat_count_known === false)) {
       continue;
     }
     if (names.size > office.seats * 2) {
@@ -5384,7 +5381,9 @@ export function placeDirectoryRows(input: {
           return true;
         });
   if (overSeatHeldBooks.size > 0) {
-    bump('directory_over_seat_book_held', overSeatHeldBooks.size);
+    for (let i = 0; i < overSeatHeldBooks.size; i += 1) {
+      bump('directory_over_seat_book_held');
+    }
   }
   const zeroYields: RosterZeroYield[] = [];
   for (const [office, entry] of [...zeroYieldCandidates.entries()].sort(([a], [b]) =>

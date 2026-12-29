@@ -381,7 +381,7 @@ describe('North Dakota municipal fragment', () => {
     try {
       const customFragPath = join(customDir, 'municipal.yaml');
       await writeFile(customFragPath, withOwnAssessor);
-      const customWhole = await fragmentTemplateForTest(customFragPath, { state: 'ND' });
+      const customWhole = await fragmentTemplateForTest(customFragPath);
       const customTemplatePath = join(customDir, 'nd.yaml');
       await writeFile(customTemplatePath, customWhole.text);
       const customRun = await runPilotExpansion({

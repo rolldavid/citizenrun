@@ -5,7 +5,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import { parseOnBoardGovBoardHtml } from '../onboardgov.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import {
   MA_MILTON_TOWN_MEETING,
   MA_MILTON_TOWN_MEETING_URL,
@@ -104,6 +104,7 @@ function makeStreamingContext(
   const bucket = createMemoryBucket();
   const base = fixtureContext({
     bucket,
+    fetcher: fakeFetcher(bucket, {}),
     now: new Date(`${today}T12:00:00.000Z`),
   });
   const ctx: RunContext = {
@@ -114,14 +115,14 @@ function makeStreamingContext(
         transientFlags.push(req.transientStream === true);
         const bytes = urlToBytes[req.url];
         if (bytes === undefined) {
-          return { kind: 'error', status: 404, reason: 'http_error' };
+          return { kind: 'error', status: 404, reason: 'http_error', url: req.url };
         }
         const decision = await consume(Readable.from([Buffer.from(bytes)]), {
-          finalUrl: req.url,
           status: 200,
           contentType: 'application/pdf',
           etag: null,
           lastModified: null,
+          contentRange: null,
           contentLength: bytes.byteLength,
         });
         return {

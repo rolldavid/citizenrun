@@ -534,7 +534,7 @@ async function readSalemParty(
     return { kind: 'format', directory, url: target.url };
   }
 
-  return finalizePartyRead(directory, target.url, parsed.rows, 2, parsed.skipped);
+  return finalizePartyRead(directory, target.url, parsed.rows, parsed.skipped);
 }
 
 export async function readNjSalemDemocraticCommittee(

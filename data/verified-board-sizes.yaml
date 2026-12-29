@@ -140941,6 +140941,7 @@ sizes:
     derived_from: 'Six city council seats (four wards and two at large); excludes the separately elected mayor.'
     arrangement: mixed
     grade: A
+  - state: TX
     unit_key: census:194112
     office_type_id: county-row-other
     template_key: constable

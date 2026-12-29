@@ -751,7 +751,7 @@ async function readBergen(
   }
 
   if (towns.length === 0) {
-    return { kind: 'unavailable', directory: key, url: BERGEN_LISTING_URL };
+    return { kind: 'fetch_error', directory: key, url: BERGEN_LISTING_URL };
   }
 
   const parsed = parseNjBergenBallotTowns(towns, party, ctx.today);

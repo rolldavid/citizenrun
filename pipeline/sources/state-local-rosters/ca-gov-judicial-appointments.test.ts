@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   CA_GOV_JUDICIAL_APPOINTMENTS,
@@ -137,6 +137,7 @@ describe('California Governor judicial appointments adapter', () => {
     const bucket = createMemoryBucket();
     const ctx = fixtureContext({
       bucket,
+      fetcher: fakeFetcher(bucket, {}),
       now: new Date('2027-01-05T12:00:00.000Z'),
     });
     const priorRows = Array.from({ length: 6 }, (_, i) => ({

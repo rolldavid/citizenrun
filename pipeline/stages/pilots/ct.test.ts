@@ -303,22 +303,14 @@ describe('Connecticut, the merged template', () => {
     ]);
     // A town of a one-town probate district (West Hartford) and a town of a multi-town district
     // (Bloomfield, of Tobacco Valley), whose judge sits on the state's jurisdiction instead.
+    // West Hartford is a council-manager town: judge of probate, registrars of voters, town clerk,
+    // and town council (no elected first selectman, treasurer, tax collector, or BAA).
     const westHartford = 'tiger:cousub:0911082590';
     expect(rows(family('courts'), WEST_HARTFORD)).toEqual([
-      [
-        'Board of assessment appeals member, West Hartford town',
-        'township-officer',
-        3,
-        false,
-        westHartford,
-      ],
-      ['Collector of taxes, West Hartford town', 'township-officer', 1, false, westHartford],
-      ['First selectman, West Hartford town', 'township-board', 1, false, westHartford],
       ['Judge of probate, West Hartford town', 'trial-judge', 1, false, westHartford],
       ['Registrar of voters, West Hartford town', 'township-officer', 2, false, westHartford],
       ['Town clerk, West Hartford town', 'township-officer', 1, false, westHartford],
       ['Town council member, West Hartford town', 'city-council', 1, false, westHartford],
-      ['Town treasurer, West Hartford town', 'township-officer', 1, false, westHartford],
     ]);
     expect(rows(family('courts'), BLOOMFIELD).filter((r) => r[1] === 'trial-judge')).toEqual([]);
     expect(rows(family('courts'), STATE).find((r) => r[0].includes('Tobacco Valley'))).toEqual([
@@ -404,10 +396,10 @@ describe('Connecticut, the merged template', () => {
     expect(
       datesOf(family('courts'), WEST_HARTFORD, 'Registrar of voters, West Hartford town'),
     ).toEqual(REGISTRAR_YEARS);
-    // A town's two-year officers in 2027 and 2029; Hartford's mayor (four years) in 2027.
-    expect(datesOf(family('courts'), WEST_HARTFORD, 'First selectman, West Hartford town')).toEqual(
-      NOVEMBER_TWO_YEAR,
-    );
+    // A town's two-year offices in 2027 and 2029; Hartford's mayor (four years) in 2027.
+    expect(
+      datesOf(family('courts'), WEST_HARTFORD, 'Town council member, West Hartford town'),
+    ).toEqual(NOVEMBER_TWO_YEAR);
     expect(datesOf(family('municipal'), HARTFORD, 'Mayor, Hartford city')).toEqual(NOVEMBER_2027);
     // Union elects on the first Monday of May, its primary on the 56th day before.
     expect(datesOf(family('municipal'), UNION, 'First selectman, Union town')).toEqual([
@@ -705,7 +697,7 @@ describe('Connecticut statute pass, merged', () => {
     expect(cited('municipal', ANDOVER, 'Town clerk, Andover town')).toEqual([
       ['election-administration', 1, CHAP('146')],
     ]);
-    expect(powersOf('municipal', ANDOVER, 'Collector of taxes, Andover town')).toEqual([
+    expect(powersOf('municipal', UNION, 'Collector of taxes, Union town')).toEqual([
       [
         'property-tax-levy',
         1,

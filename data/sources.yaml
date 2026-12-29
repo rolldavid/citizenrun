@@ -78707,6 +78707,7 @@
   ci_status: unknown
   state: NJ
   hosts: [electionhistory.gloucestercountynj.gov]
+  results_host: true
   robots_decisions:
     - {
         url: 'https://electionhistory.gloucestercountynj.gov/search',

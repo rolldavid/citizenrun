@@ -151,7 +151,7 @@ export async function readGaAppellateJudges(ctx: RunContext): Promise<DirectoryR
     // When the Court of Appeals host refuses or fails, return the fresh Supreme Court justices
     // so stage 9 refreshes those nine rows while keeping the previously stored fifteen appeals rows.
     const clean = cleanRows(scParsed.rows);
-    const isRefused = coaFile.kind === 'refused' || coaFile.kind === 'terms_refused';
+    const isRefused = coaFile.kind === 'refused';
     return {
       kind: 'ok',
       directory,

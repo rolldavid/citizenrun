@@ -131,7 +131,7 @@ export function inventoryOffices(
     OfficeRefRow,
     'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
   > & {
-    readonly seat_count_known?: boolean;
+    readonly seat_count_known?: boolean | undefined;
   })[],
   titles: ReadonlyMap<string, string>,
   metadata?: ReadonlyMap<string, InventoryOfficeMetadata>,

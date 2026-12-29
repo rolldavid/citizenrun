@@ -12,7 +12,7 @@ import {
   matchPromotedPerson,
   parsePromotedName,
 } from './promoted-vacancies.ts';
-import type { OfficeGeo } from './promoted-vacancies.ts';
+import type { IncumbentSeat, OfficeGeo, SeatedWinClaim } from './promoted-vacancies.ts';
 import { applyWinnerHolds } from './winner-holds.ts';
 import { result } from './zz-derive.fixtures.ts';
 

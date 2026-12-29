@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   UT_UAC_COUNTY_DIRECTORY,
@@ -268,6 +268,7 @@ describe('Utah Association of Counties weekly county directory', () => {
     const preHandover = await readUtUacCountyDirectory(
       fixtureContext({
         bucket,
+        fetcher: fakeFetcher(bucket, {}),
         now: new Date('2027-01-04T18:00:00.000Z'),
       }),
     );
