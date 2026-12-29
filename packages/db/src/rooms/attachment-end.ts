@@ -1,3 +1,4 @@
+import { REPORTED_OBJECT_KEEP_DAYS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -163,6 +164,83 @@ export async function selectOrphanedChatKeys(db: Db, keys: readonly string[]): P
     'objects',
   );
   return rows.map(({ key }) => key);
+}
+
+/** An original nothing needs any more. */
+export type LeftOriginal = {
+  key: string;
+  /** Null when its upload is gone, or says that the object is. */
+  uploadId: string | null;
+  /** Whether it leaves no copy in the trash. */
+  noCopy: boolean;
+};
+
+/**
+ * Of these keys of originals those that nothing needs: not a post, a photo of a profile or a message
+ * that waits or is held, nor one that was removed and may still be restored, nor a report that is open
+ * or was decided a short while ago, nor a legal hold. One that was never used is not among them: it
+ * goes by the hour, with what was made of it early.
+ */
+export async function selectLeftOriginals(
+  db: Db,
+  input: {
+    keys: readonly string[];
+    now: Date;
+    /** What a copy is being made of. */
+    held: readonly string[];
+    /** So long the original of a removed post stays for a restore. */
+    removedKeepDays: number;
+  },
+): Promise<LeftOriginal[]> {
+  const held = uuids(input.held);
+  const reported = (types: SQL, id: SQL): SQL => sql`exists (
+    select 1 from reports p where p.target_type in (${types}) and p.target_id = ${id}
+      and (p.status = 'open'
+           or p.decided_at > ${at(input.now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))`;
+  const kept = (types: SQL, id: SQL): SQL => sql`(${id} = any(${held}) or exists (
+    select 1 from legal_holds h
+    where h.status = 'active' and h.target_type in (${types}) and h.target_id = ${id}))`;
+  // Once a week. index: uploads_key_key, post_media_upload, posts_pkey, users_pkey, reports_target,
+  // legal_holds_target, chat_attachments_upload_id_key
+  const rows = await db.execute<{ key: string; uploadId: string | null; noCopy: boolean }>(
+    sql`select k.key, u.id as "uploadId",
+               u.id is null or u.purpose in ('chat', 'message')
+                 or exists (select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as "noCopy"
+        from unnest(${sql.param([...input.keys])}::text[]) as k(key)
+        left join uploads u on u.key = k.key and u.object_deleted_at is null
+        where u.id is null or not (
+          u.consumed_at is null
+          or ${kept(sql`'user'`, sql`u.user_id`)} or ${reported(sql`'user'`, sql`u.user_id`)}
+          or exists (select 1 from users usr
+                     where usr.id = u.user_id
+                       and starts_with(usr.avatar_pending_key, 'avatars/' || u.user_id || '/' || u.id || '/'))
+          or (u.purpose = 'person_photo' and exists (
+                select 1 from people pe where strpos(pe.photo_pending_key, '/' || u.id || '/') > 0))
+          or exists (select 1 from post_media pm join posts po on po.id = pm.post_id
+                     where pm.upload_id = u.id
+                       and (po.status in ('processing', 'held')
+                         or (po.status = 'removed'
+                             and po.removed_at > ${at(input.now)} - make_interval(days => ${input.removedKeepDays}))
+                         or ${reported(sql`'post'`, sql`po.id`)}
+                         or ${kept(sql`'post'`, sql`po.id`)}
+                         or ${kept(sql`'post_media'`, sql`pm.id`)}))
+          or exists (select 1 from chat_attachments a join room_messages rm on rm.id = a.room_message_id
+                     where a.upload_id = u.id
+                       and (a.state = 'processing'
+                         or ${reported(sql`'room_message'`, sql`rm.id`)}
+                         or ${kept(sql`'room_message'`, sql`rm.id`)}
+                         or ${kept(sql`'room'`, sql`rm.room_id`)}))
+          or (u.purpose in ('chat', 'message') and exists (
+                select 1 from messages dm
+                where dm.upload_id = u.id
+                  and (dm.status = 'processing'
+                    or ${kept(sql`'message'`, sql`dm.id`)}
+                    or exists (select 1 from messages other
+                               where other.conversation_id = dm.conversation_id
+                                 and ${reported(sql`'message', 'conversation'`, sql`other.id`)})))))`,
+    'objects',
+  );
+  return [...rows];
 }
 
 /** The bytes of every attachment that is stored. */

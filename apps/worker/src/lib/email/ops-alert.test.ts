@@ -160,6 +160,17 @@ describe('renderOpsAlert', () => {
     expect(rendered.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
   });
 
+  it('the alert of a clean-up that stopped itself says where, and how much it found', () => {
+    const values = { place: 'incoming', found: 900, objects: 1200, threshold: 500 };
+    const rendered = renderOpsAlert({ kind: 'sweep_stopped', values, env: 'ci' }, t);
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} ci] The weekly clean-up of files stopped itself`,
+    );
+    expect(rendered.text.startsWith('In incoming/ the weekly clean-up found 900 of 1200')).toBe(
+      true,
+    );
+  });
+
   it('the visitor reading alert says what was counted, with counts only', () => {
     const values = { value: 250_000, usual: 40_000, threshold: 200_000 };
     const email = (reading: 'list' | 'page') =>

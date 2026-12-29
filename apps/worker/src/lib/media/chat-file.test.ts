@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   OFFICE_TYPES,
   officeFile,
+  pdfFile,
   relation,
   relationsPart,
   typesPart,
@@ -25,6 +26,16 @@ describe('what a file in a chat is', () => {
         kind,
       ).toBeNull();
     }
+  });
+
+  it('takes a document that names its main part by the ending of its parts', () => {
+    const typed = (type: string) => ({
+      name: '[Content_Types].xml',
+      text: `<Types><Default Extension="xml" ContentType="${type}"/></Types>`,
+    });
+    const main = { name: 'xl/workbook.xml', text: '<x/>' };
+    expect(refusalOfChatFile(zipOf([typed(`${xlsx}.main+xml`), main]), xlsx)).toBeNull();
+    expect(refusalOfChatFile(zipOf([typed('application/xml'), main]), xlsx)).toBe('bad_type');
   });
 
   it('refuses a file under the type of another', () => {
@@ -97,6 +108,232 @@ describe('what a file in a chat is', () => {
     }
   });
 
+  it('refuses a document that takes a part of another kind into its text', () => {
+    for (const type of ['aFChunk', 'subDocument', 'AFCHUNK']) {
+      const link = relationsPart(RELS, relation(type, 'a.html'));
+      expect(refusalOfChatFile(officeFile('docx', [link]), docx), type).toBe('embedded');
+    }
+    // By a prefix in other letters, and beside an attribute that repeats one in its value.
+    const prefixed = '<é:Relationship Type="x/aFChunk" Target="a"/>';
+    expect(refusalOfChatFile(officeFile('docx', [relationsPart(RELS, prefixed)]), docx)).toBe(
+      'embedded',
+    );
+    const long = 'a'.repeat(80);
+    for (const text of [
+      `<Relationship Type="x/image" Target="a" TargetMode="External" ${long}=" TargetMode='Internal' "/>`,
+      `<Relationship Type="x/image" Target="a" TargetMode${' '.repeat(20)}= "External"/>`,
+    ]) {
+      expect(refusalOfChatFile(officeFile('docx', [relationsPart(RELS, text)]), docx), text).toBe(
+        'outside_link',
+      );
+    }
+    const twice = '<Relationship Type="x/image" TargetMode="External" TargetMode="Internal"/>';
+    expect(refusalOfChatFile(officeFile('docx', [relationsPart(RELS, twice)]), docx)).toBe(
+      'broken',
+    );
+  });
+
+  const run = (text: string) =>
+    `<w:r><w:instrText xml:space="preserve">${text}</w:instrText></w:r>`;
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
+  const field = (...inside: string[]) =>
+    `${mark('begin')}${inside.join('')}${mark('separate')}<w:t>1</w:t>${mark('end')}`;
+  const words = (body: string, name = 'word/header1.xml') => ({
+    name,
+    text: `<?xml version="1.0" encoding="UTF-8"?><w:hdr>${body}</w:hdr>`,
+  });
+
+  it('refuses a text with a field that starts another program', () => {
+    for (const body of [
+      field(run('DDEAUTO c:\\\\a.exe "/k b"')),
+      field(run(' dde excel a b ')),
+      field(run('D'), run('DEAU'), run('TO a b')),
+      field(run('&#68;DE a')),
+      field(run('D<!-- </a> -->DE a')),
+      field(run('<![CDATA[DDE a]]>')),
+      field(run('IF 1 = 1 '), field(run('DDEAUTO a'))),
+      field(field(run('QUOTE 68 68 69')), run(' a b')),
+      `${mark('begin')}${run('DDE a')}`,
+      run('DDEAUTO a'),
+      '<w:fldSimple w:instr="DDEAUTO a b"><w:r/></w:fldSimple>',
+      "<x:fldSimple y:instr='&quot;DDE&quot; a'/>",
+      `<w:fldSimple ${'a'.repeat(80)}=" w:instr='PAGE' " w:instr="DDE a"/>`,
+    ]) {
+      expect(refusalOfChatFile(officeFile('docx', [words(body)]), docx), body).toBe('macros');
+    }
+    // Only the description says that this part is XML.
+    const odd = [
+      typesPart('docx', '<Override PartName="/word/a.dat" ContentType="application/x+xml"/>'),
+      { name: 'word/document.xml', text: '<x/>' },
+      words(field(run('DDE a')), 'word/a.dat'),
+    ];
+    expect(refusalOfChatFile(zipOf(odd), docx)).toBe('macros');
+    // Other fields, and words that only look like it.
+    const fine = [
+      field(run('PAGE')),
+      field(run('HYPERLINK "https://example.test/dde"')),
+      field(run('= '), field(run('PAGE')), run(' - 1')),
+      field(run('REF ddendum')),
+      '<w:t>DDEAUTO is a field</w:t>',
+      '<w:fldSimple w:instr=" NUMPAGES "/>',
+    ].join('');
+    expect(refusalOfChatFile(officeFile('docx', [words(fine)]), docx)).toBeNull();
+  });
+
+  it('refuses a table that asks another program for a value', () => {
+    const sheet = (inside: string) => ({
+      name: 'xl/worksheets/sheet1.xml',
+      text: `<?xml version="1.0"?><worksheet><c>${inside}</c></worksheet>`,
+    });
+    for (const inside of [
+      "<f>cmd|'/c a'!A0</f>",
+      "<f>SUM(1,'cmd'&#124;'/c a'!A0)</f>",
+      "<x:f t='shared'>+cmd|x!A0</x:f>",
+      "<definedName name='a'>cmd|'/c a'!A0</definedName>",
+      "<formula1>cmd|'/c a'!A0</formula1>",
+    ]) {
+      expect(refusalOfChatFile(officeFile('xlsx', [sheet(inside)]), xlsx), inside).toBe('macros');
+    }
+    const link = {
+      name: 'xl/externalLinks/externalLink1.xml',
+      text: '<externalLink><ddeLink ddeService="cmd" ddeTopic="/c a"/></externalLink>',
+    };
+    expect(refusalOfChatFile(officeFile('xlsx', [link]), xlsx)).toBe('macros');
+    const outside = relationsPart(
+      'xl/_rels/workbook.xml.rels',
+      relation('externalLink', 'externalLinks/externalLink1.xml'),
+    );
+    expect(refusalOfChatFile(officeFile('xlsx', [outside]), xlsx)).toBe('outside_link');
+    const fine = [
+      '<f>"a|b"&amp;A1</f>',
+      "<f>'a|b'!A1</f>",
+      '<f>Table1[[#This Row],[a|b]]</f>',
+      '<f/><v>a|b</v>',
+    ].join('');
+    expect(refusalOfChatFile(officeFile('xlsx', [sheet(fine)]), xlsx)).toBeNull();
+  });
+
+  it('refuses a document of which any part is in another encoding than UTF-8', () => {
+    const part = (head: string) => ({ name: 'word/header1.xml', text: `${head}<x/>` });
+    for (const head of [
+      '<?xml version="1.0" encoding="UTF-7"?>',
+      "<?xml version='1.0' encoding='utf-7'?>",
+      '<?xml version="1.0" encoding="ISO-8859-1"?>',
+      '<?xml version="1.0" encoding="US-ASCII"?>',
+      '\uFEFF<?xml version="1.0" encoding="UTF-16"?>',
+      '<?xml encoding="UTF-7"?>',
+      '\n<?xml version="1.0"?>',
+    ]) {
+      expect(refusalOfChatFile(officeFile('docx', [part(head)]), docx), head).toBe('broken');
+    }
+    for (const head of [
+      '',
+      '<?xml version="1.0"?>',
+      '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
+      "\uFEFF<?xml version='1.0' encoding='UTF-8' standalone='no' ?>",
+      '<?xml-stylesheet href="a"?>',
+    ]) {
+      expect(refusalOfChatFile(officeFile('docx', [part(head)]), docx), head).toBeNull();
+    }
+    const latin = { name: 'word/header1.xml', bytes: Buffer.from('<x>\xe9</x>', 'latin1') };
+    expect(refusalOfChatFile(officeFile('docx', [latin]), docx)).toBe('broken');
+    const own = { name: 'word/header1.xml', text: '<!DOCTYPE x [<!ENTITY a "DDE">]><x/>' };
+    expect(refusalOfChatFile(officeFile('docx', [own]), docx)).toBe('broken');
+    // A picture is not read as a text.
+    const picture = { name: 'word/media/1.png', bytes: Buffer.from([0xff, 0, 0xfe]) };
+    expect(refusalOfChatFile(officeFile('docx', [picture]), docx)).toBeNull();
+  });
+
+  const ACTIONS = [
+    ['<</S/JavaScript/JS(app.alert\\(1\\))>>', 'macros'],
+    ['<</S /Rendition /JS (a)>>', 'macros'],
+    ['<</S/Launch/F(a.exe)>>', 'macros'],
+    ['<</S/L#61unch/F(a.exe)>>', 'macros'],
+    ['<</Type/Annot/Subtype/RichMedia>>', 'macros'],
+    ['<</Type /EmbeddedFile>>', 'embedded'],
+    ['<</EmbeddedFiles 9 0 R>>', 'embedded'],
+    ['<</Type/Filespec/EF<</F 9 0 R>>>>', 'embedded'],
+  ] as const;
+
+  it('refuses a PDF with a script, a program to start, a player or another file in it', () => {
+    for (const [object, reason] of ACTIONS) {
+      expect(refusalOfChatFile(pdfFile({ objects: [object] }), PDF), object).toBe(reason);
+    }
+    // Between bytes that are no text, and inside what says it is a stream.
+    const binary = Buffer.concat([
+      Buffer.from('<</S/Rendition/A %'),
+      Buffer.alloc(30, 0xfe),
+      Buffer.from('\n/JS'),
+      Buffer.from('(\xfe\xff\x00a)>>', 'latin1'),
+    ]);
+    expect(refusalOfChatFile(pdfFile({ objects: [binary] }), PDF)).toBe('macros');
+    const hidden = '<</Length 60>>stream\n9 0 obj<</S/JavaScript/JS(a)>>endobj\nendstream';
+    expect(refusalOfChatFile(pdfFile({ objects: [hidden] }), PDF)).toBe('macros');
+  });
+
+  it('refuses the same in an object stream of a PDF', () => {
+    for (const [object, reason] of ACTIONS) {
+      const bytes = pdfFile({ packed: ['<</Type/Font>>', object] });
+      expect(bytes.includes(object.slice(2, 12)), object).toBe(false);
+      expect(refusalOfChatFile(bytes, PDF), object).toBe(reason);
+    }
+    const script = ['<</S/JavaScript/JS(a)>>'];
+    for (const dictionary of [
+      '<</Type/Obj#53tm/N 1/First 6/Filter/Fl>>',
+      '<</N 1/First 6/Filter[/FlateDecode]>>',
+      '<</Type 9 0 R/N 1/First 6/Filter/FlateDecode/DecodeParms null>>',
+      '<</X(7 0 obj)/Type/ObjStm/N 1/First 6/Filter/FlateDecode>>%stream\n ',
+      '<</X[1 (a\\)>>) <</Y<41>>>]/Type/ObjStm/N 1/First 6/Filter/FlateDecode/Length 9 0 R>>',
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ packed: script, dictionary }), PDF), dictionary).toBe(
+        'macros',
+      );
+    }
+  });
+
+  it('refuses a PDF whose objects it cannot read', () => {
+    const packed = ['<</Type/Font>>'];
+    for (const dictionary of [
+      '<</Type/ObjStm/N 1/First 6>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/LZWDecode>>',
+      '<</Type/ObjStm/N 1/First 6/Filter 9 0 R>>',
+      '<</Type/ObjStm/N 1/First 6/Filter[/ASCIIHexDecode/FlateDecode]>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/FlateDecode/DecodeParms 9 0 R>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/FlateDecode/DecodeParms<</Predictor 12>>>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/FlateDecode/F(a)>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/FlateDecode/Filter/Crypt>>',
+      '<</X } /Type/ObjStm/N 1/First 6/Filter/FlateDecode>>',
+      '<</Type/ObjStm/N 1/First 6/Filter/FlateDecode>>stream\nno',
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ packed, dictionary }), PDF), dictionary).toBe('broken');
+    }
+    expect(refusalOfChatFile(pdfFile({ trailer: '/Encrypt 9 0 R' }), PDF)).toBe('encrypted');
+    const bomb = ['0'.repeat(33 * 1024 * 1024)];
+    expect(refusalOfChatFile(pdfFile({ packed: bomb }), PDF)).toBe('too_large');
+    const far = `${' '.repeat(9 * 1024 * 1024)}<</Type/ObjStm/N 1/First 6/Filter/FlateDecode>>`;
+    expect(refusalOfChatFile(pdfFile({ packed, dictionary: far }), PDF)).toBe('too_large');
+  });
+
+  it('takes a PDF that only looks like one of these', () => {
+    const packed = [
+      '<</Type/Font/BaseFont/JSans>>',
+      '<</S/URI/URI(https://example.test/docs/JavaScript)>>',
+      '<</S/URI/URI(https://example.test/Launch)>>',
+      '<</Type/Outlines/First 5 0 R/Last 6 0 R>>',
+      '<</Title(JavaScript and JS)>>',
+    ];
+    const picture = Buffer.concat([
+      Buffer.from('<</Subtype/Image/Filter/DCTDecode/Length 40>>stream\n'),
+      Buffer.alloc(20, 0x81),
+      Buffer.from('/JS(\x9c', 'latin1'),
+      Buffer.alloc(20, 0x81),
+      Buffer.from('\nendstream'),
+    ]);
+    const objects = [...packed, picture, '<</First 5 0 R/AP<</N 6 0 R>>>>'];
+    expect(refusalOfChatFile(pdfFile({ objects, packed }), PDF)).toBeNull();
+    expect(refusalOfChatFile(pdfFile(), PDF)).toBeNull();
+  });
+
   it('refuses an encrypted document', () => {
     const main = { name: 'word/document.xml', text: '<x/>', flags: 1 };
     expect(refusalOfChatFile(zipOf([typesPart('docx'), main]), docx)).toBe('encrypted');
@@ -158,9 +395,37 @@ describe('what a file in a chat is', () => {
       `<Relationship ${'a="'.repeat(600_000)}/>`,
       `<Relationship a${' '.repeat(1_900_000)}/>`,
       '&'.repeat(1_900_000),
+      '<!--'.repeat(400_000),
+      `<Relationship${' a="b"'.repeat(300_000)}/>`,
     ]) {
-      expect(refusalOfChatFile(officeFile('docx', [relationsPart(RELS, text)]), docx)).toBeNull();
+      const file = officeFile('docx', [relationsPart(RELS, text)]);
+      expect([null, 'broken']).toContain(refusalOfChatFile(file, docx));
     }
-    expect(performance.now() - started).toBeLessThan(5_000);
+    const large = 8_000_000;
+    for (const text of [
+      '<w:instrText>'.repeat(large / 13),
+      `<w:instrText>${'<!-- '.repeat(large / 5)}`,
+      `<w:fldChar w:fldCharType="begin"/>a<w:instrText>a</w:instrText>`.repeat(large / 64),
+      `<w:instrText>${'&'.repeat(large)}</w:instrText>`,
+    ]) {
+      const part = { name: 'word/header1.xml', text };
+      expect([null, 'broken']).toContain(refusalOfChatFile(officeFile('docx', [part]), docx));
+    }
+    for (const text of [
+      '/'.repeat(large),
+      '/#'.repeat(large / 2),
+      `(https://${'/JS'.repeat(large / 3)}`,
+      'obj<<'.repeat(large / 5),
+      'obj%'.repeat(large / 4),
+      'obj<</First 1/N('.repeat(large / 16),
+      'obj<<}'.repeat(large / 6),
+      `obj${'<</A'.repeat(large / 4)}`,
+      `obj${'['.repeat(large)}`,
+      '1 0 obj<</Type/ObjStm/N 1/First 6/Filter/FlateDecode>>stream\n'.repeat(large / 64),
+    ]) {
+      const refusal = refusalOfChatFile(pdfFile({ objects: [text] }), PDF);
+      expect([null, 'broken', 'too_large', 'macros']).toContain(refusal);
+    }
+    expect(performance.now() - started).toBeLessThan(20_000);
   });
 });

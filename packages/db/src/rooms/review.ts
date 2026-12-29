@@ -1,4 +1,8 @@
-import { DISCUSSION_MEMBER_LIMIT, GROUP_MEMBER_LIMIT } from '@citizenrun/shared';
+import {
+  DISCUSSION_MEMBER_LIMIT,
+  GROUP_MEMBER_LIMIT,
+  REPORTED_OBJECT_KEEP_DAYS,
+} from '@citizenrun/shared';
 import type { ReportReason, RoomReportContext } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -106,14 +110,20 @@ export async function findRooms(
       );
 }
 
-/** Whether a report, a held message or a legal hold leads to this room. */
-async function isLedTo(tx: Tx, roomId: string): Promise<boolean> {
+/**
+ * Whether a report, a held message or a legal hold leads to this room. A report does while it is open,
+ * and for as long after its decision as what it is about is kept.
+ */
+async function isLedTo(tx: Tx, roomId: string, now: Date): Promise<boolean> {
+  const counts = sql`(p.status = 'open'
+    or p.decided_at > ${at(now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS}))`;
   // index: reports_target, room_messages_held, legal_holds_target, room_messages_pkey
   const [row] = await tx.execute<{ led: boolean }>(
     sql`select exists (select 1 from reports p
-                       where p.target_type = 'room' and p.target_id = ${roomId}::uuid)
+                       where p.target_type = 'room' and p.target_id = ${roomId}::uuid and ${counts})
             or exists (select 1 from reports p join room_messages m on m.id = p.target_id
-                       where p.target_type = 'room_message' and m.room_id = ${roomId}::uuid)
+                       where p.target_type = 'room_message' and m.room_id = ${roomId}::uuid
+                         and ${counts})
             or exists (select 1 from room_messages m
                        where m.room_id = ${roomId}::uuid and m.status = 'held'
                          and m.deleted_at is null)
@@ -131,14 +141,14 @@ async function isLedTo(tx: Tx, roomId: string): Promise<boolean> {
 /** One room as a reviewer sees it. A discussion never lists its members, only how many there are. */
 export async function roomForReview(
   tx: Tx,
-  admin: Pick<AdminCall, 'adminId'>,
+  admin: Pick<AdminCall, 'adminId' | 'now'>,
   roomId: string,
 ): Promise<RoomForReview | null> {
   const [room] = await readRooms(tx, [roomId]);
   if (room === undefined) {
     return null;
   }
-  if (room.kind === 'discussion' || !(await isLedTo(tx, roomId))) {
+  if (room.kind === 'discussion' || !(await isLedTo(tx, roomId, admin.now))) {
     return { ...room, group: null };
   }
   const name = (await readRoomNames(tx, [roomId])).get(room.id) ?? '';
@@ -216,12 +226,16 @@ async function lockMessage(tx: Tx, messageId: string): Promise<MessageState | nu
     return null;
   }
   await lockRoom(tx, where.roomId);
-  // index: room_messages_pkey, chat_attachments_room_message_id_key
+  // index: room_messages_pkey, chat_attachments_room_message_id_key, legal_holds_target
   const [row] = await tx.execute<MessageState>(
     sql`select m.room_id as "roomId", m.status, m.removed_by as "removedBy",
                m.purged_at is null and m.sender_id is not null and not exists (
                  select 1 from chat_attachments a
-                 where a.room_message_id = m.id and a.object_deleted_at is not null) as whole,
+                 where a.room_message_id = m.id and a.object_deleted_at is not null)
+               and not exists (
+                 select 1 from legal_holds h
+                 where h.status = 'active' and h.target_type = 'room_message'
+                   and h.target_id = m.id) as whole,
                m.sent_revision is not null as "wasShown", m.reply_to_id is not null as "isReply"
         from room_messages m where m.id = ${messageId}::uuid`,
     'objects',
@@ -229,13 +243,47 @@ async function lockMessage(tx: Tx, messageId: string): Promise<MessageState | nu
   return row ?? null;
 }
 
-/** Shows a held message to the room at the place it was sent, and settles why it was held. */
+/**
+ * The open reports on a message, dismissed: whoever made one hears what they hear of any report that
+ * is dismissed, and only a report made after this counts again. One that is being decided just now is
+ * left to that decision.
+ */
+async function dismissReports(tx: Tx, admin: AdminCall, messageId: string): Promise<string[]> {
+  // index: reports_target
+  const dismissed = await tx.execute<{ id: string }>(
+    sql`update reports
+        set status = 'dismissed', decided_by = ${admin.adminId}::uuid, decided_at = ${at(admin.now)},
+            reporter_addr_hash = null
+        where id in (
+          select id from reports
+          where target_type = 'room_message' and target_id = ${messageId}::uuid and status = 'open'
+          for update skip locked)
+        returning id`,
+    'objects',
+  );
+  const ids = dismissed.map(({ id }) => id).sort();
+  for (const reportId of ids) {
+    await admin.enqueue('notify.event', { event: 'report_decided', reportId }, { tx });
+  }
+  return ids;
+}
+
+/**
+ * Shows a held message to the room at the place it was sent, and settles why it was held: its flags,
+ * and the reports on it.
+ */
 export async function releaseRoomMessage(
   tx: Tx,
   admin: AdminCall,
   messageId: string,
 ): Promise<'released' | 'not_held' | 'not_found'> {
   const { adminId, now, enqueue } = admin;
+  // The reports before the room, as a decision on one of them takes them. index: reports_target
+  await tx.execute<never>(
+    sql`select 1 from reports
+        where target_type = 'room_message' and target_id = ${messageId}::uuid and status = 'open'
+        order by id for update`,
+  );
   const message = await lockMessage(tx, messageId);
   if (message === null) {
     return 'not_found';
@@ -264,10 +312,11 @@ export async function releaseRoomMessage(
         from room_messages m
         where m.id = ${messageId}::uuid and me.room_id = m.room_id and me.user_id = m.sender_id`,
   );
+  const reportIds = await dismissReports(tx, admin, messageId);
   await insertAdminAction(tx, {
     adminId,
     action: 'room_message.release',
-    target: { type: 'room_message', id: messageId, room_id: roomId },
+    target: { type: 'room_message', id: messageId, room_id: roomId, report_ids: reportIds },
   });
   if (!message.wasShown && message.isReply) {
     await enqueue('notify.event', { event: 'room_reply', messageId }, { tx });
@@ -337,7 +386,7 @@ export async function bringBackRoomMessage(
 
 /**
  * Undoes a removal by the platform. `taken_back`: its author or an admin of the group took it away as
- * well, and that stands. `gone`: its text or its file is deleted.
+ * well, and that stands. `gone`: its text or its file is deleted, or a legal hold took it.
  */
 export async function restoreRoomMessage(
   tx: Tx,

@@ -1,4 +1,4 @@
-import { crc32, deflateRawSync } from 'node:zlib';
+import { crc32, deflateRawSync, deflateSync } from 'node:zlib';
 
 // Documents for the tests of files in chats, made here part by part.
 
@@ -94,4 +94,50 @@ export function officeFile(kind: keyof typeof MAIN, more: readonly ZipPart[] = [
     { name: MAIN[kind].part, text: '<?xml version="1.0"?><main>Meeting notes</main>' },
     ...more,
   ]);
+}
+
+/**
+ * A small PDF. Of `packed` each is the text of one object in an object stream, whose dictionary is
+ * `dictionary` where a test writes its own.
+ */
+export function pdfFile(
+  options: {
+    objects?: readonly (string | Buffer)[];
+    packed?: readonly string[];
+    dictionary?: string;
+    trailer?: string;
+  } = {},
+): Buffer {
+  const { objects = [], packed = [], trailer = '' } = options;
+  const parts: Buffer[] = [Buffer.from('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n', 'latin1')];
+  const all: (string | Buffer)[] = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[]/Count 0>>',
+  ];
+  all.push(...objects);
+  if (packed.length > 0) {
+    let at = 0;
+    const places = packed.map((text, n) => {
+      const place = `${String(n + 100)} ${String(at)}`;
+      at += text.length + 1;
+      return place;
+    });
+    const head = `${places.join(' ')} `;
+    const data = deflateSync(Buffer.from(`${head}${packed.join(' ')}`, 'latin1'));
+    const dictionary =
+      options.dictionary ??
+      `<</Type/ObjStm/N ${String(packed.length)}/First ${String(head.length)}/Filter/FlateDecode/Length ${String(data.length)}>>`;
+    all.push(
+      Buffer.concat([Buffer.from(`${dictionary}stream\r\n`), data, Buffer.from('\nendstream')]),
+    );
+  }
+  for (const [n, object] of all.entries()) {
+    parts.push(
+      Buffer.from(`${String(n + 1)} 0 obj\n`),
+      typeof object === 'string' ? Buffer.from(object, 'latin1') : object,
+      Buffer.from('\nendobj\n'),
+    );
+  }
+  parts.push(Buffer.from(`trailer\n<</Root 1 0 R${trailer}>>\n%%EOF\n`));
+  return Buffer.concat(parts);
 }

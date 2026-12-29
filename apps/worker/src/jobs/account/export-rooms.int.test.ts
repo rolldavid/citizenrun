@@ -1,7 +1,7 @@
-import { chatAttachments, rooms } from '@citizenrun/db';
+import { chatAttachments, readRoomsOfUser, roomMembers, rooms } from '@citizenrun/db';
 import { getTestDb, insertRoom, insertRoomMessageRow, insertUser } from '@citizenrun/db/testing';
 import { ExportRoomMessagesSchema, newId } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { roomMessagesOf } from './export-rooms.ts';
 
@@ -73,6 +73,43 @@ describe('what a person wrote in rooms', () => {
     for (const absent of [other, theirs.id, theirs.body, 'Taken back', 'chats/']) {
       expect(text).not.toContain(absent);
     }
+  });
+
+  it('gives a private group no name once the person is out of it', async () => {
+    const [mine, other] = [await user(), await user()];
+    const group = await insertRoom(db(), {
+      kind: 'group',
+      name: 'Name they knew',
+      members: [other, mine],
+    });
+    const discussion = await insertRoom(db(), { members: [mine] });
+    for (const { id } of [group, discussion]) {
+      await insertRoomMessageRow(db(), { roomId: id, senderId: mine, body: 'My words' });
+      await db()
+        .update(roomMembers)
+        .set({ status: 'removed', endedAt: NOW })
+        .where(and(eq(roomMembers.roomId, id), eq(roomMembers.userId, mine)));
+    }
+    await db().update(rooms).set({ name: 'Name of later' }).where(eq(rooms.id, group.id));
+
+    const listed = await readRoomsOfUser(db(), mine, NOW);
+    const written = await roomMessagesOf(db(), mine, NOW);
+
+    // A discussion bears the name of a public record, which anybody may know.
+    for (const found of [listed, written.map(({ room }) => room)]) {
+      expect(found).toHaveLength(2);
+      expect(found).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ kind: 'group', title: null }),
+          expect.objectContaining({ kind: 'discussion', title: expect.any(String) as string }),
+        ]),
+      );
+    }
+    const text = JSON.stringify([listed, written]);
+    expect(text).not.toContain('Name they knew');
+    expect(text).not.toContain('Name of later');
+    // Who is still in it reads it.
+    expect((await readRoomsOfUser(db(), other, NOW))[0]?.title).toBe('Name of later');
   });
 
   it('names no room that was taken down', async () => {

@@ -28,12 +28,13 @@ import { sha256Of } from './photo.ts';
 import { MediaRefused } from './post-steps.ts';
 import {
   openPostVideo,
-  screenPostVideo,
+  readVideoFrames,
+  screenVideoFrames,
   videoDigest,
   withPostVideo,
   writePostVideo,
 } from './post-video-steps.ts';
-import type { VideoJobOptions } from './post-video-steps.ts';
+import type { OpenedVideo, VideoJobOptions } from './post-video-steps.ts';
 
 // J-media.process for the photo, video or file of a chat message, in a room or between two people. The
 // message is shown once its attachment may be, or it is refused; nobody but its author hears of a
@@ -337,6 +338,28 @@ async function screenFile(
   };
 }
 
+/** The frames of a video compared with known material, beside its poster. */
+const KNOWN_MATERIAL_FRAMES = 10;
+
+/** Whether the poster, or one of some frames spread evenly over a video, is known material (D-280). */
+async function isKnownVideo(
+  ctx: JobContext,
+  opened: OpenedVideo,
+  frames: readonly Uint8Array[],
+): Promise<boolean> {
+  const count = Math.min(frames.length, KNOWN_MATERIAL_FRAMES);
+  const some = Array.from(
+    { length: count },
+    (_, index) => frames[Math.floor((index * frames.length) / count)],
+  );
+  for (const image of [opened.large.bytes, ...some]) {
+    if (image !== undefined && (await ctx.knownMaterial(image)) === 'match') {
+      return true;
+    }
+  }
+  return false;
+}
+
 async function screenVideo(
   ctx: JobContext,
   target: AttachmentTarget,
@@ -355,7 +378,11 @@ async function screenVideo(
         return 'blocked';
       }
       // Nothing sent in a chat waits for an admin: what does not pass is refused.
-      const screened = await screenPostVideo(ctx, opened, options.transcodeTimeoutMs);
+      const frames = await readVideoFrames(ctx, opened, options.transcodeTimeoutMs);
+      if (await isKnownVideo(ctx, opened, frames)) {
+        return 'known';
+      }
+      const screened = await screenVideoFrames(ctx, opened, frames);
       if (screened.band !== 'pass') {
         return 'blocked';
       }
