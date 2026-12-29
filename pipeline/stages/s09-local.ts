@@ -7278,7 +7278,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         const disputedKeptKeys: string[] = [];
         const droppedRows: BOfficeholder[] = [];
         for (const row of currentRows) {
-          const nk = keyOf(row.person_key);
+          const nk = keyOf(office, row.person_key);
           if (nk !== null && iaTownshipResolution.keptNames.has(nk)) {
             keptKeys.add(row.source_key);
             if (!iaTownshipResolution.corroboratedNames.has(nk)) {

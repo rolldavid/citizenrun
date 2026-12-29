@@ -763,16 +763,26 @@ describe('sc-ec-winners', () => {
       true,
     );
 
-    // After November 2027, 2023 Spartanburg winners expire while 2025 winners remain.
-    const afterNov2027 = parseScEcWinners(
+    // Within the 1-year reader floor after November 2027, 2023 winners remain for stage 9 to hold;
+    // once more than one year past Nov 2027 they drop while 2025 winners remain.
+    const withinFloor = parseScEcWinners(
       [
         { election: e2025, html: html2025 },
         { election: e2023, html: html2023 },
       ],
       '2027-12-01',
     );
-    expect((afterNov2027?.rows ?? []).some((r) => r.asOf === '2023-11-07')).toBe(false);
-    expect((afterNov2027?.rows ?? []).every((r) => r.asOf === '2025-11-04')).toBe(true);
+    expect((withinFloor?.rows ?? []).some((r) => r.asOf === '2023-11-07')).toBe(true);
+
+    const beyondFloor = parseScEcWinners(
+      [
+        { election: e2025, html: html2025 },
+        { election: e2023, html: html2023 },
+      ],
+      '2028-12-01',
+    );
+    expect((beyondFloor?.rows ?? []).some((r) => r.asOf === '2023-11-07')).toBe(false);
+    expect((beyondFloor?.rows ?? []).every((r) => r.asOf === '2025-11-04')).toBe(true);
   });
 
   it('holds back the older cycle when an at-large board has more combined winners than seats', () => {

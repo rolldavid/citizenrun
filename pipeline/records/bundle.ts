@@ -226,6 +226,10 @@ export function filterUnknownPeople(input: {
   readonly service: ServiceRows;
   readonly executiveParts: readonly ExecutivePart[];
   readonly knownPeople: ReadonlySet<string>;
+  readonly omittedUnknown?: {
+    readonly member_votes?: readonly unknown[];
+    readonly record_body_members?: readonly unknown[];
+  };
 }): UnknownPeopleFilterResult {
   const referencedPeople = new Set<string>();
   const unknownPeople = new Set<string>();
@@ -250,6 +254,12 @@ export function filterUnknownPeople(input: {
   inspect('measure_sponsors', input.rows.measure_sponsors);
   inspect('member_votes', input.rows.member_votes);
   inspect('record_body_members', input.rows.record_body_members);
+  if (input.omittedUnknown?.member_votes !== undefined) {
+    inspect('member_votes', input.omittedUnknown.member_votes);
+  }
+  if (input.omittedUnknown?.record_body_members !== undefined) {
+    inspect('record_body_members', input.omittedUnknown.record_body_members);
+  }
   inspect('position_claims', input.rows.position_claims);
   inspect('person_quotes', input.rows.person_quotes);
   inspect('person_documents', input.documents);
@@ -966,6 +976,10 @@ type Assembled = {
   rows: FinalRows;
   families: Map<string, BIssueFamily>;
   labelState: ReturnType<typeof publishedLabelStates>;
+  omittedUnknown: {
+    readonly member_votes: readonly unknown[];
+    readonly record_body_members: readonly unknown[];
+  };
   reports: Record<string, unknown>;
 };
 
@@ -1106,6 +1120,12 @@ async function assemble(
     },
     families,
     labelState,
+    omittedUnknown: {
+      member_votes: applied.memberVotes.filter((vote) => !loaded.people.known.has(vote.person_key)),
+      record_body_members: adjustedMembers.filter(
+        (member) => !loaded.people.known.has(member.person_key),
+      ),
+    },
     reports: {
       'dispute-rate.json': disputeRate({ labels: applied.labels, upheldByIssue }),
       'asymmetry.json': { as_of: ctx.today, bodies: asymmetry },
@@ -1250,6 +1270,7 @@ export async function runRecordsBundle(
     service: rawService,
     executiveParts: executive.parts,
     knownPeople: loaded.people.known,
+    omittedUnknown: assembled.omittedUnknown,
   });
   const rows = unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.rows : assembled.rows;
   const documentRows =

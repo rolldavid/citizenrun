@@ -25,6 +25,7 @@ import {
   directoryRow,
   failureOf,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -457,7 +458,7 @@ export function parseScEcWinners(
         const termEnd = parsedSchool.isUnexpired
           ? null
           : `${String(election.year + 4)}-${election.date.slice(5, 7)}`;
-        if (termEnd !== null && termEnd < today.slice(0, 7)) continue;
+        if (isTermEndBeyondReaderFloor(termEnd, today)) continue;
 
         const holder = holderName(nameRaw);
         if (!holder?.first || !holder.last) {

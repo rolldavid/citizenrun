@@ -33,6 +33,7 @@ import {
   directoryRow,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -676,7 +677,7 @@ export function parseIlCookClerkOfficialsWithStats(
 
     const nextVoteYear = election.year + term;
     const termEnd = cookTermEndDate(classified.category, nextVoteYear, classified.officeTitle);
-    if (termEnd <= options.readOn) {
+    if (isTermEndBeyondReaderFloor(termEnd, options.readOn)) {
       skippedExpiredTerm += 1;
       continue;
     }

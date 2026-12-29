@@ -183,33 +183,33 @@ describe('Suburban Cook County Clerk elected-officials JSON feed reader', () => 
     expect(parsed.stats.totalInputRows).toBe(98);
     expect(parsed.stats.skippedVillageLibraryTrustees).toBe(4);
     expect(parsed.stats.skippedTownshipLibraryTrustees).toBe(2);
-    expect(parsed.stats.skippedExpiredTerm).toBe(7);
+    expect(parsed.stats.skippedExpiredTerm).toBe(6);
     expect(parsed.stats.skippedOutOfScope).toBe(4);
     expect(parsed.stats.droppedContact).toBe(0);
-    expect(parsed.stats.emitted).toBe(81);
+    expect(parsed.stats.emitted).toBe(82);
     expect(parsed.stats.byCategory).toEqual({
       municipal: 19,
       township: 8,
       park: 14,
       library: 21,
       fire: 5,
-      school: 14,
+      school: 15,
     });
 
-    // Every emitted row has an exact future ISO termEnd, no fabricated termStart, and zero PII.
+    // Every emitted row has an exact ISO termEnd within the 1-year reader floor, no fabricated termStart, and zero PII.
     expect(parsed.rows.every((r) => r.termStart === null)).toBe(true);
-    expect(parsed.rows.every((r) => r.termEnd !== null && r.termEnd > '2026-12-27')).toBe(true);
+    expect(parsed.rows.every((r) => r.termEnd !== null && r.termEnd > '2025-12-27')).toBe(true);
     expect(parsed.rows.every((r) => r.electionYears.length === 1)).toBe(true);
     expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
     expect(parsed.rows.some((r) => (r.officeTitle ?? '').toLowerCase() === 'library trustee')).toBe(
       false,
     );
 
-    // Oak Park SD 97 had 8 raw rows including 1 expired Secretary (2025 + 1 = 2026); 7 remain.
+    // Oak Park SD 97 had 8 raw rows including 1 Secretary whose term ended in 2026 (within the 1-year floor for stage 9).
     const oakParkSchools = parsed.rows.filter(
       (r) => r.unit.kind === 'school_district' && r.unit.name === 'Oak Park School District 97',
     );
-    expect(oakParkSchools).toHaveLength(7);
+    expect(oakParkSchools).toHaveLength(8);
 
     // Barrington Hills Park District had 5 raw rows including 1 expired Commissioner; 4 remain.
     const bhPark = parsed.rows.filter(

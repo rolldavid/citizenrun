@@ -566,6 +566,10 @@ describe('ia county clarity-enr extension councils and hospital trustees', () =>
     // writes all five certified 2026 winners without double-counting the sourced row.
     const greeneDerived = withSourced.officeholders.filter((h) => h.office_key === greeneExt);
     expect(greeneDerived).toHaveLength(5);
-    expect(withSourced.superseded.has(sourcedHolder.source_key)).toBe(true);
+    expect(
+      greeneDerived.every((h) =>
+        h.field_meta['since']?.derived?.inputs.includes(sourcedHolder.source_key),
+      ),
+    ).toBe(true);
   });
 });
