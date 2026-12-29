@@ -49,6 +49,8 @@ function makeNyResult(overrides: Partial<BResult>): BResult {
     source_url:
       'https://elections.dutchessny.gov/wp-content/uploads/2025/11/GE25-Official-Summary-Results.pdf',
     checked_at: '2026-12-20T00:00:00.000Z',
+    takes_office_on: null,
+    takes_office_basis: null,
     ...overrides,
   };
 }
