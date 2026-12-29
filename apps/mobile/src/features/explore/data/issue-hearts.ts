@@ -2,14 +2,16 @@
 // pressed is laid over the account's own list, one request is on its way at a time, and each one names
 // only the issues that changed, so every other like and every star stays as the server has it. The
 // store holds ids in memory for the person who pressed, and nothing of it is written down or logged.
-import type { Me } from '@citizenrun/shared';
+import type { IssuePicks, Me } from '@citizenrun/shared';
 import { changeIssues } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
 import { meQueryKey, readMeFromCache } from '@/features/system';
+import { onIssuesSaved } from '@/lib/issues-saved';
 import { getSessionPresence } from '@/lib/session-state';
 import { attempt } from '@/lib/view-models/query';
+import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
 export type IssueHearts = {
@@ -20,6 +22,9 @@ export type IssueHearts = {
   /** The issues whose last press could not be saved, with what was asked for. */
   failed: ReadonlyMap<string, boolean>;
 };
+
+/** How long the server may take to save a press. */
+export const HEART_SAVE_LIMIT_MS = 10_000;
 
 const NONE: ReadonlyMap<string, boolean> = new Map();
 const EMPTY: IssueHearts = { viewerId: null, wishes: NONE, failed: NONE };
@@ -48,6 +53,37 @@ export function useIssueHearts(): IssueHearts {
   return useSyncExternalStore(subscribe, current, current);
 }
 
+// An issue saved in the settings has the state the person gave it there: an older press of it that failed is
+// not asked for again.
+onIssuesSaved((viewerId, issueIds) => {
+  if (hearts.viewerId !== viewerId || !issueIds.some((id) => hearts.failed.has(id))) return;
+  put({
+    ...hearts,
+    failed: new Map([...hearts.failed].filter(([id]) => !issueIds.includes(id))),
+  });
+});
+
+/** Saves the changes; one that takes too long is given up. */
+async function save(
+  sent: ReadonlyMap<string, boolean>,
+): Promise<{ outcome: Outcome<IssuePicks>; tookTooLong: boolean }> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => {
+    stop.abort();
+  }, HEART_SAVE_LIMIT_MS);
+  try {
+    const outcome = await attempt(() =>
+      changeIssues(
+        { changes: [...sent].map(([issueId, liked]) => ({ issueId, liked })) },
+        { signal: stop.signal },
+      ),
+    );
+    return { outcome, tookTooLong: !outcome.ok && stop.signal.aborted };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Whether the person who pressed is still the one who is signed in. */
 function isStillHere(client: QueryClient, viewerId: string): boolean {
   return getSessionPresence() === 'present' && readMeFromCache(client)?.id === viewerId;
@@ -73,9 +109,7 @@ async function send(viewerId: string): Promise<void> {
         break;
       }
       const sent = hearts.wishes;
-      const outcome = await attempt(() =>
-        changeIssues({ changes: [...sent].map(([issueId, liked]) => ({ issueId, liked })) }),
-      );
+      const { outcome, tookTooLong } = await save(sent);
       if (hearts.viewerId !== viewerId) break;
       if (!isStillHere(client, viewerId)) {
         put(EMPTY);
@@ -88,6 +122,13 @@ async function send(viewerId: string): Promise<void> {
         client.setQueryData<Me>(meQueryKey(), (cached) =>
           cached?.id === viewerId ? { ...cached, issues } : cached,
         );
+      }
+      if (tookTooLong) {
+        // What was pressed while it was waited for goes back with it and is said as well. The server may
+        // have saved it all the same, so the account is read again.
+        put({ ...hearts, wishes: NONE, failed: new Map([...hearts.failed, ...hearts.wishes]) });
+        void client.invalidateQueries({ queryKey: meQueryKey() });
+        break;
       }
       // An issue pressed again meanwhile keeps its newer wish, which the next request sends.
       put({
@@ -137,6 +178,16 @@ export function likedWith(
     else liked.delete(id);
   }
   return [...liked];
+}
+
+/** The issues whose press failed and that still stand otherwise than the person asked for. */
+export function failedWith(
+  saved: readonly string[],
+  viewerId: string,
+  state: IssueHearts,
+): readonly string[] {
+  if (state.viewerId !== viewerId) return [];
+  return [...state.failed].filter(([id, liked]) => saved.includes(id) !== liked).map(([id]) => id);
 }
 
 /** Restores the start. Called by tests. */

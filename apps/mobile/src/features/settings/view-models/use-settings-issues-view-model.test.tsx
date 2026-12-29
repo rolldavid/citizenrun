@@ -211,6 +211,24 @@ describe('useSettingsIssuesViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('reads the account again when another device has set stars that make too many', async () => {
+    const now = [...SAVED_PICKS, { issueId: 'transit', starred: true }];
+    stub.use([
+      ISSUES_ROUTE,
+      changeIssuesRoute(apiError(400, 'invalid_request', { fields: { changes: 'too_many' } })),
+      { method: 'GET', path: '/v1/me', reply: json(200, fixtureMe({ issues: now })) },
+    ]);
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook.result.current).onContinue(NEW_PICKS);
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).submit).toEqual({ status: 'idle', errorCode: null });
+    });
+    // The page now holds the other device's stars, and says how many there may be.
+    expect(dataOf(hook.result.current).initial).toEqual(now);
+  });
+
   it('goes back to settings', async () => {
     stub.use([ISSUES_ROUTE]);
     const hook = await loaded();

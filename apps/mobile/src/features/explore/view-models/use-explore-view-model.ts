@@ -48,7 +48,13 @@ import type { PermissionState, PositionOutcome } from '@/platform/location';
 import { map } from '@/platform/map';
 import { storage } from '@/platform/storage';
 
-import { likedWith, retryIssueHearts, setIssueLiked, useIssueHearts } from '../data/issue-hearts';
+import {
+  failedWith,
+  likedWith,
+  retryIssueHearts,
+  setIssueLiked,
+  useIssueHearts,
+} from '../data/issue-hearts';
 import { useExploreMix, useOfficeGrid } from '../data/use-explore-grid';
 import { useFilterCount } from '../data/use-filter-count';
 import { useMapResources } from '../data/use-map-resources';
@@ -1308,7 +1314,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             },
             showsHint: !state.topicsUsed,
             failedIssueIds:
-              viewerId !== null && hearts.viewerId === viewerId ? [...hearts.failed.keys()] : [],
+              me === null
+                ? []
+                : failedWith(
+                    me.issues.map((issue) => issue.issueId),
+                    me.id,
+                    hearts,
+                  ),
             onRetry: () => {
               if (viewerId !== null) retryIssueHearts(viewerId);
             },

@@ -2,10 +2,11 @@ import type { Me } from '@citizenrun/shared';
 import { useRef, useState } from 'react';
 
 import { readMeFromCache, useMe, writeMeToCache } from '@/features/system';
+import { noteIssuesSaved } from '@/lib/issues-saved';
 import { goBack } from '@/lib/navigation';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
-import type { Outcome } from '@/lib/view-models/query';
+import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
 import { changeIssues, setIssues } from '../data/onboarding-requests';
@@ -20,6 +21,10 @@ type Submit = OnboardingIssuesData['submit'];
 const SUBMIT_IDLE: Submit = { status: 'idle', errorCode: null };
 const SUBMIT_SENDING: Submit = { status: 'sending', errorCode: null };
 
+function hasTooManyStars(failure: ApiFailure): boolean {
+  return failure.kind === 'api' && failure.fields['changes'] === 'too_many';
+}
+
 /** Saves what changed and answers the person with it; at once where nothing did. */
 async function saveChanges(me: Me, changes: ReturnType<typeof issueChanges>): Promise<Outcome<Me>> {
   if (changes.length === 0) return { ok: true, value: me };
@@ -27,6 +32,10 @@ async function saveChanges(me: Me, changes: ReturnType<typeof issueChanges>): Pr
   if (!outcome.ok) return outcome;
   // On top of the profile as it is now: another part of the app may have changed it since the press.
   const now = readMeFromCache(queryClient.get());
+  noteIssuesSaved(
+    me.id,
+    changes.map((change) => change.issueId),
+  );
   return { ok: true, value: { ...(now?.id === me.id ? now : me), ...outcome.value } };
 }
 
@@ -63,6 +72,16 @@ export function useIssuesEditor(options: {
         return;
       }
       const code = failureCode(outcome.failure);
+      if (hasTooManyStars(outcome.failure)) {
+        // Another device has starred issues that this page has not read: with them in it, the page says
+        // how many there may be and lets go of the star that was set here first.
+        void Promise.resolve(meSource.refetch()).then(() => {
+          const now = readMeFromCache(queryClient.get());
+          const isNews = JSON.stringify(now?.issues) !== JSON.stringify(me.issues);
+          setSubmit({ status: 'idle', errorCode: isNews ? null : code });
+        });
+        return;
+      }
       setSubmit({ status: 'idle', errorCode: code });
       if (code === 'unknown_issue') {
         void issuesSource.refetch();
