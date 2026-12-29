@@ -794,6 +794,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'enr.indianavoters.in.gov',
   'epubs.nsla.nv.gov',
   'erie.gov',
+  'ers.accg.org',
   'ers.ehawaii.gov',
   'ers.texas.gov',
   'essexcountyny.gov',
