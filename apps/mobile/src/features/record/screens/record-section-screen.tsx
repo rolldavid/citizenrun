@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -20,15 +20,15 @@ import { BodyDepth, DocumentsBlock, ExecutiveBlock } from '../components/record-
 import { RecordLens } from '../components/record-lens';
 import { RecordLoading, SECTION } from '../components/record-section-loading';
 import { RecordSheets } from '../components/record-sheets';
-import { nothingLine, recordShown } from '../components/record-shown';
+import { nothingLine, recordHolds, recordShown } from '../components/record-shown';
 import { errorSentence, useRecordWords } from '../components/record-words';
+import { useVotesHoldBack } from '../components/votes-hold-back';
 import type {
   RecordSectionData,
   RecordSectionModel,
   RecordSectionPerson,
 } from '../view-models/record-section.types';
 import { useRecordSection } from '../view-models/use-record-section';
-import { useStalled } from '../view-models/use-stalled';
 
 /** The ids of the section's own states and of the pseudo-screen that draws it alone. */
 const SECTION_RETRY_TEST_ID = 'record.section-retry';
@@ -38,13 +38,6 @@ const SECTION_SAID_TEST_ID = 'record.section-said';
 // It takes the focus of a button that went away, and is no control: it draws no ring.
 const PLACE: ViewStyle = { alignSelf: 'stretch', outlineStyle: 'solid', outlineWidth: 0 };
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
-
-/** Whether the newest votes still hold back what stands under them. A request that never ends holds nothing back for good. */
-function useVotesHoldBack(votes: RecordSectionData['votes']): boolean {
-  const loading = votes?.status === 'loading';
-  const { stalled } = useStalled(loading ? 'votes' : null);
-  return loading && !stalled;
-}
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
 function RecordFailed({
@@ -192,4 +185,24 @@ export function RecordSectionForPerson({
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
   return <RecordSectionBlock model={model} folded={true} />;
+}
+
+/**
+ * Reads the record of a person whose office casts no recorded votes, and says once that it holds
+ * something to read: acts, documents, committees, statements. It draws nothing, so a page gives the
+ * record a row only where the row would open to more than why it is empty.
+ */
+export function RecordOnFile({
+  person,
+  onFound,
+}: {
+  person: RecordSectionPerson;
+  onFound: () => void;
+}): null {
+  const model = useRecordSection({ ...person, shown: true, focus: null });
+  const found = model?.status === 'ready' && recordHolds(model.data);
+  useLayoutEffect(() => {
+    if (found) onFound();
+  }, [found, onFound]);
+  return null;
 }

@@ -41,6 +41,7 @@ import { nothingLine, recordShown } from './record-shown';
 import type { RecordShown } from './record-shown';
 import { errorSentence, useRecordWords } from './record-words';
 import { voteShare } from './shared-vote';
+import { useVotesHoldBack } from './votes-hold-back';
 
 /** The ids of the votes on a person's page. A topic's row and sheet add the topic's place in the record. */
 export const PERSON_VOTES_TEST_IDS = {
@@ -85,7 +86,7 @@ type Open =
 /** The votes while they load, in the place their rows will take. */
 export function PersonVotesLoading(): JSX.Element {
   return (
-    <View aria-busy={true} testID="record.votes-loading">
+    <View aria-busy={true} testID={RECORD_SECTION_TEST_IDS.section}>
       <GroupCard>
         <Skeleton shape="line" lines={6} />
       </GroupCard>
@@ -282,6 +283,7 @@ export function PersonVotes({
   const shown = recordShown(data, stale, recordT);
   const { props, bodies, executive, documents, lens, nothing } = shown;
   const { record, votes } = data;
+  const holdsBack = useVotesHoldBack(votes);
   // What was opened last stays drawn while its sheet leaves.
   const [open, setOpen] = useState<{ of: Open; up: boolean } | null>(null);
   const show = (of: Open): void => {
@@ -450,7 +452,7 @@ export function PersonVotes({
           {hasAbout ? <AboutCounts shown={shown} /> : null}
         </>
       )}
-      {details.length === 0 ? null : (
+      {details.length === 0 || holdsBack ? null : (
         <Group label={t('record:ui.glance.details')}>
           <GroupCard>
             {details.map(({ id, title }) => (
@@ -467,7 +469,7 @@ export function PersonVotes({
           </GroupCard>
         </Group>
       )}
-      {props.ownerReply === null ? null : (
+      {props.ownerReply === null || holdsBack ? null : (
         <View style={SELECT}>
           <Select
             label={props.ownerReply.label}
@@ -479,7 +481,7 @@ export function PersonVotes({
           />
         </View>
       )}
-      {props.note === null ? null : (
+      {props.note === null || holdsBack ? null : (
         <Text role="caption" tone="secondary" testID={props.partTestIDs.note}>
           {props.note}
         </Text>

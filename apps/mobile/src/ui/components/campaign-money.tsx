@@ -48,6 +48,57 @@ function Caption({ text }: { text: string }): JSX.Element {
   );
 }
 
+/** What the money was spent on, as a table, with what the amounts leave out. */
+export function MoneyPurposes({
+  purposes,
+  testID,
+}: {
+  purposes: NonNullable<CampaignMoneyProps['purposes']>;
+  testID: string;
+}): JSX.Element {
+  return (
+    <View>
+      <Table
+        caption={purposes.labels.open}
+        columns={[
+          { id: 'purpose', header: purposes.columns.purpose },
+          {
+            id: 'amount',
+            header: purposes.columns.amount,
+            numeric: true,
+            width: AMOUNT_WIDTH,
+          },
+        ]}
+        rows={purposes.rows.map(({ id, name, detail, amount }) => ({
+          id,
+          cells: {
+            purpose: (
+              <View style={NAME}>
+                <Text role="body" selectable={true}>
+                  {name}
+                </Text>
+                {detail === null ? null : (
+                  <>
+                    <WordSpace />
+                    <Text role="caption" tone="secondary">
+                      {detail}
+                    </Text>
+                  </>
+                )}
+              </View>
+            ),
+            amount: { text: amount, about: false },
+          },
+        }))}
+        testID={testID}
+      />
+      {purposes.notes.map((note) => (
+        <Caption key={note} text={note} />
+      ))}
+    </View>
+  );
+}
+
 /**
  * C-CampaignMoney: what a campaign did with its money. What it spent beside what it had left, each
  * with its day; what it was spent on behind a control, as a table of purposes; and the person's own
@@ -66,43 +117,7 @@ export function CampaignMoney({ spent, purposes, own, testID }: CampaignMoneyPro
       )}
       {purposes === null ? null : (
         <Disclosure labels={purposes.labels} icon="coins" testID={`${testID}-purposes`}>
-          <Table
-            caption={purposes.labels.open}
-            columns={[
-              { id: 'purpose', header: purposes.columns.purpose },
-              {
-                id: 'amount',
-                header: purposes.columns.amount,
-                numeric: true,
-                width: AMOUNT_WIDTH,
-              },
-            ]}
-            rows={purposes.rows.map(({ id, name, detail, amount }) => ({
-              id,
-              cells: {
-                purpose: (
-                  <View style={NAME}>
-                    <Text role="body" selectable={true}>
-                      {name}
-                    </Text>
-                    {detail === null ? null : (
-                      <>
-                        <WordSpace />
-                        <Text role="caption" tone="secondary">
-                          {detail}
-                        </Text>
-                      </>
-                    )}
-                  </View>
-                ),
-                amount: { text: amount, about: false },
-              },
-            }))}
-            testID={`${testID}-purposes-table`}
-          />
-          {purposes.notes.map((note) => (
-            <Caption key={note} text={note} />
-          ))}
+          <MoneyPurposes purposes={purposes} testID={`${testID}-purposes-table`} />
         </Disclosure>
       )}
       {own === null ? null : (

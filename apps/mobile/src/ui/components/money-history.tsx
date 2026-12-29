@@ -81,12 +81,67 @@ const OTHERS: ViewStyle = { marginTop: space.x3, gap: space.x3 };
 const FRAME: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 const MORE: ViewStyle = { marginTop: space.x2, alignItems: 'flex-start' };
 
+/** All that is known of one period under its head: the office, what the amount is, then the figures. */
+export function MoneyHistoryFacts({
+  entry,
+  onLeave,
+}: {
+  entry: MoneyHistoryEntryProps;
+  /** Called as the office's page is opened. */
+  onLeave?: () => void;
+}): JSX.Element {
+  const { office, lines, figures, covered, outside } = entry;
+  return (
+    <>
+      {office === null ? null : (
+        <Link
+          href={office.href}
+          row={OFFICE}
+          line={OFFICE_LINE}
+          {...(onLeave === undefined ? {} : { onPress: onLeave })}
+          testID={office.testID}
+        >
+          {office.title}
+        </Link>
+      )}
+      {lines.map((line) => (
+        <View key={line} style={LINE}>
+          <Text role="caption" tone="secondary" selectable={true}>
+            {line}
+          </Text>
+        </View>
+      ))}
+      {figures.length === 0 ? null : (
+        <View style={PART}>
+          <FigureSet figures={figures} />
+        </View>
+      )}
+      {covered === null ? null : (
+        <View style={LINE}>
+          <Text role="caption" tone="secondary" selectable={true}>
+            {covered}
+          </Text>
+        </View>
+      )}
+      {outside.length === 0 ? null : (
+        <View style={OTHERS}>
+          <Rule variant="soft" />
+          <Text role="caption" tone="secondary">
+            {entry.outsideLabel}
+          </Text>
+          <OutsideKinds kinds={outside} />
+        </View>
+      )}
+    </>
+  );
+}
+
 /** One period: its head with the amount at the right, then all that is known of it. */
 function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
-  const { amount, shownAbove, office, lines, figures, covered, outside } = entry;
+  const { amount, shownAbove } = entry;
   return (
     <View testID={entry.testID}>
       <FigureCard>
@@ -105,39 +160,7 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
             </View>
           )}
         </View>
-        {office === null ? null : (
-          <Link href={office.href} row={OFFICE} line={OFFICE_LINE} testID={office.testID}>
-            {office.title}
-          </Link>
-        )}
-        {lines.map((line) => (
-          <View key={line} style={LINE}>
-            <Text role="caption" tone="secondary" selectable={true}>
-              {line}
-            </Text>
-          </View>
-        ))}
-        {figures.length === 0 ? null : (
-          <View style={PART}>
-            <FigureSet figures={figures} />
-          </View>
-        )}
-        {covered === null ? null : (
-          <View style={LINE}>
-            <Text role="caption" tone="secondary" selectable={true}>
-              {covered}
-            </Text>
-          </View>
-        )}
-        {outside.length === 0 ? null : (
-          <View style={OTHERS}>
-            <Rule variant="soft" />
-            <Text role="caption" tone="secondary">
-              {entry.outsideLabel}
-            </Text>
-            <OutsideKinds kinds={outside} />
-          </View>
-        )}
+        <MoneyHistoryFacts entry={entry} />
         {shownAbove === null ? null : (
           <View style={LINE}>
             <Text role="caption" tone="secondary">

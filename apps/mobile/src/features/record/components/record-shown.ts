@@ -109,3 +109,14 @@ export function topicNameIn({ record, reply }: RecordSectionData, issueId: strin
 export function nothingLine(t: TFunction | RecordSectionT): string {
   return (t as TFunction)('record:ui.nothing');
 }
+
+/** Whether a record without votes has anything to read but the sentence that says why there are none. */
+export function recordHolds({ record, service, documents, votes }: RecordSectionData): boolean {
+  return (
+    record.topics.length > 0 ||
+    record.executive !== null ||
+    documents !== null ||
+    (service !== null && service.bodies.length > 0) ||
+    (votes?.status === 'ready' && votes.rows.length > 0)
+  );
+}
