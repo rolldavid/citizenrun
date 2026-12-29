@@ -65,11 +65,15 @@ export type HeldMessage = Pick<
   fileName: string | null;
 };
 
-/** What step 2 found: the hold's user, and the post or comment it moved to `removed`, if any. */
+/**
+ * What step 2 found: the hold's user, and the post or comment it moved to `removed`, or the message of
+ * a room it took away, if any.
+ */
 export type HoldRemoval = {
   userId: string | null;
   removedPostId: string | null;
   removedCommentId: string | null;
+  removedRoomMessageId: string | null;
 };
 
 /** `legal_holds.user_snapshot` (02 section 4.3, D-281). */
@@ -100,7 +104,12 @@ export class HoldCopyMismatchError extends Error {
   }
 }
 
-const NOTHING_REMOVED: HoldRemoval = { userId: null, removedPostId: null, removedCommentId: null };
+const NOTHING_REMOVED: HoldRemoval = {
+  userId: null,
+  removedPostId: null,
+  removedCommentId: null,
+  removedRoomMessageId: null,
+};
 
 /** `holds/<hold id>/`, the prefix of a hold's objects in the `legal` bucket (L-object-keys). */
 export function holdPrefix(holdId: string): string {
@@ -134,14 +143,14 @@ async function removePost(tx: Tx, postId: string, now: Date): Promise<HoldRemova
     return NOTHING_REMOVED;
   }
   if (post.status === 'removed' || post.status === 'failed') {
-    return { userId: post.author_id, removedPostId: null, removedCommentId: null };
+    return { ...NOTHING_REMOVED, userId: post.author_id };
   }
   await tx.update(posts).set({ status: 'removed', removedAt: now }).where(eq(posts.id, postId));
   // A live repost leaves its original's counters (L-moderation-apply's statement, INV-61).
   if (post.status === 'live' && post.kind === 'repost' && post.repost_of !== null) {
     await applyRepostCounter(tx, postId, -1);
   }
-  return { userId: post.author_id, removedPostId: postId, removedCommentId: null };
+  return { ...NOTHING_REMOVED, userId: post.author_id, removedPostId: postId };
 }
 
 async function removeComment(tx: Tx, commentId: string, now: Date): Promise<HoldRemoval> {
@@ -153,7 +162,7 @@ async function removeComment(tx: Tx, commentId: string, now: Date): Promise<Hold
     return NOTHING_REMOVED;
   }
   if (comment.status === 'removed') {
-    return { userId: comment.author_id, removedPostId: null, removedCommentId: null };
+    return { ...NOTHING_REMOVED, userId: comment.author_id };
   }
   await tx
     .update(comments)
@@ -162,7 +171,7 @@ async function removeComment(tx: Tx, commentId: string, now: Date): Promise<Hold
   if (comment.status === 'live') {
     await moveCommentCounters(tx, commentId, -1);
   }
-  return { userId: comment.author_id, removedPostId: null, removedCommentId: commentId };
+  return { ...NOTHING_REMOVED, userId: comment.author_id, removedCommentId: commentId };
 }
 
 /**
@@ -190,7 +199,7 @@ export async function removeHoldTarget(
       return removeComment(tx, target.id, now);
     case 'user': {
       const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.id, target.id));
-      return { userId: user?.id ?? null, removedPostId: null, removedCommentId: null };
+      return { ...NOTHING_REMOVED, userId: user?.id ?? null };
     }
     default:
       return assertNever(target.type);
@@ -299,7 +308,7 @@ export async function removeHeldMessage(
   const carried = (await readHeldAttachment(tx, { messageId })) ?? { keys: [], name: null };
   const own = [message.mediaKey, message.media?.thumb_key ?? null];
   return {
-    removal: { userId: message.senderId, removedPostId: null, removedCommentId: null },
+    removal: { ...NOTHING_REMOVED, userId: message.senderId },
     message: {
       body: message.body,
       uploadId: message.uploadId,
@@ -323,7 +332,8 @@ export async function removeHeldRoomMessage(
   await takeAwayRoomMessage(tx, { messageId, roomId, by: 'platform', now });
   const carried = await readHeldAttachment(tx, { roomMessageId: messageId });
   return {
-    removal: { userId: senderId, removedPostId: null, removedCommentId: null },
+    // Also when it was away already: a retry finds what the attempt before it took.
+    removal: { ...NOTHING_REMOVED, userId: senderId, removedRoomMessageId: messageId },
     message: {
       body,
       uploadId: carried?.uploadId ?? null,
@@ -676,6 +686,14 @@ export async function recordHold(
     await enqueue(
       'replay.log',
       { kind: 'comment_removed', targetId: removal.removedCommentId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (removal.removedRoomMessageId !== null) {
+    const targetId = removal.removedRoomMessageId;
+    await enqueue(
+      'replay.log',
+      { kind: 'room_message_removed', targetId, adminActionId, reason: null },
       { tx },
     );
   }
