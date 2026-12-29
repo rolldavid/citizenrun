@@ -3232,6 +3232,63 @@ export function loadCountyDirectoryUnitAliasesSync(
   return deepFreeze(rows);
 }
 
+// --- data/expected-directory-losses.yaml ---
+
+export const EXPECTED_DIRECTORY_LOSSES_FILE = 'expected-directory-losses.yaml';
+
+export const ExpectedDirectoryLossEntrySchema = z.strictObject({
+  list: z.string().min(1).max(120),
+  title: text(160),
+  reason: z.string().min(1).max(60),
+  reviewed_on: IsoDateSchema,
+  notes: text(500).nullable().default(null),
+});
+export type ExpectedDirectoryLossEntry = z.infer<typeof ExpectedDirectoryLossEntrySchema>;
+
+export const ExpectedDirectoryLossesFileSchema = z
+  .array(ExpectedDirectoryLossEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      const key = `${row.list.trim().toLowerCase()}|${row.title.trim().toLowerCase()}|${row.reason.trim().toLowerCase()}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'title'],
+          message: 'duplicate expected directory loss entry for list, title, and reason',
+        });
+      }
+      seen.add(key);
+    });
+  });
+export type ExpectedDirectoryLossesFile = z.infer<typeof ExpectedDirectoryLossesFileSchema>;
+
+/** Loads `<dir>/expected-directory-losses.yaml`, or an empty list when absent. */
+export async function loadExpectedDirectoryLosses(
+  dir: string = dataDir(),
+): Promise<readonly ExpectedDirectoryLossEntry[]> {
+  const path = join(dir, EXPECTED_DIRECTORY_LOSSES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, ExpectedDirectoryLossesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/expected-directory-losses.yaml`. */
+export function loadExpectedDirectoryLossesSync(
+  dir: string = dataDir(),
+): readonly ExpectedDirectoryLossEntry[] {
+  const path = join(dir, EXPECTED_DIRECTORY_LOSSES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), ExpectedDirectoryLossesFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- data/vote-desk.yaml ---
 
 export {
@@ -3502,6 +3559,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     precinctMaps: loadPrecinctMaps,
     countyLocalDirectories: loadCountyLocalDirectories,
     countyDirectoryUnitAliases: loadCountyDirectoryUnitAliases,
+    expectedDirectoryLosses: loadExpectedDirectoryLosses,
 
     voteDesk: loadVoteDesk,
     seasonFilings: loadSeasonFilings,

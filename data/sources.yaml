@@ -62584,7 +62584,7 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the title line and reading `Local Filing Office Name` as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, normalizes known clerk city aliases, never opens individual disclosure PDFs, and discards all address or contact columns.'
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`) with `documentTypeCode: DTPFDS`, keeping January-July municipal filings whose statement year matches the current cycle, seating a city only when filer count does not exceed council plus mayor (holding over-count cities and never fabricating wards or posts), holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, discarding all address/contact columns, and supporting the 2027+ nightly public filer list as an early-warning signal of new officers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

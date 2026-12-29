@@ -12,8 +12,12 @@ import { findDuplicateAdapterUrls } from './sources-audit.ts';
 import {
   COUNTY_DIRECTORY_UNIT_ALIASES_FILE,
   CountyDirectoryUnitAliasesFileSchema,
+  EXPECTED_DIRECTORY_LOSSES_FILE,
+  ExpectedDirectoryLossesFileSchema,
   loadCountyDirectoryUnitAliases,
   loadCountyDirectoryUnitAliasesSync,
+  loadExpectedDirectoryLosses,
+  loadExpectedDirectoryLossesSync,
   DATA_FILE_LOADERS,
   ExecutiveActionIssuesFileSchema,
   FundingTopicsFileSchema,
@@ -4532,6 +4536,35 @@ describe('data/county-directory-unit-aliases.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('data/expected-directory-losses.yaml', () => {
+  it('validates the committed expected directory losses table and rejects duplicates', async () => {
+    const rows = await loadExpectedDirectoryLosses();
+    expect(rows.length).toBeGreaterThanOrEqual(8);
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(loadExpectedDirectoryLossesSync()).toEqual(rows);
+    expect(DATA_FILE_LOADERS['expectedDirectoryLosses']).toBe(loadExpectedDirectoryLosses);
+    expect(EXPECTED_DIRECTORY_LOSSES_FILE).toBe('expected-directory-losses.yaml');
+    expect(
+      rows.some(
+        (r) =>
+          r.list === 'ca-roster' && r.title === 'City Manager' && r.reason === 'office_not_body',
+      ),
+    ).toBe(true);
+
+    const dup = [
+      '- list: ca-roster',
+      '  title: City Manager',
+      '  reason: office_not_body',
+      "  reviewed_on: '2026-12-29'",
+      '- list: ca-roster',
+      '  title: City Manager',
+      '  reason: office_not_body',
+      "  reviewed_on: '2026-12-29'",
+    ].join('\n');
+    expect(problemsOf(dup, ExpectedDirectoryLossesFileSchema)).not.toEqual([]);
   });
 });
 

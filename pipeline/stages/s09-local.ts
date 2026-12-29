@@ -1666,8 +1666,22 @@ import { ONBOARDGOV_KEY } from '../sources/onboardgov.ts';
 import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
-import { buildOverfullRosterHold, overfullRosterHoldLogFields } from './local/overfull-hold.ts';
+import {
+  buildOverfullRosterHold,
+  overfullRosterHoldLogFields,
+  splitLogOfficeSlug,
+} from './local/overfull-hold.ts';
 import type { OverfullRosterHold } from './local/overfull-hold.ts';
+import {
+  buildNightlyDirectoryLines,
+  buildSilentDirectoryHost,
+  formatNightlyDirectoryLine,
+} from '../bundle/directory-funnel.ts';
+import type {
+  NightlyDirectoryListInput,
+  NightlyDirectoryReasonTitleLoss,
+} from '../bundle/directory-funnel.ts';
+import { loadExpectedDirectoryLossesSync } from '../lib/data-files.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type {
   BodyMemberRow,
@@ -3182,8 +3196,44 @@ export function partyCommitteePlaceholderLimit(input: {
   return PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS;
 }
 
+/** Value of a Roman seat number up to XXIX. */
+function romanSeat(token: string): number {
+  const value: Readonly<Record<string, number>> = { I: 1, V: 5, X: 10 };
+  const upper = token.toUpperCase();
+  let sum = 0;
+  for (let i = 0; i < upper.length; i += 1) {
+    const here = value[upper.charAt(i)] ?? 0;
+    const next = value[upper.charAt(i + 1)] ?? 0;
+    sum += here < next ? -here : here;
+  }
+  return sum;
+}
+
 const GRADUATED_SUBDIVISION_SEAT =
-  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:District|Dist\.?|Ward|Wd\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Beat|Region)\s+(?:No\.?\s*|Number\s*|#\s*)?([1-9]\d{0,2}|[A-Z])(?:\s*,\s*(?:Position|Pos\.?|Seat|Place|Pl\.?|Post)\s+([1-9]\d{0,1}))?$/iu;
+  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:District|Dist\.?|Ward|Wd\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Beat|Region)\s+(?:No\.?\s*|Number\s*|#\s*)?([1-9]\d{0,2}|X{0,2}(?:IX|IV|V?I{1,3}|V|X)|[A-Z])(?:[-\s]?[A-H])?(?:\s*,?\s*(?:Position|Pos\.?|Seat|Place|Pl\.?|Post|Division|Div\.?)\s+([1-9]\d{0,1}|[A-H]))?$/iu;
+
+const SEAT_WORDS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+const SEAT_ORDINALS =
+  'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ');
+
+/** `District One`, `First Ward`, and `2nd Ward` become `District 1`, `Ward 1`, and `Ward 2`. */
+function plainSeatNumber(raw: string): string {
+  const numberOf = (w: string): string => {
+    const at = SEAT_WORDS.indexOf(w.toLowerCase());
+    const nth = SEAT_ORDINALS.indexOf(w.toLowerCase());
+    return at >= 0 ? String(at + 1) : nth >= 0 ? String(nth + 1) : (/^\d+/u.exec(w)?.[0] ?? w);
+  };
+  return raw
+    .replace(
+      /^([a-z]+|\d{1,2}(?:st|nd|rd|th))\s+(ward|precinct|district)$/iu,
+      (all: string, n: string, kind: string) =>
+        numberOf(n) === n ? all : `${kind} ${numberOf(n)}`,
+    )
+    .replace(
+      /^(ward|district|division|precinct|zone|position|seat)\s+([a-z]{3,6})$/iu,
+      (_all: string, kind: string, n: string) => `${kind} ${numberOf(n)}`,
+    );
+}
 
 const GRADUATED_NAMED_SEAT =
   /^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
@@ -3297,6 +3347,21 @@ export function placeDirectoryRows(input: {
   const unitByKey = new Map(input.units.map((unit) => [unit.source_key, unit]));
   const countyNameByGeoid = new Map<string, string>();
   const unitCountyGeoids = new Map<string, Set<string>>();
+  const mateKey = (r: DirectoryHolder): string =>
+    [r.directory, r.unit_kind, r.unit_name, r.unit_county ?? '', r.office_title ?? ''].join('|');
+  const matesOf = new Map<string, DirectoryHolder[]>();
+  for (const r of input.rows) {
+    const key = mateKey(r);
+    const list = matesOf.get(key) ?? [];
+    list.push(r);
+    matesOf.set(key, list);
+  }
+  // Half of an Illinois ward pair: -a votes in 2025 and 2029, -b in 2027 and 2031.
+  const ilHalf = new Map<string, string>();
+  for (const ref of input.refs ?? []) {
+    const half = /^city-alderpersons-.*(-[ab])$/u.exec(ref.template_key ?? '')?.[1];
+    if (half !== undefined) ilHalf.set(ref.slug, half);
+  }
   for (const ref of input.refs ?? []) {
     if (ref.county_geoid === null) continue;
     const unit = unitByKey.get(ref.jurisdiction_key);
@@ -3762,7 +3827,7 @@ export function placeDirectoryRows(input: {
       districtCounts.set(key, 1 + (districtCounts.get(key) ?? 0));
     }
     if (row.seat !== null && row.name !== null) {
-      const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(row.seat.trim());
+      const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(plainSeatNumber(row.seat.trim()));
       const tok = seatOrdMatch?.[1];
       if (tok !== undefined && /^\d+$/u.test(tok) && seatOrdMatch?.[2] === undefined) {
         const key = `${row.directory}|${row.unit_kind ?? ''}|${row.unit_name.trim().toLowerCase()}`;
@@ -4708,7 +4773,7 @@ export function placeDirectoryRows(input: {
           !isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
           input.records?.get(bodyOffices[0].slug)?.placeholder === false
         ) {
-          const trimmedSeat = row.seat.trim();
+          const trimmedSeat = plainSeatNumber(row.seat.trim());
           const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(trimmedSeat);
           if (seatOrdMatch !== null) {
             const token = seatOrdMatch[1];
@@ -4716,15 +4781,24 @@ export function placeDirectoryRows(input: {
             const seatOrd =
               token === undefined
                 ? null
-                : /^[A-Z]$/iu.test(token)
-                  ? token.toUpperCase().charCodeAt(0) - 64
-                  : Number(token);
-            const subOrd = subPos === undefined ? null : Number(subPos);
+                : /^[IVX]+$/iu.test(token) && romanSeat(token) <= bodyOffices[0].seats
+                  ? romanSeat(token)
+                  : /^[A-Z]$/iu.test(token)
+                    ? token.toUpperCase().charCodeAt(0) - 64
+                    : Number(token);
+            const subOrd =
+              subPos === undefined
+                ? null
+                : /^[A-H]$/iu.test(subPos)
+                  ? subPos.toUpperCase().charCodeAt(0) - 64
+                  : Number(subPos);
             if (
               seatOrd !== null &&
+              Number.isFinite(seatOrd) &&
               seatOrd >= 1 &&
               seatOrd <= bodyOffices[0].seats &&
-              (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats))
+              (subOrd === null ||
+                (Number.isFinite(subOrd) && subOrd >= 1 && subOrd <= bodyOffices[0].seats))
             ) {
               vacancyPlacement = { slug: bodyOffices[0].slug, seat: row.seat };
             }
@@ -4846,6 +4920,7 @@ export function placeDirectoryRows(input: {
       continue;
     }
     if (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length)) {
+      telemetry.noteWaitingForFirstDay(row.directory);
       noteDrop(row, 'not_current');
       continue;
     }
@@ -5273,7 +5348,7 @@ export function placeDirectoryRows(input: {
       !isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
-      const trimmedSeat = row.seat.trim();
+      const trimmedSeat = plainSeatNumber(row.seat.trim());
       const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(trimmedSeat);
       if (seatOrdMatch !== null) {
         const token = seatOrdMatch[1];
@@ -5281,19 +5356,29 @@ export function placeDirectoryRows(input: {
         const seatOrd =
           token === undefined
             ? null
-            : /^[A-Z]$/iu.test(token)
-              ? token.toUpperCase().charCodeAt(0) - 64
-              : Number(token);
-        const subOrd = subPos === undefined ? null : Number(subPos);
+            : /^[IVX]+$/iu.test(token) && romanSeat(token) <= bodyOffices[0].seats
+              ? romanSeat(token)
+              : /^[A-Z]$/iu.test(token)
+                ? token.toUpperCase().charCodeAt(0) - 64
+                : Number(token);
+        const subOrd =
+          subPos === undefined
+            ? null
+            : /^[A-H]$/iu.test(subPos)
+              ? subPos.toUpperCase().charCodeAt(0) - 64
+              : Number(subPos);
         const withinDirectBounds =
           seatOrd !== null &&
+          Number.isFinite(seatOrd) &&
           seatOrd >= 1 &&
           seatOrd <= bodyOffices[0].seats &&
-          (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats));
+          (subOrd === null ||
+            (Number.isFinite(subOrd) && subOrd >= 1 && subOrd <= bodyOffices[0].seats));
         let withinOffsetBounds = false;
         if (
           !withinDirectBounds &&
           seatOrd !== null &&
+          Number.isFinite(seatOrd) &&
           subOrd === null &&
           seatOrd > bodyOffices[0].seats
         ) {
@@ -5320,6 +5405,105 @@ export function placeDirectoryRows(input: {
         !/\b(?:county|parish|borough)\b/iu.test(trimmedSeat)
       ) {
         placement = { slug: bodyOffices[0].slug, seat: row.seat };
+      }
+    }
+    // Two single offices of one type on one unit (e.g. Chief of Police and City Marshal):
+    // the printed title decides when it matches exactly one single-seat office.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      row.seat === null &&
+      row.office_title !== null
+    ) {
+      const plain = (s: string): string =>
+        s
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/gu, ' ')
+          .trim();
+      const place = plain(unit?.name ?? '');
+      const want = plain(row.office_title);
+      const bare = place.replace(/ (?:city|town|village|borough|county|parish)$/u, '');
+      const same = unitOffices.filter((o) => {
+        const t = plain(o.title ?? '');
+        return o.seats === 1 && (t === want || t === `${place} ${want}` || t === `${bare} ${want}`);
+      });
+      const only = same[0];
+      if (same.length === 1 && only !== undefined) placement = { slug: only.slug, seat: null };
+    }
+    // A list that names a member for every ward of a council and leaves the ward empty for the
+    // remainder (or prints At-Large in the title) places the remainder at large, never when any
+    // ward is missing.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      role === 'member' &&
+      row.seat === null &&
+      row.office_title !== null &&
+      !/president|mayor|chair/iu.test(row.office_title)
+    ) {
+      const whole = bodyOffices.filter((o) => o.label !== null && seatKey(o.label) === 'at-large');
+      const wards = bodyOffices.filter((o) => o.label !== null && seatKey(o.label) !== 'at-large');
+      const mates = matesOf.get(mateKey(row)) ?? [];
+      const named = new Set(mates.flatMap((m) => (m.seat === null ? [] : [seatKey(m.seat)])));
+      const [only, more] = whole;
+      if (
+        only !== undefined &&
+        more === undefined &&
+        wards.length > 0 &&
+        (/\bat[- ]large\b/iu.test(row.office_title) ||
+          (wards.every((o) => named.has(seatKey(o.label ?? ''))) &&
+            mates.filter((m) => m.seat === null).length <= only.seats))
+      ) {
+        placement = { slug: only.slug, seat: null };
+      }
+    }
+    // Named district seat (`Brookland District`) matches a single-seat office whose comma suffix
+    // names that district (`Henrico County Supervisor, Brookland`).
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      role === 'member' &&
+      row.seat !== null &&
+      bodyOffices.length > 1
+    ) {
+      const plain = (s: string): string =>
+        s
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/gu, ' ')
+          .trim();
+      const want = plain(row.seat).replace(/ (?:magisterial |election )?district$/u, '');
+      const [only, more] = bodyOffices.filter(
+        (o) =>
+          o.title !== undefined &&
+          o.title.includes(',') &&
+          plain(o.title.slice(o.title.lastIndexOf(',') + 1)) === want,
+      );
+      if (only !== undefined && more === undefined && only.seats === 1 && want !== '') {
+        placement = { slug: only.slug, seat: row.seat };
+      }
+    }
+    // Illinois wards with two staggered single-seat offices (-a in 2025/2029, -b in 2027/2031):
+    // term end picks the matching half; when no year is printed, hold the name rather than guess.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      role === 'member' &&
+      effectiveSeat !== null &&
+      unit?.state === 'IL' &&
+      seatKey(effectiveSeat) !== null
+    ) {
+      const printed = row.term_end ?? /\bNext election (\d{4})/u.exec(row.quote)?.[1] ?? '';
+      const yearMatch = /^(\d{4})/u.exec(printed.trim());
+      const half =
+        yearMatch?.[1] !== undefined
+          ? ({ 1: '-a', 3: '-b' } as Readonly<Record<number, string>>)[Number(yearMatch[1]) % 4]
+          : undefined;
+      const pair = bodyOffices.filter(
+        (o) => o.seats === 1 && o.label !== null && seatKey(o.label) === seatKey(effectiveSeat),
+      );
+      const [hit, more] = pair.filter((o) => half !== undefined && ilHalf.get(o.slug) === half);
+      if (pair.length === 2 && hit !== undefined && more === undefined) {
+        placement = { slug: hit.slug, seat: row.seat };
       }
     }
     // Unmodeled placeholder governing bodies (`county-commission`, `city-council`, `school-board`,
@@ -6701,12 +6885,20 @@ export type RosterMergeInput = {
   readonly unitPresidingOffices?: ReadonlyMap<string, UnitPresidingOffices>;
 };
 
+export type MergedSingleSeatConflict = {
+  readonly officeKey: string;
+  readonly sourceLists: readonly string[];
+  readonly firstDays: readonly (string | null)[];
+  readonly heldCount: number;
+};
+
 export type RosterMergeOutput = {
   readonly attempts: readonly Attempt[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly listed: readonly ListedHolderRow[];
   readonly overfullHolds: readonly OverfullRosterHold[];
+  readonly singleSeatConflicts?: readonly MergedSingleSeatConflict[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -8102,6 +8294,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pagePlaceholderSet = input.placeholderPageBodies ?? input.placeholderBodies;
   const attempts: Attempt[] = [];
   const overfullHolds: OverfullRosterHold[] = [];
+  const singleSeatConflicts: MergedSingleSeatConflict[] = [];
   const resolvedClashOffices = new Set<string>();
   const clashedOffices = new Set<string>();
   const compareLists = (a: OfficeList, b: OfficeList): number =>
@@ -8980,7 +9173,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     let heldForOffice = 0;
     const heldSourceKinds: string[] = [];
-    for (const [key, { kind }] of keys) {
+    const heldConflictLists: string[] = [];
+    const heldConflictFirstDays: (string | null)[] = [];
+    for (const [key, entry] of keys) {
+      const { kind } = entry;
       const row = rows.get(key);
       if (row === undefined) continue;
       const rowNameKey = keyOf(office, row.person_key);
@@ -9016,6 +9212,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         });
         heldForOffice += 1;
         heldSourceKinds.push(kind);
+        const listName =
+          entry.directory ??
+          (entry.sourceUrl ? hostName(entry.sourceUrl) : null) ??
+          hostName(url) ??
+          kind;
+        heldConflictLists.push(listName);
+        heldConflictFirstDays.push(row.since ?? null);
       }
     }
     if (rejected && heldForOffice > 0) {
@@ -9030,6 +9233,23 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           sourceKinds: heldSourceKinds,
         }),
       );
+      if (seats === 1 && totalCurrent >= 2) {
+        // Also capture any retained prior row on this 1-seat office so both lists & both first days are visible.
+        const extraLists = [...heldConflictLists];
+        const extraFirstDays = [...heldConflictFirstDays];
+        for (const survivingKey of current.get(office) ?? []) {
+          const survivingRow = rows.get(survivingKey);
+          if (survivingRow === undefined || survivingRow.until !== null) continue;
+          extraLists.push(listKeyOfPrior(survivingRow));
+          extraFirstDays.push(survivingRow.since ?? null);
+        }
+        singleSeatConflicts.push({
+          officeKey: office,
+          sourceLists: extraLists,
+          firstDays: extraFirstDays,
+          heldCount: heldForOffice,
+        });
+      }
     }
   }
 
@@ -9229,6 +9449,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     attempts,
     listed,
     overfullHolds,
+    ...(singleSeatConflicts.length > 0 ? { singleSeatConflicts } : {}),
     partyConflicts,
     counts,
   };
@@ -10905,6 +11126,16 @@ async function runRosters(
             const priorChanges = stored?.payload.person_key_changes?.[key];
             if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
             appendAll(rows, previous);
+            const silentHost = buildSilentDirectoryHost({
+              directory: key,
+              state,
+              host: hostName(previous[0]?.source_url) ?? 'unknown',
+              lastReadOn: at,
+              cachedRows: previous.length,
+              today: ctx.today,
+              keepDays: ROSTER_KEEP_DAYS,
+            });
+            ctx.log.warn('local.directory_silent_copy', silentHost);
           }
           if (previous.length > 0)
             ctx.log.warn('local.directory_interrupted', {
@@ -11282,6 +11513,7 @@ async function runRosters(
     }
     return out;
   };
+  let directoryPlacementTelemetry: readonly DirectoryMatchTelemetry[] | undefined;
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
@@ -11475,6 +11707,7 @@ async function runRosters(
       }
     }
     add('directory_', placed.counts);
+    directoryPlacementTelemetry = placed.telemetry;
     if (placed.retainedDrops && placed.retainedDrops.length > 0) {
       ctx.log.warn('local.directory_retained_dropped', {
         state,
@@ -12050,6 +12283,7 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  const judgePlacedByDirectory = new Map<string, number>();
   if (directories.read) {
     const found = stateJudgeSeats({
       state,
@@ -12068,6 +12302,14 @@ async function runRosters(
     });
     if (found.length > 0) {
       counts['state_judges_supplemental'] = found.length;
+      for (const h of found) {
+        if (h.directory !== undefined) {
+          judgePlacedByDirectory.set(
+            h.directory,
+            (judgePlacedByDirectory.get(h.directory) ?? 0) + 1,
+          );
+        }
+      }
       appendAll(holdings, found);
     }
   }
@@ -12090,7 +12332,64 @@ async function runRosters(
     });
     if (found.length > 0) {
       counts['state_judges_batch2_supplemental'] = found.length;
+      for (const h of found) {
+        if (h.directory !== undefined) {
+          judgePlacedByDirectory.set(
+            h.directory,
+            (judgePlacedByDirectory.get(h.directory) ?? 0) + 1,
+          );
+        }
+      }
       appendAll(holdings, found);
+    }
+  }
+
+  // Emit one structured nightly funnel line per list AFTER the judicial placement steps so
+  // judges seated by the post-local passes are counted as placed rather than lost.
+  if (directories.read) {
+    const telemetryByDir = new Map(
+      (directoryPlacementTelemetry ?? []).map((entry) => [entry.directory, entry]),
+    );
+    const allDirectories = new Set<string>([
+      ...telemetryByDir.keys(),
+      ...judgePlacedByDirectory.keys(),
+    ]);
+    for (const row of directories.read.payload.rows) {
+      allDirectories.add(row.directory);
+    }
+    const listInputs: NightlyDirectoryListInput[] = [];
+    for (const directory of allDirectories) {
+      const stats = telemetryByDir.get(directory);
+      const judgePlaced = judgePlacedByDirectory.get(directory) ?? 0;
+      const names =
+        stats !== undefined
+          ? stats.holders
+          : directories.read.payload.rows.filter(
+              (r) => r.directory === directory && r.name !== null,
+            ).length;
+      const placed = (stats?.placed ?? 0) + judgePlaced;
+      const held = stats?.held ?? 0;
+      const waitingForFirstDay = stats?.waitingForFirstDay ?? 0;
+      const losses: NightlyDirectoryReasonTitleLoss[] = stats?.lossesByReasonAndTitle ?? [];
+      listInputs.push({
+        directory,
+        state,
+        names,
+        placed,
+        held,
+        waiting_for_first_day: waitingForFirstDay,
+        losses_by_reason_title: losses,
+      });
+    }
+    if (listInputs.length > 0) {
+      const expectedLosses = loadExpectedDirectoryLossesSync();
+      const nightlyLines = buildNightlyDirectoryLines(listInputs, expectedLosses);
+      for (const line of nightlyLines) {
+        ctx.log.info('local.directory_list_funnel', {
+          ...line,
+          line: formatNightlyDirectoryLine(line),
+        });
+      }
     }
   }
 
@@ -12719,6 +13018,17 @@ async function runRosters(
   appendAll(listed, merged.listed);
   for (const hold of merged.overfullHolds) {
     ctx.log.warn('local.overfull_roster_hold', overfullRosterHoldLogFields(state, hold));
+  }
+  for (const conflict of merged.singleSeatConflicts ?? []) {
+    const officeParts = splitLogOfficeSlug(conflict.officeKey);
+    ctx.log.warn('local.single_seat_conflict_held', {
+      state,
+      office: officeParts.join(' '),
+      office_parts: officeParts,
+      source_lists: conflict.sourceLists,
+      first_days: conflict.firstDays,
+      held_count: conflict.heldCount,
+    });
   }
 
   // A list older than the last certified vote for a seat never beats the winner of that vote.
