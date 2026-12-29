@@ -1327,4 +1327,189 @@ describe('over-capacity special-election boards and vacated-class holdback', () 
       true,
     );
   });
+
+  it('applies Virginia seat schedules to two-year mayors, Mt. Crawford alias, mayor rest-of-term, Courtland Districts A-C, Stanardsville 4-year council, and dissolved Glen Lyn', () => {
+    const sched = (
+      unitName: string,
+      kind: 'town' | 'city',
+      officeTitle: string,
+      seat: string | null,
+      termYears: number,
+      electionYears: number[],
+    ): DirectoryRow =>
+      directoryRow({
+        directory: 'va-elect-local-schedules',
+        unit: { state: 'VA', name: unitName, kind, county: null },
+        officeTitle,
+        bodyName: officeTitle === 'Mayor' ? null : officeTitle,
+        seat,
+        termYears,
+        electionYears,
+        selection: 'elected',
+        sourceUrl:
+          'https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf',
+        quote: `${unitName} ${officeTitle}`,
+        readOn: READ_ON,
+      });
+
+    const scheduleRows: DirectoryRow[] = [
+      sched('Purcellville', 'town', 'Mayor', null, 2, [2026, 2028, 2030]),
+      sched('Herndon', 'town', 'Mayor', null, 2, [2026, 2028, 2030]),
+      sched('Leesburg', 'town', 'Mayor', null, 2, [2026, 2028, 2030]),
+      sched('Vienna', 'town', 'Mayor', null, 2, [2027, 2029, 2031]),
+      sched('Mt. Crawford', 'town', 'Mayor', null, 2, [2026, 2028, 2030]),
+      sched('Brodnax', 'town', 'Mayor', null, 4, [2027, 2031]),
+      sched('Lexington', 'city', 'Mayor', null, 4, [2028]),
+      sched('Courtland', 'town', 'Town Council', 'District A', 2, [2026, 2028, 2030]),
+      sched('Courtland', 'town', 'Town Council', 'District B', 2, [2026, 2028, 2030]),
+      sched('Courtland', 'town', 'Town Council', 'District C', 2, [2026, 2028, 2030]),
+      sched('Stanardsville', 'town', 'Town Council', null, 4, [2026, 2030]),
+      sched('Glasgow', 'town', 'Town Council', null, 2, [2026, 2028, 2030]),
+      sched('Troutville', 'town', 'Town Council', null, 2, [2026, 2028, 2030]),
+    ];
+
+    const generalFiles = [
+      makeFile('2024NovemberGeneral', '2024-11-05', [
+        row('LEXINGTON CITY', 'LEXINGTON CITY', 'Mayor (Lexington City)', 'Jordan Prior'),
+        row(
+          'GREENE COUNTY',
+          'STANARDSVILLE',
+          'Member Town Council (Stanardsville)',
+          'Riley Prior',
+          1,
+        ),
+        row('GILES COUNTY', 'GLEN LYN', 'Mayor (Town of Glen Lyn)', 'Former Mayor', 1),
+        row(
+          'GILES COUNTY',
+          'GLEN LYN',
+          'Member Town Council (Town of Glen Lyn)',
+          'Former Member One',
+          5,
+        ),
+        row(
+          'GILES COUNTY',
+          'GLEN LYN',
+          'Member Town Council (Town of Glen Lyn)',
+          'Former Member Two',
+          5,
+        ),
+      ]),
+      makeFile('2025-November-General', '2025-11-04', [
+        row('FAIRFAX COUNTY', 'VIENNA', 'Mayor (Town of Vienna)', 'Avery Vienna'),
+        row('BRUNSWICK COUNTY', 'BRODNAX', 'Mayor (Town of Brodnax)', 'Casey Brodnax'),
+      ]),
+      makeFile('2026-November-General', '2026-11-03', [
+        row(
+          'LOUDOUN COUNTY',
+          'PURCELLVILLE',
+          'Mayor - Purcellville (Town of Purcellville)',
+          'Morgan Purcell',
+        ),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Mayor - Herndon (Town of Herndon)', 'Taylor Herndon'),
+        row('LOUDOUN COUNTY', 'LEESBURG', 'Mayor - Leesburg (Town of Leesburg)', 'Devon Leesburg'),
+        row(
+          'ROCKINGHAM COUNTY',
+          'MT CRAWFORD',
+          'Mayor - Mt Crawford (Town of Mt Crawford)',
+          'Quinn Crawford',
+        ),
+        row('LEXINGTON CITY', 'LEXINGTON CITY', 'Mayor (Lexington City)', 'Sam Lexington'),
+        row(
+          'SOUTHAMPTON COUNTY',
+          'COURTLAND WARD 0650A',
+          'Member Town Council - Courtland (Courtland Ward A)',
+          'Alex WardA',
+          2,
+        ),
+        row(
+          'SOUTHAMPTON COUNTY',
+          'COURTLAND WARD 0650B',
+          'Member Town Council - Courtland (Courtland Ward B)',
+          'Blake WardB',
+          2,
+        ),
+        row(
+          'SOUTHAMPTON COUNTY',
+          'COURTLAND WARD 0650C',
+          'Member Town Council - Courtland (Courtland Ward C)',
+          'Drew WardC',
+          2,
+        ),
+        row(
+          'GREENE COUNTY',
+          'STANARDSVILLE',
+          'Member Town Council (Town of Stanardsville)',
+          'Ellis StanOne',
+          4,
+        ),
+        row(
+          'GREENE COUNTY',
+          'STANARDSVILLE',
+          'Member Town Council (Town of Stanardsville)',
+          'Finley StanTwo',
+          4,
+        ),
+        row(
+          'GREENE COUNTY',
+          'STANARDSVILLE',
+          'Member Town Council (Town of Stanardsville)',
+          'Harper StanThree',
+          4,
+        ),
+        row(
+          'GREENE COUNTY',
+          'STANARDSVILLE',
+          'Member Town Council (Town of Stanardsville)',
+          'Rowan StanFour',
+          4,
+        ),
+        row(
+          'ROCKBRIDGE COUNTY',
+          'GLASGOW',
+          'Member Town Council (Town of Glasgow)',
+          'Jamie Glasgow',
+          3,
+        ),
+        row(
+          'BOTETOURT COUNTY',
+          'TROUTVILLE',
+          'Member Town Council (Town of Troutville)',
+          'Kendall Trout',
+          3,
+        ),
+      ]),
+    ];
+
+    const roster = buildVirginiaWinnersRoster({
+      readOn: '2026-12-29',
+      vacatedHolds: [],
+      scheduleRows,
+      generalFiles,
+    });
+
+    expect(findRows(roster.rows, 'Purcellville', 'Mayor', 'town')[0]?.termEnd).toBe('2028-12-31');
+    expect(findRows(roster.rows, 'Herndon', 'Mayor', 'town')[0]?.termEnd).toBe('2028-12-31');
+    expect(findRows(roster.rows, 'Leesburg', 'Mayor', 'town')[0]?.termEnd).toBe('2028-12-31');
+    expect(findRows(roster.rows, 'Vienna', 'Mayor', 'town')[0]?.termEnd).toBe('2027-12-31');
+    expect(findRows(roster.rows, 'Mount Crawford', 'Mayor', 'town')[0]?.termEnd).toBe('2028-12-31');
+    expect(findRows(roster.rows, 'Brodnax', 'Mayor', 'town')[0]?.termEnd).toBe('2027-12-31');
+    expect(findRows(roster.rows, 'Lexington', 'Mayor', 'city')[0]?.termEnd).toBe('2028-12-31');
+
+    const courtland = findRows(roster.rows, 'Courtland', 'Town Council', 'town');
+    expect(courtland).toHaveLength(3);
+    expect(courtland.every((r) => r.termEnd === '2028-12-31')).toBe(true);
+
+    const stanardsville = findRows(roster.rows, 'Stanardsville', 'Town Council', 'town');
+    expect(stanardsville).toHaveLength(4);
+    expect(stanardsville.every((r) => r.termEnd === '2030-12-31')).toBe(true);
+
+    expect(findRows(roster.rows, 'Glasgow', 'Town Council', 'town')[0]?.termEnd).toBe('2028-12-31');
+    expect(findRows(roster.rows, 'Troutville', 'Town Council', 'town')[0]?.termEnd).toBe(
+      '2028-12-31',
+    );
+
+    // Dissolved Glen Lyn emits neither mayor nor town council holders.
+    expect(findRows(roster.rows, 'Glen Lyn', 'Mayor', 'town')).toEqual([]);
+    expect(findRows(roster.rows, 'Glen Lyn', 'Town Council', 'town')).toEqual([]);
+  });
 });

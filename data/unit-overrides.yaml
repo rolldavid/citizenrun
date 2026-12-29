@@ -23,6 +23,10 @@
 - pid6: '182725'
   exclude: true
   reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+# Dissolved Virginia town: citizens voted to repeal the charter in December 2024.
+- pid6: '187861'
+  exclude: true
+  reason: Dissolved Town of Glen Lyn (Giles County, VA); citizens voted to repeal the town charter in December 2024 per the Virginia Department of Elections Town Council election schedule (revised September 2, 2026, page 3).
 - pid6: '185785'
   fips_state: '23'
   reason: South Freeport Water District is in Maine (FIPS state 23), not South Carolina.

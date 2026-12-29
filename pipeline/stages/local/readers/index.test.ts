@@ -573,6 +573,14 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
     'ma-town-boards',
+    'ma-billerica-town-meeting',
+    'ma-winchester-town-meeting',
+    'ma-burlington-town-meeting',
+    'ma-walpole-town-meeting',
+    'ma-swampscott-town-meeting',
+    'ma-milford-town-meeting',
+    'ma-needham-town-meeting',
+    'ma-stoughton-town-meeting',
   ],
   MD: [
     'md-manual',
@@ -1251,6 +1259,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'va-fairfax-school-board',
     'va-democratic-steering-committee',
     'va-election-winners',
+    'va-purcellville-council',
     ...countyLocalDirectoryReaders('VA').map(([key]) => key),
   ],
   VT: [

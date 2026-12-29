@@ -211,7 +211,7 @@ describe('the register files', () => {
       ,
       ,
       ,
-      ,
+      unitOverrides,
       nicknames,
       snapshots,
       timezones,
@@ -221,6 +221,25 @@ describe('the register files', () => {
       statewideWikidata,
       governorTerms,
     ] = loaded;
+    const glenLyn = unitOverrides.find((entry) => entry.pid6 === '187861');
+    expect(glenLyn).toMatchObject({ pid6: '187861', exclude: true });
+    const specials = await loadSpecialElections();
+    expect(
+      specials.find((entry) => entry.id === 'ma-2027-burlington-annual-town-select-board'),
+    ).toMatchObject({
+      state: 'MA',
+      kind: 'general',
+      election_date: '2027-04-03',
+      filing: [
+        expect.objectContaining({
+          track: 'nonpartisan',
+          opens_on: '2027-01-04',
+          closes_on: null,
+          petition_opens: '2027-01-04',
+          petition_due: null,
+        }),
+      ],
+    });
     expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
     expect(governorTerms.entries).toHaveLength(114);
     expect(new Set(governorTerms.entries.map((entry) => entry.state)).size).toBe(50);
@@ -3823,11 +3842,11 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(101);
+    expect(entries).toHaveLength(102);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(79);
-    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(21);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
 

@@ -26,6 +26,9 @@ export const EXPORT_MAX_BYTES = 200_000_000;
 /** Maximum accepted contest name length; longer incoming contest names are held individually. */
 export const CONTEST_NAME_MAX = 500;
 
+/** Maximum accepted candidate name length; longer options (e.g. ballot question wording) are quarantined per contest. */
+export const CANDIDATE_NAME_MAX = 300;
+
 /** `<same key>.json` beside each stored export. */
 export const ExportSidecarSchema = z.strictObject({
   url: z.string().min(1).max(2048),
@@ -54,7 +57,7 @@ const ContestTallySchema = z.strictObject({
   magnitude: z.int().min(1).max(500).nullable(),
   candidates: z.array(
     z.strictObject({
-      name: z.string().min(1).max(300),
+      name: z.string().min(1).max(CANDIDATE_NAME_MAX),
       partyText: z.string().min(1).max(100).nullable(),
       votes: z.int().min(0),
       writeIn: z.boolean(),
@@ -585,13 +588,30 @@ export async function readDateTallies(
         source.parseStored === undefined
           ? await source.parse(raw, stored.date)
           : await source.parseStored(stored, raw);
-      const oversized = parsedTallies.filter(
-        (tally) => tally.contestName.length > CONTEST_NAME_MAX,
-      );
-      const tallies =
-        oversized.length === 0
-          ? parsedTallies
-          : parsedTallies.filter((tally) => tally.contestName.length <= CONTEST_NAME_MAX);
+      const oversized: ContestTally[] = [];
+      const tallies: ContestTally[] = [];
+      const quarantined: {
+        readonly contestName: string;
+        readonly issuePath: string;
+        readonly issueCode: string;
+      }[] = [];
+      for (const tally of parsedTallies) {
+        if (tally.contestName.length > CONTEST_NAME_MAX) {
+          oversized.push(tally);
+          continue;
+        }
+        const checked = ContestTallySchema.safeParse(tally);
+        if (checked.success) {
+          tallies.push(checked.data);
+          continue;
+        }
+        const firstIssue = checked.error.issues[0];
+        quarantined.push({
+          contestName: tally.contestName,
+          issuePath: firstIssue?.path.map((segment) => String(segment)).join('.') ?? '',
+          issueCode: firstIssue?.code ?? 'invalid',
+        });
+      }
       if (oversized.length > 0) {
         ctx.log.warn('results_export.contest_name_too_long', {
           state: source.state,
@@ -601,6 +621,23 @@ export async function readDateTallies(
           held: oversized.length,
           max_length: CONTEST_NAME_MAX,
           longest: Math.max(...oversized.map((tally) => tally.contestName.length)),
+        });
+      }
+      if (quarantined.length > 0) {
+        const first = quarantined[0];
+        ctx.log.warn('results_export.contest_quarantined', {
+          state: source.state,
+          source: source.id,
+          date: stored.date,
+          file: stored.objectKey,
+          quarantined: quarantined.length,
+          ...(first === undefined
+            ? {}
+            : {
+                first_contest: first.contestName,
+                first_issue_path: first.issuePath,
+                first_issue_code: first.issueCode,
+              }),
         });
       }
       let certifiedStated = await statesCertified(source, stored, raw);

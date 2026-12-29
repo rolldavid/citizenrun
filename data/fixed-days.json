@@ -2913,6 +2913,22 @@
       "state": "IA",
       "status": "law",
       "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "packages/rules/src/states/ma/municipal.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Citation validFrom date when Burlington and Needham 2027 annual town election schedules were verified."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ma/municipal.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Confirmed nomination paper opening date for Burlington and Needham 2027 annual town elections."
     }
   ]
 }

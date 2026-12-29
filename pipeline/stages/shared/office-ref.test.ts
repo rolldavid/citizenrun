@@ -209,3 +209,18 @@ it('passes jurisdictionKey for NY town offices without exposing unrelated distri
   expect(ref.jurisdictionKey).toBe('census:170911');
   expect(ref).not.toHaveProperty('districtKey');
 });
+
+it('passes jurisdictionKey for MA town offices on ma_muni_town_annual without exposing districtKey', () => {
+  const maTown: OfficeRefRow = {
+    ...ROW,
+    jurisdiction_kind: 'township',
+    jurisdiction_key: 'census:204629',
+    district_key: 'tiger:cousub:2502144105',
+    schedule: 'ma_muni_town_annual',
+    track_set: 'ma_muni_town_nomination',
+    template_key: 'town-select-board',
+  };
+  const ref = toRulesOfficeRef(maTown, 'MA');
+  expect(ref.jurisdictionKey).toBe('census:204629');
+  expect(ref).not.toHaveProperty('districtKey');
+});

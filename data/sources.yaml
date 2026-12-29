@@ -72434,3 +72434,228 @@
   notes: 'Reads County Races only (stopping at Township Races) across all 105 Kansas county general election pages for county commissioners and the five county row offices (clerk, treasurer, register of deeds, sheriff, county attorney) with ballot party labels; applies K.S.A. 19-501 October terms for treasurers, retires 2024 seats re-elected in 2026 on 2027-01-11, and yields to newer live county pages or statewide officer directories.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: va-purcellville-council
+  kind: crawl_host
+  name: 'Town of Purcellville Town Council Bios'
+  publisher: 'Town of Purcellville, Virginia'
+  url: https://www.purcellvilleva.gov/524/Council-Bios
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Purcellville Council Bios page. Streams strictly in memory, retains only Council Member entries whose printed term ends in 2028 (ignoring the Mayor and 2026-ending bios), marks the staying 2024 winner elected and the interim appointee appointed with null termEnd (serving until the March 9, 2027 special election winner takes oath), and leaves the third vacated seat empty.'
+  licence_spdx: null
+  attribution: 'Town of Purcellville, Virginia'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: VA
+  hosts: [www.purcellvilleva.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.purcellvilleva.gov/524/Council-Bios',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.purcellvilleva.gov allows /524/Council-Bios. Streams in memory with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-billerica-town-meeting
+  kind: crawl_host
+  name: 'Town of Billerica Town Meeting Members'
+  publisher: 'Town of Billerica, Massachusetts'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Billerica DocumentCenter PDF listing Town Meeting Members across 12 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses and ZIP codes.'
+  licence_spdx: null
+  attribution: 'Town of Billerica, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [billerica.gov]
+  robots_decisions:
+    - {
+        url: 'https://billerica.gov/DocumentCenter/View/13489/All-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on billerica.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-winchester-town-meeting
+  kind: crawl_host
+  name: 'Town of Winchester Town Meeting Members'
+  publisher: 'Town of Winchester, Massachusetts'
+  url: https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Winchester DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Winchester, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.winchester.us]
+  robots_decisions:
+    - {
+        url: 'https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.winchester.us allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-burlington-town-meeting
+  kind: crawl_host
+  name: 'Town of Burlington Town Meeting Members'
+  publisher: 'Town of Burlington, Massachusetts'
+  url: https://www.burlington.org/DocumentCenter/View/884/Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Burlington DocumentCenter PDF listing Town Meeting Members across 7 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and Term Expires year (ignoring Member Since), and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Burlington, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.burlington.org]
+  robots_decisions:
+    - {
+        url: 'https://www.burlington.org/DocumentCenter/View/884/Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.burlington.org allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-walpole-town-meeting
+  kind: crawl_host
+  name: 'Town of Walpole Representative Town Meeting Roster'
+  publisher: 'Town of Walpole, Massachusetts'
+  url: https://www.walpole-ma.gov/923/Current-RTM-Roster
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Walpole Representative Town Meeting roster PDF across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, sworn member name, and spring term year, holds members lacking an oath date, and discards email addresses.'
+  licence_spdx: null
+  attribution: 'Town of Walpole, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.walpole-ma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.walpole-ma.gov/923/Current-RTM-Roster',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.walpole-ma.gov allows /923/Current-RTM-Roster. Streams strictly in memory and drops all email addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-swampscott-town-meeting
+  kind: crawl_host
+  name: 'Town of Swampscott Town Meeting Members'
+  publisher: 'Town of Swampscott, Massachusetts'
+  url: https://www.swampscottma.gov/DocumentCenter/View/8246
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Swampscott DocumentCenter PDF listing Town Meeting Members across 6 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, and discards home addresses and attendance columns.'
+  licence_spdx: null
+  attribution: 'Town of Swampscott, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.swampscottma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.swampscottma.gov/DocumentCenter/View/8246',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.swampscottma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address and attendance columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-milford-town-meeting
+  kind: crawl_host
+  name: 'Town of Milford Town Meeting Members'
+  publisher: 'Town of Milford, Massachusetts'
+  url: https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Milford DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, spring term year, and printed opening counts (reading No before Openings as zero, marking openings vacant, and stopping at At Large), and discards street addresses.'
+  licence_spdx: null
+  attribution: 'Town of Milford, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [milfordma.gov]
+  robots_decisions:
+    - {
+        url: 'https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on milfordma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-needham-town-meeting
+  kind: crawl_host
+  name: 'Town of Needham Town Meeting Members'
+  publisher: 'Town of Needham, Massachusetts'
+  url: https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Needham DocumentCenter PDF listing Town Meeting Members across Precincts A through J. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, stops at At Large, discards street addresses, and notes image-only blocks.'
+  licence_spdx: null
+  attribution: 'Town of Needham, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [needhamma.gov]
+  robots_decisions:
+    - {
+        url: 'https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on needhamma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-stoughton-town-meeting
+  kind: crawl_host
+  name: 'Town of Stoughton Town Meeting Representatives'
+  publisher: 'Town of Stoughton, Massachusetts'
+  url: https://stoughton.org/DocumentCenter/View/7126/TMM-Reps
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Stoughton DocumentCenter scanned PDF listing Town Meeting Representatives across 8 precincts. Streams strictly in memory without storing a raw copy, parses OCR lines for precinct, member name, and spring term year only, and discards address, committee, email, and phone fields.'
+  licence_spdx: null
+  attribution: 'Town of Stoughton, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [stoughton.org]
+  robots_decisions:
+    - {
+        url: 'https://stoughton.org/DocumentCenter/View/7126/TMM-Reps',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on stoughton.org allows /DocumentCenter/View/. Streams strictly in memory; returns format when no embedded text layer or OCR text is provided.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
