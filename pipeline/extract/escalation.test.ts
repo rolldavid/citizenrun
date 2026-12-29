@@ -746,6 +746,7 @@ describe('budget safety, crash recovery, and name-bearing prioritization', () =>
     await writeQueue(bucket, [entry]);
 
     let createCalls = 0;
+    let listCalls = 0;
     let sawPreBookingBeforeSend = false;
     class CrashAfterCreateAi extends FakeAi {
       override async createBatch(items: readonly AiBatchItem[]) {
@@ -760,9 +761,10 @@ describe('budget safety, crash recovery, and name-bearing prioritization', () =>
         return created;
       }
 
-      override listBatches() {
-        if (createCalls === 1) return Promise.resolve([]);
-        return super.listBatches();
+      override listBatches(opts: { readonly limit: number }) {
+        listCalls += 1;
+        if (listCalls === 1) return Promise.resolve([]);
+        return super.listBatches(opts);
       }
     }
     const innerAi = new CrashAfterCreateAi({ now: () => FIXTURE_NOW });

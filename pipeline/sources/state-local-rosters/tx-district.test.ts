@@ -1439,6 +1439,7 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
         state: 'TX',
         kind: 'county',
         name: `${c} County`,
+        census_active: true,
       }),
     );
     const baseModel = model([]);

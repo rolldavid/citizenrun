@@ -2035,6 +2035,7 @@ function materializeCachedFormRows(
         middle: member.middle,
         last: member.last,
         suffix: member.suffix as Suffix | null,
+        nickname: null,
       },
       role: member.role,
       termEnd: member.termEnd,

@@ -157,10 +157,7 @@ describe('Kentucky DLG 2026 county salary scale reader', () => {
       position: 'County Judge/Executive',
       rows_reported: 1,
       pay: { kind: 'salary', amount_cents: 10_604_526, period: 'year' },
-      paid_min_cents: null,
-      paid_max_cents: null,
-      health_cents: null,
-      retirement_cents: null,
+      benefits: null,
       source_url: KY_DLG_ARTICLE_URL,
       checked_at: '2026-12-28T00:00:00.000Z',
     };

@@ -255,7 +255,7 @@ describe('adjudicateOneSeatHoldings and mergeRosterHolders integration', () => {
       photo: null,
       website: null,
       roster_only: false,
-      origin: { stage: 's09-local', read_at: '2026-12-20T00:00:00.000Z' },
+      origin: { created_by: 'bundle', key: 'person:sample-sitting', datasets: [] },
       field_meta: { person: proof('https://prior.example.invalid/clerk', 'Clerk: Morgan Sitting') },
     };
     const sittingHolder: BOfficeholder = {

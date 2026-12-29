@@ -22,6 +22,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { claritySource, currentVersionUrl } from './clarity.ts';
 import type { ClarityElection } from './clarity.ts';
 import type { InventoryResolveContext } from './contest.ts';
+import type { StateResultsSource } from './types.ts';
 import {
   CLARITY_COUNTY_STATES,
   COUNTY_TABLE_STATES,
@@ -231,6 +232,7 @@ async function run(
   opts: {
     history?: { fromYear: number };
     archivedCertification?: (contest: ArchivedContest) => string | null;
+    sources?: readonly StateResultsSource[];
   },
 ) {
   const { ctx, raw } = runOf(bucket, fetcher);
