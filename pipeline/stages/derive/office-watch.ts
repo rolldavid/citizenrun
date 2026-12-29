@@ -523,7 +523,7 @@ export const FieldWatchSchema = z
   .strictObject({
     field: OfficeWatchFieldNameSchema,
     reader: cleanText(60),
-    status: z.enum(['active', 'excluded', 'not_applicable']),
+    status: z.enum(['active', 'excluded', 'not_applicable', 'temporarily_blocked']),
     exclusion_reason: cleanText(300).nullable(),
     exclusion_proof_url: RouteUrlSchema.nullable(),
     review_days: z.int().min(1).max(365),
@@ -534,7 +534,7 @@ export const FieldWatchSchema = z
   })
   .refine(
     (watch) => watch.status === 'active' || watch.exclusion_reason !== null,
-    'excluded or not_applicable field watch requires a reason',
+    'excluded, not_applicable, or temporarily_blocked field watch requires a reason',
   );
 export type FieldWatch = z.infer<typeof FieldWatchSchema>;
 
@@ -777,6 +777,10 @@ export type UpsertOfficeWatchInput = {
   readonly fieldProofsByOffice?:
     | ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, WatchProofInput>>>>
     | undefined;
+  readonly blockedFieldsByOffice?:
+    ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, string>>>> | undefined;
+  readonly inapplicableFieldsByOffice?:
+    ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, string>>>> | undefined;
   readonly transitionKeys?: ReadonlySet<string> | undefined;
   readonly overdueKeys?: ReadonlySet<string> | undefined;
 };
@@ -1305,8 +1309,13 @@ function partitionSlots(input: {
   readonly heldObservations: readonly HeldObservation[];
 } {
   const held: HeldObservation[] = [];
-  const activeHolders = input.holders.filter((holder) =>
-    isCurrentHolder({ until: holder.until ?? null }, input.today),
+  // A future winner (`since > today`) can overlap an incumbent with 0 extra occupied slots;
+  // only holders whose service has already begun (`since === null || since <= today`) and has
+  // not ended (`isCurrentHolder`) occupy current named slots.
+  const activeHolders = input.holders.filter(
+    (holder) =>
+      isCurrentHolder({ until: holder.until ?? null }, input.today) &&
+      (holder.since === undefined || holder.since === null || holder.since <= input.today),
   );
 
   // Never create an elected numeric seat from a size placeholder or unknown-capacity office.
@@ -1651,30 +1660,85 @@ function partitionSlots(input: {
   };
 }
 
+function proofObservationDayForSort(proof: WatchProof): string {
+  const ts = proof.timestamps;
+  const days = [ts.printed_on, ts.certified_on, ts.page_observed_at, ts.seen_at]
+    .map((value) => (value && value.length >= 10 ? value.slice(0, 10) : null))
+    .filter((day): day is string => day !== null && IsoDateSchema.safeParse(day).success);
+  if (days.length === 0) return '';
+  days.sort(byteOrder);
+  return days.at(-1) ?? '';
+}
+
+function selectHolderProofFromSlots(
+  namedSlots: readonly NamedSlot[],
+  vacantSlots: readonly VacantSlot[],
+): WatchProof | null {
+  if (namedSlots.length > 0) {
+    // Pick the slot with the earliest observation clock so a fresh member never masks a stale one.
+    const sorted = [...namedSlots].sort(
+      (a, b) =>
+        byteOrder(proofObservationDayForSort(a.proof), proofObservationDayForSort(b.proof)) ||
+        byteOrder(a.person_key, b.person_key),
+    );
+    return sorted[0]?.proof ?? null;
+  }
+  if (vacantSlots.length > 0) {
+    const sorted = [...vacantSlots].sort(
+      (a, b) =>
+        byteOrder(proofObservationDayForSort(a.proof), proofObservationDayForSort(b.proof)) ||
+        byteOrder(a.vacant_since, b.vacant_since),
+    );
+    return sorted[0]?.proof ?? null;
+  }
+  return null;
+}
+
 function buildFieldWatches(input: {
   readonly state: string;
   readonly silenceDays: number;
   readonly expectedEventOverdue: boolean;
   readonly officeProof: WatchProof;
   readonly officeRoutes: OrderedRoutes;
+  readonly namedSlots: readonly NamedSlot[];
+  readonly vacantSlots: readonly VacantSlot[];
   readonly previousWatches: readonly FieldWatch[] | undefined;
   readonly fieldProofs:
     Readonly<Partial<Record<OfficeWatchFieldName, WatchProofInput>>> | undefined;
+  readonly blockedFields: Readonly<Partial<Record<OfficeWatchFieldName, string>>> | undefined;
+  readonly inapplicableFields: Readonly<Partial<Record<OfficeWatchFieldName, string>>> | undefined;
 }): readonly FieldWatch[] {
   const previousByField = new Map<OfficeWatchFieldName, FieldWatch>(
     (input.previousWatches ?? []).map((watch) => [watch.field, watch]),
   );
+  const slotDerivedHolderProof = selectHolderProofFromSlots(input.namedSlots, input.vacantSlots);
   return OFFICE_WATCH_FIELD_POLICIES.map((policy) => {
     const prevWatch = previousByField.get(policy.field) ?? null;
     const incomingRaw = input.fieldProofs?.[policy.field];
+    // Never fall back `holder` to structural `officeProof` (e.g. `field_meta.seats`), and never
+    // let `holder` evidence renew `office_exists`. Each field uses only its own domain proof.
     const incomingProof =
       incomingRaw !== undefined
         ? normalizeWatchProof(incomingRaw)
-        : policy.field === 'holder' || policy.field === 'office_exists'
+        : policy.field === 'office_exists'
           ? input.officeProof
-          : null;
+          : policy.field === 'holder'
+            ? slotDerivedHolderProof
+            : null;
     const mergedProof = mergeWatchProof(prevWatch?.proof ?? null, incomingProof);
     const excludedCampaignMoney = policy.field === 'campaign_money' && input.state === 'NC';
+    const inapplicableReason = input.inapplicableFields?.[policy.field]?.trim() || null;
+    const blockedReason = input.blockedFields?.[policy.field]?.trim() || null;
+    const status: FieldWatch['status'] = excludedCampaignMoney
+      ? 'excluded'
+      : inapplicableReason !== null
+        ? 'not_applicable'
+        : blockedReason !== null
+          ? 'temporarily_blocked'
+          : 'active';
+    const exclusionReason = excludedCampaignMoney
+      ? 'North Carolina state campaign finance data excluded under statutory reuse restriction'
+      : (inapplicableReason ?? blockedReason ?? null);
     const effectiveDays = effectiveFieldReviewDays(
       policy.review_days,
       input.silenceDays,
@@ -1683,10 +1747,8 @@ function buildFieldWatches(input: {
     return FieldWatchSchema.parse({
       field: policy.field,
       reader: policy.reader,
-      status: excludedCampaignMoney ? 'excluded' : 'active',
-      exclusion_reason: excludedCampaignMoney
-        ? 'North Carolina state campaign finance data excluded under statutory reuse restriction'
-        : null,
+      status,
+      exclusion_reason: exclusionReason,
       exclusion_proof_url: null,
       review_days: policy.review_days,
       effective_review_days: effectiveDays,
@@ -2356,7 +2418,7 @@ export function upsertOfficeWatch(input: UpsertOfficeWatchInput): UpsertOfficeWa
         : 'discover';
     const silenceDays = signal === 'transition' ? 1 : signal === 'event' ? 7 : 30;
 
-    // Gather field-level proofs from lookup map.
+    // Gather field-level proofs, temporary blocks, and applicability exclusions from lookup maps.
     let fieldProofs: Readonly<Partial<Record<OfficeWatchFieldName, WatchProofInput>>> | undefined;
     if (input.fieldProofsByOffice !== undefined) {
       for (const key of lookupKeys) {
@@ -2368,6 +2430,28 @@ export function upsertOfficeWatch(input: UpsertOfficeWatchInput): UpsertOfficeWa
         }
       }
     }
+    let blockedFields: Readonly<Partial<Record<OfficeWatchFieldName, string>>> | undefined;
+    if (input.blockedFieldsByOffice !== undefined) {
+      for (const key of lookupKeys) {
+        if (key === null || key === undefined || key === '') continue;
+        const found = input.blockedFieldsByOffice.get(key);
+        if (found !== undefined) {
+          blockedFields = found;
+          break;
+        }
+      }
+    }
+    let inapplicableFields: Readonly<Partial<Record<OfficeWatchFieldName, string>>> | undefined;
+    if (input.inapplicableFieldsByOffice !== undefined) {
+      for (const key of lookupKeys) {
+        if (key === null || key === undefined || key === '') continue;
+        const found = input.inapplicableFieldsByOffice.get(key);
+        if (found !== undefined) {
+          inapplicableFields = found;
+          break;
+        }
+      }
+    }
 
     const fieldWatches = buildFieldWatches({
       state: curr.identity.state,
@@ -2375,8 +2459,12 @@ export function upsertOfficeWatch(input: UpsertOfficeWatchInput): UpsertOfficeWa
       expectedEventOverdue: expectedOverdue,
       officeProof,
       officeRoutes: routes,
+      namedSlots: partition.namedSlots,
+      vacantSlots: partition.vacantSlots,
       previousWatches: prev?.field_watches,
       fieldProofs,
+      blockedFields,
+      inapplicableFields,
     });
 
     const pendingIds = new Set<string>();
@@ -2717,14 +2805,9 @@ function fieldMetaToProof(
   meta: FieldMetaRow | undefined,
   placedAt: string | null,
   publishedAt: string | null,
-): WatchProofInput {
+): WatchProofInput | undefined {
   if (meta === undefined) {
-    return {
-      timestamps: {
-        placed_at: placedAt,
-        published_at: publishedAt,
-      },
-    };
+    return undefined;
   }
   return {
     source_url: meta.source_url,
@@ -2732,16 +2815,26 @@ function fieldMetaToProof(
     rule_citation: meta.rule_citation ?? null,
     timestamps: {
       seen_at: meta.checked_at,
-      printed_on: null,
+      printed_on: meta.stated_on ?? null,
       placed_at: placedAt,
       published_at: publishedAt,
     },
   };
 }
 
+function addIsoDays(day: string, deltaDays: number): string {
+  const ms = Date.parse(`${day}T00:00:00.000Z`);
+  return new Date(ms + deltaDays * 86_400_000).toISOString().slice(0, 10);
+}
+
+const TRANSITION_WINDOW_DAYS = 14;
+
 /**
  * Convenience adapter projecting standard stage rows (`BOffice`, `OfficeRefRow`, `BOfficeholder`,
  * `BElection`, `ElectRow`, `VacancyRow`) into an `UpsertOfficeWatchInput` for shadow-mode runs.
+ * Populates `fieldProofsByOffice` strictly from each field's own evidence (structural seat proof
+ * never renews `holder`, and holder proof never renews `office_exists`) and derives explicit
+ * transition and overdue keys from term-end and takes-office boundaries.
  */
 export function buildOfficeWatchInputFromStageRows(input: {
   readonly state: string;
@@ -2759,12 +2852,161 @@ export function buildOfficeWatchInputFromStageRows(input: {
   readonly previousMigrations?: readonly UnresolvedMigration[] | undefined;
   readonly previousSlugRegistry?: SlugRegistry | undefined;
   readonly routesByOffice?: ReadonlyMap<string, readonly SourceRouteInput[]> | undefined;
+  readonly fieldProofsByOffice?:
+    | ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, WatchProofInput>>>>
+    | undefined;
+  readonly blockedFieldsByOffice?:
+    ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, string>>>> | undefined;
+  readonly inapplicableFieldsByOffice?:
+    ReadonlyMap<string, Readonly<Partial<Record<OfficeWatchFieldName, string>>>> | undefined;
   readonly transitionKeys?: ReadonlySet<string> | undefined;
   readonly overdueKeys?: ReadonlySet<string> | undefined;
 }): UpsertOfficeWatchInput {
   const refBySlug = new Map<string, OfficeRefRow>(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const transitionHorizon = addIsoDays(input.today, TRANSITION_WINDOW_DAYS);
+  const derivedTransitionKeys = new Set<string>(input.transitionKeys ?? []);
+  const derivedOverdueKeys = new Set<string>(input.overdueKeys ?? []);
+
+  const holdersByOffice = new Map<string, BOfficeholder[]>();
+  for (const holder of input.officeholders) {
+    const list = holdersByOffice.get(holder.office_key) ?? [];
+    list.push(holder);
+    holdersByOffice.set(holder.office_key, list);
+
+    const isActiveToday =
+      isCurrentHolder({ until: holder.until ?? null }, input.today) &&
+      (holder.since === null || holder.since <= input.today);
+    if (isActiveToday) {
+      const endBoundary = holder.term_end ?? holder.until ?? null;
+      if (endBoundary !== null && IsoDateSchema.safeParse(endBoundary).success) {
+        if (endBoundary < input.today) {
+          derivedTransitionKeys.add(holder.office_key);
+          derivedOverdueKeys.add(holder.office_key);
+        } else if (endBoundary <= transitionHorizon) {
+          derivedTransitionKeys.add(holder.office_key);
+        }
+      }
+    }
+  }
+
+  for (const elect of input.elects ?? []) {
+    if (elect.takes_office_on !== null && IsoDateSchema.safeParse(elect.takes_office_on).success) {
+      if (elect.takes_office_on <= input.today) {
+        derivedTransitionKeys.add(elect.office_key);
+        derivedOverdueKeys.add(elect.office_key);
+      } else if (elect.takes_office_on <= transitionHorizon) {
+        derivedTransitionKeys.add(elect.office_key);
+      }
+    }
+  }
+
+  const electionsByOffice = new Map<string, BElection[]>();
+  for (const election of input.elections ?? []) {
+    const list = electionsByOffice.get(election.office_key) ?? [];
+    list.push(election);
+    electionsByOffice.set(election.office_key, list);
+  }
+
+  const fieldProofsByOffice = new Map<
+    string,
+    Partial<Record<OfficeWatchFieldName, WatchProofInput>>
+  >();
+
   const officeInputs: OfficeWatchOfficeInput[] = input.offices.map((office) => {
     const ref = refBySlug.get(office.slug);
+    const structuralProof = fieldMetaToProof(
+      office.field_meta['seats'] ??
+        office.field_meta['title'] ??
+        office.field_meta['office_type_id'],
+      input.now,
+      null,
+    );
+    const fieldProofs: Partial<Record<OfficeWatchFieldName, WatchProofInput>> = {};
+    if (structuralProof !== undefined) {
+      fieldProofs.office_exists = structuralProof;
+    }
+
+    // Populate `holder` strictly from current officeholders' own `person` evidence.
+    const currentHolders = (holdersByOffice.get(office.slug) ?? []).filter(
+      (holder) =>
+        isCurrentHolder({ until: holder.until ?? null }, input.today) &&
+        (holder.since === null || holder.since <= input.today),
+    );
+    const holderProofs = currentHolders
+      .map((holder) => fieldMetaToProof(holder.field_meta['person'], input.now, null))
+      .filter((proof): proof is WatchProofInput => proof !== undefined)
+      .sort((a, b) =>
+        byteOrder(
+          proofObservationDayForSort(normalizeWatchProof(a)),
+          proofObservationDayForSort(normalizeWatchProof(b)),
+        ),
+      );
+    if (holderProofs[0] !== undefined) {
+      fieldProofs.holder = holderProofs[0];
+    }
+
+    const contactProof = fieldMetaToProof(
+      office.field_meta['contact_url'] ?? office.field_meta['body_page_url'],
+      input.now,
+      null,
+    );
+    if (contactProof !== undefined) fieldProofs.office_contact = contactProof;
+
+    const payProof = fieldMetaToProof(
+      office.field_meta['pay_kind'] ??
+        office.field_meta['pay_annual_cents'] ??
+        office.field_meta['pay_amount_cents'],
+      input.now,
+      null,
+    );
+    if (payProof !== undefined) fieldProofs.pay = payProof;
+
+    const eligibilityProof = fieldMetaToProof(office.field_meta['eligibility'], input.now, null);
+    if (eligibilityProof !== undefined) fieldProofs.eligibility = eligibilityProof;
+
+    const partyProof = fieldMetaToProof(
+      office.field_meta['partisan'] ?? office.field_meta['party_selection'],
+      input.now,
+      null,
+    );
+    if (partyProof !== undefined) fieldProofs.party_or_nonpartisan = partyProof;
+
+    const howToRunProof = fieldMetaToProof(
+      office.field_meta['where_to_file'] ??
+        office.field_meta['filing_fee_cents'] ??
+        office.field_meta['signatures_required'],
+      input.now,
+      null,
+    );
+    if (howToRunProof !== undefined) fieldProofs.how_to_run = howToRunProof;
+
+    const meetingsProof = fieldMetaToProof(office.field_meta['meeting_times'], input.now, null);
+    if (meetingsProof !== undefined) fieldProofs.meetings = meetingsProof;
+
+    const powersProof = fieldMetaToProof(office.field_meta['powers'], input.now, null);
+    if (powersProof !== undefined) fieldProofs.powers = powersProof;
+
+    const mapProof = fieldMetaToProof(office.field_meta['district_key'], input.now, null);
+    if (mapProof !== undefined) fieldProofs.map = mapProof;
+
+    const electionProofMeta = (electionsByOffice.get(office.slug) ?? [])
+      .map((e) => e.field_meta['election_date'])
+      .find((m) => m !== undefined);
+    const termProof = fieldMetaToProof(
+      office.field_meta['term_years'] ?? electionProofMeta,
+      input.now,
+      null,
+    );
+    if (termProof !== undefined) fieldProofs.term_and_next_election = termProof;
+
+    const callerOverrides = input.fieldProofsByOffice?.get(office.slug);
+    if (callerOverrides !== undefined) {
+      Object.assign(fieldProofs, callerOverrides);
+    }
+    if (Object.keys(fieldProofs).length > 0) {
+      fieldProofsByOffice.set(office.slug, fieldProofs);
+    }
+
     return {
       state: input.state,
       jurisdiction_key: office.jurisdiction_key,
@@ -2786,9 +3028,16 @@ export function buildOfficeWatchInputFromStageRows(input: {
       elected_in_part: ref?.elected_in_part === true,
       body_page_url: office.body_page_url ?? null,
       contact_url: office.contact_url ?? null,
-      proof: fieldMetaToProof(office.field_meta['seats'], input.now, null),
+      proof: structuralProof,
     };
   });
+
+  // Carry over any caller fieldProofs keyed by watch_key or legacy_identity as well.
+  for (const [key, proofs] of input.fieldProofsByOffice ?? []) {
+    if (!fieldProofsByOffice.has(key)) {
+      fieldProofsByOffice.set(key, { ...proofs });
+    }
+  }
 
   const holderInputs: WatchHolderObservation[] = input.officeholders.map((holder) => ({
     office_lookup: holder.office_key,
@@ -2849,7 +3098,10 @@ export function buildOfficeWatchInputFromStageRows(input: {
     elections: electionInputs,
     pendingWinners: pendingWinnerInputs,
     routesByOffice: input.routesByOffice,
-    transitionKeys: input.transitionKeys,
-    overdueKeys: input.overdueKeys,
+    fieldProofsByOffice,
+    blockedFieldsByOffice: input.blockedFieldsByOffice,
+    inapplicableFieldsByOffice: input.inapplicableFieldsByOffice,
+    transitionKeys: derivedTransitionKeys.size > 0 ? derivedTransitionKeys : undefined,
+    overdueKeys: derivedOverdueKeys.size > 0 ? derivedOverdueKeys : undefined,
   };
 }

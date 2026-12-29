@@ -959,8 +959,14 @@ export function orderWorkBySchedule(rows: readonly Work[], schedule: BudgetedDis
     .map((row, index) => ({
       row,
       index,
-      priority: rank.get(`${row.state}|pipeline-${row.lane}`) ?? Number.MAX_SAFE_INTEGER,
+      priority: rank.get(`${row.state}|pipeline-${row.lane}`),
     }))
-    .sort((a, b) => a.priority - b.priority || a.index - b.index)
-    .map(({ row }) => row);
+    .sort(
+      (a, b) =>
+        (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER) ||
+        a.index - b.index,
+    )
+    .map(({ row, priority }) =>
+      priority === undefined ? row : { ...row, scheduleRank: priority },
+    );
 }

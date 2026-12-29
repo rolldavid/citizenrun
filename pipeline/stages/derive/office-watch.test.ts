@@ -1486,4 +1486,86 @@ describe('office watch refresh records', () => {
     expect(placeholderAudit.passed).toBe(false);
     expect(placeholderAudit.summary.assigned_placeholders).toBe(1);
   });
+
+  it('populates fieldProofsByOffice independently per field, excludes future winners from current slots, and derives transition/overdue keys', () => {
+    const mayor = makeBaseOffice({
+      source_key: 'vt-sample-mayor',
+      slug: 'vt-sample-mayor',
+      jurisdiction_key: 'census:500555',
+      district_key: 'census:500555',
+      office_type_id: 'mayor',
+      title: 'Sample Mayor',
+      seats: 1,
+      body_size: 1,
+      field_meta: {
+        seats: {
+          source_url: 'https://sample-town.example.invalid/charter',
+          quote: 'One mayor',
+          confidence: 'high',
+          checked_at: '2026-12-29T12:00:00.000Z',
+        },
+      },
+    });
+    const ref = makeBaseRef({
+      slug: mayor.slug,
+      identity: `${mayor.jurisdiction_key}|mayor|${mayor.district_key}`,
+      jurisdiction_key: mayor.jurisdiction_key,
+      district_key: mayor.district_key,
+      template_key: 'mayor',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: 1,
+    });
+    const incumbent: BOfficeholder = {
+      source_key: 'holder:inc',
+      office_key: mayor.slug,
+      person_key: 'person:robin-shaw',
+      seat_label: null,
+      since: '2025-01-01',
+      term_end: '2026-12-31',
+      until: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+      field_meta: {
+        person: {
+          source_url: 'https://sample-town.example.invalid/officials',
+          quote: 'Mayor Robin Shaw',
+          confidence: 'high',
+          checked_at: '2026-12-01T12:00:00.000Z',
+        },
+      },
+    };
+    const futureWinner: BOfficeholder = {
+      ...incumbent,
+      source_key: 'holder:next',
+      person_key: 'person:alex-patel',
+      since: '2027-01-01',
+      term_end: '2031-01-01',
+    };
+
+    const watchInput = buildOfficeWatchInputFromStageRows({
+      state: 'VT',
+      now: '2026-12-29T12:00:00.000Z',
+      today: '2026-12-29',
+      offices: [mayor],
+      officeRefs: [ref],
+      officeholders: [incumbent, futureWinner],
+    });
+    expect(watchInput.transitionKeys?.has(mayor.slug)).toBe(true);
+    const result = upsertOfficeWatch(watchInput);
+    const record = result.records[0];
+    expect(record).toBeDefined();
+    expect(record?.signal).toBe('transition');
+    expect(record?.named_slots).toHaveLength(1);
+    expect(record?.named_slots[0]?.person_key).toBe('person:robin-shaw');
+
+    const holderWatch = record?.field_watches.find((w) => w.field === 'holder');
+    const existsWatch = record?.field_watches.find((w) => w.field === 'office_exists');
+    expect(holderWatch?.proof.timestamps.seen_at).toBe('2026-12-01T12:00:00.000Z');
+    expect(existsWatch?.proof.timestamps.seen_at).toBe('2026-12-29T12:00:00.000Z');
+  });
 });

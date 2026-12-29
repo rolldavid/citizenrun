@@ -82,8 +82,14 @@ import {
   yieldDiagnostics,
 } from './collection/learning.ts';
 import type { Outcome } from './collection/learning.ts';
-import { ORDER_KEY, OrderSchema, attachEndedTerms } from './collection/work-order.ts';
-import type { Work } from './collection/work-order.ts';
+import {
+  ORDER_KEY,
+  OrderSchema,
+  attachEndedTerms,
+  buildDispatchAttemptSpec,
+  summarizeAttemptTracking,
+} from './collection/work-order.ts';
+import type { AttemptTrackingEntry, Work } from './collection/work-order.ts';
 import {
   SOURCE_CI_STATUS_REPORT_KEY,
   SourceCiStatusReportSchema,
@@ -100,6 +106,7 @@ import {
   partDayStart,
   resolveEndedTermStart,
   summarizeEndedTerms,
+  verifyStartActions,
 } from './collection/ended-terms.ts';
 import type { EndedTermInput } from './collection/ended-terms.ts';
 import type { TermStartRule } from '../templates/schema.ts';
@@ -456,9 +463,12 @@ export async function scanOffices(
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
-  const termStartByOffice = new Map<string, string>();
-  const provedPostStartByOffice = new Map<string, Set<string>>();
-  const latestProofByOffice = new Map<string, string>();
+  type HolderMonitorEntry = {
+    since: string | null;
+    statedDay: string | null;
+    sourced: boolean;
+  };
+  const holderMonitorByOffice = new Map<string, Map<string, HolderMonitorEntry>>();
   const lastTermEndByOffice = new Map<string, string>();
   const currentHolderByOffice = new Map<string, { since: string | null; listDay: string | null }>();
   for await (const h of rows('officeholders', holderSchema)) {
@@ -500,24 +510,24 @@ export async function scanOffices(
       !person?.derived &&
       !h.person_key.startsWith('irs990:');
     const expired = h.term_end != null && h.term_end < today;
-    if (h.since !== null) {
-      const prevStart = termStartByOffice.get(h.office_key);
-      if (prevStart === undefined || h.since > prevStart) {
-        termStartByOffice.set(h.office_key, h.since);
+    // Post-start monitor distinguishes the list's stated date (`stated_on`) from the fetch date
+    // (`checked_at`): a re-read of a pre-start list never clears a post-start check.
+    const statedDay = sourced ? listDay : null;
+    const monitorMap =
+      holderMonitorByOffice.get(h.office_key) ?? new Map<string, HolderMonitorEntry>();
+    const prevMon = monitorMap.get(h.person_key);
+    if (prevMon === undefined) {
+      monitorMap.set(h.person_key, { since: h.since, statedDay, sourced });
+    } else {
+      if (h.since !== null && (prevMon.since === null || h.since < prevMon.since)) {
+        prevMon.since = h.since;
       }
+      if (statedDay !== null && (prevMon.statedDay === null || statedDay > prevMon.statedDay)) {
+        prevMon.statedDay = statedDay;
+      }
+      prevMon.sourced = prevMon.sourced || sourced;
     }
-    const proofDay = sourced && person?.checked_at ? person.checked_at.slice(0, 10) : null;
-    if (proofDay !== null && /^\d{4}-\d{2}-\d{2}$/u.test(proofDay)) {
-      const prevProof = latestProofByOffice.get(h.office_key);
-      if (prevProof === undefined || proofDay > prevProof) {
-        latestProofByOffice.set(h.office_key, proofDay);
-      }
-      if (h.since !== null && proofDay >= h.since) {
-        const provedSet = provedPostStartByOffice.get(h.office_key) ?? new Set<string>();
-        provedSet.add(h.person_key);
-        provedPostStartByOffice.set(h.office_key, provedSet);
-      }
-    }
+    holderMonitorByOffice.set(h.office_key, monitorMap);
     if (!expired && sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
       const digest = evidenceDigest(
         h.office_key,
@@ -748,33 +758,8 @@ export async function scanOffices(
       Number(!powers.has(slug));
     units.set(o.unit, g);
   }
-  const monitoredSeats: MonitoredSeat[] = [];
-  let unknownTermStartOffices = 0;
-  let unknownTermStartSeats = 0;
-  for (const [slug, o] of offices) {
-    if (o.placeholder) continue;
-    const state = places.get(o.unit)?.state;
-    if (!state || !/^[A-Z]{2}$/u.test(state)) continue;
-    const termStart = termStartByOffice.get(slug);
-    if (termStart === undefined) {
-      unknownTermStartOffices += 1;
-      unknownTermStartSeats += o.seats;
-      continue;
-    }
-    const linked = holders.get(slug)?.size ?? 0;
-    const proved = Math.min(o.seats, provedPostStartByOffice.get(slug)?.size ?? 0);
-    monitoredSeats.push({
-      officeKey: slug,
-      state,
-      officeType: o.type,
-      seatCount: o.seats,
-      linkedSeats: linked,
-      provedSeats: proved,
-      termStart,
-      latestProofDate: latestProofByOffice.get(slug) ?? null,
-    });
-  }
   const endedInputs: EndedTermInput[] = [];
+  const resolvedFirstDayByOffice = new Map<string, string>();
   const isRunoffKind = (kind: string) => kind === 'general_runoff' || kind === 'primary_runoff';
   const resultRank = (r: ResultVoteSummary) =>
     (r.certified ? 4 : 0) +
@@ -786,7 +771,7 @@ export async function scanOffices(
       : 0) +
     (r.winners === 1 ? 1 : 0);
   for (const [slug, o] of offices) {
-    if (o.placeholder || o.seats !== 1) continue;
+    if (o.placeholder) continue;
     const place = places.get(o.unit);
     if (!place || !/^[A-Z]{2}$/u.test(place.state)) continue;
     const officeElections = electionsByOffice.get(slug) ?? [];
@@ -826,6 +811,10 @@ export async function scanOffices(
     const firstDay = resolveEndedTermStart(opts.termStarts?.get(slug) ?? null, lastVote, {
       fallbackTakesOfficeOn: latestResult?.takesOfficeOn ?? null,
     });
+    if (firstDay !== null) {
+      resolvedFirstDayByOffice.set(slug, firstDay);
+    }
+    if (o.seats !== 1) continue;
     endedInputs.push({
       officeKey: slug,
       state: place.state,
@@ -849,8 +838,122 @@ export async function scanOffices(
       vacantSince: opts.vacantOffices?.get(slug) ?? null,
     });
   }
+
+  // Evaluate post-start monitoring per seat cohort so a newly seated member's grace window
+  // on a multi-seat board never silences overdue alarms on other seats, and positive dated
+  // vacancies are counted separately from overdue seats.
+  const monitoredSeats: MonitoredSeat[] = [];
+  let unknownTermStartOffices = 0;
+  let unknownTermStartSeats = 0;
+  for (const [slug, o] of offices) {
+    if (o.placeholder) continue;
+    const state = places.get(o.unit)?.state;
+    if (!state || !/^[A-Z]{2}$/u.test(state)) continue;
+    const entries = [...(holderMonitorByOffice.get(slug)?.values() ?? [])];
+    const cohorts = new Map<string, HolderMonitorEntry[]>();
+    let undatedHolderCount = 0;
+    for (const entry of entries) {
+      if (entry.since === null) {
+        undatedHolderCount += 1;
+        continue;
+      }
+      const list = cohorts.get(entry.since) ?? [];
+      list.push(entry);
+      cohorts.set(entry.since, list);
+    }
+    const vacantSince = opts.vacantOffices?.get(slug) ?? null;
+    const resolvedFirstDay = resolvedFirstDayByOffice.get(slug) ?? null;
+    const fallbackStart = resolvedFirstDay ?? lastTermEndByOffice.get(slug) ?? null;
+
+    if (cohorts.size > 0) {
+      let seatsRemaining = o.seats;
+      const sortedStarts = [...cohorts.keys()].sort();
+      for (const cohortStart of sortedStarts) {
+        if (seatsRemaining <= 0) break;
+        const cohortEntries = cohorts.get(cohortStart) ?? [];
+        const cohortSeatCount = Math.min(seatsRemaining, cohortEntries.length);
+        seatsRemaining -= cohortSeatCount;
+        let provedInCohort = 0;
+        let latestStatedInCohort: string | null = null;
+        for (const entry of cohortEntries) {
+          if (
+            entry.statedDay !== null &&
+            (latestStatedInCohort === null || entry.statedDay > latestStatedInCohort)
+          ) {
+            latestStatedInCohort = entry.statedDay;
+          }
+          if (entry.sourced && entry.statedDay !== null && entry.statedDay >= cohortStart) {
+            provedInCohort += 1;
+          }
+        }
+        monitoredSeats.push({
+          officeKey: slug,
+          state,
+          officeType: o.type,
+          seatCount: cohortSeatCount,
+          linkedSeats: cohortSeatCount,
+          provedSeats: Math.min(cohortSeatCount, provedInCohort),
+          termStart: cohortStart,
+          latestProofDate: latestStatedInCohort,
+        });
+      }
+
+      const undatedSeats = Math.min(seatsRemaining, undatedHolderCount);
+      if (undatedSeats > 0) {
+        unknownTermStartSeats += undatedSeats;
+        seatsRemaining -= undatedSeats;
+      }
+
+      if (seatsRemaining > 0) {
+        const unlinkedStart = fallbackStart ?? sortedStarts[0] ?? null;
+        if (unlinkedStart !== null) {
+          const confirmedVacant =
+            vacantSince !== null && vacantSince >= unlinkedStart ? seatsRemaining : 0;
+          monitoredSeats.push({
+            officeKey: slug,
+            state,
+            officeType: o.type,
+            seatCount: seatsRemaining,
+            linkedSeats: 0,
+            provedSeats: 0,
+            ...(confirmedVacant > 0 ? { confirmedVacantSeats: confirmedVacant } : {}),
+            termStart: unlinkedStart,
+            latestProofDate: null,
+          });
+        } else {
+          unknownTermStartSeats += seatsRemaining;
+        }
+      }
+      continue;
+    }
+
+    if (
+      entries.length === 0 &&
+      fallbackStart !== null &&
+      (resolvedFirstDay !== null || vacantSince !== null)
+    ) {
+      const confirmedVacant = vacantSince !== null && vacantSince >= fallbackStart ? o.seats : 0;
+      monitoredSeats.push({
+        officeKey: slug,
+        state,
+        officeType: o.type,
+        seatCount: o.seats,
+        linkedSeats: 0,
+        provedSeats: 0,
+        ...(confirmedVacant > 0 ? { confirmedVacantSeats: confirmedVacant } : {}),
+        termStart: fallbackStart,
+        latestProofDate: null,
+      });
+      continue;
+    }
+
+    unknownTermStartOffices += 1;
+    unknownTermStartSeats += o.seats;
+  }
+
   const endedTermsRows = endedTerms(endedInputs, today);
-  const endedTermsReport = summarizeEndedTerms(endedTermsRows, today, version);
+  const verifyStartRows = verifyStartActions(endedInputs, today);
+  const endedTermsReport = summarizeEndedTerms(endedTermsRows, today, version, verifyStartRows);
   const endedTermUnitsByState = new Map<string, Set<string>>();
   for (const row of endedTermsRows) {
     const office = offices.get(row.officeKey);
@@ -879,6 +982,7 @@ export async function scanOffices(
     monitoredSeats,
     unknownTermStart: { offices: unknownTermStartOffices, seats: unknownTermStartSeats },
     endedTerms: endedTermsRows,
+    verifyStartActions: verifyStartRows,
     endedTermsReport,
     endedTermUnitsByState,
   };
@@ -961,6 +1065,8 @@ export async function publishPriorities(
     readonly sourceCiMetadata?: readonly SourceCiMetadata[];
     readonly termStarts?: ReadonlyMap<string, TermStartRule>;
     readonly vacantOffices?: ReadonlyMap<string, string>;
+    /** Allow monitoring a last-active edition while a newer publication is still loading. */
+    readonly allowFallbackEdition?: boolean;
   } = {},
 ) {
   const { bucket } = ctx;
@@ -991,7 +1097,9 @@ export async function publishPriorities(
     ctx.log.warn('office_scan.results_not_measured', { version });
   }
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
-  if (pointer?.version !== version) throw new Error('Publication changed while scanning');
+  if (opts.allowFallbackEdition !== true && pointer?.version !== version) {
+    throw new Error('Publication changed while scanning');
+  }
   const lines = [
     '### Upcoming office evidence',
     '',
@@ -1290,7 +1398,7 @@ export async function publishPriorities(
       lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
     }
   }
-  if (endedTermsReport.totals.total > 0) {
+  if (endedTermsReport.totals.total > 0 || (endedTermsReport.verifyStartActions?.length ?? 0) > 0) {
     ctx.log.info('collection.ended_terms', {
       version,
       day,
@@ -1463,6 +1571,29 @@ export async function publishPriorities(
       ctx.log.warn('collection.source_ci_status_unavailable');
     }
   }
+  const attemptEntries: AttemptTrackingEntry[] = nationalSchedule.items.map((item, idx) => ({
+    spec: buildDispatchAttemptSpec({
+      state: item.state,
+      unit: `${item.state}:${item.lane}:${item.method}`,
+      lane: item.lane,
+      method: item.method,
+      field: item.field,
+      reason: item.reason,
+      generation: version,
+      sequence: idx,
+    }),
+    counts: {
+      planned: item.unitsDue,
+      dispatched: item.allocated,
+      attempted: 0,
+      observed: 0,
+      placed: 0,
+      held: 0,
+      loaded: 0,
+      verified: 0,
+    },
+  }));
+  const attemptTracking = summarizeAttemptTracking(attemptEntries);
   const engineHealth = {
     version,
     day,
@@ -1487,6 +1618,7 @@ export async function publishPriorities(
       totals: unprovedSeatsReport.totals,
       byState: unprovedSeatsReport.byState,
     },
+    attemptTracking,
     ...(sourceCiStatus !== null ? { sourceCiStatus: sourceCiStatus.totals } : {}),
     starvedRoutes: starvedByRoute.size,
     dispatchBudget: dispatchMetrics.budget,
