@@ -2,6 +2,7 @@ import { ApiError, isIssueId, localDateTimeIn } from '@citizenrun/shared';
 import type {
   ExploreItem,
   ExploreItemPage,
+  ExplorePhase,
   IssueId,
   OfficeListQuery,
   OfficeSummary,
@@ -47,9 +48,8 @@ export const EXPLORE_LIMIT_MAX = 48; // E-EXP-03
 export const EXPLORE_CURSOR_LENGTH = 700;
 
 export type ExploreStreamKind = (typeof EXPLORE_PATTERN)[number];
-export type ExplorePhase = 'mine' | 'state' | 'nation';
 
-const PHASES = ['mine', 'state', 'nation'] as const;
+const PHASES = ['mine', 'state', 'nation'] as const satisfies readonly ExplorePhase[];
 const SLOT_COUNT = EXPLORE_PATTERN.length;
 // The cards of one statement. Each takes some sixteen blocks, so the 48 of the longest page would pass the
 // statement limit while the database holds none of them in memory.
@@ -549,11 +549,11 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
   ]);
   const summaries = new Map<string, OfficeSummary>(parts.flatMap((part) => [...part]));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
-  const items = page.flatMap(({ item }): ExploreItem[] => {
+  const items = page.flatMap(({ item, phase }): ExploreItem[] => {
     switch (item.kind) {
       case 'office': {
         const office = summaries.get(item.id);
-        return office === undefined ? [] : [{ kind: 'office', office }];
+        return office === undefined ? [] : [{ kind: 'office', office, phase }];
       }
       case 'candidate': {
         // A candidacy whose office does not resolve is left out (E-EXP-03 step 2).
@@ -561,15 +561,15 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
         const office = summaries.get(item.officeId);
         return candidacy === undefined || office === undefined
           ? []
-          : [{ kind: 'candidate', candidacy, office }];
+          : [{ kind: 'candidate', candidacy, office, phase }];
       }
       case 'post': {
         const post = views.get(item.id);
-        return post === undefined ? [] : [{ kind: 'post', post }];
+        return post === undefined ? [] : [{ kind: 'post', post, phase }];
       }
     }
   });
-  return { items, nextCursor };
+  return { items, nextCursor, state: phases.includes('state') ? stateOfPhase : null };
 }
 
 /** The place before the first slot of a phase. */

@@ -413,16 +413,32 @@ export type RecordSearchClickBody = z.infer<typeof RecordSearchClickBodySchema>;
 // The Explore grid's items. They live here, not in `civic.ts`: the post member embeds PostView, and
 // `posts.ts` imports `civic.ts`, so `civic.ts` importing `posts.ts` would be a module cycle.
 
+/**
+ * The part of the grid an item stands in: the reader's own districts, the rest of their state, then the
+ * rest of the country. Left out by an answer that does not say it.
+ */
+export const ExplorePhaseSchema = z.enum(['mine', 'state', 'nation']).meta({ id: 'ExplorePhase' });
+
+export type ExplorePhase = z.infer<typeof ExplorePhaseSchema>;
+
 /** A cell of the Explore grid that is an office (ExploreItem). */
 export const OfficeExploreItemSchema = z
-  .object({ kind: z.literal('office'), office: OfficeSummarySchema })
+  .object({
+    kind: z.literal('office'),
+    office: OfficeSummarySchema,
+    phase: ExplorePhaseSchema.optional(),
+  })
   .meta({ id: 'OfficeExploreItem' });
 
 export type OfficeExploreItem = z.infer<typeof OfficeExploreItemSchema>;
 
 /** A cell of the Explore grid that is a post (ExploreItem). */
 export const PostExploreItemSchema = z
-  .object({ kind: z.literal('post'), post: PostViewSchema })
+  .object({
+    kind: z.literal('post'),
+    post: PostViewSchema,
+    phase: ExplorePhaseSchema.optional(),
+  })
   .meta({ id: 'PostExploreItem' });
 
 export type PostExploreItem = z.infer<typeof PostExploreItemSchema>;
@@ -433,6 +449,7 @@ export const CandidateExploreItemSchema = z
     kind: z.literal('candidate'),
     candidacy: CandidacyViewSchema,
     office: OfficeSummarySchema,
+    phase: ExplorePhaseSchema.optional(),
   })
   .meta({ id: 'CandidateExploreItem' });
 
@@ -458,6 +475,8 @@ export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemP
     nextCursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).nullable(),
     /** The page is the same for everyone, given while the reader's own could not be read in time. */
     standIn: z.literal(true).optional(),
+    /** The state whose offices the phase `state` holds; null for a grid without that phase. */
+    state: z.string().nullable().optional(),
   })
   .meta({ id: 'ExploreItemPage' });
 

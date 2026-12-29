@@ -822,6 +822,9 @@
           },
           "office": {
             "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [
@@ -3986,11 +3989,25 @@
             "enum": [
               true
             ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ExplorePhase": {
+        "type": "string",
+        "enum": [
+          "mine",
+          "state",
+          "nation"
         ]
       },
       "ExportDownload": {
@@ -14001,6 +14018,9 @@
           },
           "office": {
             "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [
@@ -17867,6 +17887,9 @@
           },
           "post": {
             "$ref": "#/components/schemas/PostView"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [

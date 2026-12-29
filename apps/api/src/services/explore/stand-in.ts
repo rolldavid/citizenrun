@@ -29,7 +29,7 @@ const kept = new WeakMap<Deps, StandIn>();
  */
 export function keepStandIn(deps: Deps, page: Page, now: Date): void {
   const items = page.items.flatMap((item) =>
-    item.kind === 'office' ? [{ kind: 'office' as const, office: officeToKeep(item.office) }] : [],
+    item.kind === 'office' ? [{ ...item, office: officeToKeep(item.office) }] : [],
   );
   if (items.length > 0) {
     kept.set(deps, { page: { ...page, items, standIn: true }, at: now.getTime() });

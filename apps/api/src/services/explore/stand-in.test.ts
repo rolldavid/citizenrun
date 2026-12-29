@@ -8,7 +8,11 @@ import {
   STAND_IN_KEEP_MS,
 } from './stand-in.ts';
 
-const office = { kind: 'office', office: { id: 'an office', winLine: {}, fieldMeta: {} } };
+const office = {
+  kind: 'office',
+  phase: 'nation',
+  office: { id: 'an office', winLine: {}, fieldMeta: {} },
+};
 // The page's own parts are all that is read here.
 const pageOf = (items: unknown[], nextCursor: string | null): ExploreItemPage =>
   ({ items, nextCursor }) as ExploreItemPage;
@@ -46,6 +50,8 @@ describe('openingOrStandIn', () => {
     const page = await read(() => Promise.reject(busy()));
     expect(page).toMatchObject({ standIn: true, nextCursor: 'begin' });
     expect(page.items.map((item) => item.kind)).toEqual(['office']);
+    // They are of the whole country, and say so: the own list after them begins another part.
+    expect(page.items.map((item) => item.phase)).toEqual(['nation']);
     // A visitor's list goes on where the kept page ends.
     expect(await read(() => Promise.reject(busy()), null)).toMatchObject({ nextCursor: 'after' });
   });

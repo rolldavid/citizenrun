@@ -68,6 +68,7 @@ export * from './office/index.ts';
 // The Explore grid's items moved beside the post shape they embed; the app reads them as types.
 export type {
   ExploreItem,
+  ExplorePhase,
   ExploreItemPage,
   LandingHighlights,
   LandingStripItem,

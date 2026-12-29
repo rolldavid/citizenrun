@@ -177,6 +177,7 @@ export * from './executiveActionRowPage.ts';
 export * from './executiveActionRowPerson.ts';
 export * from './exploreItem.ts';
 export * from './exploreItemPage.ts';
+export * from './explorePhase.ts';
 export * from './exportDownload.ts';
 export * from './familyClaim.ts';
 export * from './familyClaimAdvances.ts';
