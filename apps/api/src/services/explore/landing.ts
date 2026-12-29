@@ -224,11 +224,7 @@ function landingFailed(deps: Deps, part: 'offices' | 'strip', error: unknown, no
  * has worked yet: `value` is then empty for want of an answer, and is never kept as one.
  */
 type KeptValue<T> = { value: T; known: boolean; staleAt: number };
-type Kept<T> = {
-  get(now: Date): Promise<KeptValue<T>>;
-  /** Keeps a value read elsewhere, as if it had been read here at `now`. */
-  put(value: T, now: Date): void;
-};
+type Kept<T> = { get(now: Date): Promise<KeptValue<T>> };
 
 /**
  * Keeps one read for `keepMs`; two requests that miss together share it. A read that fails answers
@@ -268,11 +264,6 @@ function kept<T>(
         entry = made;
       }
       return entry.answer;
-    },
-    put(value, now) {
-      last = { value };
-      const staleAt = now.getTime() + keepMs;
-      entry = { staleAt, answer: Promise.resolve({ value, known: true, staleAt }) };
     },
   };
 }
@@ -381,21 +372,6 @@ async function officesOf(deps: Deps, ids: readonly string[], now: Date): Promise
     const office = found.get(id);
     return office === undefined ? [] : [office];
   });
-}
-
-/**
- * Reads the page's offices and strip over `own`'s connection and keeps them for `deps`, for the first
- * visits after a start. A part that fails rejects and is not kept.
- */
-export async function fillLanding(deps: Deps, own: Deps, now: Date): Promise<void> {
-  const { offices, strip, shownOffices } = sourceOf(deps);
-  const officeIds = await chosenOffices(own, now);
-  offices.put(officeIds, now);
-  await shownOffices.get('offices', now, () => officesOf(own, officeIds, now));
-  const ids = await stripIds(own, now);
-  strip.put(ids, now);
-  // Nothing of it is kept: what is public is asked for each answer.
-  await stripItems(own, ids, now);
 }
 
 /** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */

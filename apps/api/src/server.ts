@@ -106,7 +106,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   runtime.modelCache.start();
   // The search re-rank model likewise (L-search).
   runtime.searchRerankCache.start();
-  // A new process takes over once it answers, so the landing page is read before that, for a few
+  // A new process takes over once it answers, so Explore's first page is read before that, for a few
   // seconds at most; what the app keeps is kept per dependencies object, so the read is given the app's.
   const landingWarmUp = startLandingWarmUp(appDeps);
   await waitAtMost(landingWarmUp.done, LANDING_START_WAIT_MS);
