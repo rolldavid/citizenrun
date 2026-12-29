@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { collectUses, listSourceFiles, loadCatalogs } from './check-i18n.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/babel.config.cjs writes each value imported by name from the generated API client's
@@ -23,13 +24,13 @@ const fromApp = createRequire(join(APP, 'package.json'));
 const fromPreset = createRequire(fromApp.resolve('babel-preset-expo'));
 const babel = fromPreset('@babel/core') as Babel;
 
-function transform(code: string, cwd = APP): string {
+function transform(code: string, cwd = APP, platform = 'web', file = 'src/lib/sample.ts'): string {
   const result = babel.transformSync(code, {
-    filename: join(APP, 'src/lib/sample.ts'),
+    filename: join(APP, file),
     cwd,
     root: APP,
     configFile: join(APP, 'babel.config.cjs'),
-    caller: { name: 'metro', bundler: 'metro', platform: 'web' },
+    caller: { name: 'metro', bundler: 'metro', platform },
   });
   return result?.code ?? '';
 }
@@ -160,6 +161,107 @@ describe('babel.config.cjs', () => {
       '@/platform/session',
     ]);
   });
+});
+
+const WORDS_REQUEST = /^@citizenrun\/shared\/words\//;
+
+/** The catalogs a module asks for by itself. */
+function wordsOf(code: string): string[] {
+  return requests(code)
+    .filter((request) => WORDS_REQUEST.test(request))
+    .map((request) => request.replace(WORDS_REQUEST, ''));
+}
+
+describe('the words of a web module', () => {
+  it('come with the module that writes their keys', () => {
+    const code = transform(
+      [
+        "import { useTranslation } from 'react-i18next';",
+        "export const KEY = 'office:hero.title';",
+        'export const of = (kind: string) => `cards:thumb.${kind}`;',
+        "export const PROFILE_NAMESPACES = ['profile', 'feed'] as const;",
+        "export const used = () => useTranslation(['settings', 'explore']);",
+        "export const date = (t: (key: string, options: object) => string) => t('date', { ns: 'share' });",
+      ].join('\n'),
+    );
+    expect(wordsOf(code).sort()).toEqual(['cards', 'office', 'profile', 'settings', 'share']);
+    // The words are held before anything else of the module runs.
+    expect(requests(code)[0]).toMatch(WORDS_REQUEST);
+  });
+
+  it('are not asked for by a type, a word the web holds from the start, or another text', () => {
+    const code = transform(
+      [
+        "export type Key = 'office:hero.title' | `cards:${string}`;",
+        "export const known = ['common:ok', 'errors:generic', 'system:update.title', 'native:x'];",
+        "export const other = ['https://example.org', 'record:x', 'office', 'Office: closed'];",
+      ].join('\n'),
+    );
+    expect(wordsOf(code)).toEqual([]);
+  });
+
+  it('are held from the start on a phone and in another app', () => {
+    const code = "export const KEY = 'office:hero.title';";
+    for (const platform of ['ios', 'android']) {
+      expect(wordsOf(transform(code, APP, platform))).toEqual([]);
+    }
+    expect(wordsOf(transform(code, repoRoot()))).toEqual([]);
+  });
+
+  it('are the whole of what the app held from the start before', async () => {
+    const I18N = join(repoRoot(), 'packages/shared/src/i18n');
+    const all = (await import(join(I18N, 'app-catalogs.ts'))) as { CORE: Record<string, object> };
+    const first = (await import(join(I18N, 'first-catalogs.ts'))) as typeof all;
+    const held = (await import(join(I18N, 'held-words.ts'))) as {
+      heldWords: () => Record<string, object>;
+    };
+    const names = readdirSync(join(I18N, 'words')).map((file) => file.replace(/\.ts$/, ''));
+    for (const name of names) await import(join(I18N, 'words', `${name}.ts`));
+    expect([...Object.keys(first.CORE), ...names].sort()).toEqual(Object.keys(all.CORE).sort());
+    for (const [name, words] of Object.entries({ ...first.CORE, ...held.heldWords() })) {
+      expect(words, name).toBe(all.CORE[name]);
+    }
+  });
+
+  it('are asked for in every file of the app that uses one', async () => {
+    const later = new Set(
+      readdirSync(join(repoRoot(), 'packages/shared/src/i18n/words')).map((file) =>
+        file.replace(/\.ts$/, ''),
+      ),
+    );
+    const files = listSourceFiles(repoRoot())
+      .filter(
+        (path) =>
+          /^(?:apps\/mobile\/(?:app|src)|packages\/(?:cards|shared|rules)\/src)\//.test(path) &&
+          !path.startsWith('packages/shared/src/i18n/') &&
+          !/\.(?:test|fixtures)\.tsx?$/.test(path),
+      )
+      .map((path) => ({ path, text: readFileSync(join(repoRoot(), path), 'utf8') }));
+    const wanted = new Map<string, Set<string>>();
+    const nameless: string[] = [];
+    const common = (await loadCatalogs(repoRoot())).get('common') ?? new Map<string, string>();
+    for (const use of collectUses(files)) {
+      if (use.namespace === null) {
+        // A key written alone where the file names no catalog: one of a catalog held from the start.
+        const { key } = use;
+        if (![key, `${key}_one`, `${key}_other`].some((name) => common.has(name))) {
+          nameless.push(`${use.file}:${String(use.line)} ${key}`);
+        }
+      } else if (later.has(use.namespace)) {
+        wanted.set(use.file, (wanted.get(use.file) ?? new Set()).add(use.namespace));
+      }
+    }
+    expect(wanted.size).toBeGreaterThan(200);
+    expect(nameless).toEqual([]);
+    const missing = files.flatMap(({ path, text }) => {
+      const uses = wanted.get(path);
+      if (uses === undefined) return [];
+      const file = relative(APP, join(repoRoot(), path));
+      const asked = new Set(wordsOf(transform(text, APP, 'web', file)));
+      return [...uses].filter((name) => !asked.has(name)).map((name) => `${path} ${name}`);
+    });
+    expect(missing).toEqual([]);
+  }, 120_000);
 });
 
 /** A module of the app as the web build compiles it, with the React compiler. */
