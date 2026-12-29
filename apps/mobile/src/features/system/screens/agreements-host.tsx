@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useMe } from '@/features/system/data/me';
+import { useAgreementsNeeded } from '@/features/system/view-models/use-agreements-needed';
 import { onDemand } from '@/lib/on-demand';
 import { Button } from '@/ui/components/button';
 import { Sheet } from '@/ui/components/sheet';
@@ -26,7 +26,7 @@ export function AgreementsHost(): JSX.Element {
   const { t } = useTranslation(['system', 'common', 'errors']);
   const { parts, failed, retry } = agreementsCode.useParts();
   const [waited] = useState(parts === null);
-  const needed = useMe().me?.consents.needed ?? [];
+  const needed = useAgreementsNeeded();
   if (parts !== null) return <parts.AgreementsScreen takesOver={waited} />;
   const isPrivacyOnly = needed.length === 1 && needed[0] === 'privacy_policy';
   const agree = isPrivacyOnly ? t('common:ok') : t('system:agreements.agree');

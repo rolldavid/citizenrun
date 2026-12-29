@@ -45,7 +45,10 @@ vi.mock('expo-router', async () => {
       />
     );
   }
-  Stack.Screen = (): null => null;
+  function StackScreen(): null {
+    return null;
+  }
+  Stack.Screen = StackScreen;
   return {
     ...routerModule,
     DefaultTheme: { dark: false, colors: {}, fonts: {} },

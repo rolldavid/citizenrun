@@ -14,7 +14,6 @@ import {
   navigateTo,
   navTargetFor,
   rememberTabItem,
-  replaceWith,
   signInHref,
   tabItemOf,
   tabRootFor,

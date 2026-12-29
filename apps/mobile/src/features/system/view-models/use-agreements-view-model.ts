@@ -11,8 +11,8 @@ import { recordAgreements } from '../data/consents';
 import { useMe } from '../data/me';
 
 import type { AgreementsViewModel } from './agreements.types';
+import { useAgreementsNeeded } from './use-agreements-needed';
 
-const NONE: AgreementsViewModel['needed'] = [];
 const DELETE_HREF = '/settings/delete-account';
 
 // D-350; PM-age-assurance
@@ -34,7 +34,7 @@ export function useAgreementsViewModel(): AgreementsViewModel {
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const saving = useRef(false);
 
-  const needed = me?.consents.needed ?? NONE;
+  const needed = useAgreementsNeeded();
 
   const onAgree = (): void => {
     if (saving.current || me === null) return;
