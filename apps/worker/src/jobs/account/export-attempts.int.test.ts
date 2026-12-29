@@ -104,7 +104,7 @@ const refusesDeletes = (): Promise<Bucket> =>
     return send();
   });
 
-/** The database whose transactions fail: before the commit, or after it, when only the answer is lost. */
+/** The database whose writing transactions fail: before the commit, or after it, when only the answer is lost. */
 function failingDb(when: 'before_commit' | 'after_commit'): Db {
   const db = getTestDb();
   return new Proxy(db, {
@@ -114,6 +114,10 @@ function failingDb(when: 'before_commit' | 'after_commit'): Db {
         return typeof value === 'function' ? (value.bind(target) as unknown) : value;
       }
       const transaction: Db['transaction'] = async (work, config) => {
+        // The reads of the file are done before anything here is at stake.
+        if (config?.accessMode === 'read only') {
+          return target.transaction(work, config);
+        }
         const answer = await target.transaction(async (tx) => {
           const result = await work(tx);
           if (when === 'before_commit') {
