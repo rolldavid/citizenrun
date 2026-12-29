@@ -127,6 +127,13 @@ describe('buildSleeperModel', () => {
     });
   });
 
+  it('says nothing of who ran where the row names nobody who stood', () => {
+    const unknown = data({ result: { totalVotes: null, winnerVotes: null } });
+    const model = buildSleeperModel(unknown, t, FIXTURE_CTX);
+    expect(model).toMatchObject({ second: 'That was the 2023 race.' });
+    expect(model.statement).not.toMatch(/nobody|candidate|no opponent|uncontested/iu);
+  });
+
   it('won by a close margin', () => {
     const close = data({
       sleeper: 'close',

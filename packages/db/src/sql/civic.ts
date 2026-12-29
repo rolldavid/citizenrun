@@ -253,6 +253,8 @@ export type OfficeSummaryRow = {
   lastResultContested: boolean | null;
   lastResultCandidates:
     { name: string; party: string | null; votes: number; winner: boolean }[] | null;
+  /** results.no_vote as it is stored; null while the table has no such column. */
+  lastResultNoVote: unknown;
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
@@ -722,6 +724,7 @@ export async function officeSummaryRows(
           lr.margin_votes as "lastResultMarginVotes",
           lr.contested as "lastResultContested",
           lr.candidates as "lastResultCandidates",
+          lr.no_vote as "lastResultNoVote",
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
@@ -866,7 +869,7 @@ export async function officeSummaryRows(
         ) fh on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
-                 r.candidates,
+                 r.candidates, to_jsonb(r) -> 'no_vote' as no_vote,
                  r.certified, r.source_url, r.checked_at,
                  ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r

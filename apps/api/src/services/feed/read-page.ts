@@ -6,6 +6,7 @@ import {
   encodeFeedCursor,
   officeItemKey,
   reasonLabelKey,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -573,6 +574,10 @@ function toFeedItem(item: FeedSnapshotItem, common: Common, facts: Hydrated): Fe
       const office = liveOffice(facts, item.ref.office_id);
       const result = facts.results.get(item.ref.result_id);
       if (office === null || result === undefined) {
+        return null;
+      }
+      // The row may have changed since: a race of which nothing can be said has no card.
+      if (item.ref.sleeper === 'uncontested' && soleRunOf(result) === null) {
         return null;
       }
       return { ...common, type: 'sleeper_win', office, sleeper: item.ref.sleeper, result };

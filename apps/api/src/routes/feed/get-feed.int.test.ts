@@ -499,6 +499,8 @@ describe('GET /v1/feed', () => {
           electionDate,
           kind: 'general',
           contested: false,
+          totalVotes: 900,
+          winnerVotes: 900,
           certified: true,
         }),
       );
@@ -1068,6 +1070,8 @@ describe('GET /v1/feed', () => {
       const sleeperResult = await insertResult(db, {
         officeId: sleeperOffice.id,
         contested: false,
+        totalVotes: 900,
+        winnerVotes: 900,
         electionDate: utcDate(ago(60 * DAY_MS)),
       });
       const deadlineOffice = await insertOffice(db);

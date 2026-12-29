@@ -698,6 +698,69 @@ describe('loadOfficeSummaries', () => {
     expect((await summaryOf((await chicagoOffice()).id)).lastResult).toBeNull();
   });
 
+  it('lastResult says of a race with no votes on file only what its row bears out', async () => {
+    const db = testApp.deps.db;
+    const putBack = await addNoVoteColumn(db);
+    try {
+      const summaryWith = async (row: Parameters<typeof insertResult>[1], noVote?: object) => {
+        const office = await chicagoOffice();
+        const { id } = await insertResult(db, {
+          officeId: office.id,
+          electionDate: '2026-11-03',
+          contested: false,
+          certified: true,
+          sourceUrl: 'https://clerk.example.test/fixture-declared',
+          ...row,
+        });
+        if (noVote !== undefined) {
+          await db.execute(
+            sql`update results set no_vote = ${JSON.stringify(noVote)}::jsonb where id = ${id}::uuid`,
+          );
+        }
+        const { lastResult, winLine } = OfficeSummarySchema.parse(await summaryOf(office.id));
+        return {
+          contested: lastResult?.contested,
+          nobodyElseRan: lastResult?.nobodyElseRan,
+          line: winLine.result,
+        };
+      };
+      const one = (votes: number, winner: boolean, name = 'Fixture One') => ({
+        candidates: [{ name, party: null, votes, winner }],
+      });
+      const nothing = { contested: null, nobodyElseRan: false, line: null };
+      // Nobody is marked as the winner, the list is empty, or its one line is no name.
+      expect(await summaryWith({ totalVotes: 0, winnerVotes: 0, ...one(0, false) })).toEqual(
+        nothing,
+      );
+      expect(await summaryWith(one(0, false))).toEqual(nothing);
+      expect(await summaryWith({ candidates: [] })).toEqual(nothing);
+      expect(await summaryWith({ totalVotes: 900, winnerVotes: 900, candidates: [] })).toEqual(
+        nothing,
+      );
+      expect(await summaryWith(one(0, true, '0'))).toEqual(nothing);
+      expect(await summaryWith({})).toEqual(nothing);
+
+      const listed = {
+        contested: false,
+        nobodyElseRan: false,
+        line: { kind: 'unopposed', year: 2026, nobodyElseRan: false, certified: true },
+      };
+      // A winner without votes, and the names of a file whose totals are held back.
+      expect(await summaryWith(one(0, true))).toEqual(listed);
+      expect(await summaryWith(one(900, true))).toEqual(listed);
+
+      // The law declared the winner.
+      const law = { seats: 1, law: 'Fixture Election Code 10.515', law_url: null };
+      expect(await summaryWith(one(0, true), law)).toEqual({
+        contested: false,
+        nobodyElseRan: true,
+        line: { kind: 'unopposed', year: 2026, nobodyElseRan: true, certified: true },
+      });
+    } finally {
+      await putBack();
+    }
+  });
+
   it('E-OFF-01 and a list page carry lastResult', async () => {
     const db = testApp.deps.db;
     const office = await chicagoOffice();

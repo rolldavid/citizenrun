@@ -8,6 +8,8 @@ const COUNT_LINE =
 /** The same where the whole name is the word: Blank, No and Other are surnames too. */
 const COUNT_WORD =
   /^(?:yes|no|for|against|blanks?|(?:all )?others?|misc(?:ellaneous)?|none|n ?a|voids?|spoiled|not assigned|nobody|unknown|tbd)$/u;
+/** The lines of ballots that chose nobody in the race. */
+const NO_CHOICE = /^(?:blanks?|(?:under|over) ?votes?|blank (?:votes?|ballots?))$/u;
 /** A line that repeats the sum of the others. */
 const TOTAL_LINE = /\btotals?\b/u;
 
@@ -17,10 +19,10 @@ const wordsOf = (name: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-/** Whether a name of a result is a line of its count, as "Write-ins" and "Contest totals" are, and no person's. */
+/** Whether a name of a result is a line of its count, as "Write-ins", "Contest totals" and "0" are, and no person's. */
 export function isCountLine(name: string): boolean {
   const words = wordsOf(name);
-  return words === '' || COUNT_LINE.test(words) || COUNT_WORD.test(words);
+  return !/\p{L}/u.test(words) || COUNT_LINE.test(words) || COUNT_WORD.test(words);
 }
 
 export type ResultPerson = {
@@ -45,19 +47,36 @@ export type ResultPeople = {
 };
 
 /**
- * Whether the votes bear out that nobody else ran in a race the row calls uncontested. Votes beyond those
- * of the listed names went to somebody, so there it can only be said that no other candidate is listed.
+ * Whether it is on file that nobody else ran in a race the row calls uncontested: a law declared the winner
+ * without a vote, or the listed names have every vote of a total above 0. Votes beyond theirs went to
+ * somebody, and with no total nothing is borne out.
  */
 export function nobodyElseRan(result: RaceFacts): boolean {
   if (result.contested !== false) {
     return false;
   }
-  const { gap, otherVotes } = resultPeople(result);
+  if (sentOrNull(result.noVote) !== null) {
+    return true;
+  }
   const total = result.totalVotes ?? 0;
-  if (result.candidates === null && total > 0) {
+  if (total === 0) {
+    return false;
+  }
+  if (result.candidates === null) {
     return result.winnerVotes === total;
   }
-  return otherVotes === null && (total === 0 || gap === 'none');
+  const { gap, otherVotes } = resultPeople(result);
+  return gap === 'none' && otherVotes === null;
+}
+
+/** Whether a race on file as uncontested says who stood in it: somebody listed who has votes or is marked as the winner. */
+function namesTheOne(result: RaceFacts): boolean {
+  const counted = (result.totalVotes ?? 0) > 0;
+  if (result.candidates === null) {
+    return counted;
+  }
+  const { people } = resultPeople(result);
+  return people.some(({ votes, winner }) => counted || winner || (votes ?? 0) > 0);
 }
 
 /**
@@ -66,32 +85,40 @@ export function nobodyElseRan(result: RaceFacts): boolean {
  */
 export const UNLISTED_VOTES_IN_DOUBT_BP = 1_000;
 
-type RaceFacts = Pick<ResultView, 'candidates' | 'contested' | 'totalVotes' | 'winnerVotes'>;
+type VoteFacts = Pick<ResultView, 'candidates' | 'contested' | 'totalVotes' | 'winnerVotes'>;
+type RaceFacts = VoteFacts & Pick<ResultView, 'noVote'>;
 
 /**
  * `contested` as the scores read it: null as well where the race is on file as uncontested and too many
  * votes went to names not listed. No words come from it: those are soleRunOf's.
  */
-export function scoredContested(result: RaceFacts): boolean | null {
+export function scoredContested(result: VoteFacts): boolean | null {
   const { contested, totalVotes, winnerVotes } = result;
   if (contested !== false || totalVotes === null || totalVotes === 0) {
     return contested;
   }
-  const named = resultPeople(result).people.reduce(
-    (votes, person) => votes + (person.votes ?? 0),
-    0,
-  );
+  const { people, gap } = resultPeople(result);
+  const named = people.reduce((votes, person) => votes + (person.votes ?? 0), 0);
   // Without the names, the votes of the winner.
   const listed = Math.max(named, winnerVotes ?? 0);
-  return (totalVotes - listed) * 10_000 >= totalVotes * UNLISTED_VOTES_IN_DOUBT_BP ? null : false;
+  // Ballots that chose nobody went to nobody; a list over the total shows that the total leaves them out.
+  const noChoice =
+    gap === 'over'
+      ? 0
+      : (result.candidates ?? [])
+          .filter(({ name }) => NO_CHOICE.test(wordsOf(name)))
+          .reduce((votes, line) => votes + line.votes, 0);
+  const cast = totalVotes - noChoice;
+  return cast > 0 && (cast - listed) * 10_000 >= cast * UNLISTED_VOTES_IN_DOUBT_BP ? null : false;
 }
 
 /** What can be said of a race with one listed side: that nobody else ran, or only that nobody else is listed. */
 export type SoleRun = 'nobody_else' | 'none_listed';
 
 /**
- * The one reader of `contested` for words (D-1173): null where somebody else ran or that is not known.
- * An answer without the names carries the verdict itself, and one from before it did bears nothing out.
+ * The one reader of `contested` for words (D-1173): null where somebody else ran, where that is not known,
+ * and where the row names nobody who stood. An answer without the names carries the verdict itself, and
+ * one from before it did bears nothing out.
  */
 export function soleRunOf(
   result: RaceFacts | (Pick<ResultView, 'contested'> & { nobodyElseRan: boolean }),
@@ -99,10 +126,17 @@ export function soleRunOf(
   if (result.contested !== false) {
     return null;
   }
-  const alone =
-    'candidates' in result ? nobodyElseRan(result) : sentOrNull(result.nobodyElseRan) === true;
-  return alone ? 'nobody_else' : 'none_listed';
+  if (!('candidates' in result)) {
+    return sentOrNull(result.nobodyElseRan) === true ? 'nobody_else' : 'none_listed';
+  }
+  if (nobodyElseRan(result)) {
+    return 'nobody_else';
+  }
+  return namesTheOne(result) ? 'none_listed' : null;
 }
+
+/** PB-38: the most results an office's page lists, the newest first. */
+export const OFFICE_RESULTS_MAX = 10;
 
 /** How many of the newest election days Ease looks for an opponent on (L-ease-inputs). */
 const EASE_DAYS = 2;
@@ -110,7 +144,8 @@ const EASE_DAYS = 2;
 /**
  * Whether "nobody else ran" can be said of the last elections Ease counted as uncontested. Which kind of
  * vote it counted is not sent, so it takes the newest days of each kind and party: every race of them on
- * file as uncontested bears it out, and there is one.
+ * file as uncontested bears it out, and there is one. A full list may lack races of its oldest day and all
+ * before it: a kind of vote with fewer whole days on it than Ease counts proves nothing.
  */
 export function lastRacesBearOut(
   results: readonly (RaceFacts & Pick<ResultView, 'electionDate' | 'kind' | 'party'>)[],
@@ -120,6 +155,13 @@ export function lastRacesBearOut(
     `${kind} ${party ?? ''}`;
   for (const result of results) {
     days.set(keyOf(result), (days.get(keyOf(result)) ?? new Set()).add(result.electionDate));
+  }
+  if (results.length >= OFFICE_RESULTS_MAX) {
+    const oldest = results.map(({ electionDate }) => electionDate).sort()[0];
+    const whole = (seen: Set<string>) => [...seen].filter((day) => day !== oldest).length;
+    if ([...days.values()].some((seen) => whole(seen) < EASE_DAYS)) {
+      return false;
+    }
   }
   const said = results
     .filter((result) =>

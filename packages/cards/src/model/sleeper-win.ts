@@ -13,9 +13,11 @@ import { deadlineAltSentence, payAltSentence, titleAltSentence } from './run-aga
 // CARD-sleeper-win: an office whose last race was uncontested, or one won by a few votes, as a poster.
 
 function uncontestedStatement(data: SleeperWinData, t: TFunction): string {
-  return soleRunOf(data.result) === 'nobody_else'
-    ? t('cards:results.uncontested')
-    : t('cards:results.noneListed');
+  const sole = soleRunOf(data.result);
+  if (sole === null) {
+    return t('cards:results.in');
+  }
+  return sole === 'nobody_else' ? t('cards:results.uncontested') : t('cards:results.noneListed');
 }
 
 /** The statement: nobody else ran, or the margin it was won by. */

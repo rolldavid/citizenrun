@@ -2969,8 +2969,8 @@ describe('the office in depth', () => {
     draw(fixtures.officeNoVoteHeld);
     fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
     const sheet = screen.getByTestId('office.proof-sheet');
-    expect(sheet.textContent).toContain('Nobody else ran');
-    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+    expect(sheet.textContent).toContain('The votes of everyone who ran are not known yet.');
+    expect(sheet.textContent).not.toMatch(/Nobody else ran|without a vote|\b0 votes/u);
   });
 
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {

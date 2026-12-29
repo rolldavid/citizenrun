@@ -445,8 +445,6 @@ export function presentResultPeople(
   if (noVoteOf(result) !== null) {
     // The sheet says over its sources why there are no votes.
     note = null;
-  } else if (gap === 'no_votes' && soleRunOf(result) === 'nobody_else') {
-    note = t('office:results.uncontested');
   } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
   } else if (people.length === 1 && result.contested === true) {

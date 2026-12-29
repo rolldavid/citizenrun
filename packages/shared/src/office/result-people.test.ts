@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  OFFICE_RESULTS_MAX,
   UNLISTED_VOTES_IN_DOUBT_BP,
   isCountLine,
   lastRacesBearOut,
@@ -107,19 +108,36 @@ describe('nobodyElseRan', () => {
     totalVotes: votes,
     winnerVotes: votes,
     candidates: [line('ALMA REYES', votes, true)],
+    noVote: null,
     ...more,
   });
 
-  it('where the votes of the listed names are all there are, or no votes are on file', () => {
+  const LAW = { seats: 1, law: 'Fixture Election Code 10.515', lawUrl: null };
+
+  it('where the votes of the listed names are all there are', () => {
     expect(nobodyElseRan(alone(900))).toBe(true);
-    expect(nobodyElseRan(alone(0))).toBe(true);
-    expect(nobodyElseRan(alone(0, { totalVotes: null, winnerVotes: null }))).toBe(true);
-    expect(nobodyElseRan(alone(900, { totalVotes: null }))).toBe(true);
     // Two seats and two names.
     const two = [line('ALMA REYES', 500, true), line('WREN TATE', 400, true)];
     expect(nobodyElseRan(alone(900, { winnerVotes: 400, candidates: two }))).toBe(true);
     // Without the names, by the votes of the winner.
     expect(nobodyElseRan(alone(900, { candidates: null }))).toBe(true);
+  });
+
+  it('not where no total is on file, whatever the names carry', () => {
+    expect(nobodyElseRan(alone(0))).toBe(false);
+    expect(nobodyElseRan(alone(0, { totalVotes: null, winnerVotes: null }))).toBe(false);
+    expect(nobodyElseRan(alone(0, { candidates: null }))).toBe(false);
+    expect(nobodyElseRan(alone(0, { candidates: [] }))).toBe(false);
+    // A file that is not complete keeps its names and loses its totals.
+    const incomplete = { totalVotes: null, winnerVotes: null };
+    expect(nobodyElseRan(alone(900, incomplete))).toBe(false);
+  });
+
+  it('where the law declared the winner without a vote', () => {
+    expect(nobodyElseRan(alone(0, { totalVotes: null, winnerVotes: null, noVote: LAW }))).toBe(
+      true,
+    );
+    expect(nobodyElseRan(alone(0, { noVote: LAW, contested: null }))).toBe(false);
   });
 
   it('not where votes went to somebody the list does not name', () => {
@@ -144,6 +162,7 @@ const listedOf = (listed: number, total: number | null, more: object = {}) => ({
   totalVotes: total,
   winnerVotes: listed,
   candidates: [line('ALMA REYES', listed, true)],
+  noVote: null,
   ...more,
 });
 
@@ -153,6 +172,25 @@ describe('soleRunOf', () => {
     expect(soleRunOf(listedOf(900, 901))).toBe('none_listed');
     expect(soleRunOf(listedOf(900, 900, { contested: true }))).toBeNull();
     expect(soleRunOf(listedOf(900, 900, { contested: null }))).toBeNull();
+  });
+
+  it('says nothing of a race with no votes, no winner and no law on file', () => {
+    const unmarked = { candidates: [line('ALMA REYES', 0)], winnerVotes: null };
+    expect(soleRunOf(listedOf(0, 0, unmarked))).toBeNull();
+    expect(soleRunOf(listedOf(0, null, unmarked))).toBeNull();
+    expect(soleRunOf(listedOf(0, null, { candidates: null, winnerVotes: null }))).toBeNull();
+    // Whoever is marked as the winner is the one who is listed.
+    expect(soleRunOf(listedOf(0, null, { winnerVotes: null }))).toBe('none_listed');
+    expect(soleRunOf(listedOf(900, null, { winnerVotes: null }))).toBe('none_listed');
+    const law = { noVote: { seats: 1, law: 'Fixture Election Code 10.515', lawUrl: null } };
+    expect(soleRunOf(listedOf(0, null, law))).toBe('nobody_else');
+  });
+
+  it('says nothing of an empty list, nor of one that names nobody', () => {
+    expect(soleRunOf(listedOf(900, 900, { candidates: [] }))).toBeNull();
+    expect(soleRunOf(listedOf(0, null, { candidates: [] }))).toBeNull();
+    expect(soleRunOf(listedOf(0, 40, { candidates: [line('Write-ins', 40)] }))).toBeNull();
+    expect(soleRunOf(listedOf(0, 0, { candidates: [line('0', 0, true)] }))).toBeNull();
   });
 
   it('takes the verdict of an answer without names, and none from an older answer', () => {
@@ -178,6 +216,19 @@ describe('scoredContested', () => {
     const two = [line('ALMA REYES', 500, true), line('WREN TATE', 450, true)];
     expect(scoredContested(listedOf(450, 1_000, { candidates: two }))).toBe(false);
     expect(scoredContested(listedOf(1_200, 1_000))).toBe(false);
+  });
+
+  it('takes ballots without a vote for nobody in the race for no votes for somebody else', () => {
+    const lines = (...more: ReturnType<typeof line>[]) => ({
+      candidates: [line('ALMA REYES', 800, true), ...more],
+    });
+    const blanks = [line('Blanks', 150), line('Undervotes', 30), line('OVER VOTES', 20)];
+    expect(scoredContested(listedOf(800, 1_000, lines(...blanks)))).toBe(false);
+    expect(
+      scoredContested(listedOf(800, 1_000, lines(line('Blanks', 100), line('Write-ins', 100)))),
+    ).toBeNull();
+    // A total that leaves them out is not made smaller by them.
+    expect(scoredContested(listedOf(800, 900, lines(line('Blanks', 200))))).toBeNull();
   });
 
   it('goes by the winner without the names, and is as on file with no votes counted', () => {
@@ -217,13 +268,29 @@ describe('lastRacesBearOut', () => {
     const primary = race('2016-03-01', 940, { kind: 'primary', party: 'democratic' });
     expect(lastRacesBearOut([race('2024-11-05', 900), primary])).toBe(false);
     expect(lastRacesBearOut([fought])).toBe(false);
+    // The day a full list ends on may have more races, and an older day may be missing.
+    const seats = (day: string, count: number) =>
+      Array.from({ length: count }, () => race(day, 900));
+    const full = [...seats('2024-11-05', OFFICE_RESULTS_MAX - 1), race('2020-11-03', 900)];
+    expect(lastRacesBearOut(full)).toBe(false);
+    expect(lastRacesBearOut(full.slice(1))).toBe(true);
+    const older = [...seats('2024-11-05', 5), ...seats('2020-11-03', 4), race('2016-11-08', 900)];
+    expect(lastRacesBearOut(older)).toBe(true);
     expect(lastRacesBearOut([])).toBe(false);
   });
 });
 
 describe('isCountLine', () => {
   it('is a line of a count and never a surname', () => {
-    for (const name of ['WRITE-IN', 'Over Votes', 'SCATTER', 'Contest Totals', 'Yes', 'Others']) {
+    for (const name of [
+      'WRITE-IN',
+      'Over Votes',
+      'SCATTER',
+      'Contest Totals',
+      'Yes',
+      'Others',
+      '0',
+    ]) {
       expect(isCountLine(name), name).toBe(true);
     }
     for (const name of ['GARY OVERGAARD', 'ERIC BLANKENBURG', 'CHUCK OVERBY', 'JO NO']) {
