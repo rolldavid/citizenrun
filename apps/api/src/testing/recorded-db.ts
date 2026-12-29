@@ -5,7 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 
 export type RecordedStatement = { query: string; params: unknown[] };
 
-/** A database that keeps every statement it is asked, for tests of their number and their plans. */
+/** The API's kind of connection (no JIT), which keeps every statement for tests of number and plan. */
 export type RecordedDb = {
   db: Db;
   /** The statements since the last `clear`, without those that open and close a transaction. */
@@ -20,7 +20,7 @@ const TRANSACTION = /^\s*(begin|commit|rollback|savepoint|release)\b/i;
 
 export function recordedDb(): RecordedDb {
   let asked: RecordedStatement[] = [];
-  const pool = createPool(getTestDatabaseUrl(), { max: 3 });
+  const pool = createPool(getTestDatabaseUrl(), { max: 3, jit: false });
   const db = drizzle({
     client: pool,
     logger: {
