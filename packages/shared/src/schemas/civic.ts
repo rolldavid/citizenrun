@@ -600,8 +600,13 @@ export const OfficeLastResultSchema = z
     marginVotes: nullableInt,
     /** 100 x marginVotes / totalVotes to one decimal (L-rounding); null when either is null or totalVotes is 0. */
     marginPoints: z.number().nullable(),
-    /** False: the winner ran unopposed. */
+    /**
+     * False: no other candidate is listed. What is said of it is soleRunOf's. Null as well where the row
+     * says so and names nobody who stood.
+     */
     contested: z.boolean().nullable(),
+    /** Whether the votes, or a law, bear out that nobody else ran (nobodyElseRan); false wherever `contested` is not false. */
+    nobodyElseRan: z.boolean(),
     /** False renders "unofficial" (D-322). */
     certified: z.boolean(),
     sourceUrl: nullableText,
@@ -708,6 +713,8 @@ export const OfficeWinLineSchema = z
         z.object({
           kind: z.literal('unopposed'),
           year: z.number().int(),
+          /** False where votes went to names not listed: then only that no other candidate is listed is known. */
+          nobodyElseRan: z.boolean(),
           certified: z.boolean(),
         }),
         z.object({

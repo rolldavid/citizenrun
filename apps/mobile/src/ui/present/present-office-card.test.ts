@@ -221,6 +221,7 @@ describe('presentOfficeCard', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://wrencounty.example/results-2024',
       checkedAt: '2026-11-09T15:00:00.000Z',
@@ -239,7 +240,15 @@ describe('presentOfficeCard', () => {
       { lastResult: wonBy },
       { lastResult: { ...wonBy, certified: false } },
       { lastResult: wonBy, seats: 3 },
-      { lastResult: { ...wonBy, contested: false, marginVotes: null, marginPoints: null } },
+      {
+        lastResult: {
+          ...wonBy,
+          contested: false,
+          nobodyElseRan: true,
+          marginVotes: null,
+          marginPoints: null,
+        },
+      },
       { lastResult: { ...wonBy, marginVotes: null, marginPoints: null } },
     ];
     for (const over of cases) {

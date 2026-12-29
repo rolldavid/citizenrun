@@ -27,6 +27,7 @@ import {
   roundDiv,
   targetElection,
   toFieldMeta,
+  scoredContested,
 } from '@citizenrun/shared';
 import type {
   CashBenchmark,
@@ -127,6 +128,16 @@ const ResultRowSchema = z.strictObject({
   winner_votes: Count.nullable(),
   margin_votes: Count.nullable(),
   contested: z.boolean().nullable(),
+  candidates: z
+    .array(
+      z.object({
+        name: z.string(),
+        party: z.string().nullable(),
+        votes: Count,
+        winner: z.boolean(),
+      }),
+    )
+    .nullable(),
   certified: z.boolean(),
   source_url: z.string().nullable(),
   checked_at: IsoInstant.nullable(),
@@ -284,6 +295,12 @@ function toResult(row: ResultRow): ScoringResult {
     winnerVotes: row.winner_votes,
     marginVotes: row.margin_votes,
     contested: row.contested,
+    hadOpponent: scoredContested({
+      contested: row.contested,
+      candidates: row.candidates,
+      totalVotes: row.total_votes,
+      winnerVotes: row.winner_votes,
+    }),
     certified: row.certified,
     sourceUrl: row.source_url,
     checkedAt: row.checked_at,
@@ -537,7 +554,7 @@ async function readResults(tx: Tx, ids: readonly string[]): Promise<ResultRow[]>
   const rows = await tx.execute(
     sql`select r.id, r.office_id, to_char(r.election_date, 'YYYY-MM-DD') as election_date,
                r.kind, r.party, r.turnout_class, r.total_votes, r.winner_votes, r.margin_votes,
-               r.contested, r.certified, r.source_url,
+               r.contested, r.candidates, r.certified, r.source_url,
                to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
                  as checked_at
         from results r

@@ -34,7 +34,10 @@ export type ScoringResult = {
   totalVotes: number | null;
   winnerVotes: number | null;
   marginVotes: number | null;
+  /** As it is on file, for the order of a day's contests alone. */
   contested: boolean | null;
+  /** Whether there was an opponent, as the scores read it (scoredContested). */
+  hadOpponent: boolean | null;
   certified: boolean;
   sourceUrl: string | null;
   checkedAt: string | null;

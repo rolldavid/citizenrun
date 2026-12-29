@@ -84,6 +84,7 @@ function headlineOf(name: keyof typeof HEADLINE_FIXTURES, t: TFunction): Headlin
     case 'newFilingLongOffice':
       return buildNewFilingModel(F[name], t, ctx);
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return buildStoryModel(F[name], t, ctx);
     case 'setLocation':
@@ -336,7 +337,7 @@ describe('the feed and share fixtures', () => {
     expect(count('run-against.')).toBe(14);
     expect(count('poster.')).toBe(9);
     expect(count('deadline.')).toBe(6);
-    expect(count('headline.')).toBe(8);
+    expect(count('headline.')).toBe(9);
     expect(count('thumbnail.')).toBe(5);
     expect(count('share.')).toBe(2);
   });

@@ -2804,6 +2804,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
   marginVotes: 1903,
   marginPoints: 5.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: RESULTS_SOURCE,
   checkedAt: CHECKED_AT,

@@ -13848,6 +13848,9 @@
               "null"
             ]
           },
+          "nobodyElseRan": {
+            "type": "boolean"
+          },
           "certified": {
             "type": "boolean"
           },
@@ -13949,6 +13952,7 @@
           "marginVotes",
           "marginPoints",
           "contested",
+          "nobodyElseRan",
           "certified",
           "sourceUrl",
           "checkedAt",
@@ -14747,6 +14751,9 @@
                   "year": {
                     "type": "integer"
                   },
+                  "nobodyElseRan": {
+                    "type": "boolean"
+                  },
                   "certified": {
                     "type": "boolean"
                   }
@@ -14754,6 +14761,7 @@
                 "required": [
                   "kind",
                   "year",
+                  "nobodyElseRan",
                   "certified"
                 ]
               },
@@ -22271,6 +22279,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "nobodyElseRan": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -22278,7 +22289,8 @@
                   "place",
                   "electionDate",
                   "certified",
-                  "winner"
+                  "winner",
+                  "nobodyElseRan"
                 ]
               }
             },

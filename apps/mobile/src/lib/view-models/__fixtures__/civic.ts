@@ -124,6 +124,7 @@ const LAST_RESULTS: Readonly<Record<string, OfficeLastResult>> = {
     marginVotes: 530,
     marginPoints: 12.8,
     contested: true,
+    nobodyElseRan: false,
   },
   '01890000-0000-7000-8000-000000000321': {
     ...RESULT_2024,
@@ -133,6 +134,7 @@ const LAST_RESULTS: Readonly<Record<string, OfficeLastResult>> = {
     marginVotes: null,
     marginPoints: null,
     contested: false,
+    nobodyElseRan: true,
   },
 };
 
@@ -490,7 +492,7 @@ const DANA_ID = '01890000-0000-7000-8000-000000000351';
 
 /** The civic clauses of a card line: unopposed in 2024, turnout, votes to win and the ballot. */
 export const fixtureWinLineCivic: OfficeWinLine = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: { rateBp: 3100, baseKind: 'registered' },
   votes: { votesToWin: 2100, estimated: true },
   ballot: {
@@ -704,6 +706,7 @@ const WIN_RESULT_2024: OfficeLastResult = {
   marginVotes: 1903,
   marginPoints: 5.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: 'https://example.test/fixture-results-2024',
   checkedAt: WIN_CHECKED_AT,

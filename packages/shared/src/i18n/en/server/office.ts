@@ -20,6 +20,7 @@ export const office = {
     holderLastKnown: '{{name}} (last known holder)',
     candidatesOfParty: '{{vote}} ({{party}})',
     candidatesRest: 'The other {{rest}} of {{total}}',
+    candidatesNext: 'The next {{rest}} of {{total}}',
     candidatesMore: 'And {{more}} more',
     deadlineAt: '{{date}} at {{time}}',
     // Before filing opens: the closing day, then the day it opens.

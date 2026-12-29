@@ -1,8 +1,6 @@
+import { OFFICE_RESULTS_MAX } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-
-/** PB-38: the most results an office's page lists. */
-const RESULTS_MAX = 10;
 
 /**
  * The results an office's page lists, the newest first and the seats of one day in their order, with
@@ -16,5 +14,5 @@ export function listedResultsSql(officeId: SQL): SQL {
              where r.office_id = ${officeId}
              order by r.election_date desc, r.kind desc, r.party desc nulls first,
                       length(r.seat) nulls first, r.seat
-             limit ${RESULTS_MAX}`;
+             limit ${OFFICE_RESULTS_MAX}`;
 }

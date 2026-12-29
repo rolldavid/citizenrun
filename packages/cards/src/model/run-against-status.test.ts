@@ -47,6 +47,9 @@ const RESULT: ResultView = {
   retention: null,
 };
 
+/** A race whose winner has every vote. */
+const ALONE = { contested: false, totalVotes: 4_210, winnerVotes: 4_210 } as const;
+
 function dataWith(
   office: Partial<OfficeSummary>,
   lastResult: Partial<ResultView> | null,
@@ -74,7 +77,8 @@ describe('run-against status', () => {
   });
 
   it('an uncontested race', () => {
-    const data = dataWith({ openSeat: null }, { contested: false, electionDate: '2023-11-07' });
+    const race = { ...ALONE, electionDate: '2023-11-07' };
+    const data = dataWith({ openSeat: null }, race);
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
       'Uncontested 2023',
     );
@@ -82,6 +86,19 @@ describe('run-against status', () => {
     expect(sentences[1]).toBe(HOLDER);
     expect(sentences[2]).toBe('The 2023 race was uncontested.');
     expect(sentences[3]).toBe('Pays $52,900 a year.');
+  });
+
+  it('leaves the line out where no votes are on file', () => {
+    const data = dataWith({ openSeat: null }, { contested: false });
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker ?? null).toBeNull();
+    expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/uncontested|unopposed|opponent/iu);
+  });
+
+  it('leaves the line out where votes went to names not listed', () => {
+    const more = { contested: false, totalVotes: 4_210, winnerVotes: 4_000, candidates: null };
+    const data = dataWith({ openSeat: null }, more);
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker ?? null).toBeNull();
+    expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/uncontested|unopposed|opponent/iu);
   });
 
   it('a race whose number of seats is not known was decided, not won', () => {
@@ -162,7 +179,7 @@ describe('run-against status', () => {
   it('the hero never carries a sticker', () => {
     const data = dataWith(
       { featuredHolderSince: '2019-01-07' },
-      { contested: false, electionDate: '2023-11-07' },
+      { ...ALONE, electionDate: '2023-11-07' },
     );
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
       'Uncontested 2023',

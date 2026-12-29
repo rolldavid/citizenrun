@@ -227,6 +227,9 @@ export const office = {
       uncontestedNone: 'Someone ran against the winner in each of the last two elections.',
       uncontestedOne: 'Nobody else ran in one of the last two elections.',
       uncontestedBoth: 'Nobody else ran in either of the last two elections.',
+      uncontestedOneNoneListed: 'No other candidate was listed in one of the last two elections.',
+      uncontestedBothNoneListed:
+        'No other candidate was listed in either of the last two elections.',
       uncontestedUnknown: 'Who ran in the last two elections',
       openSeatYes: 'A seat up next is open.',
       openSeatLikely: 'A seat up next is likely open.',

@@ -63,6 +63,7 @@ function winner(winnerVotes: number, turnoutClass: TurnoutClass): ScoringResult 
     winnerVotes,
     marginVotes: null,
     contested: null,
+    hadOpponent: null,
     certified: true,
     sourceUrl: null,
     checkedAt: null,

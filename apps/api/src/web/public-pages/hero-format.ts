@@ -500,10 +500,12 @@ function candidatesFact(
   const rest = candidates.slice(FIRST_CANDIDATES);
   const parts = [candidateGroups(candidates.slice(0, FIRST_CANDIDATES), detail, t)];
   if (rest.length > 0) {
-    const summary = t('office:publicPage.candidatesRest', {
-      rest: formatNumber(total - FIRST_CANDIDATES, LOCALE),
-      total: formatNumber(total, LOCALE),
-    });
+    // The number of the names below it: they are the others only where the page read everyone.
+    const count = { rest: formatNumber(rest.length, LOCALE), total: formatNumber(total, LOCALE) };
+    const summary =
+      total > candidates.length
+        ? t('office:publicPage.candidatesNext', count)
+        : t('office:publicPage.candidatesRest', count);
     parts.push(
       `<details class="os-hero__more"><summary>${escapeHtml(summary)}</summary>${candidateGroups(rest, detail, t)}</details>`,
     );

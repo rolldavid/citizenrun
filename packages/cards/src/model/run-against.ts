@@ -8,6 +8,7 @@ import {
   seatsNotKnown,
   sentOrNull,
   openSeatCertainty,
+  soleRunOf,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type {
@@ -136,7 +137,12 @@ function statusOf(data: RunAgainstData): Status | null {
   if (result === null) {
     return null;
   }
-  if (result.contested === false) {
+  // Where votes went to names not listed, nothing true is short enough for the sticker.
+  const sole = soleRunOf(result);
+  if (sole === 'none_listed') {
+    return null;
+  }
+  if (sole === 'nobody_else') {
     return { kind: 'uncontested', year: result.electionDate.slice(0, 4) };
   }
   const { marginVotes, totalVotes } = result;

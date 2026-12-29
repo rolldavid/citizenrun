@@ -571,7 +571,11 @@ describe('the office facts', () => {
     expect(rest).toContain('<li>Runner 32, filed</li></ul></details>');
     expect(said(20, 20)).not.toContain('<details');
     // More than the page reads, or one it cannot read: counted, and not named.
-    expect(said(32, 40)).toContain('</details><span class="os-hero__group">And 8 more</span>');
+    // The page read fewer than there are: 20 it names, 12 in the list below and 8 more are the 40.
+    const cut = said(32, 40);
+    expect(cut).toContain('<summary>The next 12 of 40</summary>');
+    expect(cut.split('</summary>')[1]?.match(/<li>/gu)).toHaveLength(12);
+    expect(cut).toContain('</details><span class="os-hero__group">And 8 more</span>');
     expect(said(19, 20)).toMatch(/<\/ul><span class="os-hero__group">And 1 more<\/span>$/u);
   });
 

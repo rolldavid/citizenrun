@@ -180,9 +180,9 @@ export const cards = {
     candidates_other: 'Candidates',
     signatures: 'Signatures needed',
     filingFee: 'Filing fee',
-    filedSoFar: 'Filed so far',
+    filedSoFar_one: 'Filing on file',
+    filedSoFar_other: 'Filings on file',
     seatsUp: 'Seats up',
-    noFiler: 'With no filer yet',
   },
   figure: {
     moneyCompact: '${{value}}',
@@ -212,6 +212,8 @@ export const cards = {
     decidedBy_other: 'Decided by {{count, number}} votes.',
     secondUncontestedRace: 'The {{year}} race was uncontested.',
     secondUncontested: 'The {{year}} winner had no opponent.',
+    // After "No other candidate listed."
+    secondNoneListed: 'That was the {{year}} race.',
     secondClose: 'That was the margin in {{year}}.',
   },
   results: {

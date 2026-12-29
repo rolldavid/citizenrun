@@ -43,6 +43,7 @@ import type { CandidacyStatus, OfficeWinLine } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { addNoVoteColumn } from '../../testing/no-vote-column.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { listMyBookmarks } from '../offices/list-my-bookmarks.ts';
 import { buildWinLineMoney } from '../offices/win-path-money.ts';
@@ -668,6 +669,7 @@ describe('loadOfficeSummaries', () => {
       marginVotes: 1230,
       marginPoints: 12.3,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -712,12 +714,90 @@ describe('loadOfficeSummaries', () => {
       marginVotes: null,
       marginPoints: null,
       contested: false,
+      nobodyElseRan: true,
       certified: false,
       sourceUrl: null,
       checkedAt: null,
     });
 
+    // One name listed, and votes for somebody who is not.
+    const listed = await chicagoOffice();
+    await insertResult(db, {
+      officeId: listed.id,
+      totalVotes: 1_000,
+      winnerVotes: 940,
+      marginVotes: null,
+      contested: false,
+      candidates: [{ name: 'Fixture One', party: null, votes: 940, winner: true }],
+    });
+    const alone = await summaryOf(listed.id);
+    expect(alone.lastResult).toMatchObject({ contested: false, nobodyElseRan: false });
+    expect(alone.winLine.result).toMatchObject({ kind: 'unopposed', nobodyElseRan: false });
+
     expect((await summaryOf((await chicagoOffice()).id)).lastResult).toBeNull();
+  });
+
+  it('lastResult says of a race with no votes on file only what its row bears out', async () => {
+    const db = testApp.deps.db;
+    const putBack = await addNoVoteColumn(db);
+    try {
+      const summaryWith = async (row: Parameters<typeof insertResult>[1], noVote?: object) => {
+        const office = await chicagoOffice();
+        const { id } = await insertResult(db, {
+          officeId: office.id,
+          electionDate: '2026-11-03',
+          contested: false,
+          certified: true,
+          sourceUrl: 'https://clerk.example.test/fixture-declared',
+          ...row,
+        });
+        if (noVote !== undefined) {
+          await db.execute(
+            sql`update results set no_vote = ${JSON.stringify(noVote)}::jsonb where id = ${id}::uuid`,
+          );
+        }
+        const { lastResult, winLine } = OfficeSummarySchema.parse(await summaryOf(office.id));
+        return {
+          contested: lastResult?.contested,
+          nobodyElseRan: lastResult?.nobodyElseRan,
+          line: winLine.result,
+        };
+      };
+      const one = (votes: number, winner: boolean, name = 'Fixture One') => ({
+        candidates: [{ name, party: null, votes, winner }],
+      });
+      const nothing = { contested: null, nobodyElseRan: false, line: null };
+      // Nobody is marked as the winner, the list is empty, or its one line is no name.
+      expect(await summaryWith({ totalVotes: 0, winnerVotes: 0, ...one(0, false) })).toEqual(
+        nothing,
+      );
+      expect(await summaryWith(one(0, false))).toEqual(nothing);
+      expect(await summaryWith({ candidates: [] })).toEqual(nothing);
+      expect(await summaryWith({ totalVotes: 900, winnerVotes: 900, candidates: [] })).toEqual(
+        nothing,
+      );
+      expect(await summaryWith(one(0, true, '0'))).toEqual(nothing);
+      expect(await summaryWith({})).toEqual(nothing);
+
+      const listed = {
+        contested: false,
+        nobodyElseRan: false,
+        line: { kind: 'unopposed', year: 2026, nobodyElseRan: false, certified: true },
+      };
+      // A winner without votes, and the names of a file whose totals are held back.
+      expect(await summaryWith(one(0, true))).toEqual(listed);
+      expect(await summaryWith(one(900, true))).toEqual(listed);
+
+      // The law declared the winner.
+      const law = { seats: 1, law: 'Fixture Election Code 10.515', law_url: null };
+      expect(await summaryWith(one(0, true), law)).toEqual({
+        contested: false,
+        nobodyElseRan: true,
+        line: { kind: 'unopposed', year: 2026, nobodyElseRan: true, certified: true },
+      });
+    } finally {
+      await putBack();
+    }
   });
 
   it('E-OFF-01 and a list page carry lastResult', async () => {
@@ -738,6 +818,7 @@ describe('loadOfficeSummaries', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
     };
     const detail = await loadOfficeDetail(testApp.deps, {
@@ -1574,8 +1655,12 @@ describe('loadResultViews', () => {
 
   it('a result says the law of a race without a vote once the column stands', async () => {
     const db = testApp.deps.db;
-    await db.execute(sql`alter table results add column if not exists no_vote jsonb`);
+    const putBack = await addNoVoteColumn(db);
     try {
+      // Where the column stands already, putting the table back leaves it: the rows below need it.
+      await (
+        await addNoVoteColumn(db)
+      )();
       const { id: districtId } = await insertDistrict(db);
       const office = await insertOffice(db, { districtId });
       const stored = async (electionDate: string, noVote: unknown) => {
@@ -1607,7 +1692,7 @@ describe('loadResultViews', () => {
       expect(lines.map(({ parsed }) => parsed['resultId'])).toEqual([bad]);
       expect(lines[0]?.raw).not.toContain('Fixture');
     } finally {
-      await db.execute(sql`alter table results drop column no_vote`);
+      await putBack();
     }
   });
 
@@ -2528,6 +2613,7 @@ describe('the win line', () => {
     expect(OfficeSummarySchema.parse(summary).winLine.result).toEqual({
       kind: 'unopposed',
       year: 2024,
+      nobodyElseRan: true,
       certified: true,
     });
   });
