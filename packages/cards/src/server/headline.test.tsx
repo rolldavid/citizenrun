@@ -194,10 +194,10 @@ describe('headline checks', () => {
   it('a canvas with no figure has nothing in the heaviest face', () => {
     expect(heavyOf('spotlightTitle')).toEqual(['5']);
     expect(heavyOf('paidTitle')).toEqual(['$40,000']);
-    // The statement of a filing and of a story is no figure: only their two facts are heavy.
+    // The statement of a filing and of a story is no figure: only their facts are heavy.
     expect(heavyOf('newFiling')).toEqual(['3', '12']);
     expect(heavyOf('newFilingLongOffice')).toEqual(['3', '12']);
-    expect(heavyOf('storyWithFacts')).toEqual(['14', '6']);
+    expect(heavyOf('storyWithFacts')).toEqual(['14']);
     expect(heavyOf('story')).toEqual([]);
     expect(heavyOf('setLocation')).toEqual([]);
     expect(heavyOf('confirmDistricts')).toEqual([]);
@@ -386,7 +386,7 @@ describe('headline checks', () => {
       'Fixture Luis Marrero',
       'FILED',
       'Nov 9',
-      'On file',
+      'Filings on file',
       '3',
       'Days to file',
       '12',
@@ -514,8 +514,6 @@ describe('headline checks', () => {
       'states this year.',
       'Seats up',
       '14',
-      'With no filer yet',
-      '6',
       'Election offices, checked Nov 9.',
     ]);
     const source = textsOf(markupOf('story', 'light')).at(-1);

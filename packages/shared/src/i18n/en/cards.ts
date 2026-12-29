@@ -175,9 +175,9 @@ export const cards = {
     candidates_other: 'Candidates',
     signatures: 'Signatures needed',
     filingFee: 'Filing fee',
-    filedSoFar: 'On file',
+    filedSoFar_one: 'Filing on file',
+    filedSoFar_other: 'Filings on file',
     seatsUp: 'Seats up',
-    noFiler: 'With no filer yet',
   },
   figure: {
     moneyCompact: '${{value}}',

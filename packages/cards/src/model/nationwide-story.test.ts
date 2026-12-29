@@ -31,7 +31,7 @@ describe('CARD-nationwide-story', () => {
     });
   });
 
-  it('the story with both counts: two facts over the source line', () => {
+  it('a stored story with seats that have no filer: the seats up alone, over the source line', () => {
     expect(buildStoryModel(withFacts, t, ctx)?.bottom).toEqual({
       kind: 'facts',
       facts: [
@@ -43,20 +43,12 @@ describe('CARD-nationwide-story', () => {
           flag: false,
           dateLine: null,
         },
-        {
-          kind: 'figure',
-          value: '6',
-          aboutWord: null,
-          label: 'With no filer yet',
-          flag: false,
-          dateLine: null,
-        },
       ],
       sources: [SOURCE],
     });
   });
 
-  it('the seats up stand alone where the seats with no filer are not known, never the other way', () => {
+  it('the seats up stand alone and with none known there is no fact', () => {
     expect(buildStoryModel(HEADLINE_FIXTURES.storySeatsUp, t, ctx)?.bottom).toEqual({
       kind: 'facts',
       facts: [
@@ -73,12 +65,12 @@ describe('CARD-nationwide-story', () => {
     });
     expect(buildStoryModel({ ...data, unfiledSeats: 6 }, t, ctx)?.bottom.kind).toBe('sources');
     // A count of none is a count.
-    expect(buildStoryModel({ ...withFacts, unfiledSeats: 0 }, t, ctx)?.bottom).toMatchObject({
+    expect(buildStoryModel({ ...withFacts, seatsUp: 0 }, t, ctx)?.bottom).toMatchObject({
       kind: 'facts',
-      facts: [{ value: '14' }, { value: '0' }],
+      facts: [{ value: '0' }],
     });
     expect(buildStoryModel({ ...withFacts, seatsUp: 12400 }, t, ctx)?.bottom).toMatchObject({
-      facts: [{ value: '12.4K' }, { value: '6' }],
+      facts: [{ value: '12.4K' }],
     });
   });
 

@@ -1,4 +1,4 @@
-import { formatDate, seatsNotKnown, sentOrNull, soleRunOf } from '@citizenrun/shared';
+import { formatDate, resultPeople, seatsNotKnown, sentOrNull, soleRunOf } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -54,9 +54,15 @@ function turnoutFact(data: ResultsData, t: TFunction, ctx: CardContext): FactMod
   };
 }
 
+/** How many people the result names; a line of write-ins is nobody. Null where it names nobody. */
+function candidatesOf(data: ResultsData): number | null {
+  const { people } = resultPeople(data.result);
+  return people.length === 0 ? null : people.length;
+}
+
 function candidatesFact(data: ResultsData, t: TFunction, ctx: CardContext): FactModel {
-  const { candidates } = data.result;
-  if (candidates === null) {
+  const count = candidatesOf(data);
+  if (count === null) {
     return {
       kind: 'phrase',
       phrase: t('common:notKnownYet'),
@@ -66,9 +72,9 @@ function candidatesFact(data: ResultsData, t: TFunction, ctx: CardContext): Fact
   }
   return {
     kind: 'figure',
-    value: countText(candidates.length, ctx),
+    value: countText(count, ctx),
     aboutWord: null,
-    label: t('cards:fact.candidates', { count: candidates.length }),
+    label: t('cards:fact.candidates', { count }),
     flag: false,
     dateLine: null,
   };
@@ -111,7 +117,8 @@ export function buildResultsModel(data: ResultsData, t: TFunction, ctx: CardCont
 
 /** The alt text as sentences: the title, the statement, the second sentence, then turnout and candidates when known. */
 export function altTextSentences(data: ResultsData, t: TFunction, ctx: CardContext): string[] {
-  const { turnoutPct, candidates, noVote } = data.result;
+  const { turnoutPct, noVote } = data.result;
+  const count = candidatesOf(data);
   const second = secondOf(data, t);
   return [
     titleAltSentence(data.office, t),
@@ -121,7 +128,7 @@ export function altTextSentences(data: ResultsData, t: TFunction, ctx: CardConte
     ...(turnoutPct === null
       ? []
       : [t('cards:alt.turnout_about', { pct: countText(turnoutPct, ctx) })]),
-    ...(candidates === null ? [] : [t('cards:alt.candidates', { count: candidates.length })]),
+    ...(count === null ? [] : [t('cards:alt.candidates', { count })]),
   ];
 }
 
