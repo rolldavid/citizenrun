@@ -1255,6 +1255,9 @@ describe('OfficeScreenView', () => {
     // The table: a caption, its columns, and a row a result, newest first.
     const table = screen.getByTestId('office.results');
     expect(table.textContent).toContain('2024 general');
+      // A heading with the button inside, so a screen reader finds the part.
+      expect(link.parentElement?.getAttribute('role'), id).toBe('heading');
+      expect(link.parentElement?.getAttribute('aria-level'), id).toBe('3');
     expect(table.textContent).toContain('Nobody else ran');
     expect(table.textContent).not.toContain('Unofficial');
     expect(
