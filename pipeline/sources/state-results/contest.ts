@@ -1215,7 +1215,7 @@ function resolveMoCountyContest(
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+  if (isShortTermContestTitle(tally.contestName, electionDate)) {
     const special = elections.find((e) => e.kind === 'special' && e.party === null);
     return {
       officeSlug,
