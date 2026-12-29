@@ -77,7 +77,7 @@ export function officeParts(block: OfficeBlockProps, mapped: boolean): OfficePar
       <OfficePay {...block} rows={pay} opener={opener} />
     ));
   }
-  const powers = presentControls(office);
+  const powers = presentControls(office, t);
   const budget = presentBudget(office, t, ctx, depth);
   if (powers.length > 0 || budget !== null) {
     add(

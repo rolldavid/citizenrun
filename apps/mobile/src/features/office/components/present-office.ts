@@ -804,6 +804,8 @@ export function presentPay(
   const unpaid = office.payKind === 'none';
   const rows: Fact[] = [];
   /** `from`: the fields the value stands on; it is drawn where the sources of each agree. */
+  /** Who may vote, where that is not everybody; null elsewhere. */
+  members: string | null;
   const add = (
     field: string,
     value: DisplayValue,
@@ -823,6 +825,7 @@ export function presentPay(
       },
       ['payMaxCents'],
       t('office:pay.max'),
+    members: presentMembersLine(office, t),
     );
   }
   if (office.fullTime === true) {
@@ -868,10 +871,34 @@ export function presentPay(
 // ---------------------------------------------------------------------------------------------------
 // Block 6: what it controls
 
-export type PowerRow = { key: string; title: string; description: string; testID: string };
+export type PowerRow = {
+  key: string;
+  title: string;
+  /** How far the office decides it, in a word; null for one this build does not know. */
+  share: string | null;
+  description: string;
+  testID: string;
+};
 
-/** What the office decides, each thing by its name and what it means. */
-export function presentControls(office: OfficeDetail): PowerRow[] {
+/** How far the office decides a thing: a fact about the job. */
+function shareText(
+  relevance: OfficeDetail['powers'][number]['relevance'],
+  t: TFunction,
+): string | null {
+  switch (relevance) {
+    case 3:
+      return t('office:relevance.decides');
+    case 2:
+      return t('office:relevance.shares');
+    case 1:
+      return t('office:relevance.indirect');
+    default:
+      return null;
+  }
+}
+
+/** What the office decides, each thing by its name, how far it decides it, and what it means. */
+export function presentControls(office: OfficeDetail, t: TFunction): PowerRow[] {
   return office.powers.map((power) => ({
     key: power.powerId,
     title: power.name,
@@ -917,6 +944,7 @@ export function presentBudget(
         label: budgetLabel(depth.budget.year, depth.budget.basis, t),
         value,
         testID: `${OFFICE_TEST_IDS.field}-budget`,
+    share: shareText(power.relevance, t),
       };
 }
 

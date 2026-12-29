@@ -10,9 +10,16 @@ import type { BudgetProps, PowerRow } from './present-office';
 import { WashFigure, WashValue } from './office-facts';
 
 const LIST: ViewStyle = { gap: space.x4 };
+// The word stands beside the name, and under it where the line has no room.
+const HEAD: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'baseline',
+  columnGap: space.x2,
+};
 const DESCRIPTION: ViewStyle = { marginTop: space.x1 };
 
-/** What the office decides: each thing by its name and what it means, then the budget it answers for. */
+/** What the office decides: each thing by its name, how far it decides it and what it means, then the budget it answers for. */
 export function OfficeControls({
   powers,
   budget,
@@ -24,7 +31,17 @@ export function OfficeControls({
     <View style={LIST}>
       {powers.map((row) => (
         <View key={row.key} testID={row.testID}>
-          <Text role="label">{row.title}</Text>
+          <View style={HEAD}>
+            <Text role="label">{row.title}</Text>
+            {row.share === null ? null : (
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {row.share}
+                </Text>
+              </>
+            )}
+          </View>
           {row.description === '' ? null : (
             <>
               <WordSpace />

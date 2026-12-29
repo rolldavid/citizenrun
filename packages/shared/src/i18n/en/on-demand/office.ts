@@ -150,4 +150,10 @@ export const office = {
     payAndBenefits: '{{period}}, plus benefits',
     placeAndDate: '{{place}}, {{closes}}',
   },
+  // How far the office decides a thing it controls.
+  relevance: {
+    decides: 'Decides this',
+    shares: 'Shares the decision',
+    indirect: 'Indirect',
+  },
 } as const;

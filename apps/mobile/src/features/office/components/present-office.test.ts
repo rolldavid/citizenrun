@@ -440,11 +440,24 @@ describe('pay and time in detail', () => {
 });
 
 describe('what it controls, its budget and its board', () => {
-  it('each power by its name and what it means', () => {
-    expect(presentControls(OFFICE).map(({ title, description }) => [title, description])).toEqual(
-      OFFICE.powers.map((power) => [power.name, power.description]),
+  it('each power by its name, how far the office decides it and what it means', () => {
+    const WORDS = { 3: 'Decides this', 2: 'Shares the decision', 1: 'Indirect' } as const;
+    expect(
+      presentControls(OFFICE, t).map(({ title, share, description }) => [
+        title,
+        share,
+        description,
+      ]),
+    ).toEqual(
+      OFFICE.powers.map((power) => [power.name, WORDS[power.relevance], power.description]),
     );
-    expect(presentControls(officeWith({ powers: [] }))).toEqual([]);
+    const [power] = OFFICE.powers;
+    if (power === undefined) throw new Error('the fixture has a power');
+    for (const relevance of [1, 2, 3] as const) {
+      const [row] = presentControls(officeWith({ powers: [{ ...power, relevance }] }), t);
+      expect(row?.share).toBe(WORDS[relevance]);
+    }
+    expect(presentControls(officeWith({ powers: [] }), t)).toEqual([]);
   });
 
   it('the budget with its year, where one is known and undisputed', () => {
