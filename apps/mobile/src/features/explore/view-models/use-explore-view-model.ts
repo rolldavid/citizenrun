@@ -3,6 +3,7 @@
 // log, an event, a query key of this file or device storage.
 import { REGIONS, regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
 import type {
+  ErrorCode,
   Issue,
   Level,
   LngLat,
@@ -39,6 +40,7 @@ import {
   failureCode,
   querySource,
   readApiFailure,
+  useIsAppFocused,
   useIsOnline,
   viewStateOf,
 } from '@/lib/view-models/query';
@@ -98,6 +100,7 @@ import {
   officeListParams,
   pagedStatusOf,
   personSubjectOf,
+  repeatsOnly,
   settledFilters,
   sheetPlaceOf,
   staysSelected,
@@ -137,7 +140,10 @@ const PLACE_MAX = 5;
 const COUNT_DEBOUNCE_MS = 300;
 const GRID_PAGE = 20;
 const COUNT_LIMIT = 1;
-const STAND_IN_MS = 10_000;
+/** The pauses between the questions for the person's own list while everyone's stands in for it. */
+const STAND_IN_PAUSES_MS = [10_000, 20_000, 40_000, 80_000, 160_000, 300_000] as const;
+/** Asked often enough, or told to stop: from here on the person's press asks. */
+const STAND_IN_OVER = STAND_IN_PAUSES_MS.length;
 const SET_LOCATION_HREF = '/settings/location';
 
 type PlaceRow = ExploreSearch['places'][number];
@@ -182,6 +188,7 @@ type State = {
   nearMe: NearMeState;
   hoveredIndex: number | null;
   updatesReady: boolean; // the likes changed while the person read on: the list on screen is the one before
+  standInAsks: number; // how often the own list was asked for in place of everyone's
   rebuilds: number; // how often the opening list was begun anew from its top
   topicsUsed: boolean; // a topic was chosen or liked on this device: the hint has done its work
 };
@@ -225,6 +232,7 @@ function initialState(view: 'map' | null): State {
     nearMe: IDLE_NEAR_ME,
     hoveredIndex: null,
     updatesReady: false,
+    standInAsks: 0,
     rebuilds: 0,
     topicsUsed: storage.get('explore.topicsUsed') === true,
   };
@@ -317,6 +325,11 @@ function placeAskedFor(kind: PlaceRow['kind']): PlaceAsked | null {
   }
 }
 
+/** Whether the server says that too much was asked. */
+function isLimitCode(code: ErrorCode): boolean {
+  return code === 'rate_limited' || code === 'daily_limit_reached';
+}
+
 function isGrant(state: PermissionState): boolean {
   return state === 'granted' || state === 'limited';
 }
@@ -407,6 +420,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     hoveredIndex,
   } = state;
   const liveRef = useRef<Live>(newLive());
+  const screenFocused = useScreenFocused();
 
   // Every timer stops on unmount, and a late place answer is dropped.
   useEffect(() => {
@@ -439,7 +453,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const isPlainGrid = zip === null && !isZipPending;
   // Not before the session is known: the API refuses a session that has ended, once.
   const canRead = isPlainGrid && presence !== 'unknown';
-  const plainMix = useExploreMix(mixParams, source === 'mix' && canRead);
+  const isOpeningList = source === 'mix' && selectedIssueId === null && isPlainGrid;
+  const { updatesReady, standInAsks } = state;
+  const plainMix = useExploreMix(
+    mixParams,
+    source === 'mix' && canRead,
+    isOpeningList && (updatesReady || standInAsks >= STAND_IN_OVER),
+  );
   const plainList = useOfficeGrid(listParams, source === 'offices' && canRead);
   const zipMix = useZipExploreMix(source === 'mix' ? zip : null, selectedIssueId);
   const zipList = useZipOfficeGrid(source === 'offices' ? zip : null, listParams);
@@ -481,7 +501,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // read again from its first page: at once while the person stands at its top, and with their press
   // once they have read on, so nothing moves under them.
   const client = useQueryClient();
-  const isOpeningList = source === 'mix' && selectedIssueId === null && isPlainGrid;
   const { refetch } = grid;
   const readAnew = useCallback(async (): Promise<void> => {
     if (isOpeningList) {
@@ -493,10 +512,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           read && { pages: read.pages.slice(0, 1), pageParams: read.pageParams.slice(0, 1) },
       );
     }
-    await refetch();
+    const { error } = await refetch();
+    // Too many questions already: no other one goes out by itself.
+    if (error !== null && isLimitCode(failureCode(readApiFailure(error)))) {
+      update({ standInAsks: STAND_IN_OVER });
+    }
   }, [client, isOpeningList, refetch]);
   const orderedBy = useRef(savedIssues);
-  const { updatesReady } = state;
   useEffect(() => {
     const before = orderedBy.current;
     orderedBy.current = savedIssues;
@@ -513,25 +535,56 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [client, savedIssues, isOpeningList, updatesReady, readAnew]);
   const showUpdated = (): void => {
     liveRef.current.scrolled = 0;
-    update((current) => ({ updatesReady: false, rebuilds: current.rebuilds + 1 }));
+    update((current) => ({
+      updatesReady: false,
+      standInAsks: 0,
+      rebuilds: current.rebuilds + 1,
+    }));
     void readAnew();
   };
-  // The server was too busy for the person's own list and gave everyone's first page: it is asked again.
-  const isStandIn = isOpeningList && mix.data?.pages[0]?.standIn === true;
-  const { dataUpdatedAt } = mix;
+  // The server refuses to go on with a list whose order has changed since: the likes changed on another
+  // device, or the order is new. It is the same as a change made here: the list begins again with a press.
+  const isRefused =
+    grid.isFetchNextPageError && failureCode(readApiFailure(grid.error)) === 'invalid_cursor';
   useEffect(() => {
-    if (!isStandIn) return undefined;
+    if (isRefused && isOpeningList) update({ updatesReady: true });
+  }, [isRefused, isOpeningList]);
+  // The server was too busy for the person's own list and gave everyone's first page: it is asked again
+  // in growing pauses, only while the person has Explore in front of them, and in the end with their press.
+  const isStandIn = isOpeningList && mix.data?.pages[0]?.standIn === true;
+  const appFocused = useIsAppFocused();
+  const standInPause =
+    isStandIn && screenFocused && appFocused ? STAND_IN_PAUSES_MS[standInAsks] : undefined;
+  useEffect(() => {
+    if (standInPause === undefined) return undefined;
     const timer = setTimeout(() => {
-      if (liveRef.current.scrolled > 0) update({ updatesReady: true });
-      else void readAnew();
-    }, STAND_IN_MS);
+      if (liveRef.current.scrolled > 0) {
+        update({ standInAsks: STAND_IN_OVER });
+        return;
+      }
+      update((current) => ({ standInAsks: current.standInAsks + 1 }));
+      void readAnew();
+    }, standInPause);
     return () => {
       clearTimeout(timer);
     };
-  }, [isStandIn, dataUpdatedAt, readAnew]);
+  }, [standInPause, readAnew]);
+  useEffect(() => {
+    if (!isStandIn && standInAsks > 0) update({ standInAsks: 0 });
+  }, [isStandIn, standInAsks]);
+  // What stands on screen is of an order that is no more: it is not gone on with.
+  const isOutdated = isRefused || (isOpeningList && updatesReady);
   const { fetchNextPage: fetchNextMixPage } = mix;
+  const repeats = useMemo(
+    () => mix.hasNextPage && repeatsOnly((mix.data?.pages ?? []).map((page) => page.items)),
+    [mix.data, mix.hasNextPage],
+  );
   const readsOn =
-    source === 'mix' && kinds.needsMore && !mix.isFetching && !mix.isFetchNextPageError;
+    source === 'mix' &&
+    (kinds.needsMore || (repeats && !kinds.ended)) &&
+    !isOutdated &&
+    !mix.isFetching &&
+    !mix.isFetchNextPageError;
   const mixPages = mix.data?.pages.length ?? 0;
   useEffect(() => {
     // Each page that arrives asks again: one may be read before the last answer was drawn.
@@ -1265,9 +1318,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         signUpHref: signInHref(explorePathOf(office)),
       };
 
-  const pagedStatus = pagedStatusOf(grid);
+  const pagedStatus = isRefused ? 'ready' : pagedStatusOf(grid);
   // Still looking for a chosen kind: with no tile yet the grid is loading, and with some it reads on.
-  const looking = source === 'mix' && kinds.needsMore && !grid.isFetchNextPageError;
+  const looking = source === 'mix' && kinds.needsMore && !isOutdated && !grid.isFetchNextPageError;
   const gridStatus: ExploreReadyData['grid']['status'] = gridFailed
     ? // A first page that failed after the screen was drawn offers its retry in the results.
       'moreFailed'
@@ -1282,7 +1335,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // Without the names of the issues Explore still works; its row says that they did not load.
   const issuesFailed = issuesQuery.data === undefined && issuesQuery.isError;
   const issues = issuesQuery.data ?? (issuesFailed ? NO_ISSUES : undefined);
-  const gridErrorCode = grid.isError ? failureCode(readApiFailure(grid.error)) : null;
+  const gridErrorCode = grid.isError && !isRefused ? failureCode(readApiFailure(grid.error)) : null;
   const onTopicUsed = (): void => {
     if (state.topicsUsed) return;
     storage.set('explore.topicsUsed', true);
@@ -1338,17 +1391,16 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             source,
             run: gridRun,
             onEndReached: () => {
-              if (!gridEnded && grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
+              if (isOutdated || gridEnded || !grid.hasNextPage || grid.isFetching) return;
+              void grid.fetchNextPage();
             },
             onRetryMore: () => {
-              // The likes changed on another device: the list goes on only from its start.
-              if (gridErrorCode === 'invalid_cursor') showUpdated();
-              else void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
+              void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
             },
             onScrolled: (offset) => {
               liveRef.current.scrolled = Math.max(0, offset);
             },
-            updatesReady: isOpeningList && updatesReady,
+            updatesReady: isOutdated || (isStandIn && standInAsks >= STAND_IN_OVER),
             isStandIn,
             state: source === 'mix' ? (mix.data?.pages.at(-1)?.state ?? null) : null,
             onShowUpdated: showUpdated,
@@ -1392,7 +1444,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             );
           },
           onRefresh: () => {
-            update({ updatesReady: false });
+            update({ updatesReady: false, standInAsks: 0 });
             void readAnew();
           },
           onHoverCell,
@@ -1409,7 +1461,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
 
   // The / default's request, taken each time Explore gains focus and once its search field is there:
   // a request made while the screen was loading had no field to land in. Never during render.
-  const screenFocused = useScreenFocused();
   useEffect(() => {
     if (screenFocused && takeSearchFocusRequest()) {
       update((current) => ({ focusSeq: current.focusSeq + 1 }));

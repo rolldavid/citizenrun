@@ -1,8 +1,10 @@
 import type { ExploreItemPage, Me, OfficeSummary } from '@citizenrun/shared';
+import { focusManager } from '@tanstack/react-query';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { adoptMe, meQueryKey, readMeFromCache, writeMeToCache } from '@/features/system';
+import { noteIssuesSaved } from '@/lib/issues-saved';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
@@ -14,7 +16,7 @@ import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
 
-import { resetIssueHearts } from '../data/issue-hearts';
+import { HEART_SAVE_LIMIT_MS, resetIssueHearts } from '../data/issue-hearts';
 import {
   FIXTURE_COVERAGE_ONE,
   FIXTURE_ISSUES,
@@ -46,6 +48,15 @@ const LIKED: Me['issues'] = [
 ];
 const MIX: ExploreItemPage = {
   items: FIXTURE_EXPLORE_OFFICES.slice(0, 3).map((office: OfficeSummary) => ({
+    kind: 'office',
+    office,
+  })),
+  nextCursor: null,
+};
+
+/** A page after it, of two other offices. */
+const NEXT: ExploreItemPage = {
+  items: FIXTURE_EXPLORE_OFFICES.slice(3, 5).map((office: OfficeSummary) => ({
     kind: 'office',
     office,
   })),
@@ -118,6 +129,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  focusManager.setFocused(undefined);
   setSignUpRequest(null);
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -359,8 +371,8 @@ describe('the topics of Explore', () => {
       'GET /v1/explore': (request) =>
         json(200, {
           ...MIX,
-          nextCursor: request.query.cursor === undefined ? 'c1' : null,
-          items: request.query.cursor === undefined ? MIX.items : [],
+          nextCursor: request.query.cursor === undefined ? 'c1' : 'c2',
+          items: (request.query.cursor === undefined ? MIX : NEXT).items,
         }),
     });
     const hook = await loaded();
@@ -374,8 +386,18 @@ describe('the topics of Explore', () => {
     const { run } = dataOf(hook).grid;
     heart(hook, 'climate');
     await until(() => dataOf(hook).grid.updatesReady);
+    // Its end is reached: the next page of the old order is not asked for.
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    // Nor is it read again because the person comes back to the app.
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
     await tick(50);
     expect(lists()).toHaveLength(2);
+    expect(dataOf(hook).grid.status).toBe('ready');
     expect(dataOf(hook).grid.run).toBe(run);
     act(() => {
       dataOf(hook).grid.onShowUpdated();
@@ -392,34 +414,86 @@ describe('the topics of Explore', () => {
     ]);
   });
 
-  it('asks again for the own list after a page for everyone, and moves nothing under a reader', async () => {
-    let busy = true;
-    useRoutes({
-      'GET /v1/explore': () => json(200, busy ? { ...MIX, standIn: true } : MIX),
+  describe("everyone's offices in place of the own list", () => {
+    const STAND_IN = { ...MIX, standIn: true, nextCursor: 'own' };
+    const seconds = (count: number): Promise<void> => tick(count * 1000 + 100);
+
+    it('are asked for again in growing pauses, and in the end only with a press', async () => {
+      let busy = true;
+      useRoutes({ 'GET /v1/explore': () => json(200, busy ? STAND_IN : MIX) });
+      const hook = await loaded();
+      expect(dataOf(hook).grid.isStandIn).toBe(true);
+      expect(dataOf(hook).total).toBeNull();
+      let asked = 1;
+      for (const pause of [10, 20, 40, 80, 160, 300]) {
+        await tick((pause - 1) * 1000);
+        expect(lists(), String(pause)).toHaveLength(asked);
+        await tick(1000);
+        asked += 1;
+        expect(lists(), String(pause)).toHaveLength(asked);
+      }
+      expect(dataOf(hook).grid.updatesReady).toBe(true);
+      await seconds(3600);
+      expect(lists()).toHaveLength(7);
+      busy = false;
+      act(() => {
+        dataOf(hook).grid.onShowUpdated();
+      });
+      await until(() => !dataOf(hook).grid.isStandIn);
+      expect(dataOf(hook).grid.updatesReady).toBe(false);
+      await seconds(60);
+      expect(lists()).toHaveLength(8);
     });
-    const hook = await loaded();
-    expect(dataOf(hook).grid.isStandIn).toBe(true);
-    expect(dataOf(hook).total).toBeNull();
-    await tick(10_100);
-    await until(() => lists().length === 2);
-    // Still busy, and the person has begun to read.
-    act(() => {
-      dataOf(hook).grid.onScrolled(300);
+
+    it('are asked for again only while the app is in front', async () => {
+      useRoutes({ 'GET /v1/explore': json(200, STAND_IN) });
+      await loaded();
+      act(() => {
+        focusManager.setFocused(false);
+      });
+      await seconds(600);
+      expect(lists()).toHaveLength(1);
     });
-    await until(() => dataOf(hook).grid.isStandIn);
-    await tick(10_100);
-    expect(dataOf(hook).grid.updatesReady).toBe(true);
-    expect(lists()).toHaveLength(2);
-    busy = false;
-    act(() => {
-      dataOf(hook).grid.onShowUpdated();
+
+    it.each([
+      [429, 'rate_limited'],
+      [429, 'daily_limit_reached'],
+    ] as const)('are not asked for again after %i %s, but with a press', async (status, code) => {
+      useRoutes({
+        'GET /v1/explore': (_request, index) =>
+          index === 0 ? json(200, STAND_IN) : apiError(status, code),
+      });
+      const hook = await loaded();
+      await seconds(11);
+      expect(lists()).toHaveLength(2);
+      await until(() => dataOf(hook).grid.updatesReady);
+      await seconds(3600);
+      expect(lists()).toHaveLength(2);
+      expect(dataOf(hook).grid.items).toHaveLength(3);
     });
-    await until(() => !dataOf(hook).grid.isStandIn);
-    await tick(30_000);
-    expect(lists()).toHaveLength(3);
+
+    it('move under no reader, who goes on into the own list', async () => {
+      useRoutes({
+        'GET /v1/explore': (request) =>
+          json(200, request.query.cursor === undefined ? STAND_IN : NEXT),
+      });
+      const hook = await loaded();
+      act(() => {
+        dataOf(hook).grid.onScrolled(300);
+      });
+      await seconds(11);
+      expect(dataOf(hook).grid.updatesReady).toBe(true);
+      expect(lists()).toHaveLength(1);
+      act(() => {
+        dataOf(hook).grid.onEndReached();
+      });
+      await until(() => lists().length === 2);
+      await until(() => dataOf(hook).grid.items.length === 5);
+      expect(lists().at(-1)).toEqual({ allIssues: 'true', cursor: 'own' });
+    });
   });
 
-  it('a list the server can no longer go on with begins anew instead of failing again', async () => {
+  it('a list the server no longer goes on with offers its new order and is no failure', async () => {
     let refused = true;
     useRoutes({
       'GET /v1/explore': (request) =>
@@ -433,14 +507,78 @@ describe('the topics of Explore', () => {
     act(() => {
       dataOf(hook).grid.onEndReached();
     });
-    await until(() => dataOf(hook).grid.status === 'moreFailed');
+    await until(() => dataOf(hook).grid.updatesReady);
+    expect(dataOf(hook).grid).toMatchObject({ status: 'ready', errorCode: null });
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await tick(50);
+    expect(lists()).toHaveLength(2);
     refused = false;
     act(() => {
-      dataOf(hook).grid.onRetryMore();
+      dataOf(hook).grid.onShowUpdated();
     });
-    await until(() => dataOf(hook).grid.status === 'ready');
+    await until(() => lists().length === 3);
+    await until(() => !dataOf(hook).grid.updatesReady);
     expect(dataOf(hook).grid.items).toHaveLength(3);
     expect(lists().filter((query) => query.cursor === 'old')).toHaveLength(1);
+  });
+
+  it('reads on by itself past a page that brings only what is there', async () => {
+    useRoutes({
+      'GET /v1/explore': (request) => {
+        const { cursor } = request.query;
+        if (cursor === undefined) return json(200, { ...MIX, nextCursor: 'again' });
+        return json(200, cursor === 'again' ? { ...MIX, nextCursor: 'more' } : NEXT);
+      },
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await until(() => dataOf(hook).grid.items.length === 5);
+    expect(lists()).toHaveLength(3);
+  });
+
+  it('a heart the server does not save in time goes back and says so, with what was pressed since', async () => {
+    useRoutes({
+      'PATCH /v1/me/issues': (request, index) => (index === 0 ? { kind: 'hang' } : save(request)),
+    });
+    const hook = await loaded();
+    heart(hook, 'climate');
+    await tick(1000);
+    heart(hook, 'healthcare');
+    expect(dataOf(hook).viewerIssueIds).toContain('healthcare');
+    await tick(HEART_SAVE_LIMIT_MS);
+    await until(() => dataOf(hook).hearts.failedIssueIds.length === 2);
+    expect(dataOf(hook).viewerIssueIds).toEqual(['schools', 'transit']);
+    expect(saves()).toHaveLength(1);
+    act(() => {
+      dataOf(hook).hearts.onRetry();
+    });
+    await until(() => stored.length === 4);
+    await tick(20);
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual([]);
+  });
+
+  it('a heart that failed is not asked for again once the settings have saved that issue', async () => {
+    useRoutes({
+      'PATCH /v1/me/issues': (request, index) =>
+        index === 0 ? apiError(500, 'internal') : save(request),
+    });
+    const hook = await loaded();
+    // To unlike a topic that the person then stars in the settings.
+    heart(hook, 'transit');
+    await until(() => dataOf(hook).hearts.failedIssueIds.length === 1);
+    act(() => {
+      noteIssuesSaved(fixtureMe({}).id, ['schools', 'transit']);
+    });
+    expect(dataOf(hook).hearts.failedIssueIds).toEqual([]);
+    act(() => {
+      dataOf(hook).hearts.onRetry();
+    });
+    await tick(50);
+    expect(saves()).toHaveLength(1);
   });
 
   it.each(['a label', 'a heart'])(

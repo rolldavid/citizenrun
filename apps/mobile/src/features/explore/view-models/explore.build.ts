@@ -142,6 +142,39 @@ export function mixOfKinds(input: {
   };
 }
 
+function itemKeyOf(item: ExploreItem): string {
+  switch (item.kind) {
+    case 'office':
+      return `office:${item.office.id}`;
+    case 'post':
+      return `post:${item.post.id}`;
+    case 'candidate':
+      return `candidate:${item.candidacy.id}`;
+    default:
+      return 'unknown';
+  }
+}
+
+/** The most pages in a row that may bring only what was read before. */
+const REPEATED_PAGES_MAX = 3;
+
+/**
+ * Whether the last page brought nothing that was not read before, so another one is wanted: a visitor's
+ * list that began again after a scoring run repeats its first offices. Not without end.
+ */
+export function repeatsOnly(pages: readonly (readonly ExploreItem[])[]): boolean {
+  const seen = new Set<string>();
+  const brought = pages.map((items) => {
+    const before = seen.size;
+    for (const item of items) seen.add(itemKeyOf(item));
+    return items.length > 0 && seen.size === before;
+  });
+  return (
+    brought.at(-1) === true &&
+    !(brought.length >= REPEATED_PAGES_MAX && brought.slice(-REPEATED_PAGES_MAX).every(Boolean))
+  );
+}
+
 /** E-EXP-01's query: lists as one comma-separated value; never `near` or `bbox`. */
 export function officeListParams(
   filters: ExploreFilters,
