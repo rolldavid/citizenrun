@@ -9,19 +9,23 @@
 // office reference does not carry, so countyPay gives no amount (D-317).
 import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
 import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
-import { LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
+import { LOCAL_FILING_FROM, localDeclarationPlan, localWriteInPlan } from './local-filing.ts';
+import { aprilElectionDay } from './special-districts.ts';
 import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
-import type { StateRulesPart } from '../../compose.ts';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { moLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
   addDays,
   daysBefore,
+  federalHolidays,
   firstWeekdayAfter,
   novemberElectionDay,
   nthWeekdayOfMonth,
+  selectVersion,
 } from '../../dates.ts';
+import type { HolidayCalendar, Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -37,7 +41,13 @@ import type {
 
 export const MO_COUNTY_MIDTERM = 'mo_county_midterm';
 export const MO_COUNTY_PRESIDENTIAL = 'mo_county_presidential';
+/** County emergency services boards elected on even-year April municipal election days (RSMo 115.121.3, 190.327.2). */
+export const MO_COUNTY_APRIL_EVEN = 'mo_county_april_even';
+/** County emergency services boards elected on odd-year April municipal election days (RSMo 115.121.3, 190.327.2). */
+export const MO_COUNTY_APRIL_ODD = 'mo_county_april_odd';
 export const MO_COUNTY_PARTISAN = 'mo_county_partisan';
+/** Nonpartisan April filing window for elected county emergency services boards (RSMo 115.127.5). */
+export const MO_COUNTY_NONPARTISAN = 'mo_county_nonpartisan';
 
 const STATE = 'MO';
 
@@ -119,6 +129,87 @@ const WITHDRAWAL_GENERAL = cite(
   "Any person nominated for an office who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the general election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
 );
 
+const APRIL_MUNICIPAL_DAY = cite(
+  'RSMo 115.121.3, 190.327.2',
+  revisor('115.121'),
+  'The election day for the election of political subdivision and special district officers shall be the first Tuesday after the first Monday in April each year, and shall be known as the general municipal election day.',
+);
+const NONPARTISAN_FROM_2021: IsoDate = '2021-08-28';
+const NONPARTISAN_TO_2026: IsoDate = '2026-08-27';
+const NONPARTISAN_FROM_2026: IsoDate = '2026-08-28';
+const SECTION_115_127_2021 = `${revisor('115.127')}&bid=50036`;
+const NONPARTISAN_WITHDRAWAL_DAYS = 56;
+const NONPARTISAN_WITHDRAWAL: Citation = {
+  citation: 'RSMo 115.127.6',
+  sourceUrl: revisor('115.127'),
+  quote:
+    'a candidate who has filed for an office or who has been duly nominated for an office may, at any time after the certification of the notice of election required in subsection 1 of section 115.125 but no later than 5:00 p.m. on the eighth Tuesday before the election, withdraw as a candidate pursuant to a court order',
+  validFrom: NONPARTISAN_FROM_2021,
+  validTo: null,
+};
+
+type NonpartisanWindow = {
+  readonly openTuesdays: number;
+  readonly closeTuesdays: number;
+  readonly closeRollsPastHoliday: boolean;
+  readonly opens: Citation;
+  readonly closes: Citation;
+};
+
+/** RSMo 115.127.5 filing window for nonpartisan county boards elected in April. */
+const NONPARTISAN_WINDOWS: readonly Versioned<NonpartisanWindow>[] = [
+  {
+    validFrom: NONPARTISAN_FROM_2021,
+    validTo: NONPARTISAN_TO_2026,
+    rule: {
+      openTuesdays: 17,
+      closeTuesdays: 14,
+      closeRollsPastHoliday: false,
+      opens: {
+        citation: 'RSMo 115.127.5',
+        sourceUrl: SECTION_115_127_2021,
+        quote:
+          'If the opening date for filing a declaration of candidacy for any office in a political subdivision or special district is not required by law or charter, the opening filing date shall be 8:00 a.m., the seventeenth Tuesday prior to the election.',
+        validFrom: NONPARTISAN_FROM_2021,
+        validTo: NONPARTISAN_TO_2026,
+      },
+      closes: {
+        citation: 'RSMo 115.127.5',
+        sourceUrl: SECTION_115_127_2021,
+        quote:
+          'If the closing date for filing a declaration of candidacy for any office in a political subdivision or special district is not required by law or charter, the closing filing date shall be 5:00 p.m., the fourteenth Tuesday prior to the election.',
+        validFrom: NONPARTISAN_FROM_2021,
+        validTo: NONPARTISAN_TO_2026,
+      },
+    },
+  },
+  {
+    validFrom: NONPARTISAN_FROM_2026,
+    validTo: null,
+    rule: {
+      openTuesdays: 16,
+      closeTuesdays: 13,
+      closeRollsPastHoliday: true,
+      opens: {
+        citation: 'RSMo 115.127.5',
+        sourceUrl: revisor('115.127'),
+        quote:
+          'If the opening date for filing a declaration of candidacy for any office in a political subdivision or special district is not required by law or charter, the opening filing date shall be 8:00 a.m., the sixteenth Tuesday prior to the election.',
+        validFrom: NONPARTISAN_FROM_2026,
+        validTo: null,
+      },
+      closes: {
+        citation: 'RSMo 115.127.5',
+        sourceUrl: revisor('115.127'),
+        quote:
+          'If the closing date for filing a declaration of candidacy for any office in a political subdivision or special district is not required by law or charter, the closing filing date shall be 5:00 p.m., the thirteenth Tuesday prior to the election, or if the thirteenth Tuesday prior to the election is a state or federal holiday, the closing filing date shall be 5:00 p.m. on the next day that is not a state or federal holiday.',
+        validFrom: NONPARTISAN_FROM_2026,
+        validTo: null,
+      },
+    },
+  },
+];
+
 const FIVE_PM = '17:00';
 /** "the eleventh Tuesday prior to" a Tuesday election: 77 days before it. */
 const WITHDRAWAL_DAYS = 7 * 11;
@@ -163,9 +254,61 @@ function electedIn(schedule: string, year: number): boolean {
   return schedule === MO_COUNTY_MIDTERM ? year % 4 === 2 : year % 4 === 0;
 }
 
+const ALL_COUNTY_SCHEDULES = [
+  MO_COUNTY_MIDTERM,
+  MO_COUNTY_PRESIDENTIAL,
+  MO_COUNTY_APRIL_EVEN,
+  MO_COUNTY_APRIL_ODD,
+] as const;
+
+const ALL_COUNTY_TRACK_SETS = [MO_COUNTY_PARTISAN, MO_COUNTY_NONPARTISAN] as const;
+
+function isHoliday(d: IsoDate, holidays: StateHolidays): boolean {
+  const year = Number(d.slice(0, 4));
+  const state: HolidayCalendar = holidays(year);
+  return (
+    state.holidays.some((holiday) => holiday.date === d) ||
+    federalHolidays(year).some((holiday) => holiday.date === d)
+  );
+}
+
+function pastHolidays(d: IsoDate, holidays: StateHolidays): IsoDate {
+  let date = d;
+  while (isHoliday(date, holidays)) {
+    date = addDays(date, 1);
+  }
+  return date;
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
-  assertKnown(office.schedule, [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL], 'schedule');
+  assertKnown(office.schedule, ALL_COUNTY_SCHEDULES, 'schedule');
+  if (office.schedule === MO_COUNTY_APRIL_EVEN) {
+    return year % 2 === 0
+      ? [
+          {
+            date: aprilElectionDay(year),
+            kind: 'general',
+            party: null,
+            dateCitation: APRIL_MUNICIPAL_DAY,
+            electsOutright: false,
+          },
+        ]
+      : [];
+  }
+  if (office.schedule === MO_COUNTY_APRIL_ODD) {
+    return year % 2 === 1
+      ? [
+          {
+            date: aprilElectionDay(year),
+            kind: 'general',
+            party: null,
+            dateCitation: APRIL_MUNICIPAL_DAY,
+            electsOutright: false,
+          },
+        ]
+      : [];
+  }
   if (!electedIn(office.schedule, year)) {
     return [];
   }
@@ -246,10 +389,46 @@ function writeInTrack(general: IsoDate): TrackOut {
   };
 }
 
-function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
-  assertKnown(office.trackSet, [MO_COUNTY_PARTISAN], 'track set');
+function nonpartisanAprilTrack(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  const year = Number(contest.date.slice(0, 4));
+  if (contest.kind !== 'general' || contest.date !== aprilElectionDay(year)) {
+    return [];
+  }
+  const window = selectVersion(NONPARTISAN_WINDOWS, contest.date);
+  const opens = daysBefore(contest.date, 7 * window.openTuesdays);
+  const unrolled = daysBefore(contest.date, 7 * window.closeTuesdays);
+  const closes = window.closeRollsPastHoliday ? pastHolidays(unrolled, holidays) : unrolled;
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: computed(opens, window.opens),
+      closesOn: computed(closes, window.closes),
+      closesTime: computed(FIVE_PM, window.closes),
+      petitionOpens: null,
+      petitionDue: null,
+      fee: computed({ kind: 'none' } as const, window.closes),
+      signatures: computed({ kind: 'none' } as const, window.closes),
+      alternatives: [],
+      whereToFile: computed('County election authority', window.closes),
+      withdrawalDeadline: computed(
+        daysBefore(contest.date, NONPARTISAN_WITHDRAWAL_DAYS),
+        NONPARTISAN_WITHDRAWAL,
+      ),
+    },
+  ];
+}
+
+function filingTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
+  assertKnown(office.trackSet, ALL_COUNTY_TRACK_SETS, 'track set');
   const year = Number(contest.date.slice(0, 4));
   assertServed(year);
+  if (office.trackSet === MO_COUNTY_NONPARTISAN) {
+    return nonpartisanAprilTrack(contest, holidays);
+  }
   if (contest.kind === 'primary') {
     return [partyPrimaryTrack(year)];
   }
@@ -333,6 +512,27 @@ export const MO_COUNTY_RUN_PLAN_TYPES = [
 
 const FILER_TRACKS: ReadonlySet<TrackKind> = new Set(['party_primary', 'independent']);
 
+function nonpartisanRunPlan(on: IsoDate): RunPlanTemplate {
+  const window = selectVersion(NONPARTISAN_WINDOWS, on);
+  const base: RunPlanTemplate = {
+    state: STATE,
+    validFrom: window.closes.validFrom,
+    steps: [
+      step('check_eligibility', 'always', null, [], null),
+      step('choose_ballot_line', 'partisan', null, [], null),
+      step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+      step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
+      step('pay_filing_fee', 'fee', 'closes_on', [], null),
+      step('file_paperwork', 'always', 'closes_on', [], note(window.closes)),
+      step('confirm_on_ballot', 'always', null, [], null),
+    ],
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+  return localDeclarationPlan(base, on);
+}
+
 function runPlan(
   officeTypeId: string,
   filer: TrackKind | null,
@@ -344,6 +544,9 @@ function runPlan(
     on < SERVED_FROM
   ) {
     return null;
+  }
+  if (filer === 'nonpartisan' && officeTypeId === 'county-row-other') {
+    return nonpartisanRunPlan(on);
   }
   if (filer === 'write_in' && on >= LOCAL_FILING_FROM) return localWriteInPlan(WRITE_IN_DEADLINE);
   if (filer === 'independent') return independentPlan(runPlanFor(filer), DISTRICT_SIGNATURES);
@@ -364,11 +567,11 @@ function countyPay(
 
 export const moCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL],
-  trackSets: [MO_COUNTY_PARTISAN],
+  schedules: [...ALL_COUNTY_SCHEDULES],
+  trackSets: [...ALL_COUNTY_TRACK_SETS],
   runPlanOfficeTypes: MO_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }) => filingTracks(office, contest),
+  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
   certificationDate: ({ contest }) => moLocalCertification(contest),
   runPlan,
   countyPay,
