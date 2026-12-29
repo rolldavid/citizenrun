@@ -1017,12 +1017,15 @@ type Parting = {
   readonly from_id: string;
   readonly to_id: string;
   readonly parted_at: string;
+  /** An admin parted the two, not an edition. */
+  readonly by_admin: boolean;
   readonly join: Parted;
 };
 
 /** SQL: what a deleted record of a parting `m` answers. */
 const PARTING = sql`m.to_person_id as from_id, m.from_person_id as to_id,
-                    m.created_at::text as parted_at, m.moved -> 'join' as join`;
+                    m.created_at::text as parted_at, m.bundle_id is null as by_admin,
+                    m.moved -> 'join' as join`;
 
 /**
  * Joins two people again as they were before they were parted, unless something speaks against it since:
@@ -1084,9 +1087,10 @@ async function joinAgain(
 
 /**
  * An admin's word that two records which were joined and parted again are one person after all. An edition
- * may join them from now on. Where the page that went has nothing of its own left, no edition could show
- * who it was, so the join it had stands again at once, if nothing speaks against it since. Answers the
- * two, or null when no parted join of them is on record: people an admin split by hand stay two.
+ * may join them from now on. Where an admin had parted them, which this takes back, or where the page that
+ * went has nothing of its own left, so that no edition could show who it was, the join they had stands
+ * again at once, if nothing speaks against it since. Answers the two, or null when no parted join of them
+ * is on record: people an admin split by hand stay two.
  */
 export async function allowPersonPair(
   tx: Tx,
@@ -1118,7 +1122,8 @@ export async function allowPersonPair(
     'objects',
   );
   const joined =
-    gone !== undefined && (await joinAgain(tx, last, { now: input.now, undoing: uuids([]) }));
+    (last.by_admin || gone !== undefined) &&
+    (await joinAgain(tx, last, { now: input.now, undoing: uuids([]) }));
   await recordSystemAdminAction(tx, {
     adminId: input.adminId,
     action: 'person.pair_allowed',

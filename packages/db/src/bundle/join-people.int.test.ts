@@ -1384,6 +1384,63 @@ describe('an admin says that a parted pair is one person after all', () => {
     await expectJoined();
   });
 
+  /** The two after an admin took the join back, with a filing and a follower at the first page. */
+  const takenBack = async () => {
+    await load(0, BOTH);
+    const user = await insertUser(getTestDb());
+    await follow(user.id, OLD);
+    const filing = await run(OLD, OTHER_SEAT);
+    const { bundleId } = await load(1, SECOND);
+    await takeBack(2);
+    await expectApart(false);
+    expect(await runnerOf(filing)).toBe(OLD);
+    return { bundleId, filing, follower: user.id };
+  };
+
+  it('and is one again at once where an admin had parted the two, also with a filing at the first page', async () => {
+    const { filing, follower } = await takenBack();
+    // What an admin's parting holds counts from the parting, and is no decision after it.
+    for (const key of [OLD, NEW]) {
+      await hold({ type: 'claim', key: `${key}|*`, person: key });
+    }
+    await getTestDb().execute(
+      sql`update record_holds set placed_by = 'split', created_at = ${at(2).toISOString()}::timestamptz`,
+    );
+    expect((await allow(3)).answer).toEqual({ ...people, joined: true });
+    await expectJoined();
+    expect(await runnerOf(filing)).toBe(NEW);
+    expect(await followersOf(NEW)).toEqual([follower]);
+    expect(await followersOf(OLD)).toEqual([]);
+
+    const { result } = await load(4, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({});
+    await expectJoined();
+    expect(await runnerOf(filing)).toBe(NEW);
+    expect(await recorded()).toEqual({ joins: 1, splits: 0 });
+  });
+
+  it('and gives everything back when the edition of the join is undone after that', async () => {
+    const { bundleId, filing, follower } = await takenBack();
+    expect((await allow(3)).answer?.joined).toBe(true);
+    await revertBundle(getTestDb(), bundleId, at(4));
+    await expectApart(false);
+    expect(await holders()).toContain(OLD);
+    expect(await runnerOf(filing)).toBe(OLD);
+    expect(await followersOf(OLD)).toEqual([follower]);
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+
+  it('but stays two where one page was taken down since the admin parted them', async () => {
+    const { filing } = await takenBack();
+    await suppress('people', NEW, 'website');
+    await getTestDb().execute(
+      sql`update suppressions set created_at = ${at(3).toISOString()}::timestamptz`,
+    );
+    expect((await allow(4)).answer).toEqual({ ...people, joined: false });
+    await expectApart(false);
+    expect(await runnerOf(filing)).toBe(OLD);
+  });
+
   it('and the next edition with the pair joins two that both stand', async () => {
     await load(0, BOTH);
     await load(1, SECOND);
