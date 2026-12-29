@@ -193,4 +193,193 @@ describe('records', () => {
       unmatched: 'seat_unknown',
     });
   });
+
+  it('keeps New England town officer boards off the select board while preserving county and township supervisors and village trustees', () => {
+    // mainBody excludes specialized boards that share supervisor/trustee/commissioner words
+    // while keeping real county/township Boards of Supervisors, Select Boards, and Village Trustees.
+    expect(
+      mainBody(
+        [
+          body('1', 'Supervisors of the Checklist'),
+          body('2', 'Trustees of Trust Funds'),
+          body('3', 'Trustees of Public Funds'),
+          body('4', 'Cemetery Trustees'),
+          body('5', 'Library Trustees'),
+          body('6', 'Road Commissioners'),
+        ],
+        new Map([
+          ['1', 50],
+          ['2', 40],
+          ['3', 30],
+          ['4', 20],
+          ['5', 15],
+          ['6', 10],
+        ]),
+      ),
+    ).toBeNull();
+    expect(
+      mainBody(
+        [body('1', 'Supervisors of the Checklist'), body('2', 'Select Board')],
+        new Map([
+          ['1', 80],
+          ['2', 12],
+        ]),
+      ),
+    ).toBe('2');
+    expect(mainBody([body('10', 'Board of Supervisors')], new Map([['10', 25]]))).toBe('10');
+    expect(mainBody([body('11', 'Village Board of Trustees')], new Map([['11', 25]]))).toBe('11');
+
+    const township = (
+      slug: string,
+      officeTypeId: string,
+      title?: string,
+      label: string | null = null,
+    ): LocalOffice => ({
+      slug,
+      officeTypeId,
+      jurisdictionKind: 'township',
+      label,
+      ...(title === undefined ? {} : { title }),
+    });
+
+    const newEnglandTownOffices: readonly LocalOffice[] = [
+      township('nh-amherst-selectman', 'township-board', 'Selectman, Amherst town'),
+      township(
+        'nh-amherst-checklist',
+        'township-officer',
+        'Supervisor of the checklist, Amherst town',
+      ),
+      township(
+        'nh-amherst-trust-funds',
+        'township-officer',
+        'Trustee of trust funds, Amherst town',
+      ),
+      township('nh-amherst-library', 'township-officer', 'Library trustee, Amherst town'),
+      township('nh-amherst-moderator', 'township-officer', 'Town moderator, Amherst town'),
+      township('vt-peru-lister', 'township-officer', 'Lister, Peru town'),
+      township('vt-peru-auditor', 'township-officer', 'Auditor, Peru town'),
+      township('vt-peru-constable', 'township-officer', 'First constable, Peru town'),
+    ];
+
+    expect(matchRecord(record('Selectman'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-selectman',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Select Board Member'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-selectman',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Supervisor of the Checklist'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-checklist',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Trustee of the Trust Funds'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-trust-funds',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Trustee of Public Funds'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-trust-funds',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Library Trustee'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-library',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Town Meeting Moderator'), newEnglandTownOffices)).toEqual({
+      slug: 'nh-amherst-moderator',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Lister'), newEnglandTownOffices)).toEqual({
+      slug: 'vt-peru-lister',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Town Auditor'), newEnglandTownOffices)).toEqual({
+      slug: 'vt-peru-auditor',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('First Constable'), newEnglandTownOffices)).toEqual({
+      slug: 'vt-peru-constable',
+      seatLabel: null,
+    });
+
+    // When a town only has a Select Board modeled (no matching officer office), NONE of the
+    // New England officer or side-board titles may fall through onto the Select Board.
+    const selectBoardOnly: readonly LocalOffice[] = [
+      township('nh-sample-selectman', 'township-board', 'Selectman, Sample town'),
+    ];
+    for (const nonSelectBoardTitle of [
+      'Supervisor of the Checklist',
+      'Supervisors of the Checklist',
+      'Trustee of Trust Funds',
+      'Trustee of Public Funds',
+      'Cemetery Trustees',
+      'Cemetery Commissioner',
+      'Road Commissioner',
+      'Highway Commissioner',
+      'Library Trustee',
+      'Lister',
+      'Town Auditor',
+      'Town Moderator',
+      'First Constable',
+      'Second Constable',
+      'Deputy Lister',
+      'Planning Board Member',
+      'Zoning Board of Adjustment',
+      'Water Commissioner',
+      'Sewer Commissioner',
+      'Finance Committee Member',
+      'Budget Committee Member',
+      'School Board Member',
+    ]) {
+      expect(
+        matchRecord(record(nonSelectBoardTitle), selectBoardOnly),
+        nonSelectBoardTitle,
+      ).toEqual({
+        unmatched: 'no_office',
+      });
+    }
+
+    // Real governing Supervisors (counties and MI/PA townships) and Village/Township Trustees
+    // continue to match their governing boards cleanly.
+    const countySupervisors: readonly LocalOffice[] = [
+      {
+        slug: 'ca-sample-county-supervisor-district-1',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        label: 'District 1',
+      },
+      {
+        slug: 'ca-sample-county-supervisor-district-2',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        label: 'District 2',
+      },
+    ];
+    expect(matchRecord(record('Supervisor, District 2', 'Supervisor'), countySupervisors)).toEqual({
+      slug: 'ca-sample-county-supervisor-district-2',
+      seatLabel: 'District 2',
+    });
+
+    const miTownshipBoard: readonly LocalOffice[] = [
+      township('mi-sample-township-board', 'township-board'),
+    ];
+    expect(matchRecord(record('Township Supervisor', 'Supervisor'), miTownshipBoard)).toEqual({
+      slug: 'mi-sample-township-board',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Supervisor', 'Member'), miTownshipBoard)).toEqual({
+      slug: 'mi-sample-township-board',
+      seatLabel: null,
+    });
+    expect(matchRecord(record('Township Trustee', 'Member'), miTownshipBoard)).toEqual({
+      slug: 'mi-sample-township-board',
+      seatLabel: null,
+    });
+
+    const villageBoard: readonly LocalOffice[] = [city('il-sample-village-board', 'city-council')];
+    expect(matchRecord(record('Village Trustee', 'Trustee'), villageBoard)).toEqual({
+      slug: 'il-sample-village-board',
+      seatLabel: null,
+    });
+  });
 });

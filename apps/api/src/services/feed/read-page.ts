@@ -394,6 +394,7 @@ async function hydrate(
   const lastResultIds = new Map([...stage].map(([officeId, row]) => [officeId, row.resultId]));
   const results = await loadResultViews(tx, {
     ids: [...ids.resultIds, ...lastResultIds.values()],
+    log: civic.log,
   });
   const elections = await loadElectionViews(tx, { ids: [...ids.electionIds], now, ctx: civic });
   const candidacies = await loadCandidacyViews(tx, {

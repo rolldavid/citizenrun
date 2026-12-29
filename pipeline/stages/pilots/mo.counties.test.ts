@@ -85,6 +85,7 @@ let generalLaw: PilotRun;
 let classes: PilotRun;
 /** St. Louis County's captured unit renamed Jackson County: no Jackson County unit is captured. */
 let jackson: PilotRun;
+let jacksonFrom2029: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
@@ -119,6 +120,18 @@ beforeAll(async () => {
     },
     today: TODAY,
     now: NOW,
+  });
+  jacksonFrom2029 = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: {
+      ...units,
+      jurisdictions: units.jurisdictions.map((j) =>
+        j.source_key === ST_LOUIS_COUNTY ? { ...j, name: 'Jackson County' } : j,
+      ),
+    },
+    today: '2029-01-01',
+    now: new Date('2029-01-01T12:00:00.000Z'),
   });
 }, 60_000);
 
@@ -498,6 +511,15 @@ describe('Missouri counties fragment', () => {
         row(c, 'Sheriff', 'sheriff'),
         row(c, 'Public Administrator', 'county-row-other'),
       ]),
+    );
+    const assessorEntry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'jackson-county-assessor');
+    expect(assessorEntry?.effective_from?.value).toBe('2029-01-01');
+    expect(assessorEntry?.effective_from?.quote).toContain('Amendment 2');
+    // Assessor becomes elected on effective_from (2029-01-01), not before.
+    expect(unitOffices(jacksonFrom2029, ST_LOUIS_COUNTY)).toContainEqual(
+      row(c, 'Assessor', 'county-assessor'),
     );
     const legislator = officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Legislator, District 4`);
     expect([legislator.body_size, legislator.term_years, legislator.partisan]).toEqual([

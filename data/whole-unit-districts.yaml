@@ -251,6 +251,314 @@
   source_url: https://dos.fl.gov/media/708761/2024-gen-outputofficial1.zip
   verified_on: '2026-12-25'
   note: Residency-district seats elected by voters countywide in official November general election returns.
+- state: ID
+  unit_geoid: '16001'
+  office_type: county-commission
+  unit_name: Ada County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16003'
+  office_type: county-commission
+  unit_name: Adams County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16005'
+  office_type: county-commission
+  unit_name: Bannock County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16007'
+  office_type: county-commission
+  unit_name: Bear Lake County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16009'
+  office_type: county-commission
+  unit_name: Benewah County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16011'
+  office_type: county-commission
+  unit_name: Bingham County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16013'
+  office_type: county-commission
+  unit_name: Blaine County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16015'
+  office_type: county-commission
+  unit_name: Boise County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16017'
+  office_type: county-commission
+  unit_name: Bonner County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16019'
+  office_type: county-commission
+  unit_name: Bonneville County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16021'
+  office_type: county-commission
+  unit_name: Boundary County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16023'
+  office_type: county-commission
+  unit_name: Butte County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16025'
+  office_type: county-commission
+  unit_name: Camas County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16027'
+  office_type: county-commission
+  unit_name: Canyon County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16029'
+  office_type: county-commission
+  unit_name: Caribou County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16031'
+  office_type: county-commission
+  unit_name: Cassia County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16033'
+  office_type: county-commission
+  unit_name: Clark County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16035'
+  office_type: county-commission
+  unit_name: Clearwater County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16037'
+  office_type: county-commission
+  unit_name: Custer County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16039'
+  office_type: county-commission
+  unit_name: Elmore County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16041'
+  office_type: county-commission
+  unit_name: Franklin County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16043'
+  office_type: county-commission
+  unit_name: Fremont County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16045'
+  office_type: county-commission
+  unit_name: Gem County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16047'
+  office_type: county-commission
+  unit_name: Gooding County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16049'
+  office_type: county-commission
+  unit_name: Idaho County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16051'
+  office_type: county-commission
+  unit_name: Jefferson County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16053'
+  office_type: county-commission
+  unit_name: Jerome County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16055'
+  office_type: county-commission
+  unit_name: Kootenai County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16057'
+  office_type: county-commission
+  unit_name: Latah County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16059'
+  office_type: county-commission
+  unit_name: Lemhi County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16061'
+  office_type: county-commission
+  unit_name: Lewis County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16063'
+  office_type: county-commission
+  unit_name: Lincoln County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16065'
+  office_type: county-commission
+  unit_name: Madison County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16067'
+  office_type: county-commission
+  unit_name: Minidoka County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16069'
+  office_type: county-commission
+  unit_name: Nez Perce County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16071'
+  office_type: county-commission
+  unit_name: Oneida County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16073'
+  office_type: county-commission
+  unit_name: Owyhee County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16075'
+  office_type: county-commission
+  unit_name: Payette County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16077'
+  office_type: county-commission
+  unit_name: Power County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16079'
+  office_type: county-commission
+  unit_name: Shoshone County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16081'
+  office_type: county-commission
+  unit_name: Teton County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16083'
+  office_type: county-commission
+  unit_name: Twin Falls County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16085'
+  office_type: county-commission
+  unit_name: Valley County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
+- state: ID
+  unit_geoid: '16087'
+  office_type: county-commission
+  unit_name: Washington County
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-704/
+  verified_on: '2026-12-27'
+  note: Residency-district commissioner seats (Districts 1-3) elected by voters countywide under Idaho Code §§ 31-704 and 34-617.
 - state: MD
   unit_geoid: '24017'
   office_type: county-commission

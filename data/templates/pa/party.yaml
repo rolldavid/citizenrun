@@ -89,6 +89,12 @@ party_committee:
     # The members of the party's State committee elected in the county (Election Code §§ 801(a), 904).
     - key: 'state-committee-member'
       office_type: 'party-committee'
+      # The block's sentence is about the county committee; the primary ballot itself shows this seat.
+      selection:
+        value: 'primary_ballot'
+        source_url: 'https://beavercountypa.gov/getmedia/c494ea72-a501-4383-8494-7f0c701009be/2026-General-Primary-Sample-Ballots.pdf'
+        quote: 'MEMBER OF REPUBLICAN STATE COMMITTEE Four Year Term'
+        citation: 'Beaver County Board of Elections, 2026 General Primary sample ballots; Election Code § 801(a), 25 P.S. § 2831(a)'
       applies_to: null
       title: '{jurisdiction} Member of State Committee'
       seats:

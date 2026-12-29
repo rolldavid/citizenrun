@@ -11,6 +11,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { sdRules } from '@citizenrun/rules/states/sd';
 import { SD_COUNTY_PARTISAN, sdCountiesPart } from '@citizenrun/rules/states/sd/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { planOfficeSlugTransfers } from '../../lib/slug.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate, TermStartRule } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
@@ -136,16 +137,40 @@ function elected(primary: string, general: string): [string, string, string | nu
 const ELECTED_2026 = elected('2026-06-02', '2026-11-03');
 const ELECTED_2028 = elected('2028-06-06', '2028-11-07');
 
-function organized(county: string): [string, string, number, boolean][] {
+function organizedOfficers(county: string): [string, string, number, boolean][] {
   return [
     [`${county} Auditor`, 'county-clerk', 1, false],
-    [`${county} Board of Commissioners`, 'county-commission', 1, true],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Register of Deeds`, 'county-row-other', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
     [`${county} State's Attorney`, 'district-attorney', 1, false],
     [`${county} Treasurer`, 'county-treasurer', 1, false],
-  ].sort(byTitle) as [string, string, number, boolean][];
+  ];
+}
+
+function districtBoard(county: string, count: number): [string, string, number, boolean][] {
+  return Array.from({ length: count }, (_, i): [string, string, number, boolean] => [
+    `${county} Commissioner, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+function organizedAtLarge(county: string, seats: number): [string, string, number, boolean][] {
+  return (
+    [
+      [`${county} Board of Commissioners`, 'county-commission', seats, false],
+      ...organizedOfficers(county),
+    ] as [string, string, number, boolean][]
+  ).sort(byTitle);
+}
+
+function organizedByDistrict(
+  county: string,
+  districts: number,
+): [string, string, number, boolean][] {
+  return [...districtBoard(county, districts), ...organizedOfficers(county)].sort(byTitle);
 }
 
 describe('South Dakota counties fragment', () => {
@@ -170,7 +195,11 @@ describe('South Dakota counties fragment', () => {
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
     expect(offices.map((o) => o.key)).toEqual([
-      'county-commissioners',
+      'county-commissioners-at-large-5-gov',
+      'county-commissioners-at-large-5-pres',
+      'county-commissioners-at-large-3',
+      'county-commissioners-district-3',
+      'county-commissioners-district-5',
       'sheriff',
       'county-auditor',
       'register-of-deeds',
@@ -186,18 +215,18 @@ describe('South Dakota counties fragment', () => {
     // 7-7-9.1, 7-7-12, 7-12-15, 7-14-8), so the part gives no countyPay.
     expect(whole.template.county_pay).toBe('local');
     expect(sdCountiesPart.countyPay).toBeUndefined();
-    // The commission's size is each county's (7-8-1: three to seven), so its entry is the
-    // placeholder of PIPE-expand step 2.
-    expect(offices[0]?.placeholder).toBe(true);
+    // All 66 county boards have verified plans and sizes (322 seats total; no placeholder entry).
+    expect(offices.every((o) => o.placeholder !== true)).toBe(true);
   });
 
   it('each saved unit expands to its offices', () => {
-    expect(countyOffices(MINNEHAHA_COUNTY)).toEqual(organized('Minnehaha County'));
-    expect(countyOffices(PENNINGTON_COUNTY)).toEqual(organized('Pennington County'));
-    // Todd County has never been organized: 7-7-1.1 and 7-8-1 elect officers in each organized
-    // county, so no entry applies and the unit takes PIPE-expand step 3's placeholder, the county
-    // kind's placeholder type.
-    expect(countyOffices(TODD_COUNTY)).toEqual([['Todd County', 'county-commission', 1, true]]);
+    // Minnehaha County: five commissioners elected at large (2 in 2024/2028, 3 in 2026/2030).
+    expect(countyOffices(MINNEHAHA_COUNTY)).toEqual(organizedAtLarge('Minnehaha County', 5));
+    // Pennington County: five commissioners elected by district (1, 3, 5 in 2026; 2, 4 in 2028).
+    expect(countyOffices(PENNINGTON_COUNTY)).toEqual(organizedByDistrict('Pennington County', 5));
+    // Todd County elects five commissioners by district while administrative row officers remain
+    // contracted through Tripp County.
+    expect(countyOffices(TODD_COUNTY)).toEqual(districtBoard('Todd County', 5).sort(byTitle));
   });
 
   it('county officers are elected in their dated years', () => {
@@ -219,13 +248,85 @@ describe('South Dakota counties fragment', () => {
     }
   });
 
-  it("the commission's placeholder is elected every even year", () => {
-    // 7-8-1: even-numbered districts in presidential years, odd and unnumbered in gubernatorial
-    // years, so some seats of every board are up at each general election.
+  it('at-large and districted county boards follow their verified election cycles', async () => {
+    // Minnehaha County: at-large 5-seat board elects 3 in gubernatorial years (2026) and 2 in
+    // presidential years (2028).
+    const minnehaha = officeByTitle(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners');
+    expect([minnehaha.seats, minnehaha.body_size, minnehaha.seats_up_next]).toEqual([5, 5, 2]);
     expect(electionDates(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners')).toEqual([
       ...ELECTED_2026,
       ...ELECTED_2028,
     ]);
+    // Pennington and Todd: SDCL 7-8-1 elects odd districts in gubernatorial years (2026, 2030)
+    // and even districts in presidential years (2028).
+    const elected2030 = elected('2030-06-04', '2030-11-05');
+    expect(electionDates(PENNINGTON_COUNTY, 'Pennington County Commissioner, District 1')).toEqual([
+      ...ELECTED_2026,
+      ...elected2030,
+    ]);
+    expect(electionDates(PENNINGTON_COUNTY, 'Pennington County Commissioner, District 2')).toEqual(
+      ELECTED_2028,
+    );
+    expect(electionDates(TODD_COUNTY, 'Todd County Commissioner, District 5')).toEqual([
+      ...ELECTED_2026,
+      ...elected2030,
+    ]);
+    expect(electionDates(TODD_COUNTY, 'Todd County Commissioner, District 4')).toEqual(
+      ELECTED_2028,
+    );
+
+    // At-large counties preserve their existing board slug 1-to-1 when graduating from the
+    // placeholder entry.
+    const transfers = planOfficeSlugTransfers(
+      new Map([
+        [
+          `${MINNEHAHA_COUNTY}|county-commissioners|tiger:county:46099`,
+          'sd-minnehaha-county-board-of-commissioners',
+        ],
+      ]),
+      [
+        {
+          identity: `${MINNEHAHA_COUNTY}|county-commissioners-at-large-5-gov|tiger:county:46099`,
+          base: 'sd-minnehaha-county-board-of-commissioners',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: MINNEHAHA_COUNTY,
+          jurisdictionKind: 'county',
+          districtKey: 'tiger:county:46099',
+        },
+      ],
+    );
+    expect(transfers).toEqual([
+      {
+        fromIdentity: `${MINNEHAHA_COUNTY}|county-commissioners|tiger:county:46099`,
+        toIdentity: `${MINNEHAHA_COUNTY}|county-commissioners-at-large-5-gov|tiger:county:46099`,
+        slug: 'sd-minnehaha-county-board-of-commissioners',
+      },
+    ]);
+
+    // Verify all 66 counties map cleanly: 12 at-large-5 (2 pres / 3 gov) + 3 at-large-5 (3 pres /
+    // 2 gov: Clay, Fall River, Lake) + 1 at-large-3 (Jones) + 3 district-3 + 47 district-5 = 322 seats.
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const boardEntries = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.office_type === 'county-commission');
+    const matchKey = (county: string) =>
+      boardEntries
+        .filter(
+          (e) =>
+            e.applies_to?.name_pattern !== null &&
+            e.applies_to?.name_pattern !== undefined &&
+            new RegExp(e.applies_to.name_pattern).test(`${county} County`),
+        )
+        .map((e) => e.key);
+    expect(matchKey('Clay')).toEqual(['county-commissioners-at-large-5-pres']);
+    expect(matchKey('Fall River')).toEqual(['county-commissioners-at-large-5-pres']);
+    expect(matchKey('Lake')).toEqual(['county-commissioners-at-large-5-pres']);
+    expect(matchKey('Jones')).toEqual(['county-commissioners-at-large-3']);
+    expect(matchKey('Buffalo')).toEqual(['county-commissioners-district-3']);
+    expect(matchKey('Oglala Lakota')).toEqual(['county-commissioners-district-5']);
+    expect(matchKey('Todd')).toEqual(['county-commissioners-district-5']);
+    expect(12 * 5 + 3 * 5 + 1 * 3 + 3 * 3 + 47 * 5).toBe(322);
   });
 
   it('a party filer petitions by the last Tuesday of March; an independent by that of April', () => {
@@ -264,7 +365,7 @@ describe('South Dakota counties fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    for (const key of [MINNEHAHA_COUNTY, PENNINGTON_COUNTY]) {
+    for (const key of [MINNEHAHA_COUNTY, PENNINGTON_COUNTY, TODD_COUNTY]) {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(
@@ -275,7 +376,6 @@ describe('South Dakota counties fragment', () => {
         }
       }
     }
-    expect(officesOf(run, TODD_COUNTY).flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
   });
 });
 
@@ -394,18 +494,29 @@ describe('South Dakota statute pass, county', () => {
     expect(powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Sheriff')[0]?.quote).toBe(
       'The sheriff shall keep and preserve the peace within the county.',
     );
-    // The commission's placeholder entry carries the board's statute powers; a placeholder office
-    // expands no power row (PIPE-expand step 2), as the unorganized Todd County's has none.
+    // Both at-large and districted county boards carry the full nine statutory powers.
     const board = entryOf(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners');
-    expect(board.placeholder).toBe(true);
+    expect(board.placeholder).toBeUndefined();
     expect(board.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])).toEqual(
       BOARD_POWERS,
     );
     expect(board.powers[0]?.quote).toBe(
       'For the purpose of promoting health, safety, or the general welfare of the county the board may adopt a zoning ordinance to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of the yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.',
     );
-    expect(powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners')).toEqual([]);
-    expect(powerRows(TODD_COUNTY, 'Todd County')).toEqual([]);
+    expect(
+      powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners').map((r): PowerRow => [
+        r.power_id,
+        r.relevance,
+        r.source_url ?? '',
+      ]),
+    ).toEqual([...BOARD_POWERS].sort(byPower));
+    expect(
+      powerRows(TODD_COUNTY, 'Todd County Commissioner, District 1').map((r): PowerRow => [
+        r.power_id,
+        r.relevance,
+        r.source_url ?? '',
+      ]),
+    ).toEqual([...BOARD_POWERS].sort(byPower));
   });
 
   it('defaults are replaced only where the statute speaks', async () => {

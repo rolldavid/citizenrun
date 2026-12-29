@@ -2444,6 +2444,118 @@ government_types:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+      - key: appraisal-district-director
+        office_type: board-of-review
+        applies_to:
+          # Tex. Tax Code § 6.0301(a) (75,000+ population) + Tex. Gov't Code § 311.005(3)
+          # ("population" means the most recent federal decennial census): exactly 50 Texas
+          # counties met 75,000 in the 2020 Census (Wise County was 68,631 in 2020 and is excluded).
+          name_pattern: '^(?:Angelina|Bastrop|Bell|Bexar|Bowie|Brazoria|Brazos|Cameron|Collin|Comal|Coryell|Dallas|Denton|Ector|El Paso|Ellis|Fort Bend|Galveston|Grayson|Gregg|Guadalupe|Harris|Hays|Henderson|Hidalgo|Hunt|Jefferson|Johnson|Kaufman|Liberty|Lubbock|McLennan|Midland|Montgomery|Nueces|Orange|Parker|Potter|Randall|Rockwall|Smith|Tarrant|Taylor|Tom Green|Travis|Victoria|Walker|Webb|Wichita|Williamson) County$'
+          population_min: 75000
+          population_max: null
+        title: '{jurisdiction} Appraisal District Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+            quote: 'Three directors are elected by majority vote at the general election for state and county officers by the voters of the county in which the district is established.'
+            citation: 'Tex. Tax Code § 6.0301(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'The appraisal district is governed by a board of nine directors. Five directors are appointed by the taxing units that participate in the district in the manner prescribed by Section 6.03. Three directors are elected by majority vote at the general election for state and county officers by the voters of the county in which the district is established. The county assessor-collector serves as an ex officio director.'
+          citation: 'Tex. Tax Code § 6.0301(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'Elected members of the board of directors serve staggered four-year terms beginning on January 1 of every other odd-numbered year.'
+          citation: 'Tex. Tax Code § 6.0301(e)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'Elected members of the board of directors serve staggered four-year terms beginning on January 1 of every other odd-numbered year.'
+          citation: 'Tex. Tax Code § 6.0301(e)'
+        schedule: tx_county_general
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'Except as provided by this section, Chapter 144, Election Code, applies to a candidate for an elective position on an appraisal district board of directors.'
+          citation: 'Tex. Tax Code § 6.032(a)'
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+            quote: 'The chief appraiser is the chief administrator of the appraisal office. Except as provided by Section 6.0501, the chief appraiser is appointed by and serves at the pleasure of the appraisal district board of directors.'
+            citation: 'Tex. Tax Code § 6.05(c)'
+          - power: assessment-appeals
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+            quote: 'For an appraisal district to which Section 6.0301 applies, the appointing authority is the board of directors of the district.'
+            citation: 'Tex. Tax Code § 6.41(d)'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'Members of the board may not receive compensation for service on the board but are entitled to reimbursement for actual and necessary expenses incurred in the performance of their duties as provided by the budget adopted by the board.'
+          citation: 'Tex. Tax Code § 6.04(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: (2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;
+            citation: Tex. Elec. Code § 141.001(a)(2)
+          - kind: residency
+            value: resident of the appraisal district for at least two years immediately preceding the date of taking office
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+            quote: 'To be eligible to serve on the board of directors, an individual other than the county assessor-collector must be a resident of the district and must have resided in the district for at least two years immediately preceding the date the individual takes office.'
+            citation: 'Tex. Tax Code § 6.0301(d)'
+          - kind: registered_voter
+            value: registered to vote in the territory of the office
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: (6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and
+            citation: Tex. Elec. Code § 141.001(a)(6)
+          - kind: other
+            value: United States citizen
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: (1) be a United States citizen;
+            citation: Tex. Elec. Code § 141.001(a)(1)
+          - kind: other
+            value: not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: Tex. Elec. Code § 141.001(a)(3)
+          - kind: other
+            value: no final felony conviction, unless pardoned or otherwise released from its disabilities
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: (4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;
+            citation: Tex. Elec. Code § 141.001(a)(4)
+          - kind: other
+            value: not an employee of a participating taxing unit unless also a member of the governing body or an elected official of a participating taxing unit
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+            quote: 'An employee of a taxing unit that participates in the district is not eligible to serve on the board unless the individual is also a member of the governing body or an elected official of a taxing unit that participates in the district.'
+            citation: 'Tex. Tax Code § 6.0301(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm
+          quote: 'Elected members of the board of directors serve staggered four-year terms beginning on January 1 of every other odd-numbered year.'
+          citation: 'Tex. Tax Code § 6.0301(e)'
 statewide:
   - key: district-attorney-1
     office_type: district-attorney

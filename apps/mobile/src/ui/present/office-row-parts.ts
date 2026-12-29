@@ -1,5 +1,6 @@
 import {
   assertNever,
+  filledAt,
   filingWindowState,
   formatDate,
   formatLocalTime,
@@ -12,7 +13,7 @@ import {
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
-import { closingRowText } from '@/ui/components/deadline-line';
+import { closingPartText, closingRowText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 
 import { deadlineDate } from './present-deadline-block';
@@ -148,33 +149,52 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
   }
 }
 
+/** Where a party seat is filled, on a line of its own or after other words. */
+function filledAtText(office: OfficeSummary, t: TFunction, inLine: boolean): string {
+  if (filledAt(office) === 'caucus') {
+    return inLine ? t('common:ui.closingPart.caucus') : t('common:ui.closingRow.caucus');
+  }
+  return inLine ? t('common:ui.closingPart.partyMeeting') : t('common:ui.closingRow.partyMeeting');
+}
+
 /**
  * The closing row text of an office at `ctx.now`, and the flag label when filing is open with seven
  * days or fewer left. The state is the one the office card's closing line takes: no election gives
  * `none`, an office with no date to name gives `unknown` whatever its status says, and a closed
  * status gives `closed`. Once the government has ended the text says so, with the day, and an office
- * that is no longer listed says that in place of an election nobody looks for.
+ * that is no longer listed says that in place of an election nobody looks for, as a party seat
+ * filled at a caucus or a meeting says where. `inLine`: the text follows others in one line and does
+ * not begin with a capital letter.
  */
 export function officeRowClosing(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
+  inLine = false,
 ): { state: ClosingInput['state']; text: string; flagLabel: string | null } {
   const endedOn = sentOrNull(office.endedOn);
   if (endedOn !== null) {
+    const date = formatDate(endedOn, ctx.locale, 'medium');
     return {
       state: 'none',
-      text: t('common:ui.closingRow.ended', {
-        date: formatDate(endedOn, ctx.locale, 'medium'),
-      }),
+      text: inLine
+        ? t('common:ui.closingPart.ended', { date })
+        : t('common:ui.closingRow.ended', { date }),
       flagLabel: null,
     };
   }
   // No next election is looked for of an office that is no longer listed.
   if (office.filingStatus === 'no_election' && office.retiredAt !== null) {
-    return { state: 'none', text: t('office:run.unavailable.retired'), flagLabel: null };
+    return {
+      state: 'none',
+      text: inLine ? t('common:ui.closingPart.retired') : t('common:ui.closingRow.retired'),
+      flagLabel: null,
+    };
   }
   const deadline = office.filingDeadline;
+  if (deadline === null && filledAt(office) !== null) {
+    return { state: 'none', text: filledAtText(office, t, inLine), flagLabel: null };
+  }
   const zone = deadline?.timezone ?? office.jurisdiction.timezone;
   let state: ClosingInput['state'];
   let daysLeft: number | null = null;
@@ -192,7 +212,7 @@ export function officeRowClosing(
     state = window.state;
     daysLeft = window.state === 'open' ? window.daysLeft : null;
   }
-  const text = closingRowText(
+  const text = (inLine ? closingPartText : closingRowText)(
     {
       state,
       date: deadline === null ? null : deadlineDate(deadline.date, zone, ctx),

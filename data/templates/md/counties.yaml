@@ -1644,6 +1644,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        terms_expire_on:
+          value: '2030-12-02'
+          source_url: 'https://elections.maryland.gov/elections/2026/general_results/gen_qresults_2026_1_ALL.html'
+          quote: 'Eliminate At-Large Council Members — reduces the County Council membership from 11 members to 9 members effective December 2030 (For: 219,283; Against: 67,887).'
+          citation: "Prince George's County Question B (Nov. 3, 2026); Prince George's County Charter § 305"
       - key: 'prince-georges-council'
         office_type: 'county-commission'
         applies_to:

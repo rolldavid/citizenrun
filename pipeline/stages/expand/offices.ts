@@ -19,6 +19,7 @@ import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
@@ -90,7 +91,10 @@ export type EntryTarget = {
   readonly population: number | null;
   /** FUNCTION_NAME of a special district, for the statute pay file's `applies_to`; absent: none. */
   readonly specialDistrictFunction?: string | null;
-  /** A party committee's party and how its members are chosen, with that value's proof. */
+  /**
+   * A party committee's party and how its members are chosen, with that value's proof; an entry's own
+   * `selection` stands in its place.
+   */
   readonly party: {
     readonly key: string;
     readonly selection: NonNullable<OfficeRefRow['party_selection']>;
@@ -174,6 +178,13 @@ export function appliesTo(
   geoids?: readonly (string | null | undefined)[],
   asOf?: string,
 ): boolean {
+  if (
+    entry.effective_from !== undefined &&
+    asOf !== undefined &&
+    asOf < entry.effective_from.value
+  ) {
+    return false;
+  }
   const narrow = entry.applies_to;
   if (narrow === null) {
     return true;
@@ -514,9 +525,9 @@ export function entryOffices(
   opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
-  const cite = (field: string, node: CitedMetaNode | null) => {
+  const cite = (field: string, node: CitedMetaNode | null, column = field) => {
     if (node !== null) {
-      facts[field] = citedMeta(ctx.out, `${path}.${field}`, node);
+      facts[column] = citedMeta(ctx.out, `${path}.${field}`, node);
     }
   };
   cite('body_size', entry.body_size);
@@ -524,7 +535,9 @@ export function entryOffices(
   cite('term_limit_terms', entry.term_limit_terms);
   cite('partisan', entry.partisan);
   cite('benefits', entry.benefits);
-  if (target.party !== null) {
+  if (entry.selection !== undefined) {
+    cite('selection', entry.selection, 'party_selection');
+  } else if (target.party !== null) {
     facts['party_selection'] = target.party.meta;
   }
   const pay = entryPayEvidence(ctx, entry, path);
@@ -605,7 +618,10 @@ export function entryOffices(
       district_key: variant.districtKey,
       county_geoid: target.countyGeoid,
       party: target.party?.key ?? null,
-      party_selection: target.party?.selection ?? null,
+      party_selection:
+        entry.selection === undefined
+          ? (target.party?.selection ?? null)
+          : (entry.selection?.value ?? null),
       partisan: entry.partisan?.value ?? null,
       schedule: entry.schedule,
       track_set: entry.track_set,
@@ -978,6 +994,15 @@ export function unitOffices(
   const none = { drafts: [], fallbacks: [], staggerUnmapped: 0 };
   if (unit.censusActive === false) {
     return { ...none, outcome: 'inactive' };
+  }
+  // Iowa Code § 39.22(1): townships that adopted county-supervisor appointment carry zero
+  // elected seats and zero open seats.
+  if (
+    ctx.state === 'IA' &&
+    unit.kind === 'township' &&
+    isIowaAppointedTownship(unit.countyGeoid, unit.name)
+  ) {
+    return { ...none, outcome: 'not_elected' };
   }
   const placeholder = (): UnitOffices => ({
     drafts: [placeholderOffice(unit)],

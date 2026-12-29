@@ -89,6 +89,8 @@ export function planUnits(
     const listed = listing.get(key.slice('census:'.length)) ?? null;
     const fipsCounty = listed?.fips_county ?? null;
     const fipsPlace = listed?.fips_place ?? null;
+    const cousubCountyGeoid =
+      /^tiger:cousub:(\d{5})\d{5}$/u.exec(ownDistrict.source_key)?.[1] ?? null;
     units.push({
       key,
       kind: jurisdiction.kind,
@@ -101,7 +103,9 @@ export function planUnits(
       functionName: listed?.function_name ?? null,
       schoolLevel: listed?.school_level_description ?? null,
       countyGeoid:
-        listed !== null && fipsCounty !== null ? `${listed.fips_state}${fipsCounty}` : null,
+        listed !== null && fipsCounty !== null
+          ? `${listed.fips_state}${fipsCounty}`
+          : cousubCountyGeoid,
       placeGeoid: listed !== null && fipsPlace !== null ? `${listed.fips_state}${fipsPlace}` : null,
       ownDistrictKey: ownDistrict.source_key,
       // A boundary upgrade keeps the original county_approx key and removes its fallback rows.

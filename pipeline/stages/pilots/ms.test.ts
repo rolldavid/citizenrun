@@ -355,7 +355,7 @@ describe('Mississippi, the merged template', () => {
         'party-committee',
         1,
         null,
-        'party_meeting',
+        null,
         `county_approx:${HINDS_DEMOCRATIC}`,
       ],
     ]);

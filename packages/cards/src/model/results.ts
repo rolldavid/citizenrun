@@ -1,4 +1,4 @@
-import { formatDate, seatsNotKnown } from '@citizenrun/shared';
+import { formatDate, nobodyElseRan, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -16,9 +16,12 @@ function statementOf(data: ResultsData, t: TFunction): string {
   const { office, result } = data;
   // With the number of seats not known, nobody is said to have won alone (D-1111).
   if (result.contested === false) {
+    if (!nobodyElseRan(result)) {
+      return t('cards:results.noneListed');
+    }
     return seatsNotKnown(office) ? t('cards:results.uncontested') : t('cards:results.noOpponent');
   }
-  if (result.marginVotes !== null) {
+  if (result.marginVotes !== null && result.totalVotes !== 0) {
     return seatsNotKnown(office)
       ? t('cards:results.decidedBy', { count: result.marginVotes })
       : t('cards:results.wonBy', { count: result.marginVotes });
@@ -33,6 +36,9 @@ function secondOf(data: ResultsData, t: TFunction): string | null {
 /** Turnout always takes the estimate word: it is computed from the adult population. */
 function turnoutFact(data: ResultsData, t: TFunction, ctx: CardContext): FactModel {
   const label = t('cards:fact.turnout');
+  if (sentOrNull(data.result.noVote) !== null) {
+    return { kind: 'phrase', phrase: t('cards:results.noVoteHeld'), label, dateLine: null };
+  }
   const pct = data.result.turnoutPct;
   if (pct === null) {
     return { kind: 'phrase', phrase: t('common:notKnownYet'), label, dateLine: null };
@@ -104,12 +110,13 @@ export function buildResultsModel(data: ResultsData, t: TFunction, ctx: CardCont
 
 /** The alt text as sentences: the title, the statement, the second sentence, then turnout and candidates when known. */
 export function altTextSentences(data: ResultsData, t: TFunction, ctx: CardContext): string[] {
-  const { turnoutPct, candidates } = data.result;
+  const { turnoutPct, candidates, noVote } = data.result;
   const second = secondOf(data, t);
   return [
     titleAltSentence(data.office, t),
     statementOf(data, t),
     ...(second === null ? [] : [second]),
+    ...(sentOrNull(noVote) === null ? [] : [t('cards:alt.noVoteHeld')]),
     ...(turnoutPct === null
       ? []
       : [t('cards:alt.turnout_about', { pct: countText(turnoutPct, ctx) })]),

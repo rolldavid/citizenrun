@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AZ_LAPAZ_DISTRICT_BOARDS } from '../../sources/state-local-rosters/az-lapaz-district-boards.ts';
 import { AZ_MARICOPA_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-maricopa-school-boards.ts';
 import { AZ_MOHAVE_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-mohave-school-boards.ts';
+import { KS_IKE_LAB_COUNTY_OFFICERS } from '../../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
 import {
   LOCAL_TERM_END_HOLD_DAYS,
   NO_HOLD_PAST_TERM_END,
@@ -10,8 +11,13 @@ import {
 } from './local-term-hold.ts';
 
 describe('how long a holder is kept past the end of the term', () => {
-  it('is not a day for the Arizona boards, by their directory and by the address of a row', () => {
-    const boards = [AZ_LAPAZ_DISTRICT_BOARDS, AZ_MARICOPA_SCHOOL_BOARDS, AZ_MOHAVE_SCHOOL_BOARDS];
+  it('is not a day for the configured no-hold lists, by their directory and by the address of a row', () => {
+    const boards = [
+      AZ_LAPAZ_DISTRICT_BOARDS,
+      AZ_MARICOPA_SCHOOL_BOARDS,
+      AZ_MOHAVE_SCHOOL_BOARDS,
+      KS_IKE_LAB_COUNTY_OFFICERS,
+    ];
     expect(NO_HOLD_PAST_TERM_END).toEqual(
       Object.fromEntries(boards.map((source) => [source.key, source.url])),
     );

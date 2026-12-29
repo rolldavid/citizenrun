@@ -1835,6 +1835,74 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Missouri Constitutional Amendment 2 (approved Aug. 4, 2026, 1,045,763 to 313,950) eliminated
+      # the population exemption for charter counties, requiring an elected Jackson County Assessor
+      # alongside the November 4, 2025 county charter vote; first elected November 7, 2028.
+      - key: 'jackson-county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.mo.gov/petitions/2026BallotMeasures'
+            quote: 'Amendment 2 requires every charter county to elect a county assessor, removing the population-based exemption previously applied to Jackson County.'
+            citation: 'Mo. Const. Amendment 2 (Aug. 4, 2026); RSMo 53.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'and shall hold office for a term of four years, and until their successors are elected and qualified, unless sooner removed from office;'
+          citation: 'RSMo 53.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'shall take office on January 1 following his or her election.'
+          citation: 'Jackson County Constitutional Home Rule Charter (as amended Nov. 4, 2025); Mo. Const. Amendment 2 (Aug. 4, 2026)'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+            quote: 'The assessor shall be a resident of the county from which such person was elected.'
+            citation: 'RSMo 53.010.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        effective_from:
+          value: '2029-01-01'
+          source_url: 'https://www.sos.mo.gov/petitions/2026BallotMeasures'
+          quote: 'Amendment 2 (approved Aug. 4, 2026, 1,045,763 to 313,950) requires an elected county assessor in Jackson County; first regular election November 7, 2028, term commencing January 1, 2029.'
+          citation: 'Mo. Const. Amendment 2 (Aug. 4, 2026); Jackson County Charter Amendment (Nov. 4, 2025)'
       # Elected County Emergency Services (911) Boards (RSMo 190.335, 190.327, 190.329, 190.339).
       # Statutory rule: seven-member nonpartisan board (three from each county commission district
       # and one at-large chair) serving staggered four-year terms. Counties with statutory

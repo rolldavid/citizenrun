@@ -328,7 +328,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
     dimensions: ['run', 'holder'],
   }),
-  entry('office.partisan', 'collected', [...onOffice('partisan'), 'OfficeDetail#partySelection'], {
+  entry('office.partisan', 'collected', [...onOffice('partisan'), ...onOffice('partySelection')], {
     ...OFFICES,
     upstream: ['offices.partisan', 'offices.party_selection'],
     dimensions: ['run'],
@@ -982,6 +982,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'ResultView#sourceUrl',
       'ResultView#checkedAt',
       'ResultView#candidates[].**',
+      'ResultNoVote#**',
       'OfficeLastResult#electionDate',
       'OfficeLastResult#totalVotes',
       'OfficeLastResult#winnerVotes',
@@ -1609,6 +1610,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     [
       'OfficeDetail#lastBallot.electionDate',
       'OfficeDetail#lastBallot.electionDateMeta',
+      'OfficeDetail#lastBallot.otherDateMetas[]',
       'OfficeDetail#lastBallot.peopleCount',
       'OfficeDetail#lastBallot.people[].candidacyId',
       'OfficeDetail#lastBallot.people[].party',

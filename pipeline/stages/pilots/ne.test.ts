@@ -461,7 +461,7 @@ describe('Nebraska, the merged template', () => {
     ]);
     const office = officesOf(r, 'party:NE:31055:republican');
     expect(office.map((o) => [o.office_type_id, o.seats, o.party_selection])).toEqual([
-      ['party-precinct-committee', 1, 'party_meeting'],
+      ['party-precinct-committee', 1, null],
     ]);
     expect(electionsOf(r, office[0]?.slug ?? '')).toEqual([]);
   });

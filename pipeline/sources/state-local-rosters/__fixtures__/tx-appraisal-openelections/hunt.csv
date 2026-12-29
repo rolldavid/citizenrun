@@ -1,0 +1,29 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Hunt,101,Registered Voters,,,,0,,,
+Hunt,101,Ballots Cast,,,,892,,,
+Hunt,101,U.S. Senate,,REP,Ken Paxton,702,18,308,376
+Hunt,101,U.S. Senate,,DEM,James Talarico,157,6,82,69
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 1",,,Michael Dennehy,415,4,188,223
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 1",,,James Barrett,181,6,87,88
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 2",,,David Bench,475,6,220,249
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 2",,,Marlon Buck Edwards,128,4,58,66
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 3",,,James D. Owsley,408,5,185,218
+Hunt,101,"Hunt County Appraisal District Board of Director, Place 3",,,Roland Love,168,3,84,81
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 1",,,Michael Dennehy,1,0,1,0
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 1",,,James Barrett,0,0,0,0
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 2",,,David Bench,1,0,1,0
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 2",,,Marlon Buck Edwards,0,0,0,0
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 3",,,James D. Owsley,0,0,0,0
+Hunt,101 - SBL,"Hunt County Appraisal District Board of Director, Place 3",,,Roland Love,1,0,1,0
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 1",,,Michael Dennehy,150,2,97,51
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 1",,,James Barrett,89,3,42,44
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 2",,,David Bench,210,4,128,78
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 2",,,Marlon Buck Edwards,35,1,17,17
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 3",,,James D. Owsley,163,4,97,62
+Hunt,102,"Hunt County Appraisal District Board of Director, Place 3",,,Roland Love,65,1,33,31
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 1",,,Michael Dennehy,173,5,103,65
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 1",,,James Barrett,92,3,41,48
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 2",,,David Bench,228,5,127,96
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 2",,,Marlon Buck Edwards,53,3,23,27
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 3",,,James D. Owsley,185,3,100,82
+Hunt,103,"Hunt County Appraisal District Board of Director, Place 3",,,Roland Love,71,4,37,30

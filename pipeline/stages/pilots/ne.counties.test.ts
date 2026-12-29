@@ -12,6 +12,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { neRules } from '@citizenrun/rules/states/ne';
 import { NE_COUNTY_PARTISAN, neCountiesPart } from '@citizenrun/rules/states/ne/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { planOfficeSlugTransfers } from '../../lib/slug.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
@@ -168,7 +169,7 @@ describe('Nebraska counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(22);
+    expect(offices).toHaveLength(25);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([NE_COUNTY_PARTISAN]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NE_COUNTY_PARTISAN]);
     expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN]);
@@ -219,10 +220,10 @@ describe('Nebraska counties fragment', () => {
       ['Douglas County Treasurer', 'county-treasurer', 1, false],
     ];
     expect(countyOffices(DOUGLAS_COUNTY)).toEqual(douglas.sort(byTitle));
-    // Lancaster County: the same officers, on an expanded commissioner board with unverified seat count.
+    // Lancaster County: the same officers, on a five-district commissioner board (Neb. Rev. Stat. 23-151(1)(b)).
     expect(countyOffices(LANCASTER_COUNTY)).toEqual(
       [
-        ['Lancaster County Board of Commissioners', 'county-commission', 1, false],
+        ...districts('Lancaster County Board of Commissioners', 5),
         ...douglas
           .filter(([title]) => !String(title).includes('Commissioners'))
           .map(([title, ...rest]) => [String(title).replace('Douglas', 'Lancaster'), ...rest]),
@@ -253,6 +254,62 @@ describe('Nebraska counties fragment', () => {
     expect(body(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1')).toBe(7);
     expect(body(BUTLER_COUNTY, 'Butler County Board of Supervisors, District 1')).toBe(7);
     expect(body(ARTHUR_COUNTY, 'Arthur County Board of Commissioners, District 1')).toBe(3);
+    expect(body(LANCASTER_COUNTY, 'Lancaster County Board of Commissioners, District 5')).toBe(5);
+  });
+
+  it('expanded 7-seat, 5-seat, and at-large commissioner counties match cleanly with slug preservation', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const boardEntries = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.office_type === 'county-commission');
+    const matchKey = (county: string) =>
+      boardEntries
+        .filter(
+          (e) =>
+            (e.applies_to?.population_min ?? 0) <= 100_000 &&
+            e.applies_to?.name_pattern !== null &&
+            e.applies_to?.name_pattern !== undefined &&
+            new RegExp(e.applies_to.name_pattern).test(`${county} County`),
+        )
+        .map((e) => e.key);
+    for (const c of ['Adams', 'Buffalo', 'Hall', 'Kearney', 'Phelps']) {
+      expect(matchKey(c), c).toEqual(['county-commissioners-7']);
+    }
+    for (const c of ['Antelope', 'Cass', 'Lancaster', 'Otoe', 'Sarpy', 'Webster', 'York']) {
+      expect(matchKey(c), c).toEqual(['county-commissioners-5']);
+    }
+    expect(matchKey('Dakota')).toEqual(['county-commissioners-at-large-5']);
+    for (const c of ['Hooker', 'Kimball', 'Rock', 'Thayer']) {
+      expect(matchKey(c), c).toEqual(['county-commissioners-at-large-3']);
+    }
+    expect(matchKey('Arthur')).toEqual(['county-commissioners']);
+
+    // Moving Adams County from 3 districts (county-commissioners) to 7 districts
+    // (county-commissioners-7) preserves Districts 1-3 slugs 1-to-1.
+    const adams = 'census:108352';
+    const transfers = planOfficeSlugTransfers(
+      new Map(
+        [1, 2, 3].map((n) => [
+          `${adams}|county-commissioners|parent_fallback:${adams}:district-${String(n)}`,
+          `ne-adams-county-board-of-commissioners-district-${String(n)}`,
+        ]),
+      ),
+      [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+        identity: `${adams}|county-commissioners-7|parent_fallback:${adams}:district-${String(n)}`,
+        base: `ne-adams-county-board-of-commissioners-district-${String(n)}`,
+        officeTypeId: 'county-commission',
+        jurisdictionKey: adams,
+        jurisdictionKind: 'county',
+        districtKey: `parent_fallback:${adams}:district-${String(n)}`,
+      })),
+    );
+    expect(transfers).toHaveLength(3);
+    expect(transfers.map((t) => t.slug)).toEqual([
+      'ne-adams-county-board-of-commissioners-district-1',
+      'ne-adams-county-board-of-commissioners-district-2',
+      'ne-adams-county-board-of-commissioners-district-3',
+    ]);
   });
 
   it('county officers are elected in their dated years', () => {
@@ -437,9 +494,9 @@ describe('Nebraska statute pass, county', () => {
         BOARD_POWERS,
       ],
       [
-        'county-commissioners-expanded',
+        'county-commissioners-5',
         LANCASTER_COUNTY,
-        'Lancaster County Board of Commissioners',
+        'Lancaster County Board of Commissioners, District 1',
         BOARD_POWERS,
       ],
       [
@@ -553,7 +610,7 @@ describe('Nebraska statute pass, county', () => {
     // Neb. Const. art. XVII, sec. 5 starts county terms on the first Thursday after the first
     // Tuesday in January (on or after January 3).
     const county = merged.government_types.find((t) => t.key === 'county');
-    expect(county?.offices.length).toBe(22);
+    expect(county?.offices.length).toBe(25);
     const firstThuAfterFirstTue = {
       kind: 'on_or_after',
       month: 1,

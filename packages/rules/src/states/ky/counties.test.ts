@@ -353,6 +353,30 @@ describe('Kentucky counties family rules', () => {
     expect(moved[0]?.petitionDue?.citation.citation).toBe('KRS 446.030(1)(a)');
   });
 
+  it('independent constables in every division template key require twenty petitioners (KRS 118.315(2))', () => {
+    for (const templateKey of [
+      'constables-3',
+      'constables-7',
+      'daviess-constables',
+      'mclean-constables',
+      'simpson-constables',
+      'jefferson-constables',
+      'fayette-constables',
+    ]) {
+      const constable = {
+        ...office(ADAIR_SHERIFF, templateKey),
+        templateKey,
+        officeTypeId: 'county-row-other',
+        schedule: KY_COUNTY_QUADRENNIAL,
+      };
+      const [independent] = kyCountiesPart.filingTracks(
+        { office: constable, contest: { date: '2026-11-03', kind: 'general', party: null } },
+        (year) => rules.holidays(year),
+      );
+      expect(independent?.signatures?.value, templateKey).toEqual({ kind: 'fixed', count: 20 });
+    }
+  });
+
   it('no closing hour without a source', () => {
     for (const fixture of KY_COUNTIES_FIXTURES) {
       for (const fixtureCase of fixture.cases) {

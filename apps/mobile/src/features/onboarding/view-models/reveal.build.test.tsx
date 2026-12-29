@@ -98,6 +98,12 @@ describe('buildDistrictReveal', () => {
     expect(reveal.rows.some((row) => approximateIds.includes(row.id))).toBe(false);
   });
 
+  it('tells the number of a body from the number of its district', () => {
+    expect(rowNames([district('Fire District 1 District 1', 'local', 1, 1)])).toEqual([
+      'Fire District 1, District 1',
+    ]);
+  });
+
   it('orders rows smallest first', () => {
     expect(
       rowNames([

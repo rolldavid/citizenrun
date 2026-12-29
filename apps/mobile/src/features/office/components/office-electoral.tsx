@@ -21,6 +21,8 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OfficeStateLines } from './office-state-lines';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentElectoral } from './present-office';
+import { presentNextStates } from './present-office-next-states';
+import type { NextStatesProps } from './present-office-next-states';
 import { presentStateResults } from './present-office-states';
 import { useOfficeFrame } from './use-office-frame';
 
@@ -28,10 +30,41 @@ const TICKET: ViewStyle = { marginTop: space.x3 };
 /** From this width of the page's column the states stand in a table of four columns. */
 const FOUR_COLUMNS = size.target * 10;
 
+/** The states of one election: their rows, those that are missing, and the pages they were read from. */
+function StateRows({
+  table,
+  lines,
+  missing,
+  sources,
+  asLines,
+  sourceTestID,
+}: NextStatesProps & { asLines: boolean; sourceTestID: string }): JSX.Element {
+  return (
+    <View>
+      {asLines ? (
+        <OfficeStateLines caption={table.caption} lines={lines} testID={table.testID} />
+      ) : (
+        <Table {...table} />
+      )}
+      {missing === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption" tone="secondary">
+            {missing}
+          </Text>
+        </View>
+      )}
+      {sources.map((source, at) => (
+        <SourceLine key={source.url} {...source} testID={`${sourceTestID}-${String(at)}`} />
+      ))}
+    </View>
+  );
+}
+
 /**
  * Block 3b: how an office won by electoral votes is won: the votes that win it, of how many, on
  * the wash (D-943). The Vice President's page says under it that the two are elected on one
- * ticket. How each state voted last time is one press away. Nothing for any other office.
+ * ticket. How many each state has in the election to come, and how each voted last time, are one press
+ * away each. Nothing for any other office.
  */
 export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
@@ -43,7 +76,10 @@ export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element
     return null;
   }
   const { jointTicket } = electoral;
-  const states = presentStateResults(sentOrNull(data.office.electorContests) ?? [], t, ctx);
+  const contests = sentOrNull(data.office.electorContests) ?? [];
+  const next = presentNextStates(data.office, contests, t, ctx);
+  const states = presentStateResults(contests, t, ctx);
+  const asLines = columnsWidth < FOUR_COLUMNS || larger;
   return (
     <View>
       <SectionHeader label={t('office:section.electoral')} />
@@ -77,6 +113,17 @@ export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element
           )}
         </View>
       )}
+      {next === null ? null : (
+        <View style={UNDER}>
+          <Disclosure icon="layers" labels={next.labels} testID={OFFICE_TEST_IDS.nextStatesOpen}>
+            <StateRows
+              {...next}
+              asLines={asLines}
+              sourceTestID={OFFICE_TEST_IDS.nextStatesSource}
+            />
+          </Disclosure>
+        </View>
+      )}
       <View style={UNDER}>
         {states.kind === 'not_known' ? (
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.stateResultsNotKnown}>
@@ -88,29 +135,11 @@ export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element
             labels={states.labels}
             testID={OFFICE_TEST_IDS.stateResultsOpen}
           >
-            {columnsWidth < FOUR_COLUMNS || larger ? (
-              <OfficeStateLines
-                caption={states.table.caption}
-                lines={states.lines}
-                testID={states.table.testID}
-              />
-            ) : (
-              <Table {...states.table} />
-            )}
-            {states.missing === null ? null : (
-              <View style={UNDER}>
-                <Text role="caption" tone="secondary">
-                  {states.missing}
-                </Text>
-              </View>
-            )}
-            {states.sources.map((source, at) => (
-              <SourceLine
-                key={source.url}
-                {...source}
-                testID={`${OFFICE_TEST_IDS.stateResultsSource}-${String(at)}`}
-              />
-            ))}
+            <StateRows
+              {...states}
+              asLines={asLines}
+              sourceTestID={OFFICE_TEST_IDS.stateResultsSource}
+            />
           </Disclosure>
         )}
       </View>

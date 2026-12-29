@@ -55,6 +55,7 @@ const KNOWN: OfficeSummary = {
   placeholder: false,
   completeness: null,
   partisan: false,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,

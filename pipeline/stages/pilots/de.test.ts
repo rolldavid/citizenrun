@@ -333,7 +333,8 @@ describe('Delaware, the merged template', () => {
         'New Castle County Democratic Party County Committee Member',
         'party-committee',
         1,
-        'party_meeting',
+        // 15 Del. C. § 3113: a convention "may" choose, and no section says that one does.
+        null,
         `county_approx:${NCC_DEMOCRATIC}`,
       ],
     ]);
