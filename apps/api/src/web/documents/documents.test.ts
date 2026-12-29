@@ -4,8 +4,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   BRAND,
+  CONVERSATION_REPORT_CONTEXT,
   DOCUMENT_PAGE_CSS,
   LEGAL_VERSIONS,
+  REMOVED_CONTENT_KEEP_DAYS,
+  REPORTED_OBJECT_KEEP_DAYS,
+  REPORT_CONTEXT_AFTER,
+  REPORT_CONTEXT_BEFORE,
+  ROOM_ENDED_KEEP_DAYS,
   SOURCE_CREDITS,
   brandVariant,
   createI18n,
@@ -117,6 +123,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Image checks (scores and content hashes):', 'as long as the photo or video'],
   ['Comments:', '30 days'],
   ['Direct messages and their photos:', '14 days'],
+  ['Messages you write in discussions and groups:', '14 days'],
   ['Copies of messages taken for a report:', '90 days after the decision'],
   ['Reports you file:', '1 year after the decision'],
   ['Moderation flags and automatic verdicts:', '1 year'],
@@ -661,6 +668,28 @@ describe('required content', () => {
       'the two newest copies of each file',
     );
     expect(kept).toContain('cleaned up once a week');
+  });
+
+  it('the privacy policy says who reads a message in a chat, and what stays of it', () => {
+    const privacy = draft('privacy.md');
+    const reading = section(privacy, 'Messages in discussions and groups');
+    for (const text of [
+      `up to ${String(REPORT_CONTEXT_BEFORE)} messages before it and ${String(REPORT_CONTEXT_AFTER)} after it`,
+      `its latest ${String(CONVERSATION_REPORT_CONTEXT)} messages`,
+      `kept for ${String(REMOVED_CONTENT_KEEP_DAYS)} days`,
+      `until ${String(REPORTED_OBJECT_KEEP_DAYS)} days after the report is decided`,
+      'never sent to the AI service',
+      'each time is logged',
+    ]) {
+      expect(reading, text).toContain(text);
+    }
+    const kept = section(privacy, 'How long we keep data');
+    expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
+      `deleted after ${String(ROOM_ENDED_KEEP_DAYS)} days`,
+    );
+    expect(
+      itemOf(section(privacy, 'Deleting your account'), 'An empty place where each message was'),
+    ).toContain('without your name');
   });
 
   it('the privacy policy says who holds what when a report is open at deletion', () => {
