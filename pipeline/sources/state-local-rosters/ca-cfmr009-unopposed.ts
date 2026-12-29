@@ -33,6 +33,7 @@ export const CA_CFMR009_UNOPPOSED: DirectorySource = {
   hosts: ['www.sjgov.org', 'www.slocounty.ca.gov', 'www.tehama.gov'],
   form: 'pdf',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'no_terms_found',
     url: null,

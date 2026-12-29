@@ -252,8 +252,9 @@ export const OfficeEntrySchema = z.strictObject({
       name_pattern: z.string().max(400).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
-      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
-      unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID);
+      // an empty allowlist (`unit_keys: []`) hides a locally optional office by default until verified units are listed.
+      unit_keys: z.array(z.string().min(1).max(60)).optional(),
       exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
       // optional dated denylist: exclude each unit starting on `from` (YYYY-MM-DD), keeping
       // sitting officers on screen until their running term expires.

@@ -51,6 +51,7 @@ export const FL_DOS_ELECTED: DirectorySource = {
   hosts: ['dos.elections.myflorida.com'],
   form: 'csv',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://dos.fl.gov/copyright/',

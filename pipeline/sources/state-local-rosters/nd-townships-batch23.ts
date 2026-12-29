@@ -1,6 +1,7 @@
 // Bulk county township and municipal officer directory adapters for four North Dakota counties
 // (McLean, Ramsey, Dickey, and Mountrail). Each PDF is streamed transiently in memory so personal
 // addresses, phone numbers, and email columns are never persisted and are discarded at parse time.
+import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolder,
@@ -52,6 +53,31 @@ export const ND_BATCH23_CONFIGS: readonly NdSourceConfig[] = [
     url: 'https://www.co.mountrail.nd.us/Documents/Uploads/2026-PDF-Township-Directory.pdf',
   },
 ];
+
+/**
+ * Retains township Assessor rows only when the named person serves a single township in the
+ * county directory (excluding county-office contract rows and shared multi-township assessors).
+ */
+export function filterDedicatedTownshipAssessors(rows: readonly DirectoryRow[]): DirectoryRow[] {
+  const townsByAssessor = new Map<string, Set<string>>();
+  for (const row of rows) {
+    if (row.unit.kind !== 'township' || row.officeTitle !== 'Assessor' || row.holder === null) {
+      continue;
+    }
+    const personKey = nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase();
+    const towns = townsByAssessor.get(personKey) ?? new Set<string>();
+    towns.add(row.unit.name.toLowerCase());
+    townsByAssessor.set(personKey, towns);
+  }
+  return rows.filter((row) => {
+    if (row.unit.kind !== 'township' || row.officeTitle !== 'Assessor' || row.holder === null) {
+      return true;
+    }
+    if (/\bcounty\b/iu.test(row.holder.full)) return false;
+    const personKey = nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase();
+    return (townsByAssessor.get(personKey)?.size ?? 0) === 1;
+  });
+}
 
 /**
  * Parses the McLean County accessible Township Officers PDF (bulleted outline: `Name Township`
@@ -112,7 +138,7 @@ export function parseMcLeanLines(
       );
     }
   }
-  return rows;
+  return filterDedicatedTownshipAssessors(rows);
 }
 
 /**
@@ -206,7 +232,7 @@ export function parseRamseyLines(
       );
     }
   }
-  return rows;
+  return filterDedicatedTownshipAssessors(rows);
 }
 
 const DICKEY_COLS: readonly {
@@ -343,7 +369,7 @@ export function parseDickeyLines(
       }
     }
   }
-  return rows;
+  return filterDedicatedTownshipAssessors(rows);
 }
 
 /**
@@ -452,7 +478,7 @@ export function parseMountrailLines(
       }
     }
   }
-  return rows;
+  return filterDedicatedTownshipAssessors(rows);
 }
 
 /** Reads one North Dakota county bulk township PDF adapter via transient streaming. */

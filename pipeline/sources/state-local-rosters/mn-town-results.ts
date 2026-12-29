@@ -202,6 +202,7 @@ export const MN_TOWN_RESULTS: DirectorySource = {
   ],
   form: 'html',
   cadence: 'on_publication',
+  coverage: 'partial',
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-26' },
   fields: ['officeTitle', 'bodyName', 'holder', 'termEnd', 'selection'],
   notes:

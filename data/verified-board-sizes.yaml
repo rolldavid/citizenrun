@@ -1178,6 +1178,8 @@ sources:
   - url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
   - url: https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html
     quote: 'the board of education of a school district with a student population of 50,000 or more students but fewer than 100,000 students: (A) except as provided in Subsection (1)(d)(i)(B), comprises seven members;'
+  - url: https://www.tcole.texas.gov/document/racial-profiling-comprehensive-12.xlsx
+    quote: 'Constable precincts filing with TCOLE in 2024 or 2025 equal the justice precincts listed in the Texas Office of Court Administration directory (https://card.txcourts.gov/ajrdata.aspx); one constable per precinct under Tex. Const. art. V, § 18.'
 sizes:
   - state: AL
     unit_key: census:122559
@@ -140424,6 +140426,1678 @@ sizes:
     derived_from: 'state layer of commissioner districts: 9 districts in the state layer of 2021 county commissioner districts; gtcountymi.gov Board of Commissioners agrees (Districts 1 to 9)'
     arrangement: district
     grade: A
+  - state: TX
+    unit_key: census:194112
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Anderson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:205430
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Angelina County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209527
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Aransas County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175849
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Archer County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209528
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Atascosa County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:183769
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Austin County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:191585
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Bandera County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194941
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Bastrop County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113469
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Bee County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175852
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Bell County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175853
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Bexar County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135030
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Blanco County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175855
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Bosque County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113472
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Brazoria County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209529
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Brazos County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175857
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Brown County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135032
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Burleson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:202607
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Burnet County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209531
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Caldwell County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175858
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Calhoun County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:187610
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Cameron County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175860
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Cass County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175861
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Chambers County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175862
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Cherokee County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135035
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Collin County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175865
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Colorado County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175866
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Comal County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175868
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Cooke County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135037
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Coryell County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175871
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Dallas County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:202608
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'De Witt County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175873
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 1
+    basis: official_source
+    source: 821
+    derived_from: 'Delta County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175874
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'Denton County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175875
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Dimmit County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:191587
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Duval County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113481
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Eastland County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194114
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Ector County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175879
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 7
+    basis: official_source
+    source: 821
+    derived_from: 'El Paso County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175878
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Ellis County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135041
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Erath County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175880
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Falls County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:202609
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 3
+    basis: official_source
+    source: 821
+    derived_from: 'Fannin County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135042
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Fayette County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:183771
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Fort Bend County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175882
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Freestone County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135043
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Frio County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175884
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Galveston County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113485
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Garza County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209534
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Gillespie County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135044
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Goliad County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:187617
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 3
+    basis: official_source
+    source: 821
+    derived_from: 'Gonzales County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:212115
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Grayson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175886
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Gregg County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175887
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 3
+    basis: official_source
+    source: 821
+    derived_from: 'Grimes County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175888
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Guadalupe County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:187619
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Hale County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113491
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'Hardin County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175891
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 8
+    basis: official_source
+    source: 821
+    derived_from: 'Harris County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175892
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Harrison County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175894
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Hays County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:183772
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Henderson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194116
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Hidalgo County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175895
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Hill County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175896
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Hood County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175897
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Hopkins County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113498
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Houston County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175899
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Hunt County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175900
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Hutchinson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175901
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Jackson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175902
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'Jasper County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135052
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'Jefferson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113501
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Jim Hogg County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175904
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Jim Wells County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:191589
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Johnson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175906
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Karnes County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113502
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Kaufman County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175907
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Kendall County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175909
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Kerr County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175911
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Kleberg County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113504
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'La Salle County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135055
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Lamar County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:205432
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Lavaca County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194117
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 3
+    basis: official_source
+    source: 821
+    derived_from: 'Lee County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175914
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 3
+    basis: official_source
+    source: 821
+    derived_from: 'Leon County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135056
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'Liberty County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113505
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Limestone County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175916
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Live Oak County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:191590
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Llano County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175918
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Lubbock County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175920
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Madison County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175921
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Marion County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194949
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Matagorda County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135058
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Maverick County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175919
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'McLennan County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175922
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Medina County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113510
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Midland County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:205434
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Milam County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175925
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Montague County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135059
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Montgomery County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175927
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Nacogdoches County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135061
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Navarro County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113512
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Newton County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175928
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Nueces County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175929
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Orange County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135064
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Palo Pinto County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113515
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Panola County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135065
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Parker County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113516
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Polk County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135066
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Potter County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194120
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Presidio County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135067
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Randall County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175934
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Reeves County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175935
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Refugio County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:194121
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Robertson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175936
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Rockwall County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135068
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Runnels County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113518
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Rusk County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175937
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Sabine County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209537
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'San Augustine County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:183773
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'San Jacinto County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:202610
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 6
+    basis: official_source
+    source: 821
+    derived_from: 'San Patricio County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175941
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Shelby County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:183774
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Smith County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175942
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Somervell County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175943
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 8
+    basis: official_source
+    source: 821
+    derived_from: 'Starr County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135072
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 8
+    basis: official_source
+    source: 821
+    derived_from: 'Tarrant County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175947
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Taylor County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175950
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Tom Green County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:191593
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Travis County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113523
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Trinity County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175951
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Tyler County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175952
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Upshur County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175954
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 5
+    basis: official_source
+    source: 821
+    derived_from: 'Uvalde County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135074
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Val Verde County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113524
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Van Zandt County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175955
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Victoria County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135075
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Walker County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175956
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Waller County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113526
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Ward County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175957
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Washington County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175958
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Webb County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135076
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Wharton County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175959
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Wheeler County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175960
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Wichita County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135077
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Wilbarger County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175961
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Williamson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175962
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Wilson County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:113532
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Wise County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175963
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Wood County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:175965
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 2
+    basis: official_source
+    source: 821
+    derived_from: 'Young County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:135079
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Zapata County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: TX
+    unit_key: census:209538
+    office_type_id: county-row-other
+    template_key: constable
+    seats: 4
+    basis: official_source
+    source: 821
+    derived_from: 'Zavala County: constable precincts filing with TCOLE in 2024 or 2025 equal justice precincts in the Texas OCA directory; terms run through 2028-12-31 (Tex. Const. art. V, § 18)'
+    arrangement: district
+    grade: A
+    as_of: 2026
 removals:
   - state: AL
     unit_key: census:100193
