@@ -4,10 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { holdLive } from '@/lib/realtime/live-session';
 import { refreshChats } from '@/lib/realtime/refresh';
 
 import { whenFree } from './busy';
+import { pressed } from './pressed';
 import { roomRequests } from './room-requests';
 import type { SubjectRef } from './room-requests';
 import { withRemoved } from './room-window';
@@ -52,7 +52,7 @@ export function useRoomActions(roomId: string): RoomActions {
   const client = useQueryClient();
   return useMemo(() => {
     // Asked again only for the person who pressed.
-    const press = <T>(ask: () => Promise<T>): Promise<T> => whenFree(ask, holdLive(client));
+    const press = <T>(ask: () => Promise<T>): Promise<T> => pressed(client, ask);
     const entered = (door: DiscussionDoor): DiscussionDoor => {
       client.setQueryData<DiscussionDoor>(doorKey(door.subject), door);
       refreshChats(client);

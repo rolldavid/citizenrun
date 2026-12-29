@@ -1,7 +1,6 @@
 import type { ConversationLastMessage, ConversationView, UserSummary } from '@citizenrun/shared';
 
 import type { Paged } from '@/lib/view-models/common.types';
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
@@ -9,10 +8,9 @@ import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import type { ChatThread, ChatsFilter } from '../data/chat-types';
 
 import { chatPath } from './chat-paths';
-import { userEntryFor } from './inbox.build';
 import type { ChatEntry, ConversationEntry, InboxReady, InboxViewModel } from './inbox.types';
 
-// Invented conversations for the inbox, Requests and the picker: the accounts dana.okafor,
+// Invented conversations for the inbox and Requests: the accounts dana.okafor,
 // carol.wynn, test_jo, test_river, test_rivera and test_longname, and the fixture office in the state ZZ. No real
 // person or official appears. Avatars are null, so the rows draw initials discs.
 
@@ -24,15 +22,10 @@ function person(n: number, handle: string, name: string | null): UserSummary {
   return fixtureUser({ id: fixtureId(n), handle, name, avatar: null });
 }
 
-const DANA = person(1, 'dana.okafor', 'Dana Okafor');
-const CAROL = person(2, 'carol.wynn', 'Carol Wynn');
-const JO = person(3, 'test_jo', 'Jo Fixture');
 const ASHA = person(6, 'test_asha', 'Asha Fixture');
 const BEN = person(7, 'test_ben', 'Ben Fixture');
 const CLEO = person(8, 'test_cleo', null);
 const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
-
-const OFFICE = fixtureOfficeSummary();
 
 const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'; // 60 characters
 /** 140 code points. */
@@ -264,17 +257,6 @@ function inbox(
   return { filter, onFilter: noop, list: list(shown, status) };
 }
 
-const CLOSED_PICKER: InboxReady['picker'] = {
-  open: false,
-  sharing: null,
-  recent: [],
-  results: [],
-  status: 'idle',
-  onQueryChange: noop,
-  onPick: noop,
-  onClose: noop,
-};
-
 const READY_DATA: InboxReady = {
   box: 'inbox',
   chats: inbox(CHAT_ROWS),
@@ -283,11 +265,9 @@ const READY_DATA: InboxReady = {
   zone: 'America/New_York',
   dmsOpen: { enabled: true, message: null },
   selectedId: null,
-  picker: CLOSED_PICKER,
   inboxHref: '/messages',
   requestsHref: '/messages/requests',
   exploreHref: '/explore',
-  onNewMessage: noop,
   onRefresh: noop,
   toast: null,
 };
@@ -300,10 +280,6 @@ const REQUESTS_DATA: InboxReady = {
 
 function ready(data: InboxReady, stale = false): InboxViewModel {
   return { status: 'ready', data, refreshing: false, stale };
-}
-
-function withPicker(picker: Partial<InboxReady['picker']>): InboxViewModel {
-  return ready({ ...READY_DATA, picker: { ...CLOSED_PICKER, open: true, ...picker } });
 }
 
 export const inboxLoading: InboxViewModel = { status: 'loading' };
@@ -339,30 +315,6 @@ export const inboxFilterFailed: InboxViewModel = ready({
 export const inboxPaused: InboxViewModel = ready({
   ...READY_DATA,
   dmsOpen: { enabled: false, message: null },
-});
-
-export const inboxPicker: InboxViewModel = withPicker({
-  recent: [DANA, CAROL, JO].map(userEntryFor),
-  results: [],
-  status: 'idle',
-});
-
-export const inboxPickerSharing: InboxViewModel = withPicker({
-  sharing: { type: 'office', id: OFFICE.id },
-  recent: [DANA, CAROL, JO].map(userEntryFor),
-  results: [DANA, CAROL].map(userEntryFor),
-  status: 'ready',
-});
-
-export const inboxPickerLoading: InboxViewModel = withPicker({
-  recent: [DANA, CAROL, JO].map(userEntryFor),
-  status: 'loading',
-});
-
-export const inboxPickerEmpty: InboxViewModel = withPicker({
-  recent: [DANA, CAROL, JO].map(userEntryFor),
-  results: [],
-  status: 'empty',
 });
 
 // An "I'll help" thread is an ordinary row: the viewer's fixed first message, no answer yet.

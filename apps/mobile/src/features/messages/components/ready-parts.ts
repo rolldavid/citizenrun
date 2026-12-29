@@ -26,3 +26,7 @@ export const { load: loadRoomReady, useParts: useRoomReady } = onDemand(() =>
 export const { load: loadListPane, useParts: useListPane } = onDemand(
   () => import('../screens/connected-list-pane'),
 );
+/** New chat, which comes with the first press on it. */
+export const { load: loadNewChat, useParts: useNewChat } = onDemand(() =>
+  withWords(import('../screens/new-chat')),
+);

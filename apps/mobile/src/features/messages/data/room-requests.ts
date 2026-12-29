@@ -21,7 +21,8 @@ export type RoomPart = { before: number } | { after: number } | { around: number
 
 const JSON_BODY = { 'Content-Type': 'application/json' } as const;
 
-function sends(method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
+/** A request that writes, with what it carries. */
+export function sends(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
   return body === undefined
     ? { method }
     : { method, headers: JSON_BODY, body: JSON.stringify(body) };

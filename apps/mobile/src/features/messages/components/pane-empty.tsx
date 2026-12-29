@@ -6,24 +6,26 @@ import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
 
 import { CAMPAIGNS_PATH } from '../view-models/chat-paths';
+import { NewChatContext } from '../view-models/new-chat-start';
 
 import { EmptyButtons } from './empty-buttons';
 import { useInboxT } from './inbox-t';
-import { NewMessageContext } from './new-message';
 
 /** The right pane with no conversation open: what to do next, in the middle of the pane. */
 export function MessagesPaneEmpty(): JSX.Element {
   const { t } = useInboxT();
-  const onNewMessage = useContext(NewMessageContext);
+  const startNewChat = useContext(NewChatContext);
   return (
     <Screen width="center" appBar={null} testID="messages.pane-empty">
       <EmptyState art="none" title={t('messages:pane.empty')} body={t('messages:pane.body')} />
       <EmptyButtons>
-        {onNewMessage === null ? null : (
+        {startNewChat === null ? null : (
           <Button
             variant="primary"
             label={t('messages:new')}
-            onPress={onNewMessage}
+            onPress={() => {
+              startNewChat();
+            }}
             testID="messages.pane-new"
           />
         )}

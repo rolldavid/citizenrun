@@ -8749,22 +8749,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
-  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
-  {
-    id: 'messages-inbox-picker-sharing',
-    path: '/dev/screens/messages/inboxPickerSharing',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-picker-loading',
-    path: '/dev/screens/messages/inboxPickerLoading',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-picker-empty',
-    path: '/dev/screens/messages/inboxPickerEmpty',
-    auth: 'none',
-  },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
   { id: 'messages-inbox-long-text', path: '/dev/screens/messages/inboxLongText', auth: 'none' },
   { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
@@ -9111,6 +9095,64 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-room-not-found',
     path: '/dev/screens/messages-room/roomNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
+  {
+    id: 'messages-new-new-chat-paused',
+    path: '/dev/screens/messages-new/newChatPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-direct',
+    path: '/dev/screens/messages-new/newChatDirect',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-found',
+    path: '/dev/screens/messages-new/newChatFound',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-searching',
+    path: '/dev/screens/messages-new/newChatSearching',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-nobody',
+    path: '/dev/screens/messages-new/newChatNobody',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-sharing',
+    path: '/dev/screens/messages-new/newChatSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-people',
+    path: '/dev/screens/messages-new/newChatPeople',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-chosen',
+    path: '/dev/screens/messages-new/newChatChosen',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-refused',
+    path: '/dev/screens/messages-new/newChatRefused',
+    auth: 'none',
+  },
+  { id: 'messages-new-new-chat-full', path: '/dev/screens/messages-new/newChatFull', auth: 'none' },
+  { id: 'messages-new-new-chat-name', path: '/dev/screens/messages-new/newChatName', auth: 'none' },
+  {
+    id: 'messages-new-new-chat-name-refused',
+    path: '/dev/screens/messages-new/newChatNameRefused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-creating',
+    path: '/dev/screens/messages-new/newChatCreating',
     auth: 'none',
   },
   {

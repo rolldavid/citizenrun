@@ -6,14 +6,17 @@ import { head } from '@/platform/head';
 import { InboxListPane } from '../components/inbox-list-pane';
 import { useInboxT } from '../components/inbox-t';
 import { MessagesSplitView } from '../components/messages-split';
-import { NewMessageContext } from '../components/new-message';
 import { MessagesPaneEmpty } from '../components/pane-empty';
 import { useMessagePanes } from '../components/use-message-panes';
 import { inboxRouteInputFor } from '../view-models/inbox.build';
 import type { InboxViewModel } from '../view-models/inbox.types';
+import { NewChatContext } from '../view-models/new-chat-start';
+import type { StartNewChat } from '../view-models/new-chat-start';
 import { useInboxViewModel } from '../view-models/use-inbox-view-model';
 
 type Box = 'inbox' | 'requests';
+
+const NOTHING = (): void => undefined;
 
 /**
  * SCR-messages: every state of the inbox, drawn from its view-model. On a phone it is one
@@ -23,22 +26,23 @@ type Box = 'inbox' | 'requests';
 export function InboxScreenView({
   vm,
   box = 'inbox',
+  onNewChat = NOTHING,
 }: {
   vm: InboxViewModel;
   box?: Box;
+  onNewChat?: StartNewChat;
 }): JSX.Element {
   const panes = useMessagePanes();
-  if (panes === null) {
-    return <InboxListPane vm={vm} box={box} variant="screen" />;
-  }
   return (
-    <NewMessageContext.Provider
-      value={vm.status === 'ready' && vm.data.dmsOpen.enabled ? vm.data.onNewMessage : null}
-    >
-      <MessagesSplitView list={<InboxListPane vm={vm} box={box} variant="pane" />}>
-        <MessagesPaneEmpty />
-      </MessagesSplitView>
-    </NewMessageContext.Provider>
+    <NewChatContext.Provider value={onNewChat}>
+      {panes === null ? (
+        <InboxListPane vm={vm} box={box} variant="screen" />
+      ) : (
+        <MessagesSplitView list={<InboxListPane vm={vm} box={box} variant="pane" />}>
+          <MessagesPaneEmpty />
+        </MessagesSplitView>
+      )}
+    </NewChatContext.Provider>
   );
 }
 

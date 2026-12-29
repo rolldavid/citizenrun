@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useContext, useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -20,12 +20,12 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import type { ChatEntry, ConversationEntry, InboxReady } from '../view-models/inbox.types';
+import { NewChatContext } from '../view-models/new-chat-start';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
 import type { Box } from './chat-filters';
 import { EmptyButtons } from './empty-buttons';
 import { useInboxT } from './inbox-t';
-import { PickerSheet } from './picker-sheet';
 import { presentChatRow, presentRequestRow } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
 
@@ -85,7 +85,8 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   } as const;
   const [title, body] = words[filter];
   // Beside the list, the pane that waits for a conversation holds New chat.
-  const startsHere = filter !== 'discussion' && data.dmsOpen.enabled && !pane;
+  const startNewChat = useContext(NewChatContext);
+  const startsHere = filter !== 'discussion' && startNewChat !== null && !pane;
   const explores = filter === 'all' || filter === 'discussion';
   return (
     <>
@@ -95,7 +96,9 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
           <Button
             variant="primary"
             label={t('messages:new')}
-            onPress={data.onNewMessage}
+            onPress={() => {
+              startNewChat();
+            }}
             testID="messages.empty-new"
           />
         ) : null}
@@ -261,7 +264,6 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
           />
         )}
       </View>
-      <PickerSheet picker={data.picker} />
     </View>
   );
 }

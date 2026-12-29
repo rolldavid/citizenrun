@@ -2,8 +2,10 @@ import type { JSX } from 'react';
 
 import { InboxListPane } from '../components/inbox-list-pane';
 import { MessagesSplitView } from '../components/messages-split';
+import { NewChatSheet } from '../components/new-chat-sheet';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { InboxViewModel } from '../view-models/inbox.types';
+import type { NewChatViewModel } from '../view-models/new-chat.types';
 import type { RoomViewModel } from '../view-models/room.types';
 import type { ThreadViewModel } from '../view-models/thread.types';
 
@@ -70,5 +72,21 @@ export function MessagesSplitPreview({
     <MessagesSplitView list={<InboxListPane vm={vm} box="inbox" variant="pane" />}>
       <ThreadScreenView vm={thread} />
     </MessagesSplitView>
+  );
+}
+
+/** New chat over the list, as the layout of Messages holds it. No route uses this. */
+export function NewChatPreview({
+  vm,
+  list,
+}: {
+  vm: NewChatViewModel;
+  list: InboxViewModel;
+}): JSX.Element {
+  return (
+    <>
+      <InboxScreenView vm={list} />
+      <NewChatSheet vm={vm} />
+    </>
   );
 }

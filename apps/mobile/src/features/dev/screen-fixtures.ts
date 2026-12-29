@@ -24,10 +24,12 @@ import {
 import {
   InboxScreenView,
   MessagesSplitPreview,
+  NewChatPreview,
   RequestsScreenView,
   RoomScreenPreview,
   ThreadScreenPreview,
   inboxFixtures,
+  newChatFixtures,
   roomFixtures,
   threadFixtures,
 } from '@/features/messages/fixtures';
@@ -626,6 +628,14 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     RoomScreenPreview,
     roomFixtures,
     (vm) => ({ vm, list: roomsInbox() }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // Every step of New chat, over the list.
+  'messages-new': definePairedScreen(
+    NewChatPreview,
+    newChatFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),

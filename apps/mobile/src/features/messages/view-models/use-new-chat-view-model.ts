@@ -1,0 +1,174 @@
+import { ApiError, newId } from '@citizenrun/shared';
+import type { ErrorCode, FlagState, SharedItem } from '@citizenrun/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { useMe } from '@/features/system';
+import { assertRouterPath } from '@/lib/router-path';
+import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
+import type { Href } from '@/lib/view-models/common.types';
+
+import { fetchConversationLookup } from '../data/use-conversation-lookup';
+import { useGroupActions } from '../data/use-groups';
+
+import { EXPLORE_PATH, chatPath } from './chat-paths';
+import { nameErrorOf, pickOutcome, refusedName, refusedPeople } from './new-chat.build';
+import type { NewChatStep, NewChatViewModel, SheetToast } from './new-chat.types';
+import { useChosenPeople } from './use-chosen-people';
+import { usePeopleSearch } from './use-people-search';
+
+const DMS_OPEN: FlagState = { enabled: true, message: null };
+
+/**
+ * New chat, from the first press to the open chat: a direct message, a group with its people and its
+ * name, or the way to a discussion. Each opening of the sheet is one of its own; people and name
+ * are kept while one goes back and forth in it.
+ */
+export function useNewChatViewModel({
+  open,
+  sharing,
+  onClose,
+}: {
+  open: boolean;
+  sharing: SharedItem | null;
+  onClose: () => void;
+}): NewChatViewModel {
+  const client = useQueryClient();
+  const router = useRouter();
+  const { me } = useMe();
+  const groups = useGroupActions();
+  const [step, setStep] = useState<NewChatStep>(sharing === null ? 'choice' : 'direct');
+  const [toast, setToast] = useState<SheetToast | null>(null);
+  const showError = useCallback((code: ErrorCode) => {
+    setToast((held) => ({ seq: (held?.seq ?? 0) + 1, code }));
+  }, []);
+  const showFailure = useCallback(
+    (error: unknown) => {
+      showError(error instanceof ApiError ? error.code : 'internal');
+    },
+    [showError],
+  );
+  const people = usePeopleSearch(open && step !== 'choice', showError);
+  const chosen = useChosenPeople(people);
+  const [name, setName] = useState('');
+  const [nameError, setNameError] = useState<NewChatViewModel['nameError']>(null);
+  const [creating, setCreating] = useState(false);
+  // One key for the whole sheet: however often it is sent, one group is made.
+  const [createKey] = useState(newId);
+
+  const latest = useRef({ people, name, ids: chosen.ids });
+  useEffect(() => {
+    latest.current = { people, name, ids: chosen.ids };
+  });
+
+  const goTo = useCallback(
+    (href: Href) => {
+      onClose();
+      assertRouterPath(href);
+      router.push(href);
+    },
+    [onClose, router],
+  );
+
+  const isBusy = useRef(false);
+  const onPick = useCallback(
+    (userId: string) => {
+      if (isBusy.current) return;
+      isBusy.current = true;
+      const { recent, results } = latest.current.people;
+      const entry = [...recent, ...results].find(({ user }) => user.id === userId);
+      if (entry !== undefined) rememberRecipient(entry.user);
+      void fetchConversationLookup(client, userId)
+        .then((lookup) => {
+          const outcome = pickOutcome(lookup, userId);
+          if (outcome.kind === 'refuse') {
+            showError(outcome.code);
+            return;
+          }
+          if (sharing !== null) addressPendingShare(outcome.target);
+          goTo(outcome.href);
+        }, showFailure)
+        .finally(() => {
+          isBusy.current = false;
+        });
+    },
+    [client, goTo, sharing, showError, showFailure],
+  );
+
+  const { setRefused } = chosen;
+  const onCreate = useCallback(() => {
+    if (isBusy.current) return;
+    const { name: raw, ids: inviteeIds } = latest.current;
+    const wrong = nameErrorOf(raw);
+    setNameError(wrong);
+    if (wrong !== null) return;
+    isBusy.current = true;
+    setCreating(true);
+    groups
+      .create({ createKey, name: raw, inviteeIds: [...inviteeIds] })
+      .then(
+        (room) => {
+          goTo(chatPath('group', room.id));
+        },
+        (error: unknown) => {
+          const refused = refusedPeople(error, inviteeIds);
+          const refusal = refusedName(error);
+          if (refused.length > 0) {
+            // Who cannot be invited is marked where they were chosen.
+            setRefused(refused);
+            setStep('people');
+          } else if (refusal !== null) {
+            setNameError(refusal);
+          } else {
+            showFailure(error);
+          }
+        },
+      )
+      .finally(() => {
+        isBusy.current = false;
+        setCreating(false);
+      });
+  }, [createKey, goTo, groups, setRefused, showFailure]);
+
+  const isFirst = step === 'choice' || sharing !== null;
+  return {
+    open,
+    step,
+    sharing: sharing !== null,
+    dmsOpen: me?.flags.dmsOpen ?? DMS_OPEN,
+    people,
+    chosen,
+    name,
+    nameError,
+    creating,
+    onDirect: useCallback(() => {
+      setStep('direct');
+    }, []),
+    onGroup: useCallback(() => {
+      setStep('people');
+    }, []),
+    onExplore: useCallback(() => {
+      goTo(EXPLORE_PATH);
+    }, [goTo]),
+    onPick,
+    onNext: useCallback(() => {
+      if (latest.current.ids.length > 0) setStep('name');
+    }, []),
+    onName: useCallback((next: string) => {
+      setName(next);
+      setNameError(null);
+    }, []),
+    onCreate,
+    onBack: isFirst
+      ? null
+      : () => {
+          setStep(step === 'name' ? 'people' : 'choice');
+        },
+    onClose: useCallback(() => {
+      if (sharing !== null) clearPendingShare();
+      onClose();
+    }, [onClose, sharing]),
+    toast,
+  };
+}

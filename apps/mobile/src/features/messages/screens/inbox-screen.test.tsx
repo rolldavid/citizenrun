@@ -14,7 +14,6 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { TABS_OVERHANG } from '@/ui/components/tabs';
-import { radius } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/inbox.fixtures';
 import type { InboxReady, InboxViewModel } from '../view-models/inbox.types';
@@ -271,10 +270,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
         'inboxReady',
         'inboxEmpty',
         'inboxPaused',
-        'inboxPicker',
-        'inboxPickerSharing',
-        'inboxPickerLoading',
-        'inboxPickerEmpty',
         'inboxExpanded',
         'inboxLongNames',
         'inboxError',
@@ -320,7 +315,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
 
   it('renders in the dark theme', () => {
     const errors = vi.spyOn(console, 'error');
-    for (const name of ['inboxReady', 'inboxExpanded', 'inboxPicker', 'requestsReady']) {
+    for (const name of ['inboxReady', 'inboxExpanded', 'requestsReady']) {
       for (const viewport of [COMPACT, EXPANDED]) {
         drawView(viewOf(name, fixture(name)), viewport, { theme: 'dark' });
         expect(rows().length, name).toBeGreaterThan(0);
@@ -454,15 +449,19 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(routerCalls.map(({ path }) => path)).toEqual(['/messages']);
   });
 
-  it('new message', () => {
-    const onNewMessage = vi.fn();
-    drawView(<InboxScreenView vm={withData('inboxReady', { onNewMessage })} />);
+  it('new chat', () => {
+    const onNewChat = vi.fn();
+    drawView(<InboxScreenView vm={fixtures.inboxReady} onNewChat={onNewChat} />);
     const button = screen.getByTestId('messages.new');
     expect(button.getAttribute('aria-label')).toBe('New chat');
     fireEvent.click(button);
-    expect(onNewMessage).toHaveBeenCalledTimes(1);
-    // A state with no data offers none.
+    // It begins with the kinds of chats: nothing of the press is taken for something shared.
+    expect(onNewChat.mock.calls).toEqual([[]]);
+    // It stands there from the first moment, so the arriving list moves nothing.
     draw('inboxLoading');
+    expect(screen.getByTestId('messages.new')).toBeTruthy();
+    // Requests are answered, not begun.
+    draw('requestsReady');
     expect(screen.queryByTestId('messages.new')).toBeNull();
   });
 
@@ -470,7 +469,8 @@ describe('InboxScreenView and RequestsScreenView', () => {
     draw('inboxPaused');
     const banner = screen.getByTestId('messages.paused');
     expect(banner.textContent).toContain('Messages are paused for now. Try again later.');
-    expect(screen.queryByTestId('messages.new')).toBeNull();
+    // A group and a discussion can still be begun.
+    expect(screen.getByTestId('messages.new')).toBeTruthy();
     // The conversations stay readable under it.
     expect(rows()).toHaveLength(7);
     // The message the switch was given takes the sentence's place.
@@ -482,7 +482,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
       />,
     );
     expect(screen.getByTestId('messages.paused').textContent).toContain('Fixture pause message.');
-    // An empty inbox still says so while paused, and offers no new message.
+    // An empty inbox still says so while paused.
     drawView(
       <InboxScreenView
         vm={withData('inboxEmpty', { dmsOpen: { enabled: false, message: null } })}
@@ -490,7 +490,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
     );
     expect(screen.getByTestId('messages.paused')).toBeTruthy();
     expect(screen.getByText('No chats yet.')).toBeTruthy();
-    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     // Open, there is no banner.
     draw('inboxReady');
     expect(screen.queryByTestId('messages.paused')).toBeNull();
@@ -517,21 +516,21 @@ describe('InboxScreenView and RequestsScreenView', () => {
   });
 
   it('empty states', () => {
-    const onNewMessage = vi.fn();
-    drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />);
+    const onNewChat = vi.fn();
+    drawView(<InboxScreenView vm={fixtures.inboxEmpty} onNewChat={onNewChat} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No chats yet.');
     expect(screen.getByText('Start a chat or join a discussion from Explore.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('messages.empty-new'));
-    expect(onNewMessage).toHaveBeenCalledTimes(1);
+    expect(onNewChat).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('messages.empty-explore').getAttribute('href')).toBe('/explore');
     expect(rows()).toHaveLength(0);
 
     // On a wide screen the pane beside the list offers New chat, once.
-    drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />, EXPANDED);
+    drawView(<InboxScreenView vm={fixtures.inboxEmpty} onNewChat={onNewChat} />, EXPANDED);
     expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
     fireEvent.click(screen.getByTestId('messages.pane-new'));
-    expect(onNewMessage).toHaveBeenCalledTimes(2);
+    expect(onNewChat).toHaveBeenCalledTimes(2);
 
     // Each kind says how one begins.
     draw('inboxGroupsEmpty');
@@ -554,101 +553,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
     );
     // The note stays above an empty box.
     expect(screen.getByTestId('messages.requests-note')).toBeTruthy();
-  });
-
-  it('picker', () => {
-    const onPick = vi.fn();
-    const onQueryChange = vi.fn();
-    const open = readyOf(fixtures.inboxPicker).data.picker;
-    drawView(
-      <InboxScreenView
-        vm={withData('inboxPicker', { picker: { ...open, onPick, onQueryChange } })}
-      />,
-    );
-    const sheet = screen.getByTestId('messages.picker');
-    expect(sheet.getAttribute('role')).toBe('dialog');
-    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('New chat');
-    const field = within(sheet).getByTestId<HTMLInputElement>('messages.picker-search');
-    expect(field.getAttribute('placeholder')).toBe('Search by name or handle');
-    // The people written to lately, each named by its name and its handle.
-    const accounts = within(sheet).getAllByTestId('messages.picker-row');
-    expect(accounts.map((row) => row.getAttribute('aria-label'))).toEqual([
-      'Dana Okafor. @dana.okafor',
-      'Carol Wynn. @carol.wynn',
-      'Jo Fixture. @test_jo',
-    ]);
-    // A row is a button, never a link: a pick runs a lookup first.
-    expect(accounts.map((row) => row.getAttribute('role'))).toEqual(['button', 'button', 'button']);
-    // Inside the sheet a row stands on the sheet's own surface: no card, no shadow, no corner.
-    for (const row of accounts) {
-      const drawn = [row, ...row.querySelectorAll<HTMLElement>('*')];
-      expect(drawn.filter((part) => part.style.boxShadow !== '')).toHaveLength(0);
-      expect(
-        drawn.filter((part) => part.style.borderRadius === `${String(radius.row)}px`),
-      ).toHaveLength(0);
-    }
-    expect(sheet.querySelectorAll('a')).toHaveLength(0);
-    fireEvent.click(accounts[1] as HTMLElement);
-    expect(onPick).toHaveBeenCalledTimes(1);
-    expect(onPick).toHaveBeenCalledWith(open.recent[1]?.user.id);
-    // What is typed stays in the field and goes to the view-model.
-    fireEvent.change(field, { target: { value: '@jo' } });
-    expect(onQueryChange).toHaveBeenLastCalledWith('@jo');
-    expect(field.value).toBe('@jo');
-    expect(routerCalls).toEqual([]);
-
-    // Sharing: the title says so, and the accounts are the search's.
-    draw('inboxPickerSharing');
-    const sharing = screen.getByTestId('messages.picker');
-    expect(within(sharing).getByRole('heading', { level: 2 }).textContent).toBe('Send to');
-    expect(
-      within(sharing)
-        .getAllByTestId('messages.picker-row')
-        .map((row) => row.getAttribute('aria-label')),
-    ).toEqual(['Dana Okafor. @dana.okafor', 'Carol Wynn. @carol.wynn']);
-
-    draw('inboxPickerEmpty');
-    expect(screen.getByTestId('messages.picker-none').textContent).toBe('No accounts found.');
-    expect(screen.queryAllByTestId('messages.picker-row')).toHaveLength(0);
-
-    // While the search runs, three rows stand in for the accounts.
-    draw('inboxPickerLoading');
-    const loading = screen.getByTestId('messages.picker');
-    expect(within(loading).queryAllByTestId('messages.picker-row')).toHaveLength(0);
-    expect(within(loading).getAllByRole('progressbar')).toHaveLength(3);
-
-    // Closed, the page holds no picker.
-    draw('inboxReady');
-    expect(screen.queryByTestId('messages.picker-search')).toBeNull();
-  });
-
-  it('an account with no name is named by its handle', () => {
-    const open = readyOf(fixtures.inboxPicker).data.picker;
-    const [first] = open.recent;
-    if (first === undefined) {
-      throw new Error('the fixture has no recent account');
-    }
-    const unnamed = { ...first, user: { ...first.user, name: null } };
-    drawView(
-      <InboxScreenView vm={withData('inboxPicker', { picker: { ...open, recent: [unnamed] } })} />,
-    );
-    const row = screen.getByTestId('messages.picker-row');
-    expect(row.getAttribute('aria-label')).toBe('@dana.okafor');
-    expect(row.textContent).toBe('@dana.okafor');
-  });
-
-  it('the picker field empties when the picker closes', () => {
-    const open = readyOf(fixtures.inboxPicker);
-    const view = drawView(<InboxScreenView vm={open} />);
-    fireEvent.change(screen.getByTestId('messages.picker-search'), { target: { value: 'jo' } });
-    const wrap = (vm: InboxViewModel): ReactElement => (
-      <NowOverrideContext.Provider value={NOW}>
-        <InboxScreenView vm={vm} />
-      </NowOverrideContext.Provider>
-    );
-    view.rerender(wrap(fixtures.inboxReady));
-    view.rerender(wrap(open));
-    expect(screen.getByTestId<HTMLInputElement>('messages.picker-search').value).toBe('');
   });
 
   it('toast once per seq', () => {
@@ -746,18 +650,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(screen.getByTestId('messages.inbox')).toBeTruthy();
     expect(screen.queryByTestId('messages.list-pane')).toBeNull();
     expect(screen.queryByTestId('messages.thread')).toBeNull();
-  });
-
-  it('opens the picker as a dialog at medium', () => {
-    draw('inboxPicker', MEDIUM);
-    const dialog = screen.getByRole('dialog', { name: 'New chat' });
-    expect(within(dialog).getByTestId('messages.picker-search')).toBeTruthy();
-    // A dialog has no grabber: that belongs to the phone's sheet.
-    expect(screen.queryByTestId('messages.picker-grabber')).toBeNull();
-    expect(within(dialog).queryByRole('button', { name: 'Close' })).toBeNull();
-    // On a phone the same picker is the sheet, with its grabber.
-    draw('inboxPicker', COMPACT);
-    expect(screen.getByTestId('messages.picker-grabber')).toBeTruthy();
   });
 
   it('the list pane says when it is out of date', () => {
@@ -912,12 +804,6 @@ describe('the inbox nudge', () => {
     draw('inboxReady');
     expect(nudges()).toEqual([]);
     expect(rows()).toHaveLength(7);
-  });
-
-  it('the picker holds no slot', () => {
-    draw('inboxPicker');
-    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
-    expect(screen.getByTestId('messages.inbox').contains(screen.getByTestId(NUDGE))).toBe(true);
   });
 
   it('the dismiss button closes it', () => {

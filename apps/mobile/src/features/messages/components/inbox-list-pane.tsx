@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -21,6 +21,7 @@ import { size, space } from '@/ui/tokens';
 import { CHATS_PATH } from '../view-models/chat-paths';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import { useKeptFilter } from '../view-models/kept-filter';
+import { NewChatContext } from '../view-models/new-chat-start';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
 import type { Box } from './chat-filters';
@@ -138,13 +139,7 @@ function NoData({
 }
 
 /** The head of the list pane: the title at its start and New chat at its end. */
-function PaneHead({
-  box,
-  onNewMessage,
-}: {
-  box: Box;
-  onNewMessage: (() => void) | null;
-}): JSX.Element {
+function PaneHead({ box, onNewChat }: { box: Box; onNewChat: (() => void) | null }): JSX.Element {
   const { t } = useInboxT();
   const title = useRef<TextInstance>(null);
   useFocusOnMount(title);
@@ -166,12 +161,12 @@ function PaneHead({
           {isInbox ? t('messages:title') : t('messages:requests')}
         </Text>
       </View>
-      {isInbox && onNewMessage !== null ? (
+      {isInbox && onNewChat !== null ? (
         <Button
           variant="primary"
           size="sm"
           label={t('messages:new')}
-          onPress={onNewMessage}
+          onPress={onNewChat}
           testID="messages.new"
         />
       ) : null}
@@ -205,9 +200,13 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
     showToast({ kind: 'error', text: refusal });
   }, [seq, refusal]);
 
-  // No new message while messages are paused.
-  const onNewMessage =
-    ready !== null && ready.data.dmsOpen.enabled ? ready.data.onNewMessage : null;
+  const startNewChat = useContext(NewChatContext);
+  const onNewChat =
+    startNewChat === null
+      ? null
+      : () => {
+          startNewChat();
+        };
 
   const content =
     drawn.status === 'ready' ? (
@@ -225,7 +224,7 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
   if (variant === 'pane') {
     return (
       <View style={FILL}>
-        <PaneHead box={box} onNewMessage={onNewMessage} />
+        <PaneHead box={box} onNewChat={onNewChat} />
         {content}
       </View>
     );
@@ -239,8 +238,8 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
           goBack(CHATS_PATH);
         },
     action:
-      isInbox && onNewMessage !== null
-        ? { icon: 'edit', label: t('messages:new'), onPress: onNewMessage, testID: 'messages.new' }
+      isInbox && onNewChat !== null
+        ? { icon: 'edit', label: t('messages:new'), onPress: onNewChat, testID: 'messages.new' }
         : null,
   };
   return (

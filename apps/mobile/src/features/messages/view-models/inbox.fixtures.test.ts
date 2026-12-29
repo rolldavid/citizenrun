@@ -20,10 +20,6 @@ const READY = [
   inboxFixtures.inboxFilterLoading,
   inboxFixtures.inboxFilterFailed,
   inboxFixtures.inboxPaused,
-  inboxFixtures.inboxPicker,
-  inboxFixtures.inboxPickerSharing,
-  inboxFixtures.inboxPickerLoading,
-  inboxFixtures.inboxPickerEmpty,
   inboxFixtures.inboxExpanded,
   inboxFixtures.inboxLongNames,
   inboxFixtures.inboxLongText,
@@ -48,10 +44,6 @@ describe('the inbox fixtures', () => {
         'inboxFilterLoading',
         'inboxFilterFailed',
         'inboxPaused',
-        'inboxPicker',
-        'inboxPickerSharing',
-        'inboxPickerLoading',
-        'inboxPickerEmpty',
         'inboxExpanded',
         'inboxLongNames',
         'inboxLongText',
@@ -79,10 +71,6 @@ describe('the inbox fixtures', () => {
         expect(UserSummarySchema.parse(entry.conversation.other)).toEqual(entry.conversation.other);
         expect(entry.href).toBe(`/messages/${entry.conversation.id}`);
         expect(entry.conversation.other.avatar).toBeNull();
-      }
-      for (const entry of [...data.picker.recent, ...data.picker.results]) {
-        expect(UserSummarySchema.parse(entry.user)).toEqual(entry.user);
-        expect(entry.onToggleFollow).toBeNull();
       }
     }
   });
@@ -115,13 +103,8 @@ describe('the inbox fixtures', () => {
     expect(chats.filter(({ unread }) => unread)).toHaveLength(2);
     expect(chats.filter(({ muted }) => muted)).toHaveLength(1);
     expect(dataOf(inboxFixtures.inboxDms).chats.list.items).toHaveLength(2);
-    expect(ready.picker.open).toBe(false);
     expect(dataOf(inboxFixtures.inboxPaused).dmsOpen.enabled).toBe(false);
     expect(dataOf(inboxFixtures.inboxExpanded).selectedId).toBe(chats[1]?.id);
-    expect(dataOf(inboxFixtures.inboxPicker).picker.recent).toHaveLength(3);
-    const sharing = dataOf(inboxFixtures.inboxPickerSharing).picker;
-    expect(sharing.sharing?.type).toBe('office');
-    expect(sharing.results).toHaveLength(2);
     const requests = dataOf(inboxFixtures.requestsReady).conversations.items;
     expect(requests.every((e) => e.conversation.state === 'request_incoming')).toBe(true);
     expect(requests.every((e) => !e.conversation.linksClickable)).toBe(true);

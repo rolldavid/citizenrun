@@ -34,6 +34,10 @@ vi.mock('@/features/messages/components/ready-parts', () => ({
     asked.push('room-ready');
     return Promise.resolve();
   },
+  loadNewChat: (): Promise<void> => {
+    asked.push('new-chat');
+    return Promise.resolve();
+  },
 }));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
 
@@ -53,6 +57,7 @@ describe('the messages layout', () => {
         './messages/[id].tsx',
         './messages/discussion/[id].tsx',
         './messages/group/[id].tsx',
+        'new-chat',
         'room-ready',
         'thread-ready',
       ]);

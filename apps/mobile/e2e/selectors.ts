@@ -442,7 +442,16 @@ export const SELECTORS = {
     newMessage: 'messages.new',
     // Each chat, and each request.
     row: 'messages.row',
-    // The recipient picker's field, and each account in it.
+    // New chat: a person, a group, or a discussion; then its steps.
+    newDirect: 'messages.new-direct',
+    newGroup: 'messages.new-group',
+    newDiscussion: 'messages.new-discussion',
+    newNext: 'messages.new-next',
+    newCreate: 'messages.new-create',
+    newBack: 'messages.new-chat-back',
+    chosenPerson: 'messages.chosen',
+    groupName: 'messages.group-name',
+    // The picker's field, and each account in it.
     pickerSearch: 'messages.picker-search',
     pickerRow: 'messages.picker-row',
     // The thread: its list of messages, each bubble, and "Seen" under the last one read.

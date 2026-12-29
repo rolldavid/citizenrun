@@ -57,11 +57,15 @@ const ON_DEMAND_FOLDER = 'on-demand';
 /** The code that loads with those words: any other of the app would draw the key itself. */
 const ON_DEMAND_READERS = [
   'apps/mobile/src/features/messages/components/attachment-card.tsx',
+  'apps/mobile/src/features/messages/components/chosen-foot.tsx',
   'apps/mobile/src/features/messages/components/emoji-panel.tsx',
   'apps/mobile/src/features/messages/components/file-size.ts',
   'apps/mobile/src/features/messages/components/inbox-ready.tsx',
   'apps/mobile/src/features/messages/components/message-bar.tsx',
-  'apps/mobile/src/features/messages/components/picker-sheet.tsx',
+  'apps/mobile/src/features/messages/components/name-field.tsx',
+  'apps/mobile/src/features/messages/components/new-chat-sheet.tsx',
+  'apps/mobile/src/features/messages/components/people-picker.tsx',
+  'apps/mobile/src/features/messages/components/person-line.tsx',
   'apps/mobile/src/features/messages/components/present-chat-row.ts',
   'apps/mobile/src/features/messages/components/present-message-rows.ts',
   'apps/mobile/src/features/messages/components/present-message.ts',

@@ -1,49 +1,25 @@
-import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
-import {
-  addressPendingShare,
-  clearPendingShare,
-  peekPendingShare,
-  rememberRecipient,
-} from '@/lib/share-handoff';
+import { clearPendingShare, peekPendingShare } from '@/lib/share-handoff';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
 import type { ChatsFilter, ChatsUnread } from '../data/chat-types';
 import { chatsKeys, useChats, useChatsUnread } from '../data/use-chats';
-import { fetchConversationLookup } from '../data/use-conversation-lookup';
 import { useConversations } from '../data/use-conversations';
-import { useRecipientSearch } from '../data/use-recipient-search';
 
 import { CHATS_PATH, CHAT_REQUESTS_PATH, EXPLORE_PATH } from './chat-paths';
-import {
-  PICKER_DEBOUNCE_MS,
-  chatEntries,
-  conversationEntries,
-  normalizePickerQuery,
-  pagedStatus,
-  pickOutcome,
-  pickerResults,
-  pickerStatus,
-  recentRecipients,
-  sharingRef,
-} from './inbox.build';
+import { chatEntries, conversationEntries, pagedStatus } from './inbox.build';
 import type { InboxReady, InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
 import { useKeptFilter } from './kept-filter';
-import { PICKER_CLOSED, usePickerHold } from './picker-hold';
+import { NewChatContext } from './new-chat-start';
 
 const NO_COUNTS: Pick<ChatsUnread, 'requests' | 'invitations'> = { requests: 0, invitations: 0 };
-
-/** The code a failed lookup shows: the API's, or 'internal' when the error carries none. */
-function lookupErrorCode(error: unknown): ErrorCode {
-  return error instanceof ApiError ? error.code : 'internal';
-}
 
 // SCR-messages, SCR-messages-requests
 export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
@@ -52,18 +28,14 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   const router = useRouter();
   const online = useIsOnline();
 
-  const { picker, setPicker, text: rawQuery, setText: setRawQuery } = usePickerHold(input.box);
-  const [debouncedQuery, setDebouncedQuery] = useState(rawQuery);
+  const startNewChat = useContext(NewChatContext);
   const [toast, setToast] = useState<InboxToast | null>(null);
   const [zone] = useState(() => push.deviceTimezone());
-  const lookupBusy = useRef(false);
 
   const isInbox = input.box === 'inbox';
   const [filter, setFilter] = useKeptFilter();
   const chats = useChats(filter, { enabled: isInbox });
   const requests = useConversations('requests', { enabled: !isInbox });
-  // The picker's recent people are asked for only while it is open.
-  const inboxPages = useConversations('inbox', { enabled: picker.open }).data?.pages;
 
   // The inbox and Requests render only for a signed-in viewer whose onboarding is done (guard row 8).
   const counts = useChatsUnread() ?? NO_COUNTS;
@@ -91,123 +63,37 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
     [setFilter, selectedKind, router],
   );
 
-  const pickerQuery = normalizePickerQuery(debouncedQuery);
-  const search = useRecipientSearch(picker.open ? pickerQuery : null);
-
-  const viewerId = me?.id ?? null;
-  const dmsOpen = me?.flags.dmsOpen ?? null;
+  const isDmOpen = me?.flags.dmsOpen.enabled ?? null;
 
   const showError = useCallback((code: ErrorCode) => {
     setToast((previous) => ({ seq: (previous?.seq ?? 0) + 1, code }));
   }, []);
 
-  const resetQuery = useCallback(() => {
-    setRawQuery('');
-    setDebouncedQuery('');
-  }, [setRawQuery]);
-
-  // The search waits until the typing stops.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(rawQuery);
-    }, PICKER_DEBOUNCE_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [rawQuery]);
-
-  const recent = useMemo(
-    () => (viewerId === null ? [] : recentRecipients(inboxPages, viewerId)),
-    [inboxPages, viewerId],
-  );
-  const results = useMemo(
-    () => (viewerId === null ? [] : pickerResults(search.users, viewerId)),
-    [search.users, viewerId],
-  );
   const requestItems = useMemo(
     () => conversationEntries(requests.data?.pages),
     [requests.data?.pages],
   );
   const chatItems = useMemo(() => chatEntries(chats.query.data), [chats.query.data]);
 
-  // The latest values for the callbacks, which must stay stable.
-  const latest = useRef({ picker, recent, results, dmsOpen });
-  useEffect(() => {
-    latest.current = { picker, recent, results, dmsOpen };
-  });
-
-  // A failed search shows its toast once per failure.
-  const lastSearchStatus = useRef(search.status);
-  useEffect(() => {
-    const previous = lastSearchStatus.current;
-    lastSearchStatus.current = search.status;
-    if (search.status === 'error' && previous !== 'error') {
-      showError(search.errorCode ?? 'internal');
-    }
-  }, [search.status, search.errorCode, showError]);
-
   // "Send in a message" arrives at /messages?share=1: the parameter goes at once, so a reload does not
-  // open the picker again; the pending item opens the picker in sharing mode.
-  const shareArrived = input.share && dmsOpen !== null;
+  // open the sheet again; the pending item opens it at the people.
+  const shareArrived = input.share && isDmOpen !== null;
+  const dmsNow = useRef(isDmOpen);
   useEffect(() => {
-    const flag = latest.current.dmsOpen;
-    if (!shareArrived || flag === null) return;
+    dmsNow.current = isDmOpen;
+  });
+  useEffect(() => {
+    if (!shareArrived) return;
     router.setParams({ share: undefined });
     const item = peekPendingShare();
     if (item === null) return;
-    if (!flag.enabled) {
+    if (dmsNow.current !== true) {
       clearPendingShare();
       showError('dms_paused');
       return;
     }
-    setPicker({ open: true, sharing: item });
-    resetQuery();
-  }, [shareArrived, router, showError, setPicker, resetQuery]);
-
-  const onNewMessage = useCallback(() => {
-    setPicker({ open: true, sharing: null });
-    resetQuery();
-  }, [setPicker, resetQuery]);
-
-  const onClose = useCallback(() => {
-    if (latest.current.picker.sharing !== null) clearPendingShare();
-    setPicker(PICKER_CLOSED);
-    resetQuery();
-  }, [setPicker, resetQuery]);
-
-  const onPick = useCallback(
-    (userId: string) => {
-      if (lookupBusy.current) return;
-      lookupBusy.current = true;
-      const { recent: shownRecent, results: shownResults } = latest.current;
-      const entry = [...shownRecent, ...shownResults].find((each) => each.user.id === userId);
-      if (entry !== undefined) rememberRecipient(entry.user);
-      void fetchConversationLookup(queryClient, userId)
-        .then(
-          (lookup) => {
-            const outcome = pickOutcome(lookup, userId);
-            if (outcome.kind === 'refuse') {
-              showError(outcome.code);
-              return;
-            }
-            if (latest.current.picker.sharing !== null) addressPendingShare(outcome.target);
-            // Closed without clearing the share, so the thread can take it.
-            setPicker(PICKER_CLOSED);
-            resetQuery();
-            const href = outcome.href;
-            assertRouterPath(href);
-            router.push(href);
-          },
-          (error: unknown) => {
-            showError(lookupErrorCode(error));
-          },
-        )
-        .finally(() => {
-          lookupBusy.current = false;
-        });
-    },
-    [queryClient, router, showError, setPicker, resetQuery],
-  );
+    startNewChat?.(item);
+  }, [shareArrived, router, showError, startNewChat]);
 
   const { refetch, fetchNextPage, hasNextPage, isFetching } = requests;
   const { refetch: refetchChats } = chats.query;
@@ -278,20 +164,9 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
       zone,
       dmsOpen: me.flags.dmsOpen,
       selectedId,
-      picker: {
-        open: picker.open,
-        sharing: sharingRef(picker.sharing),
-        recent,
-        results,
-        status: pickerStatus(pickerQuery, search.status, search.users.length),
-        onQueryChange: setRawQuery,
-        onPick,
-        onClose,
-      },
       inboxHref: CHATS_PATH,
       requestsHref: CHAT_REQUESTS_PATH,
       exploreHref: EXPLORE_PATH,
-      onNewMessage,
       onRefresh,
       toast,
     }),

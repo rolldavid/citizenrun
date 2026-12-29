@@ -1,6 +1,6 @@
 import type { ConversationView, ErrorCode, FlagState } from '@citizenrun/shared';
 
-import type { Href, Paged, UserEntry } from '@/lib/view-models/common.types';
+import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 import type { ChatKind, ChatThread, ChatsFilter } from '../data/chat-types';
@@ -27,24 +27,11 @@ export type InboxViewModel = ViewState<{
   zone: string;
   dmsOpen: FlagState; // Me.flags.dmsOpen
   selectedId: string | null; // expanded: the thread in the right pane; null on '/messages/to-<user id>' (a pair with no conversation is no row)
-  picker: {
-    // "New message", and "Send in a message"
-    open: boolean;
-    sharing: { type: 'post' | 'office' | 'person' | 'user'; id: string } | null;
-    recent: readonly UserEntry[]; // the other members of the newest 10 active conversations
-    results: readonly UserEntry[];
-    status: 'idle' | 'loading' | 'ready' | 'empty';
-    text?: string; // what is typed in an open picker, for a list that is drawn anew under it
-    onQueryChange: (text: string) => void; // E-EXP-04 type=user
-    onPick: (userId: string) => void; // E-MSG-13, then the thread (with the shared item attached when `sharing` is set)
-    onClose: () => void;
-  };
   inboxHref: Href;
   requestsHref: Href;
   exploreHref: Href;
-  onNewMessage: () => void;
   onRefresh: () => void;
-  toast: InboxToast | null; // a view-model holds no text: a refusal to show, such as the picker's messages_not_allowed
+  toast: InboxToast | null; // a view-model holds no text: a refusal to show, such as dms_paused
 }>;
 
 // SCR-messages: the data of the ready state, which the inbox's components take.
