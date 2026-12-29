@@ -23,6 +23,9 @@ import {
 } from '@citizenrun/shared';
 import type { CandidacyNews, Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { loadChatNames } from './push-chats.ts';
+import { loadRuns } from './runs.ts';
+import type { Run } from './runs.ts';
 import { PUSH_DELIVERY } from '../../lib/push-text/delivery.ts';
 import type {
   PushNewsSummary,
@@ -124,17 +127,9 @@ type Parsed =
       subjectType: NoticeSubjectType;
       /** The subject person of a links notice, whose name and slug the push reads. */
       personId: string | null;
-    };
-
-/** A run of the recipient's for an office, open or ended. */
-type Run = {
-  id: string;
-  officeId: string;
-  open: boolean;
-  isPublic: boolean;
-  nameInAlerts: boolean;
-  ballotLine: string | null;
-};
+    }
+  | { type: 'group_invited'; id: string; actorId: string; invitationId: string }
+  | { type: 'room_reply'; id: string; actorId: string; roomId: string };
 
 // The notices that are pushed.
 const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
@@ -210,6 +205,18 @@ function parseRow(row: StoredNotification): Parsed | null {
       const target = targetSchemaFor(row.type).safeParse(row.target);
       return target.success && row.actorId !== null && row.groupKey !== null
         ? { type: row.type, id: row.id, actorId: row.actorId, groupKey: row.groupKey }
+        : null;
+    }
+    case 'group_invited': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
+      return target.success && row.actorId !== null
+        ? { type: row.type, id: row.id, actorId: row.actorId, invitationId: target.data.id }
+        : null;
+    }
+    case 'room_reply': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
+      return target.success && row.actorId !== null
+        ? { type: row.type, id: row.id, actorId: row.actorId, roomId: target.data.room_id }
         : null;
     }
     case 'claim_decision': {
@@ -491,21 +498,6 @@ async function loadSuspendedReason(db: Db, recipientId: string): Promise<Suspend
   return reason.success ? reason.data : null;
 }
 
-// The recipient's runs for the offices, open and ended, the newest first; index declarations_user.
-async function loadRuns(db: Db, recipientId: string, officeIds: readonly string[]): Promise<Run[]> {
-  if (officeIds.length === 0) {
-    return [];
-  }
-  return db.execute<Run>(
-    sql`select id, office_id as "officeId", ended_at is null as open, is_public as "isPublic",
-               name_in_alerts as "nameInAlerts", ballot_line as "ballotLine"
-        from declarations
-        where user_id = ${recipientId}::uuid and office_id = any(${sql.param(officeIds)}::uuid[])
-        order by created_at desc, id desc`,
-    'objects',
-  );
-}
-
 // The types that go to the runners of an office with no word of the run in the row. A prompt goes to
 // runners alone, the others to the followers too.
 const RUNNER_TYPES: ReadonlySet<string> = new Set<Parsed['type']>([
@@ -674,19 +666,36 @@ export async function loadPushRows(
       ? [{ personId: row.personId, scope: row.scope, cycle: row.cycle }]
       : [],
   );
+  const asked = {
+    roomIds: parsed.flatMap((row) => (row.type === 'room_reply' ? [row.roomId] : [])),
+    invitationIds: parsed.flatMap((row) =>
+      row.type === 'group_invited' ? [row.invitationId] : [],
+    ),
+  };
   const switches = flags ?? SWITCHES_OFF;
-  const [offices, handles, runs, suspendedReason, people, votes, totals, elections, endDays] =
-    await Promise.all([
-      loadOffices(db, officeIds),
-      loadHandles(db, actorIds),
-      loadRuns(db, recipientId, officeIds),
-      suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
-      loadPeople(db, personIds),
-      readAlertVotes(db, voteRefs, switches),
-      readAlertMoney(db, moneyRefs, switches),
-      loadReminderElections(db, electionIds),
-      loadEndDays(db, endingOfficeIds),
-    ]);
+  const [
+    offices,
+    handles,
+    runs,
+    suspendedReason,
+    people,
+    votes,
+    totals,
+    elections,
+    endDays,
+    chats,
+  ] = await Promise.all([
+    loadOffices(db, officeIds),
+    loadHandles(db, actorIds),
+    loadRuns(db, recipientId, officeIds),
+    suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
+    loadPeople(db, personIds),
+    readAlertVotes(db, voteRefs, switches),
+    readAlertMoney(db, moneyRefs, switches),
+    loadReminderElections(db, electionIds),
+    loadEndDays(db, endingOfficeIds),
+    loadChatNames(db, recipientId, asked, now),
+  ]);
 
   const [issueNames, follows] = await Promise.all([
     loadIssueNames(db, parsed, votes),
@@ -710,6 +719,26 @@ export async function loadPushRows(
         const actorHandle = handles.get(row.actorId);
         if (actorHandle !== undefined) {
           out.push({ ...row, actorHandle });
+        }
+        continue;
+      }
+      case 'group_invited': {
+        const actorHandle = handles.get(row.actorId);
+        if (actorHandle !== undefined) {
+          out.push({
+            ...row,
+            actorHandle,
+            groupName: chats.invitations.get(row.invitationId) ?? null,
+          });
+        }
+        continue;
+      }
+      case 'room_reply': {
+        const actorHandle = handles.get(row.actorId);
+        const { roomId, ...rest } = row;
+        const room = chats.rooms.get(roomId);
+        if (actorHandle !== undefined && room !== undefined) {
+          out.push({ ...rest, actorHandle, room });
         }
         continue;
       }

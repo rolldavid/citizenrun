@@ -14,6 +14,8 @@ import {
 import type { CandidacyNews, TFunction as FormatT, SuspendedReason } from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
+import { groupInvitedText, roomReplyText } from './chats.ts';
+import type { GroupInvitedRow, RoomReplyRow } from './chats.ts';
 import { PUSH_DELIVERY } from './delivery.ts';
 
 /** What the app reads from a push (INV-46): the path it opens, the notification id and the type. */
@@ -64,6 +66,8 @@ export type PushNewsSummary = { officeCount: number; officeIds: readonly string[
  * is never pushed (D-801).
  */
 export type PushRow =
+  | GroupInvitedRow
+  | RoomReplyRow
   | {
       // A repost's postId is its original's.
       type: 'like' | 'comment' | 'reply' | 'repost' | 'tag';
@@ -263,7 +267,7 @@ function formatT(t: NotificationsT): FormatT {
 const MANY_OFFICES_PATH = '/activity';
 
 // The text and link of a push, before the delivery values of its type.
-type PushText = { title: string | null; body: string; url: string };
+export type PushText = { title: string | null; body: string; url: string };
 
 function sameType<T extends PushRow['type']>(
   rows: readonly PushRow[],
@@ -1028,6 +1032,22 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
       const row = onlyRow(sameType(rows, 'claim_decision'));
       return finish(claimDecisionText(row, ctx.t), row.type, row.id, `n:claim:${row.claimId}`);
     }
+    case 'group_invited': {
+      const row = onlyRow(sameType(rows, 'group_invited'));
+      return finish(
+        groupInvitedText(row, ctx.t),
+        row.type,
+        row.id,
+        `n:invited:${row.invitationId}`,
+      );
+    }
+    case 'room_reply':
+      return finish(
+        roomReplyText(sameType(rows, 'room_reply'), ctx.t),
+        newest.type,
+        newest.id,
+        'n:room_reply',
+      );
     case 'report_outcome': {
       const row = onlyRow(sameType(rows, 'report_outcome'));
       return finish(reportOutcomeText(row, ctx.t), row.type, row.id, `n:report:${row.reportId}`);

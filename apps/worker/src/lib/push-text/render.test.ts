@@ -1,5 +1,6 @@
 import { BRAND, CandidacyNewsSchema, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { renderGroupActivePush } from './chats.ts';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
 
@@ -1355,5 +1356,111 @@ describe('renderPush, candidates', () => {
       expect(Object.keys(push.data).sort()).toEqual(['nid', 't', 'url']);
       expect(push.title).toBeNull();
     }
+  });
+});
+
+describe('renderPush, chats', () => {
+  const ROOM = '018f0000-0000-7000-8000-0000000000a1';
+  const OTHER_ROOM = '018f0000-0000-7000-8000-0000000000a2';
+  const INVITATION = '018f0000-0000-7000-8000-0000000000a3';
+
+  const IN_ROOM = { kind: 'discussion', id: ROOM, name: 'Fixture Seat', secret: false } as const;
+  const NAMELESS = { ...IN_ROOM, name: null };
+
+  function reply(
+    actor: string,
+    overrides: Partial<Extract<PushRow, { type: 'room_reply' }>> = {},
+  ): Extract<PushRow, { type: 'room_reply' }> {
+    return {
+      type: 'room_reply',
+      id: rowId(),
+      actorId: actor,
+      actorHandle: actor,
+      room: IN_ROOM,
+      ...overrides,
+    };
+  }
+
+  it('an invitation names the group only when it has its name', () => {
+    const row = {
+      type: 'group_invited',
+      id: rowId(),
+      actorId: 'test_a',
+      actorHandle: 'test_a',
+      invitationId: INVITATION,
+      groupName: 'Fixture canvassers',
+    } as const;
+    const push = renderPush([row], ctx);
+    expect(push).toEqual({
+      title: null,
+      body: '@test_a invited you to Fixture canvassers.',
+      data: { url: '/chats/requests', nid: row.id, t: 'group_invited' },
+      ttl: 86_400,
+      priority: 'normal',
+      collapseId: `n:invited:${INVITATION}`,
+      channelId: 'messages',
+      sound: 'default',
+    });
+    const nameless = renderPush([{ ...row, groupName: null }], ctx);
+    expect(nameless.body).toBe('@test_a invited you to a group chat.');
+    expect(strings(nameless)).not.toContain('Fixture');
+  });
+
+  it('answers in one room name who wrote last and count the others', () => {
+    const cases: [PushRow[], string][] = [
+      [[reply('test_a')], '@test_a replied to you in Fixture Seat.'],
+      [[reply('test_a'), reply('test_a')], '@test_a replied to you in Fixture Seat.'],
+      [
+        [reply('test_a'), reply('test_b')],
+        '@test_a and 1 other person replied to you in Fixture Seat.',
+      ],
+      [
+        [reply('test_a'), reply('test_b'), reply('test_c')],
+        '@test_a and 2 other people replied to you in Fixture Seat.',
+      ],
+      [[reply('test_a', { room: NAMELESS })], '@test_a replied to you in a chat.'],
+      [
+        [reply('test_a', { room: NAMELESS }), reply('test_b', { room: NAMELESS })],
+        '@test_a and 1 other person replied to you in a chat.',
+      ],
+    ];
+    for (const [rows, body] of cases) {
+      const push = renderPush(rows, ctx);
+      expect(push.body).toBe(body);
+      expect(push.data.url).toBe(`/chats/discussion/${ROOM}`);
+      expect(push.collapseId).toBe('n:room_reply');
+    }
+  });
+
+  it('answers in several rooms are counted by room and open the list', () => {
+    const push = renderPush(
+      [reply('test_a'), reply('test_b', { room: { ...IN_ROOM, id: OTHER_ROOM } })],
+      ctx,
+    );
+    expect(push.body).toBe('New replies to you in 2 chats.');
+    expect(push.data.url).toBe('/chats');
+    expect(strings(push)).not.toContain('test_a');
+  });
+
+  it('the discussion of an office somebody runs for in private is not linked either', () => {
+    const push = renderPush([reply('test_a', { room: { ...NAMELESS, secret: true } })], ctx);
+    expect(push.data.url).toBe('/chats');
+    expect(strings(push)).not.toContain(ROOM);
+  });
+
+  it('something new in a group says neither what nor by whom', () => {
+    expect(renderGroupActivePush({ roomId: ROOM, name: 'Fixture canvassers' }, ctx.t)).toEqual({
+      title: null,
+      body: 'New messages in Fixture canvassers.',
+      data: { url: `/chats/group/${ROOM}`, nid: null, t: 'group_active' },
+      ttl: 3_600,
+      priority: 'high',
+      collapseId: `g:${ROOM}`,
+      channelId: 'messages',
+      sound: 'default',
+    });
+    expect(renderGroupActivePush({ roomId: ROOM, name: null }, ctx.t).body).toBe(
+      'New messages in a group chat.',
+    );
   });
 });

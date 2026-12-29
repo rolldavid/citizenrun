@@ -3838,7 +3838,7 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
 });
 
 describe('J-notify.event of the chats', () => {
-  it('are taken and tell nobody yet', async () => {
+  it('are taken and tell nobody while the switch of Activity is off', async () => {
     const id = newId();
     const events = [
       { event: 'chat_started', conversationId: id, userId: id },
@@ -3852,7 +3852,7 @@ describe('J-notify.event of the chats', () => {
     }
     expect(logLines('notify.event.dropped')).toEqual(
       events.map(({ event }) =>
-        expect.objectContaining({ notifyEvent: event, reason: 'not_listed' }),
+        expect.objectContaining({ notifyEvent: event, reason: 'switch_off' }),
       ),
     );
   });

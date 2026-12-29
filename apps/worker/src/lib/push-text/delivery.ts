@@ -27,6 +27,8 @@ export const PUSH_DELIVERY = {
   government_ends: { ttl: 604_800, priority: 'high', channelId: 'deadlines' },
   claim_decision: { ttl: 86_400, priority: 'normal', channelId: 'account' },
   report_outcome: { ttl: 86_400, priority: 'normal', channelId: 'account' },
+  group_invited: { ttl: 86_400, priority: 'normal', channelId: 'messages' },
+  room_reply: { ttl: 3_600, priority: 'high', channelId: 'messages' },
   account_notice: { ttl: 86_400, priority: 'normal', channelId: 'account' },
 } as const satisfies Record<
   string,

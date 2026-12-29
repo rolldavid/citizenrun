@@ -27,6 +27,7 @@ import {
   PUSH_RECEIPTS_MAX_IDS,
 } from './batching.ts';
 import { loadPushRows } from './push-load.ts';
+import { pushGroupActive } from './push-group-active.ts';
 import { pushMessage } from './push-message.ts';
 import type { StoredNotification } from './push-load.ts';
 import { splitByQuietHours } from './quiet-hours.ts';
@@ -62,6 +63,8 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'deadline_changed',
   'government_ends',
   'account_notice',
+  'group_invited',
+  'room_reply',
 ]);
 
 // What an app cannot draw is settled for each device (loadTokens).
@@ -485,8 +488,8 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
 }
 
 /**
- * J-notify.push: sends one notification, a user's batched rows of one type, or one message, to the
- * user's devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
+ * J-notify.push: sends one notification, a user's batched rows of one type, one message, or that a
+ * group has something new, to the user's devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
  * the user's locale, tickets stored by row so no payload holds a token, `pushed_at` once the send
  * returned and the receipts job 20 minutes later. An outage throws before anything is written.
  * Logs counts and codes only.
@@ -504,6 +507,8 @@ export const notifyPush: JobDefinition<'notify.push'> = {
         return pushGroup(payload, ctx, now);
       case 'message':
         return pushMessage(payload, ctx);
+      case 'group_active':
+        return pushGroupActive(payload, ctx);
       default:
         return assertNever(payload);
     }

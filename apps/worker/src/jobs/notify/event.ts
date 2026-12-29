@@ -32,6 +32,7 @@ import { lineElectionId } from './ballot-track.ts';
 import type { UpcomingElection } from './ballot-track.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
+import { chatEvent } from './chats.ts';
 import { readFollowedNews } from './followed-news.ts';
 import { FIRST_USER_ID } from './followers.ts';
 import { newMoney, newVotes, officeNews } from './load-news.ts';
@@ -1171,9 +1172,7 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'group_invited':
       case 'room_reply':
       case 'group_active':
-        // Activity does not list chats yet.
-        drop(ctx, payload.event, 'not_listed');
-        return;
+        return chatEvent(ctx, payload, now);
       default:
         return assertNever(payload);
     }

@@ -42,6 +42,7 @@ export type DropReason =
   | 'not_failed'
   | 'not_notifiable'
   | 'not_listed'
+  | 'already_read'
   | 'reported'
   | 'switch_off'
   | 'withdrawn'
@@ -73,6 +74,9 @@ export async function sendNotificationEvents(
   }
 }
 
+/** The rows that are never pushed: an admin alert (D-801), and what a chat tells by its own pushes or by none. */
+const NEVER_PUSHED: ReadonlySet<string> = new Set(['admin_alert', 'new_chat', 'discussion_added']);
+
 /** One row to write for one recipient. */
 export type Planned = { recipient: Recipient; row: NotificationRowInput };
 
@@ -91,7 +95,7 @@ function stillTold(type: string): boolean {
 
 /**
  * Writes the planned rows in the caller's transaction, and for each inserted row its live event, its
- * push (never for an admin alert, D-801) and its email. News of offices is written only for a
+ * push (never for one of NEVER_PUSHED) and its email. News of offices is written only for a
  * recipient whose switch is on (D-1144). Returns the rows inserted.
  */
 export async function writeBatch(
@@ -130,7 +134,7 @@ export async function writeBatch(
     }
     const { type } = plan.row;
     if (
-      type !== 'admin_alert' &&
+      !NEVER_PUSHED.has(type) &&
       resolveNotificationSetting(plan.recipient.notificationSettings, type, 'push')
     ) {
       await enqueuePushFor(
