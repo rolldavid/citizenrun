@@ -415,7 +415,10 @@ jobs:
           done
           if [ -z "$ready" ]; then echo "the API was not ready within 60 seconds"; exit 1; fi
           echo "$ready" | jq -e '.db == "ok"'
-          curl -fsS -D headers.txt -o shell.html http://localhost:8080/
+          curl -fsS -D moved.txt -o /dev/null http://localhost:8080/
+          grep -q '^HTTP/[0-9.]* 302' moved.txt
+          grep -qi $'^location: /explore\r*$' moved.txt
+          curl -fsS --max-time 10 -D headers.txt -o shell.html http://localhost:8080/explore
           grep -qi '^cache-control: no-cache' headers.txt
           grep -q '<style id="os-shell">' shell.html
           chunk="$(grep -o '/_expo/static/js/web/[^"]*\.js' shell.html | head -n 1)"
