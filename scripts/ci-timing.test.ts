@@ -15,6 +15,7 @@ import {
   FALLBACK_MS,
   digest,
   estimates,
+  longestFirst,
   parseShard,
   partition,
   shuffled,
@@ -111,6 +112,11 @@ describe('the shard partition', () => {
     expect(digest(ids)).toBe(digest([...ids].reverse()));
   });
 
+  it('runs the longest files of a shard first', () => {
+    const unseen = 'unit:pipeline|pipeline/new.test.ts';
+    expect(longestFirst([unseen, ...ids].reverse(), durations)).toEqual([...ids, unseen]);
+  });
+
   it('keeps one file name in two projects apart and a repeated identity once', () => {
     const twins = [
       testIdentity('unit:api', 'apps/api/src/index.test.ts'),
@@ -168,6 +174,20 @@ describe('the shard partition', () => {
     expect(Object.keys(table).every((id) => /^(unit|dom|int):[a-z-]+\|[^|]+$/.test(id))).toBe(true);
     const text = readFileSync(join(ROOT, 'scripts/ci-timing/durations.json'), 'utf8');
     expect(durationsText(mergeDurations(table, [], null))).toBe(text);
+  });
+
+  it('a refresh from several runs takes the least time of each file', () => {
+    const { results } = fixtureRun();
+    const slower = structuredClone(results).map((result) => ({
+      ...result,
+      modules: result.modules.map((module) => ({ ...module, durationMs: module.durationMs * 2 })),
+    }));
+    expect(mergeDurations({}, [...results, ...slower], null)).toEqual(
+      mergeDurations({}, results, null),
+    );
+    expect(mergeDurations({}, [...slower, ...results], null)).toEqual(
+      mergeDurations({}, results, null),
+    );
   });
 
   it('a refresh takes the measured times and drops files no suite discovers', () => {
