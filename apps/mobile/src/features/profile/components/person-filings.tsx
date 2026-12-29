@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { WordSpace } from '@/ui/components/fact-row';
-import { ListRow } from '@/ui/components/list-row';
+import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -46,22 +46,26 @@ export function PersonFilings({ data, placeBeside, t, ctx }: PersonFilingsProps)
               const { subtitle, ...row } = presentSeat(item, t, ctx);
               return (
                 // A person may have held one office twice, so the place in the list is in the key.
-                <ListRow
+                <RowNameContext.Provider
                   key={`${item.seat.office.id}-${String(index)}`}
-                  {...row}
-                  // The place and the term are longer than a line on a phone: they wrap, uncut.
-                  subtitle={
-                    <>
-                      <WordSpace />
-                      <Text role="caption" tone="secondary">
-                        {subtitle}
-                      </Text>
-                    </>
-                  }
-                  leading={<RowIcon name={item.seat.current ? 'pin' : 'clock'} />}
-                  form="floating"
-                  testID={`${PERSON_TEST_IDS.seat}-${item.seat.office.slug}`}
-                />
+                  value={`${row.title}. ${subtitle}`}
+                >
+                  <ListRow
+                    {...row}
+                    // The place and the term are longer than a line on a phone: they wrap, uncut.
+                    subtitle={
+                      <>
+                        <WordSpace />
+                        <Text role="caption" tone="secondary">
+                          {subtitle}
+                        </Text>
+                      </>
+                    }
+                    leading={<RowIcon name={item.seat.current ? 'pin' : 'clock'} />}
+                    form="floating"
+                    testID={`${PERSON_TEST_IDS.seat}-${item.seat.office.slug}`}
+                  />
+                </RowNameContext.Provider>
               );
             })}
           </View>

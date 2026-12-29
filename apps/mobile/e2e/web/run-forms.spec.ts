@@ -301,9 +301,8 @@ test.beforeEach(async ({ page }) => {
 /** Opens the steps one after another until one offers to fill the form, and presses that. */
 async function openFormOfStep(page: Page, formId: string): Promise<void> {
   const fill = page.getByTestId(run.formFill.id(formId));
-  const steps = page.locator(
-    `[data-testid^="${run.step.id('')}"]:not([data-testid="${run.stepDeadline}"])`,
-  );
+  // The rows alone: the box that marks a step as done has an id with the same start.
+  const steps = page.getByRole('button').and(page.locator(`[data-testid^="${run.step.id('')}"]`));
   for (let index = 0; index < (await steps.count()); index += 1) {
     await steps.nth(index).click();
     const sheet = page.getByTestId(run.stepSheet);

@@ -1056,6 +1056,10 @@ describe('PersonScreenView', () => {
       expect(screen.getAllByRole('link'), slug).toContain(row);
       expect(row.getAttribute('href'), slug).toBe(`/office/${slug}`);
     }
+    // Its name holds every word on it: the place and the term too.
+    expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toBe(
+      'County Treasurer. Fixture Wren County · Since 2019',
+    );
   });
 
   it('the map of the place stands beside every tab on a wide window, and among the filings elsewhere', () => {

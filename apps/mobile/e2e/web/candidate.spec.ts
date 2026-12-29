@@ -215,10 +215,9 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
     });
 
     await test.step('Filings holds the timeline', async () => {
-      await page.getByTestId(person.tab.id('filings')).click();
+      // The one section of a page that asks for help: Record and Funding are links there.
       await expect(page.getByTestId(person.timeline).first()).toBeVisible();
       await expectNoA11yViolations(page);
-      await page.getByTestId(person.tab.id('posts')).click();
     });
 
     await test.step('Donate and Volunteer open new tabs with no opener', async () => {

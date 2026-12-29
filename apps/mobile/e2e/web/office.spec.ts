@@ -323,18 +323,22 @@ test('step 4: an office whose pay is not known says nothing of it', async ({ pag
   await shot(page, 'office-not-known');
 });
 
-test('step 5: Run stands in the action bar before Follow and Bookmark', async ({ page }) => {
+test('step 5: Run stands in the action bar before Follow, and Bookmark in the bar of the page', async ({
+  page,
+}) => {
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
   await expect(page.getByTestId(office.now)).toBeVisible();
   // The sticky bar on a phone, the action card on a desktop: the one that is drawn.
   const actions = page.locator(`[data-testid="${office.actions}"]:visible`);
   await expect(actions).toHaveCount(1);
-  const parts = [office.runButton, office.followButton, office.bookmarkButton];
+  const parts = [office.runButton, office.followButton];
   const order = await actions
     .locator(parts.map((id) => `[data-testid="${id}"]`).join(', '))
     .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-testid')));
-  expect(order, 'Run, Follow and Bookmark in that order').toEqual(parts);
+  expect(order, 'Run and Follow in that order').toEqual(parts);
+  await expect(page.getByTestId(office.bookmarkButton).filter({ visible: true })).toHaveCount(1);
+  await expect(actions.getByTestId(office.bookmarkButton)).toHaveCount(0);
   const run = actions.getByTestId(office.runButton);
   await expect(run).toBeEnabled();
   // The seed may have the user running for the office: Running keeps Run's name after its own.
