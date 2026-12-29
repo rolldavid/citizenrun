@@ -2,7 +2,7 @@ import type { ExploreItemPage, Me, OfficeSummary } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { meQueryKey, readMeFromCache, writeMeToCache } from '@/features/system';
+import { adoptMe, meQueryKey, readMeFromCache, writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
@@ -329,7 +329,7 @@ describe('the topics of Explore', () => {
     heart(hook, 'healthcare');
     const next = fixtureMe({ issues: [{ issueId: 'property-taxes', starred: false }] });
     act(() => {
-      writeMeToCache(queryClient.get(), { ...next, id: '01890000-0000-7000-8000-00000000aaaa' });
+      adoptMe(queryClient.get(), { ...next, id: '01890000-0000-7000-8000-00000000aaaa' });
     });
     await tick();
     expect(dataOf(hook).viewerIssueIds).toEqual(['property-taxes']);

@@ -89,6 +89,11 @@ describe('the Explore fixtures', () => {
         'exploreVisitorListEnd',
         'exploreVisitorDailyLimit',
         'exploreDailyLimit',
+        'exploreHeartFailed',
+        'exploreTopicEmpty',
+        'exploreTopicsFailed',
+        'exploreTopicsHint',
+        'exploreUpdatesReady',
       ].sort(),
     );
   });
