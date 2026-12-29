@@ -2,6 +2,7 @@ import { buildOfficeHeroModel, illustrationFor, openSeatLines } from '@citizenru
 import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
+  closingDayNotKnown,
   comingVoteDay,
   comingVoteKind,
   capitalized,
@@ -284,7 +285,8 @@ export type NextDate = {
 /**
  * The one date a person needs next (D-1175): the day filing closes while it can still be filed, or
  * the day it opens, and after that the next vote. Where sources differ on the closing day, that the
- * date is unavailable, with the vote under it. Null where there is no date.
+ * date is unavailable, with the vote under it; where none is on file, the same under the vote. Null
+ * where there is no date.
  */
 export function presentNextDate(
   office: OfficeDetail,
@@ -296,6 +298,7 @@ export function presentNextDate(
   }
   const [vote] = officeComingVotes(office, ctx.now);
   const { days, state, date, time } = closingOf(office, t, ctx);
+  const notKnown = closingDayNotKnown(office, ctx.now);
   const voteLine = vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium');
   if (date !== null && (state === 'open' || state === 'closes' || state === 'opens')) {
     const parts = [time, voteLine].filter((part): part is string => part !== null);
@@ -320,10 +323,12 @@ export function presentNextDate(
     return {
       label: comingVoteKind(vote, t),
       value: comingVoteDay(vote, t, ctx.locale, 'weekday'),
-      // Why nobody can file for it any more.
+      // Why nobody can file for it any more, or that the day they have to is not on file.
       line:
         state !== 'closed'
-          ? null
+          ? notKnown
+            ? t('common:ui.closingRow.unknown')
+            : null
           : date === null
             ? t('common:ui.closingRow.closedNoDay')
             : t('common:ui.closing.closed', { date }),
@@ -332,15 +337,16 @@ export function presentNextDate(
     };
   }
   const why = noDateText(office, t, ctx.locale);
-  return why === null
-    ? null
-    : {
-        label: t('office:now.nextElection'),
-        value: why,
-        line: null,
-        daysLeft: null,
-        testID: OFFICE_TEST_IDS.nextDate,
-      };
+  if (why === null && !notKnown) {
+    return null;
+  }
+  return {
+    label: why === null ? t('office:now.closes') : t('office:now.nextElection'),
+    value: why ?? t('common:dateUnavailable'),
+    line: null,
+    daysLeft: null,
+    testID: OFFICE_TEST_IDS.nextDate,
+  };
 }
 
 export type VoteRow = { key: string; kind: string; day: string };

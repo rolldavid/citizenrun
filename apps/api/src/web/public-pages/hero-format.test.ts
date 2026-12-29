@@ -371,10 +371,11 @@ describe('the office facts', () => {
       const deadlineConflict = [
         { field, computed: claim(computed), scraped: claim(scraped) },
       ] as unknown as ElectionView['deadlineConflict'];
+      const filingDeadline = { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' };
       return facts({
-        filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
+        filingDeadline,
         filingStatus: status,
-        nextElectionDetail: { ...electionFixture, deadlineConflict },
+        nextElectionDetail: { ...electionFixture, filingDeadline, deadlineConflict },
       }).get('Filing deadline');
     };
     expect(said('closes_on', '2027-03-03', '2027-03-05')).toBe('Date unavailable');
@@ -407,6 +408,18 @@ describe('the office facts', () => {
     }
   });
 
+  it('says that the closing day is not on file where people file for the next vote', () => {
+    const next = (kind: 'general' | 'general_runoff' | 'retention') => ({
+      filingStatus: 'dates_not_known' as const,
+      filingDeadline: null,
+      nextElection: { id: electionFixture.id, electionDate: '2027-11-02', kind, party: null },
+    });
+    expect(fact('Filing deadline', next('general'))).toBe('Date unavailable');
+    for (const kind of ['general_runoff', 'retention'] as const) {
+      expect(facts(next(kind)).has('Filing deadline'), kind).toBe(false);
+    }
+  });
+
   it('looks for no day of an office no longer listed, nor of a seat filled at a caucus', () => {
     for (const [over, why] of [
       [{ retiredAt: '2026-10-01T00:00:00.000Z' }, 'This office is no longer listed.'],
@@ -432,7 +445,7 @@ describe('the office facts', () => {
         party: null,
       },
     } as const;
-    expect(facts(seat).has('Filing deadline')).toBe(false);
+    expect(fact('Filing deadline', seat)).toBe('Date unavailable');
     expect(fact('Filing deadline', { ...seat, nextElection: null })).toBe(
       'Filled at a party meeting, not by filing.',
     );
