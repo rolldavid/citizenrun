@@ -644,18 +644,6 @@ describe('scoreOffice', () => {
     });
   });
 
-  it('a closing day two sources differ on is not stored as next, and moves no other value', () => {
-    const score = (closingDisputed: boolean) =>
-      scoreOffice(
-        { ...fixtures.fixtureOfficeE1, elections: [{ ...GENERAL, closingDisputed }] },
-        LAUNCH_EASE_WEIGHTS,
-        fixtures.fixtureNowE1,
-      );
-    const sure = score(false);
-    expect(sure).toMatchObject({ nextElectionId: 'general', nextFilingDeadline: '2028-06-30' });
-    expect(score(true)).toEqual({ ...sure, nextFilingDeadline: null });
-  });
-
   it('a closed office whose coming election has no deadline still reads filing closed', async () => {
     await eachZone(() => {
       const passed: ScoringElection = {

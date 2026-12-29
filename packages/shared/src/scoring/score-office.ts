@@ -148,11 +148,6 @@ function rankPart(input: OfficeScoringInput): RankPart {
   };
 }
 
-/** The closing day an office is listed, sorted and announced by: none while its sources differ. */
-function sureDeadline(next: ScoringElection | null): string | null {
-  return next === null || next.closingDisputed === true ? null : next.filingDeadline;
-}
-
 /** The stored rows of an office whose only coming elections are retention elections: every row not known, votes to win noting why (L-target-election rule 1a). */
 function retentionOnlyRows(): EaseInputRow[] {
   return EASE_INPUT_KEYS.map((key) => {
@@ -207,7 +202,7 @@ function scoreElectoralOffice(
     effort: null,
     rankBase: null,
     nextElectionId: nextFileable?.id ?? null,
-    nextFilingDeadline: sureDeadline(nextFileable),
+    nextFilingDeadline: nextFileable?.filingDeadline ?? null,
     scoredElectionId: null,
     retentionOnly,
     overallBase: null,
@@ -268,7 +263,7 @@ export function scoreOffice(
     effort: null,
     rankBase: null,
     nextElectionId: nextFileable?.id ?? null,
-    nextFilingDeadline: sureDeadline(nextFileable),
+    nextFilingDeadline: nextFileable?.filingDeadline ?? null,
     scoredElectionId: target?.id ?? null,
     retentionOnly,
     overallBase: null,

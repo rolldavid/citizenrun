@@ -10,8 +10,6 @@ export type ScoringElection = {
   filingOpens: string | null;
   filingDeadline: string | null;
   filingDeadlineTime: string | null;
-  /** Two sources give two closing days: the day still orders the elections and is never stored as next. */
-  closingDisputed?: boolean;
   turnoutClass: TurnoutClass;
 };
 
