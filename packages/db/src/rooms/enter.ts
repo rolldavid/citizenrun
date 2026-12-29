@@ -1,0 +1,347 @@
+import {
+  DISCUSSION_MEMBER_LIMIT,
+  DISCUSSIONS_PER_PERSON,
+  newDiscussionId,
+} from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { Tx } from '../client.ts';
+import { standingPerson } from '../sql/taken-down.ts';
+import { readDiscussionRecords, readRecordRooms, subjectKey, uuidArray } from './subjects.ts';
+import type { DiscussionRecord, DiscussionSubjectRef, RecordRoom } from './subjects.ts';
+
+// The one way into a discussion, for a follow, Discuss, Rejoin, the sweep and the fill-in. Whoever is
+// in already is found without a lock. Everybody else is decided a second time while the row of the
+// room's seats is held, which every change of a membership holds, so the last seat goes to one person
+// and a late join never undoes a newer Leave.
+
+export type EnterSource = 'follow' | 'discuss' | 'fill_in';
+
+/** `inactive`: the account is suspended or going; the join may be tried again. */
+export type EnterState =
+  'joined' | 'left' | 'full' | 'chat_limit' | 'paused' | 'closed' | 'unavailable' | 'inactive';
+
+export type EnterResult = { state: EnterState; roomId: string | null; epoch: number | null };
+
+/** The record moved between the look and the lock: the caller starts a new transaction. */
+export class RoomMovedError extends Error {
+  override readonly name = 'RoomMovedError';
+
+  constructor() {
+    super('The room that stands for the record has changed.');
+  }
+}
+
+type Situation = {
+  record: DiscussionRecord;
+  rooms: readonly RecordRoom[];
+  people: ReadonlyMap<string, PersonRow>;
+};
+
+type PersonRow = {
+  userId: string;
+  accountActive: boolean;
+  status: 'active' | 'left' | 'removed' | null;
+  epoch: number | null;
+  viaSubjectId: string | null;
+  banned: boolean;
+  leftAny: boolean;
+  removedAny: boolean;
+  atLimit: boolean;
+};
+
+async function readPeople(
+  tx: Tx,
+  rooms: readonly RecordRoom[],
+  userIds: readonly string[],
+): Promise<Map<string, PersonRow>> {
+  const all = uuidArray(rooms.map((room) => room.id));
+  // index: users_pkey, room_members_pkey, room_sanctions_user, room_members_user
+  const rows = await tx.execute<PersonRow>(
+    sql`select u.id as "userId", u.status = 'active' as "accountActive", m.status, m.epoch,
+               m.via_subject_id as "viaSubjectId",
+               exists (select 1 from room_sanctions s
+                       where s.user_id = u.id and s.lifted_at is null and s.kind = 'ban'
+                         and s.room_id = any(${all})) as banned,
+               exists (select 1 from room_members l
+                       where l.user_id = u.id and l.room_id = any(${all}) and l.status = 'left')
+                 as "leftAny",
+               exists (select 1 from room_members l
+                       where l.user_id = u.id and l.room_id = any(${all}) and l.status = 'removed')
+                 as "removedAny",
+               (select count(*) from (
+                  select 1 from room_members c join rooms cr on cr.id = c.room_id
+                  where c.user_id = u.id and c.status = 'active' and cr.kind = 'discussion'
+                  limit ${DISCUSSIONS_PER_PERSON}) as counted) >= ${DISCUSSIONS_PER_PERSON}
+                 as "atLimit"
+        from users u
+        left join room_members m on m.room_id = ${rooms[0]?.id ?? null}::uuid and m.user_id = u.id
+        where u.id = any(${uuidArray(userIds)})`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.userId, row]));
+}
+
+async function look(
+  tx: Tx,
+  subject: DiscussionSubjectRef,
+  userIds: readonly string[],
+  now: Date,
+): Promise<Situation | null> {
+  const record = (await readDiscussionRecords(tx, [subject], now)).get(subjectKey(subject));
+  if (record === undefined) {
+    return null;
+  }
+  const rooms = (await readRecordRooms(tx, [record])).get(subjectKey(record)) ?? [];
+  return { record, rooms, people: await readPeople(tx, rooms, userIds) };
+}
+
+export type EnterInput = {
+  subject: DiscussionSubjectRef;
+  /** In the order in which the last seats are given. */
+  userIds: readonly string[];
+  source: EnterSource;
+  /** The epoch of the membership the person left and asks to take up again. */
+  rejoinEpoch?: number;
+  joinsOpen: boolean;
+  now: Date;
+};
+
+// What is true of one person now; `enter` when nothing stands in the way but the number of seats.
+function decide(
+  situation: Situation,
+  userId: string,
+  input: Pick<EnterInput, 'source' | 'rejoinEpoch' | 'joinsOpen'>,
+): EnterState | 'enter' {
+  const { record, rooms, people } = situation;
+  const room = rooms[0];
+  const person = people.get(userId);
+  if (person === undefined) {
+    return 'unavailable';
+  }
+  if (record.standing === 'gone' || room?.state === 'hidden' || person.banned) {
+    return 'unavailable';
+  }
+  if (person.status === 'active') {
+    return 'joined';
+  }
+  if (!person.accountActive) {
+    return 'inactive';
+  }
+  if (record.standing === 'ended' || room?.state === 'archived') {
+    return 'closed';
+  }
+  const explicit = input.source === 'discuss';
+  if (person.status === 'left' && (!explicit || input.rejoinEpoch !== person.epoch)) {
+    return 'left';
+  }
+  if (!explicit && person.leftAny) {
+    return 'left';
+  }
+  // Once a ban is lifted only the person's own Discuss leads back.
+  if (!explicit && person.removedAny) {
+    return 'unavailable';
+  }
+  if (!input.joinsOpen) {
+    return 'paused';
+  }
+  return person.atLimit ? 'chat_limit' : 'enter';
+}
+
+async function createRoom(tx: Tx, record: DiscussionRecord, now: Date): Promise<string> {
+  // index: rooms_subject. A second first join waits here for the first one and then finds its room.
+  await tx.execute<never>(
+    sql`insert into rooms (id, kind, subject_kind, subject_id, created_at, updated_at)
+        values (${newDiscussionId()}::uuid, 'discussion', ${record.kind}, ${record.id}::uuid,
+                ${now.toISOString()}::timestamptz, ${now.toISOString()}::timestamptz)
+        on conflict do nothing`,
+  );
+  const [room] = await tx.execute<{ id: string }>(
+    sql`select id from rooms where subject_kind = ${record.kind} and subject_id = ${record.id}::uuid`,
+    'objects',
+  );
+  if (room === undefined) {
+    throw new RoomMovedError();
+  }
+  // index: room_seats_pkey
+  await tx.execute<never>(
+    sql`insert into room_seats (room_id, member_limit)
+        values (${room.id}::uuid, ${DISCUSSION_MEMBER_LIMIT}) on conflict do nothing`,
+  );
+  return room.id;
+}
+
+// An active member who came by a record that has been parted from this one since: they ask for this
+// one now, so it is what they came for.
+async function moveVia(
+  tx: Tx,
+  situation: Situation,
+  roomId: string,
+  userIds: readonly string[],
+): Promise<void> {
+  const { record, people } = situation;
+  const others = userIds.filter((userId) => {
+    const person = people.get(userId);
+    return person?.status === 'active' && person.viaSubjectId !== record.id;
+  });
+  if (record.kind !== 'person' || others.length === 0) {
+    return;
+  }
+  // index: room_members_pkey
+  await tx.execute<never>(
+    sql`update room_members set via_subject_id = ${record.id}::uuid
+        where room_id = ${roomId}::uuid and user_id = any(${uuidArray(others)})
+          and ${standingPerson(sql`via_subject_id`)} is distinct from ${record.id}::uuid`,
+  );
+}
+
+async function write(
+  tx: Tx,
+  input: EnterInput,
+  recordId: string,
+  roomId: string,
+  entering: readonly string[],
+): Promise<void> {
+  const at = sql`${input.now.toISOString()}::timestamptz`;
+  // Role, floor and read mark start anew with every entry: an old right never comes back with a person.
+  // index: room_members_pkey
+  const entered = await tx.execute<{ userId: string }>(
+    sql`insert into room_members (room_id, user_id, role, role_since, status, entry, via_subject_id,
+                                  joined_at, history_floor, last_read_position)
+        select r.id, w.user_id, 'member', ${at}, 'active', ${input.source}, ${recordId}::uuid, ${at}, 0,
+               r.head_position
+        from unnest(${uuidArray(entering)}) as w (user_id), rooms r where r.id = ${roomId}::uuid
+        on conflict (room_id, user_id) do update
+          set role = 'member', role_since = excluded.role_since, status = 'active',
+              epoch = room_members.epoch + 1, entry = excluded.entry,
+              via_subject_id = excluded.via_subject_id, joined_at = excluded.joined_at,
+              ended_at = null, history_floor = 0, last_read_position = excluded.last_read_position,
+              last_visible_at = null
+          where room_members.status <> 'active'
+        returning user_id as "userId"`,
+    'objects',
+  );
+  // index: room_seats_pkey
+  await tx.execute<never>(
+    sql`update room_seats set active_count = active_count + ${entered.length}
+        where room_id = ${roomId}::uuid`,
+  );
+}
+
+/** States after which a waiting join has nothing left to wait for. */
+const FINAL: ReadonlySet<EnterState> = new Set<EnterState>([
+  'joined',
+  'left',
+  'full',
+  'chat_limit',
+  'closed',
+  'unavailable',
+]);
+
+async function settleIntents(
+  tx: Tx,
+  input: EnterInput,
+  situation: Situation,
+  results: ReadonlyMap<string, EnterResult>,
+): Promise<void> {
+  const settled = [...results]
+    .filter(([, { state }]) => FINAL.has(state))
+    .map(([userId]) => userId);
+  if (settled.length === 0) {
+    return;
+  }
+  const subjects = uuidArray([
+    input.subject.id,
+    situation.record.id,
+    ...situation.rooms.map((room) => room.subjectId),
+  ]);
+  // index: room_join_intents_pkey
+  await tx.execute<never>(
+    sql`delete from room_join_intents
+        where user_id = any(${uuidArray(settled)}) and subject_kind = ${input.subject.kind}
+          and subject_id = any(${subjects})`,
+  );
+}
+
+/**
+ * Brings people into the discussion of one record and says what became of each. The room and its first
+ * member are committed together. `tx` holds no other room's seats. Null when the subject names nothing.
+ * Throws RoomMovedError when a load joined or parted the person meanwhile.
+ */
+export async function enterDiscussion(
+  tx: Tx,
+  input: EnterInput,
+): Promise<Map<string, EnterResult> | null> {
+  const before = await look(tx, input.subject, input.userIds, input.now);
+  if (before === null) {
+    return null;
+  }
+  const userIds = [...new Set(input.userIds)];
+  const results = new Map<string, EnterResult>();
+  const waiting: string[] = [];
+  const settle = (situation: Situation, userId: string, state: EnterState): void => {
+    const row = situation.people.get(userId);
+    const member = row?.status ?? null;
+    const own = member !== null && state !== 'unavailable';
+    results.set(userId, {
+      state,
+      roomId: own ? (situation.rooms[0]?.id ?? null) : null,
+      epoch: own ? (row?.epoch ?? null) : null,
+    });
+  };
+  for (const userId of userIds) {
+    const state = decide(before, userId, input);
+    const seats = before.rooms[0];
+    if (state !== 'enter') {
+      settle(before, userId, state);
+    } else if (seats !== undefined && seats.activeCount >= seats.memberLimit) {
+      settle(before, userId, 'full');
+    } else {
+      waiting.push(userId);
+    }
+  }
+  const standing = before.rooms[0];
+  if (standing !== undefined) {
+    await moveVia(tx, before, standing.id, userIds);
+  }
+  if (waiting.length === 0) {
+    await settleIntents(tx, input, before, results);
+    return results;
+  }
+
+  const roomId = standing?.id ?? (await createRoom(tx, before.record, input.now));
+  // index: room_seats_pkey. Every change of a membership of this room waits here.
+  await tx.execute<never>(
+    sql`select 1 from room_seats where room_id = ${roomId}::uuid for no key update`,
+  );
+  const held = await look(tx, input.subject, waiting, input.now);
+  const room = held?.rooms[0];
+  if (held === null || room === undefined || room.id !== roomId) {
+    throw new RoomMovedError();
+  }
+  const entering: string[] = [];
+  for (const userId of waiting) {
+    const state = decide(held, userId, input);
+    if (state !== 'enter') {
+      settle(held, userId, state);
+    } else if (room.activeCount + entering.length >= room.memberLimit) {
+      settle(held, userId, 'full');
+    } else {
+      entering.push(userId);
+    }
+  }
+  if (entering.length > 0) {
+    await write(tx, input, held.record.id, roomId, entering);
+    for (const userId of entering) {
+      const epoch = (held.people.get(userId)?.epoch ?? 0) + 1;
+      results.set(userId, { state: 'joined', roomId, epoch });
+    }
+  } else if (standing === undefined && room.activeCount === 0) {
+    // Nobody came in after all: a room without anybody is never left behind.
+    await tx.execute<never>(
+      sql`delete from rooms r where r.id = ${roomId}::uuid
+            and not exists (select 1 from room_members m where m.room_id = r.id)`,
+    );
+  }
+  await settleIntents(tx, input, held, results);
+  return results;
+}
