@@ -445,10 +445,16 @@ export const SELECTORS = {
     thread: 'messages.thread',
     bubble: 'messages.bubble',
     seen: 'messages.seen',
-    // The composer's field, its send button and its photo button.
+    // The message bar: its foot, its field, the arrow that is there with words, the photo button,
+    // the button that sends a photo without words, and the emojis.
+    bar: 'messages.composer-row',
     composer: 'messages.composer',
     send: 'messages.send',
     attach: 'messages.attach',
+    attachmentSend: 'messages.attachment-send',
+    emoji: 'messages.emoji',
+    emojiPanel: 'messages.emoji-panel',
+    emojiItem: 'messages.emoji-item',
     // The line that stands in the composer's place while a reply is awaited.
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.

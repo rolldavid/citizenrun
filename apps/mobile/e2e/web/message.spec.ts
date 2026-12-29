@@ -348,7 +348,8 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     ]);
     await chooser.setFiles(PHOTO);
     const photoAnswered = a.page.waitForResponse((r) => isSend(r.request()));
-    await a.page.getByTestId(messages.send).click();
+    // Without words the photo goes by the button of its own card.
+    await a.page.getByTestId(messages.attachmentSend).click();
     expectSent(await photoAnswered);
     const sentAt = Date.now();
     // The photo is the newest message of the thread on both pages: the bubble drawn lowest.

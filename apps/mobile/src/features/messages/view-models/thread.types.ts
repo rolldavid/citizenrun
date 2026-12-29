@@ -48,10 +48,17 @@ export type ThreadViewModel = ViewState<{
     canAttachPhoto: boolean; // false in a request and when Me.flags.uploadsOpen is off
     linksAllowed: boolean; // conversation.linksClickable; a typed link in a request is refused by the API (links_not_allowed)
     draft: string; // read once on mount; '' while conversation is null (no draft is stored for a pair with no conversation)
-    attachment: { previewUri: string; status: 'ready' | 'uploading' | 'failed' } | null;
+    attachment: {
+      previewUri: string;
+      status: 'ready' | 'uploading' | 'failed';
+      size: number | null; // bytes of what is sent; null until the photo is made ready
+      progress: number | null; // 0 to 1 while it uploads; null before the first byte
+    } | null;
+    dragging: boolean; // a file is held over the window and the thread would take it
     sharing: SharedItem | null; // an item handed over by the picker of SCR-messages
     onDraftChange: (text: string) => void;
     onPickPhoto: () => void;
+    onRetryAttachment: () => void; // the same prepared photo once more, under a new ticket
     onRemoveAttachment: () => void;
     onSend: (text: string) => void;
     onAccept: () => void; // E-MSG-07

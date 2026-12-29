@@ -33,8 +33,10 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
+import type { PickOutcome } from '@/platform/upload';
 import { uploadFake } from '@/test/platform/upload';
 import { renderHookWithClient } from '@/test/render-hook';
+import { setScreenFocused as setInFront } from '@/test/router';
 import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 
 import type { ThreadViewModel } from './thread.types';
@@ -227,6 +229,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetRouterMock();
   queryClientFake.setOnline(true);
+  setInFront(true);
   liveThread.set(null);
 });
 
@@ -404,7 +407,7 @@ describe('useThreadViewModel', () => {
 
   it('send builds the input', async () => {
     answer();
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -425,6 +428,8 @@ describe('useThreadViewModel', () => {
     expect(data(hook.result.current).composer.attachment).toEqual({
       previewUri: 'blob:fixture',
       status: 'ready',
+      size: 2_000,
+      progress: null,
     });
     await run(() => {
       data(hook.result.current).composer.onSend('  hello  ');
@@ -466,7 +471,7 @@ describe('useThreadViewModel', () => {
 
     // A photo still uploading holds the send back.
     answer({ upload: { kind: 'hang' } });
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -489,6 +494,77 @@ describe('useThreadViewModel', () => {
       data(uploading.result.current).composer.onSend('wait');
     });
     expect(requestsTo('POST', MESSAGES_PATH)).toHaveLength(2);
+  });
+
+  describe('a photo dropped on the page or pasted into it', () => {
+    const DROPPED: PickOutcome = {
+      kind: 'picked',
+      truncated: false,
+      items: [
+        {
+          kind: 'photo',
+          previewUri: 'blob:fixture-dropped',
+          width: 1200,
+          height: 900,
+          mimeType: 'image/jpeg',
+          fileSize: 2_000,
+        },
+      ],
+    };
+
+    it('is taken where the thread takes photos', async () => {
+      answer();
+      const hook = await render();
+      expect(uploadFake.drop()).toEqual({ enabled: true, pastes: true, guards: true });
+      await run(() => {
+        uploadFake.emitDrop(DROPPED);
+      });
+      expect(data(hook.result.current).composer.attachment).toMatchObject({
+        previewUri: 'blob:fixture-dropped',
+        status: 'ready',
+      });
+    });
+
+    it('goes nowhere in a request, a closed thread and while photos are off', async () => {
+      const uploadsOff = fixtureMe();
+      const cases: [Partial<ConversationView>, Me][] = [
+        [{ state: 'request_outgoing', requestMessagesLeft: 2 }, fixtureMe()],
+        [{ state: 'request_incoming' }, fixtureMe()],
+        [{ canSend: false }, fixtureMe()],
+        [
+          {},
+          {
+            ...uploadsOff,
+            flags: { ...uploadsOff.flags, uploadsOpen: { enabled: false, message: null } },
+          },
+        ],
+      ];
+      for (const [fields, me] of cases) {
+        answer({ conversation: json(200, thread(fields)) });
+        const hook = await render(ID, me);
+        const said = JSON.stringify(fields);
+        // Nothing is taken, and a file dropped there does not carry the page away.
+        expect(uploadFake.drop(), said).toEqual({ enabled: false, pastes: true, guards: true });
+        await run(() => {
+          uploadFake.emitDrop(DROPPED);
+          data(hook.result.current).composer.onPickPhoto();
+        });
+        expect(data(hook.result.current).composer.attachment, said).toBeNull();
+        expect(requestsTo('POST', '/v1/uploads'), said).toHaveLength(0);
+        hook.unmount();
+        queryClient.get().clear();
+      }
+    });
+
+    it('is not for a thread another screen covers', async () => {
+      answer();
+      const hook = await render();
+      act(() => {
+        setInFront(false);
+      });
+      expect(uploadFake.drop()).toEqual({ enabled: false, pastes: true, guards: false });
+      hook.unmount();
+    });
   });
 
   it('a pending send is drawn after the confirmed messages', async () => {

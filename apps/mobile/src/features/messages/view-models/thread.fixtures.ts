@@ -214,9 +214,11 @@ const OPEN_COMPOSER: ThreadReady['composer'] = {
   linksAllowed: true,
   draft: '',
   attachment: null,
+  dragging: false,
   sharing: null,
   onDraftChange: noop,
   onPickPhoto: noop,
+  onRetryAttachment: noop,
   onRemoveAttachment: noop,
   onSend: noop,
   onAccept: noop,
@@ -634,26 +636,81 @@ export const threadSharing: ThreadViewModel = ready({
   composer: { ...OPEN_COMPOSER, sharing: { type: 'office', office: WARD_3 } },
 });
 
+/** A photo in the bar, as large as a phone's photo is once it is made ready. */
+const PICKED = {
+  previewUri: PLACEHOLDER_URI,
+  status: 'ready',
+  size: 412_000,
+  progress: null,
+} as const;
+
 export const threadAttachment: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'ready' } },
+  composer: { ...OPEN_COMPOSER, attachment: PICKED },
+});
+
+// A photo with words: the arrow sends both.
+export const threadAttachmentWords: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, draft: 'The sign-up sheet.', attachment: PICKED },
 });
 
 export const threadAttachmentUploading: ThreadViewModel = ready({
   ...ACTIVE_DATA,
   composer: {
     ...OPEN_COMPOSER,
-    attachment: { previewUri: PLACEHOLDER_URI, status: 'uploading' },
+    attachment: { ...PICKED, status: 'uploading', progress: 0.4 },
   },
 });
 
 export const threadAttachmentFailed: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'failed' } },
+  composer: { ...OPEN_COMPOSER, attachment: { ...PICKED, status: 'failed' } },
   toast: { seq: 1, kind: 'upload', copy: 'failed' },
 });
 
+// Words that wait to be sent: the arrow is there.
+export const threadDraft: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, draft: 'I can share the agenda.' },
+});
+
+// More lines than the field grows to: the rest scrolls inside it.
+export const threadLongDraft: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: {
+    ...OPEN_COMPOSER,
+    draft: [
+      'Mill Road, tomorrow:',
+      '5:30 pm at the door',
+      '6:00 pm sign-up closes',
+      '6:15 pm the board sits',
+      '7:00 pm public comment',
+      '3 minutes each',
+      'Bring photos of the water.',
+    ].join('\n'),
+  },
+});
+
 const LINKS_ID = fixtureId(305);
+
+/** A long history, so the thread scrolls in every window. */
+const MANY_LINES = ['Is the sign-up sheet at the door?', 'Yes, from 5:30 pm.', 'I will be there.'];
+export const threadMany: ThreadViewModel = ready(
+  data(
+    ACTIVE,
+    DANA,
+    Array.from({ length: 60 }, (_, at) =>
+      texted(
+        ACTIVE_ID,
+        new Date(Date.parse('2026-11-16T14:00:00.000Z') + at * 60_000).toISOString(),
+        400 + at,
+        at % 3 === 1 ? DANA : JO,
+        `${String(at + 1)}. ${MANY_LINES[at % MANY_LINES.length] ?? ''}`,
+      ),
+    ),
+  ),
+);
 
 export const threadLinks: ThreadViewModel = ready(
   data(conversation(LINKS_ID, DANA), DANA, [

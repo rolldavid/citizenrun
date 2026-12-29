@@ -88,8 +88,13 @@ onFlowComplete:
       - tapOn:
           text: 'Add|Done'
           optional: true
+# Without words the photo goes by the button of its own card, which is there once it is uploaded.
+- extendedWaitUntil:
+    visible:
+      id: 'messages.attachment-send'
+    timeout: 20000
 - tapOn:
-    id: 'messages.send'
+    id: 'messages.attachment-send'
 - extendedWaitUntil:
     notVisible:
       text: 'Processing'

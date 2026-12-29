@@ -14,6 +14,10 @@ import type { PickOutcome, PickedMedia, PickedPhoto, PreparedFile } from '@/plat
 export type MessageAttachment = {
   previewUri: string;
   status: 'ready' | 'uploading' | 'failed';
+  /** Bytes of what is sent; null until the photo is made ready. */
+  size: number | null;
+  /** 0 to 1 while it goes up; null before the first byte has. */
+  progress: number | null;
 } | null;
 
 export type PhotoToast =
@@ -29,6 +33,7 @@ type Held = {
   picked: PickedPhoto;
   prepared: PreparedFile | null;
   uploadKey: string | null;
+  progress: number | null;
   controller: AbortController;
 };
 
@@ -68,6 +73,10 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
   attachment: MessageAttachment;
   /** Must be called inside the press handler, before any await: the web picker needs the user's gesture. */
   pick: () => void;
+  /** Takes what was dropped on the page or pasted into it, by the same rules. */
+  take: (outcome: PickOutcome) => void;
+  /** Sends a photo that failed once more: prepared as it is, under a new ticket. */
+  retry: () => void;
   remove: () => void;
   /** Hands the ready photo to a send: keeps its files for that message id and empties the attachment. Null unless ready. */
   handOff: (
@@ -106,14 +115,15 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
   const fail = useCallback(
     (held: Held, shown: PhotoToast) => {
       if (!isCurrent(held)) return;
-      update({ ...held, status: 'failed' });
+      update({ ...held, status: 'failed', progress: null });
       toast.current(shown);
     },
     [isCurrent, update],
   );
 
   const sendPrepared = useCallback(
-    async (held: Held, prepared: PreparedFile): Promise<void> => {
+    async (first: Held, prepared: PreparedFile): Promise<void> => {
+      let held = first;
       for (let round = 0; round < 2; round += 1) {
         const ticket = await requestMessageTicket(prepared, held.controller.signal);
         if (!isCurrent(held)) return;
@@ -129,13 +139,20 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
           return;
         }
         const sent = await upload.send(prepared, ticket.value, {
-          onProgress: () => undefined,
+          onProgress: ({ sentBytes, totalBytes }) => {
+            if (!isCurrent(held) || totalBytes <= 0) return;
+            // Whole hundredths: the browser says more often than anyone can see.
+            const progress = Math.floor(Math.min(sentBytes / totalBytes, 1) * 100) / 100;
+            if (progress === held.progress) return;
+            held = { ...held, progress };
+            update(held);
+          },
           signal: held.controller.signal,
         });
         if (!isCurrent(held)) return;
         switch (sent.kind) {
           case 'sent':
-            update({ ...held, status: 'ready', uploadKey: sent.key });
+            update({ ...held, status: 'ready', uploadKey: sent.key, progress: null });
             return;
           case 'cancelled':
             return;
@@ -219,6 +236,7 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
         picked: first,
         prepared: null,
         uploadKey: null,
+        progress: null,
         controller: new AbortController(),
       };
       update(held);
@@ -227,9 +245,18 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
     [prepareAndSend, remove, update],
   );
 
+  const retry = useCallback(() => {
+    const current = live.current;
+    if (current.status !== 'failed' || current.prepared === null) return;
+    const again: Held = { ...current, status: 'uploading', progress: null };
+    update(again);
+    void sendPrepared(again, current.prepared);
+  }, [sendPrepared, update]);
+
   const pick = useCallback(() => {
-    // Called first, with no await before it: the web picker opens only inside the press.
-    const choosing = upload.pickPostMedia();
+    // Called first, with no await before it: the web picker opens only inside the press. It offers
+    // photos alone and takes one, which is what a message holds.
+    const choosing = upload.pickAvatarPhoto();
     void choosing.then(picked, () => {
       toast.current({ kind: 'upload', copy: 'prepareFailed' });
     });
@@ -266,7 +293,14 @@ export function useMessagePhoto(onToast: (t: PhotoToast) => void): {
   );
 
   const attachment: MessageAttachment =
-    state.status === 'none' ? null : { previewUri: state.picked.previewUri, status: state.status };
+    state.status === 'none'
+      ? null
+      : {
+          previewUri: state.picked.previewUri,
+          status: state.status,
+          size: state.prepared?.size ?? null,
+          progress: state.progress,
+        };
 
-  return { attachment, pick, remove, handOff };
+  return { attachment, pick, take: picked, retry, remove, handOff };
 }

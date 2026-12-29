@@ -310,7 +310,7 @@ describe('useSendMessage', () => {
     storageFake.seed({ [DRAFT_KEY]: { text: 'fixture draft', savedAt: new Date().toISOString() } });
 
     // A photo picked, uploaded and handed to the send.
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -400,7 +400,7 @@ describe('useSendMessage', () => {
   });
 
   it('discard', async () => {
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [

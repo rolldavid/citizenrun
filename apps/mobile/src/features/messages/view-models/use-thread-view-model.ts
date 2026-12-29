@@ -8,7 +8,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
@@ -29,6 +29,8 @@ import {
 import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 import { storage } from '@/platform/storage';
+import { upload } from '@/platform/upload';
+import type { PickOutcome } from '@/platform/upload';
 
 import { useConversationActions } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
@@ -437,6 +439,26 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     pick();
   }, [pick, updateThread]);
 
+  // On a computer a photo can be dropped on the thread or pasted into it as well. A thread that takes
+  // words alone takes neither, and a file dropped there does not carry the page away.
+  const takePhoto = photo.take;
+  const onDrop = useCallback(
+    (outcome: PickOutcome) => {
+      if (!latest.current.composer.canAttachPhoto) return;
+      updateThread((current) => ({ ...current, sharing: null }));
+      takePhoto(outcome);
+    },
+    [takePhoto, updateThread],
+  );
+  // A thread under another one in the stack stays drawn: the one in front alone hears of files.
+  const inFront = useIsFocused();
+  const { dragging } = upload.useFileDrop({
+    enabled: inFront && hasData && composer.canAttachPhoto,
+    onDrop,
+    pastes: true,
+    guards: inFront,
+  });
+
   const onRemoveAttachment = useCallback(() => {
     if (attachmentRef.current !== null) {
       removePhoto();
@@ -576,9 +598,11 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       ...composer,
       draft: thread.draft,
       attachment,
+      dragging,
       sharing: thread.sharing,
       onDraftChange,
       onPickPhoto,
+      onRetryAttachment: photo.retry,
       onRemoveAttachment,
       onSend,
       onAccept,

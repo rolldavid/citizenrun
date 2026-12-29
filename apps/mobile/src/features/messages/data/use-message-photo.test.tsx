@@ -2,7 +2,14 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { upload } from '@/platform/upload';
-import type { PickedMedia, PickedPhoto, PickedVideo, SendOutcome } from '@/platform/upload';
+import type {
+  PickOutcome,
+  PickedMedia,
+  PickedPhoto,
+  PickedVideo,
+  SendOutcome,
+  SendProgress,
+} from '@/platform/upload';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { uploadFake } from '@/test/platform/upload';
@@ -79,7 +86,12 @@ function render() {
 }
 
 function picks(items: readonly PickedMedia[]): void {
-  uploadFake.scriptPickPostMedia({ kind: 'picked', truncated: false, items });
+  uploadFake.scriptPick({ kind: 'picked', truncated: false, items });
+}
+
+/** What a drop on the page, or a paste into it, hands the hook. */
+function dropped(items: readonly PickedMedia[]): PickOutcome {
+  return { kind: 'picked', truncated: false, items };
 }
 
 beforeEach(() => {
@@ -104,7 +116,7 @@ describe('useMessagePhoto', () => {
       hook.result.current.pick();
     });
     // The picker is asked in the same call, before any wait.
-    expect(opsOf('pickPostMedia')).toBe(1);
+    expect(opsOf('pickAvatarPhoto')).toBe(1);
     await flush();
     expect(ticketRequests()).toEqual([
       { kind: 'photo', purpose: 'message', contentType: 'image/jpeg', size: 2_345 },
@@ -112,6 +124,8 @@ describe('useMessagePhoto', () => {
     expect(hook.result.current.attachment).toEqual({
       previewUri: 'blob:fixture-1',
       status: 'ready',
+      size: 2_345,
+      progress: null,
     });
 
     let handed: ReturnType<typeof hook.result.current.handOff> = null;
@@ -145,6 +159,8 @@ describe('useMessagePhoto', () => {
     expect(hook.result.current.attachment).toEqual({
       previewUri: 'blob:fixture-1',
       status: 'uploading',
+      size: 2_001,
+      progress: null,
     });
     let handed: ReturnType<typeof hook.result.current.handOff> = null;
     act(() => {
@@ -155,27 +171,25 @@ describe('useMessagePhoto', () => {
   });
 
   it('extra photos are released', async () => {
-    picks([photo(1), photo(2), photo(3)]);
     answer(() => json(201, ticket(1)));
     const release = vi.spyOn(upload, 'release');
     const hook = render();
     act(() => {
-      hook.result.current.pick();
+      hook.result.current.take(dropped([photo(1), photo(2), photo(3)]));
     });
     await flush();
     expect(release).toHaveBeenCalledWith([photo(2), photo(3)]);
-    expect(hook.result.current.attachment).toEqual({
+    expect(hook.result.current.attachment).toMatchObject({
       previewUri: 'blob:fixture-1',
       status: 'ready',
     });
   });
 
   it('video is refused', async () => {
-    picks([VIDEO]);
     const release = vi.spyOn(upload, 'release');
     const hook = render();
     act(() => {
-      hook.result.current.pick();
+      hook.result.current.take(dropped([VIDEO]));
     });
     await flush();
     expect(toasts).toEqual([{ kind: 'photoOnly' }]);
@@ -184,9 +198,8 @@ describe('useMessagePhoto', () => {
     expect(ticketRequests()).toEqual([]);
     expect(opsOf('preparePhoto')).toBe(0);
 
-    uploadFake.scriptPickPostMedia({ kind: 'invalid_selection', reason: 'mixed' });
     act(() => {
-      hook.result.current.pick();
+      hook.result.current.take({ kind: 'invalid_selection', reason: 'mixed' });
     });
     await flush();
     expect(toasts).toEqual([{ kind: 'photoOnly' }, { kind: 'photoOnly' }]);
@@ -194,7 +207,7 @@ describe('useMessagePhoto', () => {
   });
 
   it('denied library', async () => {
-    uploadFake.scriptPickPostMedia({ kind: 'denied', state: 'denied' });
+    uploadFake.scriptPick({ kind: 'denied', state: 'denied' });
     const hook = render();
     act(() => {
       hook.result.current.pick();
@@ -271,7 +284,7 @@ describe('useMessagePhoto', () => {
       again.result.current.pick();
     });
     await flush();
-    expect(again.result.current.attachment).toEqual({
+    expect(again.result.current.attachment).toMatchObject({
       previewUri: 'blob:fixture-2',
       status: 'failed',
     });
@@ -293,6 +306,72 @@ describe('useMessagePhoto', () => {
     // A failed photo is removed and chosen again.
     act(() => {
       hook.result.current.remove();
+    });
+    expect(hook.result.current.attachment).toBeNull();
+  });
+
+  it('a failed photo is sent once more as it was made ready, under a new ticket', async () => {
+    picks([photo(1)]);
+    answer((callIndex) => json(201, ticket(callIndex + 1)));
+    uploadFake.scriptSend({ kind: 'failed', code: 'upload.network' });
+    const hook = render();
+    act(() => {
+      hook.result.current.pick();
+    });
+    await flush();
+    expect(hook.result.current.attachment?.status).toBe('failed');
+    act(() => {
+      hook.result.current.retry();
+      // A second press while it is on its way asks for nothing more.
+      hook.result.current.retry();
+    });
+    expect(hook.result.current.attachment?.status).toBe('uploading');
+    await flush();
+    expect(hook.result.current.attachment?.status).toBe('ready');
+    expect(ticketRequests()).toHaveLength(2);
+    expect(opsOf('preparePhoto')).toBe(1);
+    expect(opsOf('send')).toBe(2);
+    let handed: ReturnType<typeof hook.result.current.handOff> = null;
+    act(() => {
+      handed = hook.result.current.handOff('01890000-0000-7000-8000-000000005296');
+    });
+    expect(handed).toMatchObject({ uploadKey: 'incoming/fixture/photo-2.jpg' });
+    // With nothing there, a retry is nothing.
+    act(() => {
+      hook.result.current.retry();
+    });
+    expect(hook.result.current.attachment).toBeNull();
+  });
+
+  it('says how far a photo has gone up, in whole hundredths', async () => {
+    picks([photo(1)]);
+    answer(() => json(201, ticket(1)));
+    let report: ((step: SendProgress) => void) | null = null;
+    vi.spyOn(upload, 'send').mockImplementation(
+      (_file, _ticket, opts) =>
+        new Promise<SendOutcome>(() => {
+          report = opts.onProgress;
+        }),
+    );
+    const hook = render();
+    act(() => {
+      hook.result.current.pick();
+    });
+    await flush();
+    const seen: unknown[] = [];
+    for (const sentBytes of [0, 333, 334, 900, 5_000]) {
+      act(() => {
+        report?.({ sentBytes, totalBytes: 1_000 });
+      });
+      seen.push(hook.result.current.attachment?.progress);
+    }
+    expect(seen).toEqual([0, 0.33, 0.33, 0.9, 1]);
+    // One that was taken off hears nothing more.
+    act(() => {
+      hook.result.current.remove();
+    });
+    act(() => {
+      report?.({ sentBytes: 500, totalBytes: 1_000 });
     });
     expect(hook.result.current.attachment).toBeNull();
   });

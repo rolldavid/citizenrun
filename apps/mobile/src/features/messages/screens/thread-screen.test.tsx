@@ -320,6 +320,9 @@ describe('ThreadScreenView', () => {
         'threadAttachment',
         'threadAttachmentUploading',
         'threadAttachmentFailed',
+        'threadAttachmentWords',
+        'threadDraft',
+        'threadLongDraft',
         'threadLinks',
         'threadMuted',
         'threadOlderLoading',
@@ -414,9 +417,10 @@ describe('ThreadScreenView', () => {
     const card = within(list).getByTestId('messages.shared');
     expect(card.getAttribute('href')).toBe('/office/zz-city-of-alder-city-council-ward-3');
     expect(within(card).getByText('City Council, Ward 3')).toBeTruthy();
-    // The composer, with its photo button.
+    // The bar, with its photo and emoji buttons, and no arrow while there is nothing to send.
     expect((await field()).getAttribute('placeholder')).toBe('Message');
-    expect(await screen.findByTestId('messages.send')).toBeTruthy();
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.getByTestId('messages.emoji')).toBeTruthy();
     expect(await screen.findByTestId('messages.attach')).toBeTruthy();
     expect(screen.queryByTestId('messages.request-accept')).toBeNull();
     expect(screen.queryByTestId('messages.waiting')).toBeNull();
@@ -637,7 +641,7 @@ describe('ThreadScreenView', () => {
 
     // Once the candidate has answered, the composer is back.
     await draw('threadHelpReplied');
-    expect(await field()).toBeTruthy();
+    fireEvent.change(await field(), { target: { value: 'Fixture ping.' } });
     expect(screen.getByTestId('messages.send')).toBeTruthy();
     expect(screen.queryByTestId('messages.wait-error')).toBeNull();
     expect(screen.queryByText(WAIT)).toBeNull();
@@ -713,13 +717,11 @@ describe('ThreadScreenView', () => {
       <ThreadScreenView vm={withComposer('threadActive', { onSend, onDraftChange })} />,
     );
     const input = await field();
-    const send = await screen.findByTestId('messages.send');
-    // Nothing to send yet.
-    expect(send.getAttribute('aria-disabled')).toBe('true');
+    // Nothing to send yet: no arrow, and nothing that stands in for one.
+    expect(screen.queryByTestId('messages.send')).toBeNull();
     fireEvent.change(input, { target: { value: 'Fixture ping.' } });
     expect(onDraftChange).toHaveBeenLastCalledWith('Fixture ping.');
-    expect(send.getAttribute('aria-disabled')).not.toBe('true');
-    fireEvent.click(send);
+    fireEvent.click(screen.getByTestId('messages.send'));
     expect(onSend.mock.calls).toEqual([['Fixture ping.']]);
     // The field is cleared, the draft with it, and the newest message is brought into view.
     expect(input.value).toBe('');
@@ -727,8 +729,8 @@ describe('ThreadScreenView', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
     // Spaces alone are nothing to send.
     fireEvent.change(input, { target: { value: '   ' } });
-    expect(send.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(send);
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSend).toHaveBeenCalledTimes(1);
   });
 
@@ -747,21 +749,23 @@ describe('ThreadScreenView', () => {
   it('send waits for a photo that is uploading, and a ready photo or a shared item sends alone', async () => {
     const onSend = vi.fn();
     await drawView(<ThreadScreenView vm={withComposer('threadAttachmentUploading', { onSend })} />);
-    const uploading = await screen.findByTestId('messages.send');
-    expect(uploading.getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading');
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
+    expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading, 40%');
     // Text does not make up for a photo that is not there yet.
     fireEvent.change(await field(), { target: { value: 'With words.' } });
-    expect(uploading.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(uploading);
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    fireEvent.keyDown(await field(), { key: 'Enter' });
     expect(onSend).not.toHaveBeenCalled();
 
     const onRemoveAttachment = vi.fn();
     await drawView(
       <ThreadScreenView vm={withComposer('threadAttachment', { onSend, onRemoveAttachment })} />,
     );
-    const ready = await screen.findByTestId('messages.send');
-    expect(ready.getAttribute('aria-disabled')).not.toBe('true');
+    // It goes by the button of its own card, and there is no second way beside it.
+    const ready = await screen.findByTestId('messages.attachment-send');
+    expect(ready.textContent).toBe('Send attachment');
+    expect(screen.queryByTestId('messages.send')).toBeNull();
     expect(screen.queryByTestId('messages.attachment-status')).toBeNull();
     const remove = screen.getByTestId('messages.attachment-remove');
     expect(remove.getAttribute('aria-label')).toBe('Remove photo');
@@ -772,8 +776,8 @@ describe('ThreadScreenView', () => {
 
     onSend.mockClear();
     await drawView(<ThreadScreenView vm={withComposer('threadSharing', { onSend })} />);
-    const sharing = await screen.findByTestId('messages.send');
-    expect(sharing.getAttribute('aria-disabled')).not.toBe('true');
+    const sharing = await screen.findByTestId('messages.attachment-send');
+    expect(sharing.textContent).toBe('Send');
     // The item that is sent is shown as its card, which opens nothing from here.
     const attached = screen.getByTestId('messages.attachment');
     expect(within(attached).getByText('City Council, Ward 3')).toBeTruthy();
@@ -785,12 +789,19 @@ describe('ThreadScreenView', () => {
     expect(onSend.mock.calls).toEqual([['']]);
   });
 
-  it('a failed upload says so beside the photo, and send waits', async () => {
-    await draw('threadAttachmentFailed');
-    expect((await screen.findByTestId('messages.attachment-status')).textContent).toBe(
-      'Not uploaded. Remove it and choose again.',
+  it('a failed upload says so beside the photo, offers a second try, and send waits', async () => {
+    const onRetryAttachment = vi.fn();
+    await drawView(
+      <ThreadScreenView vm={withComposer('threadAttachmentFailed', { onRetryAttachment })} />,
     );
-    expect(screen.getByTestId('messages.send').getAttribute('aria-disabled')).toBe('true');
+    expect((await screen.findByTestId('messages.attachment-status')).textContent).toBe(
+      'Not uploaded.',
+    );
+    fireEvent.change(await field(), { target: { value: 'With words.' } });
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.queryByTestId('messages.attachment-send')).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.attachment-retry'));
+    expect(onRetryAttachment).toHaveBeenCalledTimes(1);
   });
 
   it('the photo button picks a photo, where photos can be sent', async () => {

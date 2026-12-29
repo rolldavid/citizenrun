@@ -8881,6 +8881,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-id-thread-attachment-words',
+    path: '/dev/screens/messages-id/threadAttachmentWords',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-draft',
+    path: '/dev/screens/messages-id/threadDraft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-draft',
+    path: '/dev/screens/messages-id/threadLongDraft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-many',
+    path: '/dev/screens/messages-id/threadMany',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-attachment-uploading',
     path: '/dev/screens/messages-id/threadAttachmentUploading',
     auth: 'none',
