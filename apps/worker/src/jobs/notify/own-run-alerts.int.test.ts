@@ -1,8 +1,10 @@
 import {
   claimPromptRow,
+  closeFromResults,
   deadlineChangedRow,
   deadlineReminderRow,
   declarations,
+  follows,
   governmentEndsRow,
   newFilingRow,
   newRegistrationRow,
@@ -13,7 +15,9 @@ import type { NotificationRowInput } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDb,
+  insertBundleChange,
   insertCandidacy,
+  insertDataBundle,
   insertDeclaration,
   insertElection,
   insertFilingTrack,
@@ -23,6 +27,7 @@ import {
   insertOffice,
   insertPerson,
   insertPushToken,
+  insertResult,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides } from '@citizenrun/db/testing';
@@ -30,17 +35,19 @@ import { newId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import type { PushMessage } from '../../lib/push.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { notifyEmail } from './email.ts';
+import { notifyEvent } from './event.ts';
 import { notifyPush } from './push.ts';
 
 // An alert about the recipient's own run is sent only while that very run is open, with its privacy
-// as it is when the alert goes out (INV-46): push and email from one set of rows.
+// as it is when the alert goes out (INV-46): push and email from one set of rows. News of an office
+// keeps the privacy of the newest run once none is open (D-1172).
 
 vi.mock('@citizenrun/shared', async (importOriginal) => {
   const real = await importOriginal<typeof Shared>();
@@ -220,7 +227,32 @@ function expectNameless(s: Scene, messages: readonly PushMessage[]): void {
   expect(text).not.toContain(s.office.title);
   expect(text).not.toContain(s.office.slug);
   expect(text).not.toContain('Fixture Candidate');
+  // The push service gets every field: no public id leads back to the office either.
+  expect(text).not.toContain(s.office.id);
+  expect(text).not.toContain(s.election.id);
   expect(messages[0]?.data.url).toBe('/profile');
+}
+
+/** Nameless, and with no word of a run that is no longer open. */
+function expectNamelessAfterRun(s: Scene, messages: readonly PushMessage[]): void {
+  expectNameless(s, messages);
+  expect(messages[0]?.body).toContain('one of your offices');
+}
+
+function expectNamed(s: Scene, messages: readonly PushMessage[]): void {
+  expect(messages).toHaveLength(1);
+  expect(JSON.stringify(messages)).toContain(s.office.title);
+  expect(messages[0]?.data.url).not.toBe('/profile');
+}
+
+async function follow(s: Scene): Promise<void> {
+  await insertFollow(getTestDb(), { followerId: s.user.id, targetId: s.office.id });
+}
+
+async function unfollow(s: Scene): Promise<void> {
+  await getTestDb()
+    .delete(follows)
+    .where(and(eq(follows.followerId, s.user.id), eq(follows.targetId, s.office.id)));
 }
 
 describe.each(OWN)('a push of %s', (_, rowOf) => {
@@ -297,20 +329,172 @@ describe('a push of an own run', () => {
   });
 });
 
-describe('a push to a follower', () => {
-  it('goes on with the name when an earlier run of theirs ended', async () => {
+describe('a filing reminder to a follower', () => {
+  const sent = async (s: Scene) => push(single(await write(s, reminderRow(s, null))));
+
+  it('names the office when they never ran for it', async () => {
     const s = await scene();
-    await insertFollow(getTestDb(), { followerId: s.user.id, targetId: s.office.id });
-    await endRun(s.own.id);
-    const [message] = await push(single(await write(s, reminderRow(s, null))));
-    expect(message?.body).toBe(`Filing for ${TITLE} closes in 14 days.`);
-    expect(message?.data.url).toBe(`/office/${s.office.slug}`);
+    await getTestDb().delete(declarations).where(eq(declarations.id, s.own.id));
+    await follow(s);
+    const messages = await sent(s);
+    expect(messages[0]?.body).toBe(`Filing for ${TITLE} closes in 14 days.`);
+    expect(messages[0]?.data.url).toBe(`/office/${s.office.slug}`);
   });
 
   it('is nameless while they run for the office privately', async () => {
     const s = await scene();
-    await insertFollow(getTestDb(), { followerId: s.user.id, targetId: s.office.id });
-    expectNameless(s, await push(single(await write(s, reminderRow(s, null)))));
+    await follow(s);
+    expectNameless(s, await sent(s));
+  });
+
+  it('stays nameless after a private run ended, also when they stopped following', async () => {
+    const s = await scene();
+    await follow(s);
+    await endRun(s.own.id);
+    const id = await write(s, reminderRow(s, null));
+    const messages = await push(single(id));
+    expectNamelessAfterRun(s, messages);
+    expect(messages[0]?.body).toBe('A filing deadline for one of your offices is in 14 days.');
+
+    const gone = await scene();
+    await follow(gone);
+    const late = await write(gone, reminderRow(gone, null));
+    await endRun(gone.own.id);
+    await unfollow(gone);
+    expectNamelessAfterRun(gone, await push(single(late)));
+  });
+
+  it('says so on the closing day too', async () => {
+    const s = await scene();
+    await follow(s);
+    await endRun(s.own.id);
+    const id = await write(s, reminderRow(s, null));
+    const [message] = await push(single(id), new FakePush(), '2027-03-16T17:00:00.000Z');
+    expect(message?.body).toBe('A filing deadline for one of your offices is today.');
+  });
+});
+
+describe('news of an office after a run for it', () => {
+  const ENDED = { endedAt: WITHDRAWN };
+  const news = async (s: Scene) => push(single(await write(s, newFilingRow(await candidate(s)))));
+
+  it.each<[string, DeclarationOverrides]>([
+    ['was public', { public: true }],
+    ['was private and could be named', { nameInAlerts: true }],
+  ])('names the office when the run %s', async (_, run) => {
+    const s = await scene({ ...run, ...ENDED });
+    await follow(s);
+    expectNamed(s, await news(s));
+  });
+
+  it('follows the open run, whatever the earlier one was', async () => {
+    const s = await scene(ENDED);
+    await follow(s);
+    const next = await newRun(s);
+    expectNamed(s, await news(s));
+    await setRun(next, { isPublic: false });
+    expectNameless(s, await news(s));
+  });
+
+  it('follows the newest run when none is open', async () => {
+    const LATER = { endedAt: new Date('2027-03-02T17:50:00.000Z') };
+    const s = await scene(ENDED);
+    await follow(s);
+    await newRun(s, { public: true, ...LATER });
+    expectNamed(s, await news(s));
+
+    const other = await scene({ public: true, ...ENDED });
+    await follow(other);
+    await newRun(other, LATER);
+    expectNamelessAfterRun(other, await news(other));
+  });
+
+  it("is untouched by another person's private run, and by one for another office", async () => {
+    const s = await scene({ public: true });
+    await getTestDb().delete(declarations).where(eq(declarations.id, s.own.id));
+    await follow(s);
+    await insertDeclaration(getTestDb(), { officeId: s.office.id, ...ENDED });
+    await insertDeclaration(getTestDb(), { userId: s.user.id, ...ENDED });
+    expectNamed(s, await news(s));
+  });
+});
+
+describe('a certified result that ends a run', () => {
+  const ELECTION_DAY = '2026-11-03';
+  const LOADED = new Date('2026-12-09T09:00:00.000Z');
+  const AFTER = '2026-12-09T18:00:00.000Z';
+
+  /** A load certifies the result of the run's election: the run ends, the followers are told. */
+  async function certify(run: DeclarationOverrides) {
+    const db = getTestDb();
+    const s = await scene();
+    await db.delete(declarations).where(eq(declarations.id, s.own.id));
+    await follow(s);
+    const election = await insertElection(db, {
+      officeId: s.office.id,
+      electionDate: ELECTION_DAY,
+    });
+    const own = await insertDeclaration(db, {
+      userId: s.user.id,
+      officeId: s.office.id,
+      electionId: election.id,
+      createdAt: new Date('2026-08-01T12:00:00.000Z'),
+      ...run,
+    });
+    // The state had certified results before, so the new one is news.
+    const known = await insertOffice(db, { jurisdictionId: s.office.jurisdictionId });
+    await insertResult(db, { officeId: known.id, electionDate: '2024-11-05', certified: true });
+    await insertDataBundle(db, { loadedAt: new Date('2026-12-01T09:00:00.000Z') });
+    const bundle = await insertDataBundle(db, { loadedAt: LOADED });
+    const result = await insertResult(db, {
+      officeId: s.office.id,
+      electionId: election.id,
+      electionDate: ELECTION_DAY,
+      kind: 'general',
+      certified: true,
+      sourceUrl: 'https://results.example.test/fixture',
+    });
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          values (${bundle.id}::uuid, 'results', 1, ${result.id}::uuid, ${result.sourceKey}, '{}'::jsonb)`,
+    );
+    await insertBundleChange(db, {
+      bundleId: bundle.id,
+      tableName: 'results',
+      rowKey: { id: result.id },
+      op: 'insert',
+      before: null,
+    });
+    await closeFromResults(db, bundle.id, { now: LOADED, today: '2026-12-09' });
+    const [closed] = await db
+      .select({ endedAt: declarations.endedAt })
+      .from(declarations)
+      .where(eq(declarations.id, own.id));
+    expect(closed?.endedAt).toEqual(LOADED);
+    await runJob(
+      notifyEvent,
+      { event: 'office_news', bundleId: bundle.id },
+      { clock: new FakeClock(AFTER) },
+    );
+    const [row] = await db
+      .select({ id: notifications.id, type: notifications.type })
+      .from(notifications)
+      .where(eq(notifications.userId, s.user.id));
+    expect(row?.type).toBe('result_certified');
+    return { s, id: row?.id ?? '' };
+  }
+
+  it('is held back from the lock screen after a private run, and stays in Activity', async () => {
+    const { s, id } = await certify({});
+    expect(await push(single(id), new FakePush(), AFTER)).toEqual([]);
+    expect(await isUnsent(id)).toBe(true);
+    await unfollow(s);
+    expect(await push(single(id), new FakePush(), AFTER)).toEqual([]);
+  });
+
+  it('is told by name after a public run', async () => {
+    const { s, id } = await certify({ public: true });
+    expectNamed(s, await push(single(id), new FakePush(), AFTER));
   });
 });
 
@@ -333,10 +517,33 @@ describe.each(NEWS)('a push of %s', (_, rowOf) => {
 
   it('still goes to someone who follows the office', async () => {
     const s = await scene();
-    await insertFollow(getTestDb(), { followerId: s.user.id, targetId: s.office.id });
+    await follow(s);
     const id = await write(s, await rowOf(s));
     await endRun(s.own.id);
-    expect(await push(single(id))).toHaveLength(1);
+    // The run was private: the news comes without the office's name.
+    expectNamelessAfterRun(s, await push(single(id)));
+
+    const open = await scene({ public: true });
+    await follow(open);
+    const other = await write(open, await rowOf(open));
+    await endRun(open.own.id);
+    expectNamed(open, await push(single(other)));
+  });
+
+  it('names the office for a follower who never ran for it', async () => {
+    const s = await scene();
+    await getTestDb().delete(declarations).where(eq(declarations.id, s.own.id));
+    await follow(s);
+    expectNamed(s, await push(single(await write(s, await rowOf(s)))));
+  });
+
+  it('goes to nobody who withdrew and stopped following', async () => {
+    const s = await scene();
+    await follow(s);
+    const id = await write(s, await rowOf(s));
+    await endRun(s.own.id);
+    await unfollow(s);
+    expect(await push(single(id))).toEqual([]);
   });
 
   it('goes to a runner whose run began after an earlier one ended', async () => {

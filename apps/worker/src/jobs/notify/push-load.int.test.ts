@@ -149,6 +149,7 @@ describe('loadPushRows', () => {
       {
         type: 'government_ends',
         id: row.id,
+        runId: declaration.id,
         endsOn: '2027-12-31',
         office: {
           id: target.id,
@@ -214,6 +215,7 @@ describe('loadPushRows', () => {
       expect(facts).toEqual({
         type: 'deadline_changed',
         id: stored[3]?.id,
+        runId: own.id,
         office: { id: third.id, slug: third.slug, title: third.title, timezone: 'America/Denver' },
         generic: false,
       });
@@ -247,7 +249,7 @@ describe('loadPushRows', () => {
     expect(await read(follower.id)).toEqual({ generic: false, declared: false });
   });
 
-  it('a public declaration is never generic and an ended one is not counted', async () => {
+  it('a public declaration is never generic and an ended private one still is (D-1172)', async () => {
     const db = getTestDb();
     const target = await office();
     const open = await insertUser(db);
@@ -266,7 +268,7 @@ describe('loadPushRows', () => {
     });
     for (const [userId, expected] of [
       [open.id, { generic: false, declared: true }],
-      [ended.id, { generic: false, declared: false }],
+      [ended.id, { generic: true, declared: false }],
     ] as const) {
       const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log, NOW);
       expect(

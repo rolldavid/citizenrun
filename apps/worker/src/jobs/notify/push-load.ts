@@ -1,11 +1,15 @@
 import {
   alertMoneyKey,
   alertVoteKey,
+  currentDeadline,
   governmentEndSourceSql,
+  loadReminderElections,
   personTakenDown,
   readAlertMoney,
   readAlertVotes,
   readStandingNews,
+  reminderClosed,
+  secondsUntilClosed,
   targetSchemaFor,
 } from '@citizenrun/db';
 import type { AlertSwitches, AlertVote, Db, StandingNews } from '@citizenrun/db';
@@ -18,6 +22,7 @@ import {
 } from '@citizenrun/shared';
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { PUSH_DELIVERY } from '../../lib/push-text/delivery.ts';
 import type {
   PushNewsSummary,
   NoticeSubjectType,
@@ -25,7 +30,6 @@ import type {
   PushRow,
   PushedNotice,
 } from '../../lib/push-text/render.ts';
-import { currentDeadline, loadReminderElections, reminderClosed } from './reminder-deadline.ts';
 
 /** One stored notification row as J-notify.push reads it. */
 export type StoredNotification = {
@@ -70,7 +74,7 @@ type Parsed =
     }
   | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string; runId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
-  | { type: 'claim_prompt'; id: string; officeId: string; personId: string; candidacyId: string }
+  | { type: 'claim_prompt'; id: string; officeId: string; personId: string }
   | { type: 'new_registration'; id: string; officeId: string; personId: string }
   | {
       type: 'new_vote';
@@ -279,7 +283,6 @@ function parseRow(row: StoredNotification): Parsed | null {
             id: row.id,
             officeId: target.data.office_id,
             personId: target.data.id,
-            candidacyId: target.data.candidacy_id,
           }
         : null;
     }
@@ -468,7 +471,7 @@ async function loadSuspendedReason(db: Db, recipientId: string): Promise<Suspend
   return reason.success ? reason.data : null;
 }
 
-// The recipient's runs for the offices, open and ended; index declarations_user.
+// The recipient's runs for the offices, open and ended, the newest first; index declarations_user.
 async function loadRuns(db: Db, recipientId: string, officeIds: readonly string[]): Promise<Run[]> {
   if (officeIds.length === 0) {
     return [];
@@ -477,7 +480,8 @@ async function loadRuns(db: Db, recipientId: string, officeIds: readonly string[
     sql`select id, office_id as "officeId", ended_at is null as open, is_public as "isPublic",
                name_in_alerts as "nameInAlerts", ballot_line as "ballotLine"
         from declarations
-        where user_id = ${recipientId}::uuid and office_id = any(${sql.param(officeIds)}::uuid[])`,
+        where user_id = ${recipientId}::uuid and office_id = any(${sql.param(officeIds)}::uuid[])
+        order by created_at desc, id desc`,
     'objects',
   );
 }
@@ -542,7 +546,8 @@ async function loadLapsed(
  * suspension notice while the support address is not known is left out with `notify.push.skipped`
  * `no_support_email`: its sentence names that address. A row about the recipient's own run is left
  * out with `declaration_ended` unless that very run is open, and takes its privacy as it is now
- * (INV-46); a reminder whose deadline closed at the office is left out with `deadline_passed`.
+ * (INV-46); any other row takes that of the open run, else of the newest ended one (D-1172). A
+ * reminder whose deadline closed at the office is left out with `deadline_passed`.
  */
 export async function loadPushRows(
   db: Db,
@@ -611,6 +616,7 @@ export async function loadPushRows(
   ]);
   // At most one run for an office is open (declarations_one_open).
   const openRuns = new Map(runs.filter((run) => run.open).map((run) => [run.officeId, run]));
+  const newestRuns = new Map([...runs].reverse().map((run) => [run.officeId, run]));
   const supportEmail = supportAddress();
   const out: PushRow[] = [];
   for (const row of parsed) {
@@ -688,7 +694,10 @@ export async function loadPushRows(
       log.info('notify.push.skipped', { reason: 'declaration_ended' });
       continue;
     }
-    const generic = usesGenericAlert(declaration);
+    // With no run open the newest ended one still decides: its privacy outlasts it (D-1172).
+    const ruling = declaration ?? newestRuns.get(row.officeId) ?? null;
+    const generic = usesGenericAlert(ruling);
+    const declared = declaration !== null;
     switch (row.type) {
       case 'public_declaration': {
         const actorHandle = handles.get(row.actorId);
@@ -699,6 +708,7 @@ export async function loadPushRows(
             actorId: row.actorId,
             actorHandle,
             office,
+            declared,
             generic,
           });
         }
@@ -719,15 +729,22 @@ export async function loadPushRows(
           type: row.type,
           id: row.id,
           electionId: row.electionId,
+          runId: ruling?.id ?? null,
           closesOn: deadline.closesOn,
+          secondsLeft: secondsUntilClosed(
+            deadline,
+            office.timezone,
+            now,
+            PUSH_DELIVERY.deadline_reminder.ttl,
+          ),
           office,
-          declared: declaration !== null,
+          declared,
           generic,
         });
         break;
       }
       case 'deadline_changed':
-        out.push({ type: row.type, id: row.id, office, generic });
+        out.push({ type: row.type, id: row.id, runId: row.runId, office, generic });
         break;
       case 'government_ends': {
         // Missing when no source states the day any more.
@@ -736,13 +753,20 @@ export async function loadPushRows(
           log.info('notify.push.skipped', { reason: 'end_day_unknown' });
           break;
         }
-        out.push({ type: row.type, id: row.id, endsOn, office, generic });
+        out.push({ type: row.type, id: row.id, runId: row.runId, endsOn, office, generic });
         break;
       }
       case 'new_filing': {
         const person = people.get(row.personId);
         if (person !== undefined) {
-          out.push({ type: row.type, id: row.id, office, personSlug: person.slug, generic });
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personSlug: person.slug,
+            declared,
+            generic,
+          });
         }
         break;
       }
@@ -752,7 +776,6 @@ export async function loadPushRows(
           out.push({
             type: row.type,
             id: row.id,
-            candidacyId: row.candidacyId,
             office,
             personSlug: person.slug,
             generic,
@@ -769,6 +792,7 @@ export async function loadPushRows(
             office,
             personSlug: person.slug,
             personName: person.name,
+            declared,
             generic,
           });
         }

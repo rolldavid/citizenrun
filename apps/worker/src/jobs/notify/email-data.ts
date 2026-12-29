@@ -2,7 +2,9 @@ import {
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
   GovernmentEndsTargetSchema,
+  currentDeadline,
   governmentEndSourceSql,
+  loadReminderElections,
   targetSchemaFor,
   declarations,
   jurisdictions,
@@ -10,12 +12,10 @@ import {
   offices,
   users,
 } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Confidence, Db } from '@citizenrun/db';
 import { SuspendedReasonSchema, localDateTimeIn } from '@citizenrun/shared';
 import type { AccountNoticeKind, SuspendedReason } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
-import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
-import type { Confidence } from './reminder-deadline.ts';
 
 /** What a deadline email reads from current rows when it is sent */
 export type DeadlineEmailFacts = {
