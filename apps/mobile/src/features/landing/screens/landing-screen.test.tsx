@@ -1,0 +1,75 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders, setViewport } from '@/test/render';
+
+import type { LandingViewModel } from '../view-models/landing.types';
+
+import { LandingScreenView } from './landing-screen';
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+const VM: LandingViewModel = {
+  steps: ['explore', 'offices', 'campaigns', 'chats', 'activity'],
+  hasDiscussions: true,
+  signInHref: '/sign-in',
+  signUpHref: '/welcome',
+  onExplore: () => undefined,
+  onZip: () => true,
+};
+
+describe('the landing in words', () => {
+  it.each([360, 430, 820, 1440])('says every step as a heading at %i', (width) => {
+    setViewport(width, 900);
+    renderWithProviders(<LandingScreenView vm={VM} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('See who represents you.');
+    expect(screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)).toEqual([
+      'Find the seat.',
+      'See who holds it, and who’s running.',
+      'Follow it in Campaigns.',
+      'Talk it over in Chats.',
+      'Know when something changes.',
+      'Find your offices.',
+    ]);
+  });
+
+  it('says nothing of discussions while they are closed', () => {
+    renderWithProviders(<LandingScreenView vm={{ ...VM, hasDiscussions: false }} />);
+    expect(screen.queryByText(/community discussion/)).toBeNull();
+    expect(screen.getByText('Message a neighbor or start a group.')).toBeTruthy();
+  });
+
+  it('opens Explore from the bar, the hero and the end', () => {
+    const onExplore = vi.fn();
+    renderWithProviders(<LandingScreenView vm={{ ...VM, onExplore }} />);
+    for (const id of ['landing.nav-explore', 'landing.explore', 'landing.close-explore']) {
+      fireEvent.click(screen.getByTestId(id));
+    }
+    expect(onExplore).toHaveBeenCalledTimes(3);
+  });
+
+  it('says when a text is not a ZIP code', () => {
+    const onZip = vi.fn(() => false);
+    renderWithProviders(<LandingScreenView vm={{ ...VM, onZip }} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '12' } });
+    fireEvent.click(screen.getByText('Show offices'));
+    expect(onZip).toHaveBeenCalledWith('12');
+    expect(screen.getByText('Enter a five-digit ZIP code.')).toBeTruthy();
+  });
+});

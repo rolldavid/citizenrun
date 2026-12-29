@@ -25,6 +25,7 @@ import { messages } from './en/messages.ts';
 import { nudges } from './en/nudges.ts';
 import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
+import { landing } from './en/landing.ts';
 import { method } from './en/method.ts';
 import { common as serverCommon } from './en/server/common.ts';
 import { messages as serverMessages } from './en/server/messages.ts';
@@ -57,6 +58,7 @@ export const RESOURCES = {
     desks,
     feed,
     explore,
+    landing,
     cards: joinWords(cards, onDemand.cards),
     share: joinWords(share, onDemand.share),
     calendar,
@@ -89,6 +91,7 @@ export const NAMESPACES = [
   'desks',
   'feed',
   'explore',
+  'landing',
   'cards',
   'share',
   'calendar',
