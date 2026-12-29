@@ -174,7 +174,7 @@ describe('GET /v1/me/export/download', () => {
     { left: 10_900, seconds: 10 },
     { left: 1_000, seconds: 1 },
   ]) {
-    it(`a file with ${left} ms left gives a link of ${seconds} seconds`, async () => {
+    it(`a file with ${String(left)} ms left gives a link of ${String(seconds)} seconds`, async () => {
       const { user, auth } = await member();
       const row = await readyExport(user.id, fileBytes('end'), ago(HOUR_MS));
       const fileEnds = new Date(now().getTime() + left);
@@ -191,7 +191,7 @@ describe('GET /v1/me/export/download', () => {
   }
 
   for (const left of [900, 0, -1_000]) {
-    it(`a file with ${left} ms left gives no link`, async () => {
+    it(`a file with ${String(left)} ms left gives no link`, async () => {
       const { user, auth } = await member();
       const row = await readyExport(user.id, fileBytes('over'), ago(HOUR_MS));
       await endFileAt(row.id, new Date(now().getTime() + left));
