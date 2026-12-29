@@ -127,7 +127,7 @@ export function TopicChip({
           {...(filterRef === undefined ? {} : { ref: filterRef })}
           {...(onFilterFocus === undefined ? {} : { onFocusChange: onFilterFocus })}
         >
-          <View style={[FACE, { paddingRight: heart === null ? space.x3 : space.x1 }]}>
+          <View style={[FACE, { paddingRight: heart === null ? space.x3 : fills ? 0 : space.x1 }]}>
             {topic.issueId === null ? (
               <View style={fills ? GLYPH : GLYPH_IN_ROW}>
                 <Icon name={selected ? 'check' : 'layers'} size="medium" tone={tone} />

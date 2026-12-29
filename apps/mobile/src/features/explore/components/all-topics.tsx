@@ -63,7 +63,8 @@ export function AllTopics({
   const { t } = useExploreT();
   const { freeHeight, mainWidth, gutter } = useBreakpoint();
   const inSheet = useKeptForm(open);
-  const width = Math.min(size.exploreResults.three, mainWidth - 2 * gutter);
+  // From the button's edge at the gutter nearly to the other end of the page.
+  const width = Math.min(size.topicsPanel, mainWidth - gutter - space.x2);
   // Two and not three on a wider screen: a full name stands on one line there.
   const cell: ViewStyle = { width: inSheet ? '100%' : '50%', padding: space.x1 };
   const title = t('explore:topics.open');

@@ -637,6 +637,7 @@ export const size = {
   // Explore's search field in its control row, and the map over the grid at medium.
   explore: { fieldMin: 200, fieldMax: 320, mapHeight: 400 },
   filterPanel: 360, // the Filters popover
+  topicsPanel: 744, // every topic of Explore in two columns, each name on one line
   mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
   threadMax: 720, // a thread's column inside the messages pane
