@@ -6,6 +6,7 @@ import type {
   IssueId,
   OfficeListQuery,
   OfficeSummary,
+  UserIssue,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -13,6 +14,7 @@ import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
+import { issuePicks } from '../me/change-issues.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
 import { NO_HOME } from './home-districts.ts';
 import type { HomeDistricts } from './home-districts.ts';
@@ -25,7 +27,13 @@ import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
 import type { PostStreamCursor, PostStreamPhase } from './post-stream.ts';
 import { openingOrStandIn, STAND_IN_LIMIT } from './stand-in.ts';
-import { checkWindowCursor, openingWindow, windowedRows } from './opening-window.ts';
+import {
+  likesDigest,
+  openingWindow,
+  REVISION_CHARS,
+  windowedRows,
+  windowOf,
+} from './opening-window.ts';
 import { nextVisitorCursor, openVisitorPage } from './visitor-page.ts';
 
 // L-explore-mix for E-EXP-03: the office, candidate and post streams of each phase, interleaved in
@@ -59,6 +67,7 @@ const FALLBACK_ORDER: readonly ExploreStreamKind[] = ['office', 'candidate', 'po
 // The day the candidate stream's "election on or after today" is read in (02 section 5.4).
 const TODAY_ZONE = 'Pacific/Pago_Pago';
 
+const NO_PICKS: readonly UserIssue[] = [];
 const ExploreCursorObjectSchema = z.object({
   v: z.literal(1),
   ph: z.enum(PHASES),
@@ -81,6 +90,8 @@ const ExploreCursorObjectSchema = z.object({
   p: z.object({ k: z.number(), id: z.uuid() }).nullable(),
   pEnd: z.boolean(),
 });
+  // The digest of the likes the list is ordered by, in a list of every issue (`likesDigest`).
+  l: z.string().length(REVISION_CHARS).optional(),
 
 export type ExploreCursor = z.infer<typeof ExploreCursorObjectSchema>;
 
@@ -266,7 +277,15 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
 
   // The phases and where this page starts.
   const phases = explorePhases({ scope, hasDistricts: homeState !== null });
-  const start = startOf(input.cursor, phases);
+  let start = startOf(input.cursor, phases);
+  // Every phase is ordered by the likes: once they change, the list goes on only from its start.
+  const picks =
+    viewerId !== null && input.allIssues ? await issuePicks(deps.db, viewerId) : NO_PICKS;
+  const likes =
+    viewerId !== null && input.allIssues ? likesDigest(deps, viewerId, picks) : undefined;
+  if (likes !== undefined && !hasReadNothing(start) && start.l !== likes) {
+    throw new ApiError('invalid_cursor');
+  }
 
   const several = phases.length > 1;
   // Nothing chosen and no place: the offices begin with the opening order (L-office-list) and the
@@ -314,7 +333,7 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
   const todayPagoPago = localDateTimeIn(TODAY_ZONE, now).date;
 
   const [firstPhase] = phases;
-  const window =
+  const current =
     input.allIssues && firstPhase !== undefined && start.ph === firstPhase
       ? await openingWindow(deps, {
           viewerId,
@@ -324,7 +343,11 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
           todayPagoPago,
         })
       : null;
-  checkWindowCursor(start.o, window);
+  const under = windowOf(start.o, current, viewerId === null);
+  if (under === 'again') {
+    start = beginning(start.ph);
+  }
+  const window = under === 'again' ? current : under;
 
   // Fill limit + 1 slots; the extra one says whether a next page exists.
   const target = limit + 1;
@@ -342,6 +365,7 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
   while (filled.length < target) {
     const phase = phases[phaseAt];
     if (phase === undefined) {
+          picks,
       break;
     }
     let buffer: OfficeListRow[] = [];
@@ -546,6 +570,7 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
       ),
     ),
     loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx }),
+          ...(likes === undefined ? {} : { l: likes }),
   ]);
   const summaries = new Map<string, OfficeSummary>(parts.flatMap((part) => [...part]));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));

@@ -12,7 +12,6 @@ import type { UserIssue } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
 import type { Deps } from '../../deps.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
-import { issuePicks } from '../me/change-issues.ts';
 import type { OfficeListRow } from './list-offices.ts';
 import type { OfficeListCursor } from './office-list-cursor.ts';
 
@@ -27,7 +26,7 @@ export const WINDOW_PLACES = 48;
 /** The offices of an issue read beyond its turns. */
 const SPARE_PLACES = 12;
 /** The characters of the digest a cursor carries. */
-const REVISION_CHARS = 16;
+export const REVISION_CHARS = 16;
 
 /** The first offices, and a digest that changes with them and with the likes they were chosen by. */
 export type OpeningWindow = { ids: string[]; revision: string };
@@ -89,6 +88,8 @@ export async function openingWindow(
   deps: Deps,
   input: {
     viewerId: string | null;
+    /** What the viewer likes. */
+    picks: readonly UserIssue[];
     home: ZipHome | null;
     phase: 'mine' | 'state' | 'nation';
     /** The state of the `state` phase. */
@@ -96,8 +97,7 @@ export async function openingWindow(
     todayPagoPago: string;
   },
 ): Promise<OpeningWindow> {
-  const { viewerId, home, phase, state, todayPagoPago } = input;
-  const picks = viewerId === null ? [] : await issuePicks(deps.db, viewerId);
+  const { viewerId, picks, home, phase, state, todayPagoPago } = input;
   // The starred issues take the first turns.
   const issueIds = [...picks]
     .sort((a, b) => Number(b.starred) - Number(a.starred))
@@ -181,14 +181,33 @@ function revisionOf(
   return keyedHash(deps.keyRing, { kind: 'order', text }).slice(0, REVISION_CHARS);
 }
 
-/** Refuses a cursor that was made with another window, or with none, so the reader begins again. */
-export function checkWindowCursor(
+/**
+ * A digest of what a person likes, for the cursors of a list that is ordered by it. Keyed like the
+ * window's.
+ */
+export function likesDigest(deps: Deps, viewerId: string, picks: readonly UserIssue[]): string {
+  const text = JSON.stringify([2, viewerId, picks.map((pick) => [pick.issueId, pick.starred])]);
+  return keyedHash(deps.keyRing, { kind: 'order', text }).slice(0, REVISION_CHARS);
+}
+
+/**
+ * The window the offices of `cursor` go on under. A cursor made with another window, or with none, is
+ * refused, so the reader begins again. For a visitor only a scoring run changes the window, and their list
+ * never fails for it: within the first offices it starts again (`'again'`); after them it goes on, and
+ * nothing is left out of it any more, so an office that is among the first ones only now still comes.
+ */
+export function windowOf(
   cursor: OfficeListCursor | null,
   window: OpeningWindow | null,
-): void {
-  if (cursor !== null && cursor.b?.r !== window?.revision) {
+  isVisitor: boolean,
+): OpeningWindow | 'again' | null {
+  if (cursor === null || cursor.b?.r === window?.revision) {
+    return window;
+  }
+  if (!isVisitor || cursor.b === undefined || window === null) {
     throw new ApiError('invalid_cursor');
   }
+  return cursor.b.n === 'past' ? { ids: [], revision: cursor.b.r } : 'again';
 }
 
 /**

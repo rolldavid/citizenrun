@@ -108,7 +108,7 @@ const idsOf = (page: ExploreItemPage): string[] =>
 
 async function everyPage(auth: TestAuth | null, query: Query = {}): Promise<string[]> {
   const ids: string[] = [];
-  let cursor: string | null = null;
+  let cursor: string | null = query.cursor ?? null;
   do {
     const page: ExploreItemPage = await read(
       await explore(auth, { ...query, ...(cursor === null ? {} : { cursor }) }),
@@ -216,6 +216,85 @@ describe('GET /v1/explore?allIssues=true', () => {
     const cursor = (await read(await explore(auth, { limit: '10' }))).nextCursor ?? '';
     await testApp.deps.db.execute(
       sql`update offices set rank_base = 0.99, completeness = 'complete' where id = ${world.at(-1)?.id}::uuid`,
+  it('refuses a changed set of likes in every phase, so no office is lost on the way', async () => {
+    const { db } = testApp.deps;
+    await db.execute(sql`insert into state_rules (state) values ('ZX') on conflict do nothing`);
+    const jurisdiction = await insertJurisdiction(db, { state: 'ZX' });
+    const seat = async (districtId: string, n: number) => {
+      const { id } = await insertOffice(db, {
+        districtId,
+        state: 'ZX',
+        rankBase: (0.8 - n * 0.01).toFixed(3),
+        scale: '0.5',
+        pivot: '1',
+        termFactor: '1',
+        ease: '50',
+      });
+      await setOfficeIssues(db, id, [{ issueId: ISSUES[n % 2] ?? 'schools', relevance: 3 }]);
+      return id;
+    };
+    const home = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+    const mine = await Promise.all([0, 1, 2].map((n) => seat(home.id, n)));
+    const elsewhere = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+    const near: string[] = [];
+    for (let n = 0; n < 60; n += 1) near.push(await seat(elsewhere.id, n));
+    const { userId, auth } = await person(['schools'], [home.id]);
+    // One cursor that ends in each phase.
+    const cursorAfter = async (limits: readonly string[]): Promise<string> => {
+      let cursor: string | null = null;
+      for (const limit of limits) {
+        const page: ExploreItemPage = await read(
+          await explore(auth, { limit, ...(cursor === null ? {} : { cursor }) }),
+        );
+        cursor = page.nextCursor;
+      }
+      return cursor ?? '';
+    };
+    const cursors = {
+      mine: await cursorAfter(['2']),
+      state: await cursorAfter(['20', '20']),
+      nation: await cursorAfter(['48', '48']),
+    };
+    for (const [phase, cursor] of Object.entries(cursors)) {
+      const text = Buffer.from(cursor, 'base64url').toString('utf8');
+      expect(JSON.parse(text), phase).toMatchObject({ ph: phase });
+      await read(await explore(auth, { cursor }));
+    }
+    await setUserIssues(db, userId, [{ issueId: 'transit', starred: false }]);
+    for (const cursor of Object.values(cursors)) {
+      await expectError(await explore(auth, { cursor }), 'invalid_cursor');
+    }
+    // Begun again, the list holds every one of them.
+    const ids = new Set(await everyPage(auth, { limit: '20' }));
+    expect([...mine, ...near].filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it("a visitor's list goes on after a scoring run, and loses no office", async () => {
+    for (const limits of [['10'], ['24', '24', '24']]) {
+      let cursor: string | null = null;
+      const seen = new Set<string>();
+      for (const limit of limits) {
+        const page: ExploreItemPage = await read(
+          await explore(null, { limit, ...(cursor === null ? {} : { cursor }) }),
+        );
+        for (const id of idsOf(page)) seen.add(id);
+        cursor = page.nextCursor;
+      }
+      await testApp.deps.db.execute(
+        sql`update offices set rank_base = ${limits.length === 1 ? 0.99 : 0.98}, completeness = 'complete'
+            where id = ${world.at(-limits.length)?.id}::uuid`,
+      );
+      await refreshOfficeOpeningOrder(testApp.deps.db, TODAY);
+      const next = await read(await explore(null, { cursor: cursor ?? '', limit: '24' }));
+      expect(next.items).toHaveLength(24);
+      const rest = await everyPage(null, { cursor: next.nextCursor ?? '' });
+      for (const id of [...idsOf(next), ...rest]) seen.add(id);
+      // Inside the first offices the list begins again and brings every one; after them it goes on.
+      if (limits.length === 1) expect(seen.size).toBe(OFFICES);
+      else expect(seen.size).toBeGreaterThanOrEqual(OFFICES - 1);
+    }
+  });
+
     );
     await refreshOfficeOpeningOrder(testApp.deps.db, TODAY);
     await expectError(await explore(auth, { cursor }), 'invalid_cursor');

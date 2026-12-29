@@ -3,7 +3,7 @@ import { ApiError } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { OfficeListRow } from './list-offices.ts';
 import type { OfficeListCursor } from './office-list-cursor.ts';
-import { blendOffices, checkWindowCursor, windowedRows } from './opening-window.ts';
+import { blendOffices, windowOf, windowedRows } from './opening-window.ts';
 
 // The first offices of Explore with no issue filter: the repeating four, and the pages through them.
 
@@ -132,28 +132,38 @@ describe('windowedRows', () => {
   );
 });
 
-describe('checkWindowCursor', () => {
+describe('windowOf', () => {
   const window = { ids: [uuid(1)], revision: '0123456789abcdef' };
-  const cursor = (r?: string): OfficeListCursor => ({
+  const OTHER = 'fedcba9876543210';
+  const cursor = (r?: string, n: number | 'past' = 1): OfficeListCursor => ({
     ...row(1).resume,
-    ...(r === undefined ? {} : { b: { n: 1, r } }),
+    ...(r === undefined ? {} : { b: { n, r } }),
   });
 
   it('takes a cursor of the same window, and none', () => {
-    checkWindowCursor(null, window);
-    checkWindowCursor(cursor(window.revision), window);
-    checkWindowCursor(cursor(), null);
+    for (const isVisitor of [false, true]) {
+      expect(windowOf(null, window, isVisitor)).toBe(window);
+      expect(windowOf(cursor(window.revision), window, isVisitor)).toBe(window);
+      expect(windowOf(cursor(), null, isVisitor)).toBeNull();
+    }
   });
 
   it('refuses one of another window, one made with none, and one where none belongs', () => {
-    expect(() => {
-      checkWindowCursor(cursor('fedcba9876543210'), window);
-    }).toThrow(ApiError);
-    expect(() => {
-      checkWindowCursor(cursor(), window);
-    }).toThrow(ApiError);
-    expect(() => {
-      checkWindowCursor(cursor(window.revision), null);
-    }).toThrow(ApiError);
+    const refused = [
+      [cursor(OTHER), window, false],
+      [cursor(OTHER, 'past'), window, false],
+      [cursor(), window, false],
+      [cursor(), window, true],
+      [cursor(window.revision), null, false],
+      [cursor(window.revision), null, true],
+    ] as const;
+    for (const [at, under, isVisitor] of refused) {
+      expect(() => windowOf(at, under, isVisitor)).toThrow(ApiError);
+    }
+  });
+
+  it('lets a visitor go on past another window with nothing left out, and begin again inside it', () => {
+    expect(windowOf(cursor(OTHER), window, true)).toBe('again');
+    expect(windowOf(cursor(OTHER, 'past'), window, true)).toEqual({ ids: [], revision: OTHER });
   });
 });
