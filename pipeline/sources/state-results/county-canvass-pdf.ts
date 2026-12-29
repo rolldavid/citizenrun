@@ -209,6 +209,8 @@ const SOV_FIRST_COL_HEADER_RE =
 // "Precinct", so PDF table headers match Precinct/Jurisdiction/Ward/Polling Place only.
 const SOV_PDF_PRECINCT_HEADER_RE =
   /^(?:Precinct(?:\s+Name)?|Jurisdiction|Township\s*\/\s*City|City\s*\/\s*Township|Ward\s*\/\s*Precinct|Polling\s+Place)$/iu;
+const SOV_TOTAL_ROW_LABEL_RE =
+  /^(?:Total(?:\s+Votes)?|Totals?|County\s+Total|Grand\s+Total|District\s+Total|Jurisdiction\s+Total|Cumulative(?:\s+Total)?|All\s+Precincts(?:\s+Total)?):?$/iu;
 const SOV_COUNT_OR_PCT_CELL_RE =
   /^(?:\d{1,3}(?:,\d{3})*|\d+|\d{1,3}(?:\.\d+)?%|-|—|\*{3,}|N\/A)$/iu;
 const SOV_PAGE_FURNITURE_RE =
@@ -287,8 +289,6 @@ function mergeAdjacentRowGlyphs(
   }
   return cells;
 }
-
-function groupHorizontalLinesPlain(items: readonly PdfGlyph[]): readonly string[] {
 
 function joinRowGlyphs(items: readonly PdfGlyph[]): string {
   const sorted = [...items].sort((a, b) => a.x - b.x);
@@ -451,7 +451,7 @@ function formatGlyphRowsWithSovColumns(
   return out;
 }
 
-function groupColumnLines(items: readonly PdfGlyph[]): readonly string[] {
+function groupHorizontalLinesPlain(items: readonly PdfGlyph[]): readonly string[] {
   const rows: { y: number; items: PdfGlyph[] }[] = [];
   for (const item of [...items].sort((a, b) => b.y - a.y || a.x - b.x)) {
     if (item.rotated) continue;
@@ -462,17 +462,8 @@ function groupColumnLines(items: readonly PdfGlyph[]): readonly string[] {
       existing.items.push(item);
     }
   }
-  return rows
-    .sort((a, b) => b.y - a.y)
-    .map((row) =>
-      [...row.items]
-        .sort((a, b) => a.x - b.x)
-        .map((item) => item.text)
-        .join(' ')
-        .replace(/\s+/gu, ' ')
-        .trim(),
-    )
-    .filter((line) => line !== '');
+  const ordered = rows.sort((a, b) => b.y - a.y);
+  return formatGlyphRowsWithSovColumns(ordered);
 }
 
 type NumericColSpan = {

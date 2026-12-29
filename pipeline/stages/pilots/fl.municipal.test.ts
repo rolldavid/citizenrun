@@ -201,8 +201,8 @@ describe('Florida municipal family', () => {
           ['orlando-mayor', 'mayor', '^Orlando city$'],
           ['orlando-commission', 'city-council', '^Orlando city$'],
           ['st-petersburg-mayor', 'mayor', '^St\\. Petersburg city$'],
-          ['municipal-mayor', 'mayor', null],
           ['st-petersburg-council', 'city-council', '^St\\. Petersburg city$'],
+          ['municipal-mayor', 'mayor', null],
         ],
       ],
     ]);
@@ -226,8 +226,8 @@ describe('Florida municipal family', () => {
       ['orlando-mayor', 4, null],
       ['orlando-commission', 4, null],
       ['st-petersburg-mayor', 4, 2],
-      ['municipal-mayor', null, null],
       ['st-petersburg-council', 4, 2],
+      ['municipal-mayor', null, null],
     ]);
     // Pay is each city's (set by its charter or ordinance); partisanship is not stated by a source
     // read. The powers the statute pass quotes are asserted in its own block below.

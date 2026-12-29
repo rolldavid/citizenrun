@@ -79366,7 +79366,6 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-
 - id: nv-dcnr-conservation-reports
   kind: crawl_host
   name: 'Nevada Conservation Districts Annual Reports'

@@ -910,7 +910,7 @@ describe('inventoryOffices', () => {
     expect(officerTitleClass('Fixture Town Receiver of Taxes', 'Fixture Town')).toBe('collector');
     expect(officerTitleClass('Fixture City Auditor', 'Fixture City')).toBe('auditor');
     expect(officerTitleClass('Fixture City City Attorney', 'Fixture City')).toBe('attorney');
-    expect(officerTitleClass('Fixture Town Clerk-Treasurer', 'Fixture Town')).toBeNull();
+    expect(officerTitleClass('Fixture Town Clerk-Treasurer', 'Fixture Town')).toBe('combined');
 
     const clerkRow = row(CITY.key, 'city-officer', null, 'Fixture City Clerk', {
       key: `ZZ|${CITY.key}|city-officer|all|clerk`,
