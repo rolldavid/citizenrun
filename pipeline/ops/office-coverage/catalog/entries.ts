@@ -2254,6 +2254,27 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['funding'],
     note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, a status says off or not known, and the page of the election or the state’s site is its source.',
   }),
+  entry('funding.campaign-totals', 'derived', ['CampaignTotals#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What a campaign spent, held and owed in a period as its own summary says, and the share of its named gifts from the own state and district; null is not known and a zero was reported.',
+  }),
+  entry('funding.race-campaigns', 'derived', ['RaceCampaigns#**'], {
+    ...MONEY,
+    upstream: ['money:periods', 'money:coverage'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Everyone in the race in the order of the candidate list, each with the own campaign’s money in the period of the election and the last day it covers; a person nobody filed for says so.',
+  }),
+  entry('funding.seat-campaigns', 'derived', ['SeatCampaigns#**'], {
+    ...MONEY,
+    upstream: ['money:seat-cycles'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'The winner and the runner-up of the last races of the seat; the votes are the listed result’s, and only of a day with one contest for one seat.',
+  }),
   entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
     ...MONEY,
     upstream: ['money:periods', 'money:rows', 'money:coverage'],
@@ -2754,6 +2775,8 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     [
       'WinBenchmark#medianReceiptsCents',
       'WinBenchmark#sample',
+      'WinBenchmark#medianSpentCents',
+      'WinBenchmark#spentSample',
       'WinBenchmark#groupLevel',
       'WinBenchmark#cycles[]',
       'WinBenchmark#checkedAt',

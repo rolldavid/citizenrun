@@ -258,6 +258,8 @@ export const fixtureRunOffice = {
   noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],

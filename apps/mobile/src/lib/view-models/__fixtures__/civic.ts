@@ -827,6 +827,8 @@ export const fixtureWinPathAllKnown: WinPath = {
     ],
     benchmark: {
       medianReceiptsCents: 9_800_000,
+      medianSpentCents: null,
+      spentSample: null,
       sample: 23,
       cycles: [2022, 2018],
       groupLevel: 'state',

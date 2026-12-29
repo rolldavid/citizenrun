@@ -374,6 +374,7 @@ describe('winPathSentences money', () => {
       '$10,000 came from party committees.',
       'Outside groups reported spending $125,000 to support Fixture Holder.',
       'Winners of this office usually raise about $980,000 (median of 41 winners, 2023-24 and 2021-22).',
+      'They usually spend about $910,000 (median of 38 winners).',
     ]);
   });
 
@@ -382,6 +383,8 @@ describe('winPathSentences money', () => {
       ...W9_MONEY,
       benchmark: {
         medianReceiptsCents: null,
+        medianSpentCents: null,
+        spentSample: null,
         sample: 3,
         cycles: [2024, 2022],
         groupLevel: 'national',

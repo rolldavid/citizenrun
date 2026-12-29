@@ -32,4 +32,5 @@ export type TrackRecordFundingPeriod = {
   giftCount: number | null;
   /** @nullable */
   averageGiftCents: number | null;
+  severalCampaigns: boolean;
 } | null;

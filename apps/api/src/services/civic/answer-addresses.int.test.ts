@@ -16,6 +16,7 @@ import {
   insertCandidacy,
   insertElection,
   insertFilingTrack,
+  insertMoneySeatCycle,
   insertMoneySurfaceFixture,
   insertOffice,
   insertOfficeholder,
@@ -88,6 +89,13 @@ type World = { officeIds: string[]; personIds: string[] };
 /** An office, its people and its race with an address in every place an answer reads one from. */
 async function world(): Promise<World> {
   const money = await insertMoneySurfaceFixture(db);
+  await insertMoneySeatCycle(db, {
+    officeId: money.officeId,
+    // A campaign is told of only by the name of a person on file.
+    personId: money.personIds[0] ?? null,
+    electionDate: '2024-11-05',
+    finish: 'winner',
+  });
   const record = await insertRecordFixture(db);
   await turnRecordSwitches(db, testApp.deps.clock, {
     records: true,
@@ -657,6 +665,7 @@ const NOT_FILLED: Readonly<Record<'office' | 'person', readonly string[]>> = {
   office: [
     // Made from a candidate id, or fixed: the national agency's own pages.
     '.raceOutside.sourceUrl',
+    '.raceCampaigns.campaigns[].sourceUrl',
     '.winLine.money.proof.sourceUrl',
     '.winPath.money.holders[].proof.sourceUrl',
     '.winPath.money.holders[].kinds.industries.proof.sourceUrl',

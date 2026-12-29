@@ -9,6 +9,7 @@ import type {
   CandidacyView,
   OfficeDetail,
   OfficeSummary,
+  RaceCampaigns,
   PartyLabel,
   PersonPosition,
   PersonSummary,
@@ -332,7 +333,8 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     recordPointers: new Map(),
     positions: new Map(),
     trackRecords: new Map(),
-    raceOutside: NO_RACE,
+    raceMoney: { outside: NO_RACE, campaigns: NO_RACE_CAMPAIGNS },
+    seatCampaigns: { measure: 'raised', races: [] },
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -344,6 +346,12 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
   };
 }
 
+const NO_RACE_CAMPAIGNS: RaceCampaigns = {
+  status: 'not_known',
+  measure: 'raised',
+  campaigns: [],
+  unread: 0,
+};
 const NO_RACE: OfficeDetail['raceOutside'] = {
   status: 'not_known',
   candidates: [],

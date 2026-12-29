@@ -280,6 +280,8 @@ export const winPathFull: WinPath = {
     benchmark: {
       medianReceiptsCents: 98_000_000,
       sample: 41,
+      medianSpentCents: 91_000_000,
+      spentSample: 38,
       cycles: [2024, 2022],
       groupLevel: 'state',
       checkedAt: '2027-01-15T10:00:00.000Z',
@@ -1138,6 +1140,8 @@ export const officeDetailWithTermEnd: OfficeDetail = {
     counted: null,
     sourceUrl: null,
   },
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,

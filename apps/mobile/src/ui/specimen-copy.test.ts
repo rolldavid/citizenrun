@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 // A specimen is what the next screen's words are modelled on, so the gallery writes numbers and
 // dates as the product does: numerals with their unit, a date with its weekday ("Fri, Nov 27"),
-// and never a day count without its date.
+// the days of a period without ("Jan 1, 2017 to Dec 31, 2020"), and never a day count without its
+// date.
 
 // Read as text: a fixtures file loaded as a module would draw its components.
 const FIXTURES = import.meta.glob('./**/*.fixtures.tsx', {
@@ -30,6 +31,9 @@ const BARE_DATE = new RegExp(
   `(?<!${WEEKDAY}, )\\b(?!May\\b)${MONTH} \\d{1,2}\\b|(?<!${LONG_WEEKDAY}, )\\b${LONG_MONTH} \\d{1,2}\\b|(?<!${WEEKDAY}, )(?<!${LONG_WEEKDAY}, )\\bMay \\d{1,2}\\b`,
 );
 
+/** A period by its first and its last day. */
+const PERIOD = new RegExp(`\\b${MONTH} \\d{1,2}, \\d{4} to ${MONTH} \\d{1,2}, \\d{4}\\b`, 'g');
+
 /** The words a fixtures file gives a specimen: its quoted strings and its JSX text, comments left out. */
 function wordsOf(source: string): string[] {
   const code = source
@@ -50,7 +54,7 @@ function wordsOf(source: string): string[] {
 function faultOf(words: string): string | null {
   if (SPELLED.test(words)) return 'spells a number out';
   if (DAY_COUNT.test(words) && !DATED.test(words)) return 'counts days and gives no date';
-  if (BARE_DATE.test(words)) return 'writes a date without its weekday';
+  if (BARE_DATE.test(words.replaceAll(PERIOD, ''))) return 'writes a date without its weekday';
   return null;
 }
 
@@ -71,6 +75,11 @@ describe('the specimens’ words', () => {
     expect(faultOf('Said on Monday, May 4, 2026.')).toBeNull();
     expect(faultOf('Said on Mon, May 4.')).toBeNull();
     expect(faultOf('Said on May 4, 2026.')).toBe('writes a date without its weekday');
+    expect(faultOf('Contributions reported, Jan 1, 2017 to Dec 31, 2020')).toBeNull();
+    expect(faultOf('Filing closes Jan 1, 2027.')).toBe('writes a date without its weekday');
+    expect(faultOf('Jan 1, 2017 to Dec 31, 2020, by Nov 27')).toBe(
+      'writes a date without its weekday',
+    );
     expect(faultOf('The steps you ticked are kept for 30 days.')).toBeNull();
   });
 

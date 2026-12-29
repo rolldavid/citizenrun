@@ -213,10 +213,15 @@ function stringsOf(branch: unknown): string[] {
   return Object.values(branch).flatMap((value) => stringsOf(value));
 }
 
+/** Opens what is behind the campaign's amounts. */
+function openAmounts(): void {
+  fireEvent.click(screen.getByTestId('funding.raised-more'));
+}
+
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(57);
+    expect(Object.keys(FIXTURES)).toHaveLength(59);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -534,7 +539,8 @@ describe('FundingSectionScreenView', () => {
         .slice(0, 2)
         .map((node) => node.textContent),
     ).toEqual(['Contributions reported', '$184,500']);
-    expect(words(period)[2]?.textContent).toContain(
+    openAmounts();
+    expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
       '$184,500 in contributions to the Fixture Disclosure Commission',
     );
     expect(screen.getByTestId('funding.raised').textContent).not.toMatch(/raised/iu);
@@ -578,11 +584,19 @@ describe('FundingSectionScreenView', () => {
     const summary = name === 'fundingStateAsFiled';
     expect(screen.queryByTestId('funding.scope')).toBeNull();
     const period = screen.getByTestId('funding.section-period');
-    const lines = words(period);
-    expect(lines[summary ? 3 : 0]?.textContent).toBe('Totals for this state are shown as filed.');
-    expect(period.textContent.includes('$98,700 in contributions')).toBe(summary);
-    if (summary) expect(lines[2]?.textContent).toContain('$98,700 in contributions');
-    else expect(period.textContent).not.toContain('by the categories the campaign filed');
+    const asFiled = within(period).getByText('Totals for this state are shown as filed.');
+    if (summary) {
+      const lead = screen.getByTestId('funding.raised');
+      expect(lead.compareDocumentPosition(asFiled)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      openAmounts();
+      expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
+        '$98,700 in contributions',
+      );
+    } else {
+      expect(words(period)[0]).toBe(asFiled);
+      expect(period.textContent).not.toContain('$98,700 in contributions');
+    }
+    if (!summary) expect(period.textContent).not.toContain('by the categories the campaign filed');
     const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
     expect(rows).toHaveLength(3);
     for (const row of rows) {
@@ -954,6 +968,7 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingEarlierAgrees);
     const lead = screen.getByTestId('funding.raised');
     expect(lead.textContent).toContain('$98,700');
+    openAmounts();
     expect(lead.textContent).toContain('From Sunday, January 1, 2017');
     const agrees = screen.getByTestId('funding.period-agrees');
     expect(agrees.textContent).toContain("The reports' summary pages agree with this total");
@@ -964,23 +979,42 @@ describe('FundingSectionScreenView', () => {
 
   it('says what the campaign spent, what it had left and what the person put in, each apart', () => {
     draw(fixtures.fundingCampaignMoney);
-    const campaign = screen.getByTestId('funding.campaign-money');
-    const said = within(campaign)
-      .getAllByRole('img')
-      .map((node) => node.getAttribute('aria-label'));
-    expect(said).toEqual([
-      "What Dana Fixture's campaign spent in 2025-26, as itemized in its reports: $1,887,510.",
-      expect.stringMatching(/^Dana Fixture's campaign had \$512,300 on .*September 30, 2026\.$/u),
-      'Own gifts: $25,000.',
-      'Own loans: $150,000.',
-    ]);
-    expect(campaign.textContent).toContain('A further $84,120 appears');
+    const lead = screen.getByTestId('funding.raised');
+    // No summary was sent, so what was spent is what the itemized payments add up to, and says so.
+    expect(lead.textContent).toMatch(/Spent, itemized\s*\$1,887,510/u);
+    expect(lead.textContent).toMatch(/Cash on hand\s*\$512,300/u);
+    expect(lead.textContent.match(/Sep 30, 2026/gu)).toHaveLength(1);
+    openAmounts();
+    const detail = screen.getByTestId('funding.raised-detail');
+    expect(detail.textContent).toMatch(/Own money\s*Gifts\s*\$25,000\s*Loans\s*\$150,000/u);
+    expect(detail.textContent).toContain('A further $84,120 appears');
+    expect(screen.getByTestId('funding.raised-cash-source')).toBeTruthy();
     fireEvent.click(screen.getByTestId('funding.campaign-money-purposes'));
     const table = screen.getByTestId('funding.campaign-money-purposes-table');
     expect(table.textContent).toContain('Advertising');
     // What fewer than five people were paid stands in one sum with others, and names no purpose.
     expect(table.textContent).toContain('Other purposes together');
     expect(table.textContent).not.toContain('Travel');
+  });
+
+  it("leads with the campaign's own totals, and groups the rest by what a person asks", () => {
+    draw(fixtures.fundingCampaignTotals);
+    const lead = screen.getByTestId('funding.raised');
+    // The campaign's own total, not what its itemized payments add up to.
+    expect(lead.textContent).toMatch(/Spent\s*\$1,971,630/u);
+    expect(lead.textContent).not.toContain('itemized');
+    expect(lead.textContent).toContain('The campaign owes $120,000.');
+    openAmounts();
+    const detail = screen.getByTestId('funding.raised-detail').textContent;
+    expect(detail).toMatch(
+      /From their state\s*Of the named gifts with the giver's state on file\s*64%/u,
+    );
+    expect(detail).toMatch(/From their district.*the district is not known for 4\.5%\s*38%/u);
+    expect(detail).toMatch(/Loans paid back\s*\$30,000/u);
+    expect(detail).toContain('The amounts begin on Jan 1, 2025.');
+    // What it was spent on says which sum its rows are of.
+    fireEvent.click(screen.getByTestId('funding.campaign-money-purposes'));
+    expect(screen.getByTestId('funding.campaign-money').textContent).toContain('$1,887,510');
   });
 
   it('gives the cash of today to the period the section opens on, and to no other', () => {
@@ -996,9 +1030,10 @@ describe('FundingSectionScreenView', () => {
         money: { ...model.data.money, periods: [period, { ...period, cycle: 2024 }] },
       },
     });
-    const campaign = screen.getByTestId('funding.campaign-money');
-    expect(campaign.textContent).toContain('Spent, itemized');
-    expect(campaign.textContent).not.toContain('Cash on hand');
+    const lead = screen.getByTestId('funding.raised');
+    expect(lead.textContent).toContain('Spent, itemized');
+    expect(lead.textContent).toMatch(/Cash on hand\s*not known yet/iu);
+    expect(lead.textContent).not.toContain('$512,300');
   });
 
   it('gives one sum of the named gifts, and the other behind a control', () => {
@@ -1023,8 +1058,9 @@ describe('FundingSectionScreenView', () => {
     const sources = screen.getByTestId('funding.sources');
     expect(sources.textContent).toContain('Too few donors in any one industry to show this.');
     expect(within(sources).queryByTestId('funding.sources-table')).toBeNull();
-    expect(screen.getByTestId('funding.campaign-money').textContent).toBe(
-      'Dana Fixture reported putting no money of their own into the campaign.',
+    openAmounts();
+    expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
+      'Dana Fixture reported putting in no money of their own.',
     );
   });
 
@@ -1364,8 +1400,10 @@ describe('FundingSectionScreenView', () => {
     ]) {
       const vm = FIXTURES[name] ?? null;
       draw(vm);
+      openAmounts();
       const first = screen.getByTestId(SECTION).outerHTML;
       draw(renamed(vm));
+      openAmounts();
       const second = screen.getByTestId(SECTION).outerHTML;
       expect(first, name).toContain(FIXTURE_PERSON.name);
       expect(second, name).not.toContain(FIXTURE_PERSON.name);

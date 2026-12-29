@@ -547,6 +547,14 @@ function moneySentences(
   const lines = part.holders.flatMap((holder) => holderSentences(holder, industryNames, t, locale));
   if (part.benchmark !== null) {
     lines.push(benchmarkSentence(part.benchmark, t, locale));
+    // An older answer says nothing of what the winners spent.
+    const spent = sentOrNull(part.benchmark.medianSpentCents);
+    const count = sentOrNull(part.benchmark.spentSample);
+    if (spent !== null && count !== null) {
+      lines.push(
+        t('office:winPath.money.benchmarkSpent', { amount: dollars(spent, locale), count }),
+      );
+    }
   }
   return lines;
 }

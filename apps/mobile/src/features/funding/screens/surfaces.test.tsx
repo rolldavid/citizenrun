@@ -334,6 +334,9 @@ describe('nothing leaks to other surfaces', () => {
               'officeRaceOutside',
               'officeRaceOutsideMany',
               'officeRaceOutsideNotKnown',
+              'officeRaceMoney',
+              'officeRaceMoneyMixed',
+              'officeRaceMoneyNotKnown',
             ]
           : [],
       );

@@ -331,6 +331,47 @@ describe("the person's own money and the campaign's cash", () => {
     });
     expect((await moneyOf(person.person.id)).cash).toBeNull();
   });
+
+  describe('of a person with several campaigns', () => {
+    const SEVERAL = [CANDIDATE, 'S6ZZ88001'];
+
+    it('gives no cash kept with the office held, which is of one of the campaigns', async () => {
+      const person = await candidate({
+        candidateIds: SEVERAL,
+        totalReceiptsCents: 3_156_094_264,
+      });
+      const cashOf = async () => (await moneyOf(person.person.id)).cash;
+      await db.execute(
+        sql`update officeholders set cash_on_hand_cents = 4679137, cash_as_of = '2026-06-30'
+            where person_id = ${person.person.id}::uuid`,
+      );
+      expect(await cashOf()).toBeNull();
+      await db.execute(
+        sql`update money_person_cycles set candidate_ids = array[${CANDIDATE}]
+            where person_id = ${person.person.id}::uuid`,
+      );
+      expect((await cashOf())?.cents).toBe(4_679_137);
+    });
+
+    it('says no zero of their own money, which may be of one campaign alone', async () => {
+      const person = await candidate({ candidateIds: SEVERAL });
+      const own = async (given: number | null, lent: number | null) => {
+        await db.execute(
+          sql`update money_person_cycles set candidate_contributions_cents = ${given}::bigint,
+                candidate_loans_cents = ${lent}::bigint where person_id = ${person.person.id}::uuid`,
+        );
+        return periodOf(await moneyOf(person.person.id), 2026).ownMoney;
+      };
+      expect(await own(0, 0)).toBeNull();
+      expect(await own(0, null)).toBeNull();
+      expect(await own(0, 700_000)).toMatchObject({
+        givenCents: null,
+        lentCents: 700_000,
+        line: { template: 'money.own_money' },
+      });
+      expect(await own(20_725, 0)).toMatchObject({ givenCents: 20_725, lentCents: null });
+    });
+  });
 });
 
 describe("a state's earlier periods", () => {

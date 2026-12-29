@@ -574,6 +574,95 @@
           "checkedAt"
         ]
       },
+      "CampaignTotals": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "spentCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cashCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cashBelowZero": {
+            "type": "boolean"
+          },
+          "debtsCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "balancesAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "coveredFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "loansRepaidCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "homeStateShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "homeDistrictShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "districtUnsureShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "spentCents",
+          "cashCents",
+          "cashBelowZero",
+          "debtsCents",
+          "balancesAsOf",
+          "coveredFrom",
+          "loansRepaidCents",
+          "homeStateShareBp",
+          "homeDistrictShareBp",
+          "districtUnsureShareBp"
+        ]
+      },
       "CandidacyStatus": {
         "type": "string",
         "enum": [
@@ -9075,6 +9164,15 @@
           "ownMoney": {
             "$ref": "#/components/schemas/OwnMoney"
           },
+          "totals": {
+            "$ref": "#/components/schemas/CampaignTotals"
+          },
+          "severalCampaigns": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "summary": {
             "allOf": [
               {
@@ -11167,6 +11265,25 @@
                 ],
                 "format": "date"
               },
+              "before": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "totalReceiptsCents": {
+                    "type": "integer"
+                  },
+                  "asOf": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "totalReceiptsCents",
+                  "asOf"
+                ]
+              },
               "sourceUrl": {
                 "type": [
                   "string",
@@ -11189,6 +11306,7 @@
               "cycle",
               "totalReceiptsCents",
               "asOf",
+              "before",
               "sourceUrl"
             ]
           },
@@ -13629,6 +13747,12 @@
           "raceOutside": {
             "$ref": "#/components/schemas/RaceOutsideMoney"
           },
+          "raceCampaigns": {
+            "$ref": "#/components/schemas/RaceCampaigns"
+          },
+          "seatCampaigns": {
+            "$ref": "#/components/schemas/SeatCampaigns"
+          },
           "declaredRunners": {
             "type": "array",
             "items": {
@@ -13767,6 +13891,8 @@
           "candidates",
           "candidatesCount",
           "raceOutside",
+          "raceCampaigns",
+          "seatCampaigns",
           "declaredRunners",
           "declaredRunnersCount",
           "financeReports",
@@ -18263,6 +18389,213 @@
           "official_statement"
         ]
       },
+      "RaceCampaigns": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "known",
+              "not_known",
+              "off"
+            ]
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "raised",
+              "contributions"
+            ]
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "spentCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "cashCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "cashBelowZero": {
+                  "type": "boolean"
+                },
+                "debtsCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "balancesAsOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "personId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "cycle": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "coverage": {
+                  "$ref": "#/components/schemas/MoneyCoverage"
+                },
+                "coverageLine": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
+                },
+                "basis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "this_race",
+                    "several",
+                    "other_race",
+                    null
+                  ]
+                },
+                "through": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "raisedCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "committeeShareBp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "smallDonorShareBp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "givenCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "lentCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "spentCents",
+                "cashCents",
+                "cashBelowZero",
+                "debtsCents",
+                "balancesAsOf",
+                "personId",
+                "name",
+                "slug",
+                "running",
+                "cycle",
+                "from",
+                "to",
+                "coverage",
+                "coverageLine",
+                "basis",
+                "through",
+                "raisedCents",
+                "committeeShareBp",
+                "smallDonorShareBp",
+                "givenCents",
+                "lentCents",
+                "sourceUrl"
+              ]
+            }
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "measure",
+          "campaigns",
+          "unread"
+        ]
+      },
       "RaceOutsideMoney": {
         "type": "object",
         "properties": {
@@ -21242,6 +21575,155 @@
           "intent",
           "powers",
           "items"
+        ]
+      },
+      "SeatCampaigns": {
+        "type": "object",
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": [
+              "raised",
+              "contributions"
+            ]
+          },
+          "races": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "electionDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "general",
+                    "general_runoff",
+                    "special",
+                    null
+                  ]
+                },
+                "cycle": {
+                  "type": "integer"
+                },
+                "last": {
+                  "type": "boolean"
+                },
+                "marginBp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "tied": {
+                  "type": "boolean"
+                },
+                "campaigns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "finish": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "winner",
+                          "runner_up",
+                          null
+                        ]
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "slug": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "raisedCents": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "spentCents": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "votes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "spentPerVoteCents": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "through": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date"
+                      },
+                      "sourceUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "finish",
+                      "name",
+                      "slug",
+                      "raisedCents",
+                      "spentCents",
+                      "votes",
+                      "spentPerVoteCents",
+                      "through",
+                      "sourceUrl"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "electionDate",
+                "kind",
+                "cycle",
+                "last",
+                "marginBp",
+                "tied",
+                "campaigns"
+              ]
+            }
+          }
+        },
+        "required": [
+          "measure",
+          "races"
         ]
       },
       "SendMessageBody": {
@@ -24381,6 +24863,9 @@
                   "integer",
                   "null"
                 ]
+              },
+              "severalCampaigns": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -24394,7 +24879,8 @@
               "raisedCents",
               "smallDonorShareBp",
               "giftCount",
-              "averageGiftCents"
+              "averageGiftCents",
+              "severalCampaigns"
             ]
           }
         },
@@ -25226,6 +25712,18 @@
             "type": "integer",
             "minimum": 0
           },
+          "medianSpentCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "spentSample": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "cycles": {
             "type": "array",
             "items": {
@@ -25247,6 +25745,8 @@
         "required": [
           "medianReceiptsCents",
           "sample",
+          "medianSpentCents",
+          "spentSample",
           "cycles",
           "groupLevel",
           "checkedAt"
