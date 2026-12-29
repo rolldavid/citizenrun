@@ -2555,6 +2555,7 @@
     "PersonMoney.history[].role enum funding.history",
     "PersonMoney.history[].scope string funding.history",
     "PersonMoney.history[].scopeName~ string funding.history",
+    "PersonMoney.history[].severalCampaigns boolean funding.history",
     "PersonMoney.history[].smallDonors~.baseCents~ number funding.history",
     "PersonMoney.history[].smallDonors~.cents number funding.history",
     "PersonMoney.history[].smallDonors~.shareBp~ number funding.history",
