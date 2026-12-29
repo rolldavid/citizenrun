@@ -1,0 +1,12 @@
+{
+  "url": "https://bastropcad.org/bastrop-cad-board-of-directors/",
+  "fetchedAt": "2026-12-27T10:12:30.928Z",
+  "sha256": "55ed523fbe8709926ad688ae6c30ae7f6d3500e0849132365fe7ef587b0177fd",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "69d82339f6d62e8998a7c8ba454cad6c9bc2c1a0a3cacae5007d7728e4d9771b",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

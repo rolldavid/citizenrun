@@ -13,6 +13,7 @@ import {
   alZips,
   readBiffWorkbook,
 } from './al.ts';
+import { tallyToResult } from './aggregate.ts';
 import { decodeText, withZip } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
@@ -237,5 +238,57 @@ describe('al-sos-results data page and downloads', () => {
         { name: 'Synthetic Beta', partyText: 'DEM', votes: 450, writeIn: false },
       ],
     });
+  });
+
+  it('keeps write-in-only constable contests separate by county and leaves write-in-beaten printed candidates unseated', async () => {
+    const mkBook = async (rows: readonly (readonly (string | number)[])[]) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Precinct Results');
+      ws.addRow(['Contest Title', 'Party', 'Candidate', 'Precinct 1']);
+      for (const r of rows) ws.addRow([...r]);
+      return new Uint8Array(await wb.xlsx.writeBuffer());
+    };
+    const barbour = await mkBook([['CONSTABLE, PRECINCT 1', '', 'Write-In', 5]]);
+    const wilcox = await mkBook([
+      ['CONSTABLE, PRECINCT 1', '', 'Write-In', 9],
+      ['CONSTABLE, WILCOX COUNTY, PRECINCT 3, BOX 6', 'DEM', 'Printed Candidate', 44],
+      ['CONSTABLE, WILCOX COUNTY, PRECINCT 3, BOX 6', '', 'Write-In', 109],
+    ]);
+    const zipBytes = storedZip([
+      { name: '2024-General-Barbour.xlsx', data: barbour },
+      { name: '2024-General-Wilcox.xlsx', data: wilcox },
+    ]);
+    const list = await alResults.parse(zipBytes, GENERAL);
+    const barePrecinct1 = list.filter((t) => t.contestName === 'CONSTABLE, PRECINCT 1');
+    expect(barePrecinct1.map((t) => [t.jurisdictionText, t.writeInTotal]).sort()).toEqual([
+      ['Barbour', 5],
+      ['Wilcox', 9],
+    ]);
+    const beaten = list.find(
+      (t) => t.contestName === 'CONSTABLE, WILCOX COUNTY, PRECINCT 3, BOX 6',
+    );
+    expect(beaten).toBeDefined();
+    if (beaten === undefined) return;
+    const result = tallyToResult({
+      tally: beaten,
+      officeSlug: 'al-wilcox-county-constable-precinct-3-box-6',
+      officeTypeId: 'county-row-other',
+      electionKey: 'al-wilcox-county-constable-precinct-3-box-6|2024-11-05|general',
+      electionDate: GENERAL,
+      kind: 'general',
+      party: null,
+      magnitude: 1,
+      officeSeats: 1,
+      turnoutClass: 'presidential_general',
+      certified: true,
+      sourceUrl: AL_DATA_URL,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+    });
+    expect('skipped' in result).toBe(false);
+    if ('skipped' in result) return;
+    expect(result.winner_votes).toBeNull();
+    expect(result.candidates).toEqual([
+      { name: 'Printed Candidate', party: 'democratic', votes: 44, winner: false },
+    ]);
   });
 });

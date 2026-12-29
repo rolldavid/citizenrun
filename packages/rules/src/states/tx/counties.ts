@@ -15,8 +15,8 @@ export const TX_COUNTIES_BASE_SCHEDULES: readonly string[] = [
   'tx_no_public_election',
 ];
 
-/** The base module's track set the counties fragment names. */
-export const TX_COUNTIES_BASE_TRACK_SETS: readonly string[] = ['tx_partisan'];
+/** The base module's track sets the counties fragment names. */
+export const TX_COUNTIES_BASE_TRACK_SETS: readonly string[] = ['tx_partisan', 'tx_local'];
 
 function unknown(what: string, id: string): never {
   throw new RangeError(`${STATE} counties: unknown ${what} ${id}`);

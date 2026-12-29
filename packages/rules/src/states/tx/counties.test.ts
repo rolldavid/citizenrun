@@ -205,6 +205,50 @@ describe('Texas counties part', () => {
       for (let year = 2024; year <= 2032; year += 1) {
         expect(composed.contests({ office: DISTRICT_ATTORNEY, year })).toEqual([]);
       }
+      // Tax Code §§ 6.0301, 6.032: elected appraisal district directors (counties >= 75,000)
+      // are nonpartisan at the even-year general election, filed with the county clerk / elections
+      // administrator under Ch. 144 with $400 fee (>= 200,000) or $200 (< 200,000) or petition.
+      const appraisalLarge: OfficeRef = {
+        state: 'TX',
+        templateKey: 'appraisal-district-director',
+        officeTypeId: 'board-of-review',
+        jurisdictionKind: 'county',
+        countyGeoid: '48167',
+        partisan: false,
+        schedule: 'tx_county_general',
+        trackSet: 'tx_local',
+        staggerGroup: null,
+        termYears: 4,
+        payAnnualCents: 0,
+        population: 367_407,
+        derivedCycle: null,
+      };
+      expect(
+        composed
+          .contests({ office: appraisalLarge, year: 2026 })
+          .map(({ date, kind, party }) => ({ date, kind, party })),
+      ).toEqual([{ date: '2026-11-03', kind: 'general', party: null }]);
+      expect(composed.contests({ office: appraisalLarge, year: 2027 })).toEqual([]);
+      const [appraisalTrackLarge] = composed.filingTracks({
+        office: appraisalLarge,
+        contest: GENERAL,
+      });
+      expect(appraisalTrackLarge?.track).toBe('nonpartisan');
+      expect([appraisalTrackLarge?.opensOn?.value, appraisalTrackLarge?.closesOn.value]).toEqual([
+        '2026-07-18',
+        '2026-08-17',
+      ]);
+      expect(appraisalTrackLarge?.closesTime?.value).toBe('17:00');
+      expect(appraisalTrackLarge?.fee?.value).toEqual({ kind: 'fixed', cents: 40_000 });
+      expect(appraisalTrackLarge?.fee?.citation.citation).toBe('Tex. Tax Code § 6.032(c)');
+      expect(appraisalTrackLarge?.whereToFile?.citation.citation).toBe('Tex. Tax Code § 6.032(b)');
+      expect(appraisalTrackLarge?.alternatives).toHaveLength(1);
+      expect(appraisalTrackLarge?.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+      const [appraisalTrackSmall] = composed.filingTracks({
+        office: { ...appraisalLarge, countyGeoid: '48005', population: 86_400 },
+        contest: GENERAL,
+      });
+      expect(appraisalTrackSmall?.fee?.value).toEqual({ kind: 'fixed', cents: 20_000 });
     });
   });
 

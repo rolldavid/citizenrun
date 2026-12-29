@@ -18,6 +18,7 @@ import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 
+import { holdLive } from './live-session';
 import { liveThread } from './live-thread';
 import { liveKeys } from './query-keys';
 import { useLiveUpdates } from './use-live-updates';
@@ -339,6 +340,20 @@ describe('useLiveUpdates', () => {
     expect(callsOf('messages')).toBe(0);
     expect(callsOf('counts')).toBe(0);
     expect(sessionFake.sockets).toHaveLength(2);
+  });
+
+  it('the live session ends with Me, also when another person comes in the same turn', async () => {
+    await renderConnected();
+    const first = holdLive(client);
+    act(() => {
+      client.setQueryData<Me>(liveKeys.me(), (me) => (me === undefined ? me : { ...me }));
+    });
+    expect(first()).toBe(true);
+    act(() => {
+      client.clear();
+      client.setQueryData<Me>(liveKeys.me(), fixtureMe());
+    });
+    expect(first()).toBe(false);
   });
 
   it('focus lost for 60 seconds parks and focus regained reconnects', async () => {

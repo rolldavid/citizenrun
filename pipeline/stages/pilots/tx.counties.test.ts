@@ -82,6 +82,7 @@ const ROW_OFFICE_KEYS = [
   'county-attorney-civil',
   'county-surveyor',
   'constable',
+  'appraisal-district-director',
 ];
 
 /**
@@ -220,7 +221,9 @@ describe('Texas counties fragment', () => {
     expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
       [...TX_COUNTIES_BASE_SCHEDULES].sort(),
     );
-    expect([...new Set(entries.map((o) => o.track_set))]).toEqual([...TX_COUNTIES_BASE_TRACK_SETS]);
+    expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
+      [...TX_COUNTIES_BASE_TRACK_SETS].sort(),
+    );
     expect(txCountiesPart.schedules).toEqual([]);
     expect(txCountiesPart.trackSets).toEqual([]);
     // Each commissioners court sets its officers' pay (Local Gov't Code § 152.013, D-317).
@@ -320,11 +323,17 @@ describe('Texas counties fragment', () => {
     // (art. V, § 21); every county elects a surveyor (art. XVI, § 44(a)).
     expect(titlesFor('Galveston County', 367_407)).toEqual(
       titles('Galveston County', [
+        'Appraisal District Board of Directors',
         'Constable',
         'Criminal District Attorney',
         'Surveyor',
         'Tax Assessor-Collector',
       ]),
+    );
+    // Tex. Tax Code § 6.0301(a) + Tex. Gov't Code § 311.005(3): Wise County was 68,631 in the
+    // 2020 federal decennial census, so it is excluded even when post-2020 estimates exceed 75,000.
+    expect(titlesFor('Wise County', 78_097)).not.toContain(
+      'Wise County Appraisal District Board of Directors',
     );
     expect(titlesFor('Hopkins County', 38_784)).toEqual(
       titles('Hopkins County', [
@@ -387,6 +396,13 @@ describe('Texas counties fragment', () => {
     // parent fallback district (milestone 2's entries).
     const precinct = (n: number) => `parent_fallback:census:175884:precinct-${String(n)}`;
     expect(familyOffices(GALVESTON)).toEqual([
+      [
+        'Galveston County Appraisal District Board of Directors',
+        'board-of-review',
+        3,
+        galveston,
+        false,
+      ],
       ['Galveston County Clerk', 'county-clerk', 1, galveston, false],
       ['Galveston County Commissioner, Precinct 1', 'county-commission', 1, precinct(1), false],
       ['Galveston County Commissioner, Precinct 2', 'county-commission', 1, precinct(2), false],
@@ -603,7 +619,9 @@ describe('Texas statute pass, county', () => {
       'Wharton',
     ]);
     expect(countyEntry('county-attorney-civil').powers).toEqual([]);
-    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor' && k !== 'constable')) {
+    for (const key of ROW_OFFICE_KEYS.filter(
+      (k) => k !== 'county-surveyor' && k !== 'constable' && k !== 'appraisal-district-director',
+    )) {
       const entry = countyEntry(key);
       expect([entry.office_type, entry.schedule, entry.track_set], key).toEqual([
         'district-attorney',
@@ -637,6 +655,28 @@ describe('Texas statute pass, county', () => {
       'tx_county_general',
       false,
     ]);
+    // Tex. Tax Code §§ 6.0301, 6.032, 6.04: three elected directors of a nine-member unpaid
+    // appraisal district board in the 50 counties of 75,000+ in the 2020 decennial census.
+    const appraisal = countyEntry('appraisal-district-director');
+    const appraisalCounties = (
+      /^\^\(\?:(.*)\) County\$$/.exec(appraisal.applies_to?.name_pattern ?? '')?.[1] ?? ''
+    )
+      .split('|')
+      .filter((name) => name !== '');
+    expect(appraisalCounties).toHaveLength(50);
+    expect(appraisalCounties).not.toContain('Wise');
+    expect([
+      appraisal.office_type,
+      appraisal.applies_to?.population_min,
+      appraisal.seats.count?.value,
+      appraisal.body_size?.value,
+      appraisal.term_years?.value,
+      appraisal.schedule,
+      appraisal.track_set,
+      appraisal.partisan?.value,
+      appraisal.elected_in_part?.value,
+    ]).toEqual(['board-of-review', 75_000, 3, 9, 4, 'tx_county_general', 'tx_local', false, true]);
+    expect(appraisal.pay).toMatchObject({ kind: 'none', amount_cents: 0, period: 'year' });
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -684,9 +724,13 @@ describe('Texas statute pass, county', () => {
       expect(start?.source_url, key).toBe(`${STATUTES}GV/htm/GV.601.htm`);
     };
     rule('county-treasurer', countyEntry('county-treasurer').term_start);
-    for (const key of ROW_OFFICE_KEYS) {
+    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'appraisal-district-director')) {
       rule(key, countyEntry(key).term_start);
     }
+    const appraisalStart = countyEntry('appraisal-district-director').term_start;
+    expect(appraisalStart?.value).toEqual(JANUARY_FIRST);
+    expect(appraisalStart?.citation).toBe('Tex. Tax Code § 6.0301(e)');
+    expect(appraisalStart?.source_url).toBe(`${STATUTES}TX/htm/TX.6.htm`);
     for (const da of districtAttorneys()) {
       rule(da.key, da.term_start);
     }

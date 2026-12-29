@@ -1,0 +1,11 @@
+{
+  "url": "https://johnsoncad.com/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:48.061Z",
+  "sha256": "4af325a9d33331761b057a1706aad9bd1d9429436db22db372333ddf1b1baad3",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "45f6a66cea1fff0f2bc37afdcdd89e84449668498e3fb942e229fe7b1d906b33",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}
