@@ -197,9 +197,8 @@ async function recordTicket(
       // At once (D-247); its tickets cascade.
       await tx.execute(sql`delete from push_tokens where token = ${token}`);
       return;
-    case 'TokenRefused':
-      // Another project's device, say: it would hold up the pushes it is sent with each time. An app that
-      // is ours stores its token again when it opens.
+    case 'OtherProject':
+      // It would have every request it is in refused. An app of ours stores its token again when it opens.
       await tx.execute(sql`delete from push_tokens where token = ${token}`);
       ctx.log.warn('push.ticket_error', { errorCode: ticket.code });
       return;

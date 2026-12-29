@@ -438,7 +438,7 @@ describe('J-notify.push', () => {
     expect(dbForPushes(getTestDb())).toBe(share);
   });
 
-  it('a device the service refuses by itself is forgotten, and the row counts as pushed', async () => {
+  it('a device of another project is forgotten, and the row counts as pushed', async () => {
     const target = await office();
     const user = await recipient();
     const kept = await token(user.id);
@@ -451,7 +451,7 @@ describe('J-notify.push', () => {
       DAY,
     );
     const push = new FakePush();
-    push.setTicket(foreign.token, 'TokenRefused');
+    push.setTicket(foreign.token, 'OtherProject');
     await run(single(notification.id), DAY, push);
     const left = await getTestDb().execute<{ token: string }>(
       sql`select token from push_tokens`,

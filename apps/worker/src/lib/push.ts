@@ -1,4 +1,4 @@
-import { newId } from '@citizenrun/shared';
+import { BRAND, newId } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { Expo } from 'expo-server-sdk';
 import type { ExpoPushMessage, ExpoPushReceipt, ExpoPushTicket } from 'expo-server-sdk';
@@ -24,8 +24,8 @@ export const CAPTURE_PUSH_KEEP = 50;
 export const EXPO_PUSH_HOST = OUTBOUND_HOSTS.expo;
 
 /**
- * A ticket or receipt error the jobs act on; any other error is `other`. `TokenRefused` is the client's own:
- * the service took the other messages of the request, and refuses this one also by itself.
+ * A ticket or receipt error the jobs act on; any other error is `other`. `OtherProject` is the client's own:
+ * the service refused the request for mixing projects and listed this token under another one than ours.
  */
 export type PushErrorCode =
   | 'DeviceNotRegistered'
@@ -33,7 +33,7 @@ export type PushErrorCode =
   | 'MismatchSenderId'
   | 'MessageTooBig'
   | 'MessageRateExceeded'
-  | 'TokenRefused'
+  | 'OtherProject'
   | 'other';
 
 /** One push to one token. `title` null sends no title. */
@@ -101,6 +101,41 @@ function refusal(error: unknown): 'push_refused' | 'push_forbidden' | 'push_unav
   return SENDER.has(status) ? 'push_forbidden' : 'push_refused';
 }
 
+type Brand = { slug: string; expo: { owner: string | null } };
+
+// The app as the push service names it, or null while the account it is published under is not known.
+function projectOf(brand: Brand): string | null {
+  return brand.expo.owner === null ? null : `@${brand.expo.owner}/${brand.slug}`;
+}
+
+/**
+ * The tokens a refused request lists under another project than ours: the service takes the messages of one
+ * project at a time, and with this code its `details` map each project's name to its tokens. None when it
+ * says anything else, or does not list ours too.
+ */
+function foreignTokens(error: unknown, project: string | null): ReadonlySet<string> {
+  const none: ReadonlySet<string> = new Set();
+  if (project === null || typeof error !== 'object' || error === null) {
+    return none;
+  }
+  const details: unknown = Reflect.get(error, 'details');
+  if (
+    Reflect.get(error, 'code') !== 'PUSH_TOO_MANY_EXPERIENCE_IDS' ||
+    typeof details !== 'object' ||
+    details === null
+  ) {
+    return none;
+  }
+  const ours: unknown = Reflect.get(details, project);
+  const lists: unknown[] = Object.values(details);
+  const isTokens = (list: unknown): list is string[] =>
+    Array.isArray(list) && list.every((token) => typeof token === 'string');
+  if (!isTokens(ours) || !lists.every(isTokens)) {
+    return none;
+  }
+  return new Set(lists.flat().filter((token) => !ours.includes(token)));
+}
+
 // Settles with `promise`, or rejects with RetryableJobError('timeout') after `ms`. Any failure of
 // `promise` becomes a RetryableJobError with the reason of `refusal`: the library's text never leaves here.
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -138,7 +173,7 @@ function untilAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-type NamedPushError = Exclude<PushErrorCode, 'other' | 'TokenRefused'>;
+type NamedPushError = Exclude<PushErrorCode, 'other' | 'OtherProject'>;
 
 const NAMED_PUSH_ERRORS: ReadonlySet<string> = new Set<NamedPushError>([
   'DeviceNotRegistered',
@@ -237,12 +272,14 @@ function halves(items: readonly Item[]): [readonly Item[], readonly Item[]] {
 
 /**
  * Sends the messages of several jobs in one request of at most PUSH_CHUNK_SIZE, those of a job
- * together, and no more than PUSHES_PER_SECOND. A request refused for one of its messages is asked for
- * again in halves, until that message stands alone.
+ * together, and no more than PUSHES_PER_SECOND. A request refused for mixing projects is asked for once more
+ * without the devices listed under another one. One refused for anything else in it is asked for again in
+ * halves, until the message at fault stands alone, whose job fails.
  */
 function createPushQueue(
   expo: ExpoLike,
   timeoutMs: number,
+  project: string | null,
 ): (messages: ExpoPushMessage[], signal: AbortSignal) => Promise<PushTicket[]> {
   let waiting: Part[] = [];
   let timer: NodeJS.Timeout | null = null;
@@ -290,66 +327,80 @@ function createPushQueue(
     }
   }
 
-  // One request; its tickets, or why there are none.
-  async function request(items: readonly Item[]): Promise<PushTicket[] | RetryableJobError> {
+  // One request: its tickets, or why there are none and which tokens the refusal says are not ours.
+  async function request(
+    items: readonly Item[],
+  ): Promise<PushTicket[] | { failure: RetryableJobError; foreign: ReadonlySet<string> }> {
     const messages = items.flatMap(({ part, index }) => part.messages[index] ?? []);
+    let foreign: ReadonlySet<string> = new Set();
     try {
-      const tickets = await withTimeout(
-        attempt(() => expo.sendPushNotificationsAsync(messages)),
-        timeoutMs,
+      const sending = attempt(() => expo.sendPushNotificationsAsync(messages)).catch(
+        (error: unknown) => {
+          foreign = foreignTokens(error, project);
+          throw error;
+        },
       );
+      const tickets = await withTimeout(sending, timeoutMs);
       return tickets.length === items.length
         ? tickets.map(toTicket)
-        : new RetryableJobError('push_ticket_mismatch');
+        : { failure: new RetryableJobError('push_ticket_mismatch'), foreign };
     } catch (error) {
-      return error instanceof RetryableJobError ? error : new RetryableJobError('push_unavailable');
+      const failure =
+        error instanceof RetryableJobError ? error : new RetryableJobError('push_unavailable');
+      return { failure, foreign };
     }
   }
 
   async function sendAll(all: readonly Item[]): Promise<void> {
     const alone: Item[] = [];
-    let taken = false;
-    let halving = false;
+    let again = false;
+    let sorted = false;
     const open: (readonly Item[])[] = [all];
     for (let items = open.shift(); items !== undefined; items = open.shift()) {
-      if (halving) {
+      if (again) {
         const wait = roomFor(items.length);
         await new Promise((resolve) => setTimeout(resolve, wait));
       }
-      // Who was given up while the halves were asked for is not sent.
+      // Who was given up meanwhile is not sent.
       const left = items.filter(({ part }) => !part.settled);
       if (left.length === 0) {
         continue;
       }
-      const tickets = await request(left);
-      if (Array.isArray(tickets)) {
-        taken = true;
+      const answered = await request(left);
+      if (Array.isArray(answered)) {
         for (const [at, item] of left.entries()) {
-          answer(item, tickets[at] ?? LOST);
+          answer(item, answered[at] ?? LOST);
         }
         continue;
       }
-      // Beside a refused request, a half that is not allowed is one of another sender's devices.
-      const refused =
-        tickets.reason === 'push_refused' || (halving && tickets.reason === 'push_forbidden');
-      if (!refused) {
+      const { failure, foreign } = answered;
+      const isForeign = ({ part, index }: Item): boolean =>
+        foreign.has(String(part.messages[index]?.to));
+      again = true;
+      if (!sorted && left.some(isForeign)) {
+        sorted = true;
+        for (const item of left.filter(isForeign)) {
+          answer(item, { status: 'error', code: 'OtherProject' });
+        }
+        open.unshift(left.filter((item) => !isForeign(item)));
+      } else if (failure.reason === 'push_forbidden') {
+        // Who asks is refused, whatever the messages are: the rest would be too.
+        for (const { part } of [...left, ...open.splice(0).flat()]) {
+          giveUp(part, failure);
+        }
+      } else if (failure.reason !== 'push_refused') {
         for (const { part } of left) {
-          giveUp(part, tickets);
+          giveUp(part, failure);
         }
       } else if (left.length === 1) {
         alone.push(...left);
       } else {
-        halving = true;
         open.unshift(...halves(left));
       }
     }
-    for (const item of alone) {
-      // With no other message taken, the fault can be the worker's own.
-      if (taken) {
-        answer(item, { status: 'error', code: 'TokenRefused' });
-      } else {
-        giveUp(item.part, new RetryableJobError('push_refused'));
-      }
+    // Last, so that the job's other device has its push first.
+    for (const { part } of alone) {
+      giveUp(part, new RetryableJobError('push_refused'));
     }
   }
 
@@ -386,12 +437,16 @@ function createPushQueue(
     });
 }
 
-/** The client over the push service's library: jobs that send at once share a request, each under `timeoutMs`. */
+/**
+ * The client over the push service's library: jobs that send at once share a request, each under `timeoutMs`.
+ * `project` is the app as the service names it.
+ */
 export function createExpoPushClient(
   expo: ExpoLike,
-  timeoutMs: number = OUTBOUND_TIMEOUT_MS.expo,
+  options: { timeoutMs?: number; project?: string | null } = {},
 ): PushClient {
-  const sendTogether = createPushQueue(expo, timeoutMs);
+  const { timeoutMs = OUTBOUND_TIMEOUT_MS.expo, project = projectOf(BRAND) } = options;
+  const sendTogether = createPushQueue(expo, timeoutMs, project);
   return {
     mode: 'expo',
     send: async (messages, signal) => {
