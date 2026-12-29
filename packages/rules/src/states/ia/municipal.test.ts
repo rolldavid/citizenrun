@@ -21,7 +21,13 @@ import type {
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { IA_MUNI_PETITION, IA_MUNI_REGULAR, iaMunicipalPart } from './municipal.ts';
+import {
+  IA_MUNI_PETITION,
+  IA_MUNI_REGULAR,
+  IA_MUNI_TOWNSHIP,
+  IA_MUNI_TOWNSHIP_PETITION,
+  iaMunicipalPart,
+} from './municipal.ts';
 
 const rules = partRulesForTest('IA', iaMunicipalPart);
 
@@ -138,13 +144,52 @@ describe('Iowa municipal family', () => {
 
   it('ids carry the family prefix', () => {
     const ids = [...iaMunicipalPart.schedules, ...iaMunicipalPart.trackSets];
-    expect(ids).toEqual(['ia_muni_regular', 'ia_muni_petition']);
+    expect(ids).toEqual([
+      'ia_muni_regular',
+      'ia_muni_township',
+      'ia_muni_petition',
+      'ia_muni_township_petition',
+    ]);
     // Each is named by an entry of data/templates/ia/municipal.yaml: the family's expansion test
     // (pipeline/stages/pilots/ia.municipal.test.ts) checks it, as this package reads no file.
     for (const id of ids) {
       expect(id.startsWith('ia_muni_'), id).toBe(true);
     }
     expect(iaMunicipalPart.family).toBe('municipal');
+  });
+
+  it('elected townships vote at the even-year general election with a ten-signature petition', () => {
+    const township = office({
+      templateKey: 'township-trustees',
+      officeTypeId: 'township-board',
+      jurisdictionKind: 'township',
+      schedule: IA_MUNI_TOWNSHIP,
+      trackSet: IA_MUNI_TOWNSHIP_PETITION,
+      termYears: 4,
+    });
+    expect(contestsOf(township, 2025)).toEqual([]);
+    expect(contestsOf(township, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(township, 2027)).toEqual([]);
+    expect(contestsOf(township, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    const [t] = rules.filingTracks({ office: township, contest: general('2026-11-03') });
+    expect([
+      t?.track,
+      t?.opensOn?.value,
+      t?.closesOn.value,
+      t?.closesTime?.value,
+      t?.withdrawalDeadline?.value,
+      t?.signatures?.value,
+      t?.whereToFile?.value,
+    ]).toEqual([
+      'nonpartisan',
+      '2026-03-02',
+      '2026-06-02',
+      '17:00',
+      '2026-08-21',
+      { kind: 'fixed', count: 10 },
+      'the county auditor, the county commissioner of elections',
+    ]);
+    expect(rules.filingTracks({ office: township, contest: general('2024-11-05') })).toEqual([]);
   });
 
   it('one track of each kind', () => {

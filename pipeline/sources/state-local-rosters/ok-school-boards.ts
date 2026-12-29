@@ -21,6 +21,7 @@
 //   through `cleanRows` so zero contact details enter emitted rows or quotes.
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { guardBoardPage } from '../../crawlers/parsers/bodies/board-guard.ts';
 import { buildBoardPage } from '../../crawlers/parsers/bodies/winner-key.ts';
 import {
@@ -28,6 +29,9 @@ import {
   parsePersonNameParts,
 } from '../../crawlers/parsers/bodies/winner-key-names.ts';
 import {
+  OK_FILINGS_ALLOWED_COLUMNS,
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
   extractOkSchoolContests,
   extractOkUnopposedOfficials,
 } from '../../filings/adapters/ok-filings/adapter.ts';
@@ -35,6 +39,7 @@ import type {
   OkSchoolContest,
   OkUnopposedOfficial,
 } from '../../filings/adapters/ok-filings/adapter.ts';
+import { newestArchivedSnapshot } from '../../filings/raw-snapshot.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { parseSchoolBoardLines } from './school-board-lines.ts';
 import {
@@ -685,8 +690,61 @@ export type OkHeldSoleFiler = {
   readonly seatNumber: number | null;
   readonly candidateName: string;
   readonly electionDate: string;
+  readonly primaryElectionDate?: string | null;
   readonly reason: OkHeldSoleFilerReason;
+  readonly note: string;
 };
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+function formatBallotDate(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(isoDate);
+  if (m === null) return isoDate;
+  const monthName = MONTH_NAMES[Number(m[2]) - 1];
+  if (monthName === undefined) return isoDate;
+  return `${String(Number(m[3]))} ${monthName} ${m[1] ?? ''}`;
+}
+
+function replacementHeldNote(ballotDate: string): string {
+  return `filled by appointment, on the ballot ${formatBallotDate(ballotDate)}`;
+}
+
+function missingFromBoardNote(electionDate: string): string {
+  const year = electionDate.slice(0, 4);
+  return `elected in ${year}, no longer on the board page`;
+}
+
+function normalizedSeatHoldToken(seatOrDesc: string, seatNumber?: number | null): string {
+  if (seatNumber !== undefined && seatNumber !== null) {
+    return `seat:${String(seatNumber)}`;
+  }
+  const match = SEAT_FROM_ROLE_RE.exec(seatOrDesc);
+  if (match?.[1] !== undefined) {
+    return `seat:${String(Number(match[1]))}`;
+  }
+  return words(seatOrDesc).toLowerCase();
+}
+
+function normalizedPersonHoldToken(name: string): string {
+  const parts = parsePersonNameParts(name);
+  if (parts.tokens.length >= 2) {
+    return parts.tokens.join(' ');
+  }
+  return words(name).toLowerCase();
+}
 
 export type OkConfirmedUnexpiredReplacement = {
   readonly filingCounty: string;
@@ -803,7 +861,9 @@ export function joinOkSchoolBoardWithFilings(
     //    filed for the unexpired remainder of the same running term.
     if (contest.hasReplacedMember) {
       let priorDepartedName: string | null = null;
-      let oldMemberStillOnPage = false;
+      const oldHitIndices = new Set<number>();
+      const ballotDate = contest.pendingUnexpired?.electionDate ?? completed?.electionDate ?? '';
+      const primaryDate = contest.pendingUnexpired?.primaryElectionDate ?? null;
       if (completed !== null && !completed.contested && completed.filers[0] !== undefined) {
         priorDepartedName = completed.filers[0];
         heldSoleFilers.push({
@@ -814,13 +874,15 @@ export function joinOkSchoolBoardWithFilings(
           seatNumber: contest.seatNumber,
           candidateName: priorDepartedName,
           electionDate: completed.electionDate,
+          primaryElectionDate: primaryDate,
           reason: 'unexpired_term_replacement_filed',
+          note: replacementHeldNote(ballotDate),
         });
         if (extracted.status === 'ok') {
           const oldHits = findBoardMatches(priorDepartedName);
-          if (oldHits.length > 0) {
-            oldMemberStillOnPage = true;
-            for (const hit of oldHits) matchedBoardIndices.add(hit.index);
+          for (const hit of oldHits) {
+            oldHitIndices.add(hit.index);
+            matchedBoardIndices.add(hit.index);
           }
         }
       }
@@ -842,9 +904,14 @@ export function joinOkSchoolBoardWithFilings(
           }
         }
         // Seat the new unexpired-term filer only when the current board page confirms exactly one
-        // replacement filer and no longer displays the departed member.
-        if (matchedNew.length === 1 && matchedNew[0] !== undefined && !oldMemberStillOnPage) {
-          const hit = matchedNew[0];
+        // replacement filer and the departed member is not still sitting in a different slot
+        // (allowing a replaced or renamed member whose hyphenated surname matches the same slot).
+        const hit = matchedNew.length === 1 ? matchedNew[0] : undefined;
+        const oldMemberInOtherSlot =
+          hit === undefined
+            ? oldHitIndices.size > 0
+            : [...oldHitIndices].some((idx) => idx !== hit.index);
+        if (hit !== undefined && !oldMemberInOtherSlot) {
           matchedBoardIndices.add(hit.index);
           const alreadyShownAsPresident = matchesAnyName(hit.member.name, presidents);
           confirmedUnexpiredReplacements.push({
@@ -1009,7 +1076,9 @@ export function joinOkSchoolBoardWithFilings(
           seatNumber: contest.seatNumber,
           candidateName: soleFiler,
           electionDate: completed.electionDate,
+          primaryElectionDate: completed.primaryElectionDate,
           reason: 'missing_from_full_board_page',
+          note: missingFromBoardNote(completed.electionDate),
         });
       } else {
         unverifiedSoleFilers.push(contest);
@@ -1119,8 +1188,14 @@ export function guardOkUnopposedWithBoardPages(
   let droppedContact = 0;
 
   const heldKeySet = new Set<string>();
-  const seatHoldKey = (county: string, entity: string, seatOrDesc: string, name: string): string =>
-    `${okDistrictCountyKey(county, entity)}|${words(seatOrDesc).toLowerCase()}|${name.toLowerCase()}`;
+  const seatHoldKey = (
+    county: string,
+    entity: string,
+    seatOrDesc: string,
+    name: string,
+    seatNumber?: number | null,
+  ): string =>
+    `${okDistrictCountyKey(county, entity)}|${normalizedSeatHoldToken(seatOrDesc, seatNumber)}|${normalizedPersonHoldToken(name)}`;
 
   // Seed with every prior sole filer held by an unexpired-term replacement filing, even for
   // districts whose board page was not fetched.
@@ -1140,7 +1215,9 @@ export function guardOkUnopposedWithBoardPages(
       seatNumber: null,
       candidateName: held.priorCandidateName,
       electionDate: held.priorFilingDate,
+      primaryElectionDate: held.primaryElectionDate,
       reason: 'unexpired_term_replacement_filed',
+      note: replacementHeldNote(held.generalElectionDate),
     });
   }
 
@@ -1158,6 +1235,7 @@ export function guardOkUnopposedWithBoardPages(
         held.entityName,
         held.seatLabel,
         held.candidateName,
+        held.seatNumber,
       );
       if (!heldKeySet.has(key)) {
         heldKeySet.add(key);
@@ -1202,6 +1280,277 @@ export type OkSchoolBoardPageTarget = {
   readonly expectedSeats?: number;
   readonly url: string;
 };
+
+/** Pre-extracted current board roster for one Oklahoma school district (keyed by county and district). */
+export type OkDistrictBoardRoster = {
+  readonly members: readonly string[];
+  readonly isFullBoard: boolean;
+  readonly sourceUrl?: string | null;
+};
+
+export type OkVerifiedSoleFilersResult = {
+  readonly retainedOfficials: readonly OkUnopposedOfficial[];
+  readonly heldSoleFilers: readonly OkHeldSoleFiler[];
+  readonly confirmedUnexpiredReplacements: readonly OkConfirmedUnexpiredReplacement[];
+};
+
+/**
+ * Verifies Oklahoma sole filers against already-extracted district board rosters (for example,
+ * from stage 9 school-board readers):
+ * - Always holds prior sole filers whose chair has an unexpired-term replacement filing.
+ * - Confirms a pending unexpired-term filer only when the district's board roster prints the name
+ *   (allowing a renamed/hyphenated surname on the same slot while rejecting outdated rosters).
+ * - Holds any school sole filer missing from a verified full board roster (the current board page
+ *   wins when it lists a full board).
+ * - Retains sole filers with their election date when no board roster is available or incomplete.
+ */
+export function verifyOkSoleFilersWithBoardRoster(
+  filingsRaw: Uint8Array,
+  boardRosters: ReadonlyMap<string, OkDistrictBoardRoster>,
+  options: {
+    readonly asOf: string;
+    readonly upcomingCutoffDate?: string;
+    readonly includeSenate?: boolean;
+  },
+): OkVerifiedSoleFilersResult {
+  const unopposed = extractOkUnopposedOfficials(filingsRaw, {
+    asOf: options.asOf,
+    ...(options.upcomingCutoffDate === undefined
+      ? {}
+      : { upcomingCutoffDate: options.upcomingCutoffDate }),
+    ...(options.includeSenate === undefined ? {} : { includeSenate: options.includeSenate }),
+  });
+  const contests = extractOkSchoolContests(filingsRaw, {
+    asOf: options.asOf,
+    ...(options.upcomingCutoffDate === undefined
+      ? {}
+      : { upcomingCutoffDate: options.upcomingCutoffDate }),
+  });
+
+  const heldSoleFilers: OkHeldSoleFiler[] = [];
+  const confirmedUnexpiredReplacements: OkConfirmedUnexpiredReplacement[] = [];
+  const heldKeySet = new Set<string>();
+  const seatHoldKey = (
+    county: string,
+    entity: string,
+    seatOrDesc: string,
+    name: string,
+    seatNumber?: number | null,
+  ): string =>
+    `${okDistrictCountyKey(county, entity)}|${normalizedSeatHoldToken(seatOrDesc, seatNumber)}|${normalizedPersonHoldToken(name)}`;
+
+  for (const held of unopposed.heldReplacedOfficials) {
+    const key = seatHoldKey(
+      held.filingCounty,
+      held.entityName,
+      held.officeDescription,
+      held.priorCandidateName,
+    );
+    heldKeySet.add(key);
+    heldSoleFilers.push({
+      filingCounty: held.filingCounty,
+      entityName: held.entityName,
+      officeType: held.officeType === 'SBD' || held.officeType === 'TBD' ? held.officeType : 'SBI',
+      seatLabel: held.officeDescription,
+      seatNumber: null,
+      candidateName: held.priorCandidateName,
+      electionDate: held.priorFilingDate,
+      primaryElectionDate: held.primaryElectionDate,
+      reason: 'unexpired_term_replacement_filed',
+      note: replacementHeldNote(held.generalElectionDate),
+    });
+  }
+
+  for (const contest of contests) {
+    const roster = boardRosters.get(okDistrictCountyKey(contest.filingCounty, contest.entityName));
+    const completed = contest.latestCompleted;
+
+    if (contest.hasReplacedMember) {
+      const priorDepartedName =
+        completed !== null && !completed.contested ? (completed.filers[0] ?? null) : null;
+      if (roster !== undefined && contest.pendingUnexpired !== null) {
+        const oldIndices = new Set<number>();
+        if (priorDepartedName !== null) {
+          for (let i = 0; i < roster.members.length; i += 1) {
+            const name = roster.members[i];
+            if (name !== undefined && okBoardPersonMatches(priorDepartedName, name)) {
+              oldIndices.add(i);
+            }
+          }
+        }
+        const matchedNew: {
+          readonly candidateName: string;
+          readonly index: number;
+          readonly matchedBoardName: string;
+        }[] = [];
+        for (const filer of contest.pendingUnexpired.filers) {
+          const hits: { readonly index: number; readonly name: string }[] = [];
+          for (let i = 0; i < roster.members.length; i += 1) {
+            const name = roster.members[i];
+            if (name !== undefined && okBoardPersonMatches(filer, name)) {
+              hits.push({ index: i, name });
+            }
+          }
+          if (hits.length === 1 && hits[0] !== undefined) {
+            matchedNew.push({
+              candidateName: filer,
+              index: hits[0].index,
+              matchedBoardName: hits[0].name,
+            });
+          }
+        }
+        const hit = matchedNew.length === 1 ? matchedNew[0] : undefined;
+        const oldInOtherSlot =
+          hit === undefined
+            ? oldIndices.size > 0
+            : [...oldIndices].some((idx) => idx !== hit.index);
+        if (hit !== undefined && !oldInOtherSlot) {
+          confirmedUnexpiredReplacements.push({
+            filingCounty: contest.filingCounty,
+            entityName: contest.entityName,
+            officeType: contest.officeType,
+            seatLabel: contest.seatLabel,
+            seatNumber: contest.seatNumber,
+            candidateName: hit.candidateName,
+            matchedBoardName: hit.matchedBoardName,
+            unexpiredElectionDate: contest.pendingUnexpired.electionDate,
+            priorDepartedName,
+            alreadyShownAsPresident: false,
+          });
+        }
+      }
+      continue;
+    }
+
+    if (completed === null || completed.contested) continue;
+    const soleFiler = completed.filers[0];
+    if (soleFiler === undefined || roster === undefined || !roster.isFullBoard) continue;
+    const listedOnBoard = roster.members.some((name) => okBoardPersonMatches(soleFiler, name));
+    if (!listedOnBoard) {
+      const key = seatHoldKey(
+        contest.filingCounty,
+        contest.entityName,
+        contest.seatLabel,
+        soleFiler,
+        contest.seatNumber,
+      );
+      if (!heldKeySet.has(key)) {
+        heldKeySet.add(key);
+        heldSoleFilers.push({
+          filingCounty: contest.filingCounty,
+          entityName: contest.entityName,
+          officeType: contest.officeType,
+          seatLabel: contest.seatLabel,
+          seatNumber: contest.seatNumber,
+          candidateName: soleFiler,
+          electionDate: completed.electionDate,
+          primaryElectionDate: completed.primaryElectionDate,
+          reason: 'missing_from_full_board_page',
+          note: missingFromBoardNote(completed.electionDate),
+        });
+      }
+    }
+  }
+
+  const retainedOfficials = unopposed.officials.filter((official) => {
+    const key = seatHoldKey(
+      official.filingCounty,
+      official.entityName,
+      official.officeDescription,
+      official.candidateName,
+    );
+    return !heldKeySet.has(key);
+  });
+
+  return {
+    retainedOfficials,
+    heldSoleFilers,
+    confirmedUnexpiredReplacements,
+  };
+}
+
+const BOARD_PAGE_PATH_RE = /\/(?:board(?:-of-education)?|school-board|boe|trustees)(?:\/|$|\?)/iu;
+
+/**
+ * Derives Oklahoma school board page targets from Stage 1 `school_district` jurisdictions whose
+ * verified URL points directly to a board-of-education page, merged with any explicit targets.
+ */
+export function okSchoolBoardTargetsFromUnits(
+  units: readonly BJurisdiction[] | undefined,
+  extraTargets: readonly OkSchoolBoardPageTarget[] = [],
+): readonly OkSchoolBoardPageTarget[] {
+  const byKey = new Map<string, OkSchoolBoardPageTarget>();
+  for (const target of extraTargets) {
+    byKey.set(okDistrictCountyKey(target.county, target.districtName), target);
+  }
+  if (units === undefined || units.length === 0) {
+    return [...byKey.values()];
+  }
+  const countyByKey = new Map<string, string>();
+  for (const unit of units) {
+    if (unit.state === 'OK' && unit.kind === 'county') {
+      countyByKey.set(unit.source_key, unit.name);
+    }
+  }
+  for (const unit of units) {
+    if (unit.state !== 'OK' || unit.kind !== 'school_district' || unit.website === null) continue;
+    if (!BOARD_PAGE_PATH_RE.test(unit.website)) continue;
+    const county = unit.parent_key === null ? '' : (countyByKey.get(unit.parent_key) ?? '');
+    if (county === '') continue;
+    const key = okDistrictCountyKey(county, unit.name);
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        districtName: unit.name,
+        county,
+        url: unit.website,
+      });
+    }
+  }
+  return [...byKey.values()].sort(
+    (a, b) =>
+      byteOrder(a.county.toLowerCase(), b.county.toLowerCase()) ||
+      byteOrder(a.districtName.toLowerCase(), b.districtName.toLowerCase()),
+  );
+}
+
+const EMPTY_OK_FILINGS_CSV = new TextEncoder().encode(
+  `${OK_FILINGS_ALLOWED_COLUMNS.join(',')}\r\n`,
+);
+
+/**
+ * Live Stage 9 directory reader for `ok-school-boards`: loads the newest archived Oklahoma state
+ * filing extract from `ctx.bucket`, collects Oklahoma school board page targets from supplied
+ * targets and stage 1 jurisdictions, and runs `readOkSchoolBoards` without bypassing bot checks.
+ */
+export async function readOkSchoolBoardsForState(
+  ctx: RunContext,
+  units?: readonly BJurisdiction[],
+  options?: {
+    readonly targets?: readonly OkSchoolBoardPageTarget[];
+    readonly filingsRaw?: Uint8Array;
+  },
+): Promise<DirectoryRead> {
+  const targets = okSchoolBoardTargetsFromUnits(units, options?.targets ?? []);
+  if (targets.length === 0) {
+    return {
+      kind: 'not_found',
+      directory: OK_SCHOOL_BOARDS.key,
+      url: OK_SCHOOL_BOARDS_URL,
+    };
+  }
+  let filingsRaw = options?.filingsRaw ?? null;
+  if (filingsRaw === null) {
+    const snapshot = await newestArchivedSnapshot(
+      ctx.bucket,
+      OK_FILINGS_STATE,
+      OK_FILINGS_SOURCE_ID,
+    );
+    if (snapshot !== null) {
+      filingsRaw = await ctx.bucket.getBytes(snapshot.bodyKey);
+    }
+  }
+  return readOkSchoolBoards(ctx, targets, filingsRaw ?? EMPTY_OK_FILINGS_CSV);
+}
 
 /**
  * Fetches public Oklahoma school district board pages, skips bot-challenged sites without

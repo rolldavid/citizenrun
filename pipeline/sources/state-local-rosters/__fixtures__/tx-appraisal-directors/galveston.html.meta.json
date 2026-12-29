@@ -1,0 +1,12 @@
+{
+  "url": "https://galvestoncad.org/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:47.579Z",
+  "sha256": "552c6f5125f206ad3b478da8ad939838a741384b8cb418e8c95765de2b8b9d98",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "eb82ae16cf958bb8eca3dfacbbc279a33b99d790a18cf3167ed93ddef6f3c9b0",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

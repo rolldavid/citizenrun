@@ -1,0 +1,33 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Midland,101,"Judge, Court of Criminal Appeals",Place 3,REP,Thomas Smith,326,5,235,86
+Midland,101,"Judge, Court of Criminal Appeals",Place 3,DEM,Okey Anyiam,84,1,54,29
+Midland,101,"Judge, Court of Criminal Appeals",Place 3,LIB,Mark Ash,13,1,5,7
+Midland,101,"Judge, Court of Criminal Appeals",Place 4,REP,Kevin Patrick Yeary,326,6,231,89
+Midland,101,"BOARD OF DIRECTORS, PLACE 1",,,Keith Stretcher,178,4,114,60
+Midland,101,"BOARD OF DIRECTORS, PLACE 1",,,Kat Chandler,74,2,47,25
+Midland,101,"BOARD OF DIRECTORS, PLACE 1",,,Manny Natividad,43,0,27,16
+Midland,101,"BOARD OF DIRECTORS, PLACE 2",,,Eva Salcido,132,1,83,48
+Midland,101,"BOARD OF DIRECTORS, PLACE 2",,,Scott Lynch,160,5,101,54
+Midland,101,"BOARD OF DIRECTORS, PLACE 3",,,Brandon McMorries,233,4,152,77
+Midland,101,"BOARD OF DIRECTORS, PLACE 3",,,Pat Erdwurm,51,2,29,20
+Midland,101A,"BOARD OF DIRECTORS, PLACE 1",,,Keith Stretcher,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 1",,,Kat Chandler,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 1",,,Manny Natividad,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 2",,,Eva Salcido,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 2",,,Scott Lynch,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 3",,,Brandon McMorries,0,0,0,0
+Midland,101A,"BOARD OF DIRECTORS, PLACE 3",,,Pat Erdwurm,0,0,0,0
+Midland,102,"BOARD OF DIRECTORS, PLACE 1",,,Keith Stretcher,490,4,333,153
+Midland,102,"BOARD OF DIRECTORS, PLACE 1",,,Kat Chandler,245,1,176,68
+Midland,102,"BOARD OF DIRECTORS, PLACE 1",,,Manny Natividad,179,0,114,65
+Midland,102,"BOARD OF DIRECTORS, PLACE 2",,,Eva Salcido,518,3,356,159
+Midland,102,"BOARD OF DIRECTORS, PLACE 2",,,Scott Lynch,383,2,253,128
+Midland,102,"BOARD OF DIRECTORS, PLACE 3",,,Brandon McMorries,659,4,444,211
+Midland,102,"BOARD OF DIRECTORS, PLACE 3",,,Pat Erdwurm,189,1,129,59
+Midland,103,"BOARD OF DIRECTORS, PLACE 1",,,Keith Stretcher,585,14,419,152
+Midland,103,"BOARD OF DIRECTORS, PLACE 1",,,Kat Chandler,329,10,224,95
+Midland,103,"BOARD OF DIRECTORS, PLACE 1",,,Manny Natividad,213,3,149,61
+Midland,103,"BOARD OF DIRECTORS, PLACE 2",,,Eva Salcido,609,9,432,168
+Midland,103,"BOARD OF DIRECTORS, PLACE 2",,,Scott Lynch,493,17,337,139
+Midland,103,"BOARD OF DIRECTORS, PLACE 3",,,Brandon McMorries,814,19,565,230
+Midland,103,"BOARD OF DIRECTORS, PLACE 3",,,Pat Erdwurm,251,7,184,60

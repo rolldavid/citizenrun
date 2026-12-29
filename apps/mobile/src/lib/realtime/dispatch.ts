@@ -1,92 +1,78 @@
 import type { Me, WsServerFrame } from '@citizenrun/shared';
 import type { UnreadMessageCounts } from '@citizenrun/shared/api';
-import type { Query, QueryClient, QueryKey } from '@tanstack/react-query';
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import type { LiveThread } from './live-thread';
+import { COMPANION_MS, pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
+import { readAgain, readAllAgain } from './read-again';
 
-// L-realtime-dispatch: each frame's cache action, and the resync procedure.
+// L-realtime-dispatch: each frame's cache action, and the resync procedure. What a frame reads of
+// messages and of Activity is in page-events.ts; before that has loaded it is every loaded page.
 
 export type Dispatcher = { dispatch(frame: WsServerFrame): void; resync(): void };
 
 export function createDispatcher(queryClient: QueryClient, liveThread: LiveThread): Dispatcher {
-  // First loads an event has to be read after.
-  const behind = new Set<Query>();
-
-  // Only mounted queries refetch; the others are marked stale. An invalidation starts a refetch that
-  // is under way again, but joins a first load, which may have been answered before the event: that
-  // one is read once more when it is done.
-  const invalidate = (queryKey: QueryKey): void => {
-    const loading = queryClient.getQueryCache().findAll({
-      queryKey,
-      type: 'active',
-      fetchStatus: 'fetching',
-      predicate: (query) => query.state.data === undefined && !behind.has(query),
-    });
-    for (const query of loading) behind.add(query);
-    void queryClient.invalidateQueries({ queryKey, refetchType: 'active' }).then(() => {
-      for (const query of loading) {
-        behind.delete(query);
-        // One that failed is read anew when it is tried again.
-        if (query.state.data !== undefined) {
-          void queryClient.invalidateQueries({
-            queryKey: query.queryKey,
-            exact: true,
-            refetchType: 'active',
-          });
-        }
-      }
-    });
-  };
+  let messageAt = -Infinity;
   // A read under way may be older than what a frame has just set, and would take it back.
-  const readAgain = (queryKey: QueryKey): void => {
-    if (queryClient.isFetching({ queryKey, exact: true }) > 0) invalidate(queryKey);
+  const readOver = (queryKey: QueryKey): void => {
+    if (queryClient.isFetching({ queryKey, exact: true }) > 0) readAgain(queryClient, queryKey);
   };
-  const invalidateAll = (keys: readonly QueryKey[]): void => {
-    for (const key of keys) invalidate(key);
+  const readAllOf = (conversationId: string | null): void => {
+    if (conversationId !== null) {
+      readAgain(queryClient, liveKeys.conversation(conversationId));
+      readAllAgain(queryClient, liveKeys.messages(conversationId));
+    }
+    readAllAgain(queryClient, liveKeys.conversationLists());
   };
 
   const resync = (): void => {
-    invalidate(liveKeys.unreadCounts());
-    invalidateAll(liveKeys.conversationLists());
-    invalidateAll(liveKeys.notifications());
-    invalidate(liveKeys.me());
-    const open = liveThread.get();
-    if (open !== null) {
-      invalidate(liveKeys.conversation(open));
-      invalidateAll(liveKeys.messages(open));
+    readAgain(queryClient, liveKeys.unreadCounts());
+    readAgain(queryClient, liveKeys.me());
+    const parts = pageReads();
+    if (parts !== null) {
+      parts.onResync(queryClient, liveThread.get());
+      return;
     }
+    readAllOf(liveThread.get());
+    readAllAgain(queryClient, liveKeys.notifications());
   };
 
   const dispatch = (frame: WsServerFrame): void => {
+    const parts = pageReads();
     switch (frame.type) {
       case 'message':
-        invalidateAll(liveKeys.messages(frame.conversationId));
-        invalidate(liveKeys.conversation(frame.conversationId));
-        invalidateAll(liveKeys.conversationLists());
+      case 'request':
+        messageAt = Date.now();
+        if (parts === null) readAllOf(frame.conversationId);
+        else {
+          const messageId = frame.type === 'message' ? frame.messageId : null;
+          parts.onMessage(queryClient, frame.conversationId, messageId);
+        }
         return;
       case 'read':
-        invalidate(liveKeys.conversation(frame.conversationId));
-        return;
-      case 'request':
-        invalidateAll(liveKeys.conversationLists());
-        invalidate(liveKeys.conversation(frame.conversationId));
-        invalidateAll(liveKeys.messages(frame.conversationId));
+        if (parts === null) readAgain(queryClient, liveKeys.conversation(frame.conversationId));
+        else parts.refreshConversation(queryClient, frame.conversationId);
         return;
       case 'notification':
         // No cached Me stays absent.
         queryClient.setQueryData<Me>(liveKeys.me(), (old) =>
           old === undefined ? old : { ...old, unreadNotifications: frame.unreadNotifications },
         );
-        readAgain(liveKeys.me());
-        invalidateAll(liveKeys.notifications());
+        readOver(liveKeys.me());
+        if (parts === null) readAllAgain(queryClient, liveKeys.notifications());
+        else parts.refreshNotifications(queryClient);
         return;
       case 'unread':
+        // A block and an account that goes send it alone; one follows each message.
+        if (parts !== null) parts.onUnread(queryClient, liveThread.get());
+        else if (Date.now() - messageAt >= COMPANION_MS) readAllOf(liveThread.get());
+        messageAt = -Infinity;
         queryClient.setQueryData<UnreadMessageCounts>(liveKeys.unreadCounts(), {
           messages: frame.messages,
           requests: frame.requests,
         });
-        readAgain(liveKeys.unreadCounts());
+        readOver(liveKeys.unreadCounts());
         return;
       case 'resync':
         resync();

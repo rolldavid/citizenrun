@@ -9,6 +9,7 @@
 // matcher takes the row.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import {
+  normalizeLaCourtSeatLabel,
   normalizeLaJusticeSeatLabel,
   stripLaClosedPrimaryParty,
   stripLaSeatCountNote,
@@ -403,6 +404,36 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'greater-lafourche-port-commission',
+    test: rx(
+      String.raw`(?:(?:member|port commissioner),? )?greater lafourche port commission(?:,? (?<rest>.+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const units = parse.jurisdictions.filter(
+        (unit) =>
+          unit.kind === 'special_district' &&
+          normaliseOfficeText(unit.name) === 'greater lafourche port commission',
+      );
+      if (units.length === 0) return null;
+      const candidates = officesIn(
+        parse,
+        units,
+        (office) => office.officeTypeId === 'special-district-other',
+      );
+      const seatRaw = row.district_text ?? named(m, 'rest');
+      const seat = seatRaw === '' ? null : normalizeLaCourtSeatLabel(seatRaw);
+      if (seat !== null) {
+        const normSeat = normaliseOfficeText(seat);
+        const narrowed = candidates.filter((office) => {
+          const normTitle = normaliseOfficeText(office.title);
+          return normTitle.endsWith(`, ${normSeat}`) || normTitle.endsWith(` ${normSeat}`);
+        });
+        return pickOne(narrowed, row, parse);
+      }
+      return pickOne(candidates, row, parse);
     },
   },
   {

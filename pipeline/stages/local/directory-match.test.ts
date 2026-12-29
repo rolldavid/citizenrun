@@ -18,6 +18,7 @@ import {
   directoryHolderOf,
   directoryRole,
   directoryUnit,
+  mergeRosterHolders,
   placeDirectoryRows,
 } from '../s09-local.ts';
 import { bodyOfficeOf, officeSeatLabel, placeMember } from './bodies.ts';
@@ -5948,6 +5949,625 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ slug: cityRevenue.slug, seat: null });
+  });
+
+  it('routes New England town offices to their own multi-seat families and keeps non-governing boards off the select board without breaking county or township supervisors', () => {
+    const nonGoverningPairs: readonly {
+      readonly office_title: string;
+      readonly body_name: string | null;
+      readonly family: string | null;
+    }[] = [
+      {
+        office_title: 'Supervisor of the Checklist',
+        body_name: null,
+        family: 'checklist_supervisor',
+      },
+      {
+        office_title: 'Supervisors of the Checklist',
+        body_name: 'Supervisors of the Checklist',
+        family: 'checklist_supervisor',
+      },
+      {
+        office_title: 'Board of Supervisors of the Checklist',
+        body_name: null,
+        family: 'checklist_supervisor',
+      },
+      { office_title: 'Checklist Supervisor', body_name: null, family: 'checklist_supervisor' },
+      { office_title: 'Trustee of Trust Funds', body_name: null, family: 'trust_fund_trustee' },
+      {
+        office_title: 'Trustee of the Trust Funds',
+        body_name: 'Trustees of Trust Funds',
+        family: 'trust_fund_trustee',
+      },
+      { office_title: 'Trustees of Trust Funds', body_name: null, family: 'trust_fund_trustee' },
+      { office_title: 'Trustee of Public Funds', body_name: null, family: 'trust_fund_trustee' },
+      {
+        office_title: 'Trustees of Public Funds',
+        body_name: 'Trustees of Public Funds',
+        family: 'trust_fund_trustee',
+      },
+      { office_title: 'Trust Fund Trustee', body_name: null, family: 'trust_fund_trustee' },
+      {
+        office_title: 'Commissioner of Trust Funds',
+        body_name: null,
+        family: 'trust_fund_trustee',
+      },
+      { office_title: 'Lister', body_name: null, family: 'lister' },
+      { office_title: 'Town Lister', body_name: 'Board of Listers', family: 'lister' },
+      { office_title: 'Board of Listers', body_name: null, family: 'lister' },
+      { office_title: 'Member', body_name: 'Town Board of Listers', family: null },
+      { office_title: 'Auditor', body_name: null, family: 'auditor' },
+      { office_title: 'Town Auditor', body_name: 'Board of Auditors', family: 'auditor' },
+      { office_title: 'Town Auditors', body_name: null, family: 'auditor' },
+      { office_title: 'Member', body_name: 'Town Board of Auditors', family: null },
+      { office_title: 'Library Trustee', body_name: 'Library Trustees', family: 'library_board' },
+      { office_title: 'Trustee of the Public Library', body_name: null, family: 'library_board' },
+      { office_title: 'Town Moderator', body_name: null, family: 'moderator' },
+      { office_title: 'Town Meeting Moderator', body_name: null, family: 'moderator' },
+      { office_title: 'First Constable', body_name: null, family: 'constable' },
+      { office_title: 'Tree Warden', body_name: null, family: 'tree_warden' },
+      { office_title: 'Cemetery Trustees', body_name: null, family: null },
+      { office_title: 'Cemetery Trustee', body_name: 'Board of Cemetery Trustees', family: null },
+      { office_title: 'Cemetery Commissioner', body_name: 'Cemetery Commission', family: null },
+      { office_title: 'Road Commissioner', body_name: null, family: 'highway_superintendent' },
+      { office_title: 'Road Commissioners', body_name: null, family: 'highway_superintendent' },
+      { office_title: 'Highway Commissioners', body_name: null, family: 'highway_superintendent' },
+      { office_title: 'Planning Board Member', body_name: 'Planning Board', family: null },
+      { office_title: 'Zoning Board of Adjustment', body_name: 'Zoning Board', family: null },
+      { office_title: 'Water Commissioner', body_name: 'Water Commission', family: null },
+      { office_title: 'Sewer Commissioner', body_name: 'Sewer Commission', family: null },
+      { office_title: 'Budget Committee Member', body_name: 'Budget Committee', family: null },
+      { office_title: 'Finance Committee Member', body_name: 'Finance Committee', family: null },
+      { office_title: 'School Board Member', body_name: 'School Board', family: null },
+      { office_title: 'School Committee Member', body_name: 'School Committee', family: null },
+    ];
+
+    for (const pair of nonGoverningPairs) {
+      for (const state of ['NH', 'VT', 'ME', 'MA'] as const) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: pair.office_title, body_name: pair.body_name, role: null },
+            'township',
+            state,
+          ),
+          `${state} township: ${pair.office_title} / ${pair.body_name ?? ''}`,
+        ).toBeNull();
+      }
+      expect(
+        canonicalRowOfficerFamily(pair.office_title),
+        `canonical family: ${pair.office_title}`,
+      ).toBe(pair.family);
+    }
+
+    // Even without unitKind, checklist, trust fund, public fund, cemetery, and road commissioner
+    // phrases never classify as a governing-body member.
+    for (const title of [
+      'Supervisor of the Checklist',
+      'Trustee of Trust Funds',
+      'Trustee of Public Funds',
+      'Cemetery Trustees',
+      'Road Commissioner',
+      'Road Commissioners',
+      'Library Trustee',
+      'Lister',
+      'Town Auditor',
+    ]) {
+      expect(
+        classifyDirectoryRole({ office_title: title, body_name: null, role: null }),
+        title,
+      ).toBeNull();
+    }
+
+    // Deputies and assistants stay rejected.
+    for (const deputy of [
+      'Deputy Lister',
+      'Assistant Supervisor of the Checklist',
+      'Deputy Trustee of Trust Funds',
+      'Assistant Town Moderator',
+    ]) {
+      expect(canonicalRowOfficerFamily(deputy), deputy).toBeNull();
+    }
+
+    // Real governing bodies remain intact: Select Boards, county Boards of Supervisors,
+    // Michigan/PA/NY township Supervisors, village/township Trustees, and special-district
+    // cemetery and library boards.
+    for (const state of ['NH', 'VT', 'ME', 'MA'] as const) {
+      for (const title of [
+        'Selectman',
+        'Selectwoman',
+        'Selectperson',
+        'Select Board Member',
+        'Selectboard',
+      ]) {
+        expect(
+          classifyDirectoryRole(
+            { office_title: title, body_name: null, role: null },
+            'township',
+            state,
+          ),
+          `${state} ${title}`,
+        ).toBe('member');
+      }
+    }
+    for (const state of ['CA', 'IA', 'MS', 'VA', 'WI', 'NY', 'AZ'] as const) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Supervisor', body_name: 'Board of Supervisors', role: null },
+          'county',
+          state,
+        ),
+        `${state} county supervisor`,
+      ).toBe('member');
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'County Supervisor', body_name: null, role: null },
+          'county',
+          state,
+        ),
+        `${state} county supervisor bare`,
+      ).toBe('member');
+    }
+    for (const state of ['MI', 'PA', 'NY', 'WI', 'IL'] as const) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Supervisor', body_name: null, role: null },
+          'township',
+          state,
+        ),
+        `${state} township supervisor`,
+      ).toBe('member');
+      expect(
+        classifyDirectoryRole(
+          { office_title: 'Township Supervisor', body_name: 'Township Board', role: null },
+          'township',
+          state,
+        ),
+        `${state} township supervisor full`,
+      ).toBe('member');
+    }
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Village Trustee', body_name: 'Village Board', role: null },
+        'city',
+        'IL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Township Trustee', body_name: null, role: null },
+        'township',
+        'OH',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Trustee', body_name: 'Oak Grove Cemetery District', role: null },
+        'special_district',
+        'CA',
+      ),
+    ).toBe('member');
+
+    // End-to-end New Hampshire town placement: mixed select board, supervisors of the checklist,
+    // trustees of trust funds, partial library trustees (2 of 3), moderator, clerk, treasurer,
+    // and unmodeled side boards (cemetery, road commissioner, planning, water, school).
+    const amherst = rowJurisdiction('census:330001', {
+      name: 'Amherst town',
+      kind: 'township',
+      state: 'NH',
+    });
+    const nhSelectman = rowOffice('nh-amherst-town-selectman', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-board',
+      title: 'Selectman, Amherst town',
+      seats: 3,
+      body_size: 3,
+    });
+    const nhChecklist = rowOffice('nh-amherst-town-supervisor-of-the-checklist', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Supervisor of the checklist, Amherst town',
+      seats: 3,
+      body_size: 3,
+    });
+    const nhTrustFunds = rowOffice('nh-amherst-town-trustee-of-trust-funds', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Trustee of trust funds, Amherst town',
+      seats: 3,
+      body_size: 3,
+    });
+    const nhLibrary = rowOffice('nh-amherst-town-library-trustee', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Library trustee, Amherst town',
+      seats: 3,
+      body_size: 3,
+    });
+    const nhModerator = rowOffice('nh-amherst-town-town-moderator', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Town moderator, Amherst town',
+      seats: 1,
+    });
+    const nhClerk = rowOffice('nh-amherst-town-town-clerk', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Town clerk, Amherst town',
+      seats: 1,
+    });
+    const nhTreasurer = rowOffice('nh-amherst-town-town-treasurer', {
+      jurisdiction_key: amherst.source_key,
+      office_type_id: 'township-officer',
+      title: 'Town treasurer, Amherst town',
+      seats: 1,
+    });
+    const nhOffices = [
+      nhSelectman,
+      nhChecklist,
+      nhTrustFunds,
+      nhLibrary,
+      nhModerator,
+      nhClerk,
+      nhTreasurer,
+    ];
+    const nhBodyOffices = nhOffices.map(bodyOfficeOf);
+    const nhRefs = nhOffices.map((o) =>
+      officeRef(o.slug, {
+        jurisdiction_key: amherst.source_key,
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+        body_size: o.body_size,
+      }),
+    );
+    const nhRecords = new Map(nhOffices.map((o) => [o.slug, o]));
+
+    const mkNhRow = (
+      officeTitle: string,
+      bodyName: string | null,
+      full: string,
+      first: string,
+      last: string,
+      termEnd: string | null = '2028-03-14',
+    ) =>
+      holderFrom({
+        directory: 'nh-town-directory',
+        unit: { state: 'NH', name: 'Amherst', kind: 'town', county: null },
+        officeTitle,
+        bodyName,
+        holder: syntheticHolder(full, first, last),
+        termEnd,
+        selection: 'elected',
+        sourceUrl: 'https://www.amherstnh.gov/town-officers',
+        quote: `Amherst | ${officeTitle} | ${full}`,
+        readOn: TODAY,
+      });
+
+    const nhRows = [
+      mkNhRow('Selectman', 'Select Board', 'Alice Select', 'Alice', 'Select', '2027-03-09'),
+      mkNhRow('Selectman', 'Select Board', 'Bob Select', 'Bob', 'Select', '2028-03-14'),
+      mkNhRow('Select Board Member', 'Select Board', 'Cara Select', 'Cara', 'Select', '2029-03-13'),
+      mkNhRow(
+        'Supervisor of the Checklist',
+        'Supervisors of the Checklist',
+        'Dan Check',
+        'Dan',
+        'Check',
+        '2028-03-14',
+      ),
+      mkNhRow(
+        'Supervisor of the Checklist',
+        'Supervisors of the Checklist',
+        'Eve Check',
+        'Eve',
+        'Check',
+        '2030-03-12',
+      ),
+      mkNhRow('Supervisors of the Checklist', null, 'Fay Check', 'Fay', 'Check', '2032-03-09'),
+      mkNhRow(
+        'Trustee of the Trust Funds',
+        'Trustees of Trust Funds',
+        'Gus Fund',
+        'Gus',
+        'Fund',
+        '2027-03-09',
+      ),
+      mkNhRow('Trustee of Trust Funds', null, 'Hana Fund', 'Hana', 'Fund', '2028-03-14'),
+      mkNhRow('Trust Fund Trustee', null, 'Ian Fund', 'Ian', 'Fund', '2029-03-13'),
+      mkNhRow('Library Trustee', 'Library Trustees', 'Joy Book', 'Joy', 'Book', '2028-03-14'),
+      mkNhRow('Library Trustee', 'Library Trustees', 'Ken Book', 'Ken', 'Book', '2029-03-13'),
+      mkNhRow('Town Moderator', null, 'Leo Mod', 'Leo', 'Mod', '2028-03-14'),
+      mkNhRow('Town Clerk', null, 'Mia Clerk', 'Mia', 'Clerk', '2028-03-14'),
+      mkNhRow('Town Treasurer', null, 'Ned Treas', 'Ned', 'Treas', '2028-03-14'),
+      mkNhRow('Cemetery Trustees', 'Cemetery Trustees', 'Ora Cem', 'Ora', 'Cem', '2028-03-14'),
+      mkNhRow('Road Commissioner', null, 'Pat Road', 'Pat', 'Road', '2028-03-14'),
+      mkNhRow('Planning Board Member', 'Planning Board', 'Quin Plan', 'Quin', 'Plan', '2028-03-14'),
+      mkNhRow(
+        'Zoning Board of Adjustment',
+        'Zoning Board',
+        'Ray Zone',
+        'Ray',
+        'Zone',
+        '2028-03-14',
+      ),
+      mkNhRow('Water Commissioner', 'Water Commission', 'Sue Water', 'Sue', 'Water', '2028-03-14'),
+      mkNhRow(
+        'Budget Committee Member',
+        'Budget Committee',
+        'Tom Budget',
+        'Tom',
+        'Budget',
+        '2028-03-14',
+      ),
+      mkNhRow('School Board Member', 'School Board', 'Una School', 'Una', 'School', '2028-03-14'),
+    ];
+
+    const nhPlaced = placeDirectoryRows({
+      rows: nhRows,
+      units: [amherst],
+      offices: nhBodyOffices,
+      refs: nhRefs,
+      records: nhRecords,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    const nhMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: nhPlaced.holdings,
+      seats: new Map(nhOffices.map((o) => [o.slug, o.seats])),
+      derived: [],
+    });
+    const nhByOffice = new Map<string, string[]>();
+    const nhPersonByKey = new Map(nhMerged.people.map((p) => [p.source_key, p.name]));
+    for (const h of nhMerged.officeholders) {
+      const list = nhByOffice.get(h.office_key) ?? [];
+      list.push(nhPersonByKey.get(h.person_key) ?? '');
+      nhByOffice.set(h.office_key, list);
+    }
+    expect(nhMerged.counts['roster_over_seats']).toBe(0);
+    expect(nhByOffice.get(nhSelectman.slug)?.sort()).toEqual([
+      'Alice Select',
+      'Bob Select',
+      'Cara Select',
+    ]);
+    expect(nhByOffice.get(nhChecklist.slug)?.sort()).toEqual([
+      'Dan Check',
+      'Eve Check',
+      'Fay Check',
+    ]);
+    expect(nhByOffice.get(nhTrustFunds.slug)?.sort()).toEqual([
+      'Gus Fund',
+      'Hana Fund',
+      'Ian Fund',
+    ]);
+    expect(nhByOffice.get(nhLibrary.slug)?.sort()).toEqual(['Joy Book', 'Ken Book']);
+    expect(nhByOffice.get(nhModerator.slug)).toEqual(['Leo Mod']);
+    expect(nhByOffice.get(nhClerk.slug)).toEqual(['Mia Clerk']);
+    expect(nhByOffice.get(nhTreasurer.slug)).toEqual(['Ned Treas']);
+
+    // Three Supervisors of the Checklist alone (without Selectmen) must NEVER land on Select Board.
+    const checklistOnly = placeDirectoryRows({
+      rows: nhRows.slice(3, 6),
+      units: [amherst],
+      offices: nhBodyOffices,
+      refs: nhRefs,
+      records: nhRecords,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    expect(checklistOnly.holdings.every((h) => h.officeKey === nhChecklist.slug)).toBe(true);
+    expect(checklistOnly.holdings).toHaveLength(3);
+
+    // End-to-end Vermont town placement (Peru town, census:114408): partial multi-seat lists
+    // (1 of 3 listers and 2 of 3 auditors) place with their term_end dates, while Trustee of
+    // Public Funds, Cemetery Trustees, and Road Commissioner stay off the Selectboard.
+    const peru = rowJurisdiction('census:114408', {
+      name: 'Peru town',
+      kind: 'township',
+      state: 'VT',
+    });
+    const vtSelectboard = rowOffice('vt-peru-town-selectboard-member', {
+      jurisdiction_key: peru.source_key,
+      office_type_id: 'township-board',
+      title: 'Selectboard member, Peru town',
+      seats: 3,
+      body_size: 3,
+    });
+    const vtLister = rowOffice('vt-peru-town-lister', {
+      jurisdiction_key: peru.source_key,
+      office_type_id: 'township-officer',
+      title: 'Lister, Peru town',
+      seats: 3,
+      body_size: 3,
+    });
+    const vtAuditor = rowOffice('vt-peru-town-auditor', {
+      jurisdiction_key: peru.source_key,
+      office_type_id: 'township-officer',
+      title: 'Auditor, Peru town',
+      seats: 3,
+      body_size: 3,
+    });
+    const vtOffices = [vtSelectboard, vtLister, vtAuditor];
+    const vtPlaced = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Lister',
+          bodyName: null,
+          holder: syntheticHolder('Val Lister', 'Val', 'Lister'),
+          termEnd: '2029-03-06',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Lister | Val Lister | 2029-03-06',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Town Auditor',
+          bodyName: null,
+          holder: syntheticHolder('Walt Audit', 'Walt', 'Audit'),
+          termEnd: '2028-03-07',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Town Auditor | Walt Audit | 2028-03-07',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Auditors',
+          bodyName: 'Board of Auditors',
+          holder: syntheticHolder('Xena Audit', 'Xena', 'Audit'),
+          termEnd: '2029-03-06',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Auditors | Xena Audit | 2029-03-06',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Trustee of Public Funds',
+          bodyName: 'Trustees of Public Funds',
+          holder: syntheticHolder('Yuri Fund', 'Yuri', 'Fund'),
+          termEnd: '2028-03-07',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Trustee of Public Funds | Yuri Fund',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Cemetery Trustees',
+          bodyName: null,
+          holder: syntheticHolder('Zoe Cem', 'Zoe', 'Cem'),
+          termEnd: '2028-03-07',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Cemetery Trustees | Zoe Cem',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'vt-town-results',
+          unit: { state: 'VT', name: 'Peru', kind: 'town', county: null },
+          officeTitle: 'Road Commissioner',
+          bodyName: null,
+          holder: syntheticHolder('Art Road', 'Art', 'Road'),
+          termEnd: '2028-03-07',
+          selection: 'elected',
+          sourceUrl: 'https://www.peruvt.org/town-officers',
+          quote: 'Peru | Road Commissioner | Art Road',
+          readOn: TODAY,
+        }),
+      ],
+      units: [peru],
+      offices: vtOffices.map(bodyOfficeOf),
+      refs: vtOffices.map((o) =>
+        officeRef(o.slug, {
+          jurisdiction_key: peru.source_key,
+          office_type_id: o.office_type_id,
+          seats: o.seats,
+          body_size: o.body_size,
+        }),
+      ),
+      records: new Map(vtOffices.map((o) => [o.slug, o])),
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    const vtMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: vtPlaced.holdings,
+      seats: new Map(vtOffices.map((o) => [o.slug, o.seats])),
+      derived: [],
+    });
+    const vtPersonByKey = new Map(vtMerged.people.map((p) => [p.source_key, p.name]));
+    expect(vtMerged.counts['roster_over_seats']).toBe(0);
+    expect(
+      vtMerged.officeholders
+        .map((h) => [h.office_key, vtPersonByKey.get(h.person_key), h.term_end])
+        .sort((a, b) => String(a[1]).localeCompare(String(b[1]))),
+    ).toEqual([
+      [vtLister.slug, 'Val Lister', '2029-03-06'],
+      [vtAuditor.slug, 'Walt Audit', '2028-03-07'],
+      [vtAuditor.slug, 'Xena Audit', '2029-03-06'],
+    ]);
+
+    // End-to-end regression guard: county Boards of Supervisors and Michigan township Supervisors
+    // still land on their governing boards cleanly.
+    const iaCounty = rowJurisdiction('census:190001', {
+      name: 'Story County',
+      kind: 'county',
+      state: 'IA',
+    });
+    const iaSupervisors = rowOffice('ia-story-county-board-of-supervisors', {
+      jurisdiction_key: iaCounty.source_key,
+      office_type_id: 'county-commission',
+      title: 'Story County Board of Supervisors',
+      seats: 3,
+      body_size: 3,
+    });
+    const miTownship = rowJurisdiction('census:260001', {
+      name: 'Canton charter township',
+      kind: 'township',
+      state: 'MI',
+    });
+    const miBoard = rowOffice('mi-canton-charter-township-board', {
+      jurisdiction_key: miTownship.source_key,
+      office_type_id: 'township-board',
+      title: 'Canton charter township Board',
+      seats: 7,
+      body_size: 7,
+    });
+    const supervisorPlaced = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'ia-county-supervisors',
+          unit: { state: 'IA', name: 'Story County', kind: 'county', county: null },
+          officeTitle: 'Supervisor',
+          bodyName: 'Board of Supervisors',
+          holder: syntheticHolder('Beth CountySup', 'Beth', 'CountySup'),
+          selection: 'elected',
+          sourceUrl: 'https://www.storycountyiowa.gov/supervisors',
+          quote: 'Story County | Board of Supervisors | Beth CountySup',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'mi-sample-township-directory',
+          unit: { state: 'MI', name: 'Canton Township', kind: 'township', county: null },
+          officeTitle: 'Township Supervisor',
+          bodyName: 'Township Board',
+          holder: syntheticHolder('Carl TwpSup', 'Carl', 'TwpSup'),
+          selection: 'elected',
+          sourceUrl: 'https://www.cantonmi.gov/board',
+          quote: 'Canton Township | Township Supervisor | Carl TwpSup',
+          readOn: TODAY,
+        }),
+      ],
+      units: [iaCounty, miTownship],
+      offices: [iaSupervisors, miBoard].map(bodyOfficeOf),
+      refs: [iaSupervisors, miBoard].map((o) =>
+        officeRef(o.slug, {
+          jurisdiction_key: o.jurisdiction_key,
+          office_type_id: o.office_type_id,
+          seats: o.seats,
+          body_size: o.body_size,
+        }),
+      ),
+      records: new Map([
+        [iaSupervisors.slug, iaSupervisors],
+        [miBoard.slug, miBoard],
+      ]),
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    expect(supervisorPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [iaSupervisors.slug, 'Beth CountySup'],
+      [miBoard.slug, 'Carl TwpSup'],
+    ]);
   });
 
   it('keeps governing-body seats when a town name contains park, water, light, or harbor while still rejecting real side boards', () => {
