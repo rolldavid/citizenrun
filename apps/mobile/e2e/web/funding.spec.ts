@@ -105,10 +105,10 @@ function answers(method: string, path: string) {
     response.request().method() === method && new URL(response.url()).pathname === path;
 }
 
-/** Opens the Funding tab of a person's page and waits for its rows. */
+/** Opens the money of a person's page and waits for its rows. */
 async function openFunding(page: Page, slug: string): Promise<void> {
   await page.goto(`/c/${slug}`);
-  await page.getByTestId(person.tab.id('funding')).click();
+  await page.getByTestId(person.part.id('money')).click();
   await sectionReady(page);
 }
 
@@ -166,7 +166,7 @@ function registerJourney(): void {
       const page = await anon.newPage();
       await freezeClock(page);
 
-      await test.step('1: the section stands in its tab, with nothing of it in the HTML', async () => {
+      await test.step('1: the section stands behind its row, with nothing of it in the HTML', async () => {
         await openFunding(page, slug);
         for (const id of [...Object.values(SOLICITING), person.fundingEntry]) {
           await expect(page.getByTestId(id), id).toHaveCount(0);
