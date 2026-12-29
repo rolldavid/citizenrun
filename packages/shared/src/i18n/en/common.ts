@@ -681,10 +681,6 @@ export const common = {
       block: 'Block',
       report: 'Report',
     },
-    conversation: {
-      label: '{{name}}. {{time}}. {{preview}}',
-      labelMuted: '{{name}}. {{time}}. {{preview}}. Muted',
-    },
     tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

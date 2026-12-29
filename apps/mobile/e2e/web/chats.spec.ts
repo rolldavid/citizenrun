@@ -1,0 +1,454 @@
+/// <reference lib="dom" />
+import { expect, test } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
+
+import { SELECTORS } from '../selectors.ts';
+
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+
+// Chats as a person uses them, on a list and a history long enough to go wrong: what is scrolled,
+// what stays in its place and what is asked for. A stand-in answers every request of the page, so
+// the journeys need no server and send nothing.
+
+const { messages } = SELECTORS;
+const ROOM = '01890000-0000-7000-8000-0000000071a1';
+const OFFICE = '01890000-0000-7000-8000-0000000071a2';
+const CHATS = 2_000;
+const PAGE = 25;
+const HISTORY = 400;
+const START = Date.parse('2026-12-28T12:00:00.000Z');
+/** How far a line may be from where it stood, in CSS pixels. */
+const STILL = 2;
+
+type Json = Record<string, unknown>;
+
+const LEE: Json = {
+  id: '01890000-0000-7000-8000-0000000071a3',
+  handle: 'test_lee',
+  name: 'Lee Fixture',
+  avatar: null,
+  claimedPerson: null,
+  viewer: { following: false },
+};
+
+const SUBJECT: Json = {
+  kind: 'office',
+  id: OFFICE,
+  slug: 'zz-school-board-3',
+  name: 'School Board, District 3',
+  place: 'Cedar Bend',
+  officeTypeId: 'school-board',
+  photo: null,
+  photoCredit: null,
+  standing: 'current',
+};
+
+function idOf(series: number, n: number): string {
+  return `01890000-0000-7000-${String(series)}-${String(n).padStart(12, '0')}`;
+}
+
+function message(position: number, fields: Json = {}): Json {
+  return {
+    id: idOf(8001, position),
+    position,
+    sendKey: null,
+    author: LEE,
+    own: false,
+    sentAt: new Date(START + position * 20_000).toISOString(),
+    status: 'sent',
+    body:
+      position % 7 === 0
+        ? `Message ${String(position)} is a longer one, so that no two lines of the history are of one height, and the list has to measure each of them.`
+        : `Message ${String(position)}`,
+    replyTo: null,
+    attachment: null,
+    shared: null,
+    canRemove: false,
+    ...fields,
+  };
+}
+
+function chat(n: number): Json {
+  const kind = (['discussion', 'dm', 'group'] as const)[n % 3] ?? 'dm';
+  return {
+    kind,
+    id: n === 0 ? ROOM : idOf(8002, n),
+    title: n === 0 ? 'School Board, District 3' : `Chat ${String(n)}`,
+    subtitle: kind === 'discussion' ? 'Cedar Bend' : null,
+    photo: null,
+    activityAt: new Date(START - n * 60_000).toISOString(),
+    preview: {
+      author: 'Lee',
+      own: false,
+      text: `Line ${String(n)}`,
+      attachment: null,
+      shared: false,
+    },
+    unread: n % 5 === 1,
+    muted: false,
+    subject: kind === 'discussion' ? SUBJECT : null,
+  };
+}
+
+const open = { enabled: true, message: null };
+const ME: Json = {
+  id: '01890000-0000-7000-8000-0000000000f1',
+  handle: 'test_fixture',
+  name: 'Fixture Person',
+  bio: null,
+  link: null,
+  avatar: null,
+  avatarPending: false,
+  email: 'fixture@example.test',
+  emailStatus: 'ok',
+  signInMethods: ['email'],
+  role: 'user',
+  status: 'active',
+  suspension: null,
+  onboardingStep: 'done',
+  onboardedAt: '2026-01-15T12:00:00.000Z',
+  createdAt: '2026-01-15T11:59:00.000Z',
+  newAccountUntil: '2026-01-22T11:59:00.000Z',
+  handleChangeAvailableAt: null,
+  issues: [],
+  locale: 'en',
+  age: { method: 'none', sourceTier: null, checkedAt: '2026-01-15T11:59:00.000Z' },
+  consents: {
+    terms: { agreedVersion: '1', currentVersion: '1' },
+    contentPolicy: { agreedVersion: '1', currentVersion: '1' },
+    privacyPolicy: { agreedVersion: '1', currentVersion: '1' },
+    needed: [],
+  },
+  session: {
+    platform: 'web',
+    authenticatedAt: '2026-12-28T12:00:00.000Z',
+    expiresAt: '2027-12-28T12:00:00.000Z',
+    sensitiveActionsUntil: '2026-12-28T12:15:00.000Z',
+  },
+  location: {
+    isSet: false,
+    precision: null,
+    districtCount: 0,
+    bbox: null,
+    placeName: null,
+    officeCount: 0,
+    needsConfirmation: false,
+  },
+  notificationSettings: {},
+  unreadNotifications: 0,
+  calendarFeedEnabled: false,
+  tagPolicy: 'everyone',
+  bioHeld: false,
+  flags: {
+    signupsOpen: open,
+    postingOpen: open,
+    uploadsOpen: open,
+    webVideoOpen: open,
+    dmsOpen: open,
+    sharesOpen: open,
+  },
+  personalize: true,
+  dmPolicy: 'everyone',
+  acceptsHelp: false,
+};
+
+type Server = {
+  /** What was asked, as "GET /v1/chats?filter=all". */
+  asked: string[];
+  room: Json & { revision: number; latestPosition: number; lastReadPosition: number };
+  history: Json[];
+  changed: Json[];
+  member: boolean;
+  /** Somebody else writes. */
+  write: (position: number) => void;
+};
+
+function roomPage(server: Server, query: URLSearchParams): Json {
+  const size = 40;
+  const all = server.history;
+  const before = query.get('before');
+  const after = query.get('after');
+  const around = query.get('around');
+  let from = Math.max(0, all.length - size);
+  let to = all.length;
+  if (before !== null) {
+    to = all.findIndex((one) => (one['position'] as number) >= Number(before));
+    from = Math.max(0, to - size);
+  } else if (after !== null) {
+    from = all.findIndex((one) => (one['position'] as number) > Number(after));
+    to = Math.min(all.length, from + size);
+  } else if (around !== null) {
+    const at = all.findIndex((one) => (one['position'] as number) >= Number(around));
+    from = Math.max(0, at - size / 2);
+    to = Math.min(all.length, from + size);
+  }
+  const part = all.slice(from, to);
+  return {
+    messages: part,
+    pending: [],
+    hasBefore: from > 0,
+    hasAfter: to < all.length,
+    before: from > 0 ? (part[0]?.['position'] ?? null) : null,
+    after: to < all.length ? (part.at(-1)?.['position'] ?? null) : null,
+    revision: server.room.revision,
+  };
+}
+
+async function serve(page: Page, room: Json = {}): Promise<Server> {
+  const server: Server = {
+    asked: [],
+    room: {
+      id: ROOM,
+      kind: 'discussion',
+      title: SUBJECT['name'],
+      subject: SUBJECT,
+      movedTo: null,
+      audience: 'any_member_signed_in',
+      state: 'open',
+      epoch: 1,
+      role: null,
+      muted: false,
+      send: { can: true, attachments: [], links: true, slowModeSeconds: 0, nextAt: null },
+      memberCount: null,
+      ...room,
+      revision: HISTORY,
+      latestPosition: HISTORY,
+      lastReadPosition: (room['lastReadPosition'] as number | undefined) ?? HISTORY,
+    },
+    history: Array.from({ length: HISTORY }, (_, at) => message(at + 1)),
+    changed: [],
+    member: true,
+    write: (position) => {
+      const arrived = message(position);
+      server.history.push(arrived);
+      server.changed.push(arrived);
+      server.room = { ...server.room, revision: position, latestPosition: position };
+    },
+  };
+  const door = (): Json => ({
+    state: server.member ? 'joined' : 'left',
+    roomId: ROOM,
+    epoch: 1,
+    subject: SUBJECT,
+  });
+  const answer = async (route: Route): Promise<void> => {
+    const request = route.request();
+    const { pathname, searchParams, search } = new URL(request.url());
+    const asked = `${request.method()} ${pathname}`;
+    server.asked.push(asked + search);
+    const reply = (body: unknown, status = 200): Promise<void> =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    const own = `/v1/rooms/${ROOM}`;
+    switch (asked) {
+      case 'GET /v1/me':
+        return reply(ME);
+      case 'GET /v1/chats': {
+        const filter = searchParams.get('filter');
+        const from = Number(searchParams.get('cursor') ?? '0');
+        const kept = Array.from({ length: CHATS }, (_, n) => chat(n)).filter(
+          ({ kind }) => filter === 'all' || kind === filter,
+        );
+        return reply({
+          threads: kept.slice(from, from + PAGE),
+          nextCursor: from + PAGE < kept.length ? String(from + PAGE) : null,
+          asOf: new Date(START).toISOString(),
+          headChanged: false,
+          addedByFollowsAt: null,
+          refreshSeconds: 60,
+        });
+      }
+      case 'GET /v1/chats/unread':
+        return reply({
+          dms: 2,
+          groups: 1,
+          discussions: 0,
+          requests: 1,
+          invitations: 0,
+          threads: 3,
+          refreshSeconds: 60,
+        });
+      case `GET ${own}`:
+        return reply(
+          server.member
+            ? { access: 'member', room: server.room }
+            : { access: 'none', subject: SUBJECT },
+        );
+      case `GET /v1/discussions/office/${OFFICE}`:
+        return reply(door());
+      case `GET ${own}/messages`:
+        return reply(roomPage(server, searchParams));
+      case `GET ${own}/changes`: {
+        const seen = Number(searchParams.get('after'));
+        return reply({
+          changed: server.changed.filter((one) => (one['position'] as number) > seen),
+          removedIds: [],
+          revision: server.room.revision,
+          more: false,
+          reset: false,
+        });
+      }
+      case `POST ${own}/messages`: {
+        const input = request.postDataJSON() as { sendKey: string; body: string };
+        const position = server.room.latestPosition + 1;
+        const stored = message(position, {
+          sendKey: input.sendKey,
+          body: input.body,
+          own: true,
+          canRemove: true,
+          author: { ...LEE, id: ME['id'], handle: ME['handle'], name: ME['name'] },
+        });
+        server.history.push(stored);
+        server.room = { ...server.room, revision: position, latestPosition: position };
+        return reply(stored, 201);
+      }
+      case `POST ${own}/read`:
+        return reply({ position: (request.postDataJSON() as { position: number }).position });
+      case `POST ${own}/leave`:
+        server.member = false;
+        return reply({ epoch: 1 });
+      case `POST ${own}/rejoin`:
+        server.member = true;
+        return reply(door());
+      default:
+        return reply({ error: { code: 'not_found', message: 'stand-in', fields: {} } }, 404);
+    }
+  };
+  await page.route('**/v1/**', answer);
+  await page.routeWebSocket('**/v1/**', () => undefined);
+  return server;
+}
+
+/** The element of a list that scrolls. */
+async function scrollBy(page: Page, testId: string, distance: number): Promise<number> {
+  return page.getByTestId(testId).evaluate((list, by) => {
+    const all = [list, ...list.querySelectorAll('*')];
+    const scroller = all.find(
+      (one) =>
+        one.scrollHeight > one.clientHeight + 1 &&
+        ['auto', 'scroll'].includes(getComputedStyle(one).overflowY),
+    );
+    if (scroller === undefined) throw new Error('nothing scrolls');
+    scroller.scrollTop += by;
+    return scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  }, distance);
+}
+
+async function topOf(page: Page, text: string): Promise<number> {
+  const box = await page.getByText(text, { exact: true }).boundingBox();
+  if (box === null) throw new Error(`${text} is not drawn`);
+  return box.y;
+}
+
+/** Lets a page that was asked for arrive and be measured. */
+async function rest(page: Page): Promise<void> {
+  await page.waitForTimeout(500);
+}
+
+test('the list reads on as it is scrolled, draws few rows, and keeps its filter', async ({
+  page,
+}) => {
+  const server = await serve(page);
+  await page.goto('/messages');
+  await expect(page.getByTestId(messages.row).first()).toBeVisible();
+  await expect(page.getByTestId(messages.requestsRow)).toBeVisible();
+  for (let turn = 0; turn < 12; turn += 1) {
+    await scrollBy(page, messages.inbox, 1_600);
+    await page.waitForTimeout(120);
+  }
+  const pages = server.asked.filter((one) => one.startsWith('GET /v1/chats?filter=all&cursor='));
+  expect(
+    pages.filter((one, at) => pages.indexOf(one) !== at),
+    'no older page twice',
+  ).toEqual([]);
+  expect(pages.length).toBeGreaterThan(4);
+  expect(await page.getByTestId(messages.row).count()).toBeLessThan(60);
+  await expectNoA11yViolations(page);
+
+  await page.getByTestId(messages.filterGroup).click();
+  await expect(page.getByTestId(messages.row).first()).toContainText('Chat 2');
+  expect(await page.getByTestId(messages.requestsRow).count()).toBe(1);
+  expect(server.asked).toContain('GET /v1/chats?filter=group');
+});
+
+test('a discussion opens at its end, and older messages move nothing under the eyes', async ({
+  page,
+}) => {
+  const server = await serve(page);
+  await page.goto(`/messages/discussion/${ROOM}`);
+  await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeVisible();
+  await rest(page);
+  // The button to the newest message is there for nobody who is at it.
+  await expect(page.getByTestId(messages.toNewest)).toBeDisabled();
+  await expectNoA11yViolations(page);
+
+  // Up, a little at a time, until older pages have come; the line in view stays where it is.
+  for (let turn = 0; turn < 8; turn += 1) {
+    await scrollBy(page, messages.thread, -500);
+    await page.waitForTimeout(60);
+    const [shown, before] = await page.evaluate((testId) => {
+      const middle = window.innerHeight / 2;
+      const lines = [...document.querySelectorAll(`[data-testid="${testId}-text"]`)]
+        .map((one) => [one.textContent, one.getBoundingClientRect().top] as const)
+        .sort((a, b) => Math.abs(a[1] - middle) - Math.abs(b[1] - middle));
+      return lines[0] ?? ['', 0];
+    }, messages.bubble);
+    await rest(page);
+    expect(Math.abs((await topOf(page, shown)) - before), `after ${String(turn)}`).toBeLessThan(
+      STILL,
+    );
+  }
+  const pages = server.asked.filter((one) => one.includes('/messages?before='));
+  expect(pages.length).toBeGreaterThan(0);
+  expect(new Set(pages).size, 'no page twice').toBe(pages.length);
+
+  // Somebody writes: the reader stays, and is told.
+  server.write(HISTORY + 1);
+  await expect(page.getByTestId(messages.toNewest)).toContainText('New messages', {
+    timeout: 15_000,
+  });
+  await page.getByTestId(messages.toNewest).click();
+  await expect(page.getByText(`Message ${String(HISTORY + 1)}`, { exact: true })).toBeInViewport();
+});
+
+test('a discussion with something new opens at that line', async ({ page }) => {
+  await serve(page, { lastReadPosition: 200 });
+  await page.goto(`/messages/discussion/${ROOM}`);
+  await expect(page.getByText('Message 201', { exact: true })).toBeInViewport();
+  await expect(page.getByTestId(messages.newLine)).toBeInViewport();
+  await rest(page);
+  await expect(page.getByTestId(messages.newLine)).toBeInViewport();
+});
+
+test('what is written stands at the end at once, and once', async ({ page }) => {
+  const server = await serve(page);
+  await page.goto(`/messages/discussion/${ROOM}`);
+  await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeVisible();
+  for (const words of ['First of mine', 'Second of mine']) {
+    await page.getByTestId(messages.composer).fill(words);
+    await page.getByTestId(messages.send).click();
+    await expect(page.getByText(words, { exact: true })).toBeInViewport();
+  }
+  await rest(page);
+  await expect(page.getByText('Second of mine', { exact: true })).toHaveCount(1);
+  await expect(page.getByTestId(messages.composer)).toHaveValue('');
+  expect(
+    server.asked.filter((one) => one.startsWith('POST') && one.endsWith('/messages')),
+  ).toHaveLength(2);
+});
+
+test('a discussion is left after a question, and joined again by asking', async ({ page }) => {
+  await serve(page);
+  await page.goto(`/messages/discussion/${ROOM}`);
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+  await page.getByTestId(messages.menu).click();
+  await page.getByRole('menuitem', { name: 'Leave chat' }).click();
+  await expect(page.getByTestId(messages.leaveDialog)).toBeVisible();
+  await expect(page.getByTestId(messages.leaveStay)).toBeFocused();
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.leaveConfirm).click();
+  await expect(page.getByText("You left this chat. Your Campaigns haven't changed.")).toBeVisible();
+  await expect(page.getByTestId(messages.bubble)).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.join).click();
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+});

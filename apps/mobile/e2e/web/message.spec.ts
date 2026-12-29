@@ -279,9 +279,9 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     expect(ErrorEnvelopeSchema.parse(await fourth.json()).error.code).toBe('awaiting_reply');
     await expectNoA11yViolations(c.page);
     await withLiveSocket(bInbox, () => bInbox.goto('/messages'));
-    const requestsTab = bInbox.getByTestId(messages.requestsTab);
-    await expect(requestsTab).toContainText(/[1-9]/);
-    await requestsTab.click();
+    const requestsRow = bInbox.getByTestId(messages.requestsRow);
+    await expect(requestsRow).toContainText(/[1-9]/);
+    await requestsRow.click();
     const rows = bInbox.getByTestId(messages.row);
     const requestRow = rows
       .filter({ hasText: REQUESTS[2] })

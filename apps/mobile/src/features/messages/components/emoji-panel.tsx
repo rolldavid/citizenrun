@@ -106,7 +106,11 @@ function Grid({
     cells.current[next]?.focus();
   };
   return (
-    <ScrollView style={SCROLLER} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={SCROLLER}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <KeyGroup role="menu" accessibilityLabel={label} onKeyDown={onKeyDown}>
         <View style={GRID}>
           {entries.map(({ emoji, name }, at) => (

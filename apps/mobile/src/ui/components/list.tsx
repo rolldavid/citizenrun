@@ -103,6 +103,23 @@ export type ListProps<T> = {
   anchor?: 'top' | 'bottom';
   /** Each new value scrolls the list to its last item. */
   scrollToEndRequest?: number;
+  /**
+   * Of a list anchored to its bottom that is read in both directions. While `endsEarly` is true its
+   * last item is not the newest: what comes after it is asked for and takes nobody along.
+   */
+  later?: {
+    endsEarly: boolean;
+    /** Asked near the last item; missing while later ones are on their way or did not come. */
+    onReached: (() => void) | undefined;
+    /** Under the last item: later items on their way, or that they did not come. */
+    edge: ReactElement | null;
+    /** The item the list opens at, a little under its top; null opens it at its end. */
+    openAt: string | null;
+    /** A new `seq` brings the item of that key into view. */
+    show: { seq: number; key: string | null };
+    /** Whether the reader is at the newest item, or as near as one that arrives still shows. */
+    onAtEndChange: (atEnd: boolean) => void;
+  };
   /** J and K move focus between the items, each one focusable group (DS-shortcuts). */
   keyboardItems?: boolean;
   /**
@@ -130,6 +147,10 @@ const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
  * within this share of a viewport of the bottom.
  */
 const STAYS_AT_BOTTOM_WITHIN = 0.2;
+/** Where an item that is shown on request stands: this share of the list under its top. */
+const SHOWN_AT = 0.3;
+/** What is left in sight over the item a list opens at. */
+const OPENS_UNDER = space.x6;
 
 // The library keeps the items in view where they are when one arrives before them. At the top of a
 // list that would put what arrives out of sight, above the first item.
@@ -700,6 +721,7 @@ export function List<T>({
   scrollToTopRequest,
   anchor = 'top',
   scrollToEndRequest,
+  later,
   onVisibleChange,
   keyboardItems = false,
   keyboardActive = true,
@@ -844,7 +866,23 @@ export function List<T>({
   // arrives still takes them to it, and right at it, or on the way there. The library asks how far the
   // end is after an item is drawn, or while the list still moves to the one before it, and then takes
   // a reader at the end for one who left it. Only going up leaves it.
-  const reader = useRef({ near: true, resting: true });
+  const [openIndex] = useState(() => {
+    const openAt = later?.openAt ?? null;
+    return openAt === null ? -1 : items.findIndex((item) => keyOf(item) === openAt);
+  });
+  const reader = useRef({ near: openIndex === -1, resting: openIndex === -1 });
+  const endsEarly = later?.endsEarly ?? false;
+  const wasAtEnd = useRef(true);
+  const awaitsItem = useRef(false);
+  const onAtEndChange = later?.onAtEndChange;
+  // The end of what is read is the end of the list only where nothing comes after it.
+  const place = (next: { near: boolean; resting: boolean }): void => {
+    reader.current = endsEarly ? { near: false, resting: false } : next;
+    if (reader.current.near === wasAtEnd.current) return;
+    wasAtEnd.current = reader.current.near;
+    if (!reader.current.near) awaitsItem.current = false;
+    onAtEndChange?.(reader.current.near);
+  };
   const lastItem = items.at(-1);
   const lastKey = lastItem === undefined ? null : keyOf(lastItem);
   const drawnKey = useRef(lastKey);
@@ -856,13 +894,14 @@ export function List<T>({
     reader.current.resting = true;
     listRef.current?.scrollToEnd({ animated: !reducedMotion });
   };
-  const contentResized = (): void => {
+  const contentResized = (_width: number, height: number): void => {
+    // Everything is in view, so the end is too.
+    if (later !== undefined && height <= ownHeight.current) place({ near: true, resting: true });
     const arrived = drawnKey.current !== lastKey;
     drawnKey.current = lastKey;
     // An older item that takes another height moves nobody who has gone up, however little.
     if (arrived ? reader.current.near : reader.current.resting) stayAtEnd();
   };
-  const awaitsItem = useRef(false);
   const itemCount = useRef(items.length);
   const endFrame = useRef(0);
   useEffect(
@@ -898,6 +937,23 @@ export function List<T>({
       goToEnd();
     }
   }, [scrollToEndRequest, items.length, reducedMotion]);
+
+  // An item that is asked for is shown as soon as the list holds it.
+  const showSeq = later?.show.seq ?? 0;
+  const shownSeq = useRef(showSeq);
+  useEffect(() => {
+    const key = later?.show.key ?? null;
+    if (shownSeq.current === showSeq) return;
+    const index = items.findIndex((item) => keyOf(item) === key);
+    if (index === -1) return;
+    shownSeq.current = showSeq;
+    reader.current = { near: false, resting: false };
+    void listRef.current?.scrollToIndex({
+      index,
+      animated: !reducedMotion,
+      viewPosition: SHOWN_AT,
+    });
+  }, [showSeq, later?.show.key, items, keyOf, reducedMotion]);
 
   if (status === 'loading') {
     return (
@@ -993,7 +1049,13 @@ export function List<T>({
         </>
       }
       ListHeaderComponentStyle={head.raised === null ? restingHead : [restingHead, head.raised]}
-      ListFooterComponent={bottom ? null : pagingEdge()}
+      ListFooterComponent={bottom ? (later?.edge ?? null) : pagingEdge()}
+      {...(openIndex === -1
+        ? {}
+        : {
+            initialScrollIndex: openIndex,
+            initialScrollIndexParams: { viewOffset: -OPENS_UNDER },
+          })}
       ItemSeparatorComponent={separatorOf(separator)}
       {...(bottom
         ? {
@@ -1001,9 +1063,18 @@ export function List<T>({
             // they are; an item that arrives while the reader is at the bottom stays in view.
             maintainVisibleContentPosition: {
               startRenderingFromBottom: true,
-              autoscrollToBottomThreshold: STAYS_AT_BOTTOM_WITHIN,
-              animateAutoScrollToBottom: !reducedMotion,
+              // The library would take the reader along with a later page too: there the list alone
+              // decides who stays at the end.
+              ...(later === undefined
+                ? {
+                    autoscrollToBottomThreshold: STAYS_AT_BOTTOM_WITHIN,
+                    animateAutoScrollToBottom: !reducedMotion,
+                  }
+                : {}),
             },
+            ...(endsEarly && later?.onReached !== undefined
+              ? { onEndReached: later.onReached }
+              : {}),
             onStartReached: (): void => {
               if (canLoadMore(status)) onEndReached?.();
             },
@@ -1046,11 +1117,11 @@ export function List<T>({
           if (bottom) {
             const below = contentSize.height - contentOffset.y - layoutMeasurement.height;
             const wentUp = contentOffset.y < shown.current.offset;
-            if (below <= STAYS_AT_BOTTOM_WITHIN * layoutMeasurement.height)
-              reader.current.near = true;
-            else if (wentUp) reader.current.near = false;
-            if (below <= 1) reader.current.resting = true;
-            else if (wentUp) reader.current.resting = false;
+            const { near, resting } = reader.current;
+            place({
+              near: below <= STAYS_AT_BOTTOM_WITHIN * layoutMeasurement.height || (near && !wentUp),
+              resting: below <= 1 || (resting && !wentUp),
+            });
           }
           shown.current.offset = contentOffset.y;
           const atTop = isAtTop(contentOffset.y);

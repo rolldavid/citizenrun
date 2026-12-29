@@ -227,6 +227,31 @@ describe('the Enter key', () => {
   });
 });
 
+describe('a message that is answered, and a pause between two', () => {
+  it('Escape puts the emojis away first, then what is answered', async () => {
+    const onEscape = vi.fn();
+    draw({ over: <div>Replying</div>, onEscape });
+    await openEmojis();
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    await settle();
+    expect(screen.queryByTestId('messages.emoji-panel')).toBeNull();
+    expect(onEscape).not.toHaveBeenCalled();
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(onEscape).toHaveBeenCalledTimes(1);
+  });
+
+  it('while the pause runs nothing goes, by the arrow or by Enter, and the words stay', () => {
+    const { onSend } = draw({ draft: 'Fixture ping.', wait: 'You can send again in 0:12' });
+    expect(screen.getByTestId('messages.composer-wait').textContent).toBe(
+      'You can send again in 0:12',
+    );
+    expect(arrow()).toBeNull();
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(field().value).toBe('Fixture ping.');
+  });
+});
+
 describe('the length', () => {
   it('the count comes near the end; past it nothing is cut, the arrow goes and the bar says why', () => {
     const { onSend } = draw();

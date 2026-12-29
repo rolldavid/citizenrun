@@ -1,0 +1,135 @@
+import type {
+  DiscussionState,
+  DiscussionSubject,
+  ErrorCode,
+  RoomSubject,
+  RoomView,
+  SharedItem,
+} from '@citizenrun/shared';
+
+import type { BlockFlow, Href, ReportFlow } from '@/lib/view-models/common.types';
+import type { ViewState } from '@/lib/view-state';
+
+import type {
+  ChatAttachment,
+  ChatAttachmentKind,
+  ChatSubject,
+  RoomMessageView,
+  RoomReply,
+} from '../data/chat-types';
+import type { LocalAttachment } from '../data/use-room-sends';
+
+import type { ThreadToast } from './thread.types';
+
+export type { ChatAttachment, ChatAttachmentKind, LocalAttachment, RoomMessageView, RoomReply };
+
+/** One message of a room, or one on its way into it. */
+export type RoomEntry = {
+  /** The same from the moment a message is written, so its line is never drawn anew. */
+  key: string;
+  message: RoomMessageView;
+  /** What the device sends and the server has not answered yet. */
+  local: { status: 'pending' | 'failed'; errorCode: ErrorCode | null } | null;
+  /** The photo or the file as the device holds it, while it is on its way. */
+  localAttachment: LocalAttachment | null;
+  /** It came while the room was open: it rises into place once. */
+  enter: 'sent' | 'incoming' | null;
+};
+
+/** One end of what is read: there is more, it is on its way, it failed, or it is all there. */
+export type RoomEdge = 'more' | 'loading' | 'failed' | 'end';
+
+export type RoomClosed = 'suspended' | 'read_only' | 'archived' | 'moved' | 'paused' | 'restricted';
+
+export type RoomComposer = {
+  /** Why nothing can be written; null where one may write. */
+  closed: { reason: RoomClosed; until: string | null } | null;
+  /** What can be sent besides words. */
+  attach: readonly ChatAttachmentKind[];
+  /** In a room with a pause between messages: when the next one may be sent. */
+  nextAt: string | null;
+  draft: string; // read once as the room opens
+  onDraftChange: (text: string) => void;
+  /** The message that is being answered. */
+  replyTo: RoomMessageView | null;
+  onReply: (messageId: string | null) => void;
+  sharing: SharedItem | null;
+  attachment: {
+    previewUri: string;
+    status: 'ready' | 'uploading' | 'failed';
+    size: number | null;
+    progress: number | null;
+  } | null;
+  dragging: boolean;
+  onAttach: (kind: ChatAttachmentKind) => void;
+  onRetryAttachment: () => void;
+  onRemoveAttachment: () => void;
+  onSend: (text: string) => void;
+};
+
+export type RoomToast = ThreadToast | { seq: number; kind: 'copied' };
+
+/** A room as its member sees it. */
+export type RoomMember = {
+  access: 'member';
+  room: RoomView & { subject: ChatSubject | null };
+  recordHref: Href | null;
+  entries: readonly RoomEntry[];
+  older: RoomEdge;
+  newer: RoomEdge;
+  onOlder: () => void;
+  onNewer: () => void;
+  /** The place read up to as the room was opened, where something newer waited: the line stands there. */
+  newFrom: number | null;
+  /** Something came that was not on screen yet. */
+  hasUnseen: boolean;
+  /** Shows a message; a new `seq` is a new request. */
+  show: { seq: number; key: string | null };
+  /** Each new value shows the newest message. */
+  toEnd: number;
+  /** The reader stands at the newest message. */
+  atEnd: boolean;
+  /** The addresses of photos on screen, by `<attachment id>:<variant>`. */
+  links: Readonly<Record<string, string>>;
+  onNewest: () => void;
+  onQuote: (reply: RoomReply) => void;
+  onVisible: (keys: readonly string[]) => void;
+  onAtEnd: (atEnd: boolean) => void;
+  composer: RoomComposer;
+  onRetry: (key: string) => void;
+  onDiscard: (key: string) => void;
+  onCopy: (messageId: string) => void;
+  onRemove: (messageId: string) => void;
+  onReportMessage: (messageId: string) => void;
+  onReportRoom: () => void;
+  onToggleMute: () => void;
+  onOpenFile: (attachment: ChatAttachment) => void;
+  onLeave: () => void;
+  leaving: boolean;
+  /** Opens the discussion that goes on in place of a frozen one. */
+  onDiscuss: () => void;
+  discussing: boolean;
+  report: ReportFlow;
+  block: BlockFlow;
+};
+
+/** A discussion as somebody sees it who is not in it. */
+export type RoomOutside = {
+  access: 'none';
+  subject: DiscussionSubject & Partial<RoomSubject> & Pick<ChatSubject, 'officeTypeId'>;
+  recordHref: Href;
+  state: DiscussionState;
+  /** The person left it on this visit. */
+  justLeft: boolean;
+  joining: boolean;
+  onJoin: () => void;
+  onAskAgain: () => void;
+};
+
+export type RoomReady = (RoomMember | RoomOutside) & {
+  zone: string;
+  toast: RoomToast | null;
+  onRefresh: () => void;
+};
+
+export type RoomViewModel = ViewState<RoomReady>;

@@ -46,6 +46,14 @@ export type MessageBarProps = {
   onRemoveAttachment: () => void;
   /** Something of the app that goes with the message, drawn with its own way to take it off. */
   shared: ReactElement | null;
+  /** What stands over everything else of the bar: the message that is being answered. */
+  over?: ReactElement | null;
+  /** Escape takes away what stands over the bar. */
+  onEscape?: (() => void) | null;
+  /** Each new value puts the focus into the field. */
+  focusRequest?: number;
+  /** Why nothing can be sent for a while; what is typed stays. */
+  wait?: string | null;
   /** A file is held over the window, and this thread would take it. */
   dragging: boolean;
   /** Sends the words, or an empty text where the attachment or the shared item goes by itself. */
@@ -67,9 +75,14 @@ const HALF = 0.5;
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-end', gap: space.x1 };
 const BESIDE: ViewStyle = { height: size.input, justifyContent: 'center' };
 // As high as the row it stands in for, so the thread over it is as tall either way.
-const CLOSED: ViewStyle = { minHeight: size.input, justifyContent: 'center' };
+const CLOSED: ViewStyle = {
+  minHeight: size.input,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+};
+const CLOSED_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const COUNT: ViewStyle = { marginBottom: space.x1, alignItems: 'flex-end' };
-const SHARED: ViewStyle = { marginBottom: space.x2 };
 // In a narrow window the emojis take their room from the thread, whose last message stays in view.
 const PANEL: ViewStyle = { overflow: 'hidden' };
 const PANEL_IN_FLOW: ViewStyle = { ...PANEL, marginBottom: space.x2, borderRadius: radius.control };
@@ -112,14 +125,26 @@ function useBarStyle(typing: boolean): ViewStyle {
 }
 
 /** The bar where nothing can be written: one sentence in the place of the field that says why. */
-export function ClosedBar({ text, testID }: { text: string; testID: string }): JSX.Element {
+export function ClosedBar({
+  text,
+  action = null,
+  testID,
+}: {
+  text: string;
+  /** The one thing a person can do about it. */
+  action?: { label: string; onPress: () => void; busy: boolean; testID: string } | null;
+  testID: string;
+}): JSX.Element {
   const style = useBarStyle(false);
   return (
     <View style={style}>
       <View style={CLOSED}>
-        <Text role="caption" tone="secondary" testID={testID}>
-          {text}
-        </Text>
+        <View style={CLOSED_WORDS}>
+          <Text role="caption" tone="secondary" testID={testID}>
+            {text}
+          </Text>
+        </View>
+        {action === null ? null : <Button variant="primary" size="md" {...action} />}
       </View>
     </View>
   );
@@ -218,6 +243,10 @@ export function MessageBar({
   onRetryAttachment,
   onRemoveAttachment,
   shared,
+  over: above = null,
+  onEscape = null,
+  focusRequest = 0,
+  wait = null,
   dragging,
   onSend,
 }: MessageBarProps): JSX.Element {
@@ -244,6 +273,13 @@ export function MessageBar({
     if (takes) field.current?.focus();
   }, [takes]);
 
+  const lastFocusRequest = useRef(focusRequest);
+  useEffect(() => {
+    if (lastFocusRequest.current === focusRequest) return;
+    lastFocusRequest.current = focusRequest;
+    field.current?.focus();
+  }, [focusRequest]);
+
   const write = useCallback(
     (text: string): void => {
       written.current = text;
@@ -257,7 +293,9 @@ export function MessageBar({
   const left = most - Array.from(value).length;
   const meant = hasMeaning(value);
   const canSend =
-    over === 0 && (attachment === null ? meant || shared !== null : attachment.status === 'ready');
+    wait === null &&
+    over === 0 &&
+    (attachment === null ? meant || shared !== null : attachment.status === 'ready');
   const lines = layout.height < LOW_WINDOW ? LINES_LOW : LINES_MOST;
 
   const closePanel = (): void => {
@@ -302,6 +340,10 @@ export function MessageBar({
   const onKey = (key: FieldKey): boolean => {
     if (key.key === 'Escape' && panelOpen) {
       closePanel();
+      return true;
+    }
+    if (key.key === 'Escape' && onEscape !== null) {
+      onEscape();
       return true;
     }
     if (!sendsOnKey(key, hasFinePointer())) return false;
@@ -364,6 +406,7 @@ export function MessageBar({
   return (
     <View ref={bar} style={style} testID="messages.composer-row">
       {panel}
+      {above}
       {attachment === null ? null : (
         <AttachmentCard
           attachment={attachment}
@@ -371,7 +414,14 @@ export function MessageBar({
           onRemove={onRemoveAttachment}
         />
       )}
-      {shared === null || attachment !== null ? null : <View style={SHARED}>{shared}</View>}
+      {attachment === null ? shared : null}
+      {wait === null ? null : (
+        <View style={COUNT}>
+          <Text role="caption" tone="secondary" tabular={true} testID="messages.composer-wait">
+            {wait}
+          </Text>
+        </View>
+      )}
       {counts ? (
         // Past the most the line is a new element, which is said once, at the next pause.
         <View

@@ -4,10 +4,12 @@ import type { ShareTarget } from '@/lib/share-handoff';
 import type { Href, Paged, UserEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
 
+import type { ChatsList } from '../data/chats-list';
 import type { ConversationPage } from '../data/use-conversations';
 import type { RecipientSearch } from '../data/use-recipient-search';
 
-import type { ConversationEntry, InboxRouteInput } from './inbox.types';
+import { CHATS_PATH, CHAT_REQUESTS_PATH, chatOf, chatPath } from './chat-paths';
+import type { ChatEntry, ConversationEntry, InboxRouteInput } from './inbox.types';
 
 // SCR-messages, SCR-messages-requests: the pure rules of the inbox, Requests and the picker.
 
@@ -15,10 +17,6 @@ export const PICKER_DEBOUNCE_MS = 300; // PC6B-22
 export const PICKER_MIN_CODE_POINTS = 2;
 export const PICKER_QUERY_MAX = 200; // E-EXP-04 q: 1..200 characters
 export const RECENT_MAX = 10; // the newest 10 active conversations
-
-const MESSAGES_ROOT = '/messages';
-const REQUESTS_SEGMENT = 'requests';
-const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The route's box, the conversation open in the right pane, and whether ?share=1 asked for the picker. */
 export function inboxRouteInputFor(
@@ -31,13 +29,15 @@ export function inboxRouteInputFor(
   const share = shareValue === '1';
 
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (path === MESSAGES_ROOT) return { box: 'inbox', selectedId: null, share };
-  if (!path.startsWith(`${MESSAGES_ROOT}/`)) return { box: lastBox, selectedId: null, share };
-  const rest = path.slice(MESSAGES_ROOT.length + 1);
-  if (rest === REQUESTS_SEGMENT) return { box: 'requests', selectedId: null, share };
+  const none = { selectedId: null, selectedKind: null, share };
+  if (path === CHATS_PATH) return { box: 'inbox', ...none };
+  if (path === CHAT_REQUESTS_PATH) return { box: 'requests', ...none };
   // A pair with no conversation yet ('to-<user id>') is no row, so nothing is selected.
-  const selectedId = CONVERSATION_ID.test(rest) ? rest : null;
-  return { box: lastBox, selectedId, share };
+  const open = chatOf(path);
+  if (open === null) return { box: lastBox, ...none };
+  // A room is no request: beside one the list shows the chats.
+  const box = open.kind === 'dm' ? lastBox : 'inbox';
+  return { box, selectedId: open.id, selectedKind: open.kind, share };
 }
 
 /** The loaded conversations in page order, each once, with its thread's path. */
@@ -50,9 +50,17 @@ export function conversationEntries(
   for (const conversation of pages.flatMap((page) => page.items)) {
     if (seen.has(conversation.id)) continue;
     seen.add(conversation.id);
-    entries.push({ conversation, href: `${MESSAGES_ROOT}/${conversation.id}` });
+    entries.push({ conversation, href: chatPath('dm', conversation.id) });
   }
   return entries;
+}
+
+/** The rows of the inbox with their paths. */
+export function chatEntries(list: ChatsList | undefined): ChatEntry[] {
+  return (list?.threads ?? []).map((thread) => ({
+    thread,
+    href: chatPath(thread.kind, thread.id),
+  }));
 }
 
 /** A paged list's status from its infinite query (the server sends nextCursor null on the last page). */
@@ -152,7 +160,7 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
   if (conversation !== null) {
     return {
       kind: 'open',
-      href: `${MESSAGES_ROOT}/${conversation.id}`,
+      href: chatPath('dm', conversation.id),
       target: { conversationId: conversation.id },
     };
   }
@@ -161,7 +169,7 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
       return { kind: 'refuse', code: 'messages_not_allowed' };
     case 'active':
     case 'request':
-      return { kind: 'open', href: `${MESSAGES_ROOT}/to-${userId}`, target: { userId } };
+      return { kind: 'open', href: `${CHATS_PATH}/to-${userId}`, target: { userId } };
     case null:
       return { kind: 'refuse', code: 'not_found' };
   }

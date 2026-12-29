@@ -653,6 +653,35 @@ describe('MessageBubble', () => {
     expect(targetOf('gallery.message-bubble-shared-office-card')?.onLongPress).toBeUndefined();
   });
 
+  it('names its author with the way to the profile, or without one', () => {
+    draw({ ...STATES.theirsSent, author: { name: 'Morgan Vale', href: '/u/morgan.vale' } });
+    expect(screen.getByRole('link', { name: 'Morgan Vale' }).getAttribute('href')).toBe(
+      '/u/morgan.vale',
+    );
+    draw({ ...STATES.theirsSent, author: { name: 'Deleted account', href: null } });
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Deleted account')).toBeTruthy();
+  });
+
+  it('holds what it answers over its words, as a way there where there is one', () => {
+    const onPress = vi.fn();
+    const { testID } = STATES.theirsSent;
+    draw({
+      ...STATES.theirsSent,
+      quote: { author: 'Lee Fixture', text: 'Is it at seven?', onPress },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lee Fixture. Is it at seven?' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    draw({
+      ...STATES.theirsSent,
+      quote: { author: null, text: 'This message is not available.', onPress: null },
+    });
+    expect(screen.getByTestId(`${testID}-quote`).textContent).toBe(
+      'This message is not available.',
+    );
+    expect(screen.queryByRole('button', { name: 'This message is not available.' })).toBeNull();
+  });
+
   it('thread stamp', () => {
     for (const theme of ['light', 'dark'] as const) {
       cleanup();

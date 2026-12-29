@@ -24,7 +24,7 @@ import { Icon } from './icon';
 import { IconButton } from './icon-button';
 import { Link } from './link';
 import { MediaImage } from './media-tap-layer';
-import { useInteractionPreview } from './pressable';
+import { Pressable, useInteractionPreview } from './pressable';
 import { SharedItemLongPressContext } from './shared-item-card';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -43,6 +43,15 @@ export type MessageBubbleProps = {
   } | null;
   /** A C-SharedItemCard. */
   shared: ReactElement | null;
+  /** A file or a video, drawn by the caller. */
+  attachment?: ReactElement | null;
+  /**
+   * Who wrote it, over the first of several messages by one person in a room of many; with an
+   * address the name leads there.
+   */
+  author?: { name: string; href: string | null } | null;
+  /** The message this one answers, in short. `onPress` shows it; null where it cannot be seen. */
+  quote?: { author: string | null; text: string; onPress: (() => void) | null } | null;
   /** False inside a request: nothing in the text can be pressed. */
   linksClickable: boolean;
   /** The sentence of a failed, a blocked, a removed and a collapsed message. */
@@ -107,8 +116,16 @@ const PHOTO: ViewStyle = {
 };
 // Typed by what it holds: the box is the style of an image.
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
+// What is answered stands behind a line at its start, over the words of the answer.
+const QUOTE: ViewStyle = {
+  paddingLeft: space.x2,
+  borderLeftWidth: rule.control,
+  marginBottom: space.x1,
+};
 const PORTRAIT = 4 / 5;
 const SQUARE = 1;
+const QUOTED_LINES = 2;
+const AUTHOR: ViewStyle = { paddingHorizontal: space.x3, paddingTop: space.x1 };
 const STATUS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 const STATUS_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const BUTTONS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
@@ -145,6 +162,9 @@ export function MessageBubble({
   text,
   photo,
   shared,
+  attachment = null,
+  author = null,
+  quote = null,
   linksClickable,
   statusText,
   onRetry,
@@ -219,36 +239,94 @@ export function MessageBubble({
       </NativePressable>
     );
 
-  const words =
-    text === null ? null : (
-      <View style={[BUBBLE, yours ? { backgroundColor: theme.color.brand } : theirsGround]}>
-        <Text role="body" tone={yours ? 'onBrand' : 'primary'} testID={`${testID}-text`}>
-          {linksClickable
-            ? linkify(text).map((segment, at) =>
-                segment.type === 'link' ? (
-                  <Link
-                    // The segments of one text never change places.
-                    key={at}
-                    href={segment.href}
-                    external={true}
-                    userContent={true}
-                    variant="inline"
-                    tone={yours ? 'inverse' : 'default'}
-                    label={segment.value}
-                    testID={`${testID}-link`}
-                  >
-                    {segment.value}
-                  </Link>
-                ) : (
-                  segment.value
-                ),
-              )
-            : text}
+  const quotedLines =
+    quote === null ? null : (
+      <View style={[QUOTE, { borderLeftColor: yours ? theme.color.onBrand : theme.color.brand }]}>
+        {quote.author === null ? null : (
+          <Text role="meta" tone={yours ? 'onBrand' : 'primary'} numberOfLines={1}>
+            {quote.author}
+          </Text>
+        )}
+        <Text role="caption" tone={yours ? 'onBrand' : 'secondary'} numberOfLines={QUOTED_LINES}>
+          {quote.text}
         </Text>
+      </View>
+    );
+  const quoted =
+    quote === null ? null : quote.onPress === null ? (
+      <View testID={`${testID}-quote`}>{quotedLines}</View>
+    ) : (
+      <Pressable
+        role="button"
+        label={quote.author === null ? quote.text : `${quote.author}. ${quote.text}`}
+        onPress={quote.onPress}
+        feedback="none"
+        within={true}
+        testID={`${testID}-quote`}
+      >
+        {quotedLines}
+      </Pressable>
+    );
+  const words =
+    text === null && quoted === null ? null : (
+      <View style={[BUBBLE, yours ? { backgroundColor: theme.color.brand } : theirsGround]}>
+        {quoted}
+        {text === null ? null : (
+          <Text role="body" tone={yours ? 'onBrand' : 'primary'} testID={`${testID}-text`}>
+            {linksClickable
+              ? linkify(text).map((segment, at) =>
+                  segment.type === 'link' ? (
+                    <Link
+                      // The segments of one text never change places.
+                      key={at}
+                      href={segment.href}
+                      external={true}
+                      userContent={true}
+                      variant="inline"
+                      tone={yours ? 'inverse' : 'default'}
+                      label={segment.value}
+                      testID={`${testID}-link`}
+                    >
+                      {segment.value}
+                    </Link>
+                  ) : (
+                    segment.value
+                  ),
+                )
+              : text}
+          </Text>
+        )}
       </View>
     );
 
   const parts: { key: string; part: ReactNode }[] = [];
+  if (author !== null) {
+    parts.push({
+      key: 'author',
+      part: (
+        <View style={[AUTHOR, TEXT_BLOCK]}>
+          {author.href === null ? (
+            <Text role="meta" tone="secondary" numberOfLines={1}>
+              {author.name}
+            </Text>
+          ) : (
+            <Link
+              href={author.href}
+              variant="bare"
+              label={author.name}
+              drawn={{ width: size.target, height: space.x4 }}
+              room={{ bottom: 0 }}
+              testID={`${testID}-author`}
+            >
+              <Text role="meta" tone="brand" numberOfLines={1}>
+                {author.name}
+              </Text>
+            </Link>
+          )}
+        </View>
+      ),
+    });
+  }
   if (whole && photo !== null) {
     const portrait = photo.width !== null && photo.height !== null && photo.height > photo.width;
     parts.push({
@@ -282,6 +360,9 @@ export function MessageBubble({
         'photo-hold',
       ),
     });
+  }
+  if (whole && attachment !== null) {
+    parts.push({ key: 'attachment', part: held(attachment, CARD_BLOCK, 'attachment-hold') });
   }
   if (whole && shared !== null) {
     parts.push({
@@ -394,6 +475,16 @@ export function MessageBubble({
       ),
     });
   }
+  if (state === 'sent' && statusText !== null) {
+    parts.push({
+      key: 'said',
+      part: (
+        <Text role="meta" tone="secondary" testID={`${testID}-said`}>
+          {statusText}
+        </Text>
+      ),
+    });
+  }
   if (state === 'failed') {
     parts.push({
       key: 'failed',
@@ -495,7 +586,7 @@ export function MessageBubble({
   const lines = parts.map(({ key, part }, at) => (
     <View key={key} style={line}>
       {part}
-      {at === 0 ? more : null}
+      {at === (author === null ? 0 : 1) ? more : null}
     </View>
   ));
 

@@ -158,9 +158,9 @@ function putMessage(client: QueryClient, conversationId: string, message: Messag
   });
 }
 
-/** Refetches every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
+/** Refetches the inbox and every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
 export function invalidateConversationLists(client: QueryClient): void {
-  for (const queryKey of liveKeys.conversationLists()) {
+  for (const queryKey of [...liveKeys.conversationLists(), liveKeys.chats()]) {
     void client.invalidateQueries({ queryKey, refetchType: 'active' });
   }
 }

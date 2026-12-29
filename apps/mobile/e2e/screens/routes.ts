@@ -1174,8 +1174,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-conversation-row',
-    path: '/dev/gallery?only=conversation-row',
+    id: 'dev-gallery-section-chat-row',
+    path: '/dev/gallery?only=chat-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2298,8 +2298,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-conversation-row-x130',
-    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    id: 'dev-gallery-section-chat-row-x130',
+    path: '/dev/gallery?only=chat-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -7566,6 +7566,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-room-long-text-x130',
+    path: '/dev/screens/messages-room/roomLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-long-text-x130',
     path: '/dev/screens/messages-id/threadLongText?textScale=1.3',
     auth: 'none',
@@ -8722,6 +8727,27 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
   { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
   { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-dms', path: '/dev/screens/messages/inboxDms', auth: 'none' },
+  {
+    id: 'messages-inbox-groups-empty',
+    path: '/dev/screens/messages/inboxGroupsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-discussions-empty',
+    path: '/dev/screens/messages/inboxDiscussionsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-filter-loading',
+    path: '/dev/screens/messages/inboxFilterLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-filter-failed',
+    path: '/dev/screens/messages/inboxFilterFailed',
+    auth: 'none',
+  },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
   {
@@ -8925,6 +8951,166 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-long-text',
     path: '/dev/screens/messages-id/threadLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-discussion',
+    path: '/dev/screens/messages-room/roomDiscussion',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-messages',
+    path: '/dev/screens/messages-room/roomMessages',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-new',
+    path: '/dev/screens/messages-room/roomNew',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-empty',
+    path: '/dev/screens/messages-room/roomEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-group',
+    path: '/dev/screens/messages-room/roomGroup',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-muted',
+    path: '/dev/screens/messages-room/roomMuted',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-replying',
+    path: '/dev/screens/messages-room/roomReplying',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-older-loading',
+    path: '/dev/screens/messages-room/roomOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-older-failed',
+    path: '/dev/screens/messages-room/roomOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-newer-failed',
+    path: '/dev/screens/messages-room/roomNewerFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-slow',
+    path: '/dev/screens/messages-room/roomSlow',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-paused',
+    path: '/dev/screens/messages-room/roomPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-read-only',
+    path: '/dev/screens/messages-room/roomReadOnly',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-archived',
+    path: '/dev/screens/messages-room/roomArchived',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-restricted',
+    path: '/dev/screens/messages-room/roomRestricted',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-suspended',
+    path: '/dev/screens/messages-room/roomSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-moved',
+    path: '/dev/screens/messages-room/roomMoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-long-text',
+    path: '/dev/screens/messages-room/roomLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-outside',
+    path: '/dev/screens/messages-room/roomOutside',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-left',
+    path: '/dev/screens/messages-room/roomLeft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-just-left',
+    path: '/dev/screens/messages-room/roomJustLeft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-pending',
+    path: '/dev/screens/messages-room/roomPending',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-full',
+    path: '/dev/screens/messages-room/roomFull',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-chat-limit',
+    path: '/dev/screens/messages-room/roomChatLimit',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-joins-paused',
+    path: '/dev/screens/messages-room/roomJoinsPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-closed',
+    path: '/dev/screens/messages-room/roomClosed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-unavailable',
+    path: '/dev/screens/messages-room/roomUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-stale',
+    path: '/dev/screens/messages-room/roomStale',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-loading',
+    path: '/dev/screens/messages-room/roomLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-offline',
+    path: '/dev/screens/messages-room/roomOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-error',
+    path: '/dev/screens/messages-room/roomError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-not-found',
+    path: '/dev/screens/messages-room/roomNotFound',
     auth: 'none',
   },
   {

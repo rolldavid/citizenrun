@@ -1422,6 +1422,109 @@ describe('List', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
   });
 
+  it('a list read in both directions takes nobody along to what is not its newest item', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const onReached = vi.fn();
+    const onAtEndChange = vi.fn();
+    const thread = (
+      endsEarly: boolean,
+      count: number,
+      show: { seq: number; key: string | null } = { seq: 0, key: null },
+      openAt: string | null = null,
+    ): JSX.Element => (
+      <List<Row>
+        {...STATES.anchoredBottom}
+        items={rows.slice(0, count)}
+        scrollToEndRequest={0}
+        later={{
+          endsEarly,
+          onReached,
+          edge: <Text role="caption">Later</Text>,
+          openAt,
+          show,
+          onAtEndChange,
+        }}
+      />
+    );
+    const drawn = (): void => {
+      act(() => {
+        handed().onLoad?.({ elapsedTimeInMs: 1 });
+      });
+    };
+    cleanup();
+    const view = renderWithProviders(thread(true, 20));
+    drawn();
+    flash.scrollToEnd.mockClear();
+    // Near its last item it asks for what comes after, and says that this is not the end.
+    act(() => {
+      handed().onEndReached?.();
+    });
+    expect(onReached).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Later')).toBeTruthy();
+    scrollThread(400, 500, 900);
+    expect(onAtEndChange.mock.calls).toEqual([[false]]);
+    view.rerender(thread(true, 24));
+    contentGrows(1100);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    // The last page came: now its end is the end, and what arrives is followed.
+    view.rerender(thread(false, 24));
+    expect(handed().onEndReached).toBeUndefined();
+    scrollThread(600, 500, 1100);
+    expect(onAtEndChange.mock.calls).toEqual([[false], [true]]);
+    view.rerender(thread(false, 25));
+    contentGrows(1200);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // The library alone never takes the reader along here.
+    expect(handed().maintainVisibleContentPosition).toEqual({ startRenderingFromBottom: true });
+
+    // An item that is asked for is shown once, as soon as the list holds it.
+    flash.scrollToIndex.mockClear();
+    const key = rows[25]?.id ?? '';
+    view.rerender(thread(false, 25, { seq: 1, key }));
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
+    view.rerender(thread(false, 26, { seq: 1, key }));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 25 }));
+    view.rerender(thread(false, 27, { seq: 1, key }));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(1);
+
+    // It opens at an item, a little under its top, and follows nothing from there.
+    cleanup();
+    renderWithProviders(thread(false, 30, { seq: 0, key: null }, rows[4]?.id ?? null));
+    expect(handed().initialScrollIndex).toBe(4);
+    drawn();
+    flash.scrollToEnd.mockClear();
+    contentGrows(2_000);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('a wish for the end that no item followed is over once the reader goes up', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const thread = (request: number, count: number): JSX.Element => (
+      <List<Row>
+        {...STATES.anchoredBottom}
+        items={rows.slice(0, count)}
+        scrollToEndRequest={request}
+      />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(0, 20));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    view.rerender(thread(1, 20));
+    scrollThread(400, 500, 900);
+    scrollThread(100, 500, 900);
+    flash.scrollToEnd.mockClear();
+    view.rerender(thread(1, 21));
+    contentGrows(1_000);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
   it('remembers and recalls an offset by key', () => {
     rememberOffset('/x#list', 640);
     expect(recallOffset('/x#list')).toBe(640);

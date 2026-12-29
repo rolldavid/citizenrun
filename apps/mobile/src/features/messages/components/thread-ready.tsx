@@ -1,5 +1,3 @@
-import { assertNever } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactElement, RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
@@ -13,16 +11,14 @@ import { sharedOf } from '@/lib/shared-of';
 import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
-import { showToast } from '@/ui/components/toast';
-import { playHaptic } from '@/ui/haptic';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, space } from '@/ui/tokens';
 
-import type { ThreadMessage, ThreadToast, ThreadViewModel } from '../view-models/thread.types';
+import type { ThreadMessage, ThreadViewModel } from '../view-models/thread.types';
 
-import { errorSentence, useInboxT } from './inbox-t';
+import { useInboxT } from './inbox-t';
 import { presentMessage } from './present-message';
 import type { BubbleCtx } from './present-message';
 import { threadRows } from './present-message-rows';
@@ -33,6 +29,8 @@ import { DeleteConversationDialog, RemoveMessageDialog } from './thread-dialogs'
 import { ThreadList } from './thread-list';
 import { BubbleMenu, ConversationMenu } from './thread-menus';
 import { useMessagePanes } from './use-message-panes';
+import { useThreadToast } from './use-thread-toast';
+import { useUnsentFelt } from './use-unsent-felt';
 
 // What a thread draws once it has loaded: its messages, its composer, its menus and its dialogs.
 // The screen loads it on demand, by './thread-ready-loader' (D-448).
@@ -46,33 +44,6 @@ const UNVERIFIED: ViewStyle = { paddingVertical: space.x2 };
 // What stands at the foot draws a hairline over itself: it lies on the foot's own, which runs the
 // width of the pane.
 const FOOT_COLUMN: ViewStyle = { ...THREAD_COLUMN, marginTop: -rule.hairline };
-
-/** The words and the kind of a one-shot message of the thread. */
-function toastOf(toast: ThreadToast, t: TFunction): { kind: 'warning' | 'error'; text: string } {
-  switch (toast.kind) {
-    case 'photoOnly':
-      return { kind: 'warning', text: t('messages:photo.only') };
-    case 'error':
-      return { kind: 'error', text: errorSentence(toast.code, t) };
-    case 'upload':
-      switch (toast.copy) {
-        case 'failed':
-          return { kind: 'error', text: t('common:device.upload.failed') };
-        case 'prepareFailed':
-          return { kind: 'error', text: t('common:device.upload.prepareFailed') };
-        case 'photoTooLarge':
-          return { kind: 'error', text: t('common:device.upload.photoTooLarge') };
-        case 'unsupportedFormat':
-          return { kind: 'error', text: t('common:device.upload.unsupportedFormat') };
-        case 'photosBlocked':
-          return { kind: 'error', text: t('common:device.photos.blocked') };
-        default:
-          return assertNever(toast.copy);
-      }
-    default:
-      return assertNever(toast);
-  }
-}
 
 /** The thread itself: the bar, the messages, what stands at its foot, and its menus and dialogs. */
 export function ReadyThread({
@@ -109,19 +80,7 @@ export function ReadyThread({
   // Counts the sends of this visit: each one brings the newest message into view.
   const [sent, setSent] = useState(0);
 
-  // A one-shot message reaches the screen as a toast: each new one is shown once.
-  const seq = toast?.seq ?? null;
-  const said = toast === null ? null : toastOf(toast, t);
-  const saidKind = said?.kind ?? null;
-  const saidText = said?.text ?? null;
-  const shown = useRef<number | null>(null);
-  useEffect(() => {
-    if (seq === null || saidKind === null || saidText === null || shown.current === seq) {
-      return;
-    }
-    shown.current = seq;
-    showToast({ kind: saidKind, text: saidText });
-  }, [seq, saidKind, saidText]);
+  useThreadToast(toast);
 
   // A message that arrives while the thread is open is said once to a screen reader.
   const announced = useRef(new Set<string>());
@@ -139,25 +98,11 @@ export function ReadyThread({
     }
   }, [messages.items, announcement]);
 
-  // A message that was not sent is felt once, when its send fails (DS-haptics). One that had
-  // already failed when this thread was drawn plays nothing, and a retry that fails is felt again.
-  const threadId = other.user.id;
-  const unsent = useRef<{ threadId: string; ids: ReadonlySet<string> } | null>(null);
-  useEffect(() => {
-    const ids = new Set<string>();
-    for (const entry of messages.items) {
-      if (entry.local === 'failed') ids.add(entry.message.id);
-    }
-    const before = unsent.current;
-    unsent.current = { threadId, ids };
-    if (before === null || before.threadId !== threadId) return;
-    for (const id of ids) {
-      if (!before.ids.has(id)) {
-        playHaptic('warning');
-        return;
-      }
-    }
-  }, [messages.items, threadId]);
+  const failed = useMemo(
+    () => messages.items.flatMap(({ local, message }) => (local === 'failed' ? [message.id] : [])),
+    [messages.items],
+  );
+  useUnsentFelt(other.user.id, failed);
 
   const rows = useMemo(
     () =>

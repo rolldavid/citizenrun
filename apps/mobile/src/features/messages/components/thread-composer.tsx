@@ -3,11 +3,10 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 
 import { useNow } from '@/lib/now';
-import { ComposerAttachment } from '@/ui/components/composer-attachment';
-import { SharedItemCard } from '@/ui/components/shared-item-card';
 
 import type { ThreadReady } from '../view-models/thread.types';
 
+import { SharedCard } from './attachment-card';
 import type { AttachKind } from './bar.types';
 import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
@@ -87,13 +86,9 @@ function OpenBar({
       onRemoveAttachment={composer.onRemoveAttachment}
       shared={
         sharing === null ? null : (
-          <ComposerAttachment
-            kind="shared"
-            // The card in the bar shows what is sent and opens nothing.
-            card={<SharedItemCard {...presentSharedItem(sharing, null, t, { locale, now })} />}
-            removeLabel={t('messages:attachment.removeShared')}
+          <SharedCard
+            item={presentSharedItem(sharing, null, t, { locale, now })}
             onRemove={composer.onRemoveAttachment}
-            testID="messages.attachment"
           />
         )
       }

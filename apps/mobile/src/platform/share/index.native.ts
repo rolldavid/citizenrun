@@ -1,6 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { Platform, Share } from 'react-native';
+import { Platform, Share, TurboModuleRegistry } from 'react-native';
+import type { TurboModule } from 'react-native';
 
 import { session } from '@/platform/session';
 
@@ -9,6 +10,11 @@ import type { PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './t
 
 // PM-share and PM-share-image on iOS and Android: a link through the system share sheet, and an
 // office's image downloaded to the cache when the menu opens and shared as a PNG file (D-184, D-541).
+
+/** What of the system's clipboard this module uses. */
+interface ClipboardModule extends TurboModule {
+  readonly setString: (text: string) => void;
+}
 
 type OfficeRequest = Extract<ShareRequest, { kind: 'office' }>;
 
@@ -150,6 +156,12 @@ export const share: ShareModule = {
   prepare,
   shareLink,
   copyLink: () => Promise.resolve('unsupported'),
+  copyText: (text) => {
+    // The clipboard the framework carries on both systems; no library is needed to write to it.
+    const clipboard = TurboModuleRegistry.get<ClipboardModule>('Clipboard');
+    clipboard?.setString(text);
+    return Promise.resolve(clipboard !== null);
+  },
   shareImage,
   downloadImage: () => Promise.resolve('unsupported'),
   release,

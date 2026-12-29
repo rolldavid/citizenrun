@@ -29,6 +29,8 @@ export interface ShareModule {
   shareLink(prepared: PreparedShare): Promise<ShareOutcome>;
   /** Web: copies the link. Phones: 'unsupported'. */
   copyLink(prepared: PreparedShare): Promise<ShareOutcome>;
+  /** Puts words on the clipboard, inside the press that asked for it. False where they could not be put there. */
+  copyText(text: string): Promise<boolean>;
   /** Deletes the cache file or forgets the blob. Safe to call twice. */
   release(prepared: PreparedShare): void;
 

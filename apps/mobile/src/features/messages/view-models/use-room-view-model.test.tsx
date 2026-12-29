@@ -1,0 +1,601 @@
+import type { Me, RoomView, SharedItem } from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import { liveThread } from '@/lib/realtime';
+import { addressPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
+import { shareFake } from '@/test/platform/share';
+import { storageFake } from '@/test/platform/storage';
+import { renderHookWithClient } from '@/test/render-hook';
+import { setScreenFocused } from '@/test/router';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import {
+  MORGAN,
+  ROOM_ID,
+  SUBJECT,
+  roomMessage,
+  roomServer,
+} from '../data/__fixtures__/room-server';
+import type { RoomServer } from '../data/__fixtures__/room-server';
+
+import type { RoomEntry, RoomMember, RoomOutside, RoomViewModel } from './room.types';
+import { useRoomViewModel } from './use-room-view-model';
+
+// The system and safety features' indexes load their screens: the web builds of these libraries,
+// as their own tests use.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+
+const PATH = `/v1/rooms/${ROOM_ID}`;
+const DRAFT = `draft:message:${ROOM_ID}` as const;
+
+let stub: ApiStub;
+let server: RoomServer;
+
+function asked(method: string, path: string): RecordedRequest[] {
+  return stub.requests.filter((request) => request.method === method && request.path === path);
+}
+
+async function advance(ms = 0): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+  // What an answer schedules while the clock runs is due a moment later.
+  for (let round = 0; round < 12; round += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  }
+}
+
+function start(count: number, room: Partial<RoomView> = {}): void {
+  server = roomServer(count, room);
+  stub.use(server.routes());
+}
+
+async function open(kind: 'group' | 'discussion' = 'discussion', me: Me = fixtureMe()) {
+  writeMeToCache(queryClient.get(), me);
+  const hook = renderHookWithClient(() => useRoomViewModel(kind, ROOM_ID));
+  await advance();
+  const vm = (): RoomViewModel => hook.result.current;
+  const data = () => {
+    const now = vm();
+    if (now.status !== 'ready') throw new Error(`expected ready, got ${now.status}`);
+    return now.data;
+  };
+  const member = (): RoomMember => {
+    const now = data();
+    if (now.access !== 'member') throw new Error('expected a member');
+    return now;
+  };
+  const outside = (): RoomOutside => {
+    const now = data();
+    if (now.access !== 'none') throw new Error('expected somebody outside');
+    return now;
+  };
+  return { ...hook, vm, data, member, outside };
+}
+
+async function run(action: () => void): Promise<void> {
+  act(action);
+  await advance();
+}
+
+const places = (entries: readonly RoomEntry[]) => entries.map(({ message }) => message.position);
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, at) => from + at);
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+  });
+  vi.setSystemTime(new Date('2026-12-29T12:00:00.000Z'));
+  stub = installApiStub([]);
+  configureTestApiClient();
+  resetShareHandoff();
+  liveThread.set(null);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  resetRouterMock();
+  storageFake.reset();
+  shareFake.reset();
+  queryClientFake.setOnline(true);
+  setScreenFocused(true);
+  liveThread.set(null);
+});
+
+describe('a room as it opens', () => {
+  it('begins at its end where nothing is new, and names itself to what arrives', async () => {
+    start(50);
+    const { member, unmount } = await open();
+    expect(places(member().entries)).toEqual(range(31, 50));
+    expect(member()).toMatchObject({ older: 'more', newer: 'end', newFrom: null, atEnd: true });
+    expect(member().recordHref).toBe('/office/zz-school-board-3');
+    expect(asked('GET', `${PATH}/messages`)[0]?.query).toEqual({});
+    expect(liveThread.get()).toBe(ROOM_ID);
+    unmount();
+    expect(liveThread.get()).toBeNull();
+  });
+
+  it('begins at the first message that is new', async () => {
+    start(100, { lastReadPosition: 40 });
+    const { member } = await open();
+    expect(asked('GET', `${PATH}/messages`)[0]?.query).toEqual({ around: '40' });
+    expect(places(member().entries)).toEqual(range(31, 50));
+    expect(member()).toMatchObject({ newFrom: 40, older: 'more', newer: 'more' });
+  });
+
+  it('is not here under the address of the other kind, for a stranger to a group, or a bad address', async () => {
+    start(3, { kind: 'group', subject: null });
+    const wrong = await open('discussion');
+    expect(wrong.vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    wrong.unmount();
+    queryClient.get().clear();
+    server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
+    const gone = await open('group');
+    expect(gone.vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    gone.unmount();
+    writeMeToCache(queryClient.get(), fixtureMe());
+    const bad = renderHookWithClient(() => useRoomViewModel('group', 'not-a-room'));
+    expect(bad.result.current).toMatchObject({ status: 'error', code: 'not_found' });
+  });
+});
+
+describe('a room as it is read', () => {
+  it('reads on in both directions, each page once', async () => {
+    start(100, { lastReadPosition: 40 });
+    const { member } = await open();
+    await run(() => {
+      member().onOlder();
+      member().onOlder();
+      member().onNewer();
+    });
+    expect(places(member().entries)).toEqual(range(11, 70));
+    expect(asked('GET', `${PATH}/messages`).map(({ query }) => query)).toEqual([
+      { around: '40' },
+      { before: '31' },
+      { after: '50' },
+    ]);
+  });
+
+  it('says that an older page did not come, and asks again', async () => {
+    start(50);
+    const { member } = await open();
+    server.instead[`GET ${PATH}/messages`] = apiError(500, 'internal');
+    await run(member().onOlder);
+    expect(member().older).toBe('failed');
+    server.instead[`GET ${PATH}/messages`] = null;
+    await run(member().onOlder);
+    expect(member().older).toBe('more');
+    expect(places(member().entries)).toEqual(range(11, 50));
+  });
+
+  it('hears what has changed every ten seconds, and reads no page again', async () => {
+    start(20);
+    const { member } = await open();
+    server.put(roomMessage(21));
+    server.put(roomMessage(5, { body: null, author: null, status: 'removed' }));
+    server.take(roomMessage(6).id);
+    await advance(10_000);
+    const { entries } = member();
+    expect(places(entries)).toEqual([...range(1, 5), ...range(7, 21)]);
+    expect(entries.at(-1)?.enter).toBe('incoming');
+    expect(entries[0]?.enter).toBeNull();
+    expect(entries[4]?.message.status).toBe('removed');
+    expect(asked('GET', `${PATH}/messages`)).toHaveLength(1);
+  });
+
+  it('asks nothing while another screen is in front, and at once on the way back', async () => {
+    start(20);
+    const { member } = await open();
+    const before = asked('GET', `${PATH}/changes`).length;
+    await run(() => {
+      setScreenFocused(false);
+    });
+    await advance(30_000);
+    expect(asked('GET', `${PATH}/changes`)).toHaveLength(before);
+    server.put(roomMessage(21));
+    await run(() => {
+      setScreenFocused(true);
+    });
+    expect(places(member().entries).at(-1)).toBe(21);
+  });
+
+  it('reads the part round the reader anew where too much has happened', async () => {
+    start(100);
+    const { member } = await open();
+    await run(member().onOlder);
+    await run(() => {
+      member().onAtEnd(false);
+      member().onVisible([roomMessage(70).id, roomMessage(71).id]);
+    });
+    server.forget();
+    await advance(10_000);
+    expect(asked('GET', `${PATH}/messages`).at(-1)?.query).toEqual({ around: '71' });
+    expect(places(member().entries)).toEqual(range(62, 81));
+  });
+
+  it('waits as long as a busy server names before it asks again', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`GET ${PATH}/changes`] = apiError(503, 'unavailable', { retryAfterSeconds: 35 });
+    await advance(10_000);
+    const after = asked('GET', `${PATH}/changes`).length;
+    server.instead[`GET ${PATH}/changes`] = null;
+    server.put(roomMessage(21));
+    await advance(30_000);
+    expect(asked('GET', `${PATH}/changes`)).toHaveLength(after);
+    await advance(5_000);
+    expect(places(member().entries).at(-1)).toBe(21);
+  });
+
+  it('drops the messages of a room that is closed to the person', async () => {
+    start(20);
+    const { outside } = await open();
+    server.member = false;
+    server.door = { ...server.door, state: 'unavailable', roomId: null, epoch: null };
+    await advance(10_000);
+    expect(outside().state).toBe('unavailable');
+    expect(queryClient.get().getQueryData(['/v1/rooms', ROOM_ID, 'messages'])).toBeUndefined();
+  });
+
+  it('tells how far it was read at once, then every ten seconds, and what is left as it closes', async () => {
+    start(100, { lastReadPosition: 40 });
+    const { member, unmount } = await open();
+    const see = (position: number) =>
+      run(() => {
+        member().onVisible([roomMessage(position).id]);
+      });
+    await see(42);
+    await see(43);
+    await see(45);
+    const told = () => asked('POST', `${PATH}/read`).map(({ body }) => body);
+    expect(told()).toEqual([{ epoch: 1, position: 42 }]);
+    await advance(10_000);
+    expect(told()).toEqual([
+      { epoch: 1, position: 42 },
+      { epoch: 1, position: 45 },
+    ]);
+    await see(47);
+    unmount();
+    expect(told().at(-1)).toEqual({ epoch: 1, position: 47 });
+  });
+
+  it('leads to a message that is answered, held or not, and to the newest', async () => {
+    start(100);
+    const { member } = await open();
+    const reply = (position: number | null) => ({
+      messageId: roomMessage(position ?? 1).id,
+      position,
+      author: MORGAN,
+      text: 'words',
+    });
+    await run(() => {
+      member().onQuote(reply(95));
+    });
+    expect(member().show).toEqual({ seq: 1, key: roomMessage(95).id });
+    expect(asked('GET', `${PATH}/messages`)).toHaveLength(1);
+    await run(() => {
+      member().onQuote(reply(10));
+    });
+    expect(member().show).toEqual({ seq: 2, key: roomMessage(10).id });
+    expect(member().newer).toBe('more');
+    await run(() => {
+      member().onQuote(reply(null));
+    });
+    expect(member().show.seq).toBe(2);
+    await run(member().onNewest);
+    expect(places(member().entries)).toEqual(range(81, 100));
+    expect(member().toEnd).toBe(1);
+  });
+
+  it('says that something is new while the reader is further up', async () => {
+    start(20);
+    const { member } = await open();
+    await run(() => {
+      member().onVisible([roomMessage(20).id]);
+    });
+    expect(member().hasUnseen).toBe(false);
+    await run(() => {
+      member().onAtEnd(false);
+      member().onVisible([roomMessage(3).id]);
+    });
+    server.put(roomMessage(21));
+    await advance(10_000);
+    expect(member()).toMatchObject({ hasUnseen: true, atEnd: false });
+  });
+});
+
+describe('a message that is written', () => {
+  it('stands at the end at once and keeps its line once it is stored', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'hang' };
+    act(() => {
+      member().composer.onSend('  Hello there ');
+    });
+    await advance();
+    const waiting = member().entries.at(-1);
+    expect(waiting).toMatchObject({
+      local: { status: 'pending' },
+      message: { body: 'Hello there' },
+    });
+    expect(member().toEnd).toBe(1);
+    const sent = asked('POST', `${PATH}/messages`)[0]?.body as { sendKey: string };
+    server.put(roomMessage(21, { own: true, sendKey: sent.sendKey, body: 'Hello there' }));
+    await advance(10_000);
+    const stored = member().entries.at(-1);
+    expect(stored?.key).toBe(waiting?.key);
+    expect(stored?.local).toBeNull();
+    expect(member().entries).toHaveLength(21);
+  });
+
+  it('keeps one key through every try, and stands once', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'network_error' };
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance(10_000);
+    const failed = member().entries.at(-1);
+    expect(failed?.local).toEqual({ status: 'failed', errorCode: null });
+    server.instead[`POST ${PATH}/messages`] = null;
+    await run(() => {
+      member().onRetry(failed?.key ?? '');
+    });
+    const tries = asked('POST', `${PATH}/messages`).map(
+      ({ body }) => (body as { sendKey: string }).sendKey,
+    );
+    expect(tries.length).toBeGreaterThan(2);
+    expect(new Set(tries).size).toBe(1);
+    expect(member().entries).toHaveLength(21);
+    expect(member().entries.at(-1)).toMatchObject({ key: failed?.key, local: null });
+  });
+
+  it('can be dropped where it was not sent, with the reason said', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = apiError(422, 'invalid_request');
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    const failed = member().entries.at(-1);
+    expect(failed?.local).toEqual({ status: 'failed', errorCode: 'invalid_request' });
+    await run(() => {
+      member().onDiscard(failed?.key ?? '');
+    });
+    expect(member().entries).toHaveLength(20);
+  });
+
+  it('goes to the newest message first where the reader is far from it', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member } = await open();
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    expect(member().newer).toBe('end');
+    expect(member().entries.at(-1)?.message.body).toBe('Hello');
+  });
+
+  it('answers another message, and forgets that once it is sent or the message goes', async () => {
+    start(20);
+    const { member } = await open();
+    const { id } = roomMessage(19);
+    await run(() => {
+      member().composer.onReply(id);
+    });
+    expect(member().composer.replyTo?.id).toBe(id);
+    await run(() => {
+      member().composer.onSend('Yes');
+    });
+    expect(asked('POST', `${PATH}/messages`)[0]?.body).toMatchObject({
+      body: 'Yes',
+      replyToId: id,
+    });
+    expect(member().composer.replyTo).toBeNull();
+    await run(() => {
+      member().composer.onReply(id);
+    });
+    await run(() => {
+      member().onRemove(id);
+    });
+    expect(member().composer.replyTo).toBeNull();
+    expect(member().entries.find(({ message }) => message.id === id)?.message.status).toBe(
+      'removed',
+    );
+  });
+
+  it('holds back the next one in a room with a pause between two', async () => {
+    start(20);
+    server.room = {
+      ...server.room,
+      send: { can: true, attachments: [], links: true, slowModeSeconds: 30, nextAt: null },
+    };
+    const { member } = await open();
+    expect(member().composer.nextAt).toBeNull();
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    const left = Date.parse(member().composer.nextAt ?? '') - Date.now();
+    expect(left).toBeGreaterThan(29_000);
+    expect(left).toBeLessThanOrEqual(30_000);
+  });
+
+  it('sends nothing where nothing may be written, and says why', async () => {
+    start(20);
+    server.room = { ...server.room, send: { can: false, reason: 'paused', until: null } };
+    const { member } = await open();
+    expect(member().composer.closed).toEqual({ reason: 'paused', until: null });
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    expect(asked('POST', `${PATH}/messages`)).toHaveLength(0);
+  });
+
+  it('keeps an unsent text for this chat, and drops it as the chat is left', async () => {
+    start(20);
+    storage.set(DRAFT, { text: 'Half a', savedAt: '2026-12-29T11:00:00.000Z' });
+    const { member } = await open();
+    expect(member().composer.draft).toBe('Half a');
+    await run(() => {
+      member().composer.onDraftChange('Half a line');
+    });
+    await advance(500);
+    expect(storage.get(DRAFT)?.text).toBe('Half a line');
+    await run(member().onLeave);
+    expect(storage.get(DRAFT)).toBeNull();
+  });
+
+  it('takes an office from the share window, and refuses a post', async () => {
+    start(20);
+    const office: SharedItem = { type: 'office', office: fixtureOfficeSummary() };
+    setPendingShare(office);
+    addressPendingShare({ conversationId: ROOM_ID });
+    const { member, unmount } = await open();
+    expect(member().composer.sharing).toEqual(office);
+    await run(() => {
+      member().composer.onSend('');
+    });
+    expect(asked('POST', `${PATH}/messages`)[0]?.body).toMatchObject({
+      shared: { type: 'office', id: office.office?.id },
+    });
+    unmount();
+    setPendingShare({ type: 'post', post: fixturePost() });
+    addressPendingShare({ conversationId: ROOM_ID });
+    const second = await open();
+    expect(second.member().composer.sharing).toBeNull();
+    expect(second.data().toast).toMatchObject({ kind: 'error', code: 'shared_item_unavailable' });
+  });
+});
+
+describe('what a person does in a room', () => {
+  it('mutes it, copies words, and says what went wrong', async () => {
+    start(20);
+    const { member, data } = await open();
+    await run(member().onToggleMute);
+    expect(member().room.muted).toBe(true);
+    await run(() => {
+      member().onCopy(roomMessage(3).id);
+    });
+    expect(shareFake.copied()).toEqual(['text 3']);
+    expect(data().toast).toEqual({ seq: 1, kind: 'copied' });
+    server.instead[`PATCH ${PATH}/me`] = apiError(500, 'internal');
+    await run(member().onToggleMute);
+    expect(member().room.muted).toBe(true);
+    expect(data().toast).toEqual({ seq: 2, kind: 'error', code: 'internal' });
+  });
+
+  it('leaves a discussion, keeps nothing of it, and comes back only by asking', async () => {
+    start(20);
+    const { member, outside } = await open();
+    await run(member().onLeave);
+    expect(outside()).toMatchObject({ state: 'left', justLeft: true });
+    expect(queryClient.get().getQueryData(['/v1/rooms', ROOM_ID, 'messages'])).toBeUndefined();
+    await run(outside().onJoin);
+    expect(asked('POST', `${PATH}/rejoin`)[0]?.body).toEqual({ epoch: 1 });
+    expect(places(member().entries).at(-1)).toBe(20);
+  });
+
+  it('leaves a group for the list of chats', async () => {
+    start(20, { kind: 'group', subject: null });
+    const { member } = await open('group');
+    await run(member().onLeave);
+    expect(routerCalls).toContainEqual({ op: 'replace', path: '/messages' });
+  });
+
+  it('stays in a room it could not leave', async () => {
+    start(20);
+    const { member, data } = await open();
+    server.instead[`POST ${PATH}/leave`] = apiError(409, 'membership_changed');
+    await run(member().onLeave);
+    expect(member().leaving).toBe(false);
+    expect(data().toast).toMatchObject({ kind: 'error', code: 'membership_changed' });
+  });
+
+  it('shows a discussion to somebody outside, asks while it is being added, and lets them in', async () => {
+    start(20);
+    server.member = false;
+    server.door = { ...server.door, state: 'none', roomId: null, epoch: null };
+    const { outside, member } = await open();
+    expect(outside()).toMatchObject({ state: 'none', justLeft: false });
+    expect(outside().subject).toMatchObject(SUBJECT);
+    server.instead[`POST /v1/discussions/office/${SUBJECT.id}/join`] = json(200, {
+      ...server.door,
+      state: 'full',
+    });
+    await run(outside().onJoin);
+    expect(outside().state).toBe('full');
+    server.instead[`POST /v1/discussions/office/${SUBJECT.id}/join`] = null;
+    await run(outside().onJoin);
+    expect(member().room.id).toBe(ROOM_ID);
+  });
+
+  it('goes on in the discussion that takes the place of a frozen one', async () => {
+    const other = '01890000-0000-7000-8000-0000000071f1';
+    start(20, { movedTo: { ...SUBJECT } });
+    server.room = { ...server.room, send: { can: false, reason: 'moved', until: null } };
+    const { member } = await open();
+    server.instead[`POST /v1/discussions/office/${SUBJECT.id}/join`] = json(200, {
+      ...server.door,
+      roomId: other,
+    });
+    await run(member().onDiscuss);
+    expect(routerCalls).toContainEqual({ op: 'replace', path: `/messages/discussion/${other}` });
+  });
+
+  it('asks for the addresses of photos on screen, all at once and once', async () => {
+    start(20);
+    const photo = {
+      kind: 'photo',
+      state: 'ready',
+      name: null,
+      contentType: 'image/webp',
+      sizeBytes: 1,
+      width: 4,
+      height: 3,
+      durationMs: null,
+      blurhash: null,
+    } as const;
+    server.messages = server.messages.map((message) =>
+      (message.position ?? 0) > 17
+        ? { ...message, attachment: { ...photo, id: message.id } }
+        : message,
+    );
+    const { member } = await open();
+    await run(() => {
+      member().onVisible([roomMessage(19).id, roomMessage(20).id]);
+    });
+    await run(() => {
+      member().onVisible([roomMessage(18).id, roomMessage(19).id]);
+    });
+    expect(asked('POST', '/v1/chat-attachments/links')).toHaveLength(1);
+    expect(member().links[`${roomMessage(20).id}:full`]).toBe(
+      `https://media.example.test/${roomMessage(20).id}`,
+    );
+  });
+});

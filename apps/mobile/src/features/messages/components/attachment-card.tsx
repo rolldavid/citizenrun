@@ -1,5 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
-import type { JSX, ReactElement } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -8,6 +8,7 @@ import { Button } from '@/ui/components/button';
 import { Icon } from '@/ui/components/icon';
 import { IconButton } from '@/ui/components/icon-button';
 import { Progress } from '@/ui/components/progress';
+import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
 import { Text } from '@/ui/components/text';
 import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
@@ -63,6 +64,64 @@ function wordsOf(kind: AttachKind, t: TFunction): { kind: string; remove: string
     case 'video':
       return { kind: t('messages:attachment.video'), remove: t('messages:attachment.removeVideo') };
   }
+}
+
+/** The card over the row a message is written in, with what takes it off at its end. */
+function Frame({
+  removeLabel,
+  onRemove,
+  children,
+}: {
+  removeLabel: string;
+  onRemove: () => void;
+  children: ReactNode;
+}): JSX.Element {
+  const theme = useTheme();
+  return (
+    <View
+      style={[CARD, { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft }]}
+      testID="messages.attachment"
+    >
+      {children}
+      <IconButton
+        icon="close"
+        label={removeLabel}
+        onPress={onRemove}
+        testID="messages.attachment-remove"
+      />
+    </View>
+  );
+}
+
+/** An office, a post or an account that goes with the message: what it is, and it opens nothing. */
+export function SharedCard({
+  item,
+  onRemove,
+}: {
+  item: SharedItemCardProps;
+  onRemove: () => void;
+}): JSX.Element {
+  const { t } = useInboxT();
+  const { leading, title, lines, unavailableText = null } = item;
+  return (
+    <Frame removeLabel={t('messages:attachment.removeShared')} onRemove={onRemove}>
+      {unavailableText === null ? leading : null}
+      <View style={NEWS}>
+        <View style={WORDS}>
+          {unavailableText === null ? (
+            <Text role="label" numberOfLines={2}>
+              {title}
+            </Text>
+          ) : null}
+          {(unavailableText === null ? lines : [unavailableText]).map((line) => (
+            <Text key={line} role="caption" tone="secondary" numberOfLines={2}>
+              {line}
+            </Text>
+          ))}
+        </View>
+      </View>
+    </Frame>
+  );
 }
 
 /**
@@ -124,10 +183,7 @@ export function AttachmentCard({
   }
 
   return (
-    <View
-      style={[CARD, { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft }]}
-      testID="messages.attachment"
-    >
+    <Frame removeLabel={words.remove} onRemove={onRemove}>
       {previewUri === null ? (
         <View style={[SIGN, { backgroundColor: theme.color.tintBlue }]}>
           <Icon name={SIGNS[kind]} tone="onTintBlue" />
@@ -155,12 +211,31 @@ export function AttachmentCard({
           />
         ) : null}
       </View>
-      <IconButton
-        icon="close"
-        label={words.remove}
-        onPress={onRemove}
-        testID="messages.attachment-remove"
-      />
-    </View>
+    </Frame>
+  );
+}
+
+/** The message that is being answered, over the row the answer is written in. */
+export function QuoteCard({
+  title,
+  text,
+  onRemove,
+}: {
+  title: string;
+  text: string;
+  onRemove: () => void;
+}): JSX.Element {
+  const { t } = useInboxT();
+  return (
+    <Frame removeLabel={t('messages:room.replyEnd')} onRemove={onRemove}>
+      <View style={WORDS} testID="messages.replying">
+        <Text role="label" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text role="caption" tone="secondary" numberOfLines={1}>
+          {text}
+        </Text>
+      </View>
+    </Frame>
   );
 }

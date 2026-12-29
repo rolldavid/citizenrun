@@ -154,11 +154,10 @@ function lastInput(): InboxRouteInput {
   return input;
 }
 
-function selectedTab(): string | null {
-  const [tab] = screen
-    .getAllByRole('tab')
-    .filter((each) => each.getAttribute('aria-selected') === 'true');
-  return tab?.getAttribute('data-testid') ?? null;
+/** What the pane is headed: the chats, or what waits for an answer. */
+function headed(): string | null {
+  const pane = screen.getByTestId('messages.list-pane');
+  return within(pane).getByRole('heading', { level: 1 }).textContent;
 }
 
 afterEach(() => {
@@ -192,13 +191,18 @@ describe('MessagesLayout', () => {
     // The list stands before the stack, and holds none of it.
     expect(pane.contains(stack)).toBe(false);
     expect(pane.compareDocumentPosition(stack) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(5);
-    expect(within(pane).getByRole('heading', { level: 1 }).textContent).toBe('Messages');
+    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(7);
+    expect(within(pane).getByRole('heading', { level: 1 }).textContent).toBe('Chats');
     // The pane is no screen: it has no way back and marks no main landmark.
     expect(within(pane).queryByTestId('shell.app-bar-back')).toBeNull();
     expect(pane.querySelector('[role="main"]')).toBeNull();
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
   });
 
   it('a tablet has the two panes too, with a narrower list', () => {
@@ -208,22 +212,37 @@ describe('MessagesLayout', () => {
     draw(MEDIUM);
     expect(screen.getByTestId('messages.list-pane').style.width).toBe('300px');
     expect(screen.getByTestId('test.stack')).toBeTruthy();
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
   });
 
   it('the pane remembers the box', () => {
     setRoute('/messages/requests');
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'requests', selectedId: null, share: false });
-    expect(selectedTab()).toBe('messages.requests-tab');
+    expect(lastInput()).toEqual({
+      box: 'requests',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
+    expect(headed()).toBe('Requests');
     const stack = screen.getByTestId('test.stack');
 
     // A thread opened from Requests: the pane keeps that box and marks the thread's row.
     act(() => {
       setRoute(`/messages/${THREAD}`);
     });
-    expect(lastInput()).toEqual({ box: 'requests', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.requests-tab');
+    expect(lastInput()).toEqual({
+      box: 'requests',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Requests');
     // The stack at its right was not drawn anew.
     expect(screen.getByTestId('test.stack')).toBe(stack);
 
@@ -231,31 +250,71 @@ describe('MessagesLayout', () => {
     act(() => {
       setRoute('/messages');
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
     act(() => {
       setRoute(`/messages/${THREAD}`);
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
 
     // A pair with no conversation yet is no row: nothing is marked.
     act(() => {
       setRoute('/messages/to-01890000-0000-7000-8000-000000002802');
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
   });
 
   it('a first render on a thread uses the inbox', () => {
     setRoute(`/messages/${THREAD}`);
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
+  });
+
+  it('a room opens beside the chats, with its row marked', () => {
+    setRoute('/messages/requests');
+    draw(EXPANDED);
+    act(() => {
+      setRoute(`/messages/discussion/${THREAD}`);
+    });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'discussion',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
   });
 
   it('the share request reaches the pane', () => {
     setRoute('/messages', { share: '1' });
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: true });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: true,
+    });
   });
 });
 

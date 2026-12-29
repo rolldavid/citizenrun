@@ -1,0 +1,195 @@
+import { ApiError } from '@citizenrun/shared';
+import type { RoomView } from '@citizenrun/shared';
+import type { QueryClient } from '@tanstack/react-query';
+
+import { holdLive } from '@/lib/realtime/live-session';
+
+import { roomRequests } from './room-requests';
+import type { RoomPart } from './room-requests';
+import { changeWindow, loseRoom, roomKeys } from './room-store';
+import { newestOf, oldestOf, windowOf, withChanges, withNewer, withOlder } from './room-window';
+import type { RoomWindow } from './room-window';
+import { pauseLeft } from './use-chats';
+
+/** Pages of changes read one after the other; what is left waits for the next time. */
+const CHANGES_ROUNDS = 5;
+
+export type Edge = 'idle' | 'loading' | 'error';
+export type Edges = { older: Edge; newer: Edge };
+export const IDLE_EDGES: Edges = { older: 'idle', newer: 'idle' };
+
+/** Where the reader is: at the newest message, or by the message at `position`. */
+export type Reader = { atEnd: boolean; position: number | null };
+
+export type RoomLive = {
+  /** The part of the room that belongs on screen now, asked for at the start and after a block. */
+  first: (from: number | null, signal: AbortSignal) => Promise<RoomWindow>;
+  /** Puts another part in place of the one held: around a place, or the newest. Null where it did not come. */
+  goTo: (place: number | null) => Promise<RoomWindow | null>;
+  older: () => void;
+  newer: () => void;
+  /** Asks what has changed, now or as soon as the server wants to be asked again. */
+  catchUp: () => Promise<void>;
+  setReader: (reader: Reader) => void;
+  setEpoch: (epoch: RoomView['epoch']) => void;
+  begin: () => void;
+  stop: () => void;
+};
+
+/**
+ * Reads one open room: further in both directions, and what changes in it. No page is read twice:
+ * changes come by their number, and where there were too many, the part around the reader is read
+ * anew. An answer that comes after its part was replaced, or after the account went, changes nothing.
+ */
+export function createRoomLive(
+  client: QueryClient,
+  roomId: string,
+  setEdges: (change: (edges: Edges) => Edges) => void,
+): RoomLive {
+  const queryKey = roomKeys.messages(roomId);
+  let reader: Reader = { atEnd: true, position: null };
+  let epoch = 0;
+  // A part that is read anew makes every page asked for before it one of another part.
+  let part = 0;
+  let isLive = holdLive(client);
+  let busy = false;
+  let again = false;
+  let waitUntil = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const asking = { older: false, newer: false };
+  const read = (): RoomWindow | undefined => client.getQueryData<RoomWindow>(queryKey);
+
+  const failed = (error: unknown): void => {
+    if (!isLive()) return;
+    const pause = pauseLeft(error, Date.now(), Date.now());
+    if (pause > 0) waitUntil = Date.now() + pause;
+    if (error instanceof ApiError && error.code === 'not_found') {
+      part += 1;
+      loseRoom(client, roomId);
+    }
+  };
+
+  const goTo = async (place: number | null): Promise<RoomWindow | null> => {
+    part += 1;
+    const mine = part;
+    setEdges(() => IDLE_EDGES);
+    try {
+      const page = await roomRequests.messages(
+        roomId,
+        place === null ? 'newest' : { around: place },
+      );
+      if (part !== mine || !isLive()) return null;
+      const window = windowOf(page);
+      client.setQueryData<RoomWindow>(queryKey, window);
+      return window;
+    } catch (error) {
+      failed(error);
+      return null;
+    }
+  };
+
+  const turn = async (side: 'older' | 'newer', asked: RoomPart): Promise<void> => {
+    const mine = part;
+    setEdges((now) => ({ ...now, [side]: 'loading' }));
+    let edge: Edge = 'idle';
+    try {
+      const page = await roomRequests.messages(roomId, asked);
+      if (part !== mine || !isLive()) return;
+      changeWindow(client, roomId, (held) =>
+        side === 'older' ? withOlder(held, page) : withNewer(held, page),
+      );
+    } catch (error) {
+      failed(error);
+      edge = 'error';
+    }
+    if (part === mine) setEdges((now) => ({ ...now, [side]: edge }));
+  };
+
+  const further = (side: 'older' | 'newer'): void => {
+    const held = read();
+    if (held === undefined || asking[side]) return;
+    const place = side === 'older' ? oldestOf(held) : newestOf(held);
+    if (place === null || !(side === 'older' ? held.hasBefore : held.hasAfter)) return;
+    asking[side] = true;
+    void turn(side, side === 'older' ? { before: place } : { after: place }).finally(() => {
+      asking[side] = false;
+    });
+  };
+
+  const rounds = async (): Promise<void> => {
+    for (let round = 0; round < CHANGES_ROUNDS; round += 1) {
+      const held = read();
+      if (held === undefined) return;
+      const mine = part;
+      const answer = await roomRequests.changes(roomId, held.revision, epoch);
+      if (part !== mine || !isLive()) return;
+      if (answer.reset) {
+        void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
+        await goTo(reader.atEnd ? null : reader.position);
+        return;
+      }
+      changeWindow(client, roomId, (now) => withChanges(now, answer, reader));
+      if (!answer.more) return;
+    }
+  };
+
+  const catchUp = async (): Promise<void> => {
+    if (busy) {
+      again = true;
+      return;
+    }
+    if (read() === undefined || !isLive()) return;
+    const wait = waitUntil - Date.now();
+    if (wait > 0) {
+      timer ??= setTimeout(() => {
+        timer = null;
+        void catchUp();
+      }, wait);
+      return;
+    }
+    busy = true;
+    try {
+      await rounds();
+    } catch (error) {
+      failed(error);
+    } finally {
+      busy = false;
+    }
+    if (again) {
+      again = false;
+      await catchUp();
+    }
+  };
+
+  return {
+    first: async (from, signal) => {
+      // Asked for again, as after a block: the part around the reader, who stays where they are.
+      const place = read() === undefined ? from : reader.atEnd ? null : reader.position;
+      part += 1;
+      return windowOf(
+        await roomRequests.messages(roomId, place === null ? 'newest' : { around: place }, signal),
+      );
+    },
+    goTo,
+    older: () => {
+      further('older');
+    },
+    newer: () => {
+      further('newer');
+    },
+    catchUp,
+    setReader: (next) => {
+      reader = next;
+    },
+    setEpoch: (next) => {
+      epoch = next;
+    },
+    begin: () => {
+      isLive = holdLive(client);
+    },
+    stop: () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    },
+  };
+}

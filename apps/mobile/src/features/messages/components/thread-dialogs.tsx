@@ -38,8 +38,13 @@ export function DeleteConversationDialog({ open, onCancel, onConfirm }: ConfirmP
   );
 }
 
-/** The dialog that confirms removing one's own message: it goes for both members. */
-export function RemoveMessageDialog({ open, onCancel, onConfirm }: ConfirmProps): JSX.Element {
+/** The dialog that confirms removing a message: it goes for everybody in the chat. */
+export function RemoveMessageDialog({
+  open,
+  inRoom = false,
+  onCancel,
+  onConfirm,
+}: ConfirmProps & { inRoom?: boolean }): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -47,7 +52,7 @@ export function RemoveMessageDialog({ open, onCancel, onConfirm }: ConfirmProps)
       onClose={onCancel}
       size="sm"
       title={t('messages:remove.title')}
-      body={t('messages:remove.body')}
+      body={inRoom ? t('messages:remove.bodyRoom') : t('messages:remove.body')}
       actions={[
         {
           label: t('common:cancel'),
@@ -63,6 +68,40 @@ export function RemoveMessageDialog({ open, onCancel, onConfirm }: ConfirmProps)
         },
       ]}
       testID="messages.remove-dialog"
+    />
+  );
+}
+
+/** The one way out of a group or a discussion. Staying comes first. */
+export function LeaveChatDialog({
+  open,
+  discussion,
+  onCancel,
+  onConfirm,
+}: ConfirmProps & { discussion: boolean }): JSX.Element {
+  const { t } = useInboxT();
+  return (
+    <Dialog
+      open={open}
+      onClose={onCancel}
+      size="sm"
+      title={t('messages:leave.title')}
+      body={discussion ? t('messages:leave.body') : t('messages:leave.bodyGroup')}
+      actions={[
+        {
+          label: t('messages:leave.stay'),
+          variant: 'quiet',
+          onPress: onCancel,
+          testID: 'messages.leave-stay',
+        },
+        {
+          label: t('messages:leave.confirm'),
+          variant: 'destructive',
+          onPress: onConfirm,
+          testID: 'messages.leave-confirm',
+        },
+      ]}
+      testID="messages.leave-dialog"
     />
   );
 }

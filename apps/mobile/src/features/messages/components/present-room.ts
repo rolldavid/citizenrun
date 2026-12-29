@@ -1,0 +1,272 @@
+import { illustrationFor } from '@citizenrun/cards';
+import { formatInstant } from '@citizenrun/shared';
+import type { TFunction, UserSummary } from '@citizenrun/shared';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+
+import { userHref } from '@/lib/view-models/user-href';
+import type { ChatPicture } from '@/ui/components/chat-row';
+import type { MessageBubbleProps } from '@/ui/components/message-bubble';
+import { SharedItemCard } from '@/ui/components/shared-item-card';
+
+import type { RoomEntry, RoomMember, RoomOutside, RoomReply } from '../view-models/room.types';
+import { sharedHrefFor } from '../view-models/thread.build';
+
+import { localDay } from './local-day';
+import { failedText } from './present-message';
+import { STAMP_GAP_MS, stampText } from './present-message-rows';
+import type { StampCtx } from './present-message-rows';
+import { presentSharedItem } from './present-shared-item';
+
+/** One line of a room: a time, the line over what is new, or a message. */
+export type RoomRow =
+  | { kind: 'stamp'; key: string; text: string }
+  | { kind: 'new'; key: 'new' }
+  | { kind: 'bubble'; key: string; entry: RoomEntry; showsAuthor: boolean };
+
+/**
+ * The lines of a room, oldest first. A time stands over the first message, over the first of each day
+ * and wherever half an hour has passed. The line over what is new stands once, over the first message
+ * of somebody else after `newFrom`. Several messages of one person in a row name them once.
+ */
+export function roomRows(
+  entries: readonly RoomEntry[],
+  newFrom: number | null,
+  ctx: StampCtx,
+): RoomRow[] {
+  const rows: RoomRow[] = [];
+  let before: { day: string; at: number } | null = null;
+  let lastAuthor: string | null = null;
+  let waitsForNew = newFrom !== null;
+  for (const entry of entries) {
+    const { message, key } = entry;
+    const day = localDay(message.sentAt, ctx.zone);
+    const at = Date.parse(message.sentAt);
+    if (before === null || before.day !== day || at - before.at >= STAMP_GAP_MS) {
+      rows.push({ kind: 'stamp', key: `stamp:${key}`, text: stampText(message.sentAt, ctx) });
+      lastAuthor = null;
+    }
+    if (waitsForNew && !message.own && (message.position ?? 0) > (newFrom ?? 0)) {
+      waitsForNew = false;
+      rows.push({ kind: 'new', key: 'new' });
+      lastAuthor = null;
+    }
+    const author = message.own ? 'own' : (message.author?.id ?? null);
+    const showsAuthor =
+      !message.own && message.status !== 'removed' && (author === null || author !== lastAuthor);
+    rows.push({ kind: 'bubble', key, entry, showsAuthor });
+    lastAuthor = message.status === 'removed' ? null : author;
+    before = { day, at };
+  }
+  return rows;
+}
+
+export function authorName(author: UserSummary | null, t: TFunction): string {
+  return author === null ? t('messages:room.gone') : (author.name ?? author.handle);
+}
+
+/** What was sent without words: what it is. */
+function attachmentWord(message: RoomEntry['message'], t: TFunction): string {
+  switch (message.attachment?.kind) {
+    case 'photo':
+      return t('messages:preview.photo');
+    case 'video':
+      return t('messages:preview.video');
+    case 'file':
+      return message.attachment.name ?? t('messages:preview.file');
+    case undefined:
+      return t('messages:preview.shared');
+  }
+}
+
+/** A message in one line: its words, or what was sent without any. */
+export function messageWords(message: RoomEntry['message'], t: TFunction): string {
+  return message.body === null || message.body === '' ? attachmentWord(message, t) : message.body;
+}
+
+/** The first words of what is answered, or what stands for them. */
+export function quoteText(reply: RoomReply, t: TFunction): string {
+  if (reply.text !== null && reply.text !== '') return reply.text;
+  return reply.position === null ? t('messages:room.quoteGone') : t('messages:room.quoteWordless');
+}
+
+export type RoomBubbleCtx = {
+  t: TFunction;
+  locale: string;
+  now: Date;
+  zone: string;
+  linksAllowed: boolean;
+  /** The addresses of photos and stills, by `<attachment id>:<variant>`. */
+  links: Readonly<Record<string, string>>;
+  onOpenMenu: (key: string) => void;
+  onQuote: (reply: RoomReply) => void;
+  onRetry: (key: string) => void;
+  onDiscard: (key: string) => void;
+  drawAttachment: (entry: RoomEntry) => ReactElement;
+};
+
+function stateOf({ local, message }: RoomEntry): MessageBubbleProps['state'] {
+  if (local !== null) return local.status;
+  switch (message.status) {
+    case 'removed':
+      return 'removed';
+    case 'blocked':
+      return 'blocked';
+    case 'processing':
+      return message.attachment === null || message.attachment.kind === 'file'
+        ? 'pending'
+        : 'processing';
+    case 'held':
+    case 'sent':
+      return 'sent';
+  }
+}
+
+function sentenceOf(
+  entry: RoomEntry,
+  state: MessageBubbleProps['state'],
+  t: TFunction,
+): string | null {
+  if (state === 'failed') return failedText(entry.local?.errorCode ?? null, t);
+  if (state === 'removed') return t('common:ui.message.removed');
+  if (state === 'blocked') return t('messages:room.blocked');
+  return entry.message.status === 'held' ? t('messages:room.held') : null;
+}
+
+function hasMenu({ local, message }: RoomEntry): boolean {
+  return local === null && message.status !== 'removed';
+}
+
+/** C-MessageBubble's props for one message of a room. */
+export function presentRoomMessage(
+  entry: RoomEntry,
+  showsAuthor: boolean,
+  ctx: RoomBubbleCtx,
+): MessageBubbleProps {
+  const { t } = ctx;
+  const { message, key, localAttachment } = entry;
+  const state = stateOf(entry);
+  const whole = state === 'sent' || state === 'pending' || state === 'failed';
+  const name = authorName(message.author, t);
+  const attachment = whole ? message.attachment : null;
+  const photoUrl =
+    attachment?.kind !== 'photo'
+      ? null
+      : (localAttachment?.uri ?? ctx.links[`${attachment.id}:full`] ?? '');
+  const shared = whole ? message.shared : null;
+  const card =
+    shared === null ? null : presentSharedItem(shared, sharedHrefFor(shared), t, ctx, null);
+  const text = whole || state === 'processing' ? message.body : null;
+  const statusText = sentenceOf(entry, state, t);
+  const reply = whole ? message.replyTo : null;
+
+  const sent = attachment === null ? (card?.title ?? '') : attachmentWord(message, t);
+  const content =
+    whole || state === 'processing'
+      ? [text, sent].filter((part) => part !== null && part !== '').join('. ')
+      : (statusText ?? '');
+  const time = formatInstant(message.sentAt, ctx.zone, ctx.locale, 'time');
+  const said = message.own
+    ? t('messages:bubble.labelYours', { time, content })
+    : t('messages:bubble.labelTheirs', { name, time, content });
+  const standing =
+    state === 'pending'
+      ? t('common:ui.message.sending')
+      : state === 'failed' || message.status === 'held'
+        ? statusText
+        : null;
+
+  return {
+    side: message.own ? 'yours' : 'theirs',
+    state,
+    text,
+    photo:
+      attachment === null || photoUrl === null
+        ? null
+        : {
+            key: attachment.id,
+            url: photoUrl,
+            width: attachment.width,
+            height: attachment.height,
+            blurhash: attachment.blurhash,
+            alt: message.own ? t('messages:photo.altYours') : t('messages:photo.alt', { name }),
+          },
+    shared: card === null ? null : createElement(SharedItemCard, card),
+    attachment:
+      attachment === null || attachment.kind === 'photo' ? null : ctx.drawAttachment(entry),
+    author:
+      showsAuthor && !message.own
+        ? { name, href: message.author === null ? null : userHref(message.author) }
+        : null,
+    quote:
+      reply === null
+        ? null
+        : {
+            author: reply.author === null ? null : authorName(reply.author, t),
+            text: quoteText(reply, t),
+            onPress:
+              reply.position === null
+                ? null
+                : (): void => {
+                    ctx.onQuote(reply);
+                  },
+          },
+    linksClickable: ctx.linksAllowed,
+    statusText,
+    ...(state === 'failed'
+      ? {
+          onRetry: (): void => {
+            ctx.onRetry(key);
+          },
+          onDiscard: (): void => {
+            ctx.onDiscard(key);
+          },
+        }
+      : {}),
+    ...(hasMenu(entry)
+      ? {
+          onOpenMenu: (): void => {
+            ctx.onOpenMenu(key);
+          },
+        }
+      : {}),
+    enter: entry.enter,
+    accessibilityLabel: standing === null ? said : `${said} ${standing}`,
+    enterKey: key,
+    testID: 'messages.bubble',
+  };
+}
+
+export type RoomHead = { picture: ChatPicture; title: string; detail: string };
+
+function subjectPicture(subject: RoomOutside['subject']): ChatPicture {
+  if (subject.kind === 'office') {
+    return { kind: 'office', illustration: illustrationFor(subject.officeTypeId ?? '') };
+  }
+  const photo = subject.photo ?? null;
+  return {
+    kind: 'person',
+    image: photo === null ? null : { key: photo.key, url: photo.url },
+    name: subject.name,
+    handle: null,
+  };
+}
+
+/** Who or what a room is about: its picture, its name, and "Discussion · Cedar Bend" under it. */
+export function presentRoomHead(
+  about: Pick<RoomMember['room'], 'title' | 'subject'> | { subject: RoomOutside['subject'] },
+  t: TFunction,
+): RoomHead {
+  const { subject } = about;
+  if (subject === null) {
+    const title = 'title' in about ? about.title : '';
+    return { picture: { kind: 'group', name: title }, title, detail: t('messages:row.group') };
+  }
+  const kind = t('messages:row.discussion');
+  return {
+    picture: subjectPicture(subject),
+    title: subject.name,
+    detail:
+      subject.place === null ? kind : t('messages:row.detail', { kind, place: subject.place }),
+  };
+}

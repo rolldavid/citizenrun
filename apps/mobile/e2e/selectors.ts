@@ -431,12 +431,16 @@ export const SELECTORS = {
     claimAction: 'activity.claim-action',
   },
   messages: {
-    // The list of conversations of the inbox, and of Requests.
+    // The list of chats of the inbox, and of requests; the quiet row that leads to them.
     inbox: 'messages.inbox',
     requestsList: 'messages.requests',
-    requestsTab: 'messages.requests-tab',
+    requestsRow: 'messages.requests-row',
+    filterAll: 'messages.filter-all',
+    filterDm: 'messages.filter-dm',
+    filterGroup: 'messages.filter-group',
+    filterDiscussion: 'messages.filter-discussion',
     newMessage: 'messages.new',
-    // Each conversation row.
+    // Each chat, and each request.
     row: 'messages.row',
     // The recipient picker's field, and each account in it.
     pickerSearch: 'messages.picker-search',
@@ -463,12 +467,24 @@ export const SELECTORS = {
     requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
+    // In a room: the line over what is new, the way to the newest message, the way in for somebody
+    // outside, and the question before one leaves.
+    newLine: 'messages.new-line',
+    toNewest: 'messages.to-newest',
+    join: 'messages.join',
+    leaveDialog: 'messages.leave-dialog',
+    leaveStay: 'messages.leave-stay',
+    leaveConfirm: 'messages.leave-confirm',
     // The unread count on the Messages entry point: Home's app bar, or the rail.
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.
     listPane: 'messages.list-pane',
     // The button of the pane beside the list while no conversation is open.
     paneNew: 'messages.pane-new',
+    paneCampaigns: 'messages.pane-campaigns',
+    // The ways on from an empty list.
+    emptyNew: 'messages.empty-new',
+    emptyExplore: 'messages.empty-explore',
   },
   profile: {
     screen: 'profile.screen',

@@ -3,8 +3,10 @@ import {
   capitalized,
   createI18n,
   firstSentence,
+  formatDate,
   formatInstant,
   linkify,
+  localDateTimeIn,
 } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import type { PostProcessorModule } from 'i18next';
@@ -299,7 +301,7 @@ function isZoneName(value: string): boolean {
  * The strings a fixture carries as data: every string in the props its entry draws the view with,
  * the initials an avatar draws from a person's name and handle (or name alone), a handle written
  * with its at sign, the domain of every https URL, every instant of the fixture as L-format-instant
- * writes it in each zone the fixture names, the two lines an address suggestion's label is drawn as,
+ * writes it in each zone the fixture names, the letters of a chat's title and the day of its row, the two lines an address suggestion's label is drawn as,
  * a source's words as a tile begins them, and the brand's name. A root layout fixture carries the data of the Home it is drawn around as well.
  */
 function fixtureData(screen: string, fixture: string): Set<string> {
@@ -349,6 +351,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
         data.add(`@${handle}`);
       }
     }
+    // A chat has a title, whose letters stand where it has no picture.
+    if (typeof value['title'] === 'string' && typeof value['activityAt'] === 'string') {
+      data.add(avatarInitials(value['title'], null));
+    }
     // The winners of an election are a list of names, each drawn with the avatar of its name alone.
     const names = value['names'];
     for (const winner of Array.isArray(names) ? (names as unknown[]) : []) {
@@ -391,6 +397,15 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       for (const style of ['time', 'dateTime'] as const) {
         data.add(formatInstant(iso, zone, pseudoInstance.language, style).trim());
       }
+      // The day of a chat of this week is a weekday, and before that a date.
+      const { date: day } = localDateTimeIn(zone, new Date(iso));
+      data.add(
+        new Intl.DateTimeFormat(pseudoInstance.language, {
+          weekday: 'long',
+          timeZone: 'UTC',
+        }).format(new Date(`${day}T12:00:00.000Z`)),
+      );
+      data.add(formatDate(day, pseudoInstance.language, 'short'));
     }
   }
   // The shell drawn round a screen names the person of its own fixture.

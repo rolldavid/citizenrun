@@ -3,6 +3,8 @@ import type { TFunction } from '@citizenrun/shared';
 
 import type { ThreadMessage } from '../view-models/thread.types';
 
+import { daysBefore, localDay } from './local-day';
+
 export const STAMP_GAP_MS = 1_800_000; // PC6B-30: 30 minutes
 
 /** One line of a thread: a time stamp, a message, the word that it was seen, or the waiting line. */
@@ -13,18 +15,6 @@ export type ThreadRow =
   | { kind: 'waiting'; key: 'waiting' };
 
 export type StampCtx = { t: TFunction; locale: string; now: Date; zone: string };
-
-/** The calendar day before a `YYYY-MM-DD` day. */
-function dayBefore(date: string): string {
-  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
-  // The day before the first of a month is the last of the month before.
-  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
-}
-
-/** The local calendar day of an instant in the zone. */
-function localDay(iso: string, zone: string): string {
-  return localDateTimeIn(zone, new Date(iso)).date;
-}
 
 /**
  * A stamp's words for the instant a message was sent, in the device's zone: "Today" and
@@ -37,7 +27,7 @@ export function stampText(iso: string, ctx: StampCtx): string {
   const today = localDateTimeIn(zone, ctx.now).date;
   const time = formatInstant(iso, zone, locale, 'time');
   if (day === today) return t('messages:stamp.today', { time });
-  if (day === dayBefore(today)) return t('messages:stamp.yesterday', { time });
+  if (day === daysBefore(today, 1)) return t('messages:stamp.yesterday', { time });
   const sameYear = day.slice(0, 4) === today.slice(0, 4);
   const date = formatDate(day, locale, sameYear ? 'weekdayShort' : 'medium');
   return t('messages:stamp.date', { date, time });

@@ -20,8 +20,10 @@ function titleOf(type: ReportTarget['type'], t: TFunction): string {
     case 'user':
       return t('safety:report.title.user');
     case 'message':
+    case 'room_message':
       return t('safety:report.title.message');
     case 'conversation':
+    case 'room':
       return t('safety:report.title.conversation');
     case 'person':
       return t('safety:report.title.person');

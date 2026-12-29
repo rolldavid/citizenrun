@@ -4,14 +4,12 @@ import type {
   Me,
   SearchResult,
   SharedItem,
-  UnreadMessageCounts,
   UserSummary,
 } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import { liveKeys } from '@/lib/realtime/query-keys';
 import {
   peekPendingShare,
   recipientFor,
@@ -28,7 +26,11 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
+import type { ChatKind, ChatThread, ChatsPage, ChatsUnread } from '../data/chat-types';
+import { chatsKeys } from '../data/use-chats';
+
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
+import { forgetFilterForTests } from './kept-filter';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 // The system feature's index loads its screens: the web builds of these two libraries, as its own
@@ -46,17 +48,8 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
 
-const counts = vi.hoisted(() => ({
-  value: null as UnreadMessageCounts | null,
-  calls: [] as { enabled: boolean }[],
-}));
-vi.mock('../data/use-unread-message-counts', () => ({
-  useUnreadMessageCounts: (options: { enabled: boolean }): UnreadMessageCounts | null => {
-    counts.calls.push(options);
-    return counts.value;
-  },
-}));
-
+const CHATS = '/v1/chats';
+const UNREAD = '/v1/chats/unread';
 const LIST = '/v1/conversations';
 const SEARCH = '/v1/search';
 
@@ -90,12 +83,44 @@ function conversation(n: number, other: UserSummary): ConversationView {
 }
 
 const WITH_DANA = conversation(1, DANA);
+
+function thread(n: number, kind: ChatKind, minute: number): ChatThread {
+  return {
+    kind,
+    id: id(200 + n),
+    title: `Chat ${String(n)}`,
+    subtitle: null,
+    photo: null,
+    activityAt: `2026-11-16T12:${String(minute).padStart(2, '0')}:00.000Z`,
+    preview: null,
+    unread: false,
+    muted: false,
+    subject: null,
+  };
+}
+
+const OFFICE_CHAT = thread(1, 'discussion', 9);
+const GROUP_CHAT = thread(2, 'group', 8);
+
+function chatsPage(threads: ChatThread[], nextCursor: string | null = null): StubReply {
+  const page: ChatsPage = {
+    threads,
+    nextCursor,
+    asOf: '2026-11-16T12:30:00.000Z',
+    headChanged: false,
+    addedByFollowsAt: null,
+    refreshSeconds: 60,
+  };
+  return json(200, page);
+}
 const POST = fixturePost();
 const POST_ITEM: SharedItem = { type: 'post', post: POST };
 
 let stub: ApiStub;
 
 type Routes = {
+  chats?: (request: RecordedRequest) => StubReply;
+  unread?: Partial<ChatsUnread>;
   list?: (request: RecordedRequest) => StubReply;
   lookup?: (userId: string) => StubReply;
   search?: StubReply;
@@ -109,6 +134,28 @@ function answer(routes: Routes = {}): void {
   const lookup = routes.lookup;
   stub.use([
     { method: 'GET', path: LIST, reply: routes.list ?? (() => firstPage()) },
+    {
+      method: 'GET',
+      path: CHATS,
+      reply: routes.chats ?? (() => chatsPage([OFFICE_CHAT, GROUP_CHAT])),
+    },
+    {
+      method: 'GET',
+      path: UNREAD,
+      reply:
+        routes.unread === undefined
+          ? apiError(500, 'internal')
+          : json(200, {
+              dms: 0,
+              groups: 0,
+              discussions: 0,
+              requests: 0,
+              invitations: 0,
+              threads: 0,
+              refreshSeconds: 60,
+              ...routes.unread,
+            }),
+    },
     {
       method: 'GET',
       path: SEARCH,
@@ -151,7 +198,13 @@ function data(vm: InboxViewModel) {
   return vm.data;
 }
 
-const INBOX: InboxRouteInput = { box: 'inbox', selectedId: null, share: false };
+const INBOX: InboxRouteInput = {
+  box: 'inbox',
+  selectedId: null,
+  selectedKind: null,
+  share: false,
+};
+const REQUESTS: InboxRouteInput = { ...INBOX, box: 'requests' };
 
 async function render(input: InboxRouteInput = INBOX, me: Me = fixtureMe()) {
   writeMeToCache(queryClient.get(), me);
@@ -171,8 +224,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   stub = installApiStub([]);
   configureTestApiClient();
-  counts.value = null;
-  counts.calls.length = 0;
+  forgetFilterForTests();
   resetShareHandoff();
 });
 
@@ -186,13 +238,13 @@ afterEach(() => {
 
 describe('useInboxViewModel', () => {
   it('loading, error, offline, ready', async () => {
-    answer({ list: () => ({ kind: 'hang' }) });
+    answer({ chats: () => ({ kind: 'hang' }) });
     const loading = await render();
     expect(loading.result.current.status).toBe('loading');
     loading.unmount();
     queryClient.get().clear();
 
-    answer({ list: () => apiError(500, 'internal') });
+    answer({ chats: () => apiError(500, 'internal') });
     const failed = await render();
     const error = failed.result.current;
     expect(error.status === 'error' ? error.code : null).toBe('internal');
@@ -209,7 +261,11 @@ describe('useInboxViewModel', () => {
     queryClientFake.setOnline(true);
     answer();
     const before = requestsTo(LIST).length;
-    const ready = await render({ box: 'requests', selectedId: WITH_DANA.id, share: false });
+    const ready = await render({
+      ...REQUESTS,
+      selectedId: WITH_DANA.id,
+      selectedKind: 'dm',
+    });
     const vm = ready.result.current;
     expect(vm.status === 'ready' ? vm.stale : null).toBe(false);
     const ok = data(vm);
@@ -235,13 +291,102 @@ describe('useInboxViewModel', () => {
   it('counts default to zero', async () => {
     answer();
     const hook = await render();
-    expect(data(hook.result.current).counts).toEqual({ messages: 0, requests: 0 });
-    expect(counts.calls.length).toBeGreaterThan(0);
-    expect(counts.calls.every((call) => call.enabled)).toBe(true);
+    expect(data(hook.result.current).counts).toEqual({ requests: 0, invitations: 0 });
+    hook.unmount();
+    queryClient.get().clear();
+    answer({ unread: { requests: 2, invitations: 100 } });
+    const known = await render();
+    expect(data(known.result.current).counts).toEqual({ requests: 2, invitations: 100 });
+  });
 
-    counts.value = { messages: 3, requests: 100 };
+  it('the inbox shows every kind, and a filter one kind of it at once', async () => {
+    answer({
+      chats: ({ query }) =>
+        query['filter'] === 'all' ? chatsPage([OFFICE_CHAT, GROUP_CHAT], 'more') : { kind: 'hang' },
+    });
+    const hook = await render();
+    const ready = data(hook.result.current);
+    expect(ready.chats.filter).toBe('all');
+    expect(ready.chats.list.items.map(({ href }) => href)).toEqual([
+      `/messages/discussion/${OFFICE_CHAT.id}`,
+      `/messages/group/${GROUP_CHAT.id}`,
+    ]);
+    expect(ready.chats.list.status).toBe('ready');
+    // On the inbox with the picker closed, no box of messages is asked for.
+    expect(requestsTo(LIST)).toEqual([]);
+
+    await run(() => {
+      ready.chats.onFilter('group');
+    });
+    const groups = data(hook.result.current).chats;
+    expect([groups.filter, groups.list.status]).toEqual(['group', 'loadingMore']);
+    expect(groups.list.items.map(({ thread: { id: each } }) => each)).toEqual([GROUP_CHAT.id]);
+    // Nothing of this kind is known yet: the page stays, and its list waits.
+    await run(() => {
+      ready.chats.onFilter('dm');
+    });
+    const dms = data(hook.result.current).chats;
+    expect([dms.filter, dms.list.status, dms.list.items]).toEqual(['dm', 'loading', []]);
+  });
+
+  it('a kind that fails says so in its own place, and is asked for again', async () => {
+    let fails = true;
+    answer({
+      chats: ({ query }) =>
+        query['filter'] === 'all'
+          ? chatsPage([OFFICE_CHAT], 'more')
+          : fails
+            ? apiError(500, 'internal')
+            : chatsPage([GROUP_CHAT]),
+    });
+    const hook = await render();
+    await run(() => {
+      data(hook.result.current).chats.onFilter('group');
+    });
+    await advance(10_000);
+    expect(data(hook.result.current).chats.list.status).toBe('moreFailed');
+    fails = false;
+    await run(() => {
+      data(hook.result.current).chats.list.onRetryMore();
+    });
+    const { list } = data(hook.result.current).chats;
+    expect([list.status, list.items.length]).toEqual(['end', 1]);
+  });
+
+  it('a filter without the open chat closes it, and a chat opened by its address brings back its row', async () => {
+    answer();
+    const open: InboxRouteInput = {
+      ...INBOX,
+      selectedId: OFFICE_CHAT.id,
+      selectedKind: 'discussion',
+    };
+    const hook = await render(open);
+    await run(() => {
+      data(hook.result.current).chats.onFilter('discussion');
+    });
+    expect(routerCalls).toEqual([]);
+    await run(() => {
+      data(hook.result.current).chats.onFilter('group');
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
     hook.rerender(INBOX);
-    expect(data(hook.result.current).counts).toEqual({ messages: 3, requests: 100 });
+    await flush();
+    expect(data(hook.result.current).chats.filter).toBe('group');
+    // The filter is kept while the app runs.
+    hook.unmount();
+    const again = await render();
+    expect(data(again.result.current).chats.filter).toBe('group');
+    again.rerender(open);
+    await flush();
+    expect(data(again.result.current).chats.filter).toBe('all');
+    again.unmount();
+    // The next person begins with All.
+    await run(() => {
+      data(again.result.current).chats.onFilter('group');
+    });
+    queryClient.get().clear();
+    const next = await render();
+    expect(data(next.result.current).chats.filter).toBe('all');
   });
 
   it('new message opens an empty picker', async () => {
@@ -265,7 +410,7 @@ describe('useInboxViewModel', () => {
           ? firstPage()
           : json(200, { items: [conversation(2, JO)], nextCursor: null }),
     });
-    const hook = await render({ box: 'requests', selectedId: null, share: false });
+    const hook = await render(REQUESTS);
     expect(requestsTo(LIST).map((request) => request.query.box)).toEqual(['requests']);
     await run(() => {
       data(hook.result.current).onNewMessage();
@@ -494,7 +639,7 @@ describe('useInboxViewModel', () => {
           ? json(200, { items: [WITH_DANA], nextCursor: 'cursor-2' })
           : { kind: 'hang' },
     });
-    const hook = await render();
+    const hook = await render(REQUESTS);
     expect(data(hook.result.current).conversations.status).toBe('ready');
     await run(() => {
       data(hook.result.current).conversations.onEndReached();
@@ -516,7 +661,7 @@ describe('useInboxViewModel', () => {
     await run(() => {
       data(hook.result.current).onRefresh();
     });
-    expect(requestsTo(LIST)).toHaveLength(2);
-    expect(refetch).toHaveBeenCalledWith({ queryKey: liveKeys.unreadCounts(), type: 'active' });
+    expect(requestsTo(CHATS)).toHaveLength(2);
+    expect(refetch).toHaveBeenCalledWith({ queryKey: chatsKeys.unread(), type: 'active' });
   });
 });

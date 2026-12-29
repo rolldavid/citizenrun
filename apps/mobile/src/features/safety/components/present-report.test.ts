@@ -48,6 +48,20 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
     },
     'Report this filing match',
   ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room_message', id: '01890000-0000-7000-8000-000000000162' },
+    },
+    'Report this message',
+  ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room', id: '01890000-0000-7000-8000-000000000163' },
+    },
+    'Report this conversation',
+  ],
 ];
 
 describe('presentReportSheet', () => {

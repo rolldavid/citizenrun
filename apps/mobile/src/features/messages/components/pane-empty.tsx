@@ -1,9 +1,13 @@
 import { useContext } from 'react';
 import type { JSX } from 'react';
 
+import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
 
+import { CAMPAIGNS_PATH } from '../view-models/chat-paths';
+
+import { EmptyButtons } from './empty-buttons';
 import { useInboxT } from './inbox-t';
 import { NewMessageContext } from './new-message';
 
@@ -13,20 +17,23 @@ export function MessagesPaneEmpty(): JSX.Element {
   const onNewMessage = useContext(NewMessageContext);
   return (
     <Screen width="center" appBar={null} testID="messages.pane-empty">
-      <EmptyState
-        title={t('messages:pane.empty')}
-        body={t('messages:pane.body')}
-        {...(onNewMessage === null
-          ? {}
-          : {
-              action: {
-                label: t('messages:new'),
-                onPress: onNewMessage,
-                variant: 'primary' as const,
-                testID: 'messages.pane-new',
-              },
-            })}
-      />
+      <EmptyState art="none" title={t('messages:pane.empty')} body={t('messages:pane.body')} />
+      <EmptyButtons>
+        {onNewMessage === null ? null : (
+          <Button
+            variant="primary"
+            label={t('messages:new')}
+            onPress={onNewMessage}
+            testID="messages.pane-new"
+          />
+        )}
+        <Button
+          variant="secondary"
+          label={t('messages:pane.campaigns')}
+          href={CAMPAIGNS_PATH}
+          testID="messages.pane-campaigns"
+        />
+      </EmptyButtons>
     </Screen>
   );
 }

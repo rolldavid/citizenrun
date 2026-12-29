@@ -150,7 +150,7 @@ export * from './comment-row';
 export { AvatarStack } from './avatar-stack';
 export type { AvatarStackProps } from './avatar-stack';
 export * from './notification-row';
-export * from './conversation-row';
+export * from './chat-row';
 export * from './message-bubble';
 // C-SharedItemCard's file also exports the long press it shares with C-MessageBubble; `@/ui` takes
 // the card and its thumb alone.

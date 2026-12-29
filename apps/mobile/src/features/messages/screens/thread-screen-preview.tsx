@@ -4,9 +4,11 @@ import { InboxListPane } from '../components/inbox-list-pane';
 import { MessagesSplitView } from '../components/messages-split';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { InboxViewModel } from '../view-models/inbox.types';
+import type { RoomViewModel } from '../view-models/room.types';
 import type { ThreadViewModel } from '../view-models/thread.types';
 
 import { InboxScreenView } from './inbox-screen';
+import { RoomScreenView } from './room-screen';
 import { ThreadScreenView } from './thread-screen';
 
 /**
@@ -27,6 +29,24 @@ export function ThreadScreenPreview({
       list={panes === null ? null : <InboxListPane vm={list} box="inbox" variant="pane" />}
     >
       <ThreadScreenView vm={vm} />
+    </MessagesSplitView>
+  );
+}
+
+/** The same of a group or a discussion. No route uses this. */
+export function RoomScreenPreview({
+  vm,
+  list,
+}: {
+  vm: RoomViewModel;
+  list: InboxViewModel;
+}): JSX.Element {
+  const panes = useMessagePanes();
+  return (
+    <MessagesSplitView
+      list={panes === null ? null : <InboxListPane vm={list} box="inbox" variant="pane" />}
+    >
+      <RoomScreenView vm={vm} />
     </MessagesSplitView>
   );
 }

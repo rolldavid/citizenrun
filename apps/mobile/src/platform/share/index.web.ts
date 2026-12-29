@@ -126,21 +126,24 @@ function shareLink(prepared: PreparedShare): Promise<ShareOutcome> {
 }
 
 // Not async: the clipboard write starts in the same task as the tap (D-184).
-function copyLink(prepared: PreparedShare): Promise<ShareOutcome> {
+function copyText(text: string): Promise<boolean> {
   const clipboard = browser()?.clipboard;
-  if (typeof clipboard?.writeText !== 'function') {
+  if (typeof clipboard?.writeText !== 'function') return Promise.resolve(false);
+  try {
+    return clipboard.writeText(text).then(
+      () => true,
+      () => false,
+    );
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
+function copyLink(prepared: PreparedShare): Promise<ShareOutcome> {
+  if (typeof browser()?.clipboard?.writeText !== 'function') {
     return Promise.resolve('unsupported');
   }
-  let writing: Promise<void>;
-  try {
-    writing = clipboard.writeText(prepared.request.url);
-  } catch {
-    return Promise.resolve('failed');
-  }
-  return writing.then(
-    (): ShareOutcome => 'copied',
-    (): ShareOutcome => 'failed',
-  );
+  return copyText(prepared.request.url).then((copied) => (copied ? 'copied' : 'failed'));
 }
 
 // Not async: the download's click runs in the same task as the tap (D-184).
@@ -186,6 +189,7 @@ export const share: ShareModule = {
   prepare,
   shareLink,
   copyLink,
+  copyText,
   shareImage,
   downloadImage,
   release,

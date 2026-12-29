@@ -9,6 +9,8 @@ const rn = vi.hoisted(() => ({
   os: 'ios',
   shared: [] as unknown[],
   answer: (): Promise<{ action: string }> => Promise.resolve({ action: 'sharedAction' }),
+  copied: [] as string[],
+  hasClipboard: true,
 }));
 type DownloadCall = { url: string; name: string; options: unknown };
 const lib = vi.hoisted(() => ({
@@ -22,6 +24,16 @@ const lib = vi.hoisted(() => ({
 }));
 
 vi.mock('react-native', () => ({
+  TurboModuleRegistry: {
+    get: (name: string) =>
+      name === 'Clipboard' && rn.hasClipboard
+        ? {
+            setString: (text: string) => {
+              rn.copied.push(text);
+            },
+          }
+        : null,
+  },
   Platform: {
     get OS() {
       return rn.os;
@@ -117,6 +129,7 @@ describe('both files', () => {
     expect(members).toEqual([
       'copyLink',
       'copySupported',
+      'copyText',
       'downloadImage',
       'downloadSupported',
       'nativeSheetSupported',
@@ -554,5 +567,30 @@ describe('the web and the office image', () => {
     module.share.release({ id: ids[0] ?? '', request: OFFICE, hasImage: false });
     land(pngResponse());
     await expect(pending).resolves.toMatchObject({ hasImage: false });
+  });
+
+  it('words go to the clipboard, or the caller hears that they did not', async () => {
+    const written: string[] = [];
+    vi.stubGlobal('navigator', {
+      clipboard: {
+        writeText: (text: string) => {
+          written.push(text);
+          return Promise.resolve();
+        },
+      },
+    });
+    await expect((await web()).copyText('A line')).resolves.toBe(true);
+    expect(written).toEqual(['A line']);
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: () => Promise.reject(new Error('refused')) },
+    });
+    await expect((await web()).copyText('A line')).resolves.toBe(false);
+    vi.stubGlobal('navigator', {});
+    await expect((await web()).copyText('A line')).resolves.toBe(false);
+    await expect((await native('ios')).copyText('A line')).resolves.toBe(true);
+    expect(rn.copied).toEqual(['A line']);
+    rn.hasClipboard = false;
+    await expect((await native('android')).copyText('A line')).resolves.toBe(false);
+    rn.hasClipboard = true;
   });
 });

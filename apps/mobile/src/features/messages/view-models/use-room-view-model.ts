@@ -1,0 +1,470 @@
+import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
+import type { DiscussionDoor, RoomView, SharedItem } from '@citizenrun/shared';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { useMe } from '@/features/system';
+import { useAppFocused } from '@/lib/app-activity';
+import { liveThread } from '@/lib/realtime';
+import { assertRouterPath } from '@/lib/router-path';
+import { takePendingShare } from '@/lib/share-handoff';
+import {
+  failureCode,
+  querySource,
+  readApiFailure,
+  useIsOnline,
+  viewStateOf,
+} from '@/lib/view-models/query';
+import { links as deviceLinks } from '@/platform/links';
+import { push } from '@/platform/push';
+import { share } from '@/platform/share';
+
+import type {
+  AttachmentLinkInput,
+  ChatAttachment,
+  ChatAttachmentKind,
+  RoomMessageView,
+  RoomReply,
+} from '../data/chat-types';
+import { linkOf, useAttachmentLinks } from '../data/use-attachment-links';
+import { readDraft, useDraftWriter } from '../data/use-draft';
+import { useRoomAccess, useRoomMessages } from '../data/use-room';
+import { useDiscussionDoor, useRoomActions } from '../data/use-room-actions';
+import { useRoomRead } from '../data/use-room-read';
+import { useRoomSends, useSendsOf } from '../data/use-room-sends';
+
+import { CHATS_PATH, chatPath } from './chat-paths';
+import {
+  closedOf,
+  edgeOf,
+  keyOf,
+  newestSeen,
+  nextAtOf,
+  photosOf,
+  recordHrefOf,
+  replyOf,
+  roomEntries,
+  samePhotos,
+} from './room.build';
+import type { RoomComposer, RoomMember, RoomOutside, RoomToast, RoomViewModel } from './room.types';
+import { messageIdTime } from './thread.build';
+
+const NOTHING: ReadonlySet<string> = new Set();
+const NO_KINDS: readonly ChatAttachmentKind[] = [];
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type ToastInput = RoomToast extends infer T
+  ? T extends { seq: number }
+    ? Omit<T, 'seq'>
+    : never
+  : never;
+
+function nothing(): void {
+  // Nothing to ask again: the address names no room.
+}
+
+/** A shared office or person as a message names it; a room takes nothing else. */
+function sharedRef(item: SharedItem | null): { type: 'office' | 'person'; id: string } | null {
+  if (item?.type === 'office' && item.office !== null)
+    return { type: 'office', id: item.office.id };
+  if (item?.type === 'person' && item.person !== null)
+    return { type: 'person', id: item.person.id };
+  return null;
+}
+
+/** A group or a discussion, by its address. */
+export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string): RoomViewModel {
+  const isRoute = ID.test(routeId);
+  const roomId = routeId.toLowerCase();
+  const router = useRouter();
+  const online = useIsOnline();
+  const appFocused = useAppFocused();
+  const inFront = useIsFocused();
+  const { me, source: meSource } = useMe();
+
+  const accessQuery = useRoomAccess(roomId, isRoute && me !== null);
+  const access = accessQuery.data ?? null;
+  // An address of one kind never opens the other: nothing says that such a room exists.
+  const room: RoomView | null =
+    access?.access === 'member' && access.room.kind === kind ? access.room : null;
+  const outside = access?.access === 'none' && kind === 'discussion' ? access.subject : null;
+
+  const messages = useRoomMessages(roomId, room, inFront && appFocused);
+  const { query, live } = messages;
+  const window = query.data ?? null;
+  const sends = useSendsOf(roomId);
+  const sender = useRoomSends(roomId);
+  const actions = useRoomActions(roomId);
+  const { seen, leave: tellRead } = useRoomRead(room);
+  const door = useDiscussionDoor(outside);
+  const { onDraftChange, drop: dropDraft } = useDraftWriter(roomId);
+  const report = useReportFlow();
+  const block = useBlockFlow();
+
+  const [zone] = useState(() => push.deviceTimezone());
+  const [draft] = useState(() => (isRoute ? readDraft(roomId) : ''));
+  const [toast, setToast] = useState<RoomToast | null>(null);
+  const [replyTo, setReplyTo] = useState<RoomMessageView | null>(null);
+  const [sharing, setSharing] = useState<SharedItem | null>(null);
+  const [show, setShow] = useState<RoomMember['show']>({ seq: 0, key: null });
+  const [toEnd, setToEnd] = useState(0);
+  const [photos, setPhotos] = useState<readonly AttachmentLinkInput[]>([]);
+  const links = useAttachmentLinks(photos);
+  const [busy, setBusy] = useState<'leaving' | 'joining' | null>(null);
+  const [justLeft, setJustLeft] = useState(false);
+  const [lastSentAt, setLastSentAt] = useState<number | null>(null);
+  const [atEnd, setAtEnd] = useState(true);
+  const [seenTo, setSeenTo] = useState(0);
+  // The newest place as the room was first drawn: what comes after it arrives, and rises into place.
+  const [since, setSince] = useState<number | null>(null);
+  const newestHeld = window?.messages.at(-1)?.position ?? 0;
+  if (since === null && window !== null) setSince(newestHeld);
+  if (since !== null && window === null) setSince(null);
+
+  const showToast = useCallback((input: ToastInput) => {
+    setToast((last) => ({ ...input, seq: (last?.seq ?? 0) + 1 }));
+  }, []);
+  const showFailure = useCallback(
+    (error: unknown) => {
+      showToast({ kind: 'error', code: failureCode(readApiFailure(error)) });
+    },
+    [showToast],
+  );
+
+  const entries = useMemo(
+    () => (window === null ? [] : roomEntries({ window, sends, since: since ?? 0 })),
+    [window, sends, since],
+  );
+
+  // The values the callbacks read, as of the last render.
+  const latest = useRef({ room, window, entries, replyTo, sharing, atEnd });
+  useEffect(() => {
+    latest.current = { room, window, entries, replyTo, sharing, atEnd };
+  });
+
+  // While the room is in front the push filter and the marks apply to it.
+  const visible = useRef<ReadonlySet<string>>(NOTHING);
+  const markSeen = useCallback(() => {
+    const position = newestSeen(latest.current.entries, visible.current);
+    live.setReader({ atEnd: latest.current.atEnd, position });
+    if (position === null || !inFront || !appFocused) return;
+    setSeenTo((held) => Math.max(held, position));
+    seen(position);
+  }, [appFocused, inFront, live, seen]);
+  const onVisible = useCallback(
+    (keys: readonly string[]) => {
+      visible.current = new Set(keys);
+      setPhotos((held) => samePhotos(held, photosOf(latest.current.entries, visible.current)));
+      markSeen();
+    },
+    [markSeen],
+  );
+  useEffect(() => {
+    markSeen();
+  }, [entries, atEnd, markSeen]);
+  useFocusEffect(
+    useCallback(() => {
+      liveThread.set(roomId);
+      return () => {
+        tellRead();
+        if (liveThread.get() === roomId) liveThread.set(null);
+      };
+    }, [roomId, tellRead]),
+  );
+
+  // What the picker handed to this chat, taken once.
+  const isMember = room !== null;
+  const takenShare = useRef<SharedItem | null>(null);
+  useEffect(() => {
+    if (!isMember) return;
+    // Taken from the hand-over module, an outside store, then shown.
+    takenShare.current = takePendingShare({ conversationId: roomId });
+    const item = takenShare.current;
+    if (item === null) return;
+    if (sharedRef(item) === null) showToast({ kind: 'error', code: 'shared_item_unavailable' });
+    else setSharing(item);
+  }, [isMember, roomId, showToast]);
+
+  const goToNewest = useCallback(() => {
+    const next = (): void => {
+      setToEnd((count) => count + 1);
+    };
+    if (latest.current.window?.hasAfter !== true) {
+      next();
+      return;
+    }
+    void live.goTo(null).then((came) => {
+      if (came !== null) next();
+      else showToast({ kind: 'error', code: 'unavailable' });
+    });
+  }, [live, showToast]);
+
+  const onQuote = useCallback(
+    (reply: RoomReply) => {
+      const { position, messageId } = reply;
+      if (position === null) return;
+      const held = latest.current.window?.messages.find(({ id }) => id === messageId);
+      if (held !== undefined) {
+        const key = keyOf(held);
+        setShow(({ seq }) => ({ seq: seq + 1, key }));
+        return;
+      }
+      void live.goTo(position).then((came) => {
+        const found = came?.messages.find(({ id }) => id === messageId);
+        if (found !== undefined) setShow(({ seq }) => ({ seq: seq + 1, key: keyOf(found) }));
+        else if (came === null) showToast({ kind: 'error', code: 'unavailable' });
+      });
+    },
+    [live, showToast],
+  );
+
+  const onSend = useCallback(
+    (text: string) => {
+      const now = latest.current;
+      const body = text.trim();
+      const shared = sharedRef(now.sharing);
+      if (now.room?.send.can !== true) return;
+      if (body === '' && shared === null) return;
+      if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
+      const sendKey = newId(); // once for each message, and the same for every try
+      sender.send({
+        roomId,
+        input: {
+          sendKey,
+          epoch: now.room.epoch,
+          ...(body === '' ? {} : { body }),
+          ...(now.replyTo === null ? {} : { replyToId: now.replyTo.id }),
+          ...(shared === null ? {} : { shared }),
+        },
+        local: {
+          sentAt: messageIdTime(sendKey),
+          replyTo: now.replyTo === null ? null : replyOf(now.replyTo),
+          shared: now.sharing,
+          attachment: null,
+        },
+      });
+      dropDraft();
+      setLastSentAt(Date.now());
+      setReplyTo(null);
+      setSharing(null);
+      goToNewest();
+    },
+    [dropDraft, goToNewest, roomId, sender],
+  );
+
+  const onReply = useCallback((messageId: string | null) => {
+    setReplyTo(
+      messageId === null
+        ? null
+        : (latest.current.window?.messages.find(({ id }) => id === messageId) ?? null),
+    );
+  }, []);
+
+  const { setMuted, removeMessage, leave, join, rejoin } = actions;
+  const onToggleMute = useCallback(() => {
+    const now = latest.current.room;
+    if (now !== null) setMuted(!now.muted).catch(showFailure);
+  }, [setMuted, showFailure]);
+  const onCopy = useCallback(
+    (messageId: string) => {
+      const text = latest.current.window?.messages.find(({ id }) => id === messageId)?.body ?? null;
+      if (text === null) return;
+      void share.copyText(text).then((copied) => {
+        showToast(copied ? { kind: 'copied' } : { kind: 'error', code: 'internal' });
+      });
+    },
+    [showToast],
+  );
+  const onOpenFile = useCallback(
+    ({ id }: ChatAttachment) => {
+      linkOf(id)
+        .then(async (url) => {
+          if (url === null || (await deviceLinks.openIssuedUrl(url)) !== 'opened') {
+            showToast({ kind: 'error', code: 'unavailable' });
+          }
+        })
+        .catch(showFailure);
+    },
+    [showFailure, showToast],
+  );
+  const onRemove = useCallback(
+    (messageId: string) => {
+      setReplyTo((held) => (held?.id === messageId ? null : held));
+      removeMessage(messageId).catch(showFailure);
+    },
+    [removeMessage, showFailure],
+  );
+  const onLeave = useCallback(() => {
+    const now = latest.current.room;
+    if (now === null) return;
+    setBusy('leaving');
+    leave(now.epoch)
+      .then(() => {
+        dropDraft();
+        setJustLeft(true);
+        // A group shows nothing to somebody who left it: the list of chats takes its place.
+        if (kind === 'group') router.replace(CHATS_PATH);
+      }, showFailure)
+      .finally(() => {
+        setBusy(null);
+      });
+  }, [dropDraft, kind, leave, router, showFailure]);
+
+  /** After a way in was taken: the room itself, which may be another one than this address names. */
+  const enter = useCallback(
+    (way: Promise<DiscussionDoor>) => {
+      setBusy('joining');
+      setJustLeft(false);
+      way
+        .then((answer) => {
+          if (answer.state !== 'joined' || answer.roomId === null || answer.roomId === roomId)
+            return;
+          const path = chatPath('discussion', answer.roomId);
+          assertRouterPath(path);
+          router.replace(path);
+        }, showFailure)
+        .finally(() => {
+          setBusy(null);
+        });
+    },
+    [roomId, router, showFailure],
+  );
+  const doorHeld = door.data ?? null;
+  const onJoin = useCallback(() => {
+    if (outside === null) return;
+    const isMine = doorHeld?.state === 'left' && doorHeld.roomId === roomId;
+    enter(isMine && doorHeld.epoch !== null ? rejoin(doorHeld.epoch) : join(outside));
+  }, [doorHeld, enter, join, outside, rejoin, roomId]);
+  const movedTo = room?.movedTo ?? null;
+  const onDiscuss = useCallback(() => {
+    if (movedTo !== null) enter(join(movedTo));
+  }, [enter, join, movedTo]);
+
+  const { onOpen: openReport } = report;
+  const onReportMessage = useCallback(
+    (id: string) => {
+      openReport({ type: 'room_message', id });
+    },
+    [openReport],
+  );
+  const onReportRoom = useCallback(() => {
+    openReport({ type: 'room', id: roomId });
+  }, [openReport, roomId]);
+
+  const epoch = room?.epoch ?? 0;
+  const onRetry = useCallback(
+    (key: string) => {
+      sender.retry(key, epoch);
+    },
+    [epoch, sender],
+  );
+
+  const { refetch: refetchAccess } = accessQuery;
+  const { refetch: refetchDoor } = door;
+  const { refetch: refetchMessages } = query;
+  const onRefresh = useCallback(() => {
+    void refetchAccess();
+    if (latest.current.window === null) void refetchMessages();
+    else void live.catchUp();
+  }, [live, refetchAccess, refetchMessages]);
+
+  if (!isRoute) return { status: 'error', code: 'not_found', onRetry: nothing };
+
+  const state = viewStateOf(
+    [
+      meSource,
+      querySource(accessQuery),
+      ...(room === null ? [] : [querySource(query)]),
+      ...(outside === null ? [] : [querySource(door)]),
+    ],
+    () => undefined,
+    online,
+  );
+  if (state.status !== 'ready') return state;
+  const refreshing = accessQuery.isRefetching;
+
+  if (room !== null) {
+    if (window === null) return { status: 'loading' };
+    const composer: RoomComposer = {
+      closed: closedOf(room, me?.status === 'suspended'),
+      // No upload serves a room yet, so the bar offers none, whatever the server would take.
+      attach: NO_KINDS,
+      nextAt: nextAtOf(room, lastSentAt),
+      draft,
+      onDraftChange,
+      replyTo,
+      onReply,
+      sharing,
+      attachment: null,
+      dragging: false,
+      onAttach: nothing,
+      onRetryAttachment: nothing,
+      onRemoveAttachment: () => {
+        setSharing(null);
+      },
+      onSend,
+    };
+    const data: RoomMember = {
+      access: 'member',
+      room,
+      recordHref: room.subject === null ? null : recordHrefOf(room.subject),
+      entries,
+      older: edgeOf(window.hasBefore, messages.edges.older),
+      newer: edgeOf(window.hasAfter, messages.edges.newer),
+      onOlder: live.older,
+      onNewer: live.newer,
+      newFrom: messages.newFrom,
+      hasUnseen: seenTo > 0 && (newestHeld > seenTo || window.hasAfter),
+      show,
+      toEnd,
+      atEnd,
+      links,
+      onNewest: goToNewest,
+      onQuote,
+      onVisible,
+      onAtEnd: setAtEnd,
+      composer,
+      onRetry,
+      onDiscard: sender.discard,
+      onCopy,
+      onRemove,
+      onReportMessage,
+      onReportRoom,
+      onToggleMute,
+      onOpenFile,
+      onLeave,
+      leaving: busy === 'leaving',
+      onDiscuss,
+      discussing: busy === 'joining',
+      report,
+      block,
+    };
+    return {
+      status: 'ready',
+      data: { ...data, zone, toast, onRefresh },
+      refreshing,
+      stale: state.stale,
+    };
+  }
+  if (outside === null) return { status: 'error', code: 'not_found', onRetry: nothing };
+  if (doorHeld === null) return { status: 'loading' };
+  const data: RoomOutside = {
+    access: 'none',
+    subject: { ...outside, ...doorHeld.subject },
+    recordHref: recordHrefOf(outside),
+    state: doorHeld.state,
+    justLeft,
+    joining: busy === 'joining',
+    onJoin,
+    onAskAgain: () => {
+      void refetchDoor();
+    },
+  };
+  return {
+    status: 'ready',
+    data: { ...data, zone, toast, onRefresh },
+    refreshing,
+    stale: state.stale,
+  };
+}

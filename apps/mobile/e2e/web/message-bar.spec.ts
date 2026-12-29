@@ -178,6 +178,23 @@ test('"+", emojis and the field stand in their order and keep their places as th
     expect(arrow.bottom).toBeLessThan(frame.bottom);
     expect(frame.bottom - arrow.bottom).toBeLessThan(arrow.bottom - arrow.top);
     expect(wordsNow?.right ?? Infinity).toBeLessThanOrEqual(arrow.left);
+    // What takes a press is 44 points each way: more than the disc, and still beside the words.
+    for (const [x, y] of [
+      [arrow.left - 3, (arrow.top + arrow.bottom) / 2],
+      [(arrow.left + arrow.right) / 2, arrow.top - 3],
+      [(arrow.left + arrow.right) / 2, arrow.bottom + 3],
+    ] as const) {
+      const pressed = await page.evaluate(
+        ([left, top]) =>
+          document
+            .elementFromPoint(left, top)
+            ?.closest('[data-testid]')
+            ?.getAttribute('data-testid'),
+        [x, y] as const,
+      );
+      expect(pressed).toBe(messages.send);
+    }
+    expect((wordsNow?.right ?? Infinity) + 4).toBeLessThanOrEqual(arrow.left);
     const foot = await boxOf(page, messages.bar);
     expect(foot.right - frame.right).toBeCloseTo(plus.left - foot.left, 0);
   }

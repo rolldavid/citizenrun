@@ -7,9 +7,11 @@ import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social'
 
 import type { ConversationPage } from '../data/use-conversations';
 
+import { chatOf } from './chat-paths';
 import {
   PICKER_QUERY_MAX,
   RECENT_MAX,
+  chatEntries,
   conversationEntries,
   inboxRouteInputFor,
   normalizePickerQuery,
@@ -65,26 +67,31 @@ describe('inboxRouteInputFor', () => {
     expect(inboxRouteInputFor('/messages', {}, 'requests')).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/messages/requests', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor(`/messages/${CONVERSATION}`, {}, 'requests')).toEqual({
       box: 'requests',
       selectedId: CONVERSATION,
+      selectedKind: 'dm',
       share: false,
     });
     expect(inboxRouteInputFor(`/messages/to-${OTHER}`, {}, 'inbox')).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/messages/requests/', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/messages/', {}, 'requests').box).toBe('inbox');
@@ -93,8 +100,21 @@ describe('inboxRouteInputFor', () => {
     ).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
+  });
+
+  it('a room is opened beside the chats, never beside the requests', () => {
+    for (const kind of ['group', 'discussion'] as const) {
+      expect(inboxRouteInputFor(`/messages/${kind}/${CONVERSATION}`, {}, 'requests')).toEqual({
+        box: 'inbox',
+        selectedId: CONVERSATION,
+        selectedKind: kind,
+        share: false,
+      });
+    }
+    expect(inboxRouteInputFor('/messages/group/zz', {}, 'inbox').selectedId).toBeNull();
   });
 
   it('reads share=1 only', () => {
@@ -120,6 +140,39 @@ describe('conversationEntries', () => {
   it('is empty with no pages', () => {
     expect(conversationEntries(undefined)).toEqual([]);
     expect(conversationEntries([])).toEqual([]);
+  });
+});
+
+describe('chatEntries', () => {
+  it('links each chat by its kind', () => {
+    const threads = (['dm', 'group', 'discussion'] as const).map((kind, n) => ({
+      kind,
+      id: id(300 + n),
+      title: 'Fixture',
+      subtitle: null,
+      photo: null,
+      activityAt: '2026-11-16T12:00:00.000Z',
+      preview: null,
+      unread: false,
+      muted: false,
+      subject: null,
+    }));
+    const entries = chatEntries({
+      threads,
+      nextCursor: null,
+      asOf: '2026-11-16T12:00:00.000Z',
+      addedByFollowsAt: null,
+      refreshSeconds: 60,
+    });
+    expect(entries.map(({ href }) => href)).toEqual([
+      `/messages/${id(300)}`,
+      `/messages/group/${id(301)}`,
+      `/messages/discussion/${id(302)}`,
+    ]);
+    for (const [index, { href }] of entries.entries()) {
+      expect(chatOf(href)).toEqual({ kind: threads[index]?.kind, id: threads[index]?.id });
+    }
+    expect(chatEntries(undefined)).toEqual([]);
   });
 });
 

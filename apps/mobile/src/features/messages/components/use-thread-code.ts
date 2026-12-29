@@ -1,10 +1,15 @@
 import { ctx as routeContext } from 'expo-router/_ctx';
 import { useEffect } from 'react';
 
+import { loadRoomReady } from './room-ready-loader';
 import { loadThreadReady } from './thread-ready-loader';
 
 // From app/, as the router names its files.
-const THREAD_ROUTE_FILE = './messages/[id].tsx';
+const ROUTE_FILES = [
+  './messages/[id].tsx',
+  './messages/discussion/[id].tsx',
+  './messages/group/[id].tsx',
+];
 
 /**
  * On the web a route's code, and then what draws a ready thread, arrive when a thread first opens.
@@ -13,9 +18,12 @@ const THREAD_ROUTE_FILE = './messages/[id].tsx';
  */
 export function useThreadCode(): void {
   useEffect(() => {
-    Promise.resolve(THREAD_ROUTE_FILE)
-      .then(routeContext)
-      .catch(() => undefined);
+    for (const file of ROUTE_FILES) {
+      Promise.resolve(file)
+        .then(routeContext)
+        .catch(() => undefined);
+    }
     loadThreadReady().catch(() => undefined);
+    loadRoomReady().catch(() => undefined);
   }, []);
 }

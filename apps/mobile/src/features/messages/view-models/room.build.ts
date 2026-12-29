@@ -1,0 +1,183 @@
+import type { DiscussionSubject, RoomView } from '@citizenrun/shared';
+
+import type { Href } from '@/lib/view-models/common.types';
+
+import type {
+  AttachmentLinkInput,
+  ChatAttachment,
+  RoomMessageView,
+  RoomReply,
+} from '../data/chat-types';
+import type { RoomWindow } from '../data/room-window';
+import type { RoomSendState } from '../data/use-room-sends';
+
+import type { RoomComposer, RoomEdge, RoomEntry } from './room.types';
+
+// The pure rules of a room on screen. No React, no clock, no wording, no router.
+
+export function recordHrefOf({ kind, slug }: Pick<DiscussionSubject, 'kind' | 'slug'>): Href {
+  return kind === 'office' ? `/office/${slug}` : `/c/${slug}`;
+}
+
+/** One's own message keeps the key it was written with; the others go by their id. */
+export function keyOf(message: Pick<RoomMessageView, 'id' | 'sendKey'>): string {
+  return message.sendKey ?? message.id;
+}
+
+function localAttachmentView(send: RoomSendState['send']): ChatAttachment | null {
+  const { attachment } = send.local;
+  if (attachment === null) return null;
+  return {
+    id: send.input.sendKey,
+    kind: attachment.kind,
+    state: 'ready',
+    name: attachment.name,
+    contentType: '',
+    sizeBytes: attachment.size,
+    width: attachment.width,
+    height: attachment.height,
+    durationMs: null,
+    blurhash: null,
+  };
+}
+
+function localEntry({ send, status, errorCode }: RoomSendState): RoomEntry {
+  const { input, local } = send;
+  return {
+    key: input.sendKey,
+    message: {
+      id: input.sendKey,
+      position: null,
+      sendKey: input.sendKey,
+      author: null, // one's own name stands over nothing
+      own: true,
+      sentAt: local.sentAt,
+      status: 'sent',
+      body: input.body ?? null,
+      replyTo: local.replyTo,
+      attachment: localAttachmentView(send),
+      shared: local.shared,
+      canRemove: false,
+    },
+    local: { status: status === 'error' ? 'failed' : 'pending', errorCode },
+    localAttachment: local.attachment,
+    enter: status === 'error' ? null : 'sent',
+  };
+}
+
+/**
+ * The messages of a room by their places, then one's own that wait for one, then what the device
+ * still sends. Something that is on its way stands at the newest end alone: while the part that is
+ * read ends before it, it waits there unseen. `since`: the newest place as the room was opened.
+ */
+export function roomEntries(input: {
+  window: RoomWindow;
+  sends: readonly RoomSendState[];
+  since: number;
+}): RoomEntry[] {
+  const { window, sends, since } = input;
+  const known = new Set<string>();
+  const entries = window.messages.map((message): RoomEntry => {
+    const key = keyOf(message);
+    known.add(key);
+    const isNew = message.position !== null && message.position > since;
+    return {
+      key,
+      message,
+      local: null,
+      localAttachment: null,
+      enter: isNew ? (message.own ? 'sent' : 'incoming') : null,
+    };
+  });
+  if (window.hasAfter) return entries;
+  for (const message of window.pending) {
+    const key = keyOf(message);
+    if (known.has(key)) continue;
+    known.add(key);
+    entries.push({ key, message, local: null, localAttachment: null, enter: null });
+  }
+  for (const send of sends) {
+    if (!known.has(send.send.input.sendKey)) entries.push(localEntry(send));
+  }
+  return entries;
+}
+
+export function edgeOf(more: boolean, state: 'idle' | 'loading' | 'error'): RoomEdge {
+  if (!more) return 'end';
+  return state === 'loading' ? 'loading' : state === 'error' ? 'failed' : 'more';
+}
+
+/** Why nothing can be written, or null. The account's own state is said before the room's. */
+export function closedOf(room: RoomView, suspended: boolean): RoomComposer['closed'] {
+  if (suspended) return { reason: 'suspended', until: null };
+  if (room.send.can) return null;
+  const { reason, until } = room.send;
+  return { reason, until };
+}
+
+/**
+ * When the next message may go in a room with a pause between two: what the server says, or the pause
+ * after what was sent from here since.
+ */
+export function nextAtOf(room: RoomView, lastSentAt: number | null): string | null {
+  if (!room.send.can || room.send.slowModeSeconds === 0) return null;
+  const { nextAt, slowModeSeconds } = room.send;
+  const told = nextAt === null ? 0 : Date.parse(nextAt);
+  const own = lastSentAt === null ? 0 : lastSentAt + slowModeSeconds * 1_000;
+  const at = Math.max(told, own);
+  return at === 0 ? null : new Date(at).toISOString();
+}
+
+/** What an answer shows of the message it answers, until the server says it. */
+export function replyOf(message: RoomMessageView): RoomReply {
+  return {
+    messageId: message.id,
+    position: message.position,
+    author: message.author,
+    text: message.body,
+  };
+}
+
+/** The newest place among the messages on screen; null where none has one. */
+export function newestSeen(
+  entries: readonly RoomEntry[],
+  visible: ReadonlySet<string>,
+): number | null {
+  for (let at = entries.length - 1; at >= 0; at -= 1) {
+    const entry = entries[at];
+    if (entry !== undefined && entry.message.position !== null && visible.has(entry.key)) {
+      return entry.message.position;
+    }
+  }
+  return null;
+}
+
+/** Photos this many messages over and under the screen are made ready too. */
+const PHOTOS_AHEAD = 8;
+
+/** The photos on screen and close to it, whose addresses are needed. */
+export function photosOf(
+  entries: readonly RoomEntry[],
+  visible: ReadonlySet<string>,
+): AttachmentLinkInput[] {
+  const first = entries.findIndex(({ key }) => visible.has(key));
+  if (first === -1) return [];
+  return entries
+    .slice(Math.max(0, first - PHOTOS_AHEAD), first + visible.size + PHOTOS_AHEAD)
+    .flatMap(({ message: { attachment } }) =>
+      attachment?.kind === 'photo' && attachment.state === 'ready'
+        ? [{ attachmentId: attachment.id, variant: 'full' as const }]
+        : [],
+    );
+}
+
+/** The list as it was where it names the same photos. */
+export function samePhotos(
+  held: readonly AttachmentLinkInput[],
+  next: readonly AttachmentLinkInput[],
+): readonly AttachmentLinkInput[] {
+  return held.length === next.length &&
+    held.every(({ attachmentId }, at) => attachmentId === next[at]?.attachmentId)
+    ? held
+    : next;
+}

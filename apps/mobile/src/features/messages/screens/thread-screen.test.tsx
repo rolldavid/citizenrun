@@ -368,7 +368,7 @@ describe('ThreadScreenView', () => {
           expect(screen.queryByTestId('messages.thread'), said).toBeNull();
         }
         // The browser's history never holds the other member's name.
-        expect(headFake.title(), said).toMatch(/^Messages · .+$/);
+        expect(headFake.title(), said).toMatch(/^Chats · .+$/);
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -1281,12 +1281,12 @@ describe('ThreadScreenView', () => {
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByTestId('messages.menu')).toBeTruthy();
-    // Beside the list of conversations no state draws the chair.
+    // No state of a chat draws the chair, which has red in it.
     await draw('threadNotFound', EXPANDED);
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
     expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).toBeNull();
     await draw('threadNotFound', COMPACT);
-    expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).not.toBeNull();
+    expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).toBeNull();
   });
 });
 

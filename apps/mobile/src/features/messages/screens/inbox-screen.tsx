@@ -18,7 +18,7 @@ type Box = 'inbox' | 'requests';
 /**
  * SCR-messages: every state of the inbox, drawn from its view-model. On a phone it is one
  * screen. On a wider screen it is the list pane beside the right pane with no thread open, as
- * `/messages` opens there. `box` says which box the tabs show, which a state with no data cannot.
+ * `/messages` opens there. `box` says which list it is, which a state with no data cannot.
  */
 export function InboxScreenView({
   vm,

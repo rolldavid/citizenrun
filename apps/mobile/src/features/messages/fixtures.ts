@@ -5,6 +5,11 @@ export * as inboxFixtures from './view-models/inbox.fixtures';
 // The views the registry draws those fixtures with. The feature's index does not name them: what
 // reads the unread counts through it would carry the screen with it.
 export { InboxScreenView, RequestsScreenView } from './screens/inbox-screen';
+export * as roomFixtures from './view-models/room.fixtures';
 export * as threadFixtures from './view-models/thread.fixtures';
 export { ThreadScreenView } from './screens/thread-screen';
-export { MessagesSplitPreview, ThreadScreenPreview } from './screens/thread-screen-preview';
+export {
+  MessagesSplitPreview,
+  RoomScreenPreview,
+  ThreadScreenPreview,
+} from './screens/thread-screen-preview';

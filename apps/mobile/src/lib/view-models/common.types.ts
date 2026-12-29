@@ -91,7 +91,10 @@ export type ItemMenu = {
   onDelete: (() => void) | null; // the viewer's own post or comment, or a comment on the viewer's post
 };
 
-export type ReportTarget = { type: ReportInput['targetType']; id: string };
+export type ReportTarget = {
+  type: ReportInput['targetType'] | 'room_message' | 'room';
+  id: string;
+};
 export type ReportFlow = {
   target: ReportTarget | null; // not null: the sheet is open
   status: 'idle' | 'sending' | 'sent' | 'error';
