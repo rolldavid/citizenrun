@@ -1271,6 +1271,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'kvom.com',
   'kyagr.com',
   'kycourts.gov',
+  'kydlgweb.ky.gov',
   'kymnradio.net',
   'lacdp.org',
   'lacity.gov',

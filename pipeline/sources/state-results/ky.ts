@@ -614,6 +614,81 @@ const RECAP_ANSWER_ROW = /^(?=.*\d)[^\p{L}]*\b(?:yes|no|for|against)\b(?!\.)[^\p
 const RECAP_COLUMN_WORD =
   /^(?:election|days?|d|ed|al|(?:un|no-?)?excused?|mail(?:-?in)?|early|voting|absentee|walk(?:-?in)?|in(?:-?person)?|person|provision(?:al)?|machine|paper|votes?|\d)$/iu;
 const RECAP_NAME_END = /^\p{L}[\p{L}.,'’" -]{0,59}(?:\s*\(\s*(?:W|Write-?In)\s*\))?$/iu;
+/** Line explicitly stating that no candidates filed for an open contest on a KY county recap sheet. */
+const RECAP_NO_CANDIDATE_LINE =
+  /^(?:no\s+candidates?(?:\s+(?:filed|on\s+ballot|qualified|listed))?|no\s+(?:filings|one\s+filed)|unfilled\s*[-–—]?\s*no\s+candidates?)$/iu;
+
+export type KyVacancyAnnotation = NonNullable<ContestTally['vacancyAnnotation']>;
+
+/**
+ * Returns the statutory appointing-authority annotation for a Kentucky contest with one or more
+ * no-candidate seats, without inventing a holder:
+ * - Constables and county surveyors: County Judge/Executive (KRS 63.220)
+ * - Magistrates / justices of the peace: Governor (KRS 63.220)
+ * - City mayors and city legislative body members: City legislative body within 30 days, or
+ *   Governor if a seat remains vacant more than 30 days (KRS 83A.040).
+ */
+export function kyNoCandidateAnnotation(
+  contestName: string,
+  vacantSeats: number,
+): KyVacancyAnnotation | null {
+  if (!Number.isInteger(vacantSeats) || vacantSeats <= 0) return null;
+  const title = cleanCell(contestName);
+  if (title === '') return null;
+  if (/\b(?:constable|surveyor)\b/iu.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'County Judge/Executive',
+      citation: 'KRS 63.220',
+      note: 'not known yet; appointed by the county judge/executive under KRS 63.220',
+    };
+  }
+  if (/\b(?:magistrate|justice\s+of\s+the\s+peace)\b/iu.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'Governor',
+      citation: 'KRS 63.220',
+      note: 'not known yet; appointed by the Governor under KRS 63.220',
+    };
+  }
+  if (RECAP_CITY_CONTEST.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'City Legislative Body (or Governor after 30 days)',
+      citation: 'KRS 83A.040',
+      note: 'not known yet; city legislative body fills within 30 days, or Governor appoints if vacant more than 30 days under KRS 83A.040',
+    };
+  }
+  return null;
+}
+
+/**
+ * Annotates Kentucky contest tallies whose candidate count is below the ballot seat count with
+ * their statutory appointing authority (`vacancyAnnotation`), holding empty contests without
+ * inventing holders.
+ */
+export function annotateKyNoCandidateSeats(
+  tallies: readonly ContestTally[],
+): readonly ContestTally[] {
+  return tallies.map((tally) => {
+    const seats = tally.magnitude ?? (tally.candidates.length === 0 ? 1 : null);
+    if (seats === null) return tally;
+    const namedCandidates = tally.candidates.filter((c) => !c.writeIn).length;
+    const vacantSeats = seats - namedCandidates;
+    if (vacantSeats <= 0) return tally;
+    const annotation = kyNoCandidateAnnotation(tally.contestName, vacantSeats);
+    if (annotation === null) return tally;
+    return {
+      ...tally,
+      ...(tally.candidates.length === 0 && tally.writeInTotal === 0 ? { holdWinner: true } : {}),
+      vacancyAnnotation: annotation,
+    };
+  });
+}
+
 /** The printed sum of a contest's votes; `Contest Totals` also counts the ballots without one. */
 const RECAP_VOTES_CAST = /^(?:total\s+votes(?:\s+cast)?|cast\s+votes)\b/iu;
 
@@ -1098,6 +1173,8 @@ function createKyRecapParser(
   };
   /** Candidates with a row that stands under no title, and its votes. */
   const untitled = new Map<string, number>();
+  /** Contests explicitly marked as having no candidates on the recap sheet, with seat count. */
+  const explicitNoCandidateContests = new Map<string, number>();
   /** Names with their end from the next line, by contest: true when that line was surely a name's end. */
   const joinedNames = new Map<string, Map<string, JoinedName>>();
   /** A line taken for a name's end that can also be the start of the next title. */
@@ -1200,11 +1277,33 @@ function createKyRecapParser(
               added: ballot,
             });
           }
+          if (printed === 0 && ballot === 0 && state.writeInVotesInBlock === 0) {
+            const acc = accumulators.get(state.currentContest);
+            if (acc !== undefined && acc.candidates.size === 0 && acc.writeInTotal === 0) {
+              const mag = state.currentMagnitude ?? 1;
+              if (kyNoCandidateAnnotation(state.currentContest, mag) !== null) {
+                explicitNoCandidateContests.set(state.currentContest, mag);
+              }
+            }
+          }
         }
         state.currentContest = null;
         state.currentMagnitude = null;
         state.pendingHeadingLines = [];
         resetBlockWriteIns();
+        continue;
+      }
+
+      // Explicit "NO CANDIDATES FILED" line under a contest records a zero-candidate seat without
+      // inventing any candidate or holder.
+      if (RECAP_NO_CANDIDATE_LINE.test(line)) {
+        if (state.currentContest === null && state.pendingHeadingLines.length > 0) {
+          openPending('', null);
+        }
+        if (state.currentContest !== null) {
+          explicitNoCandidateContests.set(state.currentContest, state.currentMagnitude ?? 1);
+        }
+        state.pendingHeadingLines = [];
         continue;
       }
 
@@ -1453,6 +1552,15 @@ function createKyRecapParser(
                 ...(where === null ? {} : { disagreement: where }),
               },
         );
+      } else if (explicitNoCandidateContests.has(title)) {
+        const mag = built.magnitude ?? explicitNoCandidateContests.get(title) ?? 1;
+        const vacancyAnnotation = kyNoCandidateAnnotation(built.contestName, mag);
+        tallies.push({
+          ...built,
+          magnitude: mag,
+          holdWinner: true,
+          ...(vacancyAnnotation !== null ? { vacancyAnnotation } : {}),
+        });
       }
     }
     return {

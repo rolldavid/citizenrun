@@ -91,6 +91,16 @@ const ContestTallySchema = z.strictObject({
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
   holdWinner: z.boolean().optional(),
   unitCode: z.string().min(1).max(30).nullable().optional(),
+  certificationNote: z.string().min(1).max(300).optional(),
+  vacancyAnnotation: z
+    .strictObject({
+      status: z.literal('not_known_yet'),
+      vacantSeats: z.int().min(1).max(500),
+      appointingAuthority: z.string().min(1).max(200),
+      citation: z.string().min(1).max(120),
+      note: z.string().min(1).max(400),
+    })
+    .optional(),
 });
 
 /** One stored export's tallies with its hash, the parser version and what it states about certification. */

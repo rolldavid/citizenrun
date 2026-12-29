@@ -41772,6 +41772,44 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ky-dlg-cities
+  kind: crawl_host
+  name: 'Kentucky Department for Local Government Municipal Directory'
+  publisher: 'Kentucky Department for Local Government'
+  url: https://kydlgweb.ky.gov/Entities/16_CityHome.cfm
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public municipal directory published by the Kentucky Department for Local Government; the Commonwealth of Kentucky disclaimer places no restriction on automated access or reuse, and kydlgweb.ky.gov/robots.txt allows /Entities/16_CityHome.cfm, /Entities/16_CityList.cfm, and /Entities/16_CityView.cfm. Reads only Mayor and City Council / City Commission names and titles, dropping all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KY
+  hosts: [kydlgweb.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityHome.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityList.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityView.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: kydlgweb.ky.gov/robots.txt (HTTP 200) allows /Entities/ under User-agent *. Reads each Kentucky city page for Mayor and City Council / City Commission members while skipping appointed staff and stripping all street addresses, phone numbers, and emails at parse time; pages carry no edition date (asOf is null so dated 2026 election results win after handover).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-gov-county-websites
   kind: crawl_host
   name: 'Commonwealth of Pennsylvania County Election Officials Directory (County Websites)'

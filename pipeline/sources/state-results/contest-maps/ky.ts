@@ -218,18 +218,25 @@ function kyCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
-function kyCity(
-  named: string,
+function canonKyCityName(value: string): string {
+  return normaliseOfficeText(value)
+    .replace(/^(?:the )?city of /u, '')
+    .replace(/^st\.?\s+/u, 'st ')
+    .replace(/^saint\s+/u, 'st ')
+    .replace(/^ft\.?\s+/u, 'fort ')
+    .replace(/^mt\.?\s+/u, 'mount ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function matchKyCityCandidate(
+  candidate: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
-    .replace(/^(?:the )?city of /u, '')
-    .replace(/ city$/u, '')
-    .trim();
-  if (norm === '') return null;
-  if (norm === 'louisville' || norm === 'louisville metro') {
+  const wanted = canonKyCityName(candidate);
+  if (wanted === '') return null;
+  if (wanted === 'louisville' || wanted === 'louisville metro') {
     const metro = parse.jurisdictions.filter(
       (unit) =>
         unit.kind === 'city' &&
@@ -237,7 +244,7 @@ function kyCity(
     );
     if (metro.length === 1) return metro[0] ?? null;
   }
-  if (norm === 'lexington' || norm === 'lexington-fayette') {
+  if (wanted === 'lexington' || wanted === 'lexington-fayette') {
     const lex = parse.jurisdictions.filter(
       (unit) =>
         unit.kind === 'city' &&
@@ -245,27 +252,38 @@ function kyCity(
     );
     if (lex.length === 1) return lex[0] ?? null;
   }
-  const saintAlt = norm.startsWith('saint ')
-    ? `st ${norm.slice('saint '.length)}`
-    : norm.startsWith('st. ')
-      ? `st ${norm.slice('st. '.length)}`
-      : norm.startsWith('st ')
-        ? `saint ${norm.slice('st '.length)}`
-        : null;
-  const canon = (value: string) =>
-    normaliseOfficeText(value)
-      .replace(/^st\.\s+/u, 'st ')
-      .replace(/^saint\s+/u, 'st ');
-  const wanted = canon(norm);
-  const names = new Set([norm, `${norm} city`, wanted, `${wanted} city`]);
-  if (saintAlt !== null) {
-    names.add(saintAlt);
-    names.add(`${saintAlt} city`);
-  }
+  const names = new Set([wanted, `${wanted} city`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(canon(unit.name)),
+    (unit) => unit.kind === 'city' && names.has(canonKyCityName(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length > 1 && row.jurisdiction_text !== null) {
+    const county = kyCounty('', row, parse);
+    if (county !== null) {
+      const inParent = found.filter((unit) => unit.parentKey === county.key);
+      if (inParent.length === 1) return inParent[0] ?? null;
+    }
+  }
+  return null;
+}
+
+function kyCity(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const full = canonKyCityName(raw);
+  if (full === '') return null;
+  // Try the full city name first so cities whose proper name ends in "City" (Calvert City,
+  // Cave City, Central City, Clay City, Elkhorn City, Junction City, Park City) are preserved.
+  const exactFull = matchKyCityCandidate(full, row, parse);
+  if (exactFull !== null) return exactFull;
+  const short = full.replace(/ city$/u, '').trim();
+  if (short !== '' && short !== full) {
+    return matchKyCityCandidate(short, row, parse);
+  }
+  return null;
 }
 
 function kySchoolDistrict(
@@ -795,11 +813,16 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?:member of (?:the )?)?(?:(?:metro |urban county |city )?(?:council ?members?|council|commissioners?|alder(?:man|men)|legislative body)|board of commissioners?))(?: (?:of (?:the )?)?(?:city of )?(?<city2>[a-z .'-]+?))?(?: (?<atlarge>at[- ]large)| (?<kind>ward|district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?:member of (?:the )?)?(?:(?<bodyPrefix>metro |urban county |city )?(?:council ?members?|council|commissioners?|alder(?:man|men)|legislative body)|board of commissioners?))(?: (?:of (?:the )?)?(?:city of )?(?<city2>[a-z .'-]+?))?(?: (?<atlarge>at[- ]large)| (?<kind>ward|district|dist) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
+      const city1 = m.groups?.['city1'] ?? '';
+      const hasCityPrefix = (m.groups?.['bodyPrefix'] ?? '').trim() === 'city';
       const city =
-        (m.groups?.['city1'] ? kyCity(m.groups['city1'], row, parse) : null) ??
+        (city1 !== '' && hasCityPrefix
+          ? matchKyCityCandidate(`${city1} city`, row, parse)
+          : null) ??
+        (city1 !== '' ? kyCity(city1, row, parse) : null) ??
         (m.groups?.['city2'] ? kyCity(m.groups['city2'], row, parse) : null) ??
         kyCity('', row, parse);
       if (city === null) return null;

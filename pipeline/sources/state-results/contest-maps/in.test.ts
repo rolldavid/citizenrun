@@ -796,4 +796,261 @@ describe('IN results contest map', () => {
       ),
     ).toBe('in-southern-johnson-trustee');
   });
+
+  it('matches judicial-circuit prosecuting attorneys, school boards, undivided county councils, commissioners, clerks, townships, and town councils', () => {
+    const extendedParse: ParseContext = {
+      state: 'IN',
+      elections: [],
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:180003', kind: 'county', name: 'Lawrence County', parentKey: null },
+        { key: 'census:180004', kind: 'county', name: 'Jackson County', parentKey: null },
+        { key: 'census:180005', kind: 'county', name: 'Shelby County', parentKey: null },
+        { key: 'census:180006', kind: 'county', name: 'Warren County', parentKey: null },
+        { key: 'census:180007', kind: 'county', name: 'Jay County', parentKey: null },
+        { key: 'census:180008', kind: 'county', name: 'Dubois County', parentKey: null },
+        { key: 'census:180110', kind: 'city', name: 'Tell City city', parentKey: null },
+        { key: 'census:180111', kind: 'city', name: 'Mount Vernon city', parentKey: null },
+        {
+          key: 'census:180210',
+          kind: 'township',
+          name: 'Bear Creek township',
+          parentKey: 'census:180007',
+        },
+        {
+          key: 'census:180211',
+          kind: 'township',
+          name: 'Harbison township',
+          parentKey: 'census:180008',
+        },
+        {
+          key: 'census:180310',
+          kind: 'school_district',
+          name: 'Adams Central Community Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:180311',
+          kind: 'school_district',
+          name: 'Paoli Community School Corporation',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'in-lawrence-pros',
+          title: 'Lawrence County Prosecuting Attorney',
+          jurisdictionKey: 'census:180003',
+          districtKey: 'tiger:county:18093',
+          officeTypeId: 'district-attorney',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-jackson-pros',
+          title: 'Jackson County Prosecuting Attorney',
+          jurisdictionKey: 'census:180004',
+          districtKey: 'tiger:county:18071',
+          officeTypeId: 'district-attorney',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-shelby-pros',
+          title: 'Shelby County Prosecuting Attorney',
+          jurisdictionKey: 'census:180005',
+          districtKey: 'tiger:county:18145',
+          officeTypeId: 'district-attorney',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-shelby-comm',
+          title: 'Shelby County Board of Commissioners',
+          jurisdictionKey: 'census:180005',
+          districtKey: 'tiger:county:18145',
+          officeTypeId: 'county-executive',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-warren-council',
+          title: 'Warren County Council',
+          jurisdictionKey: 'census:180006',
+          districtKey: 'tiger:county:18171',
+          officeTypeId: 'county-commission',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'in-jay-assessor',
+          title: 'Jay County Assessor',
+          jurisdictionKey: 'census:180007',
+          districtKey: 'tiger:county:18075',
+          officeTypeId: 'county-assessor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-bear-creek-board',
+          title: 'Bear Creek township Board',
+          jurisdictionKey: 'census:180210',
+          districtKey: 'tiger:cousub:1807504000',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-harbison-trustee',
+          title: 'Harbison township Trustee',
+          jurisdictionKey: 'census:180211',
+          districtKey: 'tiger:cousub:1803731342',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-tell-city-council',
+          title: 'Tell City city Common Council',
+          jurisdictionKey: 'census:180110',
+          districtKey: 'tiger:place:1875266',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'in-mount-vernon-clerk',
+          title: 'Mount Vernon city Clerk-Treasurer',
+          jurisdictionKey: 'census:180111',
+          districtKey: 'tiger:place:1851642',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-adams-central-sb',
+          title: 'Adams Central Community Schools School Board',
+          jurisdictionKey: 'census:180310',
+          districtKey: 'tiger:unsd:1800030',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'in-paoli-sb',
+          title: 'Paoli Community School Corporation School Board',
+          jurisdictionKey: 'census:180311',
+          districtKey: 'tiger:unsd:1808580',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Trailing judicial circuit / district on prosecutors + shared Dearborn/Ohio preserved.
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Lawrence County, 81st Judicial Circuit', {
+          jurisdiction_text: 'Lawrence',
+        }),
+        extendedParse,
+      ),
+    ).toBe('in-lawrence-pros');
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Jackson County, 40th Judical Circuit', {
+          jurisdiction_text: 'Jackson',
+        }),
+        extendedParse,
+      ),
+    ).toBe('in-jackson-pros');
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Shelby County, 16th Judicial District', {
+          jurisdiction_text: 'Shelby',
+        }),
+        extendedParse,
+      ),
+    ).toBe('in-shelby-pros');
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Dearborn And Ohio Counties, 7th Judicial Circuit'),
+        extendedParse,
+      ),
+    ).toBe('in-dearborn-ohio-pros');
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Marion County, 19th Judicial Circuit', {
+          jurisdiction_text: 'Marion',
+        }),
+        extendedParse,
+      ),
+    ).toBe('in-marion-pros');
+
+    // County council undivided fallback, commissioners with compass/typos, county clerk aliases.
+    expect(
+      resolveOffice(
+        row('Warren County Council, District 1', { jurisdiction_text: 'Warren' }),
+        extendedParse,
+      ),
+    ).toBe('in-warren-council');
+    expect(
+      resolveOffice(
+        row('Shelby County Commissioner, District Center', { jurisdiction_text: 'Shelby' }),
+        extendedParse,
+      ),
+    ).toBe('in-shelby-comm');
+    expect(
+      resolveOffice(
+        row('Allen County Commssioner, District #2', { jurisdiction_text: 'Allen' }),
+        extendedParse,
+      ),
+    ).toBe('in-allen-comm');
+    expect(resolveOffice(row('County Clerk', { jurisdiction_text: 'Allen' }), extendedParse)).toBe(
+      'in-allen-clerk',
+    );
+
+    // School boards with "Community School Board", county prefix, and subdistrict tails.
+    expect(
+      resolveOffice(
+        row('Adams Central Community School Board, District 2', { jurisdiction_text: 'Adams' }),
+        extendedParse,
+      ),
+    ).toBe('in-adams-central-sb');
+    expect(
+      resolveOffice(
+        row('Orange Paoli School Board, District 1', { jurisdiction_text: 'Orange' }),
+        extendedParse,
+      ),
+    ).toBe('in-paoli-sb');
+
+    // Townships: space-insensitive, advisory board typo, Dubois "Town Trustee" shorthand.
+    expect(
+      resolveOffice(
+        row('Bearcreek Township Adivosry Board, Jay County', { jurisdiction_text: 'Jay' }),
+        extendedParse,
+      ),
+    ).toBe('in-bear-creek-board');
+    expect(
+      resolveOffice(row('Harbison Town Trustee', { jurisdiction_text: 'Dubois' }), extendedParse),
+    ).toBe('in-harbison-trustee');
+
+    // Municipal "... City" preservation and Mt. expansion.
+    expect(resolveOffice(row('Tell City Council District 1'), extendedParse)).toBe(
+      'in-tell-city-council',
+    );
+    expect(resolveOffice(row('Mt Vernon City Clerk - Treasurer'), extendedParse)).toBe(
+      'in-mount-vernon-clerk',
+    );
+
+    // Jay County assessor person-as-title quirk returns null safely.
+    expect(
+      resolveOffice(
+        row('Pat Holloway', { name: 'Pat Holloway', jurisdiction_text: 'Jay' }),
+        extendedParse,
+      ),
+    ).toBeNull();
+  });
 });

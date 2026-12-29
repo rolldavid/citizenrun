@@ -611,6 +611,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ky-dlg-county-websites',
     'ky-dor-pva',
     'ky-kaco-officials',
+    'ky-dlg-cities',
   ],
   LA: [
     'la-sos-sheriff',
