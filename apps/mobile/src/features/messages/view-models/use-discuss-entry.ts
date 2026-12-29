@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 
 import { openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject } from '@/lib/discuss';
@@ -12,6 +13,67 @@ export type DiscussRefusal =
   | { status: 'left' | 'full'; onAgain: () => void }
   | { status: 'paused' | 'unavailable' }
   | { status: 'failed'; code: ErrorCode };
+
+type Entry = {
+  /** A press is on its way: a second one joins it. */
+  busy: RefObject<boolean>;
+  mounted: RefObject<boolean>;
+  latest: RefObject<{
+    subject: DiscussionSubject;
+    inFront: boolean;
+    onRefused: (refusal: DiscussRefusal) => void;
+  }>;
+  onOpening: (opening: boolean) => void;
+};
+
+/** Asks for a subject's chat, and says what came of it. It stands outside the hook because it calls itself. */
+function join(asked: DiscussionSubject, rejoin: boolean, entry: Entry): void {
+  const { busy, mounted, latest } = entry;
+  if (busy.current) return;
+  busy.current = true;
+  entry.onOpening(true);
+  const isSameSession = holdSession();
+  const isWanted = (): boolean =>
+    mounted.current &&
+    latest.current.inFront &&
+    latest.current.subject.id === asked.id &&
+    isSameSession();
+  void openDiscussion(asked, { rejoin, isWanted })
+    .catch(() => ({ status: 'failed', code: 'internal' }) as const)
+    .then((outcome) => {
+      busy.current = false;
+      if (!mounted.current) return;
+      entry.onOpening(false);
+      const now = latest.current;
+      if (!isWanted()) return;
+      switch (outcome.status) {
+        case 'joined':
+        case 'signIn':
+          // Another screen is open.
+          return;
+        case 'left_before':
+          now.onRefused({
+            status: 'left',
+            onAgain: () => {
+              if (isWanted()) join(asked, true, entry);
+            },
+          });
+          return;
+        case 'full':
+          now.onRefused({
+            status: 'full',
+            onAgain: () => {
+              if (isWanted()) join(asked, rejoin, entry);
+            },
+          });
+          return;
+        case 'paused':
+        case 'unavailable':
+        case 'failed':
+          now.onRefused(outcome);
+      }
+    });
+}
 
 /**
  * The entry into an office's or a person's discussion from their page. Drawing it asks the server
@@ -38,54 +100,8 @@ export function useDiscussEntry(
     };
   }, []);
 
-  const open = useCallback(function join(asked: DiscussionSubject, rejoin: boolean): void {
-    if (busy.current) return;
-    busy.current = true;
-    setOpening(true);
-    const isSameSession = holdSession();
-    const isWanted = (): boolean =>
-      mounted.current &&
-      latest.current.inFront &&
-      latest.current.subject.id === asked.id &&
-      isSameSession();
-    void openDiscussion(asked, { rejoin, isWanted })
-      .catch(() => ({ status: 'failed', code: 'internal' }) as const)
-      .then((outcome) => {
-        busy.current = false;
-        if (!mounted.current) return;
-        setOpening(false);
-        const now = latest.current;
-        if (!isWanted()) return;
-        switch (outcome.status) {
-          case 'joined':
-          case 'signIn':
-            // Another screen is open.
-            return;
-          case 'left_before':
-            now.onRefused({
-              status: 'left',
-              onAgain: () => {
-                if (isWanted()) join(asked, true);
-              },
-            });
-            return;
-          case 'full':
-            now.onRefused({
-              status: 'full',
-              onAgain: () => {
-                if (isWanted()) join(asked, rejoin);
-              },
-            });
-            return;
-          case 'paused':
-          case 'unavailable':
-          case 'failed':
-            now.onRefused(outcome);
-        }
-      });
-  }, []);
   const onPress = useCallback(() => {
-    open(latest.current.subject, false);
-  }, [open]);
+    join(latest.current.subject, false, { busy, mounted, latest, onOpening: setOpening });
+  }, []);
   return { opening, onPress };
 }
