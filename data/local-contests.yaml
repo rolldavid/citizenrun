@@ -3962,6 +3962,24 @@
   strip_words: []
   district_from: district
   title: 'Commissioner'
+- state: FL
+  source: medsl
+  office_pattern: '^(?:.+ COUNTY )?(?:MEMBER OF )?SCHOOL BOARD(?: MEMBER)?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district]
+  district_from: district
+  title: 'School Board'
+- state: FL
+  source: medsl
+  office_pattern: '^(?:.+ COUNTY )?(?:MEMBER OF )?SCHOOL BOARD(?: MEMBER)?,? (?:DISTRICT|DIST\.?) (?<seat>\d{1,2})$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district]
+  district_from: seat
+  title: 'School Board'
 
 # --- KY (MEDSL: sheriff, county commissioners, metro/urban county councils, and municipal offices) ---
 - state: KY

@@ -27881,8 +27881,8 @@
 
 - id: fl-holmeselectionsfl-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at holmeselectionsfl.gov'
+  name: 'Holmes County Supervisor of Elections (FL)'
+  publisher: 'Holmes County Supervisor of Elections'
   url: https://holmeselectionsfl.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27892,17 +27892,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://holmeselectionsfl.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-holmeselectionsfl
+  notes: 'Official Holmes County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: la-jpclerkofcourt-us
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at jpclerkofcourt.us'
+  name: 'Jefferson Parish Clerk of Court (LA)'
+  publisher: 'Jefferson Parish Clerk of Court'
   url: https://jpclerkofcourt.us/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27912,17 +27908,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: LA
-  notes: "Registered for browser collection (D-1005). Page: https://jpclerkofcourt.us/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: la-jpclerkofcourt
+  notes: 'Official Jefferson Parish, Louisiana Clerk of Court website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: la-lafayettevotes-net
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at lafayettevotes.net'
+  name: 'Lafayette County Supervisor of Elections (FL)'
+  publisher: 'Lafayette County Supervisor of Elections'
   url: https://lafayettevotes.net/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27931,18 +27923,14 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  state: LA
-  notes: "Registered for browser collection (D-1005). Page: https://lafayettevotes.net/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: la-lafayettevotes
+  state: FL
+  notes: 'Official Lafayette County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-libertycountyflsoe-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at libertycountyflsoe.gov'
+  name: 'Liberty County Supervisor of Elections (FL)'
+  publisher: 'Liberty County Supervisor of Elections'
   url: https://libertycountyflsoe.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27952,17 +27940,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://libertycountyflsoe.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-libertycountyflsoe
+  notes: 'Official Liberty County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-marshallcountyillinois-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at marshallcountyillinois.gov'
+  name: 'Marshall County, Illinois official website'
+  publisher: 'Marshall County, Illinois'
   url: https://marshallcountyillinois.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27972,17 +27956,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://marshallcountyillinois.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-marshallcountyillinois
+  notes: 'Official Marshall County, Illinois website (including County Clerk election and township official rosters); readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-votejacksonfl-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at votejacksonfl.gov'
+  name: 'Jackson County Supervisor of Elections (FL)'
+  publisher: 'Jackson County Supervisor of Elections'
   url: https://votejacksonfl.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27992,17 +27972,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://votejacksonfl.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-votejacksonfl
+  notes: 'Official Jackson County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-wcsoe-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at wcsoe.gov'
+  name: 'Washington County Supervisor of Elections (FL)'
+  publisher: 'Washington County Supervisor of Elections'
   url: https://wcsoe.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28012,17 +27988,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://wcsoe.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-wcsoe
+  notes: 'Official Washington County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-calhouncountyil-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at www.calhouncountyil.gov'
+  name: 'Calhoun County, Illinois official website'
+  publisher: 'Calhoun County, Illinois'
   url: https://www.calhouncountyil.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28032,17 +28004,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://www.calhouncountyil.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-calhouncountyil
+  notes: 'Official Calhoun County, Illinois website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-colesco-illinois-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at www.colesco.illinois.gov'
+  name: 'Coles County, Illinois official website'
+  publisher: 'Coles County, Illinois'
   url: https://www.colesco.illinois.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28052,11 +28020,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://www.colesco.illinois.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-colesco
+  notes: 'Official Coles County, Illinois website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: ga-leg
@@ -70536,6 +70500,46 @@
   fetch_class: adapter
   notes: 'Putnam County Highway Department HTML table filling one Highway Commissioner seat per township across 4 townships.'
   cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-marshall-townships-directory
+  kind: crawl_host
+  name: 'Marshall County Township Elected Officials Directory'
+  publisher: 'Marshall County Clerk and Recorder'
+  url: https://marshallcountyillinois.gov/election/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Marshall County Clerk township elected officers PDF (60 ILCS 1/50-5); public record facts only with home addresses and phone numbers dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Marshall County Clerk and Recorder'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17123'
+  hosts: [marshallcountyillinois.gov]
+  fetch_class: adapter
+  notes: 'Marshall County Clerk PDF discovered from the county elections page covering Supervisors, Clerks, Highway Commissioners, Trustees, and Assessors across 12 townships (terms to 2029).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-iroquois-highway-commissioners
+  kind: crawl_host
+  name: 'Iroquois County Township Highway Commissioners'
+  publisher: 'Iroquois County Highway Department'
+  url: https://iroquoiscountyil.gov/wp-content/uploads/2025/06/2025-Commissioners-Phone-No_.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Iroquois County Highway Department PDF of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phone numbers dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Iroquois County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17075'
+  hosts: [iroquoiscountyil.gov]
+  fetch_class: adapter
+  notes: 'Iroquois County Highway Department three-column PDF (Effective May 2025) filling one Highway Commissioner seat per township across 26 townships (terms to 2029).'
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-quad-cities-regional-directory

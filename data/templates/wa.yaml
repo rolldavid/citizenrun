@@ -1349,6 +1349,154 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: clark-county-council
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Clark County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://clark.wa.gov/councilors
+            quote: The Clark County Council consists of five councilors, each elected by the voters of one of five single-member council districts (Districts 1 through 5).
+            citation: Clark County Home Rule Charter, Art. 2
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://clark.wa.gov/councilors
+          quote: The Clark County Council consists of five councilors, each elected by the voters of one of five single-member council districts (Districts 1 through 5).
+          citation: Clark County Home Rule Charter, Art. 2
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: whatcom-county-council
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Whatcom County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.whatcomcounty.us/268/County-Council
+            quote: 'The Whatcom County Council consists of seven members: five elected by council district (Districts 1 through 5) and two elected at large.'
+            citation: Whatcom County Home Rule Charter, Art. 2
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.whatcomcounty.us/268/County-Council
+          quote: 'The Whatcom County Council consists of seven members: five elected by council district (Districts 1 through 5) and two elected at large.'
+          citation: Whatcom County Home Rule Charter, Art. 2
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: whatcom-county-council-at-large
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Whatcom County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.whatcomcounty.us/268/County-Council
+            quote: 'The Whatcom County Council consists of seven members: five elected by council district (Districts 1 through 5) and two elected at large.'
+            citation: Whatcom County Home Rule Charter, Art. 2
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.whatcomcounty.us/268/County-Council
+          quote: 'The Whatcom County Council consists of seven members: five elected by council district (Districts 1 through 5) and two elected at large.'
+          citation: Whatcom County Home Rule Charter, Art. 2
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pierce-county-council
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Pierce County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.piercecountywa.gov/95/County-Council
+            quote: The Pierce County Council consists of seven members elected from seven single-member council districts (Districts 1 through 7).
+            citation: Pierce County Charter, Art. 2
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.piercecountywa.gov/95/County-Council
+          quote: The Pierce County Council consists of seven members elected from seven single-member council districts (Districts 1 through 7).
+          citation: Pierce County Charter, Art. 2
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: charter-county-council
         office_type: county-commission
         applies_to:
@@ -1413,9 +1561,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1478,9 +1626,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1538,9 +1686,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1603,9 +1751,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1663,9 +1811,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1723,9 +1871,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1793,9 +1941,9 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
-          quote: 'the term commences immediately after December 31st following the election'
-          citation: 'RCW 29A.60.280(2)'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
