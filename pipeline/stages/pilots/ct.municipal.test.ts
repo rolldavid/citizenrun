@@ -237,6 +237,7 @@ describe('Connecticut municipal family', () => {
       'Board of finance member, Glastonbury town',
       'Police and fire commission member, Glastonbury town',
       'Registrar of voters, Glastonbury town',
+      'Town council member, Glastonbury town',
       'Zoning board of appeals member, Glastonbury town',
     ]);
   });
@@ -632,6 +633,11 @@ const CITED: Record<string, Cited[]> = {
   'town-first-selectman': FIRST_SELECTMAN,
   'town-mayor': [['public-employee-bargaining', 2, CHAP('113'), 'Conn. Gen. Stat. § 7-474(a)']],
   'town-selectmen': SELECTMEN,
+  'town-selectmen-large': SELECTMEN,
+  'town-council': [
+    ['rent-tenant-rules', 1, CHAP('098'), 'Conn. Gen. Stat. § 7-148b(b)'],
+    ['tax-abatements', 2, CHAP('203'), 'Conn. Gen. Stat. § 12-65b(a)(1)'],
+  ],
   'town-clerk': TOWN_CLERK_POWERS,
   'town-treasurer': TREASURER,
   'town-tax-collector': [['property-tax-levy', 1, CHAP('204'), 'Conn. Gen. Stat. § 12-130(a)']],
@@ -990,6 +996,8 @@ describe('Connecticut statute pass, municipal', () => {
       'town-first-selectman': MUNI_WINDOW_TERM,
       'town-mayor': MUNI_WINDOW_TERM,
       'town-selectmen': MUNI_WINDOW_TERM,
+      'town-selectmen-large': MUNI_WINDOW_TERM,
+      'town-council': MUNI_WINDOW_TERM,
       'town-treasurer': MUNI_WINDOW_TERM,
       'town-tax-collector': MUNI_WINDOW_TERM,
       'town-board-of-assessment-appeals': MUNI_WINDOW_TERM,
