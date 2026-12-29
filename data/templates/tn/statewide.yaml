@@ -177,6 +177,8 @@ legislature:
         source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
         quote: 'No person shall be a senator unless he shall be a citizen of the United States, of the age of thirty years, and shall have resided three years in this state, and one year in the county or district, immediately preceding the election.'
         citation: 'Tenn. Const. art. II, § 10'
+        replaces_common:
+          - 'United States and Tennessee citizen'
       - kind: 'other'
         value: 'not a collector or holder of public money who has not accounted for and paid into the Treasury every sum owed'
         source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
@@ -265,6 +267,8 @@ legislature:
         source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
         quote: 'No person shall be a representative unless he shall be a citizen of the United States, of the age of twenty-one years, and shall have been a citizen of this state for three years, and a resident in the county he represents one year, immediately preceding the election.'
         citation: 'Tenn. Const. art. II, § 9'
+        replaces_common:
+          - 'United States and Tennessee citizen'
       - kind: 'other'
         value: 'not a collector or holder of public money who has not accounted for and paid into the Treasury every sum owed'
         source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'

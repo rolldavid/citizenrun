@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   boardSelectionBasis,
   extractBoardSizeHits,
+  extractCourtSizeHits,
   extractNumberedSeats,
+  isForeignSchoolCommitteeHeading,
   readBoardSizeFromPages,
+  sliceTextForSchoolDistrict,
 } from './board-size.ts';
 
 describe('board size extraction from page text', () => {
@@ -178,5 +181,59 @@ describe('board size extraction from page text', () => {
       'The district is currently governed by an appointed Board of Managers.',
     );
     expect(schoolManagers.appointed.length).toBe(1);
+  });
+
+  it('cuts shared regional school committee pages at a second district and reads court judge counts', () => {
+    expect(
+      isForeignSchoolCommitteeHeading(
+        'Summit Ridge Regional School Committee',
+        'Ridge Trail Regional School District',
+      ),
+    ).toBe(true);
+    expect(
+      isForeignSchoolCommitteeHeading(
+        'Ridge Trail Regional School Committee',
+        'Ridge Trail Regional School District',
+      ),
+    ).toBe(false);
+
+    const sharedText = [
+      '# Ridge Trail Regional School Committee',
+      'The Ridge Trail Regional School Committee consists of 16 representatives, two from each of the eight member towns.',
+      '## Summit Ridge Regional School Committee',
+      'The Summit Ridge Regional School Committee consists of 6 representatives.',
+    ].join('\n');
+    expect(
+      sliceTextForSchoolDistrict(sharedText, 'Ridge Trail Regional School District'),
+    ).not.toContain('Summit Ridge');
+
+    const regionalSize = readBoardSizeFromPages({
+      kind: 'school_district',
+      state: 'MA',
+      unitName: 'Ridge Trail Regional School District',
+      best: {
+        url: 'https://www.ridgetrailsd.example.org/school-committees',
+        title: 'School Committees',
+        main: sharedText,
+      },
+    });
+    expect(regionalSize.size).toBe(16);
+
+    const courtSize = readBoardSizeFromPages({
+      kind: 'county',
+      state: 'GA',
+      court: true,
+      best: {
+        url: 'https://www.pinecrestga.example.gov/821/State-Court',
+        title: 'State Court',
+        main: 'The State Court of Pinecrest County consists of two judges elected to four-year terms.',
+      },
+    });
+    expect(courtSize.size).toBe(2);
+
+    expect(extractCourtSizeHits('From 1920 to 1955 the State Court had four judges.')).toEqual([]);
+    expect(extractCourtSizeHits('The Supreme Court consists of nine justices and judges.')).toEqual(
+      [],
+    );
   });
 });

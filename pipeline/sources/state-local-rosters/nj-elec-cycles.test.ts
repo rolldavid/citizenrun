@@ -462,4 +462,116 @@ describe('NJ ELEC state finance register cycle dating', () => {
     await writeStoredNjElecCycles(ctx, register);
     expect(await readStoredNjElecCycles(ctx)).toEqual(register);
   });
+
+  it('dates single-class four-year MUNICIPAL OFFICE councils, drops stray unexpired classes, compares May vs November, and holds multi-class boards', () => {
+    const many = (
+      location: string,
+      year: number,
+      electionType: 'GENERAL' | 'MUNICIPAL - MAY',
+      count: number,
+    ): NjElecEntityRecord[] =>
+      Array.from({ length: count }, () => ({
+        office: 'MUNICIPAL OFFICE',
+        location,
+        year,
+        electionType,
+      }));
+
+    const records: NjElecEntityRecord[] = [
+      // Whole-board council in November 2026 with a 2-filer unexpired seat in 2024 (like Trenton/Clifton):
+      // stray off-year class is dropped, leaving one class -> dated 2026, next 2030.
+      ...many('TRENTON CITY', 2026, 'GENERAL', 14),
+      ...many('TRENTON CITY', 2024, 'GENERAL', 2),
+      // Whole-board May council (e.g. Bayonne): single class in May 2026 -> next 2030.
+      ...many('BAYONNE CITY', 2026, 'MUNICIPAL - MAY', 10),
+      // Two-class staggered council (substantial filers in both 2024 and 2026) -> held as multiple_classes.
+      ...many('STAGGERED CITY', 2024, 'GENERAL', 6),
+      ...many('STAGGERED CITY', 2026, 'GENERAL', 6),
+      // Mixed May and November major classes -> held as multiple_election_types.
+      ...many('MIXED CITY', 2026, 'MUNICIPAL - MAY', 6),
+      ...many('MIXED CITY', 2026, 'GENERAL', 6),
+      // Ambiguous multi-county township -> always held.
+      ...many('WASHINGTON TOWNSHIP', 2026, 'GENERAL', 8),
+    ];
+
+    const register = deriveNjElecCycles({
+      records,
+      windowYears: [2021, 2022, 2023, 2024, 2025, 2026],
+      readOn: '2026-12-28',
+      checkedAt: '2026-12-28T12:00:00.000Z',
+    });
+
+    const findCouncil = (exact: string) => register.councils.find((c) => c.exact_key === exact);
+    expect(findCouncil('trenton city')).toMatchObject({
+      status: 'dated',
+      election_type: 'GENERAL',
+      last_election_year: 2026,
+      next_election_year: 2030,
+      term_years: 4,
+    });
+    expect(findCouncil('bayonne city')).toMatchObject({
+      status: 'dated',
+      election_type: 'MUNICIPAL - MAY',
+      last_election_year: 2026,
+      next_election_year: 2030,
+      term_years: 4,
+    });
+    expect(findCouncil('staggered city')).toMatchObject({
+      status: 'held',
+      hold_reason: 'multiple_classes',
+    });
+    expect(findCouncil('mixed city')).toMatchObject({
+      status: 'held',
+      hold_reason: 'multiple_election_types',
+    });
+    expect(findCouncil('washington township')).toMatchObject({
+      status: 'held',
+      hold_reason: 'ambiguous_multi_county',
+    });
+
+    const units = [
+      jurisdiction('census:900001', { state: 'NJ', kind: 'city', name: 'Trenton city' }),
+      jurisdiction('census:900002', { state: 'NJ', kind: 'city', name: 'Bayonne city' }),
+      jurisdiction('census:900003', { state: 'NJ', kind: 'city', name: 'Staggered city' }),
+    ];
+    const refs = [
+      officeRef('nj-trenton-city-council', {
+        jurisdiction_key: 'census:900001',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        schedule: 'nj_muni_nonpartisan_november',
+        term_years: 4,
+      }),
+      // May entry matched against matching May schedule -> dated.
+      officeRef('nj-bayonne-city-council', {
+        jurisdiction_key: 'census:900002',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        schedule: 'nj_muni_nonpartisan',
+        term_years: 4,
+      }),
+      // May entry matched against November schedule -> refused (May vs November guard).
+      officeRef('nj-bayonne-november-mismatch', {
+        jurisdiction_key: 'census:900002',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        schedule: 'nj_muni_general',
+        term_years: 4,
+      }),
+      // Held two-class board -> never dated.
+      officeRef('nj-staggered-city-council', {
+        jurisdiction_key: 'census:900003',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        schedule: 'nj_muni_general',
+        term_years: 4,
+      }),
+    ];
+
+    const cycles = njElecDerivedCycles({ refs, units, register });
+    expect(cycles.get('nj-trenton-city-council')).toMatchObject({ first: 2026, every: 4 });
+    expect(cycles.get('nj-bayonne-city-council')).toMatchObject({ first: 2026, every: 4 });
+    expect(cycles.has('nj-bayonne-november-mismatch')).toBe(false);
+    expect(cycles.has('nj-staggered-city-council')).toBe(false);
+  });
 });

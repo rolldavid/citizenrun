@@ -174,6 +174,22 @@ function runPlan(
   return track === null || track === 'nonpartisan' ? TRUSTEE_PLAN : null;
 }
 
+const TERM_START_BOUND = cite(
+  `${CITATION}(a)`,
+  'The fire districts shall conduct the elections for board membership on the second Tuesday of September of every even year, to take office on October 1, of that year and every four years thereafter (by law, not later than October 1 following the vote).',
+);
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') {
+    return null;
+  }
+  const year = yearOf(contest.date);
+  const octFirstSameYear: IsoDate = `${String(year)}-10-01`;
+  const octFirstAfter: IsoDate =
+    contest.date < octFirstSameYear ? octFirstSameYear : `${String(year + 1)}-10-01`;
+  return computed(octFirstAfter, TERM_START_BOUND);
+}
+
 export const alSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
   schedules: [AL_DISTRICT_SHELBY_FIRE],
@@ -186,8 +202,6 @@ export const alSpecialDistrictsPart: StateRulesPart = {
     }
     return tracks(contestRef);
   },
-  // The district conducts the election and the section states no canvass date: none is computed
-  // (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

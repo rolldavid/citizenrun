@@ -12,6 +12,11 @@ import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import { ordinal } from './al-ops-attorneys.ts';
 import {
+  laDistrictAttorneyTermDates,
+  loadLaAutumnWinners,
+  mergeLaAutumnWinners,
+} from './la-officials.ts';
+import {
   cleanRows,
   countsOf,
   directoryRow,
@@ -46,7 +51,7 @@ export const LA_LDAA_ATTORNEYS: DirectorySource = {
       'The LDAA Privacy Policy states that the site is a publicly accessible website and sets no limit on automated reading or reuse of public officer listings.',
     readOn: '2026-12-22',
   },
-  fields: ['officeTitle', 'holder', 'officePage', 'selection'],
+  fields: ['officeTitle', 'holder', 'officePage', 'selection', 'termEnd'],
   notes:
     'Public statewide roster of sitting elected Louisiana District Attorneys and office websites across all 42 judicial districts (64 parishes). Street addresses and phone numbers are dropped at parse.',
 };
@@ -89,15 +94,37 @@ function validatedOfficeUrl(raw: string | undefined): string | null {
 }
 
 /**
+ * Statutory term end date for sitting Louisiana District Attorneys on the LDAA roster read on
+ * `readOn` (La. Const. art. V, § 26; R.S. 16:1): six-year cycles elected in 2020, 2026, 2032...
+ * starting on the second Monday in January following the election. Within the transition window
+ * immediately after handover (through March 31 of a handover year), the LDAA roster still carries
+ * the outgoing term's end date so outgoing prosecutors leave cleanly on handover day while
+ * certified autumn winners take office under `la-ldaa-attorneys`.
+ */
+export function laLdaaTermEndForReadDate(readOn: string): string {
+  const year = Number(readOn.slice(0, 4));
+  // Election years are 2020 + 6k (2020, 2026, 2032, ...); terms start in year + 1 (2021, 2027, 2033).
+  const cycleIndex = Math.floor((year - 2021) / 6);
+  const candidateElectionYear = 2020 + Math.max(0, cycleIndex) * 6;
+  const candidate = laDistrictAttorneyTermDates(candidateElectionYear);
+  if (readOn <= `${String(candidateElectionYear + 1)}-03-31` && candidateElectionYear > 2020) {
+    return laDistrictAttorneyTermDates(candidateElectionYear - 6).termEnd;
+  }
+  return candidate.termEnd;
+}
+
+/**
  * Parses the LDAA Find Your Prosecutor HTML page into `DirectoryRow` entries across Louisiana's
  * 42 Judicial Districts (including Orleans Parish).
  */
 export function parseLaLdaaAttorneysHtml(
   html: string,
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly termEnd?: string | null },
   minDistricts = 38,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success) return null;
+  const termEnd =
+    source.termEnd !== undefined ? source.termEnd : laLdaaTermEndForReadDate(source.readOn);
   const $ = load(html);
 
   // Build district number -> sorted unique parish names from the parish `<select>` dropdown.
@@ -165,6 +192,7 @@ export function parseLaLdaaAttorneysHtml(
         officeTitle,
         holder,
         officePage,
+        termEnd,
         selection: 'elected',
         sourceUrl: source.sourceUrl,
         quote: words(`${officeTitle}${parishSuffix} | ${rawName}`),
@@ -202,7 +230,11 @@ export async function readLaLdaaAttorneys(ctx: RunContext): Promise<DirectoryRea
     return { kind: 'format', directory, url: file.finalUrl };
   }
 
-  const clean = cleanRows(parsed.rows);
+  const autumnWinners = await loadLaAutumnWinners(ctx, LA_LDAA_ATTORNEYS.key);
+  const merged = mergeLaAutumnWinners(parsed.rows, autumnWinners, ctx.today).filter(
+    (row) => row.termEnd === null || row.termEnd >= ctx.today,
+  );
+  const clean = cleanRows(merged);
   return {
     kind: 'ok',
     directory,

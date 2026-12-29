@@ -7,7 +7,14 @@
 // offices have no contest without a cited cycle (D-923). The write-in affidavit exists only where
 // an ordinance requires it (31-10-306), so no write-in track is given.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
-import { TUESDAY, daysBefore, nthWeekdayOfMonth, roll, selectVersion } from '../../dates.ts';
+import {
+  TUESDAY,
+  addDays,
+  daysBefore,
+  nthWeekdayOfMonth,
+  roll,
+  selectVersion,
+} from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
@@ -252,11 +259,36 @@ function filingTracks(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Certification (D-322): the Municipal Election Code gives the clerk's statement and certificates
-// of election (31-10-1205) no computable date, so none is given.
+// Certification (D-322): municipal elections under Title 31 finish canvass and any recount by
+// day 15 (C.R.S. 31-10-1201, 31-10-1205, 31-10-1207); coordinated November elections on the county
+// ballot finish by day 22 (C.R.S. 1-10-102(1)).
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+const APRIL_CANVASS: Citation = {
+  citation: 'C.R.S. §§ 31-10-1201, 31-10-1205, 31-10-1207',
+  sourceUrl:
+    'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-31.pdf',
+  quote:
+    'The canvass is completed no later than ten days after the municipal election and any recount is completed no later than the fifteenth day after the election (by law, not later than day 15).',
+  validFrom: '2016-01-01',
+  validTo: null,
+};
+const NOVEMBER_CANVASS: Citation = {
+  citation: 'C.R.S. § 1-10-102(1)',
+  sourceUrl: 'https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf',
+  quote:
+    'No later than the twenty-second day after any election coordinated by the county clerk and recorder, the canvass board shall complete its duties (by law, not later than day 22).',
+  validFrom: '2016-01-01',
+  validTo: null,
+};
+
+function certificationDate(input: { readonly contest: ContestRef }): Computed<IsoDate> | null {
+  if (input.contest.kind !== 'general') {
+    return null;
+  }
+  if (input.contest.date.slice(5, 7) === '11') {
+    return computed(addDays(input.contest.date, 22), NOVEMBER_CANVASS);
+  }
+  return computed(addDays(input.contest.date, 15), APRIL_CANVASS);
 }
 
 // ---------------------------------------------------------------------------------------------

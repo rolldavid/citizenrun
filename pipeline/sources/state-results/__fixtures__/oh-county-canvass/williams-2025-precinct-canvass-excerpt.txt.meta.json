@@ -1,0 +1,11 @@
+{
+  "url": "https://www.williamscountyoh.gov/DocumentCenter/View/3378/Official-Canvass-Results-November-4-2025",
+  "fetchedAt": "2026-12-27T13:31:30.000Z",
+  "sha256": "e8e9b1e54ba8c7b1709c7bdeca31a1679f19953dcdcf8b691c9fa8f7b7906d02",
+  "contentType": "text/plain",
+  "originalSha256": "d8bb3acd2908c29e0f82c386460eb2924785fc2bac090bf8442b9f9de1d83819",
+  "transformations": [
+    "extracted tab-delimited table rows from pages 1,2,3,6,17,24,28,31,34 of the official precinct canvass PDF with unpdf",
+    "normalized line endings to LF; source contains only public ballot names and vote totals with no personal contact info"
+  ]
+}

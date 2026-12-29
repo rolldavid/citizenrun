@@ -34,6 +34,16 @@ export const SOURCE_IDS = [SOURCE_ID] as const;
 
 export const AK_RESULTS_URL = 'https://www.elections.alaska.gov/election-results/';
 
+/**
+ * Whole status phrase printed on Alaska Division of Elections election pages once results are
+ * official (`<p><em>Results Status: <span>Official</span></em>`). Never match bare "Official" or
+ * "certified" because every page prints "certified results" in navigation/footer copy.
+ */
+export const AK_CERTIFIED_LABEL = 'Results Status: Official';
+
+/** Header phrase printed on page 1 of official regional educational attendance area (REAA) summary PDFs. */
+export const AK_REAA_CERTIFIED_LABEL = 'OFFICIAL Results';
+
 /** The archive is read from 2018 on (D-1016); the results page itself lists 2022 on. */
 const HISTORY_FROM = '2018-01-01';
 /**
@@ -205,9 +215,35 @@ export function parseAkExport(text: string, date: string): readonly ContestTally
   return sortTallies(tallies);
 }
 
-type Listed = { readonly date: string; readonly url: string };
+type Listed = { readonly date: string; readonly url: string; readonly pageUrl: string };
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly Listed[] | null>>();
+/** Election page URL remembered for each precinct export URL seen in `runElections`. */
+const electionPageByExportUrl = new Map<string, string>();
+
+/**
+ * The Division of Elections election page carrying `Results Status: Official` for a stored
+ * precinct export URL, or null for an unrecognized URL.
+ */
+export function akElectionPageUrl(exportUrl: string): string | null {
+  const remembered = electionPageByExportUrl.get(exportUrl);
+  if (remembered !== undefined) return remembered;
+  let parsed: URL;
+  try {
+    parsed = new URL(exportUrl);
+  } catch {
+    return null;
+  }
+  if (parsed.hostname.toLowerCase() !== 'www.elections.alaska.gov') return null;
+  const match = /^\/(?:results|enr)\/([A-Za-z0-9_-]+)\//u.exec(parsed.pathname);
+  if (match?.[1] === undefined) return null;
+  return `https://www.elections.alaska.gov/election-results/e/?id=${match[1].toLowerCase()}`;
+}
+
+/** True when `exportUrl` is a regional school (REAA) summary PDF whose page 1 carries `OFFICIAL Results`. */
+export function isAkReaaSummaryPdf(exportUrl: string): boolean {
+  return /\/results\/\d{2}reaa\/[^/]+\.pdf$/iu.test(exportUrl);
+}
 
 /** The listed elections from 2018 on whose page links a precinct export. */
 function runElections(ctx: RunContext): Promise<readonly Listed[] | null> {
@@ -222,7 +258,10 @@ function runElections(ctx: RunContext): Promise<readonly Listed[] | null> {
         const detail = await fetchPage(ctx, SOURCE, election.url);
         const url =
           detail === null ? null : akPrecinctExport(decodeText(detail.bytes), election.url);
-        if (url !== null) out.push({ date: election.date, url });
+        if (url !== null) {
+          electionPageByExportUrl.set(url, election.url);
+          out.push({ date: election.date, url, pageUrl: election.url });
+        }
       }
       return out;
     })();
@@ -237,9 +276,16 @@ export const SOURCE: StateResultsSource = {
   state: 'AK',
   status: 'export',
   resolver: 'inventory',
-  // No certified label of the Division is recorded.
-  certifiedLabel: null,
+  certifiedLabel: AK_CERTIFIED_LABEL,
   parserVersion: 1,
+
+  certifiedLabelFor(stored: StoredExport): string | null {
+    return isAkReaaSummaryPdf(stored.url) ? AK_REAA_CERTIFIED_LABEL : AK_CERTIFIED_LABEL;
+  },
+
+  certifiedLabelUrl(stored: StoredExport): string | null {
+    return isAkReaaSummaryPdf(stored.url) ? null : akElectionPageUrl(stored.url);
+  },
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);

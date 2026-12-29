@@ -206,7 +206,7 @@ describe('Nevada municipal family', () => {
       ['city', 'city', [2], true],
     ]);
     const offices = types[0]?.offices ?? [];
-    expect(offices).toHaveLength(55);
+    expect(offices).toHaveLength(57);
     const [mayor, small] = offices;
     // Matched as PIPE-expand matches a name pattern: case-insensitive.
     const defaultPattern = new RegExp(mayor?.applies_to?.name_pattern ?? '^$', 'iu');
@@ -268,9 +268,9 @@ describe('Nevada municipal family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // Fallon, a general-law city of category two: the default mayor and the council placeholder.
+    // Fallon, a general-law city of category two: the default mayor and its 3-seat council (NRS 266.220).
     expect(unitOffices(FALLON)).toEqual([
-      ['Fallon city Council', 'city-council', 1, true, 'tiger:place:3224100'],
+      ['Fallon city Council', 'city-council', 3, false, 'tiger:place:3224100'],
       ['Fallon city Mayor', 'mayor', 1, false, 'tiger:place:3224100'],
     ]);
     // Las Vegas: its charter only; one office per ward on districts drawn from the city (no ward
@@ -503,16 +503,35 @@ describe('Nevada statute pass, municipal', () => {
     );
   });
 
-  it("a placeholder council keeps its entry's powers out of the expansion", () => {
-    // The general-law council cites the statute's powers (NRS 278.020(1), 266.605(1)); its
-    // office is a placeholder (PIPE-expand step 2) and carries none.
+  it('six general-law councils carry their NRS 266.220 size, powers, and NRS 293C.387(8) start window', () => {
+    // Fallon (3 seats) expands with its statutory powers; Ely, Fernley, West Wendover, Winnemucca
+    // are sized at 5 seats, and Lovelock at 3 seats.
+    expectPowers(FALLON, 'Fallon city Council', 'general-law-city-council-three', [
+      ['zoning-land-use', 3, NRS_278],
+      ['property-tax-levy', 3, NRS_266],
+    ]);
+    expect(entry('general-law-city-council-five').seats.count?.value).toBe(5);
+    expect(entry('general-law-city-council-three').seats.count?.value).toBe(3);
+    const fiveRe = new RegExp(
+      entry('general-law-city-council-five').applies_to?.name_pattern ?? '^$',
+      'iu',
+    );
+    const threeRe = new RegExp(
+      entry('general-law-city-council-three').applies_to?.name_pattern ?? '^$',
+      'iu',
+    );
+    for (const city of ['Ely city', 'Fernley city', 'West Wendover city', 'Winnemucca city']) {
+      expect(fiveRe.test(city), city).toBe(true);
+    }
+    for (const city of ['Fallon city', 'Lovelock city']) {
+      expect(threeRe.test(city), city).toBe(true);
+    }
     expect(
       entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
     ).toEqual([
       ['zoning-land-use', 3, NRS_278],
       ['property-tax-levy', 3, NRS_266],
     ]);
-    expect(powersOf(mergedOffice(FALLON, 'Fallon city Council').slug)).toEqual([]);
   });
 
   it('entries outside the saved units carry their charters', () => {

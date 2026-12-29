@@ -58,6 +58,25 @@ sources:
       A superintendent of schools for each county may be elected by the qualified electors thereof
       at each gubernatorial election
   - url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf
+  - url: https://www.heber.ca.gov/index.php/bod-members
+  - url: https://www.fpud.com/board-members
+  - url: https://www.stpud.us/board-of-directors
+  - url: https://www.tahoecitypud.com/board
+  - url: https://www.kmpud.com/about/board-of-directors/
+  - url: https://www.loapud.com/board-members
+  - url: https://www.dspud.org/board-of-directors
+  - url: https://www.foresthillpud.com/board-members
+  - url: https://www.opud.org/board-members
+  - url: https://bcpud.org/administration/board-of-directors/
+  - url: https://www.mariposapud.org/board-members
+  - url: https://www.herlongpud.com/board-members
+  - url: https://www.rppud.org/board-of-directors
+  - url: https://www.maderausd.org/board/
+  - url: https://www.cvusd.us/trustees
+  - url: https://www.rdusd.org/board/river-delta-unified-board-of-trustees
+  - url: https://publicschooldirectory.sccoe.org/viewschool.aspx?dt=6
+  - url: https://bbid.org/governance/bbid-board-staff/
+  - url: https://www.ojaisan.org/board_of_directors/index.php
 sizes:
   - state: CA
     unit_key: census:100716
@@ -2621,6 +2640,253 @@ sizes:
       Protection District)'
     grade: A
     as_of: 2026
+  - state: CA
+    unit_key: census:100847
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 52
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Heber
+      Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:101043
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 53
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Fallbrook
+      Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:123223
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 54
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (South
+      Tahoe Public Utilities District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:137409
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 55
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Tahoe
+      City Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:141886
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 56
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Kirkwood
+      Meadows Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:141906
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 57
+    derived_from:
+      'Official district board page states five-member board (Cal. Pub. Util. Code § 15972):
+      5-member elected board (Lake Oroville Area Public Utilities District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:142537
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 58
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Donner
+      Summit Public Utilities District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:142606
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 59
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Forest
+      Hill Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:143363
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 60
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board
+      (Olivehurst Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:205949
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 61
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Bolinas
+      Community Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:211641
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 62
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Mariposa
+      Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:224700
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 63
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15972): 5-member elected board (Herlong
+      Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:100772
+    office_type_id: public-power-board
+    seats: 3
+    basis: official_source
+    source: 64
+    derived_from:
+      'Official district board page (Cal. Pub. Util. Code § 15951): 3-member elected board (River
+      Pines Public Utility District)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:202969
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 65
+    derived_from:
+      'Official district board page and Trustee Areas 1-7 map (Cal. Ed. Code § 35012): 7-member
+      elected board (Madera Unified School District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:115904
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 66
+    derived_from:
+      'Official district board page and trustee-area governance structure (Cal. Ed. Code § 35012):
+      7-member elected board (Coachella Valley Unified School District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:178342
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 67
+    derived_from:
+      'Official district board page and 7-trustee-area map (Cal. Ed. Code § 35012): 7-member
+      elected board (River Delta Joint Unified School District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:115948
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 68
+    derived_from:
+      'Santa Clara County Office of Education school directory and district Trustee Areas 1-7 map
+      (Cal. Ed. Code § 35012): 7-member elected board (Gilroy Unified School District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:210088
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 68
+    derived_from:
+      'Santa Clara County Office of Education school directory and district Trustee Areas 1-7 map
+      (Cal. Ed. Code § 35012): 7-member elected board (Santa Clara Unified School District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:141962
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 69
+    derived_from:
+      'Official district board page and Divisions I-VII governance structure: 7-member elected
+      board (Byron Bethany Irrigation District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CA
+    unit_key: census:143321
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 70
+    derived_from:
+      'Official district board page and District Division Map (Divisions 1-7): 7-member elected
+      board (Ojai Valley Sanitary District)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
 removals:
   - state: CA
     unit_key: census:123085

@@ -354,12 +354,12 @@ government_types:
         body_size: null
         stagger: []
         term_years:
-          value: 2
-          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
-          quote: 'Two-year term'
-          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Warwick'
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/data/rigen2022l.zip
+          quote: 'Mayor City of Warwick'
+          citation: 'Warwick Home Rule Charter (2022 Question 5, effective 2024); R.I. Board of Elections 2024 and 2026 General Election results (no 2026 mayor contest)'
         term_limit_terms: null
-        schedule: ri_muni_partisan
+        schedule: ri_muni_partisan_2024
         track_set: ri_muni_city_partisan
         partisan:
           value: true
@@ -629,7 +629,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: 'Mayor City of East Providence'
+          citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, East Providence (four-year term)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan_2022
         track_set: ri_muni_city_nonpartisan
@@ -1247,7 +1251,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Mayor TOWN OF CUMBERLAND'
+          citation: 'R.I. Board of Elections, 2020 and 2024 General Election results, Cumberland (four-year term)'
         term_limit_terms: null
         schedule: ri_muni_partisan_2024
         track_set: ri_muni_partisan
@@ -1289,7 +1297,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Town Council At-Large Town of Cumberland 2 to elect'
+          citation: 'R.I. Board of Elections, 2020 and 2024 General Election results, Cumberland (four-year term)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan_2024
         track_set: ri_muni_nonpartisan
@@ -1346,7 +1358,11 @@ government_types:
           label_pattern: 'District {n}'
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Town Council Cumberland District 5'
+          citation: 'R.I. Board of Elections, 2020 and 2024 General Election results, Cumberland (four-year term)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan_2024
         track_set: ri_muni_nonpartisan
@@ -1403,7 +1419,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -1440,7 +1460,11 @@ government_types:
           label_pattern: 'District {n}'
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -1479,10 +1503,10 @@ government_types:
         body_size: null
         stagger: []
         term_years:
-          value: 4
-          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
-          quote: 'Four-year terms'
-          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Coventry'
+          value: 2
+          source_url: https://www.ri.gov/election/results/2022/general_election/data/rigen2022l.zip
+          quote: 'Non-Partisan Town Council'
+          citation: 'Coventry Home Rule Charter (2022 Question 5); R.I. Board of Elections 2024 and 2026 General Election results (all seven seats on 2026 ballot)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -1540,10 +1564,10 @@ government_types:
         body_size: null
         stagger: []
         term_years:
-          value: 4
-          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
-          quote: 'Four-year terms'
-          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Coventry'
+          value: 2
+          source_url: https://www.ri.gov/election/results/2022/general_election/data/rigen2022l.zip
+          quote: 'Non-Partisan Town Council'
+          citation: 'Coventry Home Rule Charter (2022 Question 5); R.I. Board of Elections 2024 and 2026 General Election results (all seven seats on 2026 ballot)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -1817,12 +1841,12 @@ government_types:
         body_size: null
         stagger: []
         term_years:
-          value: 2
-          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
-          quote: 'Two-year terms'
-          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Johnston'
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/johnston/
+          quote: 'Town Council Johnston District 5'
+          citation: 'Johnston Home Rule Charter (2024 Question 8, four-year terms commencing with 2026 election); R.I. Board of Elections 2026 General Election results'
         term_limit_terms: null
-        schedule: ri_muni_partisan
+        schedule: ri_muni_partisan_2022
         track_set: ri_muni_partisan
         partisan:
           value: true
@@ -2082,7 +2106,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2124,7 +2152,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+          quote: 'Non-Partisan Town Administrator North Smithfield'
+          citation: 'R.I. Board of Elections, 2020 and 2024 General Election results, North Smithfield (four-year term)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan_2024
         track_set: ri_muni_nonpartisan
@@ -2296,7 +2328,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2425,7 +2461,11 @@ government_types:
             seats: 3
             every: 4
             first: 2022
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/warren/
+          quote: 'Town Council TOWN OF WARREN'
+          citation: 'R.I. Board of Elections, 2020, 2022, 2024, and 2026 General Election results, Warren (staggered four-year terms)'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2543,7 +2583,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2707,7 +2751,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2749,7 +2797,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2786,7 +2838,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2884,7 +2940,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -2926,7 +2986,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3024,7 +3088,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3066,7 +3134,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3103,7 +3175,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3201,7 +3277,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3243,7 +3323,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3285,7 +3369,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3322,7 +3410,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3420,7 +3512,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3523,7 +3619,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3565,7 +3665,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3790,7 +3894,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3847,7 +3955,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3904,7 +4016,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3946,7 +4062,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -3988,7 +4108,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4038,7 +4162,11 @@ government_types:
             seats: 3
             every: 4
             first: 2022
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: 'Non-Partisan Block Island Land Trust Trustee Town of New 2 to elect'
+          citation: 'R.I. Board of Elections, 2020, 2022, 2024, and 2026 General Election results, New Shoreham (staggered four-year terms)'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -4197,7 +4325,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4254,7 +4386,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4296,7 +4432,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4333,7 +4473,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4370,7 +4514,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4412,7 +4560,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4632,7 +4784,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -4674,7 +4830,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_nonpartisan
         track_set: ri_muni_nonpartisan
@@ -4772,7 +4932,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4814,7 +4978,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4849,13 +5017,25 @@ government_types:
             citation: 'R.I. Board of Elections, 2024 General Election results, Westerly'
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/westerly/
+          quote: 'Town Council TOWN OF WESTERLY 7 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Westerly'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2026
+          - group: B
+            seats: 4
+            every: 4
+            first: 2028
         term_years:
-          value: 2
-          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
-          quote: 'Two-year terms'
-          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Westerly'
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/data/rigen2022l.zip
+          quote: 'Town Council Town of Westerly'
+          citation: 'Westerly Home Rule Charter (2022 staggered four-year terms amendment); R.I. Board of Elections 2026 General Election results (3 of 7 seats elected)'
         term_limit_terms: null
         schedule: ri_muni_partisan
         track_set: ri_muni_partisan
@@ -4895,6 +5075,693 @@ government_types:
         wikidata_position: null
         roster_url: null
       # A council its charter sets that no entry above gives: its placeholder office.
+      # Portsmouth: seven-member town council elected at large every two years (2022, 2024, 2026 results).
+      - key: portsmouth-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Portsmouth town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/portsmouth/
+            quote: 'Town Council TOWN OF PORTSMOUTH 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Portsmouth'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/portsmouth/
+          quote: 'Town Council TOWN OF PORTSMOUTH 7 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Portsmouth'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-15.htm
+          quote: 'All town officers shall hold their offices until the next election of town officers, and thereafter until their successors are lawfully qualified to act, except where it is expressly provided to the contrary.'
+          citation: 'R.I. Gen. Laws § 45-4-15'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # West Warwick: five-member town council elected by ward to staggered four-year terms (Wards 1-3 in 2022/2026; Wards 4-5 in 2024/2028).
+      - key: west-warwick-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^West Warwick town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+            quote: 'Town Council West Warwick Ward 5'
+            citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick'
+          label_pattern: 'Ward {n}'
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+          quote: 'Town Council West Warwick Ward 5'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+          quote: 'Town Council West Warwick Ward 5'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick (Wards 1-3 in 2022/2026; Wards 4-5 in 2024/2028)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Exeter: clerk and treasurer elected every four years (2022, 2026).
+      - key: exeter-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/exeter/
+            quote: 'Town Clerk Town of Exeter'
+            citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/exeter/
+          quote: 'Town Clerk Town of Exeter'
+          citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Exeter (four-year term)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'In every city and town, the city or town clerk shall be ex officio clerk of the canvassing authority and shall keep a record of all its proceedings.'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: exeter-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Town Treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/exeter/
+            quote: 'Town Treasurer Town of Exeter'
+            citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/exeter/
+          quote: 'Town Treasurer Town of Exeter'
+          citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Exeter (four-year term)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Foster: clerk elected every four years (2022, 2026); Tax Board of Review (3 members, staggered six-year terms).
+      - key: foster-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Foster town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/foster/
+            quote: 'Town Clerk Town of Foster'
+            citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Foster'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/foster/
+          quote: 'Town Clerk Town of Foster'
+          citation: 'R.I. Board of Elections, 2022 and 2026 General Election results, Foster (four-year term)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'In every city and town, the city or town clerk shall be ex officio clerk of the canvassing authority and shall keep a record of all its proceedings.'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: foster-tax-review-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Foster town$'
+          population_min: null
+          population_max: null
+        title: 'Tax Board of Review, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+            quote: 'Tax Board of Review TOWN OF FOSTER'
+            citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Foster'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+          quote: 'Tax Board of Review TOWN OF FOSTER'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Foster'
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2022
+          - group: B
+            seats: 1
+            every: 6
+            first: 2024
+          - group: C
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+          quote: 'Tax Board of Review TOWN OF FOSTER'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Foster (one seat every even year, six-year staggered terms)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Scituate: Board of Assessment Review (3 members, staggered six-year terms).
+      - key: scituate-assessment-review-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Board of Assessment Review, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Board of Assessment Review TOWN OF SCITUATE'
+            citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+          quote: 'Board of Assessment Review TOWN OF SCITUATE'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Scituate'
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2022
+          - group: B
+            seats: 1
+            every: 6
+            first: 2024
+          - group: C
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+          quote: 'Board of Assessment Review TOWN OF SCITUATE'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Scituate (one seat every even year, six-year staggered terms)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Tiverton: nonpartisan Budget Committee (7 staggered seats) and Town Treasurer (4-year term, 2024/2028).
+      - key: tiverton-budget-committee
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Budget Committee, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: 'Non-Partisan Budget Committee TOWN OF TIVERTON'
+            citation: 'R.I. Board of Elections, 2024 and 2026 General Election results, Tiverton (3 in 2024 + 4 in 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Budget Committee TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 and 2026 General Election results, Tiverton (3 in 2024 + 4 in 2026)'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 4
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Budget Committee TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 and 2026 General Election results, Tiverton (staggered four-year terms)'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Budget Committee TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tiverton-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: 'Non-Partisan Treasurer TOWN OF TIVERTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Treasurer TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton (four-year term; next due 2028)'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2024
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Treasurer TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Charlestown: nonpartisan Planning Commission (7 staggered seats, 4-year terms).
+      - key: charlestown-planning-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Charlestown town$'
+          population_min: null
+          population_max: null
+        title: 'Planning Commission, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+            quote: 'Non-Partisan Planning Commission TOWN OF CHARLESTOWN'
+            citation: 'R.I. Board of Elections, 2022 and 2024 General Election results, Charlestown (3 in 2022 + 4 in 2024)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: 'Non-Partisan Planning Commission TOWN OF CHARLESTOWN'
+          citation: 'R.I. Board of Elections, 2022 and 2024 General Election results, Charlestown'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: 'Non-Partisan Planning Commission TOWN OF CHARLESTOWN'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown (staggered four-year terms)'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: 'Non-Partisan Planning Commission TOWN OF CHARLESTOWN'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Charlestown'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: 'Non-Partisan Planning Commission TOWN OF CHARLESTOWN'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown'
+      # Lincoln: five-member Water Commission elected by district (Districts 1, 3, 5 in 2022/2026; 2, 4 in 2024/2028).
+      - key: lincoln-water-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Lincoln town$'
+          population_min: null
+          population_max: null
+        title: 'Water Commissioner, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+            quote: 'Water Commissioner Lincoln District 5'
+            citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+          quote: 'Water Commissioner Lincoln District 5'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+          quote: 'Water Commissioner Lincoln District 5'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln (Districts 1, 3, 5 in 2022/2026; 2, 4 in 2024/2028)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # New Shoreham: Tax Assessor (3 staggered six-year seats) and Block Island Housing Board (3 elected of 7, R.I. Gen. Laws § 45-60-1).
+      - key: new-shoreham-tax-assessor
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Tax Assessor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Tax Assessor TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: 'Tax Assessor TOWN OF NEW SHOREHAM'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, New Shoreham'
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2022
+          - group: B
+            seats: 1
+            every: 6
+            first: 2024
+          - group: C
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: 'Tax Assessor TOWN OF NEW SHOREHAM'
+          citation: 'R.I. Board of Elections, 2022, 2024, and 2026 General Election results, New Shoreham (one seat every even year, six-year staggered terms)'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials provided for by law.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-housing-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Block Island Housing Board, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+            quote: 'Three (3) members of the board will be elected at large on a nonpartisan ballot by the voters of the town of New Shoreham to four-year (4) terms.'
+            citation: 'R.I. Gen. Laws § 45-60-1(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+          quote: 'The board shall consist of seven (7) members all of whom shall be year-round residents of Block Island.'
+          citation: 'R.I. Gen. Laws § 45-60-1(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+          quote: 'Three (3) members of the board will be elected at large on a nonpartisan ballot by the voters of the town of New Shoreham to four-year (4) terms.'
+          citation: 'R.I. Gen. Laws § 45-60-1(c)'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+          quote: 'Three (3) members of the board will be elected at large on a nonpartisan ballot by the voters of the town of New Shoreham to four-year (4) terms.'
+          citation: 'R.I. Gen. Laws § 45-60-1(c)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'year-round resident of Block Island'
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+            quote: 'The board shall consist of seven (7) members all of whom shall be year-round residents of Block Island.'
+            citation: 'R.I. Gen. Laws § 45-60-1(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-60/45-60-1.htm
+          quote: 'In subsequent elections, there will be two (2) openings, followed two (2) years later with one opening, each for four-year (4) terms'
+          citation: 'R.I. Gen. Laws § 45-60-1(c)'
       - key: town-council
         office_type: township-board
         applies_to: null

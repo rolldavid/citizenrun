@@ -338,6 +338,16 @@ const CAUCUS = cite(
   '8.05',
   'When nomination papers are not used, there shall be a caucus to nominate candidates.',
 );
+const REGISTRATION_PAPERS = cite(
+  'Wis. Stat. 8.10(5), 8.30(2)',
+  '8.10',
+  'If a candidate has not filed a registration statement under s. 11.0202 (1) (a) at the time he or she files nomination papers, the candidate shall file the statement with the papers.',
+);
+const REGISTRATION_CAUCUS = cite(
+  'Wis. Stat. 8.05(1)(j)4, 8.30(2)',
+  '8.05',
+  'Upon receipt of the declaration of candidacy and registration statement of each qualified candidate, and upon filing of a statement of economic interests by each candidate for municipal judge, the municipal clerk, or the county clerk if the judge is elected under s. 755.01 (4), shall place the name of the candidate on the ballot.',
+);
 
 const RUN_PLAN_OFFICE_TYPES = [
   'mayor',
@@ -375,6 +385,13 @@ function plan(caucus: boolean): RunPlanTemplate {
       step('choose_ballot_line', 'partisan', null, [], caucus ? note(CAUCUS) : null),
       step('collect_signatures', 'signatures', 'petition_due', ['petition'], note(PAPERS)),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(DECLARATION)),
+      step(
+        'register_committee',
+        'always',
+        'closes_on',
+        ['finance_registration'],
+        caucus ? note(REGISTRATION_CAUCUS) : note(REGISTRATION_PAPERS),
+      ),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
       step('file_paperwork', 'always', 'closes_on', [], note(WHERE_TO_FILE)),
       step('confirm_on_ballot', 'always', null, [], null),
