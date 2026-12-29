@@ -494,7 +494,6 @@ describe('the four joins match on each pilot state fixture', () => {
       unit_name: string,
     ): ParsedListingRow => ({
       pid6,
-      census_id: `${fips_state}0000000000`,
       tab,
       unit_name,
       state,
@@ -565,8 +564,8 @@ describe('the four joins match on each pilot state fixture', () => {
       key: 'census:247126',
       jurisdictionKey: 'census:247126',
       name: 'Waller-Harris Emergency Services District 200',
-      level: 'special_district',
-      quality: 'county_fallback',
+      level: 'special',
+      quality: 'county_approx',
       via: 'county:48473',
       extraVias: (wallerHarrisOverride?.extra_fips_counties ?? []).map((c) => `county:48${c}`),
     });

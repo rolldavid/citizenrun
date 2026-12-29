@@ -10,6 +10,7 @@ import {
   joinIlSbeTables,
   parseIlSbeJoinedRecords,
 } from './adapter.ts';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import { fixtureContext } from '../../../templates/__fixtures__/zz-fake-fetcher.ts';
 
@@ -369,6 +370,7 @@ describe('Illinois SBE campaign-disclosure candidate registration adapter', () =
     expect(storedText).not.toContain('Apt 2');
     expect(storedText).not.toContain('Address1');
     const parsed = adapter.parse(stored, buildParseContext());
+    expectNoPersonalData(parsed.rows);
     expect(parsed.rows).toHaveLength(14);
   });
 });

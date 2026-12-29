@@ -580,7 +580,7 @@ function makeTestRunContext(
         return {
           kind: 'error',
           status: 404,
-          reason: 'not_found',
+          reason: 'http_status',
           finalUrl: request.url,
           retryable: false,
         };
@@ -621,7 +621,6 @@ function makeTestRunContext(
       today,
       now: new Date(`${today}T14:00:00.000Z`),
       runId: 'test-in-archives',
-      dryRun: false,
     },
   };
 }

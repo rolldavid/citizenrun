@@ -586,7 +586,9 @@ describe('coloradoDistrictSites stage runner', () => {
       'census:247832',
       'census:247833',
     ];
-    const byKey = new Map(CO_DISTRICT_SITES.map((entry) => [entry.censusKey, entry]));
+    const byKey = new Map<string, (typeof CO_DISTRICT_SITES)[number]>(
+      CO_DISTRICT_SITES.map((entry) => [entry.censusKey, entry]),
+    );
     for (const key of expectedCensusKeys) {
       const entry = byKey.get(key);
       expect(entry, key).toBeDefined();

@@ -174,7 +174,7 @@ export function parseNySyracuseSchoolBoardHtml(
   }
 
   if (rows.length === 0) return null;
-  rows.sort((a, b) => byteOrder(a.holder.full, b.holder.full));
+  rows.sort((a, b) => byteOrder(a.holder?.full ?? '', b.holder?.full ?? ''));
   return { rows, unread };
 }
 
@@ -185,7 +185,6 @@ export async function readNySyracuseSchoolBoard(ctx: RunContext): Promise<Direct
     class: 'adapter',
     maxBytes: MAX_BYTES,
     state: 'NY',
-    transientStream: true,
   });
   if (file.kind !== 'ok') return readFailure(directory, file);
 

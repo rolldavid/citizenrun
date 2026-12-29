@@ -65,7 +65,7 @@ describe('Syracuse City School District Board of Education parser', () => {
     expect(parsed?.unread).toEqual([]);
     expect(parsed?.rows).toHaveLength(5);
 
-    const byName = new Map(parsed?.rows.map((r) => [r.holder.full, r]));
+    const byName = new Map(parsed?.rows.map((r) => [r.holder?.full ?? '', r]));
     expect(byName.get('Jordan Sample')).toMatchObject({
       role: 'President',
       termStart: '2024-01-01',

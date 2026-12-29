@@ -782,6 +782,8 @@ describe('IL results contest map', () => {
     const ilLocalParse: ParseContext = {
       state: 'IL',
       today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      tracks: [],
       jurisdictions: [
         { key: 'state:IL', kind: 'state', name: 'Illinois', parentKey: null },
         { key: 'census:170043', kind: 'county', name: 'DuPage County', parentKey: null },

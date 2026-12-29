@@ -1079,6 +1079,7 @@ describe('Enhanced Voting countywide results', () => {
       key: 'census:160019',
       kind: 'county' as const,
       name: 'Bonneville County',
+      folded: 'bonneville county',
       countyGeoids: ['16019'],
       active: true,
     };
@@ -1086,6 +1087,7 @@ describe('Enhanced Voting countywide results', () => {
       key: 'census:160191',
       kind: 'city' as const,
       name: 'Idaho Falls city',
+      folded: 'idaho falls city',
       countyGeoids: ['16019'],
       active: true,
     };
@@ -1093,6 +1095,7 @@ describe('Enhanced Voting countywide results', () => {
       key: 'census:160005',
       kind: 'county' as const,
       name: 'Bannock County',
+      folded: 'bannock county',
       countyGeoids: ['16005'],
       active: true,
     };
@@ -1100,6 +1103,7 @@ describe('Enhanced Voting countywide results', () => {
       key: 'census:160051',
       kind: 'city' as const,
       name: 'Pocatello city',
+      folded: 'pocatello city',
       countyGeoids: ['16005'],
       active: true,
     };
@@ -1112,7 +1116,7 @@ describe('Enhanced Voting countywide results', () => {
           title: 'Idaho Falls city Mayor',
           officeTypeId: 'mayor',
           jurisdictionKey: idahoFallsUnit.key,
-          districtKey: null,
+          districtKey: 'tiger:place:1639700',
           seats: 1,
           placeholder: false,
         },
@@ -1121,7 +1125,7 @@ describe('Enhanced Voting countywide results', () => {
           title: 'Pocatello city Mayor',
           officeTypeId: 'mayor',
           jurisdictionKey: pocatelloUnit.key,
-          districtKey: null,
+          districtKey: 'tiger:place:1664090',
           seats: 1,
           placeholder: false,
         },

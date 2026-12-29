@@ -14813,55 +14813,6 @@
       "https://www.fortwashakieschool.com/board-of-education"
     ],
     [
-      "AZ",
-      "census:183741",
-      "school_district",
-      "Graham County Community College Dist (eastern Arizona College)",
-      "https://eac.edu/about/district-governing-board/"
-    ],
-    [
-      "CA",
-      "census:123701",
-      "school_district",
-      "Sonoma County Junior College District",
-      "https://trustees.santarosa.edu/Trustees"
-    ],
-    [
-      "CA",
-      "census:178140",
-      "school_district",
-      "Butte-glenn Community College District",
-      "https://www.butte.edu/about/leadership/board-of-trustees/"
-    ],
-    [
-      "CA",
-      "census:178373",
-      "school_district",
-      "Mira Costa Community College District",
-      "https://www.miracosta.edu/office-of-the-president/board-of-trustees/index.html"
-    ],
-    [
-      "CA",
-      "census:201480",
-      "school_district",
-      "Mendocino-lake Community College District",
-      "https://www.mendocino.edu/board"
-    ],
-    [
-      "CA",
-      "census:210069",
-      "school_district",
-      "Chaffey Community College District",
-      "https://www.chaffey.edu/leadership/governingboard.php"
-    ],
-    [
-      "CA",
-      "census:210082",
-      "school_district",
-      "San Luis Obispo County Community College District",
-      "https://www.cuesta.edu/about/boardtrustees/index.html"
-    ],
-    [
       "MI",
       "census:106660",
       "school_district",
@@ -15784,34 +15735,6 @@
       "school_district",
       "Eastpointe Community Schools",
       "https://www.eastpointeschools.org/board-of-education/"
-    ],
-    [
-      "MT",
-      "census:139011",
-      "school_district",
-      "Flathead Valley Cmnty College",
-      "https://www.fvcc.edu/about/board-administration/administration"
-    ],
-    [
-      "OR",
-      "census:133442",
-      "school_district",
-      "Portland Cmty College",
-      "https://www.pcc.edu/board/members/"
-    ],
-    [
-      "OR",
-      "census:205254",
-      "school_district",
-      "Klamath Comm College District",
-      "https://www.klamathcc.edu/en-US/about/board-of-education/"
-    ],
-    [
-      "OR",
-      "census:205743",
-      "school_district",
-      "Linn-benton Cmty College",
-      "https://www.linnbenton.edu/about/board/index.php"
     ]
   ]
 }

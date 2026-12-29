@@ -4895,10 +4895,7 @@ describe('derived holders', () => {
     const out = deriveHolders(
       input({
         today: '2027-01-07',
-        offices: [
-          office(d1, { state: 'NH', term_years: null }),
-          office(d2, { state: 'NH', term_years: null }),
-        ],
+        offices: [office(d1, { term_years: null }), office(d2, { term_years: null })],
         results: [
           result(d1, '2026-11-03', {
             candidates: [{ name: 'Jordan Fouryear', party: null, votes: 4500, winner: true }],

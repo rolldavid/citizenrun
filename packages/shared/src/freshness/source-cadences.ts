@@ -1872,6 +1872,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.cde.state.co.us/cdeboard',
     'https://www.census.gov/quickfacts/fact/table/pinalcountyarizona/POP010220',
     'https://www.chandleraz.gov/government/mayor-and-council',
+    'https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf',
     'https://www.charlestonwv.gov/',
     'https://www.charlottenc.gov/City-Government/Leadership/City-Council',
     'https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS',

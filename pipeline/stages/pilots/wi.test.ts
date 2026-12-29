@@ -197,14 +197,16 @@ describe('Wisconsin, the merged template', () => {
     // Superintendent and 74 courts.
     expect(template.statewide).toHaveLength(87);
     // D-321's order: fire and water first; only the sanitary and lake districts are elected.
-    expect(template.special_districts.map((b) => b.key).slice(0, 4)).toEqual([
+    expect(template.special_districts.map((b) => b.key).slice(0, 5)).toEqual([
       'joint-fire-department',
       'water-authority',
+      'elected-town-sanitary-district',
       'town-sanitary-district',
       'lake-district',
     ]);
-    expect(template.special_districts).toHaveLength(13);
+    expect(template.special_districts).toHaveLength(14);
     expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
+      'elected-town-sanitary-district',
       'town-sanitary-district',
       'lake-district',
     ]);

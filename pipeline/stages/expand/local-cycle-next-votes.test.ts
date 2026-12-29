@@ -213,6 +213,12 @@ describe('non-spring-2027 local cycle next-vote verification against committed t
       for (const office of offices) {
         const ref = toRef({ state: 'TX', jurisdictionKind: 'special_district', office });
         const resolved = resolveLocalNextVote({ ref, state: 'TX', rules: txRules, today: TODAY });
+        if (office.key === 'municipal-utility-district-directors-odd-year') {
+          expect(resolved.inSpring2027Queue, districtKey).toBe(true);
+          expect(resolved.nextVoteDate, districtKey).toBe('2027-05-01');
+          expect(resolved.seatsUp, districtKey).toBeNull();
+          continue;
+        }
         expect(resolved.inSpring2027Queue, districtKey).toBe(false);
         expect(resolved.nextVoteDate, districtKey).toBe('2028-05-06');
         // Board-level average share_up is never turned into a fabricated seat count.

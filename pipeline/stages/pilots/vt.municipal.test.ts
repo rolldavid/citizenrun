@@ -842,10 +842,17 @@ describe('Vermont statute pass, municipal', () => {
     ]);
     const contests2027 = vtRules.contests({
       office: {
+        state: 'VT',
+        templateKey: 'barre-town-selectboard',
         officeTypeId: 'township-board',
+        jurisdictionKind: 'township',
+        countyGeoid: '50023',
         schedule: 'vt_muni_barre_town_may',
         trackSet: 'vt_muni_australian',
         partisan: false,
+        termYears: 3,
+        seats: 5,
+        bodySize: 5,
       },
       year: 2027,
     });

@@ -261,6 +261,8 @@ describe('Connecticut, the merged template', () => {
       'municipal-electric-energy-cooperative',
       'tweed-new-haven-airport-authority',
       'district-under-chapter-105',
+      'windham-first-taxing-district',
+      'willimantic-taxing-district',
     ]);
     // Each id an entry names is one the module exports, and each id the module exports is named.
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
@@ -596,7 +598,7 @@ describe('Connecticut, the full-state check', () => {
       school_district: { entry: 149, 'step 3 placeholder': 17 },
       // 277 chapter 105 districts on their board entry; 121 in the five appointed blocks; 18 on
       // step 3's placeholder.
-      special_district: { entry: 277, 'not elected': 121, 'step 3 placeholder': 18 },
+      special_district: { entry: 276, 'not elected': 122, 'step 3 placeholder': 18 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);

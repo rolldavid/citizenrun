@@ -5456,7 +5456,7 @@
   notes: 'Robots, sos.nebraska.gov: /robots.txt allows /elections, /previous-elections, and /sites/default/files/doc/elections/. Parses official Board of State Canvassers general election canvass book PDFs by page coordinates for Natural Resources Districts, Public Power Districts, Metropolitan Utilities District of Omaha, Reclamation Districts, Educational Service Units, Community College Areas, and the Learning Community (retaining only six-year public power, reclamation, and metropolitan utilities seats from 2022, stopping before ballot measures).'
   cadence: on_publication
   fetch_class: adapter
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     {
       name: 'Official Report of the Nebraska Board of State Canvassers (General Election)',
@@ -64985,7 +64985,7 @@
   fetch_class: adapter
   notes: 'Reads the Yolo County ACE Special Districts page weekly, capturing board members, dated vacancies, terms, and next election dates across local special districts.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wi-ashland-local-directory
   kind: crawl_host
@@ -73360,5 +73360,31 @@
   hosts: [dos.elections.myflorida.com]
   fetch_class: adapter
   notes: Posts county=ALL and year for the current and next year to list four-column local election rows (date, place, kind, county), joins municipalities by name and county to assign verified next and last vote days, holds runoff-only entries, ignores referendums, and logs added/removed rows weekly.
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-charemisd-school-boards
+  kind: crawl_host
+  name: 'Charlevoix-Emmet ISD Educational Directory (Local School Boards)'
+  publisher: 'Charlevoix-Emmet Intermediate School District (Char-Em ISD)'
+  url: https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Michigan intermediate school district public educational directory PDF; extracts sitting elected local school board member names and titles only, dropping staff and contact details.'
+  licence_spdx: null
+  attribution: 'Charlevoix-Emmet Intermediate School District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.charemisd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.charemisd.org/robots.txt allows /wp-content/uploads/ (disallows /wp-admin/ only). Covers local school boards across Charlevoix and Emmet counties with zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

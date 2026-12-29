@@ -144,6 +144,7 @@ export type ResultsSourceId =
   | 'ut-ltgov-results'
   | 'vt-sos-open-results'
   | 'vt-sos-results'
+  | 'il-kane-results'
   | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'

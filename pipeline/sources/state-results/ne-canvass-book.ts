@@ -714,9 +714,10 @@ async function discoverCanvassBooks(ctx: RunContext): Promise<ReadonlyMap<string
 
   for (const url of pages) {
     try {
-      const body = await fetchPage(ctx, NE_CANVASS_SOURCE_ID, url);
+      const page = await fetchPage(ctx, { id: NE_CANVASS_SOURCE_ID, state: 'NE' }, url);
+      if (page === null) continue;
       succeeded += 1;
-      for (const [date, pdfUrl] of extractNeCanvassBookLinks(decodeText(body), url)) {
+      for (const [date, pdfUrl] of extractNeCanvassBookLinks(decodeText(page.bytes), url)) {
         if (!merged.has(date)) {
           merged.set(date, pdfUrl);
         }
@@ -758,7 +759,12 @@ export const SOURCE: StateResultsSource = {
     const books = await discoverCanvassBooks(ctx);
     const url = books.get(date);
     if (url === undefined) return null;
-    return downloadExport(ctx, SOURCE, date, url, previous);
+    return downloadExport(ctx, SOURCE, {
+      date,
+      url,
+      fileName: `ne-canvass-book-${date}.pdf`,
+      previous,
+    });
   },
 
   async parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

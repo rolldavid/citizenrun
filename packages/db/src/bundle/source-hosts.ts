@@ -354,6 +354,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'chanceryclerkandmaster.nashville.gov',
   'chandleraz.gov',
   'chanhassen.granicus.com',
+  'charemisd.org',
   'charlescountymd.gov',
   'charleston-sc.gov',
   'charlestoncounty.gov',

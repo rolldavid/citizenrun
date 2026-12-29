@@ -226,7 +226,7 @@ export function parseFlLocalCalendarHtml(html: string): readonly FlLocalCalendar
     if (looksPersonal(place) || looksPersonal(kind) || looksPersonal(county)) continue;
 
     const { category, electionKind } = classifyFlCalendarKind(kind);
-    const key = flCalendarRowKey({ date, place, kind, county, category, electionKind });
+    const key = flCalendarRowKey({ date, place, kind, county });
     if (seen.has(key)) continue;
     seen.add(key);
 
@@ -450,11 +450,8 @@ export async function readFlLocalElectionCalendar(
       MAX_HTML_BYTES,
     );
     if (answer.kind !== 'read') {
-      if (answer.kind === 'refused') {
+      if (answer.kind === 'disallowed' || answer.kind === 'challenge') {
         return { kind: 'refused', url: FL_LOCAL_ELECTION_CALENDAR_URL };
-      }
-      if (answer.kind === 'deferred') {
-        return { kind: 'deferred', url: FL_LOCAL_ELECTION_CALENDAR_URL };
       }
       return {
         kind: 'fetch_error',
