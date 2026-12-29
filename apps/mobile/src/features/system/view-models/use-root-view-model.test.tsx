@@ -83,14 +83,13 @@ const DELETION = {
 
 let stub: ApiStub;
 
-// The code of Log out loads at the press; its first load here can take longer than a case waits.
+// What carries a kept press out and what logs out load with the press. Built here once, no wait below
+// measures the build.
 beforeAll(async () => {
   await import('@/features/auth');
-}, 60_000);
-// What carries a kept press out loads with the press. Built here once, no wait below measures the build.
-beforeAll(async () => {
   await import('../data/pending-action-perform');
-});
+  await import('../data/end-session');
+}, 60_000);
 
 beforeEach(() => {
   splash.hidden = 0;
