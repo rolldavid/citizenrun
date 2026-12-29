@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import type { ESLint, Linter, Rule } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { field } from './ast.ts';
-import { LEFT_OUT_NAMES } from './left-out-names.ts';
+import { LEFT_OUT_NAMES, WEB_MOTION } from './left-out-names.ts';
 import { repoRoot } from '../lib/repo-root.ts';
 
 export type RestrictedRow = {
   id: string;
   files: string[];
   ignores?: string[];
-  paths?: { name: string; importNames?: string[]; message: string }[];
+  paths?: { name: string; importNames?: string[]; allowImportNames?: string[]; message: string }[];
   patterns?: { group?: string[]; regex?: string; message: string }[];
   globals?: { name: string; message: string }[];
 };
@@ -478,12 +478,20 @@ export const ROWS: readonly RestrictedRow[] = [
     // Everything the web build bundles. A namespace import or `export *` would hold these names too.
     id: 'web-left-out',
     files: ['apps/mobile/**', 'packages/cards/**', 'packages/shared/**', 'packages/rules/**'],
-    paths: Object.entries(LEFT_OUT_NAMES).map(([name, importNames]) => ({
-      name,
-      importNames: [...importNames],
-      message:
-        'The web build leaves this out (apps/mobile/web-build/left-out.cjs): import by name what it keeps.',
-    })),
+    paths: [
+      ...Object.entries(LEFT_OUT_NAMES).map(([name, importNames]) => ({
+        name,
+        importNames: [...importNames],
+        message:
+          'The web build leaves this out (apps/mobile/web-build/left-out.cjs): import by name what it keeps.',
+      })),
+      ...Object.entries(WEB_MOTION).map(([name, { values, types }]) => ({
+        name,
+        allowImportNames: [...values, ...types],
+        message:
+          'The web build has a motion of its own (apps/mobile/web-build/motion.tsx): import by name what it holds.',
+      })),
+    ],
   },
   {
     id: 'mobile-visual',

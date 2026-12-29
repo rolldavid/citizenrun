@@ -153,7 +153,8 @@ function wordsWithTheirCode({ types: t }) {
 module.exports = function (api) {
   const isWeb = api.caller((caller) => caller?.platform === 'web');
   return {
-    presets: ['babel-preset-expo'],
+    // A page has one thread, and its motion (web-build/motion.tsx) takes functions as they are.
+    presets: [['babel-preset-expo', { web: { worklets: false } }]],
     plugins: [splitNamedImports, ...(isWeb ? [wordsWithTheirCode] : [])],
   };
 };
