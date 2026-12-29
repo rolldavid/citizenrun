@@ -287,13 +287,10 @@ function calendarEventName(event: RunCalendarEvent, t: TFunction): string {
   }
 }
 
-/** What is said under a day: its closing time, that it is expected, or that the agency should be asked. */
+/** What is said under a day: its closing time, or that it is expected. */
 function calendarEventNote(event: RunCalendarEvent, t: TFunction): string | null {
   if (event.expected === true) {
     return t('run:calendar.expected');
-  }
-  if (event.report?.disputed === true) {
-    return t('run:calendar.reportDisputed');
   }
   // A time the source does not state is never shown.
   return event.kind === 'deadline' && event.closesTime !== null && event.timezone !== null
@@ -355,26 +352,19 @@ export function presentCalendarTexts(
   input: { events: readonly RunCalendarEvent[]; officeTitle: string; placeName: string },
   t: TFunction,
 ): RunCalendarTexts {
-  const caution = t('common:confirmBeforeFiling');
   const byKey: Record<string, { title: string; notes: string }> = {};
   for (const event of input.events) {
     const title = calendarEventTitle(event, input.officeTitle, input.placeName, t);
     const key = calendarEventKey(event);
     if (event.kind !== 'deadline') {
-      const unsure =
-        event.expected === true
-          ? `${t('calendar:expectedDay')}\n`
-          : event.report?.disputed === true
-            ? `${t('calendar:reportDisputed')}\n`
-            : '';
-      byKey[key] = { title, notes: `${unsure}${caution}` };
+      byKey[key] = { title, notes: event.expected === true ? t('calendar:expectedDay') : '' };
       continue;
     }
     const closing =
       event.closesTime !== null
         ? t('calendar:closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
         : t('calendar:closingTimeNotKnown');
-    byKey[key] = { title, notes: `${closing}\n${caution}` };
+    byKey[key] = { title, notes: closing };
   }
   return { ownCalendarName: t('common:device.calendar.ownCalendarName'), byKey };
 }

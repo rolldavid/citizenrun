@@ -12,7 +12,7 @@ export type RunCalendarEvent = {
   /** The election day was worked out and no source states it yet. */
   expected?: boolean;
   /** Of a `report` alone: its key and name, and whether the agency's calendar gives another day. */
-  report?: { key: string; name: string; disputed: boolean };
+  report?: { key: string; name: string };
 };
 
 /** The name of an event within its plan, the same while its date moves: its kind, or the report's key. */
@@ -90,12 +90,13 @@ export function calendarEventsOf(plan: RunPlan): RunCalendarEvent[] {
   for (const report of plan.financeReports) {
     // A plan kept from before reports had keys has none, and one with no key could be added twice.
     const key = sentOrNull<string>(report.key);
-    if (key !== null) {
+    // A due day the agency's own calendar gives differently is no entry.
+    if (key !== null && report.calendarAgrees !== false) {
       push('report', report.dueOn, {
         closesTime: null,
         timezone: null,
         sourceUrl: report.sourceUrl,
-        report: { key, name: report.name, disputed: report.calendarAgrees === false },
+        report: { key, name: report.name },
       });
     }
   }

@@ -245,7 +245,7 @@ describe('calendarEventsOf', () => {
       sourceUrl: `${SOURCE}/reports`,
       quote: null,
       calendarSourceUrl: null,
-      calendarAgrees: false,
+      calendarAgrees: null,
       checkedAt: CHECKED_AT,
       confidence: 'low',
     } satisfies RunPlan['financeReports'][number];
@@ -257,7 +257,7 @@ describe('calendarEventsOf', () => {
       closesTime: null,
       timezone: null,
       sourceUrl: `${SOURCE}/reports`,
-      report: { key: report.key, name: 'Pre-general report', disputed: true },
+      report: { key: report.key, name: 'Pre-general report' },
     });
     expect(events.map(calendarEventKey)).toEqual([
       'opens',
@@ -269,6 +269,9 @@ describe('calendarEventsOf', () => {
     // A plan kept on the device from before the key existed gives no report event.
     const { key: _key, ...old } = report;
     const kept = { ...BASE, financeReports: [old] } as unknown as RunPlan;
+    // A due day the agency's own calendar gives differently is no event.
+    const disputed = { ...report, calendarAgrees: false };
+    expect(calendarEventsOf({ ...BASE, financeReports: [disputed] })).toHaveLength(4);
     expect(calendarEventsOf(kept)).toHaveLength(4);
   });
 

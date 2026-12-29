@@ -303,14 +303,16 @@ export async function buildCalendarBody(
           now: input.now,
           ctx: input.ctx,
         });
-        reports = due.map(({ view, changedAt }) => ({
-          key: view.key,
-          name: view.name,
-          date: view.dueOn,
-          sourceUrl: view.sourceUrl,
-          disputed: view.calendarAgrees === false,
-          changedAt: changedAt ?? office.changedAt,
-        }));
+        // A due day the agency's own calendar gives differently is no entry.
+        reports = due
+          .filter(({ view }) => view.calendarAgrees !== false)
+          .map(({ view, changedAt }) => ({
+            key: view.key,
+            name: view.name,
+            date: view.dueOn,
+            sourceUrl: view.sourceUrl,
+            changedAt: changedAt ?? office.changedAt,
+          }));
       }
     }
     calendarDeclarations.push({

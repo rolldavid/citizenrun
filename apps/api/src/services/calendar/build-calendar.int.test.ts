@@ -680,15 +680,22 @@ describe("the declaration's own reports", () => {
       .update(financeReportDeadlines)
       .set({ retiredAt: new Date(NOW.getTime() + MINUTE_MS) })
       .where(eq(financeReportDeadlines.id, was.id));
-    await db
-      .insert(financeReportDeadlines)
-      .values(reportRow(state, level, '2099-10-25', { calendarAgrees: false }));
+    await db.insert(financeReportDeadlines).values(reportRow(state, level, '2099-10-25'));
     const body = await bodyOf([declaration]);
     expect(count(body, 'SUMMARY:Fixture pre-general report')).toBe(1);
     const moved = eventOf(body, declaration.id, kind);
     expect(moved).toContain('DTSTART;VALUE=DATE:20991025');
     expect(sequenceOf(moved)).toBe(sequenceOf(first) + 1);
-    expect(lineOf(moved, 'DESCRIPTION')).toContain("The agency's own calendar gives another day.");
+  });
+
+  it("one the agency's own calendar gives differently is no entry", async () => {
+    const { db } = testApp.deps;
+    const { declaration } = await nonpartisanDeclaration();
+    const { state, level } = await placeOf(declaration.officeId);
+    await db
+      .insert(financeReportDeadlines)
+      .values(reportRow(state, level, '2099-10-25', { calendarAgrees: false }));
+    expect(await bodyOf([declaration])).not.toContain('SUMMARY:Fixture pre-general report');
   });
 
   it('two due dates of one rule have two ids', async () => {

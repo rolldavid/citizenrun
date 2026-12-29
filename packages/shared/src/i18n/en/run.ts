@@ -171,7 +171,6 @@ export const run = {
     petition: 'Petitions due',
     election: 'Election day',
     report: '{{report}} due',
-    reportDisputed: 'Ask the agency to confirm this day.',
     expected: 'Expected date.',
     closesAt: 'Closes at {{time}}.',
     denied: 'Allow calendar access to add these dates.',
