@@ -1,7 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './ny.ts';
+import { parseNyContestMeta, resolveOffice } from './ny.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -907,5 +907,166 @@ describe('NY results contest map', () => {
         ),
       ).toBe(`ny-otsego-county-legislature-district-${String(d)}`);
     }
+  });
+
+  it('resolves NY town council wards, village boards of trustees, city councils/wards, and parses vote-for and unexpired metadata', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360027', kind: 'county', name: 'Dutchess County', parentKey: null },
+        {
+          key: 'census:362701',
+          kind: 'township',
+          name: 'Hyde Park town',
+          parentKey: 'census:360027',
+        },
+        {
+          key: 'census:362702',
+          kind: 'township',
+          name: 'Rhinebeck town',
+          parentKey: 'census:360027',
+        },
+        {
+          key: 'census:362703',
+          kind: 'city',
+          name: 'Poughkeepsie city',
+          parentKey: 'census:360027',
+        },
+        {
+          key: 'census:362704',
+          kind: 'city',
+          name: 'Red Hook village',
+          parentKey: 'census:360027',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ny-hyde-park-town-council-ward-1',
+          title: 'Hyde Park town Council, Ward 1',
+          jurisdictionKey: 'census:362701',
+          districtKey: 'ward:3637198:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-rhinebeck-town-council',
+          title: 'Rhinebeck town Council',
+          jurisdictionKey: 'census:362702',
+          districtKey: 'census:362702',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-rhinebeck-town-receiver-of-taxes',
+          title: 'Rhinebeck town Receiver of Taxes',
+          jurisdictionKey: 'census:362702',
+          districtKey: 'census:362702',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-poughkeepsie-city-council-ward-4',
+          title: 'Poughkeepsie city Council, Ward 4',
+          jurisdictionKey: 'census:362703',
+          districtKey: 'ward:3659641:ward-4',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-poughkeepsie-city-council-at-large',
+          title: 'Poughkeepsie city Councilmember at Large',
+          jurisdictionKey: 'census:362703',
+          districtKey: 'census:362703',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-red-hook-village-trustee',
+          title: 'Red Hook village Trustee',
+          jurisdictionKey: 'census:362704',
+          districtKey: 'census:362704',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('Town of Hyde Park Council Member Ward 1 (2 Year Term)', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-hyde-park-town-council-ward-1');
+    expect(
+      resolveOffice(
+        row('Member of Town Board - Town of Rhinebeck (Vote for 2) (4-Year Term)', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-rhinebeck-town-council');
+    expect(
+      resolveOffice(
+        row('Town of Rhinebeck Receiver of Taxes (Unexpired 2 Year Term)', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-rhinebeck-town-receiver-of-taxes');
+    expect(
+      resolveOffice(
+        row('City of Poughkeepsie Common Council Ward 4 (Rest of Term)', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-poughkeepsie-city-council-ward-4');
+    expect(
+      resolveOffice(
+        row('City of Poughkeepsie Councilmember at Large', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-poughkeepsie-city-council-at-large');
+    expect(
+      resolveOffice(
+        row('Board of Trustees - Village of Red Hook (Vote for 2)', {
+          jurisdiction_text: 'Dutchess County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-red-hook-village-trustee');
+
+    expect(
+      parseNyContestMeta('Town of Rhinebeck Council Member (Vote for 2) (Rest of Term)'),
+    ).toMatchObject({
+      voteFor: 2,
+      unexpired: true,
+      wardOrDistrict: null,
+    });
+    expect(
+      parseNyContestMeta('City of Mount Vernon City Council Ward 2 (2 Year Unexpired Term)'),
+    ).toMatchObject({
+      unexpired: true,
+      termYears: 2,
+      wardOrDistrict: 'Ward 2',
+    });
   });
 });
