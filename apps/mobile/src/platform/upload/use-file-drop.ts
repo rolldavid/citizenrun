@@ -74,45 +74,18 @@ export function useWindowFileDrop(
   }, [onDrop, remember]);
 
   useEffect(() => {
-    if (!enabled) {
-      return undefined;
-    }
+    if (!enabled && !guards) return undefined;
     let active = true;
 
-    function over(event: DragEvent): void {
-      event.preventDefault();
-      if (carriesFiles(event)) {
-        setDragging(true);
-      }
-    }
-
-    function leave(event: DragEvent): void {
-      // only when the pointer leaves the window
-      if (event.relatedTarget === null) {
-        setDragging(false);
-      }
-    }
-
-    function drop(event: DragEvent): void {
-      event.preventDefault();
-      setDragging(false);
-      take(Array.from(event.dataTransfer?.files ?? []));
-    }
-
-    function paste(event: ClipboardEvent): void {
-      const board = event.clipboardData;
-      const files = Array.from(board?.files ?? []);
-      // Words copied from a document often come with a picture of themselves: the words are meant.
-      if (files.length === 0 || board?.getData('text/plain') !== '') return;
-      event.preventDefault();
-      take(files);
-    }
-
-    function take(files: readonly File[]): void {
-      if (files.length === 0) {
-        return;
-      }
-      void classifyDrop(files, latest.current.remember).then(({ outcome, made }) => {
+    // A file is kept from the browser, which would leave the page to show it.
+    const keep = (event: DragEvent): boolean => {
+      const files = carriesFiles(event);
+      if (enabled || files) event.preventDefault();
+      return files;
+    };
+    const take = (files: FileList | undefined): void => {
+      if (!enabled || files === undefined || files.length === 0) return;
+      void classifyDrop(Array.from(files), latest.current.remember).then(({ outcome, made }) => {
         if (active) {
           latest.current.onDrop(outcome);
         } else {
@@ -120,39 +93,43 @@ export function useWindowFileDrop(
           revokeAll(made);
         }
       });
-    }
+    };
+    const over = (event: DragEvent): void => {
+      if (!keep(event)) return;
+      if (enabled) setDragging(true);
+      else if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'none';
+    };
+    const leave = (event: DragEvent): void => {
+      // only when the pointer leaves the window
+      if (event.relatedTarget === null) setDragging(false);
+    };
+    const drop = (event: DragEvent): void => {
+      keep(event);
+      setDragging(false);
+      take(event.dataTransfer?.files);
+    };
+    const paste = (event: ClipboardEvent): void => {
+      const board = event.clipboardData;
+      // Words copied from a document often come with a picture of themselves: the words are meant.
+      if (!board?.files.length || board.getData('text/plain') !== '') return;
+      event.preventDefault();
+      take(board.files);
+    };
 
-    window.addEventListener('dragenter', over);
-    window.addEventListener('dragover', over);
-    window.addEventListener('dragleave', leave);
-    window.addEventListener('drop', drop);
-    if (pastes) window.addEventListener('paste', paste);
+    const heard = Object.entries({
+      dragenter: over,
+      dragover: over,
+      dragleave: leave,
+      drop,
+      ...(enabled && pastes ? { paste } : {}),
+    }) as [string, EventListener][]; // each name has the event its listener takes
+    for (const [name, listener] of heard) window.addEventListener(name, listener);
     return () => {
       active = false;
-      window.removeEventListener('dragenter', over);
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('dragleave', leave);
-      window.removeEventListener('drop', drop);
-      window.removeEventListener('paste', paste);
+      for (const [name, listener] of heard) window.removeEventListener(name, listener);
       setDragging(false);
     };
-  }, [enabled, pastes]);
-
-  const refuses = guards && !enabled;
-  useEffect(() => {
-    if (!refuses) return undefined;
-    function refuse(event: DragEvent): void {
-      if (!carriesFiles(event)) return;
-      event.preventDefault();
-      if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'none';
-    }
-    window.addEventListener('dragover', refuse);
-    window.addEventListener('drop', refuse);
-    return () => {
-      window.removeEventListener('dragover', refuse);
-      window.removeEventListener('drop', refuse);
-    };
-  }, [refuses]);
+  }, [enabled, guards, pastes]);
 
   return { dragging };
 }
