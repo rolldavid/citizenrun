@@ -311,6 +311,9 @@ export type DirectoryField = Exclude<
   'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn' | 'savedAt'
 >;
 
+/** Whether a directory prints a body's whole board (`full`) or only newly elected, appointed, or noticed seats (`partial`). */
+export type DirectoryCoverage = 'full' | 'partial';
+
 /** What the sources register records for one directory. */
 export type DirectorySource = {
   readonly key: string;
@@ -322,6 +325,8 @@ export type DirectorySource = {
   readonly hosts: readonly string[];
   readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json' | 'xml';
   readonly cadence: 'weekly' | 'monthly' | 'on_publication';
+  /** Absent defaults to `'full'`; `'partial'` lists merge onto a chosen full board and never replace it. */
+  readonly coverage?: DirectoryCoverage;
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];
   /** Why the directory is read the way it is, in one or two sentences. */

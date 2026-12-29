@@ -23,6 +23,7 @@ export const NY_FIRE_DISTRICT_WINNERS_2026: DirectorySource = {
   hosts: ['www.townofguilderland.gov'],
   form: 'html',
   cadence: 'on_publication',
+  coverage: 'partial',
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-26' },
   fields: ['officeTitle', 'bodyName', 'holder', 'termStart', 'termEnd', 'termYears', 'selection'],
   notes:

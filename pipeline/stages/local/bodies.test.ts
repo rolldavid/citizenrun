@@ -26,12 +26,15 @@ import {
   linkProof,
   loadStateBodies,
   memberMatchesCertifiedWinner,
+  namedSeatLabel,
+  officeSeatLabel,
   pageChangedAfterTermStart,
   payKindOf,
   placeMember,
   readBodyPages,
   resolveBodyOffices,
   shouldHoldPostElectionPageMember,
+  stripUnitNameFromTitle,
   termRunsPastStart,
   winnerKeyForBody,
 } from './bodies.ts';
@@ -2236,5 +2239,140 @@ describe('post-election undated-page guard', () => {
     });
     expect(retiredOut.members).toEqual([]);
     expect(retiredOut.listed).toHaveLength(5);
+  });
+
+  it('strips the unit name before extracting seat labels without breaking divided boards', () => {
+    expect(
+      stripUnitNameFromTitle(
+        'Village Community Development District No. 11 Board of Supervisors',
+        'Village Community Development District No. 11',
+      ),
+    ).toBe('Board of Supervisors');
+
+    // Numbered CDD and special-district names no longer invent a false seat label (`District 11`).
+    const cdd11 = bodyOfficeOf(
+      {
+        slug: 'fl-village-cdd-11-board',
+        jurisdiction_key: 'census:999011',
+        office_type_id: 'special-district-other',
+        seats: 5,
+        title: 'Village Community Development District No. 11 Board of Supervisors',
+        district_key: 'special:fl:village-cdd-11',
+      },
+      'Village Community Development District No. 11',
+    );
+    expect(
+      officeSeatLabel(
+        'Village Community Development District No. 11 Board of Supervisors',
+        'special:fl:village-cdd-11',
+        'Village Community Development District No. 11',
+      ),
+    ).toBeNull();
+    expect(cdd11.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: null }, [cdd11], [cdd11])).toEqual({
+      slug: 'fl-village-cdd-11-board',
+      seat: null,
+    });
+    expect(placeMember({ role: 'member', seat: 'Seat 1' }, [cdd11], [cdd11])).toEqual({
+      slug: 'fl-village-cdd-11-board',
+      seat: 'Seat 1',
+    });
+
+    // Water supply, watershed, special road, and sanitary districts also strip cleanly.
+    for (const [unitName, title] of [
+      ['Cedar Creek Water Supply District No. 4', 'Cedar Creek Water Supply District No. 4 Board'],
+      ['Little River Watershed District 2', 'Little River Watershed District 2 Board of Managers'],
+      [
+        'Oak Ridge Special Road District No. 7',
+        'Oak Ridge Special Road District No. 7 Commissioners',
+      ],
+      [
+        'North Shore Sanitary District No. 3',
+        'North Shore Sanitary District No. 3 Board of Trustees',
+      ],
+    ] as const) {
+      expect(officeSeatLabel(title, 'all', unitName), unitName).toBeNull();
+      expect(officeSeatLabel(title, 'all'), `${unitName} (fallback)`).toBeNull();
+    }
+
+    // Trailing jurisdiction school-district name after a comma never becomes a named seat label.
+    const autauga = bodyOfficeOf(
+      {
+        slug: 'al-autauga-boe',
+        jurisdiction_key: 'census:999012',
+        office_type_id: 'school-board',
+        seats: 5,
+        title: 'County Board of Education, Autauga County School District',
+        district_key: 'tiger:unsd:0100001',
+      },
+      'Autauga County School District',
+    );
+    expect(
+      namedSeatLabel(
+        'County Board of Education, Autauga County School District',
+        'school-board',
+        'Autauga County School District',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel('County Board of Education, Autauga County School District', 'school-board'),
+    ).toBeNull();
+    expect(autauga.label).toBeNull();
+    expect(placeMember({ role: 'member', seat: null }, [autauga], [autauga])).toEqual({
+      slug: 'al-autauga-boe',
+      seat: null,
+    });
+
+    // Divided boards in Arizona and Washington whose unit names carry a number preserve their
+    // true district labels instead of taking the number in the unit name.
+    const azDivided = [1, 2, 3, 4, 5].map((n) =>
+      bodyOfficeOf(
+        {
+          slug: `az-maricopa-health-d${String(n)}`,
+          jurisdiction_key: 'census:999013',
+          office_type_id: 'hospital-district-board',
+          seats: 1,
+          title: `Maricopa County Special Health Care District No. 1 Board of Directors, District ${String(n)}`,
+          district_key: `parent_fallback:census:999013:district-${String(n)}`,
+        },
+        'Maricopa County Special Health Care District No. 1',
+      ),
+    );
+    expect(azDivided.map((o) => [o.label, o.jurisdictionDistrictLabel])).toEqual([
+      ['District 1', undefined],
+      ['District 2', undefined],
+      ['District 3', undefined],
+      ['District 4', undefined],
+      ['District 5', undefined],
+    ]);
+    expect(placeMember({ role: 'member', seat: 'District 3' }, azDivided, azDivided)).toEqual({
+      slug: 'az-maricopa-health-d3',
+      seat: 'District 3',
+    });
+
+    const waDivided = [1, 2, 3].map((n) =>
+      bodyOfficeOf(
+        {
+          slug: `wa-king-water-90-d${String(n)}`,
+          jurisdiction_key: 'census:999014',
+          office_type_id: 'water-district-board',
+          seats: 1,
+          title: `King County Water District No. 90 Board of Commissioners, Commissioner District ${String(n)}`,
+          district_key: `parent_fallback:census:999014:district-${String(n)}`,
+        },
+        'King County Water District No. 90',
+      ),
+    );
+    expect(waDivided.map((o) => [o.label, o.jurisdictionDistrictLabel])).toEqual([
+      ['District 1', undefined],
+      ['District 2', undefined],
+      ['District 3', undefined],
+    ]);
+    expect(
+      placeMember({ role: 'member', seat: 'Commissioner District 2' }, waDivided, waDivided),
+    ).toEqual({
+      slug: 'wa-king-water-90-d2',
+      seat: 'Commissioner District 2',
+    });
   });
 });

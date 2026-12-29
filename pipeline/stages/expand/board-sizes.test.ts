@@ -3442,4 +3442,124 @@ describe('verified board sizes', () => {
     expect(ne.removals.get('census:186394|mayor')?.reason).toBe('chosen_by_the_board');
     expect(ne.sizes.get('census:169656|city-council')?.seats).toBe(8); // Norfolk
   });
+
+  it('loads 152 verified Texas county constable sizes (590 places) and graduates only constable offices', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const txConstables = file.sizes.filter(
+      (r) =>
+        r.state === 'TX' &&
+        r.office_type_id === 'county-row-other' &&
+        r.template_key === 'constable',
+    );
+    expect(txConstables).toHaveLength(152);
+    expect(txConstables.reduce((sum, r) => sum + r.seats, 0)).toBe(590);
+
+    // Spot-check key counties including skipped-number counties and Chambers (keeps 5).
+    const seatsByUnit = new Map(txConstables.map((r) => [r.unit_key, r.seats]));
+    expect(seatsByUnit.get('census:175861')).toBe(5); // Chambers (Precincts 1, 2, 4, 5, 6)
+    expect(seatsByUnit.get('census:194949')).toBe(5); // Matagorda (Precincts 1, 2, 3, 4, 6)
+    expect(seatsByUnit.get('census:175873')).toBe(1); // Delta (Precinct 5 only)
+    expect(seatsByUnit.get('census:175884')).toBe(4); // Galveston (Precincts 1-4)
+    expect(seatsByUnit.get('census:175897')).toBe(2); // Hopkins (Precincts 1-2)
+    expect(seatsByUnit.get('census:135052')).toBe(6); // Jefferson (Precincts 1, 2, 4, 6, 7, 8)
+    // Abolished and held counties are absent.
+    expect(seatsByUnit.has('census:209533')).toBe(false); // Franklin (held)
+
+    // Existing TX constable reader parses skipped-number precinct labels into `Precinct N`.
+    for (const [agency, expectedCounty, expectedSeat] of [
+      ['MATAGORDA CO CONST PCT 6', 'Matagorda County', 'Precinct 6'],
+      ['DELTA CO CONST PCT 5', 'Delta County', 'Precinct 5'],
+      ['CHAMBERS CO CONST PCT 4', 'Chambers County', 'Precinct 4'],
+      ['JEFFERSON CO CONST PCT 8', 'Jefferson County', 'Precinct 8'],
+    ] as const) {
+      expect(parseTxConstableAgency(agency)).toEqual({
+        county: expectedCounty,
+        seat: expectedSeat,
+      });
+    }
+
+    // Applying Texas sizes graduates `constable` without touching `district-clerk` or `county-surveyor`.
+    const txData = verifiedBoardSizesForState(file, 'TX');
+    const out = applyVerifiedBoardSizes({
+      data: txData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'tx-matagorda-constable',
+          slug: 'tx-matagorda-constable',
+          jurisdiction_key: 'census:194949',
+          district_key: 'tiger:county:48321',
+          office_type_id: 'county-row-other',
+          title: 'Matagorda County Constable',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'tx-matagorda-district-clerk',
+          slug: 'tx-matagorda-district-clerk',
+          jurisdiction_key: 'census:194949',
+          district_key: 'tiger:county:48321',
+          office_type_id: 'county-row-other',
+          title: 'Matagorda County District Clerk',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'tx-franklin-constable',
+          slug: 'tx-franklin-constable',
+          jurisdiction_key: 'census:209533',
+          district_key: 'tiger:county:48159',
+          office_type_id: 'county-row-other',
+          title: 'Franklin County Constable',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'tx-matagorda-constable',
+          template_key: 'constable',
+          jurisdiction_key: 'census:194949',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48321',
+          county_geoid: '48321',
+          office_type_id: 'county-row-other',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'tx-matagorda-district-clerk',
+          template_key: 'district-clerk',
+          jurisdiction_key: 'census:194949',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48321',
+          county_geoid: '48321',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'tx-franklin-constable',
+          template_key: 'constable',
+          jurisdiction_key: 'census:209533',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48159',
+          county_geoid: '48159',
+          office_type_id: 'county-row-other',
+          seats: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.seat_count_known])).toEqual([
+      ['tx-matagorda-constable', 5, 5, undefined],
+      ['tx-matagorda-district-clerk', 1, 1, undefined],
+      ['tx-franklin-constable', 1, null, false],
+    ]);
+  });
 });

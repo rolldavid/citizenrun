@@ -647,7 +647,11 @@ import {
   SC_SPD_DIRECTORY,
 } from '../sources/state-local-rosters/registries.ts';
 import { holderName } from '../sources/state-local-rosters/types.ts';
-import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
+import type {
+  DirectoryCoverage,
+  DirectoryRead,
+  DirectoryRow,
+} from '../sources/state-local-rosters/types.ts';
 import {
   TN_COMPTROLLER,
   TN_SHERIFFS,
@@ -2410,6 +2414,8 @@ export type RosterHolding = {
   readonly coChair?: true;
   /** Source directory key when `kind === 'directory'`. */
   readonly directory?: string;
+  /** Whether this holding comes from a full board list or a partial subset (e.g. newly elected winners). */
+  readonly coverage?: DirectoryCoverage;
   readonly rosterParty?: string;
   readonly kind: RosterKind;
   readonly officeKey: string;
@@ -6449,6 +6455,39 @@ export function reconcileWaRaceListAndDisclosureHoldings<
     disclosureWins,
     needsSiteCheck,
   };
+/**
+ * Directories whose rows name only newly elected winners, appointees, vacancy notices, or
+ * partial subsets of a board rather than a whole governing body. Partial lists never enter
+ * full-list competition; after a full list is chosen, they confirm matching names or fill
+ * labeled, ended-term, or open seats without evicting sitting members whose seat was not up.
+ */
+export const PARTIAL_DIRECTORIES: ReadonlySet<string> = new Set([
+  'az-maricopa-newly-elected-boards',
+  'ny-fire-district-winners-2026',
+  'vt-sos-town-meetings',
+  'ca-ceda-2024-winners',
+  'ca-cfmr009-unopposed',
+  'mn-town-results',
+  'mn-paper-town-notices',
+  'sd-vacancy-notices',
+  'in-audit-officials',
+  'fl-dos-elected',
+  'vt-sos-nov-2026-winners',
+  'sc-ec-winners',
+  CO_NOTICE_SOURCE,
+  'fl-special-district-notices',
+  'fl-dos-election-notices',
+  AR_COUNTY_UNOPPOSED_NOTICES.key,
+  'va-election-winners',
+  'ny-boe-uncontested',
+  'nj-fire-district-results',
+  'nv-douglas-unopposed-2026',
+  'pa-county-constable-results-2021',
+]);
+
+/** Returns whether a directory reports a full board or only a partial subset of seats. */
+export function directoryCoverageOf(directory: string | undefined): DirectoryCoverage {
+  return directory !== undefined && PARTIAL_DIRECTORIES.has(directory) ? 'partial' : 'full';
 }
 
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
@@ -6591,10 +6630,20 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       list.members.set(member.nameKey, member);
     }
   };
+  const fullRowFreshness = new Map<string, string>();
+  const noteFullRowFreshness = (sourceKey: string, freshness: string | null): void => {
+    if (freshness === null) return;
+    const prev = fullRowFreshness.get(sourceKey);
+    if (prev === undefined || freshness > prev) fullRowFreshness.set(sourceKey, freshness);
+  };
   for (const row of input.officeholders) {
     if (row.until !== null) continue;
     const nk = keyOf(row.person_key);
     if (nk === null) continue;
+    noteFullRowFreshness(
+      row.source_key,
+      fullDate(row.field_meta['person']?.checked_at.slice(0, 10)),
+    );
     recordListMember(
       row.office_key,
       listKeyOfPrior(row),
@@ -6698,7 +6747,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
           (holding.termEnd === null || holding.termEnd > heldEndedOn) &&
           holding.proof.checked_at.slice(0, 10) > heldEndedOn) ||
-          (holding.termEnd !== null && holding.termEnd > heldEndedOn))
+          (holding.termEnd !== null && holding.termEnd > heldEndedOn) ||
+          (holding.since !== null && holding.since > heldEndedOn))
       ) {
         const restMeta = { ...next.field_meta };
         delete restMeta['term_ended_on'];
@@ -6854,10 +6904,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   }
   /**
    * Directories whose rows lag behind current-year rosters or certified results (such as annual
-   * surety bond filings, prior-year audit schedules, Texas TCEQ/county tax lists, or partial
-   * election-winner/vacancy lists that name only a subset of seats): they corroborate matching
-   * sitting holders and fill otherwise empty seats, yield once higher-priority lists fill all
-   * seats of the office, and never evict sitting members through whole-board list competition.
+   * surety bond filings or Texas TCEQ/county tax lists): they corroborate matching sitting holders
+   * and fill otherwise empty seats, yielding once higher-priority lists fill all seats.
    */
   const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
     'in-gateway-bonds',
@@ -6884,12 +6932,23 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
   ]);
+  const isPartialHolding = (holding: RosterHolding): boolean => {
+    const partial =
+      holding.coverage !== undefined
+        ? holding.coverage === 'partial'
+        : holding.kind === 'directory' && directoryCoverageOf(holding.directory) === 'partial';
+    if (!partial) return false;
+    const officeSeats = input.seats.get(holding.officeKey) ?? 1;
+    return officeSeats >= 2 || input.placeholderBodies?.has(holding.officeKey) === true;
+  };
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
     holding.directory !== undefined &&
     (FALLBACK_ONLY_DIRECTORIES.has(holding.directory) ||
       isCivicPatchVerifiedDirectory(holding.directory));
-  for (const row of regularHoldings) {
+  const fullHoldings = regularHoldings.filter((h) => !isPartialHolding(h));
+  const partialHoldings = regularHoldings.filter((h) => isPartialHolding(h));
+  for (const row of fullHoldings) {
     if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
@@ -6919,7 +6978,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     (input.placeholderBodies !== undefined && input.placeholderBodies.size > 0) ||
     (input.partyPrecinctOffices !== undefined && input.partyPrecinctOffices.size > 0);
   if (hasDirectoryPlaceholderTargets) {
-    for (const found of regularHoldings) {
+    for (const found of fullHoldings) {
       if (found.kind !== 'directory' && found.kind !== 'special_district') continue;
       const eligibleTarget =
         input.placeholderBodies?.has(found.officeKey) === true ||
@@ -6969,13 +7028,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     minutesAttendanceCandidatesByOffice.set(h.officeKey, set);
   }
   const orderedHoldings = [
-    ...regularHoldings.filter((h) => !h.carried && !isFallbackHolding(h)),
-    ...regularHoldings.filter((h) => h.carried && !isFallbackHolding(h)),
-    ...regularHoldings.filter(
+    ...fullHoldings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...fullHoldings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...fullHoldings.filter(
       (h) => isFallbackHolding(h) && !isBondFallback(h) && !isMinutesAttendanceFallback(h),
     ),
-    ...regularHoldings.filter((h) => isBondFallback(h)),
-    ...regularHoldings.filter((h) => isMinutesAttendanceFallback(h)),
+    ...fullHoldings.filter((h) => isBondFallback(h)),
+    ...fullHoldings.filter((h) => isMinutesAttendanceFallback(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -7054,6 +7113,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
         if (!isFallbackHolding(holding)) {
+          noteFullRowFreshness(
+            row.source_key,
+            fullDate(holding.listedOn) ??
+              fullDate(holding.firstSeenOn) ??
+              fullDate(holding.proof.checked_at.slice(0, 10)),
+          );
           recordListMember(holding.officeKey, listKey, listAuthority, {
             sourceKey: row.source_key,
             nameKey: key,
@@ -7191,6 +7256,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
     if (!isFallbackHolding(holding)) {
+      noteFullRowFreshness(
+        sourceKey,
+        fullDate(holding.listedOn) ??
+          fullDate(holding.firstSeenOn) ??
+          fullDate(holding.proof.checked_at.slice(0, 10)),
+      );
       recordListMember(holding.officeKey, listKey, listAuthority, {
         sourceKey,
         nameKey: key,
@@ -8285,6 +8356,431 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
   }
+  // Merge partial lists (e.g., election winners, appointees, vacancy notices) AFTER the full-list
+  // choice above:
+  // 1. Partial lists never entered whole-board competition (`compareLists`).
+  // 2. Confirm matching sitting members first.
+  // 3. When a full list is newer than the partial member's first day of term and lacks that
+  //    member (and prints no expired pre-term seat), hold the partial member so someone who left
+  //    does not return.
+  // 4. Otherwise place into a seat with the same label, an ended-term seat, or an open seat,
+  //    removing nobody except the member whose seat was up, never exceeding seat count, and never
+  //    combining two partial winner-only lists into a full board when no full list exists.
+  if (partialHoldings.length > 0) {
+    const insertPartialRow = (holding: RosterHolding, key: string): string => {
+      const keyJoin = keyJoinFor(holding.officeKey, key);
+      const primaryMatches =
+        holding.sharedPersonOfficeKey !== undefined &&
+        holding.sharedPersonOfficeKey !== holding.officeKey
+          ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
+          : [];
+      const defaultPersonKey =
+        primaryMatches[0]?.person_key ??
+        rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key);
+      const useJoinedOldKey =
+        primaryMatches.length === 0 &&
+        keyJoin !== undefined &&
+        !people.has(defaultPersonKey) &&
+        (people.has(keyJoin.oldPersonKey) ||
+          previousPeopleByKey.has(keyJoin.oldPersonKey) ||
+          input.registeredPersonKeys?.has(keyJoin.oldPersonKey) === true);
+      const personKey = useJoinedOldKey ? keyJoin.oldPersonKey : defaultPersonKey;
+      if (useJoinedOldKey) bump('roster_person_key_joined');
+      if (!people.has(personKey)) {
+        const preservedSlug = useJoinedOldKey
+          ? previousPeopleByKey.get(personKey)?.slug
+          : undefined;
+        people.set(
+          personKey,
+          BPersonSchema.parse({
+            source_key: personKey,
+            slug: preservedSlug ?? personSlug(holding.name, personKey),
+            name: holding.name,
+            first_name: holding.first,
+            middle_name: holding.middle,
+            last_name: holding.last,
+            suffix: holding.suffix,
+            party: holding.rosterParty ?? null,
+            ...(holding.rosterParty ? { field_meta: { party: holding.proof } } : {}),
+            photo: null,
+            website: holding.website,
+            roster_only: false,
+            origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
+          }),
+        );
+      }
+      const safeSince = fullDate(holding.since);
+      const safeTermEnd = fullDate(holding.termEnd);
+      const safeTermEndedOn = fullDate(holding.termEndedOn);
+      const meta: Record<string, FieldMetaRow> = { person: holding.proof };
+      if (safeSince !== null && holding.sinceProof !== null) meta['since'] = holding.sinceProof;
+      if (safeTermEnd !== null && holding.termEndProof !== null) {
+        meta['term_end'] = holding.termEndProof;
+      }
+      const termEndedProof = holding.termEndedProof ?? null;
+      if (
+        safeTermEndedOn !== null &&
+        termEndedProof !== null &&
+        termEndedProof.source_url !== null
+      ) {
+        meta['term_ended_on'] = termEndedProof;
+      }
+      const sourceKey = `${holding.officeKey}|${personKey}|${safeSince ?? ''}`;
+      rows.set(
+        sourceKey,
+        BOfficeholderSchema.parse({
+          source_key: sourceKey,
+          office_key: holding.officeKey,
+          person_key: personKey,
+          seat_label: holding.seatLabel,
+          since: safeSince,
+          until: null,
+          term_end: safeTermEnd,
+          ...(meta['term_ended_on'] !== undefined && safeTermEndedOn !== null
+            ? { term_ended_on: safeTermEndedOn }
+            : {}),
+          seat_up_next: holding.seatUpNext ?? null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: meta,
+        }),
+      );
+      index(holding.officeKey, sourceKey);
+      if (
+        !holding.carried &&
+        holding.proof.source_url?.startsWith('https://') &&
+        holding.proof.checked_at
+      ) {
+        attempts.push({
+          office: holding.officeKey,
+          method: ATTEMPT_METHOD[holding.kind],
+          checked: holding.proof.checked_at,
+          digest: evidenceDigest(
+            holding.officeKey,
+            personKey,
+            holding.proof.source_url,
+            holding.proof.checked_at,
+          ),
+          rejected: false,
+        });
+      }
+      bump('roster_new');
+      return sourceKey;
+    };
+
+    const recordPartialHeld = (
+      holding: RosterHolding,
+      key: string,
+      counter: 'roster_partial_held' | 'roster_partial_stale_held',
+    ): void => {
+      bump(counter);
+      if (
+        !holding.carried &&
+        holding.proof.source_url?.startsWith('https://') &&
+        holding.proof.checked_at
+      ) {
+        attempts.push({
+          office: holding.officeKey,
+          method: ATTEMPT_METHOD[holding.kind],
+          checked: holding.proof.checked_at,
+          digest: evidenceDigest(
+            holding.officeKey,
+            rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key),
+            holding.proof.source_url,
+            holding.proof.checked_at,
+          ),
+          rejected: true,
+        });
+      }
+    };
+
+    const partialByOffice = new Map<string, RosterHolding[]>();
+    for (const found of partialHoldings) {
+      const bucket = partialByOffice.get(found.officeKey) ?? [];
+      bucket.push(found);
+      partialByOffice.set(found.officeKey, bucket);
+    }
+
+    for (const [officeKey, officePartials] of partialByOffice) {
+      const officeSeats = input.seats.get(officeKey) ?? 1;
+      const isPlaceholderOffice =
+        input.placeholderBodies?.has(officeKey) === true && officeSeats === 1;
+      const placeholderCap =
+        input.placeholderMaxSeats?.get(officeKey) ?? PLACEHOLDER_BODY_MAX_SEATS;
+      const labeledVacancies = labeledVacanciesByOffice.get(officeKey);
+      const unlabeledVacancies = unlabeledVacanciesByOffice.get(officeKey) ?? 0;
+      const maxNamedSeats = isPlaceholderOffice
+        ? placeholderCap
+        : Math.max(0, officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies);
+
+      const initialFullRows = currentOn(officeKey);
+      const initialFullKeys = new Set(initialFullRows.map((row) => row.source_key));
+      const hasFullList = initialFullRows.length > 0;
+      let fullListFreshnessDate: string | null = null;
+      for (const row of initialFullRows) {
+        const d =
+          fullRowFreshness.get(row.source_key) ??
+          fullDate(row.field_meta['person']?.checked_at.slice(0, 10));
+        if (d !== null && (fullListFreshnessDate === null || d > fullListFreshnessDate)) {
+          fullListFreshnessDate = d;
+        }
+      }
+
+      const cleanedEntries: { readonly holding: RosterHolding; readonly key: string }[] = [];
+      for (const found of officePartials) {
+        const holding = withoutContactData(found);
+        if (holding === null) {
+          bump('roster_personal');
+          continue;
+        }
+        if (holding !== found) bump('roster_contact_trimmed');
+        const key = holderNameKey(holding.first, holding.last, holding.name);
+        if (key === null) continue;
+        cleanedEntries.push({ holding, key });
+      }
+
+      // First pass: confirm any sitting member already on the board.
+      const unmatchedRaw: { readonly holding: RosterHolding; readonly key: string }[] = [];
+      for (const entry of cleanedEntries) {
+        const keyJoin = keyJoinFor(officeKey, entry.key);
+        const same = currentOn(officeKey).filter(
+          (row) =>
+            keyOf(row.person_key) === entry.key ||
+            (keyJoin !== undefined && row.person_key === keyJoin.oldPersonKey),
+        );
+        if (same.length > 0) {
+          for (const row of same) {
+            confirm(row.source_key, entry.holding.proof.source_url ?? '', entry.holding);
+          }
+          bump('roster_confirmed');
+          continue;
+        }
+        unmatchedRaw.push(entry);
+      }
+      if (unmatchedRaw.length === 0) continue;
+
+      // When no full list exists on the office, never combine two partial winner-only lists into
+      // a full board together: choose at most the single best partial list to place new names,
+      // letting matching names from other partial lists confirm already-seated members.
+      let candidates = unmatchedRaw;
+      if (!hasFullList) {
+        const byPartialList = new Map<
+          string,
+          {
+            readonly listKey: string;
+            maxDate: string;
+            authority: number;
+            readonly members: Set<string>;
+            readonly entries: { readonly holding: RosterHolding; readonly key: string }[];
+          }
+        >();
+        for (const entry of unmatchedRaw) {
+          const lk = listKeyOfHolding(entry.holding);
+          const date =
+            fullDate(entry.holding.since) ??
+            fullDate(entry.holding.listedOn) ??
+            entry.holding.proof.checked_at;
+          const auth = authorityOfKind(entry.holding.kind);
+          let bucket = byPartialList.get(lk);
+          if (bucket === undefined) {
+            bucket = {
+              listKey: lk,
+              maxDate: date,
+              authority: auth,
+              members: new Set(),
+              entries: [],
+            };
+            byPartialList.set(lk, bucket);
+          } else {
+            if (date > bucket.maxDate) bucket.maxDate = date;
+            if (auth > bucket.authority) bucket.authority = auth;
+          }
+          bucket.members.add(entry.key);
+          bucket.entries.push(entry);
+        }
+        if (byPartialList.size >= 2) {
+          const listOrder = [...byPartialList.values()]
+            .filter((list) => list.members.size <= maxNamedSeats)
+            .sort(
+              (a, b) =>
+                b.maxDate.localeCompare(a.maxDate) ||
+                b.authority - a.authority ||
+                b.members.size - a.members.size,
+            );
+          const top = listOrder[0];
+          const second = listOrder[1];
+          const clearWinner =
+            top !== undefined &&
+            (second === undefined ||
+              top.maxDate !== second.maxDate ||
+              top.authority !== second.authority ||
+              top.members.size !== second.members.size)
+              ? top
+              : null;
+          if (clearWinner === null) {
+            for (const entry of unmatchedRaw) {
+              recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+            }
+            continue;
+          }
+          candidates = clearWinner.entries;
+          const winningKeys = clearWinner.members;
+          for (const [lk, bucket] of byPartialList) {
+            if (lk === clearWinner.listKey) continue;
+            for (const entry of bucket.entries) {
+              if (!winningKeys.has(entry.key)) {
+                recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+              }
+            }
+          }
+        }
+      }
+
+      // Deduplicate unmatched partial entries by normalized person name (newest first).
+      const partialRankDate = (h: RosterHolding): string =>
+        fullDate(h.since) ?? fullDate(h.listedOn) ?? h.proof.checked_at;
+      const dedupByPerson = new Map<
+        string,
+        { readonly holding: RosterHolding; readonly key: string }
+      >();
+      for (const entry of [...candidates].sort((a, b) =>
+        partialRankDate(b.holding).localeCompare(partialRankDate(a.holding)),
+      )) {
+        if (!dedupByPerson.has(entry.key)) dedupByPerson.set(entry.key, entry);
+      }
+
+      // Rule 4: when a full list is newer than the first day of the partial member's term and
+      // omits that member (with no expired pre-term seat left on the full list), the partial name
+      // waits so a past winner who later left does not return.
+      const eligible: { readonly holding: RosterHolding; readonly key: string }[] = [];
+      for (const entry of dedupByPerson.values()) {
+        const partialTermStart = fullDate(entry.holding.since) ?? fullDate(entry.holding.listedOn);
+        if (
+          hasFullList &&
+          partialTermStart !== null &&
+          fullListFreshnessDate !== null &&
+          fullListFreshnessDate > partialTermStart
+        ) {
+          const targetSeat = normSeat(entry.holding.seatLabel);
+          const relevantFullRows =
+            targetSeat !== null
+              ? initialFullRows.filter((row) => normSeat(row.seat_label) === targetSeat)
+              : initialFullRows;
+          const hasExpiredPreTermRow = relevantFullRows.some(
+            (row) =>
+              (row.term_ended_on !== undefined &&
+                row.term_ended_on !== null &&
+                row.term_ended_on < partialTermStart) ||
+              (row.term_end !== null && row.term_end < partialTermStart),
+          );
+          if (!hasExpiredPreTermRow) {
+            recordPartialHeld(entry.holding, entry.key, 'roster_partial_stale_held');
+            continue;
+          }
+        }
+        eligible.push(entry);
+      }
+      if (eligible.length === 0) continue;
+
+      // Step E: replace a sitting full-list member carrying the exact same seat label.
+      const seatCounts = new Map<string, number>();
+      for (const entry of eligible) {
+        const seat = normSeat(entry.holding.seatLabel);
+        if (seat !== null) seatCounts.set(seat, (seatCounts.get(seat) ?? 0) + 1);
+      }
+      const remaining: { readonly holding: RosterHolding; readonly key: string }[] = [];
+      for (const entry of eligible) {
+        const targetSeat = normSeat(entry.holding.seatLabel);
+        if (targetSeat === null) {
+          remaining.push(entry);
+          continue;
+        }
+        if (labeledVacancies?.has(targetSeat) === true || (seatCounts.get(targetSeat) ?? 0) > 1) {
+          recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+          continue;
+        }
+        const matchingRows = currentOn(officeKey).filter(
+          (row) => initialFullKeys.has(row.source_key) && normSeat(row.seat_label) === targetSeat,
+        );
+        if (matchingRows.length === 0) {
+          remaining.push(entry);
+          continue;
+        }
+        if (matchingRows.length > 1) {
+          recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+          continue;
+        }
+        const [target] = matchingRows;
+        if (target === undefined) continue;
+        const partialTermStart = fullDate(entry.holding.since) ?? fullDate(entry.holding.listedOn);
+        const canReplaceSeat =
+          (target.since === null || partialTermStart === null || target.since < partialTermStart) &&
+          (partialTermStart !== null ||
+            (target.term_ended_on ?? null) !== null ||
+            target.seat_up_next === true ||
+            fullListFreshnessDate === null ||
+            fullListFreshnessDate <= entry.holding.proof.checked_at.slice(0, 10));
+        if (!canReplaceSeat) {
+          recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+          continue;
+        }
+        rows.delete(target.source_key);
+        current.get(officeKey)?.delete(target.source_key);
+        insertPartialRow(entry.holding, entry.key);
+        bump('roster_partial_replaced');
+      }
+
+      if (remaining.length === 0) continue;
+
+      // Step F: fill open seats or unambiguously replace ended-term seats without evicting
+      // sitting members whose seat was not up and without ever exceeding seat count.
+      const liveRows = currentOn(officeKey);
+      const openSeats =
+        isPlaceholderOffice && hasFullList ? 0 : Math.max(0, maxNamedSeats - liveRows.length);
+      let earliestPartialTermStart: string | null = null;
+      for (const entry of remaining) {
+        const d = fullDate(entry.holding.since) ?? fullDate(entry.holding.listedOn);
+        if (d !== null && (earliestPartialTermStart === null || d < earliestPartialTermStart)) {
+          earliestPartialTermStart = d;
+        }
+      }
+      const endedRows = liveRows.filter(
+        (row) =>
+          initialFullKeys.has(row.source_key) &&
+          ((row.term_ended_on ?? null) !== null ||
+            row.seat_up_next === true ||
+            (earliestPartialTermStart !== null &&
+              row.term_end !== null &&
+              row.term_end < earliestPartialTermStart)),
+      );
+
+      if (remaining.length <= openSeats) {
+        for (const entry of remaining) {
+          insertPartialRow(entry.holding, entry.key);
+        }
+      } else if (
+        endedRows.length > 0 &&
+        remaining.length <= openSeats + endedRows.length &&
+        remaining.length - openSeats === endedRows.length
+      ) {
+        for (const ended of endedRows) {
+          rows.delete(ended.source_key);
+          current.get(officeKey)?.delete(ended.source_key);
+          bump('roster_partial_replaced');
+        }
+        for (const entry of remaining) {
+          insertPartialRow(entry.holding, entry.key);
+        }
+      } else {
+        for (const entry of remaining) {
+          recordPartialHeld(entry.holding, entry.key, 'roster_partial_held');
+        }
+      }
+    }
+  }
 
   // Results-derived holders confirm a holder of the same name on the office; they never place one.
   for (const derived of input.derived) {
@@ -8814,14 +9310,18 @@ async function runRosters(
   for (const u of units)
     if (u.kind === 'school_district')
       schoolUnits.set(u.source_key, schoolUnits.has(u.source_key) ? undefined : u);
+  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const row = titles.get(ref.slug);
     const title = row?.title ?? null;
+    const unitName = unitNameByKey.get(ref.jurisdiction_key);
     const districtBoard = !duplicateKeys.has(ref.slug)
       ? metropolitanDistrict(state, ref, row)
       : undefined;
     const rawLabel = seatLabelOf(title) ?? officeLabel(title, ref.district_key);
-    const seatLabel = officeSeatLabel(title, ref.district_key);
+    const seatLabel = officeSeatLabel(title, ref.district_key, unitName);
+    const named = namedSeatLabel(title, ref.office_type_id, unitName);
+    const effective = seatLabel ?? named;
     return {
       ...(districtBoard ? { districtBoard } : {}),
       ...(!duplicateKeys.has(ref.slug) &&
@@ -8832,15 +9332,14 @@ async function runRosters(
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
       seats: ref.seats,
-      label: seatLabel ?? rawLabel ?? namedSeatLabel(title, ref.office_type_id),
-      ...(rawLabel !== null && seatLabel === null
+      label: effective ?? rawLabel,
+      ...(rawLabel !== null && effective === null
         ? { jurisdictionDistrictLabel: true as const }
         : {}),
       ...(title !== null && title !== '' ? { title } : {}),
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
-  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
   const placeholderPartyBodies = new Set<string>();
