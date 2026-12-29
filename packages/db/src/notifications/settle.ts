@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { emitEvent } from '../realtime.ts';
-import { groupInvitedKey, newChatKey, roomReplyGroup } from './storage.ts';
+import { newChatKey, roomReplyGroup } from './storage.ts';
 
 // Reading a chat reads the rows of Activity about it, never the other way round. Each of these marks
 // what is still unread, and tells the person's open apps only when there was something.
@@ -46,5 +46,9 @@ export async function settleInvitation(
   db: Db | Tx,
   input: { userId: string; invitationId: string },
 ): Promise<void> {
-  await settle(db, input.userId, sql`dedupe_key = ${groupInvitedKey(input.invitationId)}`);
+  await settle(
+    db,
+    input.userId,
+    sql`type = 'group_invited' and target ->> 'id' = ${input.invitationId}::text`,
+  );
 }

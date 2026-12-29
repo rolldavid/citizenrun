@@ -1009,11 +1009,6 @@ export function newChatKey(conversationId: string): string {
   return `new_chat:${conversationId}`;
 }
 
-/** The dedupe key of the row of an invitation. */
-export function groupInvitedKey(invitationId: string): string {
-  return `group_invited:${invitationId}`;
-}
-
 /** The group of the answers to a person in one room. */
 export function roomReplyGroup(roomId: string): string {
   return `room_reply:${roomId}`;
@@ -1035,22 +1030,25 @@ export function newChatRow(input: {
   };
 }
 
+/** The row of an invitation: one a UTC day for all that one person invites the recipient to. */
 export function groupInvitedRow(input: {
   invitationId: string;
   roomId: string;
   inviterId: string;
+  day: string;
 }): NotificationRowInput {
   const target = GroupInvitedTargetSchema.parse({
     type: 'invitation',
     id: input.invitationId,
     room_id: input.roomId,
   });
+  const inviterId = Id.parse(input.inviterId);
   return {
     type: 'group_invited',
-    actorId: Id.parse(input.inviterId),
+    actorId: inviterId,
     target,
     groupKey: null,
-    dedupeKey: groupInvitedKey(target.id),
+    dedupeKey: `group_invited:${inviterId}:${IsoDate.parse(input.day)}`,
     pinned: false,
   };
 }

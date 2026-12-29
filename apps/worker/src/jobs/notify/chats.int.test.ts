@@ -40,6 +40,7 @@ import { notifyPush } from './push.ts';
 
 // Before today: a push of several rows reads those from its last 24 hours on, and rows take the real time.
 const DAY = '2026-03-02T18:00:00.000Z';
+const NEXT_DAY = '2026-03-03T18:00:00.000Z';
 // 21:30 in Chicago, where the devices are; the quiet hours end at 14:00Z.
 const NIGHT = '2026-03-02T03:30:00.000Z';
 const MIN = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
@@ -154,10 +155,44 @@ describe('J-notify.event group_invited', () => {
     const { me, from, id, event } = await scene();
     await run(event);
     await run(event);
-    expect(await rows()).toEqual([stored(me.id, groupInvitedRow({ ...from, invitationId: id }))]);
+    expect(await rows()).toEqual([
+      stored(me.id, groupInvitedRow({ ...from, invitationId: id, day: DAY.slice(0, 10) })),
+    ]);
     expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
       expect.objectContaining({ kind: 'notification' }),
     ]);
+  });
+
+  it('tells once a day of the invitations of one person, whatever the group is and is called', async () => {
+    const { me, owner, from, id, event } = await scene();
+    await run(event);
+    for (const name of ['Fixture Walkers', 'Fixture Readers']) {
+      await db().execute(sql`update room_invitations set status = 'revoked', decided_at = now()`);
+      await db().execute(sql`update rooms set name = ${name} where id = ${from.roomId}::uuid`);
+      const again = await insertRoomInvitation(db(), { ...from, inviteeId: me.id });
+      await run({ event: 'group_invited', invitationId: again.id });
+    }
+    const second = await insertGroup(db());
+    await insertRoomMember(db(), second.id, owner.id, { role: 'owner', entry: 'created' });
+    const other = { roomId: second.id, inviterId: owner.id };
+    const elsewhere = await insertRoomInvitation(db(), { ...other, inviteeId: me.id });
+    await run({ event: 'group_invited', invitationId: elsewhere.id });
+    expect((await rows()).map((row) => row.target)).toEqual([
+      { type: 'invitation', id, room_id: from.roomId },
+    ]);
+    expect(await peekQueue('notify.push')).toHaveLength(1);
+
+    // The next day, and an invitation of somebody else on the same day, are told.
+    await run({ event: 'group_invited', invitationId: elsewhere.id }, NEXT_DAY);
+    const stranger = await person();
+    const third = await insertGroup(db());
+    const theirs = await insertRoomInvitation(db(), {
+      roomId: third.id,
+      inviterId: stranger.id,
+      inviteeId: me.id,
+    });
+    await run({ event: 'group_invited', invitationId: theirs.id });
+    expect(await rows()).toHaveLength(3);
   });
 
   it('says nothing of a silent one, of one that was answered, or across a block', async () => {

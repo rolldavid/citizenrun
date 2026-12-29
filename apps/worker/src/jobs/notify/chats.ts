@@ -30,6 +30,8 @@ type Of<E extends ChatEvent['event']> = Extract<ChatEvent, { event: E }>;
 const ADDED_WAIT_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const utcDay = (at: Date): string => at.toISOString().slice(0, 10);
+
 /** Whether Activity would list the row for the person now. */
 async function wouldList(
   ctx: JobContext,
@@ -89,9 +91,14 @@ async function chatStarted(ctx: JobContext, event: Of<'chat_started'>): Promise<
   return tell(ctx, event.event, userId, newChatRow({ conversationId, otherId: chat.otherId }));
 }
 
+/**
+ * The first invitation of a day by one person is told; the others, to whatever group, wait in the
+ * requests without a row and a push.
+ */
 async function groupInvited(
   ctx: JobContext,
   { event, invitationId }: Of<'group_invited'>,
+  now: Date,
 ): Promise<DropReason | null> {
   // index: room_invitations_pkey
   const [invitation] = await ctx.db.execute<{
@@ -107,7 +114,7 @@ async function groupInvited(
     return 'gone';
   }
   const { inviteeId, ...from } = invitation;
-  return tell(ctx, event, inviteeId, groupInvitedRow({ invitationId, ...from }));
+  return tell(ctx, event, inviteeId, groupInvitedRow({ invitationId, day: utcDay(now), ...from }));
 }
 
 type Added = { roomId: string; joinedAt: Date };
@@ -161,7 +168,7 @@ async function discussionAdded(
   if (await again(first)) {
     return null;
   }
-  const day = first.joinedAt.toISOString().slice(0, 10);
+  const day = utcDay(first.joinedAt);
   const nextDay = new Date(Date.parse(`${day}T00:00:00.000Z`) + DAY_MS).toISOString();
   const later = await firstAdded(ctx, userId, sql`${nextDay}::timestamptz`);
   if (later !== null && !(await again(later))) {
@@ -253,7 +260,7 @@ async function handle(ctx: JobContext, event: ChatEvent, now: Date): Promise<Dro
     case 'chat_started':
       return chatStarted(ctx, event);
     case 'group_invited':
-      return groupInvited(ctx, event);
+      return groupInvited(ctx, event, now);
     case 'discussion_added':
       return discussionAdded(ctx, event, now);
     case 'room_reply':

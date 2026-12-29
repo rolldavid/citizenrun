@@ -871,13 +871,20 @@ describe('the rows about chats', () => {
     });
   });
 
-  it('an invitation is told once, by its inviter', () => {
-    expect(groupInvitedRow({ invitationId: MESSAGE, roomId: CHAT, inviterId: SUBJECT })).toEqual({
+  it('the invitations of one inviter are told once a day', () => {
+    expect(
+      groupInvitedRow({
+        invitationId: MESSAGE,
+        roomId: CHAT,
+        inviterId: SUBJECT,
+        day: '2027-03-05',
+      }),
+    ).toEqual({
       type: 'group_invited',
       actorId: SUBJECT,
       target: { type: 'invitation', id: MESSAGE, room_id: CHAT },
       groupKey: null,
-      dedupeKey: `group_invited:${MESSAGE}`,
+      dedupeKey: `group_invited:${SUBJECT}:2027-03-05`,
       pinned: false,
     });
   });

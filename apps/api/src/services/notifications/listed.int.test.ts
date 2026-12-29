@@ -547,7 +547,7 @@ async function storeChatRow(type: ChatType) {
       await insertRoomMember(db(), room.id, other, { role: 'owner', entry: 'created' });
       const input = { roomId: room.id, inviterId: other };
       const { id } = await insertRoomInvitation(db(), { ...input, inviteeId: me.id });
-      await write(me.id, groupInvitedRow({ ...input, invitationId: id }));
+      await write(me.id, groupInvitedRow({ ...input, invitationId: id, day: '2027-01-21' }));
       return { me, other, id, roomId: room.id };
     }
     case 'discussion_added': {

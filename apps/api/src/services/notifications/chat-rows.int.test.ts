@@ -4,6 +4,7 @@ import {
   groupInvitedRow,
   insertNotificationRows,
   newChatRow,
+  notifications,
   roomReplyRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
@@ -79,7 +80,14 @@ describe('what the rows about chats say', () => {
   it('an invitation has the name the group had when it was sent, and goes when it is accepted', async () => {
     const { room } = groupOf(await tryGroup(testApp, other, [me], { name: 'Fixture canvassers' }));
     const invitationId = await invitationOf(testApp, me);
-    await write(groupInvitedRow({ invitationId, roomId: room.id, inviterId: other.id }));
+    await write(
+      groupInvitedRow({
+        invitationId,
+        roomId: room.id,
+        inviterId: other.id,
+        day: '2027-01-21',
+      }),
+    );
     const renamed = await ask(
       testApp.request.patch(`/v1/rooms/${room.id}`, {
         auth: other.auth,
@@ -98,6 +106,8 @@ describe('what the rows about chats say', () => {
     ]);
     expect((await accept(testApp, me, invitationId)).status).toBe(200);
     expect(await activity()).toEqual({ items: [], unread: 0 });
+    const [row] = await db().select({ readAt: notifications.readAt }).from(notifications);
+    expect(row?.readAt).not.toBeNull();
   });
 
   it('the discussions of a day are one row with the newest, and those that were left are not counted', async () => {
