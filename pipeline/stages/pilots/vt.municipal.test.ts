@@ -863,9 +863,11 @@ describe('Vermont statute pass, municipal', () => {
         schedule: 'vt_muni_barre_town_may',
         trackSet: 'vt_muni_australian',
         partisan: false,
+        staggerGroup: null,
         termYears: 3,
-        seats: 5,
-        bodySize: 5,
+        payAnnualCents: null,
+        population: null,
+        derivedCycle: null,
       },
       year: 2027,
     });

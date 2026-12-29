@@ -677,9 +677,6 @@ function makeTestRunContext(
     download() {
       return Promise.reject(new Error('unexpected download'));
     },
-    robotsFor() {
-      return Promise.resolve({ allowed: true, rule: null, crawlDelayMs: 0 });
-    },
     close() {
       return Promise.resolve();
     },
@@ -693,6 +690,8 @@ function makeTestRunContext(
       today,
       now: new Date(`${today}T14:00:00.000Z`),
       runId: 'test-in-archives',
+      env: {},
+      isCi: false,
     },
   };
 }
