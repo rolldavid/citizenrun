@@ -1275,10 +1275,10 @@ export const officeNoDateWindow: OfficeViewModel = ready(
     fieldMeta: {
       ...fieldMetaWithout('filingDeadline'),
       noDate: {
-        ...proof('high'),
-        sourceUrl: 'https://legislature.example/statutes/district-meetings',
-        quote:
+        ...proof(
+          'https://legislature.example/statutes/district-meetings',
           'An annual meeting of the electors of the district shall be held in the month of January or February.',
+        ),
         ruleCitation: 'Fixture Code 2-1907',
       },
     },
