@@ -243,6 +243,8 @@ export const SOURCE_IDS = [
   'il-piatt-highway-commissioners',
   'il-moultrie-highway-commissioners',
   'il-putnam-highway-commissioners',
+  'il-marshall-townships-directory',
+  'il-iroquois-highway-commissioners',
   'il-quad-cities-regional-directory',
   'mn-anoka-local-directory',
   'mn-brown-local-directory',

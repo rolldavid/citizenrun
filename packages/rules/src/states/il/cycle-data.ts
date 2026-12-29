@@ -1284,4 +1284,8 @@ export const IL_MUNI_FIRST_YEAR: ReadonlyMap<string, number> = new Map([
   ['census:248726|village-clerk', 2029],
   ['census:248726|village-president', 2029],
   ['census:250556|mayor', 2029],
+  ['census:102882|mayor', 2029],
+  ['census:102882|rockford-alderpersons', 2029],
+  ['census:162682|mayor', 2027],
+  ['census:162682|grayville-commissioners', 2027],
 ]);

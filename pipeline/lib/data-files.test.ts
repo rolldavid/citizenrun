@@ -4066,12 +4066,12 @@ describe('data/county-local-directories.yaml', () => {
     const ks = byState('KS');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(470);
+    expect(entries).toHaveLength(472);
     expect(ca).toHaveLength(16);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(28);
-    expect(il).toHaveLength(43);
+    expect(il).toHaveLength(45);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(17);
@@ -4098,7 +4098,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(470);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(472);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4751,6 +4751,62 @@ describe('data/filings/special-watch-list.yaml', () => {
       await expect(loadSpecialWatchList(dir)).resolves.toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('sources.yaml terms_forbid alignment with terms-decisions.yaml', () => {
+  // Minnesota Secretary of State hosts refuse our automated reader technically and remain manual
+  // owner-save items even though the host appears in terms-decisions.yaml.
+  const ALLOWED_MANUAL_TERMS_FORBID_IDS = new Set([
+    'mn-sos-federal-state-county',
+    'mn-sos-local',
+    'mn-sos-site',
+    'mn-registration-stats',
+  ]);
+
+  it('refuses any source marked terms_forbid in data/sources.yaml when its host is allowed in terms-decisions.yaml', async () => {
+    const [sources, crawlRegistries] = await Promise.all([loadSources(), loadCrawlRegistries()]);
+    const allowedHosts = new Set(
+      crawlRegistries.termsDecisions
+        .filter((row) => row.decision === 'allow')
+        .map((row) => row.host.toLowerCase()),
+    );
+
+    const conflicts: string[] = [];
+    for (const source of sources) {
+      if (source.mode_reason !== 'terms_forbid') continue;
+      if (ALLOWED_MANUAL_TERMS_FORBID_IDS.has(source.id)) continue;
+      const hosts = source.hosts ?? [new URL(source.url).hostname.toLowerCase()];
+      for (const host of hosts) {
+        if (allowedHosts.has(host.toLowerCase())) {
+          conflicts.push(`${source.id} (${host})`);
+        }
+      }
+    }
+    expect(conflicts).toEqual([]);
+
+    // Confirm the 9 official county/clerk hosts resolve to plain HTTP and Lafayette FL carries state FL.
+    const rules = sourceHostRules(sources);
+    const unblocked = [
+      ['il-marshallcountyillinois-gov', 'https://marshallcountyillinois.gov/', 'IL'],
+      ['il-calhouncountyil-gov', 'https://www.calhouncountyil.gov/', 'IL'],
+      ['il-colesco-illinois-gov', 'https://www.colesco.illinois.gov/', 'IL'],
+      ['fl-holmeselectionsfl-gov', 'https://holmeselectionsfl.gov/', 'FL'],
+      ['fl-libertycountyflsoe-gov', 'https://libertycountyflsoe.gov/', 'FL'],
+      ['fl-votejacksonfl-gov', 'https://votejacksonfl.gov/', 'FL'],
+      ['fl-wcsoe-gov', 'https://wcsoe.gov/', 'FL'],
+      ['la-jpclerkofcourt-us', 'https://jpclerkofcourt.us/', 'LA'],
+      ['la-lafayettevotes-net', 'https://lafayettevotes.net/', 'FL'],
+    ] as const;
+    for (const [id, url, state] of unblocked) {
+      const row = sources.find((s) => s.id === id);
+      expect(row, id).toBeDefined();
+      expect(row?.state, id).toBe(state);
+      expect(row?.mode, id).toBe('http');
+      expect(row?.mode_reason, id).toBeUndefined();
+      expect(row?.owner_item, id).toBeUndefined();
+      expect(effectiveMode(url, rules.modeRules, {}).mode, id).toBe('http');
     }
   });
 });
