@@ -4036,10 +4036,13 @@ export function placeDirectoryRows(input: {
       }
     }
     if (row.directory === WI_WCMEA_CORONERS.key) {
-      const coronerHold = heldForTermEnd(WI_CORONER_TERM_END);
+      const coronerTurnover = turnoverForTermEnd(WI_CORONER_TERM_END);
       const coronerInScope =
         inWiWcmeaCoronerScope(row, input.today) ||
-        (coronerHold.status === 'held' &&
+        (coronerTurnover.status === 'held' &&
+          inWiWcmeaCoronerScope(row, input.today, { held: true })) ||
+        (coronerTurnover.status === 'current' &&
+          coronerTurnover.reason !== 'in_term' &&
           inWiWcmeaCoronerScope(row, input.today, { held: true })) ||
         ((row.first_seen_on ?? row.as_of ?? row.read_on) > WI_CORONER_TERM_END &&
           inWiWcmeaCoronerScope(row, input.today, { held: true }));
@@ -4047,8 +4050,8 @@ export function placeDirectoryRows(input: {
         noteDrop(row, 'directory_out_of_scope');
         continue;
       }
-      if (coronerHold.status === 'held') {
-        periodHeldEndedOn = coronerHold.termEndedOn;
+      if (coronerTurnover.status === 'held') {
+        periodHeldEndedOn = coronerTurnover.termEndedOn;
       }
     }
     if (
