@@ -4521,6 +4521,28 @@ describe('the nudge after a follow', () => {
     }
   });
 
+  it('waits while the seat is offered in its place, and comes on the page of another office', () => {
+    const { office } = dataOf(fixtures.officeReady);
+    openSharing();
+    act(() => {
+      requestNudge('after_follow_office', PATH);
+      offerSeat(office.id);
+    });
+    draw(fixtures.officeReady);
+    expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
+    expect(nudges()).toEqual([]);
+    cleanup();
+    setRoute('/office/another-office');
+    draw(
+      readyWith({
+        office: { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' },
+      }),
+    );
+    expect(screen.queryByTestId('share.seat-line')).toBeNull();
+    expectOverBar();
+    resetSharing();
+  });
+
   it('a visitor gets no slot', () => {
     for (const viewport of [PHONE, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);

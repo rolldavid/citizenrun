@@ -140,7 +140,9 @@ test('the next person stands in no screen of the one before', async ({
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const isWide = testInfo.project.name.startsWith('desktop');
   const open = async (item: string, path: string): Promise<void> => {
-    await page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+    // On a phone the page under Chats keeps its own bar, out of sight.
+    const places = page.getByTestId((isWide ? shell.rail : shell.tab).id(item));
+    await places.filter({ visible: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === path);
   };
   const search = page.getByTestId(explore.searchField);

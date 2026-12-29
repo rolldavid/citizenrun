@@ -114,7 +114,10 @@ test('a vote is shared as its link and in a message', async ({ browser }, testIn
     await page.getByTestId(share.copy).click();
     await expect(page.getByTestId(share.sheet)).toBeHidden();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(new URL(copied).pathname).toMatch(new RegExp(`^/c/${person.slug}(/|$)`, 'u'));
+    // A build of this machine has no site of its own: its links begin at the path.
+    expect(new URL(copied, page.url()).pathname).toMatch(
+      new RegExp(`^/c/${person.slug}(/|$)`, 'u'),
+    );
 
     // A message takes the vote with it: the next page asks who gets it.
     if (desktop) {

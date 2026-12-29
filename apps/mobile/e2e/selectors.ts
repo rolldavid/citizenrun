@@ -90,6 +90,7 @@ export const SELECTORS = {
     close: 'share.close',
     message: 'share.message',
     copy: 'share.copy',
+    seatLine: 'share.seat-line',
   },
   votes: {
     list: 'votes.list',

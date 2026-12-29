@@ -33,7 +33,7 @@ import { shot } from './helpers/shot.ts';
 // dismissed, over nothing, and measured with nothing about the person. In all four projects, which
 // share one seeded database: every test first leaves the office not followed and not run for.
 
-const { activity, appbar, auth, explore, messages, office, run } = SELECTORS;
+const { activity, appbar, auth, explore, messages, office, run, share } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** The member who follows and runs here; no other journey reads what it does. */
@@ -116,18 +116,20 @@ test.describe('a member who acts', () => {
     await withdrawRun(page, officeWithDeadline);
   });
 
-  test('after_follow_office in the office footer slot', async ({ page }, testInfo) => {
+  test('after a follow the seat is offered in the office footer slot, in place of a nudge', async ({
+    page,
+  }, testInfo) => {
     await freezeClock(page);
     await openOffice(page, readSeedFacts().officeWithDeadline);
     const dealLine = page.getByTestId(office.dealLine);
     const actions = page.getByTestId(office.actions);
-    const prompt = nudge(page, 'after_follow_office');
+    const prompt = page.getByTestId(share.seatLine);
     await expect(prompt).toHaveCount(0);
-    // Measured once the bar has gone: the page moves up when the bar leaves, not when the nudge comes.
+    // Measured once the bar has gone: the page moves up when the bar leaves, not when the line comes.
     const before = await boxOf(dealLine);
     await follow(page);
     await expect(prompt).toBeVisible();
-    await expect(anyNudge(page)).toHaveCount(1);
+    await expect(anyNudge(page)).toHaveCount(0);
 
     const place = await boxOf(prompt);
     const card = await boxOf(actions);
@@ -218,7 +220,7 @@ test.describe('a member who acts', () => {
     await freezeClock(page);
     await openOffice(page, readSeedFacts().officeWithDeadline);
     await follow(page);
-    const afterFollow = nudge(page, 'after_follow_office');
+    const afterFollow = page.getByTestId(share.seatLine);
     await expect(afterFollow).toBeVisible();
     expect(await isUncovered(afterFollow)).toBe(true);
     expect(
