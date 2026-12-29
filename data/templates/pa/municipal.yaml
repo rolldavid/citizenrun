@@ -1662,7 +1662,6 @@ government_types:
           population_min: null
           population_max: null
           exclude_unit_keys:
-            - census:112089
             - census:112095
             - census:112096
             - census:112106
@@ -1736,7 +1735,6 @@ government_types:
             - census:191390
             - census:191391
             - census:194002
-            - census:194878
             - census:205284
             - census:205300
             - census:205302
