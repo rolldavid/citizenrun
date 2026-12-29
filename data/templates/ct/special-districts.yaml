@@ -166,7 +166,6 @@ special_districts:
         - census:101803
         - census:101804
         - census:124068
-        - census:124069
         - census:124070
         - census:124072
         - census:124073
@@ -213,9 +212,6 @@ special_districts:
         - census:144096
         - census:144099
         - census:144100
-        - census:144102
-        - census:144103
-        - census:144104
         - census:144105
         - census:144111
         - census:144112
@@ -444,3 +440,230 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+  # Norwalk First (census:144102), Third (census:124069), and Sixth (census:144104) Taxing
+  # Districts: each elects three commissioners for staggered six-year terms (one seat every odd
+  # year) and one district treasurer for a two-year term at the odd-year November municipal
+  # election. The Fourth and Fifth Taxing Districts are city tax zones, not separately elected boards.
+  - key: norwalk-taxing-districts-three-commissioners
+    enabling_statute:
+      value: 'Charter of the City of Norwalk (1913 Special Act No. 352, as amended) and Conn. Gen. Stat. § 9-164(a)(1)(A)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.'
+      citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)'
+    elected:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.'
+      citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)'
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:124069
+        - census:144102
+        - census:144104
+    offices:
+      - key: norwalk-taxing-district-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+            citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 3 commissioners, 6-year staggered terms; Conn. Gen. Stat. § 9-164)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 3 commissioners, 6-year staggered terms; Conn. Gen. Stat. § 9-164)'
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2021
+          - group: B
+            seats: 1
+            every: 6
+            first: 2023
+          - group: C
+            seats: 1
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 6-year staggered commissioner terms; Conn. Gen. Stat. § 9-164)'
+        term_limit_terms: null
+        schedule: ct_district_meeting
+        track_set: ct_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: norwalk-taxing-district-treasurer
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+            citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 1 treasurer, 2-year term; Conn. Gen. Stat. § 9-164)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 1 treasurer, 2-year term; Conn. Gen. Stat. § 9-164)'
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2021
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (1st, 3rd, 6th Taxing Districts: 2-year treasurer term; Conn. Gen. Stat. § 9-164)'
+        term_limit_terms: null
+        schedule: ct_district_meeting
+        track_set: ct_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Norwalk Second Taxing District (census:144103): elects six commissioners for staggered six-year
+  # terms (two seats every odd year) and one district treasurer for a two-year term at the odd-year
+  # November municipal election. Strip any home addresses if reading the district's commissioner page.
+  - key: norwalk-second-taxing-district
+    enabling_statute:
+      value: 'Charter of the City of Norwalk (1913 Special Act No. 352, as amended; Second Taxing District) and Conn. Gen. Stat. § 9-164(a)(1)(A)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.'
+      citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)'
+    elected:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+      quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.'
+      citation: 'Conn. Gen. Stat. § 9-164(a)(1)(A)'
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:144103
+    offices:
+      - key: norwalk-second-taxing-district-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+            citation: 'Norwalk Charter (2nd Taxing District: 6 commissioners, 6-year staggered terms; Conn. Gen. Stat. § 9-164)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (2nd Taxing District: 6 commissioners, 6-year staggered terms; Conn. Gen. Stat. § 9-164)'
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 2021
+          - group: B
+            seats: 2
+            every: 6
+            first: 2023
+          - group: C
+            seats: 2
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (2nd Taxing District: 6-year staggered commissioner terms; Conn. Gen. Stat. § 9-164)'
+        term_limit_terms: null
+        schedule: ct_district_meeting
+        track_set: ct_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: norwalk-second-taxing-district-treasurer
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+            citation: 'Norwalk Charter (2nd Taxing District: 1 treasurer, 2-year term; Conn. Gen. Stat. § 9-164)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (2nd Taxing District: 1 treasurer, 2-year term; Conn. Gen. Stat. § 9-164)'
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2021
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years'
+          citation: 'Norwalk Charter (2nd Taxing District: 2-year treasurer term; Conn. Gen. Stat. § 9-164)'
+        term_limit_terms: null
+        schedule: ct_district_meeting
+        track_set: ct_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

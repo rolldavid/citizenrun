@@ -12,13 +12,14 @@ import type {
   ResolvedResultContest,
   ResultContestSource,
 } from './contest.ts';
-import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
+import { resolveOfficeWithSeat as resolveFlWithSeat } from './contest-maps/fl.ts';
 import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
-import { resolveOffice as resolveIl } from './contest-maps/il.ts';
+import { resolveOfficeWithSeat as resolveIlWithSeat } from './contest-maps/il.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
-import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
-import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
+import { resolveOfficeWithSeat as resolveOhWithSeat } from './contest-maps/oh.ts';
+import { resolveOfficeWithSeat as resolveTnWithSeat } from './contest-maps/tn.ts';
+import type { ResolvedOfficeWithSeat } from './contest-maps/sole-board.ts';
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { enhancedVotingAnswerSite } from './clarity.ts';
 import type { ContestTally, ResultsState } from './types.ts';
@@ -388,18 +389,30 @@ function idCommittee(tally: ContestTally) {
   return { party, precinct: label.replace(/^(?:Precinct|Pct\.?) /iu, '').trim() };
 }
 
+function liftPlainMap(
+  map: (row: ReturnType<typeof contestRow>, parse: ParseContext) => string | null,
+): (row: ReturnType<typeof contestRow>, parse: ParseContext) => ResolvedOfficeWithSeat | null {
+  return (row, parse) => {
+    const slug = map(row, parse);
+    return slug === null ? null : { officeSlug: slug, seatLabel: null };
+  };
+}
+
 const SINGLE_COUNTY_MAPS: Readonly<
   Partial<
-    Record<ResultsState, (row: ReturnType<typeof contestRow>, parse: ParseContext) => string | null>
+    Record<
+      ResultsState,
+      (row: ReturnType<typeof contestRow>, parse: ParseContext) => ResolvedOfficeWithSeat | null
+    >
   >
 > = {
-  FL: resolveFl,
-  IL: resolveIl,
-  MI: resolveMi,
-  NY: resolveNy,
-  OH: resolveOh,
-  TN: resolveTn,
-  WA: resolveWa,
+  FL: resolveFlWithSeat,
+  IL: resolveIlWithSeat,
+  MI: liftPlainMap(resolveMi),
+  NY: liftPlainMap(resolveNy),
+  OH: resolveOhWithSeat,
+  TN: resolveTnWithSeat,
+  WA: liftPlainMap(resolveWa),
 };
 
 const STATE_FIPS_PREFIX: Readonly<Partial<Record<ResultsState, string>>> = {
@@ -499,8 +512,10 @@ function resolveWhollyContainedCountyContest(
     contestName: cleanEnhancedTitle(tally.contestName),
     jurisdictionText: countyUnit.name,
   };
-  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
-  if (officeSlug === null) return undefined;
+  const mapped = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
+  if (mapped === null) return undefined;
+  const officeSlug = mapped.officeSlug;
+  const seatLabel = mapped.seatLabel;
   const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
   if (office === undefined || office.jurisdictionKey === `state:${state}`) {
     return undefined;
@@ -516,33 +531,37 @@ function resolveWhollyContainedCountyContest(
       ? filingParty(tally.partyText)
       : null;
   const shortOrVacancy = isShortOrVacancyContestTitle(tally.contestName, electionDate);
+  const combineSeat = (isShort: boolean): string | null => {
+    if (!isShort) return seatLabel;
+    if (seatLabel === null) return 'short-term';
+    return seatLabel.endsWith('short-term') ? seatLabel : `${seatLabel}-short-term`;
+  };
+  const withSeat = (
+    base: Omit<ResolvedResultContest, 'seatKey'>,
+    key: string | null,
+  ): ResolvedResultContest => (key !== null ? { ...base, seatKey: key } : base);
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === officeSlug && e.date === electionDate,
   );
   const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
   if (chosen !== undefined) {
     if (chosen.kind === 'primary' || chosen.kind === 'primary_runoff') {
-      return shortOrVacancy
-        ? {
-            officeSlug,
-            kind: chosen.kind,
-            party: chosen.party,
-            electionKey: chosen.key,
-            seatKey: 'short-term',
-          }
-        : { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+      return withSeat(
+        { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+        combineSeat(shortOrVacancy),
+      );
     }
     if (shortOrVacancy && chosen.kind === 'general') {
       const special = calendar.find((e) => e.kind === 'special');
-      return {
-        officeSlug,
-        kind: 'special',
-        party: null,
-        electionKey: special?.key ?? null,
-        seatKey: 'short-term',
-      };
+      return withSeat(
+        { officeSlug, kind: 'special', party: null, electionKey: special?.key ?? null },
+        combineSeat(true),
+      );
     }
-    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+    return withSeat(
+      { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+      seatLabel,
+    );
   }
   const baseKind = kindFromLabel(tally.electionLabel);
   if (baseKind === null) return undefined;
@@ -551,13 +570,15 @@ function resolveWhollyContainedCountyContest(
       ? 'special'
       : baseKind;
   const partyKind = kind === 'primary' || kind === 'primary_runoff';
-  return {
-    officeSlug,
-    kind,
-    party: partyKind && state !== 'WA' ? party : null,
-    electionKey: null,
-    ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
-  };
+  return withSeat(
+    {
+      officeSlug,
+      kind,
+      party: partyKind && state !== 'WA' ? party : null,
+      electionKey: null,
+    },
+    combineSeat(shortOrVacancy),
+  );
 }
 
 export function resolveEnhancedCounty(

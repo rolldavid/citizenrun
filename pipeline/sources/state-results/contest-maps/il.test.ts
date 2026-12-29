@@ -1,7 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './il.ts';
+import { resolveOffice, resolveOfficeWithSeat } from './il.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -776,5 +776,114 @@ describe('IL results contest map', () => {
     expect(
       resolveOffice(row('Troy FPD Trustees', { jurisdiction_text: 'Sangamon County' }), localParse),
     ).toBeNull();
+  });
+
+  it('cleans April 2025 percent-sum & clerk certificate titles and disambiguates staggered two-seat wards by vote day', () => {
+    const aprilParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:170570', kind: 'county', name: 'Fulton County', parentKey: null },
+        { key: 'census:170571', kind: 'city', name: 'Canton city', parentKey: 'census:170570' },
+        { key: 'census:171630', kind: 'county', name: 'St. Clair County', parentKey: null },
+        {
+          key: 'census:171631',
+          kind: 'city',
+          name: 'Belleville city',
+          parentKey: 'census:171630',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'il-canton-mayor',
+          title: 'Canton city Mayor',
+          jurisdictionKey: 'census:170571',
+          districtKey: 'census:170571',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-belleville-ward-1-seat-a',
+          title: 'Belleville city Alderperson, Ward 1',
+          jurisdictionKey: 'census:171631',
+          districtKey: 'parent_fallback:census:171631:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-belleville-ward-1-seat-b',
+          title: 'Belleville city Alderperson, Ward 1',
+          jurisdictionKey: 'census:171631',
+          districtKey: 'parent_fallback:census:171631:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'e-belleville-w1-a-2027',
+          officeSlug: 'il-belleville-ward-1-seat-a',
+          date: '2027-04-06',
+          kind: 'general',
+          party: null,
+        },
+        {
+          key: 'e-belleville-w1-b-2029',
+          officeSlug: 'il-belleville-ward-1-seat-b',
+          date: '2029-04-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('5530 of 24471 = 22.60% CITY OF CANTON FOR MAYOR', {
+          jurisdiction_text: 'Fulton County',
+          election_date: '2025-04-01',
+        }),
+        aprilParse,
+      ),
+    ).toBe('il-canton-mayor');
+
+    // Clerk certificate text embedded before the title is stripped cleanly.
+    expect(
+      resolveOffice(
+        row(
+          'I, Jordan Fixtureclerk, County Clerk, do hereby certify these official results. CITY OF CANTON FOR MAYOR',
+          {
+            jurisdiction_text: 'Fulton County',
+            election_date: '2025-04-01',
+          },
+        ),
+        aprilParse,
+      ),
+    ).toBe('il-canton-mayor');
+
+    // Two staggered 4-year seats of Ward 1: 2029 - 4 = 2025 (seat B), 2027 - 4 = 2023 (seat A).
+    expect(
+      resolveOfficeWithSeat(
+        row('CITY OF BELLEVILLE FOR ALDERMAN WARD 1', {
+          jurisdiction_text: 'St. Clair County',
+          election_date: '2025-04-01',
+        }),
+        aprilParse,
+      ),
+    ).toEqual({ officeSlug: 'il-belleville-ward-1-seat-b', seatLabel: null });
+
+    expect(
+      resolveOfficeWithSeat(
+        row('CITY OF BELLEVILLE WARD 1 ALDERMAN', {
+          jurisdiction_text: 'St. Clair County',
+          election_date: '2023-04-04',
+        }),
+        aprilParse,
+      ),
+    ).toEqual({ officeSlug: 'il-belleville-ward-1-seat-a', seatLabel: null });
   });
 });

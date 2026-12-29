@@ -728,8 +728,27 @@ function findUnit(
     }
     return first;
   }
-  // Several units share the name: the row's county tells them apart.
-  const fips = group.countyFips;
+  // Several units share the name: the row's county (or a county captured in brackets by the rule)
+  // tells them apart.
+  let fips = group.countyFips;
+  if (fips === null) {
+    const rawBracketCounty = collapse(match.groups?.['county'] ?? match.groups?.['county_sq']);
+    if (rawBracketCounty !== null) {
+      const countyFolded = foldUnitName(rawBracketCounty, ['county']);
+      if (countyFolded !== '') {
+        const countyMatches = units.filter(
+          (u) =>
+            u.active &&
+            u.kind === 'county' &&
+            u.countyGeoids.length === 1 &&
+            foldUnitName(u.name, ['county']) === countyFolded,
+        );
+        if (countyMatches.length === 1) {
+          fips = countyMatches[0]?.countyGeoids[0] ?? null;
+        }
+      }
+    }
+  }
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
   const [only] = inCounty;
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';

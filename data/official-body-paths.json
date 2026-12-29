@@ -2047,6 +2047,24 @@
     ],
     [
       "CT",
+      "census:116074",
+      "school_district",
+      "North Canaan School District",
+      "https://www.northcanaan.org/entities/board-of-education",
+      "2026-12-29",
+      "north canaan board of education"
+    ],
+    [
+      "CT",
+      "census:124059",
+      "township",
+      "Wallingford town",
+      "https://www.wallingfordct.gov/government/elected-officials/",
+      "2026-12-29",
+      "town of wallingford"
+    ],
+    [
+      "CT",
       "census:124142",
       "school_district",
       "Regional School District 13",
@@ -2054,10 +2072,37 @@
     ],
     [
       "CT",
+      "census:161490",
+      "township",
+      "Killingworth town",
+      "https://townofkillingworth.com/board-of-fire-commissioners/",
+      "2026-12-29",
+      "town of killingworth"
+    ],
+    [
+      "CT",
       "census:178592",
       "school_district",
       "Regional School District 19",
       "https://www.eosmith.org/about/district/board_of_education/board_members"
+    ],
+    [
+      "CT",
+      "census:183946",
+      "township",
+      "Norfolk town",
+      "https://norfolkct.org/board-of-finance/",
+      "2026-12-29",
+      "town of norfolk"
+    ],
+    [
+      "CT",
+      "census:204161",
+      "township",
+      "Barkhamsted town",
+      "https://www.barkhamsted.us/subpages/elected-officials",
+      "2026-12-29",
+      "town of barkhamsted"
     ],
     [
       "IA",

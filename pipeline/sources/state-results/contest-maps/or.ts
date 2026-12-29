@@ -7,6 +7,8 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat, SubDistrictKind } from './sole-board.ts';
 
 const STATE_KEY = 'state:OR';
 const STATE_FIPS = '41';
@@ -18,7 +20,7 @@ export type OrResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const ORDINAL_WORDS: Readonly<Record<string, number>> = {
@@ -488,11 +490,12 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
       );
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
     },
@@ -521,17 +524,28 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
         ),
       );
       if (seatMatch?.[1] !== undefined && seatMatch[2] !== undefined) {
-        const label = seatMatch[1].startsWith('pos') ? 'position' : seatMatch[1];
+        const raw = seatMatch[1].toLowerCase().replace(/\.$/u, '');
+        const label = raw.startsWith('pos') ? 'position' : raw;
+        const kind = (label === 'subdistrict' ? 'district' : label) as SubDistrictKind;
         const num = Number(seatMatch[2]);
         const bySeat = unitOffices.filter((office) => seatMatches(office, unit.key, label, num));
-        if (bySeat.length > 0) return pickOne(bySeat, row, parse);
+        const resolved = resolveBoardSeat({
+          offices: unitOffices,
+          matched: bySeat,
+          seat: { kind, value: num },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+        if (resolved !== null) return resolved;
       }
       return pickOne(unitOffices, row, parse);
     },
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'OR') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw) || MOUNT_ANGEL_RFPD_REJECT.test(raw)) return null;
@@ -540,8 +554,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

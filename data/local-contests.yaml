@@ -4888,7 +4888,7 @@
   title: 'Board of Trustees'
 - state: KS
   source: ks-local-results
-  office_pattern: '^(?<unit>.+) - Water District Board(?: \(Unexpired\))?$'
+  office_pattern: '^(?<unit>.+?)(?: (?:\((?<county>[^()]+)\)|\[(?<county_sq>[^\[\]]+)\]))? - Water District Board(?: \(Unexpired\))?$'
   office_type_id: water-district-board
   unit_kind: special_district
   unit_from: unit
@@ -4897,7 +4897,7 @@
   title: 'Board Member'
 - state: KS
   source: ks-local-results
-  office_pattern: '^(?<unit>.+) - Special District Board(?: \(Unexpired\))?$'
+  office_pattern: '^(?<unit>.+?)(?: (?:\((?<county>[^()]+)\)|\[(?<county_sq>[^\[\]]+)\]))? - Special District Board(?: \(Unexpired\))?$'
   office_type_id: special-district-other
   unit_kind: special_district
   unit_from: unit
@@ -6853,6 +6853,182 @@
   strip_words: [town]
   district_from: district
   title: 'Representative Town Meeting member'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:first|1st) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:first|1st) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144102
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:first|1st) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:first|1st) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144102
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:second|2nd) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:second|2nd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144103
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:second|2nd) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:second|2nd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144103
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:third|3rd) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:third|3rd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:124069
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:third|3rd) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:third|3rd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:124069
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:sixth|6th) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:sixth|6th) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144104
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-ctems-results
+  office_pattern: '^(?i:(?:(?:sixth|6th) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:sixth|6th) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144104
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:first|1st) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:first|1st) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144102
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:first|1st) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:first|1st) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144102
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:second|2nd) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:second|2nd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144103
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:second|2nd) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:second|2nd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144103
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:third|3rd) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:third|3rd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:124069
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:third|3rd) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:third|3rd) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:124069
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:sixth|6th) taxing district (?:district )?commissioners?|(?:taxing )?(?:district )?commissioners? ?[-,]? ?(?:sixth|6th) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144104
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?i:(?:(?:sixth|6th) taxing district (?:district )?treasurer|(?:taxing )?(?:district )?treasurer ?[-,]? ?(?:sixth|6th) taxing district).*)$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  unit_key: census:144104
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
   match_title: true
 - state: ID
   source: enhanced-voting

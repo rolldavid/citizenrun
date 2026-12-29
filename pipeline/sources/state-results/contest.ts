@@ -24,21 +24,42 @@ import type {
 import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
 import { resolveOffice as resolveAl } from './contest-maps/al.ts';
-import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
-import { resolveOffice as resolveAz } from './contest-maps/az.ts';
+import {
+  resolveOffice as resolveAr,
+  resolveOfficeWithSeat as resolveArWithSeat,
+} from './contest-maps/ar.ts';
+import {
+  resolveOffice as resolveAz,
+  resolveOfficeWithSeat as resolveAzWithSeat,
+} from './contest-maps/az.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveCt } from './contest-maps/ct.ts';
 import { resolveOffice as resolveDc } from './contest-maps/dc.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
-import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
-import { resolveOffice as resolveGa } from './contest-maps/ga.ts';
+import {
+  resolveOffice as resolveFl,
+  resolveOfficeWithSeat as resolveFlWithSeat,
+} from './contest-maps/fl.ts';
+import {
+  resolveOffice as resolveGa,
+  resolveOfficeWithSeat as resolveGaWithSeat,
+} from './contest-maps/ga.ts';
 import { resolveOffice as resolveHi } from './contest-maps/hi.ts';
-import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
+import {
+  resolveOffice as resolveIa,
+  resolveOfficeWithSeat as resolveIaWithSeat,
+} from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
-import { resolveOffice as resolveIl } from './contest-maps/il.ts';
+import {
+  resolveOffice as resolveIl,
+  resolveOfficeWithSeat as resolveIlWithSeat,
+} from './contest-maps/il.ts';
 import { resolveOffice as resolveIn } from './contest-maps/in.ts';
-import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import {
+  resolveOffice as resolveKs,
+  resolveOfficeWithSeat as resolveKsWithSeat,
+} from './contest-maps/ks.ts';
 import { resolveOffice as resolveKy } from './contest-maps/ky.ts';
 import { resolveOffice as resolveLa } from './contest-maps/la.ts';
 import { resolveOffice as resolveMa } from './contest-maps/ma.ts';
@@ -54,23 +75,53 @@ import { resolveOffice as resolveMs } from './contest-maps/ms.ts';
 import { resolveOffice as resolveMt } from './contest-maps/mt.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
-import { resolveOffice as resolveNe } from './contest-maps/ne.ts';
+import {
+  resolveOffice as resolveNe,
+  resolveOfficeWithSeat as resolveNeWithSeat,
+} from './contest-maps/ne.ts';
 import { resolveOffice as resolveNh } from './contest-maps/nh.ts';
-import { resolveOffice as resolveNj } from './contest-maps/nj.ts';
+import {
+  resolveOffice as resolveNj,
+  resolveOfficeWithSeat as resolveNjWithSeat,
+} from './contest-maps/nj.ts';
 import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
-import { resolveOffice as resolveNv } from './contest-maps/nv.ts';
+import {
+  resolveOffice as resolveNv,
+  resolveOfficeWithSeat as resolveNvWithSeat,
+} from './contest-maps/nv.ts';
 import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
-import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
+import {
+  resolveOffice as resolveOh,
+  resolveOfficeWithSeat as resolveOhWithSeat,
+} from './contest-maps/oh.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
-import { resolveOffice as resolveOr } from './contest-maps/or.ts';
-import { resolveOffice as resolvePa } from './contest-maps/pa.ts';
+import {
+  resolveOffice as resolveOr,
+  resolveOfficeWithSeat as resolveOrWithSeat,
+} from './contest-maps/or.ts';
+import {
+  resolveOffice as resolvePa,
+  resolveOfficeWithSeat as resolvePaWithSeat,
+} from './contest-maps/pa.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
-import { resolveOffice as resolveSd } from './contest-maps/sd.ts';
-import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
+import {
+  resolveOffice as resolveSd,
+  resolveOfficeWithSeat as resolveSdWithSeat,
+} from './contest-maps/sd.ts';
+import {
+  resolveOffice as resolveTn,
+  resolveOfficeWithSeat as resolveTnWithSeat,
+} from './contest-maps/tn.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
-import { resolveOffice as resolveUt } from './contest-maps/ut.ts';
+import {
+  resolveOffice as resolveUt,
+  resolveOfficeWithSeat as resolveUtWithSeat,
+} from './contest-maps/ut.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
-import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
+import {
+  resolveOffice as resolveWi,
+  resolveOfficeWithSeat as resolveWiWithSeat,
+} from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
@@ -89,6 +140,7 @@ import { resolveCtGeneral } from './ct-map.ts';
 import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
 import { hiElectionOf } from './hi.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
+import type { ResolvedOfficeWithSeat } from './contest-maps/sole-board.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
 export type ResolvedResultContest = {
@@ -194,6 +246,34 @@ export const CONTEST_MAPS: Readonly<
   WI: resolveWi,
   WV: resolveWv,
   WY: resolveWy,
+};
+
+export const CONTEST_MAPS_WITH_SEAT: Readonly<
+  Partial<
+    Record<
+      ResultsState,
+      (row: AllowedFilingRow, parse: ParseContext) => ResolvedOfficeWithSeat | null
+    >
+  >
+> = {
+  AR: resolveArWithSeat,
+  AZ: resolveAzWithSeat,
+  FL: resolveFlWithSeat,
+  GA: resolveGaWithSeat,
+  IA: resolveIaWithSeat,
+  IL: resolveIlWithSeat,
+  KS: resolveKsWithSeat,
+  MN: resolveMnWithSeat,
+  NE: resolveNeWithSeat,
+  NJ: resolveNjWithSeat,
+  NV: resolveNvWithSeat,
+  OH: resolveOhWithSeat,
+  OR: resolveOrWithSeat,
+  PA: resolvePaWithSeat,
+  SD: resolveSdWithSeat,
+  TN: resolveTnWithSeat,
+  UT: resolveUtWithSeat,
+  WI: resolveWiWithSeat,
 };
 
 const HI_PARTY_CODES: Readonly<Record<string, string | null>> = {
@@ -872,20 +952,22 @@ export function officeInCounty(
   return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
-function resolveMnWithHeadingVariants(
+function resolveWithSeatHeadingVariants(
+  state: ResultsState,
   tally: ContestTally,
   electionDate: string,
   sourceUrl: string,
   parse: ParseContext,
-): { readonly officeSlug: string; readonly seatLabel: string | null } | null {
-  const direct = resolveMnWithSeat(contestRow('MN', tally, electionDate, sourceUrl), parse);
+  mapWithSeat: (row: AllowedFilingRow, parse: ParseContext) => ResolvedOfficeWithSeat | null,
+): ResolvedOfficeWithSeat | null {
+  const direct = mapWithSeat(contestRow(state, tally, electionDate, sourceUrl), parse);
   if (direct !== null) return direct;
   const variants = contestHeadingVariants(tally.contestName);
   if (variants.length === 0) return null;
-  let agreed: { readonly officeSlug: string; readonly seatLabel: string | null } | null = null;
+  let agreed: ResolvedOfficeWithSeat | null = null;
   for (const variant of variants) {
-    const placed = resolveMnWithSeat(
-      contestRow('MN', { ...tally, contestName: variant }, electionDate, sourceUrl),
+    const placed = mapWithSeat(
+      contestRow(state, { ...tally, contestName: variant }, electionDate, sourceUrl),
       parse,
     );
     if (placed === null) continue;
@@ -926,8 +1008,16 @@ function officeOf(
   const resolver = source?.resolver ?? 'filing_map';
   switch (resolver) {
     case 'filing_map': {
-      if (state === 'MN') {
-        return resolveMnWithHeadingVariants(tally, electionDate, sourceUrl, parse);
+      const mapWithSeat = CONTEST_MAPS_WITH_SEAT[state];
+      if (mapWithSeat !== undefined) {
+        return resolveWithSeatHeadingVariants(
+          state,
+          tally,
+          electionDate,
+          sourceUrl,
+          parse,
+          mapWithSeat,
+        );
       }
       const map = CONTEST_MAPS[state];
       if (map === undefined) return null;
@@ -970,13 +1060,15 @@ function officeOf(
           // reported from a non-primary county (e.g., St. Clair reporting Collinsville CUSD 10)
           // still matches, then strictly verify county membership against `inventory.units`.
           const placed =
-            resolveIl(contestRow(state, tally, electionDate, sourceUrl), parse) ??
-            resolveIl(
+            resolveIlWithSeat(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveIlWithSeat(
               contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
               parse,
             );
           if (placed !== null) {
-            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            const office = parse.offices.find(
+              (o) => o.slug === placed.officeSlug && !o.placeholder,
+            );
             if (office !== undefined && office.jurisdictionKey !== 'state:IL') {
               const unit = inventory.units.find(
                 (u) => u.key === office.jurisdictionKey && u.active,
@@ -985,7 +1077,7 @@ function officeOf(
                 unit !== undefined &&
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
-                return { officeSlug: office.slug, seatLabel: null };
+                return { officeSlug: office.slug, seatLabel: placed.seatLabel };
               }
             }
           }
@@ -1010,8 +1102,18 @@ function officeOf(
       if (isCountyScopedSource(source) || CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
         return null;
       }
-      if (state === 'MN') {
-        return resolveMnWithHeadingVariants(tally, electionDate, sourceUrl, parse);
+      const mapWithSeat = CONTEST_MAPS_WITH_SEAT[state];
+      if (mapWithSeat !== undefined) {
+        const mappedWithSeat = resolveWithSeatHeadingVariants(
+          state,
+          tally,
+          electionDate,
+          sourceUrl,
+          parse,
+          mapWithSeat,
+        );
+        if (mappedWithSeat === null) return null;
+        return mappedWithSeat;
       }
       const map = CONTEST_MAPS[state];
       if (map === undefined) return null;

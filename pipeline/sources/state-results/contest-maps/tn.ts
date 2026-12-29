@@ -7,6 +7,8 @@ import { resolveOffice as resolveTnFiling } from '../../../filings/adapters/tn-s
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:TN';
 const STATE_FIPS = '47';
@@ -18,7 +20,7 @@ export type TnResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const REJECT_PATTERN =
@@ -31,6 +33,9 @@ const PARTY_TAIL =
 const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
 
+const VOTE_FOR_TAIL =
+  /(?:\s*\(?\s*(?:vote for|elect)(?: up to)? (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:\(\d{1,2}\))?\s*\)?)+$/u;
+
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
@@ -39,8 +44,10 @@ function cleanHeading(raw: string): string {
     .trim()
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
+    .replace(VOTE_FOR_TAIL, '')
     .replace(SPECIAL_TAIL, '')
     .replace(PARTY_TAIL, '')
+    .replace(VOTE_FOR_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
     .trim();
 }
@@ -149,6 +156,33 @@ function tnCity(
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
   );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/** The six Shelby County municipal school districts (`OR-06`). */
+const SHELBY_TOWN_SCHOOLS: ReadonlySet<string> = new Set([
+  'arlington',
+  'bartlett',
+  'collierville',
+  'germantown',
+  'lakeland',
+  'millington',
+]);
+
+function tnShelbyTownSchool(townRaw: string, parse: ParseContext): ContestJurisdiction | null {
+  const town = normaliseOfficeText(townRaw)
+    .replace(/^(?:city|town) of /u, '')
+    .replace(
+      /\s+(?:community|city|municipal)?\s*(?:school(?:s|\s+district|\s+system)?|board of education)$/u,
+      '',
+    )
+    .trim();
+  if (!SHELBY_TOWN_SCHOOLS.has(town)) return null;
+  const found = parse.jurisdictions.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const norm = normaliseOfficeText(unit.name);
+    return norm === town || norm.startsWith(`${town} `);
+  });
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
@@ -297,23 +331,39 @@ export const TN_RESULTS_CONTEST_RULES: readonly TnResultsContestRule[] = [
   {
     id: 'county-commission',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?commission(?:er)?(?: district (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:member )?(?:county )?commission(?:er)?(?: member)?(?: (?:district|dist\.?) (?<n>\d{1,2}))?(?: (?:position|pos\.?|seat) (?<pos>\d{1,2}))?|(?:district|dist\.?) (?<nPre>\d{1,2}) (?:(?<countyPre>[a-z .]+?) )?(?:county )?commission(?:er)?(?: (?:position|pos\.?|seat) (?<posPre>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const county = tnCounty(m.groups?.['county'] ?? '', row, parse);
-      const n = readNumber(m, row);
-      if (county === null || n === null || n > 13) return null;
-      return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === county.key &&
-            office.officeTypeId === 'county-commission' &&
-            seatMatches(office, county.key, 'district', n),
-        ),
-        row,
-        parse,
+      const county = tnCounty(m.groups?.['county'] || m.groups?.['countyPre'] || '', row, parse);
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['n'] || m.groups?.['nPre'] || '' },
+      }) as RegExpExecArray;
+      const n = readNumber(merged, row);
+      if (county === null || n === null || n > 25) return null;
+      const posRaw = m.groups?.['pos'] || m.groups?.['posPre'] || '';
+      const pos = posRaw !== '' ? Number(posRaw) : null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-commission',
       );
+      const matched = seats.filter((office) =>
+        pos !== null
+          ? seatMatches(office, county.key, 'district', n) &&
+            (seatMatches(office, county.key, 'position', pos) ||
+              office.districtKey.endsWith(`:district-${String(n)}-position-${String(pos)}`))
+          : seatMatches(office, county.key, 'district', n),
+      );
+      return resolveBoardSeat({
+        offices: seats,
+        matched,
+        seat:
+          pos !== null
+            ? { kind: 'district', value: n, subKind: 'position', subValue: pos }
+            : { kind: 'district', value: n },
+        pickOne: (candidates) => pickOne(candidates, row, parse),
+      });
     },
   },
   {
@@ -342,7 +392,7 @@ export const TN_RESULTS_CONTEST_RULES: readonly TnResultsContestRule[] = [
   {
     id: 'shelby-school-board',
     test: rx(
-      String.raw`shelby county (?:board of education|school board)(?: member)?(?: district (?<n>[1-9]))?`,
+      String.raw`(?:memphis[- ])?shelby county (?:board of education|school board|schools(?: board(?: of education)?)?)(?: member)?(?: (?:district|dist\.?) (?<n>[1-9]))?`,
     ),
     resolve: (m, row, parse) => {
       const n = readNumber(m, row);
@@ -358,6 +408,46 @@ export const TN_RESULTS_CONTEST_RULES: readonly TnResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    // The six Shelby County municipal school boards (Arlington, Bartlett, Collierville,
+    // Germantown, Lakeland, Millington).
+    id: 'shelby-town-school-board',
+    test: rx(
+      String.raw`(?:(?:city|town) of )?(?<town>arlington|bartlett|collierville|germantown|lakeland|millington)(?: (?:community|city|municipal))? (?:schools?|school district|school system)? ?(?:board of education|school board|board)(?: members?)?(?: (?<kind>position|pos\.?|seat|district|dist\.?) (?<n>\d{1,2}))?|(?:board of education|school board)(?: members?)? (?:(?<kind2>position|pos\.?|seat|district|dist\.?) (?<n2>\d{1,2}) )?(?:(?:city|town) of )?(?<town2>arlington|bartlett|collierville|germantown|lakeland|millington)(?: (?:community|city|municipal))?(?: (?:schools?|school district|school system))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const school = tnShelbyTownSchool(m.groups?.['town'] || m.groups?.['town2'] || '', parse);
+      if (school === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === school.key &&
+          office.officeTypeId === 'school-board',
+      );
+      const rawN = m.groups?.['n'] || m.groups?.['n2'] || '';
+      const merged = Object.assign([], m, { groups: { n: rawN } }) as RegExpExecArray;
+      const n = readNumber(merged, row);
+      if (n !== null) {
+        const rawKind = (m.groups?.['kind'] || m.groups?.['kind2'] || 'position')
+          .toLowerCase()
+          .replace(/\.$/u, '');
+        const kind =
+          rawKind === 'pos'
+            ? 'position'
+            : rawKind === 'dist'
+              ? 'district'
+              : (rawKind as 'position' | 'seat' | 'district');
+        const matched = seats.filter((office) => seatMatches(office, school.key, kind, n));
+        return resolveBoardSeat({
+          offices: seats,
+          matched,
+          seat: { kind, value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+      }
+      return pickOne(seats, row, parse);
     },
   },
   {
@@ -381,38 +471,56 @@ export const TN_RESULTS_CONTEST_RULES: readonly TnResultsContestRule[] = [
   {
     id: 'city-aldermen',
     test: rx(
-      String.raw`(?:(?:city|town) of )?(?<city>[a-z .]+?) (?:board of )?alderm(?:an|en)(?: position \d{1,2})?`,
+      String.raw`(?:(?:city|town) of )?(?<city>[a-z .]+?) (?:board of )?alderm(?:an|en)(?: (?<kind>position|pos\.?|seat|ward|district) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const city = tnCity(m.groups?.['city'] ?? '', row, parse);
       if (city === null) return null;
-      return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === city.key &&
-            office.officeTypeId === 'city-council',
-        ),
-        row,
-        parse,
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
       );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        const rawKind = (m.groups?.['kind'] ?? 'position').toLowerCase().replace(/\.$/u, '');
+        const kind =
+          rawKind === 'pos' ? 'position' : (rawKind as 'position' | 'seat' | 'ward' | 'district');
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, kind, n)),
+          seat: { kind, value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+      }
+      return pickOne(seats, row, parse);
     },
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'TN') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
   const direct = resolveTnFiling(row, parse);
-  if (direct !== null) return direct;
+  if (direct !== null) return { officeSlug: direct, seatLabel: null };
   const text = cleanHeading(row.office_text);
   for (const rule of TN_RESULTS_CONTEST_RULES) {
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

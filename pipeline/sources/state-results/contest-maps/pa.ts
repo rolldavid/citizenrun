@@ -7,6 +7,8 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:PA';
 const STATE_FIPS = '42';
@@ -18,7 +20,7 @@ export type PaResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const ORDINAL_WORDS: Readonly<Record<string, number>> = {
@@ -630,19 +632,23 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
           office.officeTypeId === 'city-council',
       );
       if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
-        return pickOne(
-          seats.filter((office) => /at[- ]large$/iu.test(normaliseOfficeText(office.title))),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) =>
+            /at[- ]large$/iu.test(normaliseOfficeText(office.title)),
+          ),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
     },
@@ -690,7 +696,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'PA') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
@@ -699,8 +708,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

@@ -6,7 +6,10 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { cleanCanvassContestTitle } from '../read.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:IL';
 const STATE_FIPS = '17';
@@ -18,7 +21,7 @@ export type IlResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const ORDINAL_TO_NUM: Readonly<Record<string, number>> = {
@@ -93,7 +96,9 @@ const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014|\(|,)?\s*(?:(?:to serve (?:an? )?|for (?:an? )?)?(?:(?:full|unexpired|partial|short) )?(?:(?:\d{1,2}|one|two|three|four|five|six|eight)[- ]?(?:year|yr)s?(?: (?:full|unexpired|partial))? )?term(?:\s+(?:ending|expiring|commencing)\s+[\d/-]+)?|unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?(?:\s+term)?|partial term(?:\s+(?:ending|expiring)\s+[\d/-]+)?|special(?: election)?|to fill (?:a |the )?vacancy|ute)\)?)+$/u;
 
 function cleanHeading(raw: string): string {
-  let text = normaliseOfficeText(raw)
+  const preCleaned = cleanCanvassContestTitle(raw);
+  const source = preCleaned !== '' ? preCleaned : raw;
+  let text = normaliseOfficeText(source)
     .replace(/^for\s+/u, '')
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
@@ -107,6 +112,12 @@ function cleanHeading(raw: string): string {
     if (next === text) break;
     text = next;
   }
+  // Normalize Illinois county abstract headings that insert `FOR` between place and office
+  // (e.g. `CITY OF CANTON FOR MAYOR`, `BELLEVILLE TOWNSHIP FOR SUPERVISOR`, `CITY OF BELLEVILLE FOR ALDERMAN WARD 1`).
+  text = text.replace(
+    /^((?:city|village|town) of [a-z .'-]+?|[a-z .'-]+? (?:township|park district|(?:public )?library district|fire protection district|school district|cusd|ccsd|chsd|thsd|esd|hsd|csd|usd|sd)(?: (?:#|no\.? )?\d+)?) for ((?:city |village |township |road district )?(?:mayor|president|clerk|treasurer|alder(?:person|man|woman)s?|council(?: ?members?)?|trustees?|board of (?:trustees|education|commissioners)|supervisor|highway commissioner|assessor|commissioners?|school board|directors?|ward \d|\d+(?:st|nd|rd|th) ward)\b.*)$/u,
+    '$1 $2',
+  );
   return text
     .replace(/\(\s*\)/gu, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
@@ -117,6 +128,22 @@ function cleanHeading(raw: string): string {
 
 function rx(source: string): RegExp {
   return new RegExp(`^(?:${source})$`, 'u');
+}
+
+function inferredTermYears(office: ContestOffice, sameMonthYears: readonly number[]): number {
+  if (sameMonthYears.length >= 2) {
+    let minGap = Number.POSITIVE_INFINITY;
+    for (let i = 1; i < sameMonthYears.length; i += 1) {
+      const gap = (sameMonthYears[i] ?? 0) - (sameMonthYears[i - 1] ?? 0);
+      if (gap === 2 || gap === 4 || gap === 6) {
+        minGap = Math.min(minGap, gap);
+      }
+    }
+    if (Number.isFinite(minGap)) return minGap;
+  }
+  const titleTerm = /\b(2|4|6)[- ]?year\b/iu.exec(office.title)?.[1];
+  if (titleTerm !== undefined) return Number(titleTerm);
+  return 4;
 }
 
 function pickOne(
@@ -133,7 +160,40 @@ function pickOne(
     ),
   );
   const [first] = dated;
-  return dated.length === 1 && first !== undefined ? first.slug : null;
+  if (dated.length === 1 && first !== undefined) return first.slug;
+
+  // Disambiguate staggered seats of the same ward/board (e.g. Illinois two-alderman wards on
+  // 4-year staggered April cycles: 2027-4=2023 vs 2029-4=2025) by checking each seat's upcoming
+  // general election date minus its term length against the contest's election date.
+  if (real.length >= 2 && /^\d{4}-\d{2}-\d{2}$/u.test(row.election_date)) {
+    const contestYear = Number(row.election_date.slice(0, 4));
+    const contestMonth = row.election_date.slice(5, 7);
+    const electionYearsByOffice = real.map((office) => {
+      const years = [
+        ...new Set(
+          parse.elections
+            .filter(
+              (e) =>
+                e.officeSlug === office.slug &&
+                e.kind === 'general' &&
+                e.date.slice(5, 7) === contestMonth,
+            )
+            .map((e) => Number(e.date.slice(0, 4))),
+        ),
+      ].sort((a, b) => a - b);
+      return { office, years };
+    });
+    if (electionYearsByOffice.every((entry) => entry.years.length > 0)) {
+      const cycleMatched = electionYearsByOffice.filter(({ office, years }) => {
+        const term = inferredTermYears(office, years);
+        return years.some((y) => Math.abs(y - contestYear) % term === 0);
+      });
+      if (cycleMatched.length === 1 && cycleMatched[0] !== undefined) {
+        return cycleMatched[0].office.slug;
+      }
+    }
+  }
+  return null;
 }
 
 function parseOrdOrNum(raw: string): number | null {
@@ -660,11 +720,12 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
       }) as RegExpExecArray;
       const n = readNumber(merged, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, county.key, 'district', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, county.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
     },
@@ -782,7 +843,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?:city|village|town) of (?<city3>[a-z .'-]+?) |(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) ))?(?:alder(?:person|man|woman)s?|(?:city )?council(?: ?members?)?|(?:village |city )?trustees?|board of trustees)(?: (?:at[- ]large|ward (?<n>\d{1,2})|(?<ord>\d{1,2})(?:st|nd|rd|th) ward))?(?: (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+))?`,
+      String.raw`(?:(?:city|village|town) of (?<city3>[a-z .'-]+?) |(?:(?<city1>(?!city\b|village\b|town\b|ward\b|\d+(?:st|nd|rd|th)\s+ward\b)[a-z .'-]+?) ))?(?:(?:ward (?<nPre>\d{1,2})|(?<ordPre>\d{1,2})(?:st|nd|rd|th) ward) )?(?:alder(?:person|man|woman)s?|(?:city )?council(?: ?members?)?|(?:village |city )?trustees?|board of trustees)(?: (?:(?<atlarge>at[- ]large)|ward (?<n>\d{1,2})|(?<ord>\d{1,2})(?:st|nd|rd|th) ward))?(?: (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = ilCity(
@@ -797,16 +858,35 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
+      const isAtLarge = Boolean(
+        m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? ''),
+      );
+      if (isAtLarge) {
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => normaliseOfficeText(office.title).endsWith('at large')),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+      }
       const merged = Object.assign([], m, {
-        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+        groups: {
+          n:
+            m.groups?.['ord'] ||
+            m.groups?.['n'] ||
+            m.groups?.['ordPre'] ||
+            m.groups?.['nPre'] ||
+            '',
+        },
       }) as RegExpExecArray;
       const n = readNumber(merged, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
+          seat: { kind: 'ward', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
     },
@@ -860,7 +940,10 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'IL') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
@@ -869,8 +952,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

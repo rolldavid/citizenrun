@@ -78680,3 +78680,29 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-ears-audits
+  kind: crawl_host
+  name: 'Connecticut OPM EARS Municipal Audits'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://ears.opm.ct.gov/Public/Report.aspx
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-29
+  basis: 'Official State of Connecticut Office of Policy and Management Electronic Audit Reporting System (EARS) public audit register; the CT.gov disclaimer places no restriction on public reuse. Streams audit PDFs in memory and discards all contact, address, and auditor fields.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CT
+  hosts: [ears.opm.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://ears.opm.ct.gov/Public/Report.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Daily Oct-Jun scan of Connecticut OPM EARS municipal audit uploads tracking ascending upload IDs; extracts June 30 fiscal-year-end principal officials pages (handling Granby two-column layout, skipping stale lists like Tolland and non-municipal district/regional school audits) as corroboration or fallback only where no newer official paper names the seat.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

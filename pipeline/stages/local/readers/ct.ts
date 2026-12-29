@@ -26,6 +26,10 @@ import {
   CT_TOWN_COMMITTEE_CERTIFICATES,
   readCtTownCommitteeCertificates,
 } from '../../../sources/state-local-rosters/ct-town-committee-certificates.ts';
+import {
+  CT_EARS_AUDITS,
+  readCtEarsAudits,
+} from '../../../sources/state-local-rosters/ct-ears-audits.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
@@ -37,6 +41,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CT_REPUBLICAN_TOWN_COMMITTEE_CHAIRS.key, readCtGopTownChairs],
   [CT_TOWN_COMMITTEE_CERTIFICATES.key, (ctx) => readCtTownCommitteeCertificates(ctx)],
   [CT_SOTS_REGISTER.key, (ctx) => readCtSotsRegister(ctx)],
+  [CT_EARS_AUDITS.key, (ctx) => readCtEarsAudits(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...ctBooks.map((s) => s.key)];

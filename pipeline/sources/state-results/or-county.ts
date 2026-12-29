@@ -38,7 +38,7 @@ import type {
   CanvassContestRecord,
   WithheldCanvassContest,
 } from './county-canvass-pdf.ts';
-import { cleanCell, sortTallies } from './read.ts';
+import { cleanCanvassContestTitle, cleanCell, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -427,13 +427,15 @@ export function isExcludedOrDistrict(contestName: string, countyFips?: string | 
  * (e.g., Marion County `"Position 14 Year Term"` -> `"Position 1, 4 Year Term"`).
  */
 export function normalizeOrContestHeading(raw: string): string {
-  return cleanCell(raw)
+  const repaired = cleanCell(raw)
     .replace(
       /\b(Position|Pos\.?|Zone|Subdistrict|Seat)\s+([1-9])([24])\s*-?\s*(Year|Yr\.?)\s+Term\b/giu,
       '$1 $2, $3 $4 Term',
     )
     .replace(/\s+/gu, ' ')
     .trim();
+  const cleaned = cleanCanvassContestTitle(repaired);
+  return cleaned !== '' ? cleaned : repaired;
 }
 
 const OR_MEASURE_HEADING_RE =
