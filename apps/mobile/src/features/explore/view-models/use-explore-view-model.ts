@@ -458,7 +458,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const plainMix = useExploreMix(
     mixParams,
     source === 'mix' && canRead,
-    isOpeningList && (updatesReady || standInAsks >= STAND_IN_OVER),
+    (standIn) =>
+      isOpeningList &&
+      (updatesReady || standInAsks >= STAND_IN_OVER || (standIn && liveRef.current.scrolled > 0)),
   );
   const plainList = useOfficeGrid(listParams, source === 'offices' && canRead);
   const zipMix = useZipExploreMix(source === 'mix' ? zip : null, selectedIssueId);

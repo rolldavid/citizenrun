@@ -472,6 +472,32 @@ describe('the topics of Explore', () => {
       expect(dataOf(hook).grid.items).toHaveLength(3);
     });
 
+    it('are not read again under a reader who comes back to the app', async () => {
+      useRoutes({ 'GET /v1/explore': json(200, STAND_IN) });
+      const hook = await loaded();
+      const comeBack = async (): Promise<void> => {
+        act(() => {
+          focusManager.setFocused(false);
+        });
+        // Long enough for the list to be old.
+        vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 24 * 3_600_000);
+        act(() => {
+          focusManager.setFocused(true);
+        });
+        await tick(50);
+      };
+      act(() => {
+        dataOf(hook).grid.onScrolled(300);
+      });
+      await comeBack();
+      expect(lists()).toHaveLength(1);
+      act(() => {
+        dataOf(hook).grid.onScrolled(0);
+      });
+      await comeBack();
+      expect(lists()).toHaveLength(2);
+    });
+
     it('move under no reader, who goes on into the own list', async () => {
       useRoutes({
         'GET /v1/explore': (request) =>
