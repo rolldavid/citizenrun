@@ -390,6 +390,32 @@ describe('J-notify.push of the rows about chats', () => {
     expect(await pushed(job?.data as JobPayload<'notify.push'>)).toEqual([]);
   });
 
+  it('what changed between the row and its push counts', async () => {
+    type Made = Awaited<ReturnType<typeof answeredScene>>;
+    const cases: ((made: Made) => Promise<unknown>)[] = [
+      ({ me, other }) => insertBlock(db(), { blockerId: other.id, blockedId: me.id }),
+      ({ me, roomId }) => updateRoomMember(db(), roomId, me.id, { muted: true }),
+      ({ me, roomId }) => updateRoomMember(db(), roomId, me.id, LEFT),
+      ({ answer }) =>
+        db().execute(sql`update room_messages set deleted_at = now(), removed_by = 'author'
+          where id = ${answer.id}::uuid`),
+      ({ roomId }) =>
+        db().execute(sql`update rooms set state = 'hidden' where id = ${roomId}::uuid`),
+    ];
+    for (const [index, change] of cases.entries()) {
+      const made = await answeredScene();
+      await run(made.event);
+      const payload = {
+        kind: 'group',
+        userId: made.me.id,
+        type: 'room_reply',
+        sessionIds: null,
+      } as const;
+      await change(made);
+      expect(await pushed(payload), String(index)).toEqual([]);
+    }
+  });
+
   it('a device whose app has no chats gets no push', async () => {
     const { me, event } = await answeredScene();
     await db().execute(
@@ -504,5 +530,40 @@ describe('J-notify.event and J-notify.push group_active', () => {
     expect(waiting[0]?.data).toMatchObject({ kind: 'group_active', roomId: payload.roomId });
     const at = waiting[0]?.startAfter.toISOString() ?? '';
     expect(await pushed(waiting[0]?.data as JobPayload<'notify.push'>, at)).toHaveLength(1);
+  });
+});
+
+describe('the logs of the chats', () => {
+  it('hold no person, no chat and no word of one', async () => {
+    const { me, other, roomId, answer, event } = await answeredScene({ kind: 'group' });
+    await insertRoomMessage(db(), { roomId, senderId: other.id });
+    expect((await told(event)).length).toBeGreaterThan(0);
+    await run({ event: 'group_active', roomId });
+    const payload = {
+      kind: 'group_active',
+      roomId,
+      recipientId: me.id,
+      sessionIds: null,
+    } as const;
+    expect(await pushed(payload)).toHaveLength(1);
+    const { lines } = captureLogs();
+    expect(lines.length).toBeGreaterThan(0);
+    const [token] = await db().execute<{ token: string }>(
+      sql`select token from push_tokens where user_id = ${me.id}::uuid`,
+      'objects',
+    );
+    const said = JSON.stringify(lines);
+    for (const secret of [
+      me.id,
+      other.id,
+      other.handle,
+      roomId,
+      answer.id,
+      token?.token ?? 'no token',
+      'Fixture group',
+      'Fixture message',
+    ]) {
+      expect(said, secret).not.toContain(secret);
+    }
   });
 });
