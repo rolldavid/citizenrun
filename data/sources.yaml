@@ -78504,6 +78504,7 @@
   notes: 'Verified 2026-12-27: robots.txt on legislature.maine.gov allows both /house/house/MemberProfiles/List and /senate/district-listing/9526 (only bill search and LawMakerWeb paths are disallowed). Streams both chamber rosters in memory, excludes tribal rows by district/party/nation, drops email columns at read time, and confirms sitting Maine legislators so they are not marked term-ended on January 5, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
 - id: pr-cee-results
   kind: crawl_host
   name: 'Puerto Rico State Elections Commission (CEE) November 2024 Official Results'
@@ -78660,5 +78661,51 @@
         checked_on: 2026-12-29,
       }
   notes: 'Reads Chelmsford rotated PDF roster by (x, y) coordinates across 11 precincts (15 seats per precinct = 165 seats) with printed April term-end dates, stripping all home addresses, phones, and private emails.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ky-dlg-county-salaries
+  kind: dataset
+  name: 'Kentucky 2026 County Official Salary Calculations'
+  publisher: 'Kentucky Department for Local Government / Kentucky Association of Counties'
+  url: https://kaco.org/articles/2026-county-official-salary-calculations-relased/
+  terms_url: https://kaco.org/articles/2026-county-official-salary-calculations-relased/
+  terms_read_on: 2026-12-28
+  basis: 'Public 2026 statutory salary calculations under KRS 64.5275 and KRS 64.527 issued by the Kentucky Department for Local Government and posted by the Kentucky Association of Counties for county judges/executive, county clerks, sheriffs, and jailers.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government / Kentucky Association of Counties'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: KY
+  hosts: [kaco.org]
+  fetch_class: dataset
+  fields: [county, population_group, step, annual_salary]
+  notes: 'Reads the four 2026 KRS 64.5275 county officer salary calculation PDFs (judge/executive text PDF and clerk, sheriff, and jailer scans), drops all officer surnames at parse, cross-checks every amount against the 2026 statutory scale, omits counties without a full-service jail on the jailer sheet, and ends current display on 2026-12-31 before the January 4, 2027 new-officer step handover.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: la-soil-districts
+  kind: crawl_host
+  name: 'Louisiana State Soil and Water Conservation Commission Minutes'
+  publisher: 'Louisiana Division of Administration / State Soil and Water Conservation Commission'
+  url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public meeting minutes of the Louisiana State Soil and Water Conservation Commission (La. R.S. 3:1206–3:1207) declaring unopposed soil and water conservation district supervisors elected and recording resignations and interim appointments to elected seats.'
+  licence_spdx: null
+  attribution: 'Louisiana State Soil and Water Conservation Commission'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: LA
+  hosts: [wwwcfprd.doa.louisiana.gov]
+  robots_decisions:
+    - {
+        url: 'https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  fields: [district, supervisor, term_start, term_end, selection]
+  notes: 'Reads June 2024, 2025, and 2026 commission minutes elected-supervisor tables (adding 3 years to the printed expiring year for the new July 1 to June 30 term) and replays subsequent resignations and appointments to unexpired elected seats in chronological order. Strictly excludes commission-appointed supervisor seats under R.S. 3:1205.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -20395,14 +20395,31 @@ special_districts:
           source_url: https://legis.la.gov/legis/LawPrint.aspx?d=85723
           quote: 'The governing authority of each district shall consist of five supervisors, three elected as provided in R.S. 3:1206 and two appointed as provided in R.S. 3:1205.'
           citation: R.S. 3:1207(A)
-        # One seat a year (R.S. 3:1207(C)); each district's cycle runs from its own first election.
-        stagger: []
+        # One elected seat comes up each year on July 1 across the three-year cycle (R.S. 3:1207(B), (C)).
+        stagger:
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://legis.la.gov/legis/LawPrint.aspx?d=85723
           quote: 'The term of office of each supervisor shall be three years, except that the supervisors who are first appointed shall be designated to serve terms of one and two years, respectively, from the date of their appointment.'
           citation: R.S. 3:1207(B)
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://legis.la.gov/legis/LawPrint.aspx?d=85723
+          quote: 'The term of office of each supervisor shall be three years'
+          citation: 'R.S. 3:1207(B) (elected supervisor terms run July 1 through June 30)'
         # A private election held by the secretary of state on nominating petitions filed with the
         # state commission (R.S. 3:1206(A)); no statute fixes its day, so the schedule gives no contest.
         schedule: la_no_public_election

@@ -3768,7 +3768,8 @@ export function placeDirectoryRows(input: {
         singleCountySource(row.directory) ||
         laLegacyKeys.has(row.directory) ||
         row.directory === MD_CARROLL_PARTY.key ||
-        ksTownshipKeys.has(row.directory) ||
+        (ksTownshipKeys.has(row.directory) &&
+          (row.directory !== 'ks-20045-townships' || row.unit_kind === 'township')) ||
         ndTownshipKeys.has(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
@@ -4825,6 +4826,24 @@ export function placeDirectoryRows(input: {
         }
       }
       if (migrated !== null) placement = migrated;
+    }
+    // Exact single-seat title fallback when a multi-office body mixes an at-large presiding
+    // office (e.g. Oregon Metro Council President) with districted seats on the same unit.
+    if (
+      'listed' in placement &&
+      placement.listed === 'seat_unknown' &&
+      effectiveSeat === null &&
+      row.office_title !== null &&
+      input.records !== undefined
+    ) {
+      const exactTitleHit = exactDirectorySeat(
+        `${unit?.name ?? row.unit_name} ${row.office_title}`,
+        bodyOffices,
+        input.records,
+      );
+      if (!('listed' in exactTitleHit)) {
+        placement = exactTitleHit;
+      }
     }
     // County/parish-labeled seats in multi-county or single-county conservation districts
     // (`Appling County`, `Catoosa County`, `Cobb County`).

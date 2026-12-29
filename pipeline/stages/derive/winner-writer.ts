@@ -32,6 +32,12 @@ export type UnifiedWinnerInput = {
   /** Whether the off-ballot source is an official certified record (default `true`). */
   readonly certified?: boolean;
   readonly dataset?: string;
+  /** Statutory basis for declaring the winner without a vote. */
+  readonly noVote?: {
+    readonly seats: number;
+    readonly law: string;
+    readonly lawUrl?: string | null;
+  } | null;
 };
 
 export type WinnerWriterSkipReason =
@@ -370,6 +376,23 @@ export function mergeUnifiedWinnersIntoResults(input: {
       continue;
     }
 
+    const noVoteLaw = (first.item.noVote?.law ?? first.item.winner.statutoryBasis ?? '').trim();
+    const rawLawUrl = first.item.noVote?.lawUrl ?? null;
+    const noVoteLawUrl =
+      rawLawUrl !== null && SafeUrlSchema.safeParse(rawLawUrl).success ? rawLawUrl : null;
+    const noVoteSeats = Math.max(
+      first.item.noVote?.seats ?? first.item.winner.magnitude,
+      deduped.length,
+    );
+    const noVote =
+      noVoteLaw !== ''
+        ? {
+            seats: noVoteSeats,
+            law: noVoteLaw.slice(0, 300),
+            law_url: noVoteLawUrl,
+          }
+        : undefined;
+
     const row = BResultSchema.parse({
       source_key: first.sourceKey,
       office_key: first.office.slug,
@@ -393,6 +416,7 @@ export function mergeUnifiedWinnersIntoResults(input: {
       certified: deduped.every((entry) => entry.item.certified !== false),
       source_url: first.item.winner.sourceUrl,
       checked_at: input.checkedAt,
+      ...(noVote === undefined ? {} : { no_vote: noVote }),
     });
     added.push(row);
   }

@@ -1476,7 +1476,6 @@ special_districts:
         - census:154746
         - census:154806
         - census:154807
-        - census:155003
         - census:155039
         - census:187160
         - census:191294
@@ -1583,3 +1582,113 @@ special_districts:
         - census:214804
         - census:214908
     offices: []
+  - key: metropolitan-service-district
+    enabling_statute:
+      value: ORS chapter 268 and Metro Charter (Portland metropolitan service district)
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors268.html
+      quote: A district shall constitute a municipal corporation of this state, and a public body, corporate and politic, exercising public power.
+      citation: ORS 268.300(1)
+    elected:
+      value: true
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+      quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+      citation: ORS 249.002(7); Metro Charter
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:155003
+    offices:
+      - key: metro-council-president
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oregonmetro.gov/about-metro/metro-council
+            quote: Metro Council President
+            citation: Metro Charter (Council President elected region-wide)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council President
+          citation: Metro Charter (Council President elected region-wide)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council
+          citation: Metro Charter (four-year term)
+        term_limit_terms: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+          citation: ORS 249.002(7)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.oregonmetro.gov/about-metro/metro-council
+      - key: metro-councilor
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.oregonmetro.gov/about-metro/metro-council
+            quote: Metro Councilor
+            citation: Metro Charter (six council districts, Districts 1 through 6)
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Councilor
+          citation: Metro Charter (six council districts)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council
+          citation: Metro Charter (four-year term)
+        term_limit_terms: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+          citation: ORS 249.002(7)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.oregonmetro.gov/about-metro/metro-council

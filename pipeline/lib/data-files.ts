@@ -963,6 +963,7 @@ export const UnitOverrideSchema = z
       .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
       .optional(),
     county_area_name: text(200).optional(),
+    function_name: text(200).optional(),
     school_level_description: text(200).optional(),
     add: z.literal(true).optional(),
     exclude: z.literal(true).optional(),

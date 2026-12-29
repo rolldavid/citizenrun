@@ -209,3 +209,4 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries): https://int.nyt.com/
 - Montana State Library, Administrative Boundaries Framework (Voting Precincts): https://services.arcgis.com/
 - Sedgwick County GIS (Election Precincts): https://services7.arcgis.com/
+- Kentucky Department for Local Government / Kentucky Association of Counties: https://kaco.org/

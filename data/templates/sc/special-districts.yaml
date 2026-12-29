@@ -239,6 +239,7 @@ special_districts:
         - census:134490
         - census:134508
         - census:134516
+        - census:134521
         - census:134529
         - census:134534
         - census:140197
@@ -262,6 +263,7 @@ special_districts:
         - census:156603
         - census:156604
         - census:156607
+        - census:156609
         - census:156610
         - census:156611
         - census:156624
@@ -335,7 +337,6 @@ special_districts:
         - census:134476
         - census:134504
         - census:134518
-        - census:134521
         - census:134523
         - census:134524
         - census:134525
@@ -345,7 +346,6 @@ special_districts:
         - census:156545
         - census:156592
         - census:156608
-        - census:156609
         - census:156625
         - census:156649
         - census:156654
