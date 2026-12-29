@@ -61,6 +61,14 @@ function dismissedOrUnknown(id: InlineNudgeId): boolean {
   return !read.hydrated || read.value !== null;
 }
 
+/**
+ * Whether the id is the visit's one question. The run plan's is not: it is a part of the plan of
+ * somebody who has just decided to run, whatever was asked before.
+ */
+function isQuestion(id: InlineNudgeId): boolean {
+  return id !== 'after_run';
+}
+
 /** Whether this slot instance may display the id on this pathname now (rules 1 to 4 and 6). */
 export function canDisplayNudge(
   id: InlineNudgeId,
@@ -80,7 +88,7 @@ export function canDisplayNudge(
   if (isAfterId(id) && !state.pending.has(id) && !ownsId) {
     return false;
   }
-  if ((hasAsked() || state.shown.has(id)) && !ownsId) {
+  if (((isQuestion(id) && hasAsked()) || state.shown.has(id)) && !ownsId) {
     return false;
   }
   const displayed = state.displayedOnPath.get(pathname);
@@ -111,7 +119,7 @@ export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol):
   }
   // Rule 2: an id another slot instance has shown this visit is not displayed again.
   const owner = state.holders.get(id);
-  if (owner !== undefined ? owner !== holder : hasAsked()) {
+  if (owner !== undefined ? owner !== holder : isQuestion(id) && hasAsked()) {
     return null;
   }
   // A new holder records nudge_shown; the same holder again (a remount) records nothing.
@@ -121,7 +129,9 @@ export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol):
     queueNudgeEvent('nudge_shown', id);
   }
   state.displayedOnPath.set(pathname, id);
-  noteAsked();
+  if (isQuestion(id)) {
+    noteAsked();
+  }
   const path = takeButtonPath(id);
   notifyVisit();
   return path;

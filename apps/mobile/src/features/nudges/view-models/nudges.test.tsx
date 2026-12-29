@@ -262,6 +262,25 @@ describe('TEST-nudges', () => {
     expect(allEvents()).toEqual([]);
   });
 
+  it('the run plan keeps its line whatever was asked before, and takes no other question away', () => {
+    closeBarNow();
+    noteAsked();
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
+    const late = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
+    late.unmount();
+
+    resetNudgeVisitForTests();
+    requestNudge('after_run', '/office/x/run');
+    const plan = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
+    plan.unmount();
+    setRoute('/chats');
+    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    expect(shown('messages_inbox')).toBe(true);
+  });
+
   it('dismissed stays quiet 30 days', () => {
     closeBarNow();
     setRoute('/chats');
@@ -340,8 +359,6 @@ describe('TEST-nudges', () => {
     }
     run.unmount();
 
-    // Another visit, which may ask again.
-    resetNudgeVisitForTests();
     setRoute('/chats');
     renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     act(() => {
