@@ -88,7 +88,7 @@ describe('inboxRouteInputFor', () => {
       selectedId: null,
       share: false,
     });
-    expect(inboxRouteInputFor('/chats/dm/', {}, 'requests').box).toBe('inbox');
+    expect(inboxRouteInputFor('/chats/', {}, 'requests').box).toBe('inbox');
     expect(
       inboxRouteInputFor('/chats/dm/0189ABCD-0000-7000-8000-00000000300A', {}, 'inbox'),
     ).toEqual({

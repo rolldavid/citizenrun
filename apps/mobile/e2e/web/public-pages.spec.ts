@@ -257,7 +257,7 @@ const LighthouseFailuresSchema = z
   })
   .loose();
 
-type PageName = 'office' | 'person' | 'user' | 'post';
+type PageName = 'office' | 'person' | 'user' | 'post' | 'explore';
 /**
  * A public page: its path, the id of its footer and the element drawn once the app has it. An office
  * and a profile have no footer: they read the same for a visitor and a member.
@@ -525,7 +525,7 @@ test.describe('the public pages are taken over from the server', () => {
       await observeLayoutShift(page);
       await page.goto('/explore');
       await takenOver(page, {
-        name: 'Explore',
+        name: 'explore',
         path: '/explore',
         footer: null,
         ready: explore.gridList,
