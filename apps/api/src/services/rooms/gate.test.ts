@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RoomBusyError, createRoomGate } from './gate.ts';
+import { RoomBusyError, createRoomGate, createRoomLines } from './gate.ts';
 
 type Held = { release: () => void; done: Promise<string> };
 
@@ -34,6 +34,21 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('the lines of the rooms', () => {
+  it('are one for a room, by its id or its record, once a join has told which it is', () => {
+    const lines = createRoomLines(2);
+    const record = { kind: 'person', id: 'aa' } as const;
+    expect(lines.ofRecord(record)).toBe('person:aa');
+    lines.learn(record, 'R1');
+    expect(lines.ofRecord({ kind: 'person', id: 'AA' })).toBe(lines.ofRoom('r1'));
+    // The oldest are forgotten, which costs a second line and nothing else.
+    lines.learn({ kind: 'office', id: 'b' }, 'r2');
+    lines.learn({ kind: 'office', id: 'c' }, 'r3');
+    expect(lines.ofRecord(record)).toBe('person:aa');
+    expect(lines.ofRecord({ kind: 'office', id: 'c' })).toBe(lines.ofRoom('r3'));
+  });
 });
 
 describe('the gate of the rooms', () => {

@@ -188,7 +188,19 @@ const SOCIAL_CODE_STATUSES: Record<string, number> = {
 };
 
 // The rooms' codes.
-const ROOM_CODE_STATUSES: Record<string, number> = { membership_changed: 409 };
+const ROOM_CODE_STATUSES: Record<string, number> = {
+  membership_changed: 409,
+  owner_must_transfer: 409,
+  group_full: 409,
+  chat_limit: 409,
+  invitation_closed: 409,
+  invite_not_allowed: 422,
+  attachment_not_allowed: 422,
+  room_read_only: 403,
+  room_restricted: 403,
+  slow_mode: 429,
+  room_paused: 503,
+};
 
 // The repost and message codes: status, developer message and `errors:` text, written out by hand.
 const MESSAGE_CODES: Record<string, { status: number; message: string; text: string }> = {

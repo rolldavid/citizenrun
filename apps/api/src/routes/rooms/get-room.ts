@@ -32,6 +32,10 @@ export const getRoomRoute = defineRoute({
       description: 'Too many requests, or the daily limit is reached.',
       content: ERROR_RESPONSE,
     },
+    503: {
+      description: 'The rooms are busy; `Retry-After` says when to try again.',
+      content: ERROR_RESPONSE,
+    },
   },
   meta: { auth: 'optional', rateLimit: 'rooms.read', public: true },
   errors: [
@@ -40,6 +44,7 @@ export const getRoomRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'unavailable',
   ],
 });
 
@@ -54,10 +59,6 @@ export function getRoomHandler(deps: Deps): Handler<RouterEnv, string, Input> {
     const viewer = c.get('viewer');
     const now = deps.clock.now();
     const { id } = c.req.valid('param');
-    return respond(
-      c,
-      RoomAccessSchema,
-      await openRoom(deps, { viewerId: viewer?.userId ?? null, id, now }),
-    );
+    return respond(c, RoomAccessSchema, await openRoom(deps, { viewer, id, now }));
   };
 }

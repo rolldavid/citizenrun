@@ -8,16 +8,19 @@ import {
   WS_SEND_BUFFER_LIMIT_BYTES,
   WS_SERVER_PING_MS,
   WS_SESSION_RECHECK_MS,
-  WsPingSchema,
+  ROOM_WATCH,
+  WsClientFrameSchema,
   assertNever,
 } from '@citizenrun/shared';
-import type { Logger, OsEvent, WsServerFrame } from '@citizenrun/shared';
+import type { Logger, OsEvent, WsClientFrame, WsServerFrame } from '@citizenrun/shared';
 import { WebSocket } from 'ws';
 import type { RawData } from 'ws';
 import { errorClassOf } from '../lib/process-errors.ts';
 import { countUnreadMessages } from '../services/messages/unread.ts';
 import { countUnreadNotifications } from '../services/notifications/unread.ts';
 import { selectLiveSessionIds } from './hub-queries.ts';
+import { createRoomWatch } from './room-watch.ts';
+import type { Watcher } from './room-watch.ts';
 
 // L-realtime-hub: the process's socket registry. Every replica receives every event and keeps only
 // those for users with a socket here, so no session is sticky. Nothing here logs a frame, a token,
@@ -43,13 +46,14 @@ export type Hub = {
   runSessionRecheck(): Promise<void>;
 };
 
-type Entry = {
+type Entry = Watcher & {
   ws: HubSocket;
   userId: string;
   sessionId: string;
   openedAt: number;
   isAlive: boolean;
   frameTimes: number[];
+  watchTimes: number[];
 };
 
 type CountKind = 'unread' | 'notification';
@@ -62,6 +66,18 @@ function frameText(data: RawData): string {
     return Buffer.concat(data).toString('utf8');
   }
   return Buffer.from(data).toString('utf8');
+}
+
+/** A frame of an app; null for anything that is not one. */
+function parseFrame(data: RawData): WsClientFrame | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(frameText(data));
+  } catch {
+    return null;
+  }
+  const parsed = WsClientFrameSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
 }
 
 /** The socket hub of this process (L-realtime-hub). Starts its ping and re-check intervals. */
@@ -85,6 +101,7 @@ export function createHub(deps: {
   const allEntries = (): Entry[] => [...registry.values()].flatMap((set) => [...set]);
 
   function remove(entry: Entry): void {
+    rooms.drop(entry);
     const set = registry.get(entry.userId);
     if (set === undefined) {
       return;
@@ -122,31 +139,33 @@ export function createHub(deps: {
   }
 
   function onClientFrame(entry: Entry, data: RawData, isBinary: boolean): void {
-    // Every frame counts, valid or not, before it is parsed.
+    // Every frame counts, valid or not, before it is answered. Opening rooms has a number of its own,
+    // so going through many chats never costs the pings of the socket.
     const at = now().getTime();
-    entry.frameTimes.push(at);
-    entry.frameTimes = entry.frameTimes.filter((time) => at - time <= CLIENT_FRAME_WINDOW_MS);
-    if (entry.frameTimes.length > WS_MAX_CLIENT_FRAMES_PER_MINUTE) {
+    const frame = isBinary ? null : parseFrame(data);
+    const watching = frame?.type === 'watch';
+    const times = (watching ? entry.watchTimes : entry.frameTimes).filter(
+      (time) => at - time <= CLIENT_FRAME_WINDOW_MS,
+    );
+    times.push(at);
+    if (watching) {
+      entry.watchTimes = times;
+    } else {
+      entry.frameTimes = times;
+    }
+    if (times.length > (watching ? ROOM_WATCH.framesPerMinute : WS_MAX_CLIENT_FRAMES_PER_MINUTE)) {
       entry.ws.close(WS_CLOSE.tooManyFrames);
       return;
     }
-    if (isBinary) {
+    if (frame === null) {
       entry.ws.close(WS_CLOSE.badFrame);
       return;
     }
-    let raw: unknown;
-    try {
-      raw = JSON.parse(frameText(data));
-    } catch {
-      entry.ws.close(WS_CLOSE.badFrame);
+    if (frame.type === 'watch') {
+      rooms.watch(entry, frame.roomId, frame.seq);
       return;
     }
-    const ping = WsPingSchema.safeParse(raw);
-    if (!ping.success) {
-      entry.ws.close(WS_CLOSE.badFrame);
-      return;
-    }
-    send(entry, { type: 'pong', id: ping.data.id });
+    send(entry, { type: 'pong', id: frame.id });
   }
 
   async function sendCount(userId: string, kind: CountKind): Promise<void> {
@@ -187,6 +206,14 @@ export function createHub(deps: {
     pending.set(userId, timer);
   }
 
+  const rooms = createRoomWatch<Entry>({
+    db,
+    logger,
+    now,
+    send,
+    socketsOf: (userId) => registry.get(userId) ?? [],
+  });
+
   function pingTick(): void {
     for (const entry of allEntries()) {
       if (!entry.isAlive) {
@@ -218,6 +245,7 @@ export function createHub(deps: {
         entry.ws.close(WS_CLOSE.sessionEnded);
       }
     }
+    await rooms.recheck();
   }
 
   const pingInterval = setInterval(pingTick, WS_SERVER_PING_MS);
@@ -245,6 +273,10 @@ export function createHub(deps: {
         openedAt: now().getTime(),
         isAlive: true,
         frameTimes: [],
+        watchTimes: [],
+        knowsRooms: false,
+        roomId: null,
+        seq: -1,
       };
       socket.on('pong', () => {
         entry.isAlive = true;
@@ -271,12 +303,25 @@ export function createHub(deps: {
           break;
         }
         set.delete(oldest.value);
+        rooms.drop(oldest.value);
         oldest.value.ws.close(WS_CLOSE.replaced);
       }
     },
 
     handle(event): void {
       if (shuttingDown) {
+        return;
+      }
+      if (event.t === 'room') {
+        rooms.changed(event.r, {
+          revision: event.v,
+          group: event.g === 1,
+          reset: event.z === 1,
+        });
+        return;
+      }
+      if (event.t === 'room_shut') {
+        rooms.shut(event.r);
         return;
       }
       if (!registry.has(event.u)) {
@@ -307,6 +352,12 @@ export function createHub(deps: {
           }
           return;
         }
+        case 'room_out':
+          rooms.out(event.u, event.r);
+          return;
+        case 'rooms_reset':
+          rooms.reset(event.u);
+          return;
         default:
           return assertNever(event);
       }
@@ -323,6 +374,8 @@ export function createHub(deps: {
         for (const entry of allEntries()) {
           send(entry, { type: 'resync' });
         }
+        // Who was taken out of a room meanwhile is found out by looking.
+        void rooms.recheck();
       }
     },
 
@@ -351,6 +404,7 @@ export function createHub(deps: {
       shuttingDown = true;
       clearInterval(pingInterval);
       clearInterval(recheckInterval);
+      rooms.stop();
       if (graceTimer !== null) {
         clearTimeout(graceTimer);
         graceTimer = null;

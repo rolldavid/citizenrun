@@ -1,4 +1,5 @@
-import type { Db } from '@citizenrun/db';
+import { subjectKey } from '@citizenrun/db';
+import type { Db, DiscussionSubjectRef } from '@citizenrun/db';
 import {
   ROOM_DB_SLOTS,
   ROOM_DB_WAITING_MAX,
@@ -7,8 +8,8 @@ import {
 } from '@citizenrun/shared';
 
 // One popular discussion must not take the service's database connections: whoever waits for a room's
-// row holds one while waiting. So the changes of one room go one after another inside this process,
-// all rooms together use a few connections, and who has waited too long is told to come back.
+// row holds one while waiting. So whatever is asked of one room, a read or a change, goes one after
+// another inside this process, all rooms together use a few connections, and who has waited too long is told to come back.
 
 /** The room is busy; nothing was written. */
 export class RoomBusyError extends Error {
@@ -97,14 +98,46 @@ export function createRoomGate(
   };
 }
 
+/** Discussions whose room a process remembers for its line. */
+const KNOWN_ROOMS_MAX = 5_000;
+
+/**
+ * The names under which work stands in line. Everything about one room has one name, whether a request
+ * names the room or its record. A record's room is learnt from the joins; until then the record itself
+ * is the name, and a wrong one only makes two lines of one.
+ */
+export type RoomLines = {
+  ofRoom(roomId: string): string;
+  ofRecord(subject: DiscussionSubjectRef): string;
+  learn(subject: DiscussionSubjectRef, roomId: string): void;
+};
+
+export function createRoomLines(max = KNOWN_ROOMS_MAX): RoomLines {
+  const known = new Map<string, string>();
+  const ofRoom = (roomId: string): string => `room:${roomId.toLowerCase()}`;
+  return {
+    ofRoom,
+    ofRecord: (subject) => known.get(subjectKey(subject)) ?? subjectKey(subject),
+    learn(subject, roomId) {
+      const [oldest] = known.keys();
+      if (known.size >= max && oldest !== undefined) {
+        known.delete(oldest);
+      }
+      known.set(subjectKey(subject), ofRoom(roomId));
+    },
+  };
+}
+
+type Line = RoomGate & RoomLines;
+
 // One gate for each connection pool, so two apps in one process never share one.
-const gates = new WeakMap<Db, RoomGate>();
+const gates = new WeakMap<Db, Line>();
 
 /** The gate of a database; made on first use. */
-export function roomGateOf(db: Db): RoomGate {
+export function roomGateOf(db: Db): Line {
   let gate = gates.get(db);
   if (gate === undefined) {
-    gate = createRoomGate();
+    gate = { ...createRoomGate(), ...createRoomLines() };
     gates.set(db, gate);
   }
   return gate;

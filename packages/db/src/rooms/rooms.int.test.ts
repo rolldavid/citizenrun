@@ -984,6 +984,7 @@ describe('what others learn', () => {
       slug: person.slug,
       name: 'Fixture Person',
       place: null,
+      officeTypeId: null,
     });
   });
 });

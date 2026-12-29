@@ -30,6 +30,8 @@ export const DISCUSSION_STATES_MAX = 100;
 export const INVITATION_OPEN_DAYS = 30;
 /** Lifted sanctions, and memberships of a group that ended, stay this many days. */
 export const ROOM_HISTORY_KEEP_DAYS = 365;
+/** An invitation stays this many days after its end, and so does a closed group nobody is in. */
+export const ROOM_ENDED_KEEP_DAYS = 30;
 
 /** Of one API process's database connections, the most that rooms use at one time. */
 export const ROOM_DB_SLOTS = 4;

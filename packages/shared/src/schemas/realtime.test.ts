@@ -4,8 +4,10 @@ import {
   OsEventSchema,
   WsEventSchema,
   WsPingSchema,
+  WsClientFrameSchema,
   WsPongSchema,
   WsServerFrameSchema,
+  WsWatchSchema,
 } from './realtime.ts';
 
 const U = '01890a5d-ac96-774b-bcce-b302099a8057';
@@ -21,11 +23,17 @@ const serverFrames = [
   { type: 'unread', messages: 3, requests: 100 },
   { type: 'resync' },
   { type: 'pong', id: 7 },
+  { type: 'watching', roomId: C, seq: 3, revision: 12, spreadMs: 250 },
+  { type: 'watch_refused', seq: 3 },
+  { type: 'room', roomId: C, revision: 13, spreadMs: 250 },
+  { type: 'room', roomId: C, revision: 13, spreadMs: 250, reset: true },
+  { type: 'room_out', roomId: C },
+  { type: 'rooms_reset' },
 ];
 
 describe('socket frames', () => {
   it('every server frame parses', () => {
-    expect(serverFrames).toHaveLength(7);
+    expect(serverFrames).toHaveLength(13);
     for (const frame of serverFrames) {
       expect(WsServerFrameSchema.parse(frame), frame.type).toEqual(frame);
     }
@@ -68,6 +76,24 @@ describe('socket frames', () => {
     expect(WsPingSchema.safeParse({ type: 'pong', id: 0 }).success).toBe(false);
   });
 
+  it('an app opens one room or none, with a number that grows', () => {
+    for (const frame of [
+      { type: 'watch', roomId: C, seq: 0 },
+      { type: 'watch', roomId: null, seq: 1 },
+      { type: 'ping', id: 1 },
+    ]) {
+      expect(WsClientFrameSchema.parse(frame)).toEqual(frame);
+    }
+    for (const frame of [
+      { type: 'watch', roomId: 'x', seq: 0 },
+      { type: 'watch', seq: 0 },
+      { type: 'watch', roomId: C, seq: -1 },
+      { type: 'watching', roomId: C, seq: 0 },
+    ]) {
+      expect(WsClientFrameSchema.safeParse(frame).success, JSON.stringify(frame)).toBe(false);
+    }
+  });
+
   it('a newer key in a frame is ignored', () => {
     expect(WsServerFrameSchema.parse({ type: 'resync', reason: 'deploy' })).toEqual({
       type: 'resync',
@@ -80,6 +106,8 @@ describe('socket frames', () => {
       ['WsPong', WsPongSchema],
       ['WsServerFrame', WsServerFrameSchema],
       ['WsPing', WsPingSchema],
+      ['WsWatch', WsWatchSchema],
+      ['WsClientFrame', WsClientFrameSchema],
       ['OsEvent', OsEventSchema],
     ];
     for (const [name, schema] of shapes) {
@@ -121,6 +149,12 @@ describe('OsEvent', () => {
     expect(OsEventSchema.safeParse({ u: 'x', t: 'unread' }).success).toBe(false);
   });
 
+  it('a change of a room names nobody', () => {
+    expect(JSON.stringify(OsEventSchema.parse({ v: 4, r: C, t: 'room', u: U, m: M }))).toBe(
+      `{"t":"room","r":"${C}","v":4}`,
+    );
+  });
+
   it('the largest payload is under 160 bytes', () => {
     const events = [
       { u: U, t: 'message', c: C, m: M },
@@ -129,6 +163,10 @@ describe('OsEvent', () => {
       { u: U, t: 'notification' },
       { u: U, t: 'unread' },
       { u: U, t: 'session_ended', s: S },
+      { t: 'room', r: C, v: Number.MAX_SAFE_INTEGER, g: 1, z: 1 },
+      { u: U, t: 'room_out', r: C },
+      { t: 'room_shut', r: C },
+      { u: U, t: 'rooms_reset' },
     ];
     for (const event of events) {
       const bytes = new TextEncoder().encode(JSON.stringify(OsEventSchema.parse(event))).length;

@@ -12,6 +12,7 @@ import {
   insertPostTag,
   insertRateCounter,
   insertUser,
+  userOfEvent,
 } from '@citizenrun/db/testing';
 import { BlockUserResponseSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -316,9 +317,10 @@ describe('POST /v1/users/:id/block', () => {
       expect((await block(b.id, { auth: a.auth })).status).toBe(200);
       expect((await block(c.id, { auth: a.auth })).status).toBe(200);
       await capture.flush();
-      // Each block refreshes both of its pair's badges.
-      expect(capture.events.map((event) => `${event.t}:${event.u}`).sort()).toEqual(
-        [`unread:${a.id}`, `unread:${b.id}`, `unread:${a.id}`, `unread:${c.id}`].sort(),
+      // Each block refreshes both of its pair's badges, and what both read of rooms.
+      const pairs = [a.id, b.id, a.id, c.id];
+      expect(capture.events.map((event) => `${event.t}:${userOfEvent(event)}`).sort()).toEqual(
+        pairs.flatMap((id) => [`rooms_reset:${id}`, `unread:${id}`]).sort(),
       );
     } finally {
       await capture.stop();

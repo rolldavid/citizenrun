@@ -1,0 +1,251 @@
+import {
+  RoomMemberChangedError,
+  activePeople,
+  countDiscussionMessages,
+  emitRoomChange,
+  findSentRoomMessage,
+  insertRoomMessage,
+  lockRoom,
+  people,
+  readWriteFacts,
+  selectRoomExcerpts,
+  selectRoomMessage,
+} from '@citizenrun/db';
+import type { Db, WriteFacts } from '@citizenrun/db';
+import {
+  ApiError,
+  DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT,
+  DISCUSS_LOCK_MS,
+  containsLink,
+  isNewAccount,
+  newId,
+  normalizeMessageBody,
+} from '@citizenrun/shared';
+import type { RoomMessageInput, RoomMessageView, SendState } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { flagsOf } from '../../deps.ts';
+import type { Deps } from '../../deps.ts';
+import { matchKeywordLists } from '../moderation/text-gate.ts';
+import { roomTransaction } from './enter.ts';
+import { tellMessage } from './events.ts';
+import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
+import type { OpenedRoom, RoomStanding } from './member.ts';
+import { buildRoomMessageViews } from './views.ts';
+
+// Sending into a room. Everything that can be refused is refused before the room is locked; under the
+// lock the membership, the state of the room and a sanction are looked at once more, because each of
+// them changes under the same lock. Nothing here logs: never the text, the key or what it hit.
+
+const SECOND_MS = 1000;
+const DAY_MS = 24 * 60 * 60 * SECOND_MS;
+
+type Sender = { userId: string; createdAt: Date };
+
+type Refusal = Extract<SendState, { can: false }>;
+
+function refusalError(refusal: Refusal): ApiError {
+  switch (refusal.reason) {
+    case 'paused':
+      return new ApiError('room_paused');
+    case 'restricted':
+      return new ApiError('room_restricted');
+    case 'read_only':
+    case 'archived':
+    case 'moved':
+      return new ApiError('room_read_only');
+  }
+}
+
+function waitSeconds(until: Date, now: Date): number {
+  return Math.max(1, Math.ceil((until.getTime() - now.getTime()) / SECOND_MS));
+}
+
+/** What the state of the room and of the sender forbid now. */
+function requireMayWrite(
+  facts: WriteFacts | null,
+  standing: RoomStanding,
+  sendsOpen: boolean,
+  epoch: number,
+  now: Date,
+): asserts facts is WriteFacts {
+  if (facts === null || facts.state === 'hidden') {
+    throw new ApiError('not_found');
+  }
+  if (facts.epoch !== epoch) {
+    throw new ApiError('membership_changed');
+  }
+  const refusal = refusalOf(facts, standing, sendsOpen);
+  if (refusal !== null) {
+    throw refusalError(refusal);
+  }
+  const free = slowModeEnd(facts, now);
+  if (free !== null) {
+    throw new ApiError('slow_mode', { retryAfterSeconds: waitSeconds(free, now) });
+  }
+}
+
+const p = alias(people, 'p');
+
+/** Whether a record that is shared has a public page. */
+async function isPublicRecord(
+  db: Db,
+  shared: { type: 'office' | 'person'; id: string },
+): Promise<boolean> {
+  const id = sql`${shared.id}::uuid`;
+  // index: offices_pkey, people_pkey
+  const found =
+    shared.type === 'office'
+      ? sql`select 1 from offices where id = ${id} and retired_at is null`
+      : sql`select 1 from ${people} ${p} where p.id = ${id} and ${activePeople(p)}`;
+  const [row] = await db.execute<{ open: boolean }>(
+    sql`select exists (${found}) as open`,
+    'objects',
+  );
+  return row?.open === true;
+}
+
+/** The checks of what is written, all before the room is locked. Returns how it is stored. */
+async function judge(
+  deps: Deps,
+  opened: OpenedRoom,
+  sender: Sender,
+  message: { body: string | null; replyToId: string | null; shared: RoomMessageInput['shared'] },
+  now: Date,
+): Promise<'sent' | 'held'> {
+  const { facts } = opened;
+  const { body, replyToId, shared } = message;
+  const discussion = facts.kind === 'discussion';
+  if (discussion && isNewAccount(sender.createdAt, now)) {
+    if (body !== null && containsLink(body)) {
+      throw new ApiError('account_too_new');
+    }
+    const written = await countDiscussionMessages(deps.db, {
+      userId: sender.userId,
+      since: new Date(now.getTime() - DAY_MS),
+    });
+    if (written.count >= DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT) {
+      const free = new Date((written.oldest ?? now).getTime() + DAY_MS);
+      throw new ApiError('daily_limit_reached', { retryAfterSeconds: waitSeconds(free, now) });
+    }
+  }
+  if (replyToId !== null) {
+    const target = await selectRoomExcerpts(deps.db, sender.userId, [
+      { id: replyToId, floor: facts.floor },
+    ]);
+    // A message of another room is as unknown here as one that is not there.
+    const here = target.has(replyToId)
+      ? await selectRoomMessage(
+          deps.db,
+          { roomId: opened.id, viewerId: sender.userId, floor: facts.floor },
+          replyToId,
+        )
+      : null;
+    if (here === null) {
+      throw new ApiError('invalid_request', { fields: { replyToId: 'invalid_value' } });
+    }
+  }
+  if (shared !== undefined && !(await isPublicRecord(deps.db, shared))) {
+    throw new ApiError('shared_item_unavailable');
+  }
+  // The word lists look at discussions only; a group is private to its members.
+  return discussion && body !== null && matchKeywordLists(body) !== null ? 'held' : 'sent';
+}
+
+/** The stored message as its author sees it. */
+async function ownView(
+  deps: Deps,
+  opened: OpenedRoom,
+  sender: Sender,
+  messageId: string,
+  now: Date,
+): Promise<RoomMessageView> {
+  const { kind, role, floor } = opened.facts;
+  const reader = { roomId: opened.id, viewerId: sender.userId, floor };
+  const row = await selectRoomMessage(deps.db, reader, messageId);
+  const [view] =
+    row === null ? [] : await buildRoomMessageViews(deps, { ...reader, kind, role, now }, [row]);
+  if (view === undefined) {
+    throw new Error('A stored message has no view.');
+  }
+  return view;
+}
+
+/** Stores one message; the same key with the same content is answered with the stored one. */
+export async function sendRoomMessage(
+  deps: Deps,
+  input: { sender: Sender; id: string; message: RoomMessageInput; now: Date },
+): Promise<{ httpStatus: 200 | 201; message: RoomMessageView }> {
+  const { sender, message, now } = input;
+  const viewerId = sender.userId;
+  const opened = await openAsMember(deps, { viewerId, id: input.id, now });
+  const roomId = opened.id;
+  const { sendKey, epoch, shared } = message;
+  const body = message.body === undefined ? null : normalizeMessageBody(message.body);
+  const replyToId = message.replyToId ?? null;
+  const content = {
+    roomId,
+    senderId: viewerId,
+    sendKey,
+    body,
+    replyToId,
+    shared: shared ?? null,
+  };
+  const answerStored = async (stored: { id: string; same: boolean }) => {
+    if (!stored.same) {
+      throw new ApiError('id_conflict');
+    }
+    return {
+      httpStatus: 200 as const,
+      message: await ownView(deps, opened, sender, stored.id, now),
+    };
+  };
+
+  // Before every other check: what is stored is stored, whatever has changed since.
+  const stored = await findSentRoomMessage(deps.db, content);
+  if (stored !== null) {
+    return answerStored(stored);
+  }
+  const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
+  requireMayWrite(opened.facts, opened.standing, sendsOpen, epoch, now);
+  if (message.uploadId !== undefined) {
+    throw new ApiError('attachment_not_allowed');
+  }
+  const status = await judge(deps, opened, sender, { body, replyToId, shared }, now);
+
+  const id = newId();
+  let repeated: { id: string; same: boolean } | null;
+  try {
+    repeated = await roomTransaction(deps, DISCUSS_LOCK_MS, async (tx) => {
+      if (!(await lockRoom(tx, roomId))) {
+        throw new ApiError('not_found');
+      }
+      const twin = await findSentRoomMessage(tx, content);
+      if (twin !== null) {
+        return twin;
+      }
+      const facts = await readWriteFacts(tx, { roomId, userId: viewerId, now });
+      requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
+      await insertRoomMessage(tx, { ...content, id, epoch, status, now });
+      await emitRoomChange(tx, roomId);
+      if (status === 'sent') {
+        await tellMessage(deps, tx, {
+          roomId,
+          messageId: id,
+          kind: facts.kind,
+          isReply: replyToId !== null,
+        });
+      }
+      return null;
+    });
+  } catch (error) {
+    if (error instanceof RoomMemberChangedError) {
+      throw new ApiError('membership_changed');
+    }
+    throw error;
+  }
+  if (repeated !== null) {
+    return answerStored(repeated);
+  }
+  return { httpStatus: 201, message: await ownView(deps, opened, sender, id, now) };
+}

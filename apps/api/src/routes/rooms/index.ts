@@ -1,12 +1,27 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { Context, Next } from 'hono';
 import type { Deps } from '../../deps.ts';
 import { registerRoute } from '../../router.ts';
-import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
+import type { ApiEnv as RouterEnv, ApiRoute, RouteContext } from '../../router.ts';
+import { atRoom } from '../../services/rooms/enter.ts';
+import { roomGateOf } from '../../services/rooms/gate.ts';
+import { roomOfMessage } from '../../services/rooms/messages.ts';
 import { getDiscussionHandler, getDiscussionRoute } from './get-discussion.ts';
 import { getRoomHandler, getRoomRoute } from './get-room.ts';
 import { joinDiscussionHandler, joinDiscussionRoute } from './join-discussion.ts';
 import { leaveRoomHandler, leaveRoomRoute } from './leave-room.ts';
+import { listRoomChangesHandler, listRoomChangesRoute } from './list-room-changes.ts';
+import { listRoomMessagesHandler, listRoomMessagesRoute } from './list-room-messages.ts';
+import { readRoomHandler, readRoomRoute } from './read-room.ts';
 import { rejoinRoomHandler, rejoinRoomRoute } from './rejoin-room.ts';
+import { removeRoomMessageHandler, removeRoomMessageRoute } from './remove-room-message.ts';
+import { sendRoomMessageHandler, sendRoomMessageRoute } from './send-room-message.ts';
+import { updateRoomMemberHandler, updateRoomMemberRoute } from './update-room-member.ts';
+
+/** The line of a request in front of the few connections that serve rooms. */
+type Line = (c: Context<RouterEnv>) => string | Promise<string>;
+
+type RoomHandler = (c: Context<RouterEnv>, next: Next) => Response | Promise<Response>;
 
 /** Attaches the routes of the rooms to the `/v1` router. Registration reads nothing from `deps`. */
 export function registerRoomRoutes(
@@ -14,9 +29,39 @@ export function registerRoomRoutes(
   deps: Deps,
   ctx: RouteContext,
 ): void {
-  registerRoute(router, getDiscussionRoute, getDiscussionHandler(deps), ctx);
-  registerRoute(router, joinDiscussionRoute, joinDiscussionHandler(deps), ctx);
-  registerRoute(router, getRoomRoute, getRoomHandler(deps), ctx);
-  registerRoute(router, rejoinRoomRoute, rejoinRoomHandler(deps), ctx);
-  registerRoute(router, leaveRoomRoute, leaveRoomHandler(deps), ctx);
+  const named = (c: Context<RouterEnv>): string => c.req.param('id') ?? '';
+  const viewerLine = (c: Context<RouterEnv>): string => `user:${c.get('viewer')?.userId ?? ''}`;
+  const roomLine = (id: string): string => roomGateOf(deps.db).ofRoom(id);
+
+  const byRoom: Line = (c) => roomLine(named(c));
+  const byRecord: Line = (c) => {
+    const kind = c.req.param('kind') === 'person' ? 'person' : 'office';
+    return roomGateOf(deps.db).ofRecord({ kind, id: named(c) });
+  };
+  // What names no room stands in the line of the person who asks, and is answered there.
+  const byMessage: Line = async (c) => {
+    const roomId = await roomOfMessage(deps.db, named(c));
+    return roomId === null ? viewerLine(c) : roomLine(roomId);
+  };
+
+  const add = (route: ApiRoute, handler: RoomHandler, line: Line): void => {
+    registerRoute(
+      router,
+      route,
+      async (c, next) => atRoom(deps, await line(c), () => Promise.resolve(handler(c, next))),
+      ctx,
+    );
+  };
+
+  add(getDiscussionRoute, getDiscussionHandler(deps), byRecord);
+  add(joinDiscussionRoute, joinDiscussionHandler(deps), byRecord);
+  add(getRoomRoute, getRoomHandler(deps), byRoom);
+  add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
+  add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
+  add(listRoomChangesRoute, listRoomChangesHandler(deps), byRoom);
+  add(listRoomMessagesRoute, listRoomMessagesHandler(deps), byRoom);
+  add(readRoomRoute, readRoomHandler(deps), byRoom);
+  add(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
+  add(sendRoomMessageRoute, sendRoomMessageHandler(deps), byRoom);
+  add(updateRoomMemberRoute, updateRoomMemberHandler(deps), byRoom);
 }

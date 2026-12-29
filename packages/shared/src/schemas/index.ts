@@ -32,4 +32,7 @@ export * from './feed.ts';
 export * from './messages.ts';
 export * from './discussions.ts';
 export * from './rooms.ts';
+export * from './room-messages.ts';
+export * from './chats.ts';
+export * from './groups.ts';
 export * from './realtime.ts';

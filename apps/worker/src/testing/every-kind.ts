@@ -5,7 +5,8 @@ import {
   emailCodes,
   issues,
   roomBackfills,
-  roomInvitations,
+  insertGroupRoom,
+  insertInvitation,
   roomJoinIntents,
   roomMembers,
   roomSanctions,
@@ -1418,7 +1419,7 @@ export async function everyKindRestoreCredentials(build: EveryKindBuild): Promis
 /**
  * The rooms: the user and the other user are in the discussion of the followed office, the user has
  * left another one and waits for a third, was read-only once in the first, and each has invited the
- * other to a group of theirs. The user, as an admin, started a fill-in and lifted a sanction.
+ * other to a group of theirs; the other user is in the user's too. The user, as an admin, started a fill-in and lifted a sanction.
  */
 export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
   const { db, now, user, other } = build;
@@ -1432,13 +1433,15 @@ export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
       subjectId: build.civic.officeId,
     },
     { id: leftOne, kind: 'discussion', subjectKind: 'person', subjectId: newId() },
-    { id: groupA, kind: 'group', name: 'Fixture group one' },
-    { id: groupB, kind: 'group', name: 'Fixture group two' },
   ]);
+  await db.transaction(async (tx) => {
+    await insertGroupRoom(tx, { roomId: groupA, name: 'Fixture group one', now });
+    await insertGroupRoom(tx, { roomId: groupB, name: 'Fixture group two', now });
+  });
   await db.insert(roomSeats).values([
     { roomId: discussion, memberLimit: 10, activeCount: 2 },
     { roomId: leftOne, memberLimit: 10, activeCount: 0 },
-    { roomId: groupA, memberLimit: 10, activeCount: 1 },
+    { roomId: groupA, memberLimit: 10, activeCount: 2 },
     { roomId: groupB, memberLimit: 10, activeCount: 1 },
   ]);
   const member = { joinedAt: now, roleSince: now };
@@ -1454,28 +1457,26 @@ export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
       endedAt: now,
     },
     { ...member, roomId: groupA, userId: user.id, entry: 'created', role: 'owner' },
+    { ...member, roomId: groupA, userId: other.id, entry: 'invite' },
     { ...member, roomId: groupB, userId: other.id, entry: 'created', role: 'owner' },
   ]);
-  const invitation = { groupName: 'Fixture group', silent: false, createdAt: now };
+  const invitation = { status: 'pending', silent: false, now } as const;
   const expiresAt = new Date(now.getTime() + 30 * day);
-  await db.insert(roomInvitations).values([
-    {
-      ...invitation,
-      id: newId(),
-      roomId: groupA,
-      inviterId: user.id,
-      inviteeId: other.id,
-      expiresAt,
-    },
-    {
-      ...invitation,
-      id: newId(),
-      roomId: groupB,
-      inviterId: other.id,
-      inviteeId: user.id,
-      expiresAt,
-    },
-  ]);
+  await db.transaction(async (tx) => {
+    for (const [roomId, inviter, invitee] of [
+      [groupA, user, other],
+      [groupB, other, user],
+    ] as const) {
+      await insertInvitation(tx, {
+        ...invitation,
+        id: newId(),
+        roomId,
+        inviterId: inviter.id,
+        inviteeId: invitee.id,
+        expiresAt,
+      });
+    }
+  });
   await db.insert(roomJoinIntents).values({
     userId: user.id,
     subjectKind: 'office',

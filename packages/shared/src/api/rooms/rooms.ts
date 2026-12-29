@@ -17,7 +17,23 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { DiscussionDoor, ErrorEnvelope, LeftRoom, RoomAccess, RoomEpochBody } from '../model';
+import type {
+  DiscussionDoor,
+  ErrorEnvelope,
+  LeftRoom,
+  ListRoomChangesParams,
+  ListRoomMessagesParams,
+  ReadRoomBody,
+  ReadRoomResponse,
+  RoomAccess,
+  RoomChanges,
+  RoomEpochBody,
+  RoomMessageInput,
+  RoomMessageView,
+  RoomMessagesPage,
+  RoomView,
+  UpdateRoomMemberBody,
+} from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -272,6 +288,84 @@ export const useJoinDiscussion = <TError = ErrorType<ErrorEnvelope>, TContext = 
 > => {
   return useMutation(getJoinDiscussionMutationOptions(options), queryClient);
 };
+export const getRemoveRoomMessageUrl = (id: string) => {
+  return `/v1/room-messages/${id}`;
+};
+
+export const removeRoomMessage = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemoveRoomMessageUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRemoveRoomMessageMutationKey = () => ['removeRoomMessage'] as const;
+
+export const getRemoveRoomMessageMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeRoomMessage>>,
+    TError,
+    RemoveRoomMessageMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeRoomMessage>>,
+  TError,
+  RemoveRoomMessageMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveRoomMessageMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeRoomMessage>>,
+    RemoveRoomMessageMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return removeRoomMessage(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveRoomMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeRoomMessage>>
+>;
+
+export type RemoveRoomMessageMutationError = ErrorType<ErrorEnvelope>;
+export type RemoveRoomMessageMutationVariables = { id: string };
+
+export const useRemoveRoomMessage = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeRoomMessage>>,
+      TError,
+      RemoveRoomMessageMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeRoomMessage>>,
+  TError,
+  RemoveRoomMessageMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveRoomMessageMutationOptions(options), queryClient);
+};
 export const getGetRoomUrl = (id: string) => {
   return `/v1/rooms/${id}`;
 };
@@ -389,6 +483,141 @@ export function useGetRoom<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getListRoomChangesUrl = (id: string, params?: ListRoomChangesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/rooms/${id}/changes?${stringifiedParams}`
+    : `/v1/rooms/${id}/changes`;
+};
+
+export const listRoomChanges = async (
+  id: string,
+  params?: ListRoomChangesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoomChanges> => {
+  return apiFetch<RoomChanges>(getListRoomChangesUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListRoomChangesQueryKey = (id: string, params?: ListRoomChangesParams) => {
+  return [`/v1/rooms/${id}/changes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListRoomChangesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRoomChanges>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomChangesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListRoomChangesQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoomChanges>>> = ({ signal }) =>
+    listRoomChanges(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListRoomChangesQueryResult = NonNullable<Awaited<ReturnType<typeof listRoomChanges>>>;
+export type ListRoomChangesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListRoomChanges<
+  TData = Awaited<ReturnType<typeof listRoomChanges>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListRoomChangesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoomChanges>>,
+          TError,
+          Awaited<ReturnType<typeof listRoomChanges>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomChanges<
+  TData = Awaited<ReturnType<typeof listRoomChanges>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomChangesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoomChanges>>,
+          TError,
+          Awaited<ReturnType<typeof listRoomChanges>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomChanges<
+  TData = Awaited<ReturnType<typeof listRoomChanges>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomChangesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomChanges<
+  TData = Awaited<ReturnType<typeof listRoomChanges>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomChangesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomChanges>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListRoomChangesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getLeaveRoomUrl = (id: string) => {
   return `/v1/rooms/${id}/leave`;
 };
@@ -467,6 +696,382 @@ export const useLeaveRoom = <TError = ErrorType<ErrorEnvelope>, TContext = unkno
   TContext
 > => {
   return useMutation(getLeaveRoomMutationOptions(options), queryClient);
+};
+export const getUpdateRoomMemberUrl = (id: string) => {
+  return `/v1/rooms/${id}/me`;
+};
+
+export const updateRoomMember = async (
+  id: string,
+  updateRoomMemberBody: UpdateRoomMemberBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoomView> => {
+  return apiFetch<RoomView>(getUpdateRoomMemberUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateRoomMemberBody),
+  });
+};
+
+export const getUpdateRoomMemberMutationKey = () => ['updateRoomMember'] as const;
+
+export const getUpdateRoomMemberMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRoomMember>>,
+    TError,
+    UpdateRoomMemberMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateRoomMember>>,
+  TError,
+  UpdateRoomMemberMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateRoomMemberMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateRoomMember>>,
+    UpdateRoomMemberMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateRoomMember(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateRoomMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateRoomMember>>
+>;
+export type UpdateRoomMemberMutationBody = UpdateRoomMemberBody;
+export type UpdateRoomMemberMutationError = ErrorType<ErrorEnvelope>;
+export type UpdateRoomMemberMutationVariables = { id: string; data: UpdateRoomMemberBody };
+
+export const useUpdateRoomMember = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateRoomMember>>,
+      TError,
+      UpdateRoomMemberMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateRoomMember>>,
+  TError,
+  UpdateRoomMemberMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateRoomMemberMutationOptions(options), queryClient);
+};
+export const getListRoomMessagesUrl = (id: string, params?: ListRoomMessagesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/rooms/${id}/messages?${stringifiedParams}`
+    : `/v1/rooms/${id}/messages`;
+};
+
+export const listRoomMessages = async (
+  id: string,
+  params?: ListRoomMessagesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoomMessagesPage> => {
+  return apiFetch<RoomMessagesPage>(getListRoomMessagesUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListRoomMessagesQueryKey = (id: string, params?: ListRoomMessagesParams) => {
+  return [`/v1/rooms/${id}/messages`, ...(params ? [params] : [])] as const;
+};
+
+export const getListRoomMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRoomMessages>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomMessagesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListRoomMessagesQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoomMessages>>> = ({ signal }) =>
+    listRoomMessages(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListRoomMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listRoomMessages>>>;
+export type ListRoomMessagesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListRoomMessages<
+  TData = Awaited<ReturnType<typeof listRoomMessages>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListRoomMessagesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoomMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listRoomMessages>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomMessages<
+  TData = Awaited<ReturnType<typeof listRoomMessages>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomMessagesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoomMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listRoomMessages>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomMessages<
+  TData = Awaited<ReturnType<typeof listRoomMessages>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomMessagesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRoomMessages<
+  TData = Awaited<ReturnType<typeof listRoomMessages>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListRoomMessagesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoomMessages>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListRoomMessagesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getSendRoomMessageUrl = (id: string) => {
+  return `/v1/rooms/${id}/messages`;
+};
+
+export const sendRoomMessage = async (
+  id: string,
+  roomMessageInput: RoomMessageInput,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoomMessageView> => {
+  return apiFetch<RoomMessageView>(getSendRoomMessageUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(roomMessageInput),
+  });
+};
+
+export const getSendRoomMessageMutationKey = () => ['sendRoomMessage'] as const;
+
+export const getSendRoomMessageMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendRoomMessage>>,
+    TError,
+    SendRoomMessageMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendRoomMessage>>,
+  TError,
+  SendRoomMessageMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSendRoomMessageMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendRoomMessage>>,
+    SendRoomMessageMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return sendRoomMessage(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendRoomMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendRoomMessage>>
+>;
+export type SendRoomMessageMutationBody = RoomMessageInput;
+export type SendRoomMessageMutationError = ErrorType<ErrorEnvelope>;
+export type SendRoomMessageMutationVariables = { id: string; data: RoomMessageInput };
+
+export const useSendRoomMessage = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendRoomMessage>>,
+      TError,
+      SendRoomMessageMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof sendRoomMessage>>,
+  TError,
+  SendRoomMessageMutationVariables,
+  TContext
+> => {
+  return useMutation(getSendRoomMessageMutationOptions(options), queryClient);
+};
+export const getReadRoomUrl = (id: string) => {
+  return `/v1/rooms/${id}/read`;
+};
+
+export const readRoom = async (
+  id: string,
+  readRoomBody: ReadRoomBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ReadRoomResponse> => {
+  return apiFetch<ReadRoomResponse>(getReadRoomUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(readRoomBody),
+  });
+};
+
+export const getReadRoomMutationKey = () => ['readRoom'] as const;
+
+export const getReadRoomMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof readRoom>>,
+    TError,
+    ReadRoomMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof readRoom>>,
+  TError,
+  ReadRoomMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReadRoomMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof readRoom>>,
+    ReadRoomMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return readRoom(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReadRoomMutationResult = NonNullable<Awaited<ReturnType<typeof readRoom>>>;
+export type ReadRoomMutationBody = ReadRoomBody;
+export type ReadRoomMutationError = ErrorType<ErrorEnvelope>;
+export type ReadRoomMutationVariables = { id: string; data: ReadRoomBody };
+
+export const useReadRoom = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof readRoom>>,
+      TError,
+      ReadRoomMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof readRoom>>,
+  TError,
+  ReadRoomMutationVariables,
+  TContext
+> => {
+  return useMutation(getReadRoomMutationOptions(options), queryClient);
 };
 export const getRejoinRoomUrl = (id: string) => {
   return `/v1/rooms/${id}/rejoin`;
