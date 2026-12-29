@@ -25,6 +25,7 @@ import type { ExploreScreenProps } from '../screens/explore-screen';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { clearFirstOpenSession } from './first-open-session';
+import { loadExploreChoices } from '../components/explore-choices-loader';
 import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** What a list hands the list library, as far as the stand-in reads it. */
@@ -132,6 +133,7 @@ async function gridDrawn(): Promise<void> {
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
   await loadExploreReady();
+  await loadExploreChoices();
 }, 60_000);
 
 beforeEach(() => {

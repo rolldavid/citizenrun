@@ -9,6 +9,7 @@ import Animated from 'react-native-reanimated';
 
 import { useOfficeNow } from '@/lib/filing-clock';
 import { EdgeFade } from '@/ui/components/edge-fade';
+import { EmptyState } from '@/ui/components/empty-state';
 import { IconButton } from '@/ui/components/icon-button';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { ListUnderContext } from '@/ui/components/list-under';
@@ -26,17 +27,18 @@ import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 
 import { useExploreAppBar } from './explore-app-bar';
+import { useExploreChoices, useExploreChoicesAhead } from './explore-choices-loader';
 import { ExploreGrid } from './explore-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf, placeToSay } from './explore-map-pane';
 import { ExploreModeSwitch, ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
-import { ExploreSearchResults } from './explore-search-results';
 import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
+import type { ExploreSearchResultsProps } from './explore-search-results';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ExploreTopics } from './explore-topics';
 import { MeasuredRow } from './measured-row';
 import { phoneGrid } from './phone-grid';
-import { useExploreT } from './use-explore-t';
+import { errorSentence, useExploreT } from './use-explore-t';
 import { useLeavingSheet } from './use-leaving-sheet';
 import type { useSearchFieldFocus } from './use-search-field-focus';
 import { useTopAway } from './use-top-away';
@@ -166,6 +168,26 @@ function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): n
   return null;
 }
 
+/** The results of a search, whose code comes with the first one or, more often, before it. */
+function SearchResults(props: ExploreSearchResultsProps): JSX.Element {
+  const { t } = useExploreT();
+  const { parts, failed, retry } = useExploreChoices();
+  if (parts !== null) return <parts.ExploreSearchResults {...props} />;
+  if (!failed) return <View style={FILL} />;
+  return (
+    <EmptyState
+      kind="error"
+      title={t('common:states.errorTitle')}
+      body={errorSentence(null, t)}
+      action={{
+        label: t('common:ui.retry'),
+        onPress: retry,
+        testID: EXPLORE_TEST_IDS.retry,
+      }}
+    />
+  );
+}
+
 /** Under a phone's controls: one column, the grid or the map under the issues. */
 function PhoneBody({
   vm,
@@ -205,7 +227,7 @@ function PhoneBody({
   if (search.active) {
     body = (
       <View style={FILL}>
-        <ExploreSearchResults search={search} field={field} ctx={ctx} />
+        <SearchResults search={search} field={field} ctx={ctx} />
       </View>
     );
   } else if (mapFills(data)) {
@@ -430,7 +452,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
 
   let results: JSX.Element;
   if (search.active) {
-    results = <ExploreSearchResults search={search} field={field} ctx={ctx} />;
+    results = <SearchResults search={search} field={field} ctx={ctx} />;
   } else if (place !== null) {
     results = (
       <>
@@ -577,6 +599,7 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
     if (!search.active && text !== '') setText('');
   }
 
+  useExploreChoicesAhead(screenFocused);
   const headingRef = useRef<TextInstance | null>(null);
   // A screen that opens to search gives its focus to the field, not to the heading.
   const [headingTakesFocus] = useState(() => !fieldFocus.autoFocus);

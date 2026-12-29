@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
 import { loadActivityList } from '@/features/activity/components/activity-list-loader';
+import { loadExploreChoices } from '@/features/explore/components/explore-choices-loader';
 import { loadExploreReady } from '@/features/explore/components/explore-ready-loader';
 import { loadCommitteePage } from '@/features/funding/components/committee-page-loader';
 import { loadPersonFundingPage } from '@/features/funding/components/person-funding-page-loader';
@@ -87,6 +88,7 @@ export async function loadOnDemandPages(): Promise<void> {
   await Promise.all([
     loadActivityList(),
     loadExploreReady(),
+    loadExploreChoices(),
     loadCommitteePage(),
     loadPersonFundingPage(),
     loadInboxReady(),
