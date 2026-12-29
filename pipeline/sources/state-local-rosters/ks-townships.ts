@@ -477,13 +477,15 @@ export function parseKsTownships(
     if (names.has(null) || names.size !== officers.length) continue;
     rows.push(...officers);
   }
-  if (s.county === 'Douglas' && typeof data === 'string') rows.push(...douglasOthers(s, data, day));
+  const others =
+    s.county === 'Douglas' && typeof data === 'string' ? douglasOthers(s, data, day) : [];
+  rows.push(...others);
   if (!rows.length) return bad;
   return {
     kind: 'ok',
     directory,
     rows,
-    counts: countsOf(rows, 1, 0, entries.length - rows.length),
+    counts: countsOf(rows, 1, 0, Math.max(0, entries.length + others.length - rows.length)),
     refused: [],
     failed: [],
     unreadLines: [],

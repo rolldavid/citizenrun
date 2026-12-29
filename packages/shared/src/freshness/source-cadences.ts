@@ -2404,6 +2404,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx',
     'https://www.sos.texas.gov/elections/candidates-guide-2026',
     'https://www.sos.wa.gov/elections/candidates/filing-resources/running-president-united-states',
+    'https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529',
   ],
   yearly: [
     'https://apps.masc.sc/CompensationSurvey/Reports/',
@@ -2420,6 +2421,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer',
     'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz',
     'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz',
+    'https://kaco.org/articles/2026-county-official-salary-calculations-relased/',
     'https://lcgispubags.lanecountyor.gov/arcgis/rest/services/CommishSearch/Boundaries/MapServer/4',
     'https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0',
     'https://maps.casperwy.gov/nrgisc/rest/services/Administrative/Casper_Ward_Boundaries/FeatureServer/0',

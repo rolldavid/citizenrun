@@ -267,5 +267,55 @@ describe('unified winner writer for Stage 10a', () => {
     expect(merged.added[0]?.office_key).toBe(pinalOffice.slug);
     expect(merged.added[0]?.certified).toBe(false);
     expect(merged.added[0]?.total_votes).toBeNull();
+    expect(merged.added[0]?.no_vote).toEqual({
+      seats: 2,
+      law: 'N.Y. Election Law § 6-160(2)',
+      law_url: null,
+    });
+  });
+
+  it('populates no_vote with law and law_url from unopposed rule metadata', () => {
+    const azOffice = office('az-pinal-sample-board', {
+      title: 'Sample Unified School District Governing Board',
+      jurisdiction_key: 'census:pinal-sample',
+      office_type_id: 'school-board',
+      seats: 3,
+    });
+    const merged = mergeUnifiedWinnersIntoResults({
+      state: 'AZ',
+      offices: [azOffice],
+      results: [],
+      winners: [
+        {
+          officeSlug: azOffice.slug,
+          winner: makeWinner({
+            state: 'AZ',
+            county: 'Pinal County',
+            jurisdiction: 'Sample Unified School District',
+            officeTitle: 'Sample Unified School District Governing Board',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Morgan Taylor',
+            magnitude: 3,
+            statusFlag: 'Election Cancelled - Appointed in Lieu',
+            statutoryBasis: 'A.R.S. § 16-410',
+          }),
+          noVote: {
+            seats: 3,
+            law: 'A.R.S. § 16-410',
+            lawUrl: 'https://www.azleg.gov/ars/16/00410.htm',
+          },
+        },
+      ],
+      checkedAt: CHECKED_AT,
+      jurisdictionCounties: new Map([['census:pinal-sample', 'Pinal County']]),
+    });
+    expect(merged.skipped).toEqual([]);
+    expect(merged.added).toHaveLength(1);
+    expect(merged.added[0]?.no_vote).toEqual({
+      seats: 3,
+      law: 'A.R.S. § 16-410',
+      law_url: 'https://www.azleg.gov/ars/16/00410.htm',
+    });
   });
 });

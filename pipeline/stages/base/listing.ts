@@ -295,6 +295,7 @@ export function applyUnitOverrides(
       fips_county: override.fips_county ?? row.fips_county,
       fips_place: override.fips_place ?? row.fips_place,
       county_area_name: override.county_area_name ?? row.county_area_name,
+      function_name: override.function_name ?? row.function_name,
       school_level_description: override.school_level_description ?? row.school_level_description,
     });
   }
@@ -327,7 +328,7 @@ export function applyUnitOverrides(
       fips_place: override.fips_place ?? null,
       county_area_name: override.county_area_name ?? null,
       active: true,
-      function_name: null,
+      function_name: override.function_name ?? null,
       school_enrollment: null,
       enrollment_year: null,
       school_level_description: override.school_level_description ?? null,

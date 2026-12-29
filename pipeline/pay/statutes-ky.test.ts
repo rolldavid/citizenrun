@@ -96,4 +96,78 @@ describe('Kentucky FY2027 judicial rates', () => {
       expect(cachedPayInForce(meta, day, 17_865_400)).toBe(active);
     }
   });
+
+  it('applies 2026 statutory maximums (never salaries) to magistrates, county attorneys, and cities excluding Lexington and Louisville council', () => {
+    const withMaxGrounded = rows.map((entry) => ({
+      ...entry,
+      grounded: {
+        ...entry.grounded,
+        pay_max: { grounded: true, reason: 'grounded', checked_at: '2026-12-28T00:00:00.000Z' },
+      },
+    }));
+    const checkCap = (
+      jurisdictionKind: 'county' | 'city',
+      officeTypeId: string,
+      templateKey: string,
+      unitName: string,
+    ) =>
+      officePay({
+        office: {
+          source_key: 'fixture',
+          jurisdiction_key: 'census:fixture',
+          jurisdiction_kind: jurisdictionKind,
+          special_district_function: null,
+          unit_name: unitName,
+          population: null,
+          office_type_id: officeTypeId,
+          template_key: templateKey,
+          title: 'Fixture',
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute: withMaxGrounded },
+        now: new Date('2026-12-28'),
+      }).columns;
+
+    const magistrate = checkCap('county', 'county-commission', 'magistrates', 'Boone County');
+    expect(magistrate.pay_kind).toBeNull();
+    expect(magistrate.pay_max_annual_cents).toBe(9_788_793);
+
+    const countyAttorney = checkCap(
+      'county',
+      'district-attorney',
+      'county-attorney',
+      'Boone County',
+    );
+    expect(countyAttorney.pay_kind).toBeNull();
+    expect(countyAttorney.pay_max_annual_cents).toBe(16_314_655);
+
+    const cityMayor = checkCap('city', 'mayor', 'ky-muni-mayor', 'Frankfort city');
+    expect(cityMayor.pay_kind).toBeNull();
+    expect(cityMayor.pay_max_annual_cents).toBe(9_788_793);
+
+    const louisvilleMayor = checkCap(
+      'city',
+      'mayor',
+      'ky-muni-louisville-mayor',
+      'Louisville/Jefferson County metro government',
+    );
+    expect(louisvilleMayor.pay_kind).toBeNull();
+    expect(louisvilleMayor.pay_max_annual_cents).toBe(16_314_655);
+
+    // Lexington and Louisville Metro Council must NOT receive the KRS 83A.075 city cap.
+    expect(
+      checkCap('city', 'mayor', 'ky-muni-lexington-mayor', 'Lexington-Fayette urban county')
+        .pay_max_annual_cents,
+    ).toBeNull();
+    expect(
+      checkCap(
+        'city',
+        'city-council',
+        'ky-muni-louisville-council',
+        'Louisville/Jefferson County metro government',
+      ).pay_max_annual_cents,
+    ).toBeNull();
+  });
 });

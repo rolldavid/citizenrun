@@ -140,7 +140,13 @@ export function ndSeats(input: {
           new Set(rows.map((r) => r.term_end)).size !== 3
         )
           continue;
-      } else if (titles !== 'Chairman') continue;
+      } else if (
+        titles !== 'Chairman' &&
+        titles !== 'Chairman|Supervisor' &&
+        titles !== 'Supervisor|Supervisor' &&
+        titles !== 'Chairman|Supervisor|Supervisor'
+      )
+        continue;
     }
     for (const row of rows) out.set(row, target);
   }

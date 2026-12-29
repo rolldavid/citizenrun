@@ -2215,6 +2215,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'wvsheriff.org',
   'wwe1.osc.state.ny.us',
   'www14.tceq.texas.gov',
+  'wwwcfprd.doa.louisiana.gov',
   'wwwdnet-elec.nj.gov',
   'wycampaignfinance.gov',
   'wycovoteskck.gov',

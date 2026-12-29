@@ -11,6 +11,7 @@ import {
   SC_SPD_DIRECTORY,
   SC_SPD_DIRECTORY_URL,
   parseScSpdDirectory,
+  parseScSpdDistricts,
   planRosters,
   readRegistryRosters,
   readScSpdDirectory,
@@ -84,7 +85,23 @@ describe('parseScSpdDirectory', () => {
       quote:
         'Donalds - Due West Water and Sewer Authority, SPD # 42 | Selection Method: Appointed by Governor | Hartwell Anthony Williamson | 06/30/2026 | Member',
     });
-    expect(rows.at(-1)).toMatchObject({ unit: { county: 'Aiken' }, selection: 'elected' });
+    expect(rows.at(-1)).toMatchObject({
+      unit: { county: 'Aiken' },
+      selection: 'elected',
+      bodySize: 3,
+    });
+    expect(rows[0]?.bodySize).toBeNull();
+
+    // Board-level summaries carry selection method and only store odd sizes (3, 5, 7, 9) for elected boards.
+    const { districts } = parseScSpdDistricts(await itemsOf(await saved()), SOURCE);
+    expect(districts.map((d) => [d.name, d.selection, d.memberCount, d.verifiedBoardSize])).toEqual(
+      [
+        ['Donalds - Due West Water and Sewer Authority', 'appointed', 7, null],
+        ['Starr - Iva Water and Sewer District', 'appointed', 6, null],
+        ['Bath Water and Sewer District', 'elected', 3, 3],
+        ['Beech Island Rural Community Water and Sewer District', null, 0, null],
+      ],
+    );
   });
 
   it('never lets a contact name, address, phone or email into a row', async () => {

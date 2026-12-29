@@ -1,0 +1,200 @@
+# Verified board sizes for 21 elected South Carolina special purpose districts from the
+# South Carolina Secretary of State Special Purpose Districts Biennial Directory PDF.
+# Only districts whose Selection Method is "Elected by Residents" and whose printed board
+# lists 3, 5, 7, or 9 members (111 seats total) are recorded; even counts (vacancies) and
+# governor-appointed boards are omitted.
+schema_version: 1
+sources:
+  - url: https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf
+    quote: 'Selection Method: Elected by Residents'
+sizes:
+  - state: SC
+    unit_key: census:187463
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Bath Water and Sewer District (Elected by Residents, 3 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:112902
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Broadway Water and Sewerage District (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:134524
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Cherokee Springs Fire District Board of Fire Control (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156538
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Clearwater Water and Sewer District (Elected by Residents, 3 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156543
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: College Acres Public Works District (Elected by Residents, 3 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156608
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Dunklin Fire District Board of Fire Control (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:207158
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Gaffney Board of Public Works (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:134525
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Hilltop Area Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:192918
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Hilton Head Public Service District 1 (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156545
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Homeland Park Water and Sewer District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:112911
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: James Island Public Service District (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156654
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Mayo Area Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:112942
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Monarch Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:134476
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Sandy Springs Water District (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:187469
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: South Greenville Area Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156649
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Spartanburg Sanitary Sewer District (Elected by Residents, 7 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:134518
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Woodruff-Roebuck Water District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:112900
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Belvedere Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:112925
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Lugoff Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:156592
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: South Lynches Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+  - state: SC
+    unit_key: census:191499
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Carolina Secretary of State SPD Directory: Jonesville Fire District (Elected by Residents, 5 members)'
+    arrangement: at_large
+    grade: A
+removals: []
