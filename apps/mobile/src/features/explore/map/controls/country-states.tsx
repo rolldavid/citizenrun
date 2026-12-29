@@ -118,7 +118,10 @@ export function CountryStates({
               radius={radius.small}
               stretch={true}
               focusable={index === stop}
-              untouched={true}
+              // Touches go to the map under it: a screen reader opens the state itself.
+              onAccessibilityTap={() => {
+                onOpen(state);
+              }}
               onFocusChange={(focused) => {
                 if (focused) setStop(index);
                 onFocusState(focused ? state.code : null);

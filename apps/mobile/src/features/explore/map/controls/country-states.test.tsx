@@ -1,7 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { createElement } from 'react';
-import type { ReactElement } from 'react';
-import type * as ReactNative from 'react-native';
+import type { ComponentType, ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -13,11 +12,11 @@ import { CountryStates, stateAfterKey } from './country-states';
 const native = vi.hoisted(() => ({ props: new Map<string, Record<string, unknown>>() }));
 
 vi.mock('react-native', async (importOriginal) => {
-  const actual = await importOriginal<typeof ReactNative>();
+  const actual = await importOriginal<{ Pressable: ComponentType<Record<string, unknown>> }>();
   return {
     ...actual,
-    Pressable: (props: ReactNative.PressableProps): ReactElement => {
-      native.props.set(props.testID ?? '', { ...props });
+    Pressable: (props: Record<string, unknown>): ReactElement => {
+      native.props.set(String(props.testID), { ...props });
       return createElement(actual.Pressable, props);
     },
   };
@@ -64,8 +63,10 @@ describe('CountryStates', () => {
     const { onOpen } = drawStates();
     for (const { code } of STATES) {
       onOpen.mockClear();
-      const { onAccessibilityTap } =
+      const { onAccessibilityTap, focusable, accessibilityActions } =
         native.props.get(`explore.map-state-${code.toLowerCase()}`) ?? {};
+      // Android clicks a control that can have the focus, and any other through its action.
+      expect(focusable !== false || accessibilityActions !== undefined, code).toBe(true);
       if (typeof onAccessibilityTap !== 'function') throw new Error(`no action on ${code}`);
       onAccessibilityTap();
       expect(onOpen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code }));

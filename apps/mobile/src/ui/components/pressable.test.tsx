@@ -1276,26 +1276,12 @@ describe('Pressable', () => {
     }
   });
 
-  it('a control that takes no touch is opened by a screen reader through its own action', () => {
-    const onPress = vi.fn();
-    for (const focusable of [true, false]) {
-      onPress.mockClear();
-      draw({ role: 'button', untouched: true, focusable, onPress });
-      // iPhone: without a handler the double tap would be a touch on whatever lies under the control.
-      const tap = nativeProps().onAccessibilityTap;
-      if (typeof tap !== 'function') throw new Error('Missing tap handler');
-      tap();
-      expect(onPress).toHaveBeenCalledTimes(1);
-      // Android: the click of the control, in or out of the Tab order.
-      expect(nativeProps().accessibilityActions).toEqual([{ name: 'activate' }]);
-      const act = nativeProps().onAccessibilityAction;
-      if (typeof act !== 'function') throw new Error('Missing activation handler');
-      act({ nativeEvent: { actionName: 'activate' } });
-      expect(onPress).toHaveBeenCalledTimes(2);
-    }
-    draw({ role: 'button', untouched: true, disabled: true, onPress });
-    expect(nativeProps().onAccessibilityTap).toBeUndefined();
-    draw({ role: 'button', onPress });
+  it('hands an iPhone what its screen reader does with a double tap, and only where it is asked to', () => {
+    const onAccessibilityTap = vi.fn();
+    draw({ role: 'button', onAccessibilityTap });
+    expect(nativeProps().onAccessibilityTap).toBe(onAccessibilityTap);
+    // Without it the double tap is a touch, as everywhere else.
+    draw({ role: 'button' });
     expect(nativeProps().onAccessibilityTap).toBeUndefined();
   });
 

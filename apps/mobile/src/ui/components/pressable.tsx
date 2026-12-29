@@ -75,10 +75,10 @@ export type PressableProps = {
    */
   focusable?: boolean;
   /**
-   * Default false. True for a control in a box that lets every touch through to what lies under it: a
-   * screen reader then opens the control by its own action, and never by a touch in its place.
+   * What an iPhone's screen reader does with a double tap. Only for a control in a box that lets every
+   * touch through: without it the reader touches the middle of the control, and what lies under it.
    */
-  untouched?: boolean;
+  onAccessibilityTap?: () => void;
   /** Called with true when the control gains focus and false when it loses it. */
   onFocusChange?: (focused: boolean) => void;
   role:
@@ -280,7 +280,7 @@ export function Pressable({
   ringInside = false,
   current = false,
   focusable = true,
-  untouched = false,
+  onAccessibilityTap,
   onFocusChange,
   role,
   label,
@@ -342,7 +342,7 @@ export function Pressable({
   // The haptic, then the handler that asked for the event, with the event itself: the router's
   // link reads the same event after it, and follows nothing once the handler has prevented its
   // default. The plain handler is called with nothing.
-  const press = (event?: GestureResponderEvent): void => {
+  const press = (event: GestureResponderEvent): void => {
     if (busy) {
       return;
     }
@@ -353,7 +353,7 @@ export function Pressable({
     if (href !== undefined) {
       noteOpener();
     }
-    if (event !== undefined) onPressEvent?.(event);
+    onPressEvent?.(event);
     onPress?.();
   };
   // The press target hands a long press its event too: it stays here.
@@ -366,18 +366,9 @@ export function Pressable({
 
   // Android removes the default click action when a group leaves this option out of Tab order.
   const activation =
-    (!focusable || untouched) &&
-    !disabled &&
-    !busy &&
-    (onPress !== undefined || onPressEvent !== undefined)
+    !focusable && !disabled && !busy && (onPress !== undefined || onPressEvent !== undefined)
       ? {
           accessibilityActions: [{ name: 'activate' }],
-          // An iPhone answers a double tap with a touch at the middle of a control without this handler.
-          onAccessibilityTap: untouched
-            ? (): void => {
-                press();
-              }
-            : undefined,
           onAccessibilityAction: (event: AccessibilityActionEvent): void => {
             if (event.nativeEvent.actionName !== 'activate') return;
             press(event as unknown as GestureResponderEvent); // an action is the press of a screen reader: it carries no touch, and the types name none for it
@@ -449,6 +440,7 @@ export function Pressable({
       {...(current ? CURRENT_ITEM : {})}
       {...(focusable ? {} : NOT_A_TAB_STOP)}
       {...activation}
+      onAccessibilityTap={onAccessibilityTap}
       {...(selected === undefined || takesSelected ? {} : toggledState(role, selected))}
       role={role}
       aria-label={label === '' ? undefined : label}
