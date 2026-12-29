@@ -1,4 +1,5 @@
-import { WS_PING_ID_MAX, WS_ROOM_FRAME_TYPES, WsRoomFrameSchema } from '@citizenrun/shared';
+import { WS_PING_ID_MAX } from '@citizenrun/shared';
+import { WS_ROOM_FRAME_TYPES, WsRoomFrameSchema } from '@citizenrun/shared/testing';
 import { expect, it } from 'vitest';
 
 import { roomFrameOf } from './room-frame';
