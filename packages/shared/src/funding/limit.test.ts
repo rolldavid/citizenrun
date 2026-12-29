@@ -47,8 +47,9 @@ describe('limitLine', () => {
     expect(limitLine({ ...ROW, cycle: 2022 }, true)?.values.limitCents).toBe(500_000);
   });
 
-  it('a cycle with no limit gives no line', () => {
+  it('a cycle with no published limit gives no line, including 2028 until FEC prints it', () => {
     expect(limitLine({ ...ROW, cycle: 2016 }, false)).toBeNull();
+    expect(limitLine({ ...ROW, cycle: 2028 }, false)).toBeNull();
   });
 
   it('an unknown status gives no line', () => {

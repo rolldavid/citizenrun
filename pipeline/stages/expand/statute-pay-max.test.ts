@@ -149,13 +149,18 @@ describe('Pennsylvania statute pay maximums', () => {
     office({
       office_type_id: 'township-board',
       jurisdiction_kind: 'township',
+      template_key: 'township-supervisors',
       unit_name: 'Fixture Township',
       title: 'Fixture Township Board of Supervisors',
       population,
     });
 
   it('a board of supervisors takes the tier of its township population', async () => {
-    const inputs = await freshInputs('PA');
+    const file = await statuteFile('PA');
+    const inputs: PayInputs = {
+      register: [],
+      statute: file.entries.map((entry) => stored(file, entry.key, 'PA')),
+    };
     const tiers: [number, number][] = [
       [1200, 314500],
       [7500, 419000],

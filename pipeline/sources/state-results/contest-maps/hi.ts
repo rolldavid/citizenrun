@@ -66,7 +66,7 @@ const MAUI_RESIDENCY: Readonly<Record<string, string>> = {
 };
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function group(m: RegExpExecArray, name: string): string {

@@ -27,15 +27,10 @@ const ROUTES = {
   inline: '/dev/screens/c-slug/personFundingInline',
   entry: '/dev/screens/c-slug/personFundingEntry',
   off: '/dev/screens/c-slug/personSectionsOff',
-  pointers: '/dev/screens/office-slug/officeFundingPointers',
   recordInline: '/dev/screens/c-slug/personSectionsInline',
   recordEntry: '/dev/screens/c-slug/personSectionsEntry',
   recordOnly: '/dev/screens/c-slug/personRecordOnly',
-  recordPointer: '/dev/screens/office-slug/officeRecordPointer',
 } as const;
-
-/** How many officeholders and filed candidates of the pointers fixture carry a funding pointer. */
-const POINTERS = 3;
 
 /** True when the element or an element around it carries `data-nosnippet`. */
 async function insideNoSnippet(element: Locator): Promise<boolean> {
@@ -73,16 +68,6 @@ test.describe('record and funding may appear in snippets', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('every funding pointer line on an office page is quotable', async ({ page }) => {
-    const pointers = page.getByTestId(office.fundingPointer);
-    await open(page, ROUTES.pointers, pointers);
-    await expect(pointers).toHaveCount(POINTERS);
-    for (const pointer of await pointers.all()) {
-      expect(await insideNoSnippet(pointer)).toBe(false);
-    }
-    await expectNoA11yViolations(page);
-  });
-
   test('a person page with the switch off has no Funding section', async ({ page }) => {
     await open(page, ROUTES.off, page.getByTestId(person.screen));
     await expect(page.getByTestId(funding.section)).toHaveCount(0);
@@ -113,15 +98,6 @@ test.describe('record and funding may appear in snippets', () => {
     await expect(alone).toHaveCount(1);
     expect(await insideNoSnippet(alone)).toBe(false);
     await expect(page.getByTestId(funding.section)).toHaveCount(0);
-    await expectNoA11yViolations(page);
-
-    // Each record pointer line of an office's page.
-    const pointers = page.getByTestId(office.recordPointer);
-    await open(page, ROUTES.recordPointer, pointers);
-    expect(await pointers.count()).toBeGreaterThan(0);
-    for (const pointer of await pointers.all()) {
-      expect(await insideNoSnippet(pointer)).toBe(false);
-    }
     await expectNoA11yViolations(page);
   });
 });
@@ -302,7 +278,7 @@ async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
       footer: null, // the actions stand under the page for everyone
-      ready: office.dealLine,
+      ready: office.now,
     },
   ];
   if (facts.claimedPerson === null) {
@@ -447,7 +423,7 @@ test.describe('the public pages are taken over from the server', () => {
       const { officeWithDeadline } = seedFacts();
       const path = `/office/${officeWithDeadline}`;
       await page.goto(path);
-      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.getByTestId(office.now)).toBeVisible();
       await expect(page.locator('#os-hero')).toHaveCount(0);
       await expect(page.locator('#os-page-data')).toHaveCount(0);
       await expect
@@ -457,7 +433,7 @@ test.describe('the public pages are taken over from the server', () => {
       await Promise.all(continued);
       await page.waitForLoadState('networkidle');
       expect(new URL(page.url()).pathname).toBe(path);
-      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.getByTestId(office.now)).toBeVisible();
       await expectNoA11yViolations(page);
     } finally {
       release();
@@ -548,7 +524,7 @@ test.describe('the public pages are taken over from the server', () => {
         name: 'office',
         path: `/office/${seedFacts().officeWithDeadline}`,
         footer: null, // the actions stand under the page for everyone
-        ready: office.dealLine,
+        ready: office.now,
       };
       await page.goto(target.path);
       await takenOver(page, target);
@@ -580,7 +556,7 @@ test.describe('the public pages are taken over from the server', () => {
       });
       const targets = [
         { path: '/explore', ready: explore.gridList },
-        { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.dealLine },
+        { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.now },
         { path: `/u/${POSTER}`, ready: profile.content },
       ];
       for (const target of targets) {
@@ -700,7 +676,7 @@ test.describe('the public pages are taken over from the server', () => {
       // leads on with the way back to it.
       const officePath = `/office/${facts.officeWithDeadline}`;
       await page.goto(officePath);
-      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.getByTestId(office.now)).toBeVisible();
       await expect(page.locator('#os-hero')).toHaveCount(0);
       const title = await page.getByTestId(office.hero).getByRole('heading').innerText();
       const prompt = page.getByTestId(SELECTORS.signUp.prompt);
@@ -795,11 +771,9 @@ test.describe('the public pages are taken over from the server', () => {
       await page.goto(`/office/${declared}`);
       await expect(page.getByTestId(office.declaredRunners)).toBeVisible();
       await expect(page.getByTestId(office.declaredRunners)).toHaveAttribute('data-nosnippet');
-      await expect(page.getByTestId(office.posts)).toHaveAttribute('data-nosnippet');
       await expectNoA11yViolations(page);
 
       const ids: Partial<Record<PageName, string>> = {
-        person: person.posts,
         user: profile.content,
         post: post.content,
       };
@@ -875,7 +849,7 @@ test.describe('the public pages are taken over from the server', () => {
       });
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
+      await expect(page.getByTestId(office.now).first()).toBeVisible();
       const order = HeroOrderSchema.parse(
         await page.evaluate(() => Reflect.get(window, 'heroOrder')),
       );
@@ -888,7 +862,7 @@ test.describe('the public pages are taken over from the server', () => {
       await page.route('**/og/office/**', (route) => route.abort());
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.dealLine).first()).toBeVisible();
+      await expect(page.getByTestId(office.now).first()).toBeVisible();
     } finally {
       await context.close();
     }

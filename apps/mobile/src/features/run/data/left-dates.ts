@@ -27,9 +27,10 @@ export function onLeftDates(listener: (left: LeftDates) => void): () => void {
   };
 }
 
-/** What presentCalendarTexts writes into every event of the run. */
+/** What the events of the run say: the words of presentCalendarTexts, and the last line of an earlier build. */
 function signsOf({ office }: DatedRun): CalendarRunSigns {
   const { t } = getI18n();
+  const [closingStart = ''] = t('calendar:closesAt', { time: '\n' }).split('\n');
   const names = { office: office.title, place: office.jurisdiction.name };
   return {
     ownCalendarName: t('common:device.calendar.ownCalendarName'),
@@ -40,7 +41,12 @@ function signsOf({ office }: DatedRun): CalendarRunSigns {
       t('calendar:events.election', names),
     ],
     reportTitleEnd: t('calendar:events.report', { ...names, report: '' }),
-    lastLine: t('common:confirmBeforeFiling'),
+    ownLines: [
+      t('common:confirmBeforeFiling'),
+      t('calendar:expectedDay'),
+      t('calendar:closingTimeNotKnown'),
+    ],
+    closingStart,
   };
 }
 

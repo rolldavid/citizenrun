@@ -39,7 +39,7 @@ function dateOf(input: ClosingInput): string {
   return input.date;
 }
 
-/** The closing line under every office card; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day has no date. */
+/** The closing line under every office card; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day to come has no date; a closing that has passed may have none. */
 export function closingLineText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
@@ -54,7 +54,9 @@ export function closingLineText(input: ClosingInput, t: TFunction): string {
     case 'opens':
       return t('common:ui.closing.opens', { date: dateOf(input) });
     case 'closed':
-      return t('common:ui.closing.closed', { date: dateOf(input) });
+      return input.date === null
+        ? t('common:ui.closing.closedNoDay')
+        : t('common:ui.closing.closed', { date: input.date });
     case 'unknown':
       return t('common:ui.closing.unknown');
     case 'none':
@@ -79,7 +81,9 @@ export function closingRowText(input: ClosingInput, t: TFunction): string {
     case 'opens':
       return t('common:ui.closingRow.opens', { date: dateOf(input) });
     case 'closed':
-      return t('common:ui.closingRow.closed', { date: dateOf(input) });
+      return input.date === null
+        ? t('common:ui.closingRow.closedNoDay')
+        : t('common:ui.closingRow.closed', { date: input.date });
     case 'unknown':
       return t('common:ui.closingRow.unknown');
     case 'none':
@@ -103,7 +107,9 @@ export function closingPartText(input: ClosingInput, t: TFunction): string {
     case 'opens':
       return t('common:ui.closingPart.opens', { date: dateOf(input) });
     case 'closed':
-      return t('common:ui.closingPart.closed', { date: dateOf(input) });
+      return input.date === null
+        ? t('common:ui.closingPart.closedNoDay')
+        : t('common:ui.closingPart.closed', { date: input.date });
     case 'unknown':
       return t('common:ui.closingPart.unknown');
     case 'none':

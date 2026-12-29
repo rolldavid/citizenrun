@@ -440,6 +440,55 @@ describe('GET /v1/notifications', () => {
     expect(await read()).toEqual([item]);
   });
 
+  it('a reminder of a day that sources differ on now names no day, until they agree', async () => {
+    // The app of these requests is one that draws the row.
+    testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+    const viewer = await user();
+    const seat = await office();
+    const election = await insertElection(db(), {
+      officeId: seat.id,
+      electionDate: '2027-11-02',
+      filingDeadline: '2027-05-27',
+    });
+    await insertFilingTrack(db(), {
+      electionId: election.id,
+      track: 'nonpartisan',
+      opensOn: null,
+      closesOn: '2027-05-27',
+    });
+    const own = await insertDeclaration(db(), { userId: viewer.id, officeId: seat.id });
+    const about = { electionId: election.id, officeId: seat.id, declarationId: own.id } as const;
+    const day = { days: 3, threshold: 3, closesOn: '2027-05-27', closesTime: null } as const;
+    await write(viewer.id, deadlineReminderRow({ ...about, ...day }), dayAt(1, 9));
+    await write(
+      viewer.id,
+      deadlineReminderRow({ ...about, ...day, closesOn: '2027-05-25', unsettled: true }),
+      dayAt(1, 10),
+    );
+    const dispute = (value: string | null) =>
+      db().execute(
+        value === null
+          ? sql`update elections set deadline_conflict = null where id = ${election.id}::uuid`
+          : sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                  'track', 'nonpartisan', 'field', 'closes_on',
+                  'computed', jsonb_build_object('value', '2027-05-27'),
+                  'scraped', jsonb_build_object('value', ${value}::text)))
+                where id = ${election.id}::uuid`,
+      );
+    await dispute('2027-05-25');
+    const items = (await page(viewer.auth)).items;
+    expect(ofType(items, 'deadline_reminder')).toEqual([]);
+    const unsettled = ofType(items, 'deadline_unsettled');
+    // One row for the election, the newest.
+    expect(unsettled).toHaveLength(1);
+    expect(unsettled[0]).toMatchObject({ electionId: election.id, declarationId: own.id });
+    expect(JSON.stringify(unsettled)).not.toContain('2027-05-2');
+    // Settled: both rows name the day that stands.
+    await dispute(null);
+    const settled = ofType((await page(viewer.auth)).items, 'deadline_reminder');
+    expect(settled.map((item) => item.closesOn)).toEqual(['2027-05-27', '2027-05-27']);
+  });
+
   it('a reminder shows the closing hour of its day as it is now', async () => {
     const viewer = await user();
     const seat = await office();

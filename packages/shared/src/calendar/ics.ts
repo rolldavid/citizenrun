@@ -14,8 +14,6 @@ export type CalendarReport = CalendarDate & {
   /** Names the report within the declaration; the same while its due date moves. */
   key: string;
   name: string;
-  /** The agency's own calendar gives another day. */
-  disputed: boolean;
   /** The ISO instant the due date last changed. */
   changedAt: string;
 };
@@ -196,7 +194,7 @@ export function buildCalendar(input: BuildCalendarInput): string {
           }
           break;
       }
-      lines.push(url, t('common:confirmBeforeFiling'));
+      lines.push(url);
 
       addEvent({
         uid: `${declaration.declarationId}-${kind}`,
@@ -213,11 +211,7 @@ export function buildCalendar(input: BuildCalendarInput): string {
         uid: `${declaration.declarationId}-report-${report.key}`,
         date: report.date,
         summary: t('calendar:events.report', { ...vars, report: report.name }),
-        lines: [
-          ...(report.disputed ? [t('calendar:reportDisputed')] : []),
-          url,
-          t('common:confirmBeforeFiling'),
-        ],
+        lines: [url],
         url,
         changedMs: Math.max(changedMs, instantMs(report.changedAt)),
       });
@@ -233,7 +227,7 @@ export function buildCalendar(input: BuildCalendarInput): string {
         office: office.officeTitle,
         place: office.placeName,
       }),
-      lines: [url, t('calendar:dayCanChange')],
+      lines: [url],
       url,
       changedMs: instantMs(office.changedAt),
     });

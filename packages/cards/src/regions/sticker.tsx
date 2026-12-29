@@ -3,7 +3,7 @@ import { Rect } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
-import { layoutBigNumber } from './big-number.tsx';
+import { lowerTop } from './big-number.tsx';
 import { CanvasText } from './canvas-text.tsx';
 import { capitals } from './kicker.tsx';
 import {
@@ -38,7 +38,7 @@ export function stickerPlacement(model: RunAgainstModel): StickerPlacement | nul
   if (top.photoHref !== null) {
     return null;
   }
-  const { capTop } = layoutBigNumber(model.big);
+  const capTop = lowerTop(model);
   const layout = layoutOfficeTop(top, capTop);
   if (layout.title.lines.length >= TITLE_LINES_NO_HOLDER) {
     return null;

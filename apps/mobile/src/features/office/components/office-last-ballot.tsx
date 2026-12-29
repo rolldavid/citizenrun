@@ -6,13 +6,11 @@ import type { ViewStyle } from 'react-native';
 import { Button } from '@/ui/components/button';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
-import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
-import { ROWS, SOURCES } from './office-facts';
-import { useOfficeSheets } from './office-sheets';
-import type { OfficeBlockProps } from './office-sheets';
+import type { OfficeBlockProps } from './office-block';
+import { ROWS } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentLastBallot } from './present-office-ballot';
 
@@ -24,9 +22,8 @@ const MORE: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
  * that its result is not known yet, and a row for each person that leads to their page.
  */
 export function OfficeLastBallot({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
-  const page = useOfficeSheets();
   const [all, setAll] = useState(false);
-  const ballot = presentLastBallot(data.office, t, ctx, page, all);
+  const ballot = presentLastBallot(data.office, t, ctx, all);
   if (ballot === null) {
     return null;
   }
@@ -60,9 +57,6 @@ export function OfficeLastBallot({ data, t, ctx }: OfficeBlockProps): JSX.Elemen
           </Text>
         </View>
       )}
-      <View style={SOURCES}>
-        <SourceLink {...ballot.source} />
-      </View>
     </View>
   );
 }

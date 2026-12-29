@@ -338,7 +338,7 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(35);
+    expect(offices).toHaveLength(36);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([PA_COUNTY_PARTISAN]);
     expect(paCountiesPart.schedules).toEqual([PA_COUNTY_MUNICIPAL]);
@@ -377,9 +377,19 @@ describe('Pennsylvania counties fragment', () => {
     for (const [cls, list] of Object.entries(COUNTIES_BY_CLASS)) {
       for (const short of list) {
         const name = `${short} County`;
-        const expected = HOME_RULE.has(short)
-          ? [`${name} District Attorney`, `${name} Governing Body`]
-          : [...everyCounty(name), ...byClass(name, cls)];
+        const expected =
+          short === 'Lackawanna'
+            ? [
+                `${name} Clerk of Judicial Records`,
+                `${name} District Attorney`,
+                `${name} Governing Body`,
+                `${name} Recorder of Deeds`,
+                `${name} Register of Wills and Clerk of Orphans' Court`,
+                `${name} Sheriff`,
+              ]
+            : HOME_RULE.has(short)
+              ? [`${name} District Attorney`, `${name} Governing Body`]
+              : [...everyCounty(name), ...byClass(name, cls)];
         expect(titlesFor(name), name).toEqual(expected.sort());
       }
     }

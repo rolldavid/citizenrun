@@ -59,6 +59,7 @@ function reminder(
     electionId: ELECTION_ID,
     runId: RUN_ID,
     closesOn: '2027-03-05',
+    unsettled: false,
     secondsLeft: 86_400,
     office: TREASURER,
     declared: true,
@@ -194,6 +195,13 @@ describe('renderPush', () => {
       `n:deadline:${RUN_ID}:2027-03-09`,
     );
     // Someone who never ran for the office has no run to name, and the push names the office.
+    const unsettled = renderPush([reminder({ unsettled: true })], ctx);
+    expect(unsettled.body).toBe(
+      `The filing day for ${TREASURER.title} is not settled. Ask the election office before you plan.`,
+    );
+    expect(renderPush([reminder({ unsettled: true, generic: true })], ctx).body).toBe(
+      "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
+    );
     expect(renderPush([reminder({ runId: null })], ctx).collapseId).toBe(
       `n:deadline:${ELECTION_ID}:2027-03-05`,
     );

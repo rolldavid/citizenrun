@@ -3,7 +3,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { FactTiles } from '@/ui/components/fact-tiles';
 import { HeroFrame } from '@/ui/components/hero-frame';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -19,25 +18,24 @@ import { useOfficeFrame } from './use-office-frame';
 /** The page's text lines while it loads. */
 const LOADING_LINES = 6;
 
-/** The first facts while they load: the two that lead. */
-const TILES = ['first', 'second'] as const;
-
 /** The room of the hero's pill while it loads. */
 const PILL = size.actionCard / 2;
 
 const FILL: ViewStyle = { flex: 1, overflow: 'hidden' };
-const FIRST: ViewStyle = { marginTop: -size.heroOverlap };
+// Who holds it, then the date, as close as they stand on the page.
+const FIRST: ViewStyle = { gap: space.x2 + space.pip, marginTop: -size.heroOverlap };
 const LINES: ViewStyle = { paddingTop: space.x6 };
 const BAR: ViewStyle = { paddingVertical: space.x2 };
-/** What stands in a lead tile, line by line. */
+/** What stands in the tile of the date, line by line. */
 const TILE_LINES =
-  typeRoles.eyebrow.lineHeight + typeRoles.numeralTitle.lineHeight + typeRoles.caption.lineHeight;
-
-// A tile's words, its figure and its caption, on the tile's own surface.
+  typeRoles.eyebrow.lineHeight + typeRoles.heading.lineHeight + typeRoles.caption.lineHeight;
+const ROW: ViewStyle = {
+  minHeight: size.listRowMin,
+  justifyContent: 'center',
+  paddingHorizontal: space.rowPadding,
+  borderRadius: radius.row,
+};
 const TILE: ViewStyle = {
-  flexGrow: 1,
-  flexBasis: 0,
-  minWidth: 0,
   minHeight: TILE_LINES + 2 * (space.x3 + space.pip),
   justifyContent: 'center',
   padding: space.x3 + space.pip,
@@ -45,7 +43,7 @@ const TILE: ViewStyle = {
 };
 // Beside the page: the action card and the map under it.
 const RAIL: ViewStyle = { gap: space.x4 };
-// The action card's: its stacked actions and its date.
+// The action card's: its stacked actions.
 const CARD: ViewStyle = { gap: space.x3, padding: space.cardPadding, borderRadius: radius.card };
 
 /** Out of a screen reader's way: every block after the first, which says nothing new. */
@@ -62,8 +60,8 @@ export type OfficeLoadingProps = {
 };
 
 /**
- * The office page while it loads, in the page's own frame: the hero with bars for its words, two
- * tiles over its edge, lines of text, and the actions as a bar under the page or as the card beside
+ * The office page while it loads, in the page's own frame: the hero with bars for its words, the
+ * holder's row and the tile of the date over its edge, lines of text, and the actions as a bar under the page or as the card beside
  * it, with the map's block under that. The hero is where a card's transition lands and waits for the office (MO-card-to-page).
  */
 export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Element {
@@ -124,13 +122,12 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
         ) : null}
         <View {...QUIET} style={frame.columns}>
           <View style={FIRST}>
-            <FactTiles>
-              {TILES.map((tile) => (
-                <View key={tile} style={[TILE, ...surface]}>
-                  <Skeleton shape="line" lines={3} />
-                </View>
-              ))}
-            </FactTiles>
+            <View style={[ROW, ...surface]}>
+              <Skeleton shape="line" lines={2} />
+            </View>
+            <View style={[TILE, ...surface]}>
+              <Skeleton shape="line" lines={3} />
+            </View>
           </View>
           <View style={LINES}>
             <Skeleton shape="line" lines={LOADING_LINES} />

@@ -302,6 +302,7 @@ describe('the command line', () => {
         'results-rekey',
         'home-copy',
         'law-watch',
+        'mn-filing-notices',
         'mo-filing-notices',
         'datasets seed',
         'crawl',

@@ -253,7 +253,7 @@ describe('SettingsNotificationsScreenView', () => {
       ...withData(fixtures.notificationsStale, { onSetPush }),
       stale: true,
     });
-    expect(stale.textContent).toContain('No connection. This may be out of date.');
+    expect(stale.textContent).toContain('No connection.');
     const switches = within(stale).getAllByRole('switch');
     expect(switches).toHaveLength(14);
     for (const item of switches) {

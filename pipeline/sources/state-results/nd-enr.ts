@@ -17,7 +17,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { choiceRole } from './aggregate.ts';
 import type { HistorySource } from './history.ts';
-import { ndArea, ndElectionLabel } from './nd.ts';
+import { ndArea, ndContestElectionLabel, ndElectionLabel } from './nd.ts';
 import { ContestAccumulator, decodeText, sortTallies } from './read.ts';
 import { ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -239,10 +239,11 @@ export function parseNdEnrJson(raw: Uint8Array, date: string): readonly ContestT
         (parsed.districtText === null && (entry.districtId === '' || atLargeArea)));
     const jurisdiction =
       parsed.jurisdictionText ?? (singleCountyFallback ? (county ?? null) : null);
+    const contestLabel = ndContestElectionLabel(date, contestName, party);
     const contest = new ContestAccumulator(contestName, {
       districtText: parsed.districtText,
       partyText: label === 'Primary' ? party : null,
-      electionLabel: label,
+      electionLabel: contestLabel,
     });
     let writeInWon = false;
     for (const choice of entry.choices) {
@@ -444,8 +445,9 @@ export function createNdEnrResults(deps: NdEnrDeps): HistorySource {
     state: 'ND',
     status: 'export',
     certifiedLabel: ND_ENR_CERTIFIED_LABEL,
-    // 2: propagate official IsWinner flags/magnitude and single-county At-Large/Garrison areas.
-    parserVersion: 2,
+    backfillListedDates: true,
+    // 3: classify June city, park, school, municipal judge, and Southwest Water contests as General.
+    parserVersion: 3,
 
     listDates(): Promise<readonly string[] | null> {
       // The elections recorded from the site's election list: no request.

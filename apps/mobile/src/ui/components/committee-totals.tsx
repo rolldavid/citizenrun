@@ -13,12 +13,10 @@ export type CommitteeTotalsProps = {
   title: string;
   /** What the committee reported, by period. */
   reported: MethodTableProps;
-  /** Sums of like rows the app shows, one line per kind of row. */
-  shown: MethodTableProps;
   /** Counts of officeholders with a row, by chamber, with the note that stands under them. */
   reach: MethodTableProps & { note: string };
-  /** The ids of the three tables. */
-  partTestIDs: { reported: string; shown: string; reach: string };
+  /** The ids of the two tables. */
+  partTestIDs: { reported: string; reach: string };
   testID: string;
 };
 
@@ -59,20 +57,19 @@ function Totals({
 }
 
 /**
- * C-CommitteeTotals: a committee's three tables, each under its caption: what it reported, the sums
- * of like rows shown in the app, and how many current officeholders have a row from it, by chamber.
+ * C-CommitteeTotals: a committee's two tables, each under its caption: what it reported, and how
+ * many current officeholders have a row from it, by chamber.
  * No row adds two kinds, no column names a person and nothing is marked as first. A table with no
- * row and no line for none is left out with its caption; with all three left out nothing is drawn.
+ * row and no line for none is left out with its caption; with both left out nothing is drawn.
  */
 export function CommitteeTotals({
   title,
   reported,
-  shown,
   reach,
   partTestIDs,
   testID,
 }: CommitteeTotalsProps): JSX.Element | null {
-  if (!drawn(reported) && !drawn(shown) && !drawn(reach)) {
+  if (!drawn(reported) && !drawn(reach)) {
     return null;
   }
   return (
@@ -82,7 +79,6 @@ export function CommitteeTotals({
         {drawn(reported) ? (
           <Totals table={reported} note={null} testID={partTestIDs.reported} />
         ) : null}
-        {drawn(shown) ? <Totals table={shown} note={null} testID={partTestIDs.shown} /> : null}
         {drawn(reach) ? (
           <Totals table={reach} note={reach.note} testID={partTestIDs.reach} />
         ) : null}

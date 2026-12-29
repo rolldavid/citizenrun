@@ -585,7 +585,7 @@ describe('the six members read as the appendix', () => {
 describe("the other cases read as the catalog's English", () => {
   it('M 0 with 3 related rows', () => {
     expect(english(familyLines(input([], PLAIN, 'House', { relatedRows: 3 })))).toEqual([
-      'No votes counted under our rules. 3 related votes are listed below.',
+      '3 related votes are listed below.',
     ]);
   });
 

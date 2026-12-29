@@ -28,15 +28,15 @@ function contestsOf(vm: OfficeViewModel): ElectorContestView[] {
 
 const PRESIDENT = contestsOf(fixtures.officePresident);
 
-function resultsOf(contests: ElectorContestView[]) {
-  const props: StateResultsProps = presentStateResults(contests, t, ctx);
-  if (props.kind !== 'known') {
+function resultsOf(contests: ElectorContestView[]): StateResultsProps {
+  const props = presentStateResults(contests, t, ctx);
+  if (props === null) {
     throw new Error('no results');
   }
   return props;
 }
 
-/** What a cell says, drawn by the table or as given; null for one that says nothing or "not known yet". */
+/** What a cell says, drawn by the table or as given; null for one that says nothing. */
 function said(cell: unknown): string | null {
   return isValidElement<{ text: string }>(cell)
     ? cell.props.text
@@ -79,9 +79,9 @@ describe('the states of a presidential election', () => {
       {
         place: 'Maine, district 1',
         votes: '1 electoral vote',
-        winner: 'Winner not known yet',
+        winner: null,
       },
-      { place: 'Maine, district 2', winner: 'Winner not known yet' },
+      { place: 'Maine, district 2', winner: null },
     ]);
   });
 
@@ -94,9 +94,9 @@ describe('the states of a presidential election', () => {
       ['Maine, district 2', '1', null, null],
     ]);
     expect(all.filter(([state]) => state?.startsWith('Nebraska'))).toHaveLength(4);
-    // The margin of such a row is left out: the winner alone says that it is not known.
+    // Such a row has its electoral votes alone, and no words for the rest.
     const { rows } = resultsOf(PRESIDENT).table;
-    expect(rows[at + 1]?.cells['winner']).toEqual({ text: null, about: false });
+    expect(rows[at + 1]?.cells['winner']).toBeNull();
     expect(rows[at + 1]?.cells['margin']).toBeNull();
   });
 
@@ -106,7 +106,6 @@ describe('the states of a presidential election', () => {
   ])('add up to the 538 electors of the %s', (_, contests) => {
     const sum = lines(contests).reduce((total, [, votes]) => total + Number(votes), 0);
     expect(sum).toBe(538);
-    expect(resultsOf(contests).missing).toBeNull();
   });
 
   it('are those of the newest election with a winner, never of the one to come', () => {
@@ -131,17 +130,14 @@ describe('the states of a presidential election', () => {
       candidates: (PRESIDENT[0]?.candidates ?? []).map((each) => ({ ...each, winner: false })),
     }));
     expect(resultsOf([...named, ...PRESIDENT]).labels.open).toBe('How each state voted, 2024');
-    expect(presentStateResults(next, t, ctx)).toEqual({
-      kind: 'not_known',
-      text: 'State results are not known yet.',
-    });
+    expect(presentStateResults(next, t, ctx)).toBeNull();
   });
 
-  it('name each state that has no row', () => {
+  it('are the states on file, with no word of the others', () => {
     const some = PRESIDENT.filter((contest) => !['OH', 'AK', 'DC'].includes(contest.state));
-    expect(resultsOf(some).missing).toBe(
-      'No result on file yet for Alaska, District of Columbia, and Ohio.',
-    );
+    const props = resultsOf(some);
+    expect(props.lines).toHaveLength(53);
+    expect(JSON.stringify(props.lines)).not.toMatch(/Ohio|not known/u);
   });
 
   it('have no margin for the Vice President, whom the electors alone choose', () => {
@@ -150,9 +146,9 @@ describe('the states of a presidential election', () => {
     expect(phone[0]?.winner).toBe('Casey Fixture-Moss');
   });
 
-  it('say what is not certified and what the sources differ on', () => {
-    const [first] = PRESIDENT;
-    if (first === undefined) {
+  it('say what is not certified and name no winner the sources differ on', () => {
+    const [first, second] = PRESIDENT;
+    if (first === undefined || second === undefined) {
       throw new Error('no contest');
     }
     expect(lines([{ ...first, certified: false }])[0]?.[2]).toBe(
@@ -169,39 +165,17 @@ describe('the states of a presidential election', () => {
       secondSourceUrl: 'https://example.test/two',
       conflict: [{ value: 'other', sourceUrl: 'https://example.test/two', checkedAt: null }],
     } as unknown as NonNullable<ElectorContestView['fieldMeta']['candidates']>;
-    expect(lines([{ ...first, fieldMeta: { candidates: meta } }])[0]?.[2]).toBe(
-      'Avery Fixture-Lindqvist, sources differ',
-    );
+    const differing = { ...first, fieldMeta: { candidates: meta } };
+    expect(lines([differing, second]).filter((row) => row[2] === null)).toHaveLength(1);
+    // With nobody named at all there is no table of states.
+    expect(presentStateResults([differing], t, ctx)).toBeNull();
   });
 
-  it('name the page they were read from once, with the earliest day it was checked', () => {
-    const { sources, table } = resultsOf(PRESIDENT);
-    expect(sources).toEqual([
-      { url: 'https://example.test/fixture-electoral-results', text: expect.any(String) },
-    ]);
-    // No row is a stop of its own.
+  it('are rows to read, none of them a stop, with nothing of where they were read', () => {
+    const { table, ...rest } = resultsOf(PRESIDENT);
     expect(table.rows.every((row) => row.onPress === undefined && row.href === undefined)).toBe(
       true,
     );
-    const [first, second, ...rest] = PRESIDENT.map((each) => ({
-      ...each,
-      checkedAt: '2026-11-10T12:00:00.000Z',
-    }));
-    if (first === undefined || second === undefined) {
-      throw new Error('no contest');
-    }
-    const textOf = (contests: ElectorContestView[]) =>
-      resultsOf(contests).sources.map(({ text }) => text);
-    expect(textOf([first, { ...second, checkedAt: '2026-11-02T12:00:00.000Z' }, ...rest])).toEqual([
-      'example.test. Checked Nov 2.',
-    ]);
-    // A day that is not known is never covered by a day that is.
-    for (const mixed of [
-      [first, { ...second, checkedAt: null }],
-      [{ ...second, checkedAt: null }, first],
-    ]) {
-      expect(textOf(mixed)).toEqual(['example.test']);
-    }
-    expect(textOf([{ ...first, sourceUrl: null }])).toEqual([]);
+    expect(JSON.stringify(rest)).not.toMatch(/checked|example\.test/iu);
   });
 });

@@ -823,10 +823,10 @@ describe('UserProfileScreenView', () => {
 
     // Stale: the kept profile under the offline line.
     draw(fixtures.userStale);
-    const line = screen.getByText('No connection. This may be out of date.');
+    const line = screen.getByText('No connection.');
     expect(before(line, screen.getByTestId('profile.header'))).toBe(true);
     draw(fixtures.userDefault);
-    expect(screen.queryByText('No connection. This may be out of date.')).toBeNull();
+    expect(screen.queryByText('No connection.')).toBeNull();
   });
 });
 

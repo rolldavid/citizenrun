@@ -25,14 +25,7 @@ const GIFTS = {
 export const STATES = {
   default: {
     smallDonors: SMALL,
-    gifts: {
-      ...GIFTS,
-      rule: {
-        text: 'The rule on naming donors: fec.gov',
-        url: 'https://www.fec.gov/regulations/104-8/',
-        testID: 'gallery.gift-figures-default-rule',
-      },
-    },
+    gifts: GIFTS,
     testID: 'gallery.gift-figures-default',
   },
   // No share: the money from individuals is not all known.
@@ -57,7 +50,7 @@ export const STATES = {
   },
   giftsOnly: {
     smallDonors: null,
-    gifts: { ...GIFTS, rule: null },
+    gifts: GIFTS,
     testID: 'gallery.gift-figures-gifts-only',
   },
 } as const satisfies Readonly<Record<string, GiftFiguresProps>>;

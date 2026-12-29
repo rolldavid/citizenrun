@@ -61,25 +61,21 @@ describe('TrackRecord', () => {
     expect(GROUND).toEqual({});
   });
 
-  it('draws both halves under one name, and keeps the place of one that is not known', () => {
+  it('draws both halves under one name', () => {
     const root = draw(STATES.row);
     expect(root.getAttribute('role')).toBe('group');
     expect(root.getAttribute('aria-label')).toBe('Track record of Dana Fixture');
     expect(root.textContent).toContain('3,812');
     expect(root.textContent).toContain('$4,123,456');
-    const none = draw(STATES.notKnown).textContent;
-    expect(none.match(/not known yet/gu)).toHaveLength(2);
-    expect(none).not.toMatch(/\d/u);
   });
 
   it('each half is one element for a phone, read as its label and then its figure', () => {
-    for (const props of [STATES.row, STATES.card, STATES.notKnown]) {
+    for (const props of [STATES.row, STATES.card]) {
       views.props = [];
       const root = draw(props);
       expect(views.props.filter((view) => view['accessible'] === true)).toHaveLength(2);
       for (const half of [props.votes, props.money]) {
-        const figure = half.figure ?? 'not known yet';
-        expect(root.textContent).toContain(`${half.label} ${figure}`);
+        expect(root.textContent).toContain(`${half.label} ${half.figure}`);
       }
     }
   });
@@ -95,17 +91,17 @@ describe('TrackRecord', () => {
     expect(widest(long)).toBeGreaterThan(160);
   });
 
-  it('gives both halves the same room, so a phone cuts no tag beside a longer figure', () => {
+  it('gives both halves the same room, so a phone cuts none beside a longer figure', () => {
     // A phone shares a row out from the least width of each half: with one of its own, the half of a
     // short value would be the narrower one.
-    const root = draw({ ...STATES.row, votes: STATES.notKnown.votes });
+    const root = draw({ ...STATES.row, votes: { ...STATES.row.votes, figure: '7' } });
     const room = (text: string): string | undefined =>
       within(root).getByText(text).closest<HTMLElement>('[style*="min-width"]')?.style.minWidth;
     expect(room('$4,123,456')).toMatch(/^[1-9]/);
-    expect(room('not known yet')).toBe(room('$4,123,456'));
+    expect(room('7')).toBe(room('$4,123,456'));
   });
 
-  it('a half switched off for everyone leaves the other alone, and with neither nothing is drawn', () => {
+  it('a half with no figure leaves the other alone, and with neither nothing is drawn', () => {
     expect(draw(STATES.votesOnly).textContent).not.toContain('Raised');
     cleanup();
     renderWithProviders(<TrackRecord {...STATES.votesOnly} votes={null} />);

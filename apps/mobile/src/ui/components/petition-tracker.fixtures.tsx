@@ -62,12 +62,12 @@ export const STATES = {
     editLabel: EDIT,
     testID: 'gallery.petition-tracker-about',
   },
-  // Nobody knows the need: the count alone, the unknown tag and no bar.
+  // Nobody knows the need: the count alone, with no bar.
   unknown: {
     collected: 61,
     needed: { text: null, about: false },
     neededCount: null,
-    label: '61 signatures collected. The number needed is not known yet.',
+    label: '61 signatures collected.',
     dueLine: DUE,
     onEdit: edit,
     editLabel: EDIT,

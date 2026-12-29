@@ -1,31 +1,21 @@
 import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
-import { useRecordCatalogs } from '@/lib/record-catalogs';
-import { WinPath } from '@/ui/components/win-path';
+import { Text } from '@/ui/components/text';
+import { space } from '@/ui/tokens';
 
-import { useOfficeSheets } from './office-sheets';
-import type { OfficeBlockProps } from './office-sheets';
-import { presentWin, winNamesCommittees } from './present-office-win';
+const LINES: ViewStyle = { gap: space.x2 };
 
-/**
- * Block 3c: what it takes to win the office, under the deal (D-943, D-948). One card: the headline,
- * then the parts the API sends, each one sentence that opens its detail. A part nobody
- * knows is named in the page's last card, and the way onto the ballot is said in Filing where that
- * states the deadline; one that is switched off is not sent and not named, and
- * an office with no known part has no block.
- */
-export function OfficeWin({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
-  const page = useOfficeSheets();
-  // The kinds of committees are worded in a catalog that loads on demand.
-  const named = winNamesCommittees(data.win);
-  const loaded = useRecordCatalogs(named);
-  const win = presentWin(
-    data,
-    t,
-    ctx,
-    page,
-    loaded || !named,
-    data.sections.byId.filing.known.includes('filingDeadline'),
+/** What it takes to win the office, a sentence a line. */
+export function OfficeWin({ sentences }: { sentences: readonly string[] }): JSX.Element {
+  return (
+    <View style={LINES}>
+      {sentences.map((sentence) => (
+        <Text key={sentence} role="body">
+          {sentence}
+        </Text>
+      ))}
+    </View>
   );
-  return win === null ? null : <WinPath {...win} />;
 }

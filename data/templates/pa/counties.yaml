@@ -140,7 +140,7 @@ government_types:
       - key: 'sheriff'
         office_type: 'sheriff'
         applies_to:
-          name_pattern: '^(?!(Allegheny|Delaware|Erie|Lackawanna|Lehigh|Luzerne|Northampton) County$).* County$'
+          name_pattern: '^(?!(Allegheny|Delaware|Erie|Lehigh|Luzerne|Northampton) County$).* County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Sheriff'
@@ -973,7 +973,7 @@ government_types:
       - key: 'register-of-wills'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Beaver|Berks|Bucks|Butler|Cambria|Centre|Chester|Cumberland|Dauphin|Fayette|Franklin|Lancaster|Monroe|Montgomery|Schuylkill|Washington|Westmoreland|York) County$'
+          name_pattern: '^(Beaver|Berks|Bucks|Butler|Cambria|Centre|Chester|Cumberland|Dauphin|Fayette|Franklin|Lackawanna|Lancaster|Monroe|Montgomery|Schuylkill|Washington|Westmoreland|York) County$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Register of Wills and Clerk of Orphans' Court"
@@ -1050,7 +1050,7 @@ government_types:
       - key: 'recorder-of-deeds'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Beaver|Berks|Bucks|Butler|Cambria|Centre|Chester|Cumberland|Dauphin|Fayette|Franklin|Lancaster|Monroe|Montgomery|Schuylkill|Washington|Westmoreland|York) County$'
+          name_pattern: '^(Beaver|Berks|Bucks|Butler|Cambria|Centre|Chester|Cumberland|Dauphin|Fayette|Franklin|Lackawanna|Lancaster|Monroe|Montgomery|Schuylkill|Washington|Westmoreland|York) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Recorder of Deeds'
@@ -2284,6 +2284,73 @@ government_types:
       # sec. 4 exempts them from the section's county offices), and no charter is read here: each
       # such county takes this entry's placeholder office, which no other county does, because the
       # commissioners' entry applies to every other county (08 section 5.6 rule 2).
+      - key: 'lackawanna-clerk-of-judicial-records'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Lackawanna County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of Judicial Records'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.lackawannacounty.org/Document_center/Department/Elections/SUM.CERT.GEN25.pdf'
+            quote: 'CLERK OF JUDICIAL RECORDS TWO YEAR UNEXPIRED TERM'
+            citation: 'Lackawanna County Home Rule Charter; Lackawanna County Certified General Election Summary Results Report (November 4, 2025)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.lackawannacounty.org/Document_center/Department/Elections/SUM.CERT.GEN25.pdf'
+          quote: 'CLERK OF JUDICIAL RECORDS TWO YEAR UNEXPIRED TERM'
+          citation: 'Lackawanna County Home Rule Charter; Lackawanna County Certified General Election Summary Results Report (November 4, 2025)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: 'Pa. Const. art. IX, sec. 4'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least the year directly before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'at least 18 years of age; (2) a citizen of the United States; (3) a resident of the county; and (4) has resided within the county for at least the directly preceding year prior to the election.'
+            citation: '16 Pa.C.S. § 12313(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'home-rule-county-governing-body'
         office_type: 'county-commission'
         applies_to: null

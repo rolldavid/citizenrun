@@ -17,7 +17,6 @@ import {
   presentRecordSection,
   presentRecordService,
 } from '@/ui/present/present-record';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { space } from '@/ui/tokens';
 import { useAnnouncer } from '@/ui/use-announcer';
@@ -29,7 +28,6 @@ import { RecordLens } from '../components/record-lens';
 import { RecordLoading, SECTION } from '../components/record-section-loading';
 import { ReplyEditorHost } from '../components/reply-editor-host';
 import { errorSentence, useRecordWords } from '../components/record-words';
-import { ReportSheetHost } from '../components/report-sheet-host';
 import type {
   RecordSectionData,
   RecordSectionModel,
@@ -42,8 +40,6 @@ import { useStalled } from '../view-models/use-stalled';
 const SECTION_RETRY_TEST_ID = 'record.section-retry';
 const SECTION_SCREEN_TEST_ID = 'record.section-screen';
 const SECTION_SAID_TEST_ID = 'record.section-said';
-/** The report sheet has one id on every screen that draws it. */
-const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
 // It takes the focus of a button that went away, and is no control: it draws no ring.
 const PLACE: ViewStyle = { alignSelf: 'stretch', outlineStyle: 'solid', outlineWidth: 0 };
@@ -78,47 +74,27 @@ function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void 
  * stand its attendance and its committee seats; an office that takes executive actions has them as
  * a group of their own, and so do the filed documents and the newest of all their votes; the lens keeps only the viewer's topics.
  * While the answer is stale, every control that writes is shown and cannot be used. The history
- * sheet, the reply editor and the report sheet are each drawn once, and one of them is open at a
- * time.
+ * sheet and the reply editor are each drawn once, and one of them is open at a time.
  */
 function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean }): JSX.Element {
-  const { record: t, report: reportT, ctx } = useRecordWords();
+  const { record: t } = useRecordWords();
   const { record, reply, quoteHistory } = data;
 
-  // A seat, an executive act and a document each carry the control on their own target.
-  const service = presentRecordService(data.service, record.bodies, t, ctx, {
-    seatReport: (seat) => reportControl(data.report, seat.reportTarget, seat.name, reportT, stale),
-  });
-  const executive =
-    record.executive === null
-      ? null
-      : presentExecutive(record.executive, t, ctx, {
-          report: (row) => reportControl(data.report, row.reportTarget, row.title, reportT, stale),
-        });
-  const documents =
-    data.documents === null
-      ? null
-      : presentDocuments(data.documents, t, ctx, {
-          report: (document) =>
-            reportControl(data.report, document.reportTarget, document.title, reportT, stale),
-        });
+  const service = presentRecordService(data.service, record.bodies, t);
+  const executive = record.executive === null ? null : presentExecutive(record.executive, t);
+  const documents = data.documents === null ? null : presentDocuments(data.documents, t);
   const lens = presentRecordLens(data.lens, t);
   const votesHoldBack = useVotesHoldBack(data.votes);
 
-  const { props } = presentRecordSection(record, data.personName, t, ctx, {
+  const { props } = presentRecordSection(record, data.personName, t, {
     // Only "Your issues" hides a topic; every other state lists the record's own topics.
     ...(data.lens.shown && data.lens.value === 'mine' ? { topics: data.topics } : {}),
-    alsoDropped: service.dropped + (executive?.dropped ?? 0) + (documents?.dropped ?? 0),
-    methodHref: data.methodHref,
-    coverageHref: data.coverageHref,
+    alsoDropped: service.dropped + (executive?.dropped ?? 0),
     topic: {
-      report: (target, subject) => reportControl(data.report, target, subject, reportT, stale),
       onOpenHistory: quoteHistory.onOpen,
-      onOpenLink: data.onOpenLink,
       reply: reply === null ? null : { onOpen: reply.onOpen },
       offline: stale,
       fundingHref: data.fundingHref,
-      topicListHref: data.topicListHref,
     },
     ownerReply: reply === null ? null : { otherTopics: reply.otherTopics, onSelect: reply.onOpen },
   });
@@ -129,7 +105,6 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
     reply?.otherTopics.find((topic) => topic.issueId === issueId)?.topicName ??
     '';
   const editing = reply?.issueId ?? null;
-  const historyOf = quoteHistory.issueId;
 
   const bodies = [
     ...props.bodies.map((body) => {
@@ -147,10 +122,36 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
     })),
   ];
 
+  // A record with nothing in it says so in one plain sentence, so an opened tab is never blank.
+  const nothing =
+    props.coverage === null &&
+    props.topics.length === 0 &&
+    props.ownerReply === null &&
+    (executive?.props ?? null) === null &&
+    documents === null &&
+    data.votes === null &&
+    bodies.every(
+      (body) =>
+        body.name === null &&
+        body.lines.length === 0 &&
+        body.summary === null &&
+        !body.composition?.length &&
+        !('depth' in body),
+    );
+
   return (
     <>
       <RecordSection
         {...props}
+        {...(nothing
+          ? {
+              coverage: {
+                text: t('record:ui.nothing'),
+                link: null,
+                testID: RECORD_SECTION_TEST_IDS.coverage,
+              },
+            }
+          : {})}
         bodies={bodies}
         lens={lens === null ? null : <RecordLens {...lens} />}
         executive={
@@ -158,30 +159,13 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             <ExecutiveBlock {...executive.props} />
           )
         }
-        documents={
-          documents === null || documents.props === null ? null : (
-            <DocumentsBlock {...documents.props} />
-          )
-        }
+        documents={documents === null ? null : <DocumentsBlock {...documents} />}
         votesOnTheWay={votesHoldBack}
-        votes={
-          data.votes === null ? null : (
-            <AllVotesBlock
-              votes={data.votes}
-              report={data.report}
-              offline={stale}
-              onOpenLink={data.onOpenLink}
-            />
-          )
-        }
+        votes={data.votes === null ? null : <AllVotesBlock votes={data.votes} />}
       />
       <QuoteHistorySheet
         history={quoteHistory}
-        topicName={historyOf === null ? '' : topicName(historyOf)}
-        report={data.report}
-        offline={stale}
         focusKey={data.focus?.param === 'quote' ? data.focus.value : null}
-        onOpenLink={data.onOpenLink}
       />
       <ReplyEditorHost
         state={reply}
@@ -191,7 +175,6 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
           record.topics.some((topic) => topic.issueId === editing && topic.reply !== null)
         }
       />
-      <ReportSheetHost flow={data.report} testID={REPORT_SHEET_TEST_ID} />
     </>
   );
 }

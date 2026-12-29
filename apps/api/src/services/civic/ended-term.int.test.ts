@@ -28,7 +28,7 @@ import { civicReadContextOf, loadOfficeSummaries } from './loaders.ts';
 
 const NAME = 'Fixture Endedterm Holder';
 const ENDED_ON = '2027-01-04';
-const MARK = 'term ended, successor not confirmed';
+const MARK = 'term ended';
 const PROOF = {
   source_url: 'https://example.test/fixture-term-law',
   quote: 'Fixture term quote.',
@@ -170,7 +170,7 @@ describe('a term that ended with no successor on file', () => {
     expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('term_ended');
     expect(read.officePage).toContain(`${NAME} (${MARK})`);
     expect(read.personPage).not.toContain('holds the office of');
-    expect(read.personPage).toContain('Term ended, successor not confirmed');
+    expect(read.personPage).toContain('The term has ended.');
     expect(subtitleOf(read.personPage)).toContain(` (${MARK})`);
   });
 
@@ -220,7 +220,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.featured).toBeNull();
     expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
-    expect(read.officePage).toContain('Holder not known yet');
+    expect(read.officePage).toContain('<dt>Who holds it now</dt><dd>Holder not listed</dd>');
     expect(read.personPage).not.toContain('holds the office of');
     expect(subtitleOf(read.personPage)).toBe('');
   });

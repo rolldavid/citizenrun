@@ -37,6 +37,7 @@ const RUTLAND_2_1 = `${STATUTES}/24APPENDIX/009/00002.01`;
 const RUTLAND_2_10 = `${STATUTES}/24APPENDIX/009/00002.10`;
 const VILLAGES_1305 = `${STATUTES}/24/039/01305`;
 const SOUTH_BURLINGTON_502 = `${STATUTES}/24APPENDIX/013/00502`;
+const BARRE_TOWN_2 = `${STATUTES}/24APPENDIX/101/00002`;
 
 /**
  * The texts quoted stand as the General Assembly's site gives them; the latest amendments each
@@ -47,6 +48,8 @@ const IN_FORCE: IsoDate = '2021-01-01';
 
 /** A town's annual meeting, the first Tuesday of March, every year (17 V.S.A. § 2640(a)). */
 export const VT_MUNI_TOWN_MEETING = 'vt_muni_town_meeting';
+/** Barre Town's annual election of officers, the second Tuesday in May (24 V.S.A. App. ch. 101, § 2(a)). */
+export const VT_MUNI_BARRE_TOWN_MAY = 'vt_muni_barre_town_may';
 /** Burlington's Mayor: the first Tuesday in March 2003 and every third year after (charter § 3(a)). */
 export const VT_MUNI_BURLINGTON_MAYOR = 'vt_muni_burlington_mayor';
 /** Burlington's four City District councilors: March 2015 and every second year (charter § 3(b)(1)). */
@@ -82,11 +85,17 @@ function computed<T>(value: T, citation: Citation): Computed<T> {
 }
 
 const MARCH = 3;
+const MAY = 5;
 
 const TOWN_MEETING_DAY = cite(
   '17 V.S.A. § 2640(a)',
   T17_2640,
   'A meeting of the legal voters of each town shall be held annually on the first Tuesday of March for the election of officers and the transaction of other business, and it may be adjourned to another date.',
+);
+const BARRE_TOWN_MAY_DAY = cite(
+  '24 V.S.A. App. ch. 101, § 2(a)',
+  BARRE_TOWN_2,
+  'The second Tuesday in May shall be the date for the annual election of Town officers and for voting upon all questions to be decided by Australian ballot.',
 );
 const BURLINGTON_MAYOR_DAY = cite(
   '24 V.S.A. App. ch. 3, § 3(a)',
@@ -119,12 +128,27 @@ function firstTuesdayOfMarch(year: number): IsoDate {
   return nthWeekdayOfMonth(year, MARCH, TUESDAY, 1);
 }
 
+/** The second Tuesday of May of `year`. */
+function secondTuesdayOfMay(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, MAY, TUESDAY, 2);
+}
+
 function marchContest(year: number, dateCitation: Citation): ContestOut {
   // The meeting elects: by majority on the floor (§ 2660(b), (c)) or by the greatest number of votes
   // on the Australian ballot (§ 2682(c)); Burlington's ranked choice count needs no separate runoff
   // (charter § 5) and Rutland's plurality elects (charter § 2.1(e)).
   return {
     date: firstTuesdayOfMarch(year),
+    kind: 'general',
+    party: null,
+    dateCitation,
+    electsOutright: true,
+  };
+}
+
+function mayContest(year: number, dateCitation: Citation): ContestOut {
+  return {
+    date: secondTuesdayOfMay(year),
     kind: 'general',
     party: null,
     dateCitation,
@@ -163,6 +187,8 @@ function contests(input: {
   switch (office.schedule) {
     case VT_MUNI_TOWN_MEETING:
       return [marchContest(year, TOWN_MEETING_DAY)];
+    case VT_MUNI_BARRE_TOWN_MAY:
+      return [mayContest(year, BARRE_TOWN_MAY_DAY)];
     case VT_MUNI_BURLINGTON_MAYOR:
       return inCycle(year, 2003, 3) ? [marchContest(year, BURLINGTON_MAYOR_DAY)] : [];
     case VT_MUNI_BURLINGTON_DISTRICT:
@@ -404,6 +430,7 @@ export const vtMunicipalPart: StateRulesPart = {
   family: 'municipal',
   schedules: [
     VT_MUNI_TOWN_MEETING,
+    VT_MUNI_BARRE_TOWN_MAY,
     VT_MUNI_BURLINGTON_MAYOR,
     VT_MUNI_BURLINGTON_DISTRICT,
     VT_MUNI_BURLINGTON_WARD,

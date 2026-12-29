@@ -48,7 +48,6 @@ import type {
   RecordIssueReadyData,
   RecordIssueViewModel,
 } from '../view-models/record-issue.types';
-import { reportIdleSignedIn } from '../view-models/report-flow-states';
 import { useRecordIssueViewModel } from '../view-models/use-record-issue-view-model';
 import { voteRow } from '../view-models/vote-fixture-builders';
 
@@ -238,8 +237,6 @@ describe('RecordIssueScreenView', () => {
       'recordIssueOffline',
       'recordIssueStale',
       'recordIssueVoteFocused',
-      'recordIssueReportLabel',
-      'recordIssueRecentlyReviewed',
       'recordIssueTwoBodies',
       'recordIssueLocal',
       'recordLegistarVotes',
@@ -274,21 +271,21 @@ describe('RecordIssueScreenView', () => {
     warnings.mockRestore();
   });
 
-  it('directed rows count and family lines stand above the votes', () => {
+  it('directed rows say what the measure would do, and family lines stand above the votes', () => {
     draw(fixtures.recordIssueDirected);
     const family = screen.getByTestId('record.issue-family-0');
     expect(screen.queryByTestId('record.issue-tabs')).toBeNull();
     const row0 = screen.getByTestId('record.vote-0');
     expect(follows(family, row0)).toBe(true);
     expect(row0.textContent).toContain('A measure that would');
-    expect(row0.textContent).toContain('Counted under our rules.');
+    // A counted vote does not say that it is: only one outside the count says so.
+    expect(row0.textContent).not.toContain('ounted');
   });
 
   it('step one shows no direction', () => {
     for (const vm of [fixtures.recordIssueListed, fixtures.recordIssueLocal]) {
       const root = draw(vm);
       expect(root.textContent).not.toContain('A measure that would');
-      expect(root.textContent).not.toContain('Counted under our rules.');
       expect(root.textContent).not.toContain('Listed, not counted');
       expect(screen.queryByTestId(/^record\.issue-family-\d+$/u)).toBeNull();
     }
@@ -324,7 +321,7 @@ describe('RecordIssueScreenView', () => {
       expect(nameOf(row)).toBe(lines.join(' '));
       expect([...row.querySelectorAll('[dir="auto"]')].map((node) => node.textContent)).toEqual([
         ...lines,
-        'Official record · fixturecity.example.org',
+        'More about this vote',
       ]);
     });
   });
@@ -338,19 +335,17 @@ describe('RecordIssueScreenView', () => {
     const root = draw(withData(vm, { votes: { ...votes, items } }));
     expect(root.textContent).not.toContain('Approved ');
     expect(screen.getByTestId('record.vote-0').textContent).toContain('Voted yes');
-    expect(
-      within(screen.getByTestId('record.footers')).getByText(
-        'Some lines need a newer version of the app.',
-      ),
-    ).toBeDefined();
+    expect(screen.getByTestId('record.issue-list').textContent).toContain(
+      'Some lines need a newer version of the app.',
+    );
   });
 
-  it('a procedural row says so and a fast-track row is counted', () => {
+  it('a procedural row says so and a fast-track row says nothing', () => {
     draw(fixtures.recordIssueProcedural);
     const row0 = screen.getByTestId('record.vote-0');
     expect(row0.textContent).toContain('A yes vote stopped this measure.');
     const row1 = screen.getByTestId('record.vote-1');
-    expect(row1.textContent).toContain('Counted under our rules.');
+    expect(row1.textContent).not.toContain('ounted');
   });
 
   it('lopsided', () => {
@@ -377,19 +372,16 @@ describe('RecordIssueScreenView', () => {
     expect(screen.getByTestId('record.vote-2').textContent).toContain('Did not vote');
   });
 
-  it('under review hides the value for a held vote and keeps the vote for a held measure', () => {
+  it('a held vote is not drawn, and a held measure keeps its vote', () => {
     draw(fixtures.recordIssueVoteUnderReview);
-    const heldVote = screen.getByTestId('record.vote-2');
-    expect(heldVote.textContent).toContain('Under review');
-    expect(heldVote.textContent).toContain('ZZ 103');
-    expect(heldVote.textContent).not.toContain('Voted yes');
-    expect(heldVote.textContent).not.toContain('Result:');
+    expect(screen.queryByTestId('record.vote-2')).toBeNull();
+    expect(screen.getByTestId('record.issue-list').textContent).not.toContain('ZZ 103');
+    expect(screen.getByTestId('record.vote-1')).toBeTruthy();
 
     draw(fixtures.recordIssueMeasureUnderReview);
     const heldMeasure = screen.getByTestId('record.vote-1');
     expect(heldMeasure.textContent).toContain('Voted yes');
-    expect(heldMeasure.textContent).toContain('Under review');
-    expect(heldMeasure.textContent).not.toContain('A measure that would');
+    expect(heldMeasure.textContent).not.toMatch(/under review|A measure that would/i);
   });
 
   it('no party line and unknown result', () => {
@@ -397,7 +389,7 @@ describe('RecordIssueScreenView', () => {
     expect(screen.getByTestId('record.vote-0').textContent).not.toContain('Democratic');
 
     draw(fixtures.recordIssueAllUnknown);
-    expect(screen.getByTestId('record.vote-0').textContent).toContain('not known yet');
+    expect(screen.getByTestId('record.vote-0').textContent).not.toMatch(/not known yet|Result/u);
   });
 
   it('empty group and more failed', () => {
@@ -498,72 +490,52 @@ describe('RecordIssueScreenView', () => {
     expect(reach?.style.marginRight).toBe(`-${step}`);
     // Each part of the list keeps the column's edge: the same step inside, and the column's width.
     const cell = screen.getByTestId('record.vote-0').parentElement;
-    const footers = screen.getByTestId('record.footers').parentElement;
-    for (const part of [cell, footers]) {
-      expect(part?.style.paddingLeft).toBe(step);
-      expect(part?.style.paddingRight).toBe(step);
-      expect(part?.style.maxWidth).toBe(`${String(size.officeContent + 2 * space.x2)}px`);
-    }
+    expect(cell?.style.paddingLeft).toBe(step);
+    expect(cell?.style.paddingRight).toBe(step);
+    expect(cell?.style.maxWidth).toBe(`${String(size.officeContent + 2 * space.x2)}px`);
   });
 
   it('a vote that has no card keeps the link to it while sharing is open', () => {
     vi.useFakeTimers();
     openSharing();
-    const vm = readyOf(fixtures.recordIssueVoteUnderReview);
+    const vm = readyOf(fixtures.recordIssueDirected);
     const onShare = vi.fn<(url: string) => void>();
-    const { section } = vm.data;
+    const { section, votes } = vm.data;
+    // A vote worked out from the result has no card.
+    const items = votes.items.map((row, index) =>
+      index === 0 ? { ...row, voteBasis: 'tally_derived' as const } : row,
+    );
     draw({
       ...vm,
-      data: { ...vm.data, section: { ...section, share: { ...section.share, onShare } } },
+      data: {
+        ...vm.data,
+        votes: { ...votes, items },
+        section: { ...section, share: { ...section.share, onShare } },
+      },
     });
-    const at = vm.data.votes.items.findIndex((row) => row.option === null);
-    fireEvent.click(screen.getByTestId(`record.vote-${String(at)}-receipt`));
+    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
     settle();
     fireEvent.click(screen.getByTestId('record.vote-detail-share'));
     expect(takeShared()).toBeNull();
-    expect(onShare).toHaveBeenCalledWith(vm.data.votes.items[at]?.itemUrl);
+    expect(onShare).toHaveBeenCalledWith(items[0]?.itemUrl);
   });
 
-  it('the detail sheet opens on receipt press and shows links, reports and share', () => {
+  it('the detail sheet opens on receipt press and shows links and share alone', () => {
     vi.useFakeTimers();
-    draw(fixtures.recordIssueDirected);
-    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
-    settle();
-    const detail = screen.getByTestId('record.vote-detail');
-    expect(detail.textContent).toContain('Medium confidence');
-    expect(detail.textContent).toContain('Tagged by an AI model');
-    expect(within(detail).getByTestId('record.vote-detail-source').getAttribute('href')).toContain(
-      'legislature.example.org',
-    );
-    expect(within(detail).getByTestId('record.vote-detail-measure').getAttribute('href')).toMatch(
-      /^\/measures\//u,
-    );
-    expect(within(detail).getByTestId('record.vote-detail-report-vote')).toBeTruthy();
-    expect(within(detail).getByTestId('record.vote-detail-report-label')).toBeTruthy();
-    expect(within(detail).getByTestId('record.vote-detail-share')).toBeTruthy();
-
-    // Logged out: one correction form link.
-    draw(fixtures.recordIssueLoggedOut);
-    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
-    settle();
-    const outDetail = screen.getByTestId('record.vote-detail');
-    const form = within(outDetail).getByTestId('record.vote-detail-report-vote');
-    expect(nameOf(form)).toBe('Report a problem with the correction form');
-    expect(form.getAttribute('href')).toMatch(/\/support$/u);
-    expect(within(outDetail).queryByTestId('record.vote-detail-report-label')).toBeNull();
-  });
-
-  it('report a label and recently reviewed error notice', () => {
-    draw(fixtures.recordIssueReportLabel);
-    const sheet = screen.getByTestId('record.report-sheet');
-    expect(within(sheet).getByTestId('record.report-sheet-reason-wrong_value')).toBeTruthy();
-    expect(within(sheet).getByTestId('record.report-sheet-reason-wrong_placement')).toBeTruthy();
-
-    draw(fixtures.recordIssueRecentlyReviewed);
-    const reviewed = screen.getByTestId('record.report-sheet');
-    expect(within(reviewed).getByTestId('record.report-sheet-error').textContent).toContain(
-      'This measure was reviewed in the last 30 days. A new report needs a different official page.',
-    );
+    for (const vm of [fixtures.recordIssueDirected, fixtures.recordIssueLoggedOut]) {
+      draw(vm);
+      fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
+      settle();
+      const detail = screen.getByTestId('record.vote-detail');
+      expect(
+        within(detail).getByTestId('record.vote-detail-source').getAttribute('href'),
+      ).toContain('legislature.example.org');
+      expect(within(detail).getByTestId('record.vote-detail-measure').getAttribute('href')).toMatch(
+        /^\/measures\//u,
+      );
+      expect(within(detail).getByTestId('record.vote-detail-share')).toBeTruthy();
+      expect(detail.textContent).not.toMatch(/confidence|\bAI\b|checked|report a|correction form/i);
+    }
   });
 
   it('own screen carries no call to act', () => {
@@ -670,11 +642,11 @@ describe('RecordIssueScreenView', () => {
     fireEvent.click(screen.getByTestId('record.issue-quote-history'));
     await waitFor(() => {
       for (const id of ['record.issue-quote', 'record.quote-history-0']) {
-        expect(screen.getByTestId(id).textContent).toContain('Under review');
-        expect(screen.getByTestId(id).textContent).not.toContain(words.quote);
+        expect(screen.queryByTestId(id)).toBeNull();
         expect(screen.queryByTestId(`${id}-source`)).toBeNull();
       }
     });
+    expect(document.body.textContent).not.toContain(words.quote);
   });
 
   it('draws the requested Senate votes after changing people from the House', async () => {
@@ -1778,12 +1750,10 @@ describe('RecordIssueScreenView', () => {
     const stops = [
       screen.getByTestId('record.issue-person'),
       screen.getByTestId('record.issue-family-0-side-rule'),
-      screen.getByTestId('record.issue-family-0-report'),
-      screen.getByTestId('record.issue-family-1-report'),
       senate,
       ...screen.getAllByTestId(/^record\.vote-\d+-receipt$/u),
     ];
-    expect(stops).toHaveLength(8);
+    expect(stops).toHaveLength(6);
     for (const [index, stop] of stops.entries()) {
       expect(stop.tabIndex, stop.getAttribute('data-testid') ?? '').toBe(0);
       const previous = stops[index - 1];
@@ -1922,22 +1892,11 @@ describe('RecordIssueScreenView', () => {
       'That page is not available.',
     );
 
-    vi.useFakeTimers();
+    // With no connection the page is the same page: nothing on it writes.
     draw(fixtures.recordIssueStale);
-    expect(screen.getByTestId('record.issue-family-0-report').textContent).toBe(
-      'Needs a connection',
-    );
-    expect(screen.getByTestId('record.issue-family-0-report').getAttribute('aria-disabled')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
-    settle();
-    const staleDetail = screen.getByTestId('record.vote-detail');
-    expect(within(staleDetail).getByTestId('record.vote-detail-report-vote').textContent).toBe(
-      'Needs a connection',
-    );
+    expect(screen.getByTestId('record.vote-0')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/needs a connection/i);
 
-    vi.useRealTimers();
     const scaled = draw(fixtures.recordIssueDirected, { textScale: 1.3 });
     for (const node of scaled.querySelectorAll<HTMLElement>('[dir="auto"]')) {
       expect(node.style.height).toBe('');
@@ -1963,7 +1922,6 @@ describe('RecordIssueScreenView', () => {
             onRemove: () => undefined,
             onClose: () => undefined,
           },
-          report: reportIdleSignedIn,
         },
       }),
     );
@@ -1980,58 +1938,23 @@ describe('RecordIssueScreenView', () => {
     expect(onRetry).toHaveBeenCalledTimes(2);
   });
 
-  it('minutes marker and quote', () => {
-    setViewport(...COMPACT);
+  it('no row says where it was read, and the minutes are not quoted behind it', () => {
     vi.useFakeTimers();
-    const vm = readyOf(fixtures.recordMinutesVotes);
-    const [first] = vm.data.votes.items;
-    if (first === undefined || first.sourceQuote === null) {
-      throw new Error('the fixture holds a vote read from the minutes');
-    }
-    draw(vm);
-    // Each row says where it was read, as its own line under its own id.
-    const marker = screen.getByTestId('record.vote-source-0');
-    expect(marker.textContent).toBe('From the published minutes of Wednesday, March 4, 2026.');
-    expect(screen.getByTestId('record.vote-0').contains(marker)).toBe(true);
-    expect(screen.getByTestId('record.vote-source-1').textContent).toBe(
-      'From the published minutes of Wednesday, February 18, 2026.',
-    );
-    // The minutes' own words are one tap behind the row, above the link to the minutes.
-    expect(document.body.textContent).not.toContain(first.sourceQuote);
-    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
-    act(() => {
-      vi.advanceTimersByTime(2_000);
-    });
-    const detail = screen.getByTestId('record.vote-detail');
-    const minutes = within(detail).getByTestId('record.vote-detail-minutes');
-    expect(minutes.textContent).toBe(`In the minutes"${first.sourceQuote}"`);
-    const source = within(detail).getByTestId('record.vote-detail-source');
-    expect(source.getAttribute('href')).toBe(
-      first.links.find((link) => link.kind === 'roll_call')?.url,
-    );
-    expect(minutes.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    vi.useRealTimers();
-  });
-
-  it('a Legistar row names the record it was read from, and quotes no minutes', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
-    const vm = readyOf(fixtures.recordLegistarVotes);
-    draw(vm);
-    vm.data.votes.items.forEach((_row, index) => {
-      expect(screen.getByTestId(`record.vote-source-${String(index)}`).textContent).toBe(
-        'From the Fixture City Council voting record.',
+    for (const vm of [fixtures.recordMinutesVotes, fixtures.recordLegistarVotes]) {
+      const [first] = readyOf(vm).data.votes.items;
+      if (first === undefined) throw new Error('the fixture holds a vote');
+      draw(vm);
+      fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
+      settle();
+      const detail = screen.getByTestId('record.vote-detail');
+      expect(document.body.textContent).not.toMatch(/minutes|voting record/i);
+      if (first.sourceQuote !== null) {
+        expect(document.body.textContent).not.toContain(first.sourceQuote);
+      }
+      // The official page of the vote is still one tap away.
+      expect(within(detail).getByTestId('record.vote-detail-source').getAttribute('href')).toBe(
+        first.links.find((link) => link.kind === 'roll_call')?.url,
       );
-    });
-    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
-    act(() => {
-      vi.advanceTimersByTime(2_000);
-    });
-    expect(screen.getByTestId('record.vote-detail')).toBeTruthy();
-    expect(screen.queryByTestId('record.vote-detail-minutes')).toBeNull();
-    // A row from a vote source carries no such line.
-    draw(fixtures.recordIssueDirected);
-    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
-    vi.useRealTimers();
+    }
   });
 });

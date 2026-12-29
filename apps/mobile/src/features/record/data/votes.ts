@@ -48,7 +48,7 @@ function noteHolds(client: QueryClient, personId: string, rows: readonly RecordV
     }
   }
   forgetRecordHolds(client, open);
-  holdRecordVotes(client, personId, targets, 'read');
+  holdRecordVotes(client, personId, targets);
 }
 
 /**

@@ -281,7 +281,9 @@ describe('Connecticut municipal family', () => {
     expect(countByPrefix(townOffices, 'town-planning-and-zoning-')).toBe(88);
     expect(countByPrefix(townOffices, 'town-zoning-board-of-appeals-')).toBe(91);
     expect(countByPrefix(townOffices, 'town-library-board-')).toBe(35);
-    expect(countByPrefix(townOffices, 'town-police-fire-commission-')).toBe(19);
+    expect(countByPrefix(townOffices, 'town-police-fire-commission-')).toBe(18);
+    expect(countByPrefix(townOffices, 'town-police-commission-')).toBe(1);
+    expect(countByPrefix(townOffices, 'town-fire-commission-')).toBe(1);
     expect(countByPrefix(townOffices, 'town-sewer-water-commission-')).toBe(5);
     expect(townOffices.find((o) => o.key === 'town-constables-2')?.applies_to?.unit_keys).toEqual([
       'census:189779',
@@ -627,8 +629,12 @@ const CT_TOWN_BOARD_KEYS = {
   townPz: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `town-planning-and-zoning-${String(n)}`),
   zba: [4, 5, 6, 7, 10, 12].map((n) => `town-zoning-board-of-appeals-${String(n)}`),
   library: [5, 6, 7, 9, 10, 11, 13].map((n) => `town-library-board-${String(n)}`),
-  policeFire: [3, 5, 6, 7, 9, 10, 11].map((n) => `town-police-fire-commission-${String(n)}`),
-  sewerWater: [5, 6, 11].map((n) => `town-sewer-water-commission-${String(n)}`),
+  policeFire: [
+    ...[3, 5, 6, 7, 9, 10].map((n) => `town-police-fire-commission-${String(n)}`),
+    'town-police-commission-6',
+    'town-fire-commission-6',
+  ],
+  sewerWater: [5, 6, 7].map((n) => `town-sewer-water-commission-${String(n)}`),
 };
 
 const CITED: Record<string, Cited[]> = {

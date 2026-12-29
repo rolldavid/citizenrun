@@ -314,7 +314,7 @@ describe('OnboardingPhotoScreenView', () => {
   it('offline the action says so and nothing else is offered', () => {
     const { vm, spies } = spied(fixtures.photoOffline);
     const root = draw(vm);
-    expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(within(root).getByText('No connection.')).toBeTruthy();
     const only = screen.getByRole('button', { name: 'Needs a connection' });
     expect(within(root).getAllByRole('button')).toEqual([only]);
     expect(isDisabled(only)).toBe(true);

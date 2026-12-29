@@ -108,21 +108,11 @@ function placeOf({ jurisdiction, state }: OfficeSummary, t: TFunction): string {
     : t('cards:place.inState', { place: jurisdiction.name, state });
 }
 
-/** True when the pay and the filing deadline each name a page they were read from. */
-function hasSources({ fieldMeta }: OfficeSummary): boolean {
-  const pay = fieldMeta.payAnnualCents ?? fieldMeta.payAmountCents;
-  return [pay, fieldMeta.filingDeadline].every(
-    (proof) => proof !== undefined && proof.confidence !== 'low' && proof.sourceUrl !== null,
-  );
-}
-
 /** The hero's sentence about the office on its card, and the line that names it. */
 export type LandingPromise = {
   sentence: readonly SentenceRun[];
-  /** Null where the sentence is about no office. A run with a tag leads to `sourcesPath`. */
-  source: readonly SentenceRun[] | null;
-  /** The office's page, whose first section links the sources of its pay and its deadline. */
-  sourcesPath: `/${string}` | null;
+  /** Null where the sentence is about no office. */
+  about: string | null;
 };
 
 /**
@@ -139,8 +129,7 @@ export function landingPromise(
   if (office === null || pay === null) {
     return {
       sentence: sentenceRuns(t('feed:landing.promisePlain')),
-      source: null,
-      sourcesPath: null,
+      about: null,
     };
   }
   const impact = impactOf(office, t, issueName);
@@ -162,12 +151,7 @@ export function landingPromise(
     office: office.title,
     place: placeOf(office, t),
   });
-  const linked = hasSources(office);
-  return {
-    sentence: sentenceRuns(votes === null ? first : `${first} ${votes}`),
-    source: sentenceRuns(linked ? `${about} ${t('feed:landing.promiseSources')}` : about),
-    sourcesPath: linked ? `/office/${office.slug}` : null,
-  };
+  return { sentence: sentenceRuns(votes === null ? first : `${first} ${votes}`), about };
 }
 
 /** How many of the sentence's parts beside the pay the office fills. */

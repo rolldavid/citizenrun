@@ -4,6 +4,7 @@ import {
   LAWFUL_MAXIMUM_PEOPLE,
   SMALL_GROUP_MIN,
   STATE_FEW_GIVERS_CENTS,
+  individualSmallGroupLimitCents,
 } from './constants.ts';
 
 export { INDIVIDUAL_LIMIT_CENTS_BY_CYCLE, LAWFUL_MAXIMUM_PEOPLE, SMALL_GROUP_MIN };
@@ -19,12 +20,12 @@ export function isSmallGroup(r: {
   if (r.countKind === 'contributions') {
     return r.count === null || r.count < SMALL_GROUP_MIN;
   }
-  const limit = INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[r.cycle];
+  const limit = individualSmallGroupLimitCents(r.cycle);
   if (limit === undefined || r.electionsInCycle === null || r.amountNetCents === null) {
     // A test that cannot be run never prints an amount.
     return true;
   }
-  // Integers throughout: at most 4 x 350,000 x 4.
+  // Integers throughout: at most 4 x 400,000 x 4.
   const lawfulMaximum = LAWFUL_MAXIMUM_PEOPLE * limit * r.electionsInCycle;
   return r.amountNetCents <= lawfulMaximum;
 }
@@ -53,8 +54,9 @@ const NEWEST_LIMIT_CYCLE = Math.max(...Object.keys(INDIVIDUAL_LIMIT_CENTS_BY_CYC
 
 /**
  * Whether two sums of one period's gifts, taken from each other, leave what a few people may have
- * given. An unknown number of elections counts as the most there can be, and a cycle without a limit
- * uses the newest known one: the most four people may give stays an amount, never everything.
+ * given. An unknown number of elections counts as the most there can be; a cycle without a
+ * published limit uses its safe upper privacy bound when configured, else the newest known limit:
+ * the most four people may give stays an amount, never everything.
  */
 export function partFewGivers(
   period: { scope: string; cycle: number; electionsInCycle: number | null },
@@ -68,7 +70,7 @@ export function partFewGivers(
       scope: period.scope,
       cents,
       cycle:
-        INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[period.cycle] === undefined
+        individualSmallGroupLimitCents(period.cycle) === undefined
           ? NEWEST_LIMIT_CYCLE
           : period.cycle,
       electionsInCycle: period.electionsInCycle ?? MOST_ELECTIONS,

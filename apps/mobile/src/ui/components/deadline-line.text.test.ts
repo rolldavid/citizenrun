@@ -33,9 +33,7 @@ describe('the closing texts', () => {
       'Filing opens Mon, Nov 23. Confirm with your election office.',
     );
     expect(closingLineText(CLOSED, t)).toBe('Filing closed Fri, Nov 6.');
-    expect(closingLineText(UNKNOWN, t)).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
-    );
+    expect(closingLineText(UNKNOWN, t)).toBe('Filing closes: date unavailable.');
     expect(closingLineText(NONE, t)).toBe('Next election not known yet.');
     // A time is said only with the closing day to come: the other states never take one from their input.
     expect(closingLineText({ ...NOT_OPEN, time: '5:00 pm Pacific' }, t)).toBe(
@@ -66,7 +64,7 @@ describe('the closing texts', () => {
       'Closes Fri, Nov 27 at 5:00 pm Pacific',
       'Opens Mon, Nov 23',
       'Closed Fri, Nov 6',
-      'Filing deadline not known yet',
+      'Filing closes: date unavailable',
       'Next election not known yet',
     ]);
     // A row never counts the days: it says the date.
@@ -86,7 +84,7 @@ describe('the closing texts', () => {
   });
 
   it('a dated state needs its date', () => {
-    for (const state of ['open', 'opens', 'closes', 'closed'] as const) {
+    for (const state of ['open', 'opens', 'closes'] as const) {
       for (const time of [null, '5:00 pm Pacific']) {
         const input: ClosingInput = { state, date: null, time };
         expect(() => closingLineText(input, t), state).toThrow(RangeError);
@@ -94,7 +92,11 @@ describe('the closing texts', () => {
         expect(() => closingPartText(input, t), state).toThrow(RangeError);
       }
     }
-    // The two states with no date to say take none.
+    // The two states with no date to say take none, and filing can have closed on a day nobody knows.
+    const closed: ClosingInput = { state: 'closed', date: null, time: null };
+    expect(closingLineText(closed, t)).toBe('Filing closed.');
+    expect(closingRowText(closed, t)).toBe('Filing closed');
+    expect(closingPartText(closed, t)).toBe('filing closed');
     expect(() => closingLineText(UNKNOWN, t)).not.toThrow();
     expect(() => closingRowText(NONE, t)).not.toThrow();
   });

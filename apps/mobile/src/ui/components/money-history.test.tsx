@@ -63,15 +63,14 @@ describe('MoneyHistory', () => {
     expect(toggle.textContent).toBe('Show fewer');
   });
 
-  it('says what is not known, and gives no amount to a period with no report', () => {
-    const root = draw(STATES.notKnown);
-    const [unknown, none] = within(root).getAllByRole('listitem');
-    // The sentence says it once, with no tag beside it.
-    expect(unknown?.textContent.match(/not known yet/giu)).toHaveLength(1);
-    expect(none?.textContent).not.toContain('not known yet');
+  it('gives no amount to a period with no total, and says why where that is known', () => {
+    const root = draw(STATES.noTotal);
+    const [first, none] = within(root).getAllByRole('listitem');
+    expect(root.textContent).not.toMatch(/not known/iu);
+    expect(first?.textContent).toContain('Independent spending');
     expect(none?.textContent).not.toContain('$2');
     expect(none?.textContent).toContain('The campaign declared it would stay under $1,000.');
-    expect(screen.queryByTestId(STATES.notKnown.toggleTestID)).toBeNull();
+    expect(screen.queryByTestId(STATES.noTotal.toggleTestID)).toBeNull();
   });
 
   it('says whose money outside spending is, right over it', () => {

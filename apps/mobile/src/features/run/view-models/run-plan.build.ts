@@ -47,20 +47,6 @@ export function formEntriesOf(
   }));
 }
 
-/** The proof of the votes to win: the office's votes_to_win entry when it has a source; an estimate has none. */
-export function winSourceOf(
-  easeInputs: OfficeDetail['easeInputs'],
-): { url: string; checkedAt: string | null } | null {
-  if (easeInputs === null) {
-    return null;
-  }
-  const entry = easeInputs.find((input) => input.key === 'votes_to_win');
-  if (entry === undefined || entry.sourceUrl === null) {
-    return null;
-  }
-  return { url: entry.sourceUrl, checkedAt: entry.checkedAt };
-}
-
 /** True when an approved claim linked this declaration to a candidacy and the runner has not marked it filed: the filing question's second trigger. */
 export function claimSurveyDue(declaration: DeclarationView, stale: boolean): boolean {
   return (

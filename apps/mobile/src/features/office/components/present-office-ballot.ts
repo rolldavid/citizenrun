@@ -10,14 +10,9 @@ import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 
 import { partyFactsOf } from '@/lib/view-models/depth';
 import type { PersonRowProps } from '@/ui/components/person-row';
-import type { SourceLinkProps } from '@/ui/components/source-link';
-import { presentPartyFacts, sourceLine } from '@/ui/present';
+import { partyWords } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { plainProof } from './present-office';
-import type { OfficePageActions } from './present-office';
-
-type LastBallot = NonNullable<OfficeDetail['lastBallot']>;
 
 /** The rows drawn at first; the rest are one tap away. */
 const FIRST_ROWS = 5;
@@ -31,41 +26,7 @@ export type LastBallotProps = {
   showAll: string | null;
   /** How many people the answer holds back, once every row is drawn; null for none. */
   more: string | null;
-  source: SourceLinkProps;
 };
-
-/** One source per page the names were read from, each with the names it stands behind. */
-function nameSources(
-  ballot: LastBallot,
-  t: TFunction,
-  ctx: CardContext,
-  page: Pick<OfficePageActions, 'proofBind'>,
-): ReturnType<typeof plainProof>['sources'] {
-  const byPage = new Map<string, { names: string[]; checkedAt: string | null }>();
-  for (const { person, sourceUrl, checkedAt } of ballot.people) {
-    if (sourceUrl === null) {
-      continue;
-    }
-    const known = byPage.get(sourceUrl);
-    if (known === undefined) {
-      byPage.set(sourceUrl, { names: [person.name], checkedAt });
-    } else {
-      known.names.push(person.name);
-      // The page is as old as its oldest check.
-      if (checkedAt !== null && (known.checkedAt === null || checkedAt < known.checkedAt)) {
-        known.checkedAt = checkedAt;
-      }
-    }
-  }
-  return [...byPage].flatMap(([sourceUrl, { names, checkedAt }]) =>
-    plainProof(
-      { label: '', value: '', sourceUrl, quote: null, checkedAt, confidence: null },
-      t,
-      ctx,
-      page.proofBind(null),
-    ).sources.map((source) => ({ ...source, value: names.join(', ') })),
-  );
-}
 
 /**
  * The people of the last ballot while its result is not known: a person row each, by name, with the
@@ -76,16 +37,13 @@ export function presentLastBallot(
   office: OfficeDetail,
   t: TFunction,
   ctx: CardContext,
-  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
   all: boolean,
 ): LastBallotProps | null {
   const ballot = sentOrNull(office.lastBallot);
   if (ballot === null) {
     return null;
   }
-  const { people, peopleCount, electionDate, electionDateMeta } = ballot;
-  // Each election of the day has its own proof; an older answer sends the first alone.
-  const dayMetas = [electionDateMeta, ...(sentOrNull(ballot.otherDateMetas) ?? [])];
+  const { people, peopleCount, electionDate } = ballot;
   const title = wereOnBallot(ballot)
     ? t('office:lastBallot.onBallot')
     : t('office:lastBallot.filed');
@@ -96,24 +54,16 @@ export function presentLastBallot(
     line: outcomeOnFile(ballot)
       ? t('office:lastBallot.lineNoCount', { date })
       : t('office:lastBallot.line', { date }),
-    rows: shown.map(({ person, partyLabel }) => {
-      const { tags, note } = presentPartyFacts(
-        partyFactsOf(person, office.partisan, partyLabel),
-        t,
-      );
-      return {
-        image: person.photo === null ? null : { key: person.photo.key, url: person.photo.url },
-        name: person.name,
-        handle: null,
-        line: null,
-        tags,
-        note,
-        tag: null,
-        action: null,
-        href: `/c/${person.slug}`,
-        testID: OFFICE_TEST_IDS.lastBallotRow,
-      };
-    }),
+    rows: shown.map(({ person, partyLabel }) => ({
+      image: person.photo === null ? null : { key: person.photo.key, url: person.photo.url },
+      name: person.name,
+      handle: null,
+      line: partyWords(partyFactsOf(person, office.partisan, partyLabel), t),
+      tag: null,
+      action: null,
+      href: `/c/${person.slug}`,
+      testID: OFFICE_TEST_IDS.lastBallotRow,
+    })),
     showAll:
       shown.length < people.length
         ? t('office:running.showAll', { count: formatNumber(people.length, ctx.locale) })
@@ -125,35 +75,5 @@ export function presentLastBallot(
             number: formatNumber(peopleCount - people.length, ctx.locale),
           })
         : null,
-    source: {
-      confidence: electionDateMeta.confidence,
-      text: sourceLine(electionDateMeta, t, ctx),
-      onPress: () => {
-        const proofOf = (meta: typeof electionDateMeta) =>
-          plainProof(
-            {
-              label: title,
-              value: date,
-              sourceUrl: meta.sourceUrl,
-              quote: meta.quote,
-              checkedAt: meta.checkedAt,
-              confidence: meta.confidence,
-              sourceWithheld: meta.sourceWithheld === true,
-            },
-            t,
-            ctx,
-            page.proofBind('election_date'),
-          );
-        page.openProof({
-          ...proofOf(electionDateMeta),
-          sources: [
-            ...dayMetas.flatMap((meta) => proofOf(meta).sources),
-            ...nameSources(ballot, t, ctx, page),
-          ],
-          ruleCitation: electionDateMeta.ruleCitation,
-        });
-      },
-      testID: OFFICE_TEST_IDS.lastBallotSource,
-    },
   };
 }

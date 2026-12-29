@@ -79,40 +79,113 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = {
   24: 'twenty-fourth',
 };
 
+const CARDINAL_TO_NUM: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteenth: 15,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+};
+
+const WARD_OR_DIST_NUM = String.raw`(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)`;
+
 const REJECT_PATTERN =
   /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|constitutional amendment|advisory question|referendum|proposition|ballot (?:measure|question)|precinct committeeperson|committeem[ae]n|ward committeeperson|township committeeperson|delegate to the)\b|^president$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const LEADING_FOR = /^for (?:the )?/u;
+const LEADING_UNXP = /^(?:unxp|unexpired)\s+/u;
 const VOTE_FOR_CLAUSE =
   /\s*(?:-|\u2013|\u2014|,|\()?\s*(?:vote for|elect|choose|select)(?: up to| not more than| no more than| at most)? (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\)?/gu;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|d|r|l|np)\))+$/u;
+const INLINE_TERM_CLAUSE =
+  /\b(?:to serve (?:an? )?)?(?:(?:full|unexpired|un-?expired|unxp|partial|short) )?(?:(?:\d{1,2}|one|two|three|four|five|six|eight)[- ]?(?:year|yr)s?(?: (?:full|unexpired|un-?expired|unxp|partial))? )?term(?:\s+(?:ending|expiring|commencing)\s+[\d/-]+)?\b|\b(?:unexpired|un-?expired|unxp)\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?\b/gu;
 const SPECIAL_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014|\(|,)?\s*(?:(?:to serve (?:an? )?|for (?:an? )?)?(?:(?:full|unexpired|partial|short) )?(?:(?:\d{1,2}|one|two|three|four|five|six|eight)[- ]?(?:year|yr)s?(?: (?:full|unexpired|partial))? )?term(?:\s+(?:ending|expiring|commencing)\s+[\d/-]+)?|unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?(?:\s+term)?|partial term(?:\s+(?:ending|expiring)\s+[\d/-]+)?|special(?: election)?|to fill (?:a |the )?vacancy|ute)\)?)+$/u;
+  /(?:\s*(?:-|\u2013|\u2014|\(|,)?\s*(?:(?:to serve (?:an? )?|for (?:an? )?)?(?:(?:full|unexpired|un-?expired|unxp|partial|short) )?(?:(?:\d{1,2}|one|two|three|four|five|six|eight)[- ]?(?:year|yr)s?(?: (?:full|unexpired|un-?expired|unxp|partial))? )?term(?:\s+(?:ending|expiring|commencing)\s+[\d/-]+)?|(?:unexpired|un-?expired|unxp)(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?(?:\s+term)?|partial term(?:\s+(?:ending|expiring)\s+[\d/-]+)?|special(?: election)?|to fill (?:a |the )?vacancy|ute)\)?)+$/u;
+
+function expandCompactIlAbbreviations(text: string): string {
+  let out = text
+    .replace(/\bdu page\b/gu, 'dupage')
+    .replace(/\bof of\b/gu, 'of')
+    .replace(/\bfor of\b/gu, 'of')
+    .replace(/\bco\.?\s*commissioner\b/gu, 'county commissioner')
+    .replace(/\bpark dist\b/gu, 'park district')
+    .replace(/\bdist\.\s*(\d)/gu, 'district $1')
+    .replace(/\bdist\s+(\d)/gu, 'district $1');
+  if (/^c loves prk\b/u.test(out)) {
+    out = out.replace(/^c loves prk\b/u, 'city of loves park');
+  } else if (/^c so beloit\b/u.test(out)) {
+    out = out.replace(/^c so beloit\b/u, 'city of south beloit');
+  } else if (
+    /^c [a-z]/u.test(out) &&
+    /\b(?:mayor|clerk|treasurer|ward|ald|alder|commissioner)\b/u.test(out)
+  ) {
+    out = out.replace(/^c /u, 'city of ');
+  } else if (
+    /^v [a-z]/u.test(out) &&
+    /\b(?:president|mayor|clerk|treasurer|trustee|district|dist)\b/u.test(out)
+  ) {
+    out = out.replace(/^v /u, 'village of ');
+  }
+  return out
+    .replace(/\bald$/u, 'alderperson')
+    .replace(/\bbd mem$/u, 'board member')
+    .replace(/\bcomm$/u, 'commissioner');
+}
 
 function cleanHeading(raw: string): string {
   let text = normaliseOfficeText(raw)
     .replace(/^for\s+/u, '')
+    .replace(LEADING_UNXP, '')
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bun-expired\b/gu, 'unexpired')
+    .replace(/\bunxp\b/gu, 'unexpired')
+    .replace(/(\d)(yr|year)\b/gu, '$1 $2')
     .replace(/,\s*/gu, ' ')
     .replace(VOTE_FOR_CLAUSE, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(PARTY_PREFIX, '')
-    .replace(LEADING_FOR, '');
+    .replace(LEADING_FOR, '')
+    .replace(LEADING_UNXP, '');
+  // Strip inline term qualifiers (`To Serve A 4-Year Term`, `Unexpired 2 Year`) while keeping
+  // trailing district/ward/unit tokens intact (`Park Commissioner To Serve An Unexpired 4-Year Term Seward Park`).
+  text = text.replace(INLINE_TERM_CLAUSE, ' ');
   for (let i = 0; i < 3; i += 1) {
     const next = text.replace(PARTY_TAIL, '').replace(SPECIAL_TAIL, '').trim();
     if (next === text) break;
     text = next;
   }
-  return text
+  text = text
     .replace(/\(\s*\)/gu, '')
-    .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s*(?:-|\u2013|\u2014)\s*/gu, ' ')
     .replace(/(?:\s*[-–—]\s*)+$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
+  // Collapse duplicated ward labels (`city of batavia ward 1 for alderperson ward 1` -> `city of batavia for alderperson ward 1`).
+  text = text
+    .replace(new RegExp(`\\bward (${WARD_OR_DIST_NUM})\\b(?=.*\\bward \\1\\b)`, 'u'), '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return expandCompactIlAbbreviations(text);
 }
 
 function rx(source: string): RegExp {
@@ -140,6 +213,7 @@ function parseOrdOrNum(raw: string): number | null {
   const trimmed = raw.trim().toLowerCase();
   if (trimmed === '') return null;
   if (trimmed in ORDINAL_TO_NUM) return ORDINAL_TO_NUM[trimmed] ?? null;
+  if (trimmed in CARDINAL_TO_NUM) return CARDINAL_TO_NUM[trimmed] ?? null;
   const n = Number(trimmed);
   return Number.isSafeInteger(n) && n >= 1 ? n : null;
 }
@@ -337,6 +411,7 @@ function ilSchoolDistrict(
 
 function normalizeIlSpecialDistrictName(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(/\s*&\s*/gu, ' and ')
     .replace(/-/gu, ' ')
     .replace(/#\s*(\d+)/gu, '$1')
     .replace(/\bno\.?\s+(\d+)/gu, '$1')
@@ -696,7 +771,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'township-office',
     test: rx(
-      String.raw`(?:(?<twp1>[a-z .'-]+?) )?township (?:road district )?(?<role1>supervisor|clerk|board of trustees|trustees?|highway commissioner|assessor)|(?:township )?(?:road district )?(?<role2>supervisor|clerk|board of trustees|trustees?|highway commissioner|assessor)(?: (?:of|for))? (?<twp2>[a-z .'-]+?) township`,
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?township (?:for )?(?:road district )?(?:township )?(?<role1>supervisor|clerk|board of trustees|trustees?|highway commissioner|assessor)|(?:township )?(?:road district )?(?<role2>supervisor|clerk|board of trustees|trustees?|highway commissioner|assessor)(?: (?:of|for)(?: the)?)? (?<twp2>[a-z .'-]+?) township`,
     ),
     resolve: (m, row, parse) => {
       const twp = ilTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
@@ -731,7 +806,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?:city mayor|village president|mayor|president) (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+)|(?:city|village|town) of (?<city3>[a-z .'-]+?) (?:city mayor|village president|mayor|president)|(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) )?(?:city mayor|village president|mayor))`,
+      String.raw`(?:(?:city mayor|village president|mayor|president) (?:(?:for|of) (?:the )?)?(?:(?<dup>[a-z .'-]+?) )?(?:city|village|town) of (?<city2>[a-z .'-]+)|(?:city|village|town) of (?<city3>[a-z .'-]+?) (?:for )?(?:city mayor|village president|mayor|president)|(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) )?(?:city mayor|village president|village mayor|mayor))`,
     ),
     resolve: (m, row, parse) => {
       const city = ilCity(
@@ -755,7 +830,7 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'city-officer',
     test: rx(
-      String.raw`(?:(?:city |village )?(?<role1>clerk|treasurer) (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+)|(?:city|village|town) of (?<city3>[a-z .'-]+?) (?:city |village )?(?<role3>clerk|treasurer)|(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) )?(?:city |village )?(?<role2>clerk|treasurer))`,
+      String.raw`(?:(?:city |village )?(?<role1>clerk|treasurer) (?:(?:for|of) (?:the )?)?(?:(?<dup>[a-z .'-]+?) )?(?:city|village|town) of (?<city2>[a-z .'-]+)|(?:city|village|town) of (?<city3>[a-z .'-]+?) (?:for )?(?:city |village )?(?<role3>clerk|treasurer)|(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) )?(?:city |village )?(?<role2>clerk|treasurer))`,
     ),
     resolve: (m, row, parse) => {
       const city = ilCity(
@@ -782,14 +857,18 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?:city|village|town) of (?<city3>[a-z .'-]+?) |(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?) ))?(?:alder(?:person|man|woman)s?|(?:city )?council(?: ?members?)?|(?:village |city )?trustees?|board of trustees)(?: (?:at[- ]large|ward (?<n>\d{1,2})|(?<ord>\d{1,2})(?:st|nd|rd|th) ward))?(?: (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+))?`,
+      String.raw`(?:(?:city|village|town) of (?<city3>[a-z .'-]+?)(?: (?:ward (?<w3>${WARD_OR_DIST_NUM})|district (?<d3>${WARD_OR_DIST_NUM})))? (?:for )?|(?:(?<city1>(?!city\b|village\b|town\b)[a-z .'-]+?)(?: (?:ward (?<w1>${WARD_OR_DIST_NUM})|district (?<d1>${WARD_OR_DIST_NUM})))? ))?(?:alder(?:person|man|woman)s?|(?:city )?council(?: ?(?:member|person)s?)?|(?:village |city )?trustees?|board of trustees|city commissioners?|commissioners?)(?: (?:for )?(?:at[- ]large|ward (?<n>${WARD_OR_DIST_NUM})|(?<ord>\d{1,2})(?:st|nd|rd|th) ward|district (?<d2>${WARD_OR_DIST_NUM})))?(?: (?:(?:for|of) (?:the )?)?(?:city|village|town) of (?<city2>[a-z .'-]+?)(?: (?:ward (?<w2>${WARD_OR_DIST_NUM})|district (?<d4>${WARD_OR_DIST_NUM})))?)?`,
     ),
     resolve: (m, row, parse) => {
-      const city = ilCity(
-        m.groups?.['city1'] || m.groups?.['city2'] || m.groups?.['city3'] || '',
-        row,
-        parse,
-      );
+      const rawCity = m.groups?.['city1'] || m.groups?.['city2'] || m.groups?.['city3'] || '';
+      if (
+        /\b(?:park\s+district|library|fire|school|water|sanitary|township|county|regional)\b/u.test(
+          rawCity,
+        )
+      ) {
+        return null;
+      }
+      const city = ilCity(rawCity, row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -797,31 +876,68 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
+      const wardRaw =
+        m.groups?.['ord'] ||
+        m.groups?.['n'] ||
+        m.groups?.['w1'] ||
+        m.groups?.['w2'] ||
+        m.groups?.['w3'] ||
+        '';
+      const distRaw =
+        m.groups?.['d1'] || m.groups?.['d2'] || m.groups?.['d3'] || m.groups?.['d4'] || '';
       const merged = Object.assign([], m, {
-        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+        groups: { n: wardRaw || distRaw },
       }) as RegExpExecArray;
       const n = readNumber(merged, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
-          row,
-          parse,
+        const bySlot = seats.filter(
+          (office) =>
+            seatMatches(office, city.key, 'ward', n) ||
+            seatMatches(office, city.key, 'district', n),
         );
+        return pickOne(bySlot, row, parse);
       }
       return pickOne(seats, row, parse);
     },
   },
   {
-    id: 'school-board',
+    id: 'regional-school-board',
     test: rx(
-      String.raw`(?:(?:members? of the |member of the )?(?:board of education|school board|board of trustees)(?: members?)?(?: (?:of|for)(?: the)?)? (?<school2>[a-z0-9 #.\/'-]+)|(?<school1>[a-z0-9 #.\/'-]+?) (?:(?:board of education|board of trustees|school board)(?: members?)?|community college(?: district)?(?: board of trustees| trustees?)?|board(?: member| members)?|trustees?)|(?:board of education|board of trustees|school board|community college(?: district)?(?: board of trustees)?)(?: members?)?)`,
+      String.raw`(?:members? (?:of (?:the )?)?)?(?:(?<county1>[a-z .'-]+?) (?:county )?)?regional (?:board of school trustees|school board trustees?)(?: (?:of|for) (?<county2>[a-z .'-]+?) county)?|(?<county3>[a-z .'-]+?) county for regional board of school trustees`,
     ),
     resolve: (m, row, parse) => {
-      const school = ilSchoolDistrict(
-        m.groups?.['school1'] || m.groups?.['school2'] || '',
+      const named = m.groups?.['county1'] || m.groups?.['county2'] || m.groups?.['county3'] || '';
+      if (/\band\b|&/u.test(named)) return null;
+      const county = ilCounty(named, row, parse);
+      if (county === null) return null;
+      const wanted = `regional board of school trustees of ${normaliseOfficeText(county.name)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'school-board' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?:(?:members? (?:of (?:the )?)?)?(?:board of education|school board|board of trustees)(?: members?)?(?: (?:of|for)(?: the)?)? (?<school2>[a-z0-9 #.\/'-]+)|(?<school1>[a-z0-9 #.\/'-]+?) (?:for )?(?:members? (?:of (?:the )?)?)?(?:(?:board of education|board of trustees|school board)(?: members?)?|community college(?: district)?(?: board of trustees| trustees?)?|board(?: member| members)?|trustees?)|(?:board of education|board of trustees|school board|community college(?: district)?(?: board of trustees)?)(?: members?)?)`,
+    ),
+    resolve: (m, row, parse) => {
+      const rawSchool = m.groups?.['school1'] || m.groups?.['school2'] || '';
+      if (
+        /\b(?:library|park\s+district|fire|water|sanitary|village|township|congressional townships?)\b/u.test(
+          rawSchool,
+        )
+      ) {
+        return null;
+      }
+      const school = ilSchoolDistrict(rawSchool, row, parse);
       if (school === null) return null;
       return pickOne(
         parse.offices.filter(
@@ -839,10 +955,18 @@ export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
   {
     id: 'special-district',
     test: rx(
-      String.raw`(?:(?:(?:park |library |fire )?(?:commissioners?|trustees?|board of (?:commissioners|trustees)))(?: (?:of|for)(?: the)?)? (?<sd2>[a-z0-9 #.\/'-]+? (?:park district|(?:public )?library district|fire protection district|fpd|pld))|(?<sd1>[a-z0-9 #.\/'-]+? (?:park district|(?:public )?library district|fire protection district|fpd|pld))(?: (?:board of )?(?:commissioners?|trustees?|directors?|board))?)`,
+      String.raw`(?:(?:(?:park |public library |library |fire |water )?(?:board )?(?:commissioners?|trustees?|directors?|board of (?:commissioners|trustees)))(?: (?:of|for)(?: the)?)? (?<sd2>[a-z0-9 &#.\/'-]+? (?:park(?: district)?|(?:public )?library district|fire protection district|water(?: reclamation| rec| conservancy)? district|sanitary district|fpd|pld))|(?<sd1>[a-z0-9 &#.\/'-]+? (?:park district|(?:public )?library district|fire protection district|water(?: reclamation| rec| conservancy)? district|sanitary district|fpd|pld))(?: (?:for )?(?:park |public library |library |fire |water )?(?:board of )?(?:commissioners?|trustees?|directors?|board))?(?: district (?<n>\d{1,2}))?|(?:city|village|town) of (?<muniLib>[a-z .'-]+?) (?:public )?library trustees?)`,
     ),
     resolve: (m, row, parse) => {
-      const district = ilSpecialDistrict(m.groups?.['sd1'] || m.groups?.['sd2'] || '', row, parse);
+      const rawSd =
+        m.groups?.['sd1'] ||
+        m.groups?.['sd2'] ||
+        (m.groups?.['muniLib'] ? `${m.groups['muniLib']} public library district` : '');
+      const district = ilSpecialDistrict(
+        rawSd.endsWith(' park') ? `${rawSd} district` : rawSd,
+        row,
+        parse,
+      );
       if (district === null) return null;
       return pickOne(
         parse.offices.filter(

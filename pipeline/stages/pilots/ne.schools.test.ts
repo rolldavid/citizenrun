@@ -190,13 +190,22 @@ describe('NE school and education boards', () => {
           ] as const,
       ),
     );
-    // An educational service unit's board is elected by election districts each unit sets
-    // (79-1217(1), 79-1217.01): unsized statutory board (5 to 12 districts) with four-year terms.
-    expect(own(ESU_3)).toEqual([
-      ['school-board', 'Educational Serv Unit 3 Board', 1, false, `county_approx:${ESU_3}`],
-    ]);
-    expect(officeTitled('Educational Serv Unit 3 Board').partisan).toBe(false);
-    expect(officeTitled('Educational Serv Unit 3 Board').term_years).toBe(4);
+    // Educational Service Unit 3 elects one board member from each of eight election districts
+    // printed in the official canvass books (79-1217(1), 79-1217.01).
+    expect(own(ESU_3)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8].map(
+        (n) =>
+          [
+            'school-board',
+            `Educational Serv Unit 3 Board, District ${String(n)}`,
+            1,
+            false,
+            `parent_fallback:${ESU_3}:district-${String(n)}`,
+          ] as const,
+      ),
+    );
+    expect(officeTitled('Educational Serv Unit 3 Board, District 1').partisan).toBe(false);
+    expect(officeTitled('Educational Serv Unit 3 Board, District 1').term_years).toBe(4);
     // A unit with one member school district is governed by that district's board (79-1217(1)):
     // no entry applies, so it gets PIPE-expand step 3's placeholder, with no elections.
     expect(own(ESU_19)).toEqual([
@@ -348,9 +357,13 @@ describe('NE school and education boards', () => {
       ['2028-05-09', 'primary', null],
       ['2028-11-07', 'general', null],
     ]);
-    // A service unit board at each even year's general, with no primary (32-515, 32-606(2)).
-    expect(elections('Educational Serv Unit 3 Board')).toEqual([
+    // A service unit board at each even year's general, with no primary (32-515, 32-606(2)):
+    // odd-numbered districts in 2026/2030, even-numbered districts in 2028.
+    expect(elections('Educational Serv Unit 3 Board, District 1')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(elections('Educational Serv Unit 3 Board, District 2')).toEqual([
       ['2028-11-07', 'general', null],
     ]);
     // The Class IV board's date is the city's (32-544), the community college members' years are
@@ -383,7 +396,7 @@ describe('NE school and education boards', () => {
   });
 
   it('a service unit board files for the general alone, with the Secretary of State', () => {
-    const office = officeTitled('Educational Serv Unit 3 Board');
+    const office = officeTitled('Educational Serv Unit 3 Board, District 1');
     const general = electionsOf(run, office.slug).find((e) => e.election_date === '2026-11-03');
     expect(general).toBeDefined();
     if (general === undefined) {
@@ -564,20 +577,12 @@ describe('Nebraska statute pass, school', () => {
       ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
       expect(rows.every((r) => r[2] !== null)).toBe(true);
     }
-    // A service unit's board is an unsized statutory board carrying its cited statute powers.
-    expect(entries.get('esu-board')?.powers.map((p) => p.power)).toEqual([
-      'school-governance',
-      'property-tax-levy',
-      'public-employee-bargaining',
-    ]);
-    const esu = mergedOffice('Educational Serv Unit 3 Board');
+    // A service unit's board carries its statute powers on each numbered district seat.
+    const esu = mergedOffice('Educational Serv Unit 3 Board, District 1');
     expect(esu.placeholder).toBe(false);
-    expect(
-      merged.expand.officePowers
-        .filter((p) => p.office_key === esu.slug)
-        .map((p) => p.power_id)
-        .sort(),
-    ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
+    expect(powersOf('Educational Serv Unit 3 Board, District 1')).toEqual(
+      listed('esu-board-8-districts'),
+    );
   });
 
   it('terms start as the law says', () => {
@@ -677,14 +682,8 @@ describe('Nebraska statute pass, school', () => {
         null,
       ]);
     }
-    const esu = mergedOffice('Educational Serv Unit 3 Board');
-    expect([esu.pay_kind, esu.pay_amount_cents, esu.pay_max_cents, esu.pay_max_period]).toEqual([
-      'none',
-      0,
-      null,
-      null,
-    ]);
-    expect(entries.get('esu-board')?.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
+    const esu = mergedOffice('Educational Serv Unit 3 Board, District 1');
+    expect([esu.pay_kind, esu.pay_amount_cents, esu.pay_max_cents]).toEqual(['none', 0, null]);
   });
 
   it('elected superintendents, regents and township officers', () => {

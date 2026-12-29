@@ -7,7 +7,12 @@ import { fragmentTemplateForTest } from '../templates/testing.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { cachedPayInForce, payForRules } from './appropriations.ts';
 import { loadStatutePayFile } from './data-files.ts';
-import { PA_COLUMNS, PA_EXECUTIVES, PA_ISSUE } from './pennsylvania-salary.ts';
+import {
+  PA_COLUMNS,
+  PA_EXECUTIVES,
+  PA_ISSUE,
+  paFirstClassCommissionersMaxCents,
+} from './pennsylvania-salary.ts';
 import type { StatutePayRow } from './schema.ts';
 
 async function grounded(header = PA_COLUMNS, edition = PA_ISSUE) {
@@ -112,5 +117,139 @@ describe('Pennsylvania Office of the Budget annual columns', () => {
         .pay_kind,
     ).toBeNull();
     expect(rate('governor', 'statewide-executive-other', '2027-07-01').columns.pay_kind).toBeNull();
+  });
+});
+
+describe('Pennsylvania First Class Township pay caps and 59-county officer benefits', () => {
+  async function loadGroundedPa(keys: readonly string[]): Promise<readonly StatutePayRow[]> {
+    const file = await loadStatutePayFile('PA');
+    if (!file) throw new Error('Missing PA statute pay file');
+    const selected = file.entries.filter((e) => keys.includes(e.key));
+    const now = '2026-12-29T00:00:00.000Z';
+    return selected.map((entry) => {
+      const grounded: StatutePayRow['grounded'] = {};
+      if (entry.pay_max !== null) {
+        grounded['pay_max'] = { grounded: true, checked_at: now, reason: 'grounded' };
+      }
+      if (entry.benefits?.health) {
+        grounded['benefits.health'] = { grounded: true, checked_at: now, reason: 'grounded' };
+      }
+      if (entry.benefits?.retirement) {
+        grounded['benefits.retirement'] = { grounded: true, checked_at: now, reason: 'grounded' };
+      }
+      return { ...entry, state: 'PA', grounded };
+    });
+  }
+
+  it('applies 73 Pa.C.S. § 2103 caps to First Class Townships (including >= 45,000 formula) and keeps Second Class caps separate', async () => {
+    const file = await loadStatutePayFile('PA');
+    expect(file).not.toBeNull();
+    const keys = (file?.entries ?? [])
+      .filter(
+        (e) =>
+          e.key.startsWith('pa-township-supervisors-') ||
+          e.key.startsWith('pa-first-class-township-'),
+      )
+      .map((e) => e.key);
+    const statute = await loadGroundedPa(keys);
+
+    const evalTownship = (templateKey: string, officeType: string, population: number) =>
+      officePay({
+        office: {
+          source_key: 'fixture',
+          jurisdiction_key: 'census:174437',
+          jurisdiction_kind: 'township',
+          special_district_function: null,
+          unit_name: 'Upper Darby township',
+          population,
+          office_type_id: officeType,
+          template_key: templateKey,
+          title: 'Fixture',
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: new Date('2026-12-29'),
+      });
+
+    // Under 45,000: First Class Township cites 73 Pa.C.S. § 2103, not 53 P.S. § 65606.
+    const mid = evalTownship('first-class-township-commissioners', 'township-board', 20_000);
+    expect(mid.columns.pay_max_annual_cents).toBe(691_500);
+    expect(mid.meta['pay_max_cents']?.rule_citation).toContain('73 Pa.C.S. § 2103(a)(4)');
+
+    // 45,000 or more: $210 per 1,000 residents or fraction of 1,000 (Upper Darby ~82,795 -> 83 * $210 = $17,430).
+    const large = evalTownship('first-class-township-commissioners', 'township-board', 82_795);
+    expect(paFirstClassCommissionersMaxCents(82_795)).toBe(1_743_000);
+    expect(large.columns.pay_max_annual_cents).toBe(1_743_000);
+    expect(large.meta['pay_max_cents']?.rule_citation).toContain('73 Pa.C.S. § 2103(a)(7)');
+
+    // Second Class Township supervisors at 82,795 still get 53 P.S. § 65606(a) $8,385.
+    const secondClass = evalTownship('township-supervisors', 'township-board', 82_795);
+    expect(secondClass.columns.pay_max_annual_cents).toBe(838_500);
+    expect(secondClass.meta['pay_max_cents']?.rule_citation).toContain('53 P.S. § 65606(a)');
+
+    // First Class Township tax collector $10,000 township-paid cap (Act 394 § 34(a)).
+    const collector = evalTownship(
+      'first-class-township-tax-collector',
+      'township-officer',
+      20_000,
+    );
+    expect(collector.columns.pay_max_annual_cents).toBe(1_000_000);
+    expect(collector.meta['pay_max_cents']?.rule_citation).toContain('5511.34(a)');
+  });
+
+  it('applies conditional county officer benefits to the 59 County Code counties and excludes auditors and home-rule counties', async () => {
+    const statute = await loadGroundedPa(['pa-county-officers-benefits']);
+
+    const evalCounty = (unitName: string, templateKey: string, officeType: string) =>
+      officePay({
+        office: {
+          source_key: 'fixture',
+          jurisdiction_key: 'census:173700',
+          jurisdiction_kind: 'county',
+          special_district_function: null,
+          unit_name: unitName,
+          population: 250_000,
+          office_type_id: officeType,
+          template_key: templateKey,
+          title: 'Fixture',
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: new Date('2026-12-29'),
+      });
+
+    // Non-home-rule County Code officer gets conditional health + retirement with explicit "where the county offers" citation.
+    const bucksSheriff = evalCounty('Bucks County', 'sheriff', 'sheriff');
+    expect(bucksSheriff.columns.benefits).toEqual(['health', 'retirement']);
+    expect(bucksSheriff.meta['benefits']?.rule_citation).toContain(
+      'where the county offers a plan',
+    );
+    expect(bucksSheriff.meta['benefits']?.rule_citation).toContain('1,000 hours');
+
+    // County auditors (paid per diem) are excluded.
+    const armstrongAuditors = evalCounty(
+      'Armstrong County',
+      'sixth-seventh-class-auditors-a',
+      'county-row-other',
+    );
+    expect(armstrongAuditors.columns.benefits).toBeNull();
+
+    // All eight home-rule counties are excluded.
+    for (const homeRule of [
+      'Allegheny County',
+      'Delaware County',
+      'Erie County',
+      'Lackawanna County',
+      'Lehigh County',
+      'Luzerne County',
+      'Northampton County',
+      'Philadelphia County',
+    ]) {
+      expect(evalCounty(homeRule, 'sheriff', 'sheriff').columns.benefits, homeRule).toBeNull();
+    }
   });
 });

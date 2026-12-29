@@ -7,8 +7,8 @@ const open = (): void => undefined;
 
 // Every measure, body, party and program here is invented.
 const RECEIPT = {
-  label: 'Official record · clerk.example.org',
-  accessibilityLabel: 'Official record · clerk.example.org',
+  label: 'More about this vote',
+  accessibilityLabel: 'More about this vote',
   onPress: open,
 };
 const PARTIES = { text: 'Fixture Party A 12 yes, 14 no; Fixture Party B 19 yes, 4 no' };
@@ -26,14 +26,12 @@ const LISTED = {
   plainWords: null,
   vote: 'Voted yes',
   tally: '31 yes, 18 no. Result: Passed.',
-  resultUnknown: null,
   partyTallies: PARTIES,
   markers: [],
   effect: null,
-  counted: null,
+  outsideCount: null,
   provisionQuote: null,
   receipt: RECEIPT,
-  underReview: null,
   focused: false,
 } as const satisfies Omit<VoteRowProps, 'testID'>;
 
@@ -41,7 +39,6 @@ const LISTED = {
 const DIRECTED = {
   ...LISTED,
   effect: 'A measure that would expand fixture program A.',
-  counted: 'Counted under our rules.',
 } as const satisfies Omit<VoteRowProps, 'testID'>;
 
 export const STATES = {
@@ -54,7 +51,7 @@ export const STATES = {
     motion: 'Motion: On the point of order',
     plainWords: 'A yes vote stopped this measure.',
     tally: '26 yes, 23 no. Result: Sustained.',
-    counted: 'Listed, not counted: this kind of motion is never counted.',
+    outsideCount: 'Listed, not counted.',
     testID: 'gallery.vote-row-procedural',
   },
   lopsided: {
@@ -63,14 +60,13 @@ export const STATES = {
     tally: '412 yes, 10 no. Result: Passed.',
     partyTallies: { text: 'Fixture Party A 205 yes, 6 no; Fixture Party B 207 yes, 4 no' },
     markers: ['Lopsided vote'],
-    counted: 'Listed, not counted: fewer than 10% voted on the losing side.',
+    outsideCount: 'Listed, not counted: fewer than 10% voted on the losing side.',
     testID: 'gallery.vote-row-lopsided',
   },
   // Not voting is shown as recorded, in the same words and weight as any vote.
   notVoting: {
     ...DIRECTED,
     vote: 'Did not vote',
-    counted: null,
     testID: 'gallery.vote-row-not-voting',
   },
   // A larger or mixed bill: the provision that touches the topic is quoted, and nothing is counted.
@@ -78,30 +74,15 @@ export const STATES = {
     ...DIRECTED,
     measure: 'ZZ 104 "Fixture Budget Act"',
     markers: ['The text changed after this vote.'],
-    counted: 'Listed, not counted: this measure carries other provisions.',
+    outsideCount: 'Listed, not counted: this measure carries other provisions.',
     provisionQuote: '"Section 4 extends fixture program A through 2027."',
     testID: 'gallery.vote-row-larger',
   },
-  // A held vote: what it was on stays, and the notice stands where the vote stood.
-  voteUnderReview: {
-    ...LISTED,
-    vote: null,
-    underReview: 'Under review',
-    testID: 'gallery.vote-row-vote-under-review',
-  },
-  // A held measure: the vote and the counts stay, and the notice stands where its label stood.
-  measureUnderReview: {
-    ...LISTED,
-    vote: 'Voted no',
-    underReview: 'Under review',
-    testID: 'gallery.vote-row-measure-under-review',
-  },
-  // The roll call has no result: the tag stands for the result, never for the vote.
-  resultUnknown: {
+  // The roll call has no result.
+  noResult: {
     ...LISTED,
     tally: null,
-    resultUnknown: 'not known yet',
-    testID: 'gallery.vote-row-result-unknown',
+    testID: 'gallery.vote-row-no-result',
   },
   local: {
     ...LISTED,
@@ -120,7 +101,6 @@ export const STATES = {
     meta: 'Tuesday, September 15, 2026 · Fixture City Council',
     motion: 'Motion: Adopt',
     vote: 'Voted yes, worked out from the result',
-    workedOut: 'The record does not say how each member voted.',
     tally: 'Result: Adopted.',
     partyTallies: null,
     testID: 'gallery.vote-row-worked-out',

@@ -5,14 +5,11 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
-import { Button, QUIET_EDGE } from './button';
 import { CompositionLine } from './composition-line';
 import { GroupCard } from './group-card';
 import { ProfileDetails, ProfileDisclosure } from './profile-details';
 import { RecordCoverage } from './record-coverage';
 import type { RecordCoverageProps } from './record-coverage';
-import { RecordFooters } from './record-footers';
-import type { RecordFootersProps } from './record-footers';
 import { RecordSummary } from './record-summary';
 import type { RecordSummaryProps } from './record-summary';
 import { RecordTopic } from './record-topic';
@@ -25,8 +22,6 @@ import { Text } from './text';
 export type RecordSectionProps = {
   /** The section's heading. */
   title: string;
-  /** The link to how the section is counted. */
-  method: { label: string; href: string };
   /** The fixed state of a record that cannot be shown in full. */
   coverage: RecordCoverageProps | null;
   /** In the order sent. Earlier offices always have a name, even when shown alone. */
@@ -53,7 +48,8 @@ export type RecordSectionProps = {
   topicsNote: string | null;
   /** The topics, in the order sent. */
   topics: readonly RecordTopicProps[];
-  footers: RecordFootersProps;
+  /** Said at the foot when this build has no words for a line; null otherwise. */
+  note: string | null;
   /** For the person who owns the profile: the topics a reply may still be started on. */
   ownerReply: {
     label: string;
@@ -62,9 +58,7 @@ export type RecordSectionProps = {
   } | null;
   /** The ids of the parts that are siblings of the section's own id. */
   partTestIDs: {
-    method: string;
-    asOf: string;
-    footers: string;
+    note: string;
     otherTopic: string;
     composition: string;
   };
@@ -87,25 +81,23 @@ const LENS: ViewStyle = { marginTop: space.x3, alignItems: 'flex-end' };
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
 
 /**
- * C-RecordSection: the frame of a person's Record section. The heading with the link to how it is
- * counted; the coverage line of a record that cannot be shown in full; each body with its as-of
- * line, its summary, what its counted votes are made of, and its attendance and committee seats;
- * the executive actions and the filed documents, each a group of its own; the topics in the order
- * sent, a card for each under the line that says what their counts are of, with the control that keeps only the viewer's topics under the heading;
- * the newest of all the person's votes, with or without a topic;
- * the owner's list of other topics; and the fixed footers. One column, nothing sticky. A combined
- * profile keeps the lead in view and opens the rest under the summary.
- * No topic is reordered, colored or grouped by how its counts fall, and
+ * C-RecordSection: the frame of a person's Record section. The heading; the coverage line of a
+ * record that cannot be shown in full; each body with its summary, what its counted votes are made
+ * of, and its attendance and committee seats; the executive actions and the filed documents, each a
+ * group of its own; the topics in the order sent, a card for each under the line that says how to
+ * read their counts, with the control that keeps only the viewer's topics under the heading;
+ * the newest of all the person's votes, with or without a topic; and the owner's list of other
+ * topics. One column, nothing sticky. A combined profile keeps the lead in view and opens the rest
+ * under the summary. No topic is reordered, colored or grouped by how its counts fall, and
  * the section carries no score and no party label for the person.
  */
 export function RecordSection({
   title,
-  method,
   coverage,
   bodies,
   topicsNote,
   topics,
-  footers,
+  note,
   ownerReply,
   lens = null,
   executive = null,
@@ -125,7 +117,7 @@ export function RecordSection({
     first.summary !== null &&
     topics.length > 0 &&
     ownerReply === null &&
-    footers.note === null;
+    note === null;
   const hasDepth = (body: RecordSectionProps['bodies'][number]): boolean =>
     body.depth !== undefined && body.depth !== null && body.depth !== false;
   const groups = (
@@ -183,21 +175,7 @@ export function RecordSection({
   );
   return (
     <View role="region" aria-label={title} style={SECTION} testID={testID}>
-      <SectionHeader
-        label={title}
-        level={headingLevel}
-        trailing={
-          <View style={QUIET_EDGE}>
-            <Button
-              variant="quiet"
-              size="sm"
-              label={method.label}
-              href={method.href}
-              testID={partTestIDs.method}
-            />
-          </View>
-        }
-      />
+      <SectionHeader label={title} level={headingLevel} />
       {preview || lens === null ? null : <View style={LENS}>{lens}</View>}
       {coverage === null ? null : (
         <View style={AFTER_HEADER}>
@@ -216,13 +194,7 @@ export function RecordSection({
               {body.lines.length === 0 ? null : (
                 <View style={LINES}>
                   {body.lines.map((line, index) => (
-                    <Text
-                      key={index}
-                      role="caption"
-                      tone="secondary"
-                      selectable={true}
-                      {...(at === 0 && index === 0 ? { testID: partTestIDs.asOf } : {})}
-                    >
+                    <Text key={index} role="caption" tone="secondary" selectable={true}>
                       {line}
                     </Text>
                   ))}
@@ -268,12 +240,7 @@ export function RecordSection({
       {preview ? null : groups}
       {preview ? (
         <View style={BODY_PART}>
-          <ProfileDisclosure kind="record">
-            {detail}
-            <View style={AFTER_TOPICS}>
-              <RecordFooters {...footers} testID={partTestIDs.footers} />
-            </View>
-          </ProfileDisclosure>
+          <ProfileDisclosure kind="record">{detail}</ProfileDisclosure>
         </View>
       ) : (
         detail
@@ -292,9 +259,11 @@ export function RecordSection({
           </View>
         </View>
       )}
-      {preview || votesOnTheWay ? null : (
+      {note === null || votesOnTheWay ? null : (
         <View style={AFTER_TOPICS}>
-          <RecordFooters {...footers} testID={partTestIDs.footers} />
+          <Text role="caption" tone="secondary" testID={partTestIDs.note}>
+            {note}
+          </Text>
         </View>
       )}
     </View>

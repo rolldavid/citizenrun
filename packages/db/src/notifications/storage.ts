@@ -46,6 +46,8 @@ export const DeadlineReminderTargetSchema = z
     threshold: ReminderThresholdSchema,
     closes_on: IsoDate,
     closes_time: LocalTime.nullable(),
+    // Only on the one reminder of a day its sources differ on: `closes_on` is the first of their days.
+    unsettled: z.literal(true).optional(),
   })
   .strict();
 export type DeadlineReminderTarget = z.infer<typeof DeadlineReminderTargetSchema>;
@@ -841,6 +843,7 @@ export function publicDeclarationRow(input: {
  * The dedupe key names the day counted to, so tracks closing on one day give one row and a track
  * closing on another day, or a deadline that moved, its own (D-1115). With `again`, the user ran for
  * the office before, the key names the run too: a reminder of the ended run is not this one's.
+ * With `unsettled`, sources differ on the day: one row for the election, whatever day it counts to.
  * Throws on a value its schema refuses.
  */
 export function deadlineReminderRow(input: {
@@ -852,6 +855,7 @@ export function deadlineReminderRow(input: {
   threshold: ReminderThreshold;
   closesOn: string;
   closesTime: string | null;
+  unsettled?: boolean;
 }): NotificationRowInput {
   const target = DeadlineReminderTargetSchema.parse({
     type: 'election',
@@ -862,8 +866,11 @@ export function deadlineReminderRow(input: {
     threshold: input.threshold,
     closes_on: input.closesOn,
     closes_time: input.closesTime,
+    ...(input.unsettled === true ? { unsettled: true } : {}),
   });
-  const key = `deadline:${target.id}:filing:${target.closes_on}:${String(target.threshold)}`;
+  const counted =
+    target.unsettled === true ? 'unsettled' : `${target.closes_on}:${String(target.threshold)}`;
+  const key = `deadline:${target.id}:filing:${counted}`;
   return {
     type: 'deadline_reminder',
     actorId: null,

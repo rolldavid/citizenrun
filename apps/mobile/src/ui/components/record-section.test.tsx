@@ -147,10 +147,9 @@ describe('RecordSection', () => {
         const root = draw(fixture, { theme, textScale: scale });
         const name = `${state} ${theme} ${String(scale)}`;
         const texts = words(root).map((node) => node.textContent);
-        // The heading and the method link, the coverage line, then each body's lines in order.
+        // The heading, the coverage line, then each body's lines in order.
         const head = [
           fixture.title,
-          fixture.method.label,
           ...(fixture.coverage === null ? [] : [fixture.coverage.text]),
           ...(fixture.coverage?.link ? [fixture.coverage.link.label] : []),
           ...fixture.bodies.flatMap(bodyWords),
@@ -162,10 +161,11 @@ describe('RecordSection', () => {
           texts.filter((text) => names.includes(text)),
           name,
         ).toEqual(names);
-        // And last the fixed footers with their two links.
-        const foot = [...fixture.footers.lines, ...fixture.footers.links.map((l) => l.label)];
-        expect(texts.slice(-foot.length), name).toEqual(foot);
-        // An as-of line is the secondary caption.
+        // Nothing says how the section was made, how complete it is or where to report it.
+        expect(root.textContent, name).not.toMatch(
+          /votes as of|how this is counted|report a problem/i,
+        );
+        // A body's own line is the secondary caption.
         for (const body of fixture.bodies) {
           for (const text of body.lines) {
             const line = screen.getByText(text);
@@ -188,15 +188,13 @@ describe('RecordSection', () => {
       const id = `gallery.record-section-${kebab(state)}`;
       expect(fixture.testID, state).toBe(id);
       expect(fixture.partTestIDs, state).toEqual({
-        method: `${id}-method`,
-        asOf: `${id}-as-of`,
-        footers: `${id}-footers`,
+        note: `${id}-note`,
         otherTopic: `${id}-other-topic`,
         composition: `${id}-composition`,
       });
       expect(fixture.headingLevel, state).toBe(2);
       expect(fixture.ownerReply, state).toBeNull();
-      expect(fixture.footers.links, state).toHaveLength(2);
+      expect(fixture.note, state).toBeNull();
     }
     expect(STATES.directed.bodies[0].summary).not.toBeNull();
     expect(STATES.directed.bodies[0].composition).toHaveLength(1);
@@ -226,11 +224,6 @@ describe('RecordSection', () => {
         headings.map((node) => [node.getAttribute('aria-level'), node.textContent]),
         state,
       ).toEqual([['2', fixture.title], ...fixture.topics.map((topic) => ['3', topic.name])]);
-      // The way to how the section is counted, beside the heading.
-      const method = screen.getByTestId(fixture.partTestIDs.method);
-      expect(method.getAttribute('role'), state).toBe('link');
-      expect(method.getAttribute('href'), state).toBe(fixture.method.href);
-      expect(method.textContent, state).toBe(fixture.method.label);
       // Nothing folds: every part is open.
       expect(root.querySelectorAll('[aria-expanded="true"]'), state).toHaveLength(0);
     }
@@ -246,11 +239,7 @@ describe('RecordSection', () => {
       for (const id of Object.values(ids)) {
         expect(id, state).toMatch(TEST_ID);
       }
-      // The first line of the first body is the as-of line.
-      const first = fixture.bodies[0]?.lines[0];
-      expect(screen.queryByTestId(ids.asOf)?.textContent ?? null, state).toBe(first ?? null);
-      // The footers are named by the section, whatever id they were given.
-      expect(within(root).getByTestId(ids.footers), state).toBeDefined();
+      expect(screen.queryByTestId(ids.note), state).toBeNull();
       expect(
         screen.queryAllByTestId(ids.composition).map((node) => node.textContent),
         state,
@@ -290,17 +279,9 @@ describe('RecordSection', () => {
         draw(fixture, { textScale: scale });
         const name = `${state} ${String(scale)}`;
         const ids = fixture.partTestIDs;
-        expect(targetHeight(screen.getByTestId(ids.method)), name).toBeGreaterThanOrEqual(
-          size.target,
-        );
         expect(targetHeight(screen.getByTestId(ids.otherTopic)), name).toBeGreaterThanOrEqual(
           size.target,
         );
-        for (const index of [0, 1]) {
-          const link = screen.getByTestId(`${ids.footers}-link-${String(index)}`);
-          const box = link.querySelector<HTMLElement>('[style*="min-height"]');
-          expect(parseFloat(box?.style.minHeight ?? '0'), name).toBeGreaterThanOrEqual(size.target);
-        }
       }
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
@@ -337,9 +318,6 @@ describe('RecordSection', () => {
       const start = lines.indexOf(name);
       const next = names[index + 1];
       const block = lines.slice(start, next ? lines.indexOf(next) : undefined);
-      expect(block[1]?.textContent).toBe(
-        `Votes as of Sunday, November 1, 2026 (${name.textContent}).`,
-      );
       const composition = compositions[index];
       expect(composition?.textContent).toContain(
         index === 0
@@ -364,28 +342,21 @@ describe('RecordSection', () => {
     const root = draw(fixture);
     expect(words(root).map((node) => node.textContent)).toEqual([
       fixture.title,
-      fixture.method.label,
       'This body publishes votes only as documents.',
       "The body's minutes and votes page",
-      'How votes are selected and counted',
-      'Which bodies are covered',
     ]);
     expect(screen.getByTestId(`${fixture.coverage.testID}-link`).getAttribute('href')).toBe(
       fixture.coverage.link.url,
     );
-    expect(screen.queryByTestId(fixture.partTestIDs.asOf)).toBeNull();
     expect(screen.queryByTestId(fixture.partTestIDs.composition)).toBeNull();
     expect(within(root).queryByRole('heading', { level: 3 })).toBeNull();
-    expect(
-      within(screen.getByTestId(fixture.partTestIDs.footers)).getAllByRole('link'),
-    ).toHaveLength(2);
   });
 
   it('a single current body omits its name and multiple bodies show theirs', () => {
-    // One body: its name is in its lines, and no line of the frame names it apart.
+    // One body: no line of the frame names it apart.
     const one = draw(STATES.directed);
     expect(within(one).queryByText('Fixture Senate')).toBeNull();
-    expect(words(one)[2]?.textContent).toBe(STATES.directed.bodies[0].lines[0]);
+    expect(words(one)[1]?.textContent).toBe(STATES.directed.bodies[0].summary.lead);
     // Two bodies: each name stands over its own lines, in the strong body role.
     const two = draw(STATES.twoBodies);
     const names = STATES.twoBodies.bodies.map((body) => within(two).getAllByText(body.name)[0]);
@@ -446,20 +417,22 @@ describe('RecordSection', () => {
   it('the owner starts a reply on another topic', () => {
     setViewport(...EXPANDED);
     const onSelect = vi.fn();
-    const fixture = { ...STATES.directed, ownerReply: { ...OWNER_REPLY, onSelect } };
+    const fixture = {
+      ...STATES.directed,
+      ownerReply: { ...OWNER_REPLY, onSelect },
+      note: 'A fixture note.',
+    };
     const root = draw(fixture);
     const id = fixture.partTestIDs.otherTopic;
-    // The list stands after the topics and before the footers, named by its label.
+    // The list stands after the topics and before a note, named by its label.
     const control = screen.getByTestId(id);
     expect(screen.getByRole('combobox', { name: OWNER_REPLY.label })).toBe(control);
     const lastTopic = screen.getByTestId(fixture.topics[1].testID);
-    const footers = screen.getByTestId(fixture.partTestIDs.footers);
+    const note = screen.getByTestId(fixture.partTestIDs.note);
     expect(
       lastTopic.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(
-      control.compareDocumentPosition(footers) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(control.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // It never shows a chosen topic: choosing one opens the editor and the list reads as before.
     expect(control.textContent).toContain(OWNER_REPLY.label);
     fireEvent.click(control);
@@ -490,19 +463,19 @@ describe('RecordSection', () => {
       (name) => within(root).getByTestId(`gallery.slot-${name}`),
     ) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
     const heading = within(root).getByRole('heading', { level: 2 });
-    const asOf = screen.getByTestId(fixture.partTestIDs.asOf);
+    const lead = screen.getByText(STATES.directed.bodies[0].summary.lead);
     const composition = screen.getByTestId(fixture.partTestIDs.composition);
     const topic = screen.getByTestId(fixture.topics[0]?.testID ?? '');
     // The lens under the heading; a body's own parts after its lines, in its group; then the
     // executive actions, the documents and the topics.
     expect(follows(heading, lens)).toBe(true);
-    expect(follows(lens, asOf)).toBe(true);
+    expect(follows(lens, lead)).toBe(true);
     expect(follows(composition, depth)).toBe(true);
     expect(follows(depth, executive)).toBe(true);
     expect(follows(executive, documents)).toBe(true);
     expect(follows(documents, topic)).toBe(true);
     // The body's parts share the surface of the body's lines.
-    const card = asOf.closest<HTMLElement>('[style*="border-radius"]');
+    const card = lead.closest<HTMLElement>('[style*="border-radius"]');
     expect(card?.contains(depth)).toBe(true);
     expect(card?.contains(executive)).toBe(false);
 
@@ -556,7 +529,7 @@ describe('RecordSection', () => {
     );
     const control = screen.getByTestId('person.record-details');
     const card = screen
-      .getByTestId(STATES.directed.partTestIDs.asOf)
+      .getByText(STATES.directed.bodies[0].summary.lead)
       .closest<HTMLElement>('[style*="border-radius"]');
     // The lead's card stays brief: neither part stands in it.
     for (const id of ['gallery.slot-depth', 'gallery.slot-lens']) {

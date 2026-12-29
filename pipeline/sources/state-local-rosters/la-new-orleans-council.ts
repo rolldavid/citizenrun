@@ -21,6 +21,7 @@ import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['la-new-orleans-council'] as const;
 
+export const LA_NOLA_HOME_URL = 'https://council.nola.gov/';
 export const LA_NOLA_COUNCIL_URL = 'https://council.nola.gov/councilmembers/';
 export const LA_NOLA_DISTRICT_COUNT = 5;
 export const LA_NOLA_AT_LARGE_COUNT = 2;
@@ -139,32 +140,121 @@ export function parseLaNewOrleansCouncilHtml(
   return { rows, unread };
 }
 
-/** Reads New Orleans City Council sitting members through the fetcher. */
+/**
+ * Discovers the current councilmembers page link from the New Orleans City Council front page
+ * menu when the default `/councilmembers/` URL moves or returns an error.
+ */
+export function discoverNewOrleansCouncilMembersUrl(
+  html: string,
+  baseUrl: string = LA_NOLA_HOME_URL,
+): string | null {
+  const $ = load(html);
+  const scored: { readonly score: number; readonly url: string }[] = [];
+  const seen = new Set<string>();
+
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '' || href.startsWith('#') || /^javascript:/iu.test(href)) return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (resolved.hostname.toLowerCase() !== 'council.nola.gov') return;
+    resolved.protocol = 'https:';
+    resolved.hash = '';
+    const pathname = resolved.pathname.toLowerCase();
+    const text = words($(el).text()).toLowerCase();
+    if (pathname.includes('/news/') || pathname.includes('/meetings/')) return;
+
+    const pathMatch = /\/council[-_ ]?members?\/?$/u.test(pathname);
+    const textMatch = /^council\s*members?$/u.test(text) || /\bcouncil\s*members?\b/u.test(text);
+    if (!pathMatch && !textMatch) return;
+
+    const url = resolved.toString();
+    if (seen.has(url)) return;
+    seen.add(url);
+
+    let score = 0;
+    if (pathMatch) score += 10;
+    if (/^council\s*members?$/u.test(text)) score += 6;
+    if ($(el).closest('nav, header, .navbar, .menu').length > 0) score += 4;
+    scored.push({ score, url });
+  });
+
+  scored.sort((a, b) => b.score - a.score || byteOrder(a.url, b.url));
+  return scored[0]?.url ?? null;
+}
+
+/** Reads New Orleans City Council sitting members through the fetcher, falling back to menu discovery from the front page. */
 export async function readLaNewOrleansCouncil(ctx: RunContext): Promise<DirectoryRead> {
   const directory = LA_NEW_ORLEANS_COUNCIL.key;
-  const file = await fetchBody(ctx, LA_NOLA_COUNCIL_URL, {
+  const parsePage = (
+    bytes: Uint8Array,
+    finalUrl: string,
+    documents: number,
+  ): DirectoryRead | null => {
+    const html = new TextDecoder('utf-8').decode(bytes);
+    const parsed = parseLaNewOrleansCouncilHtml(html, {
+      sourceUrl: finalUrl,
+      readOn: ctx.today,
+    });
+    if (parsed === null || parsed.rows.length === 0) return null;
+    const clean = cleanRows(parsed.rows);
+    return {
+      kind: 'ok',
+      directory,
+      rows: clean.rows,
+      counts: countsOf(clean.rows, documents, clean.droppedContact, parsed.unread.length),
+      refused: [],
+      failed: [],
+      unreadLines: [...parsed.unread],
+    };
+  };
+
+  const primary = await fetchBody(ctx, LA_NOLA_COUNCIL_URL, {
     class: 'adapter',
     maxBytes: MAX_BYTES,
     state: 'LA',
   });
-  if (file.kind !== 'ok') return readFailure(directory, file);
-
-  const html = new TextDecoder('utf-8').decode(file.bytes);
-  const parsed = parseLaNewOrleansCouncilHtml(html, {
-    sourceUrl: file.finalUrl,
-    readOn: ctx.today,
-  });
-  if (parsed === null || parsed.rows.length === 0) {
-    return { kind: 'format', directory, url: file.finalUrl };
+  if (primary.kind === 'ok') {
+    const ok = parsePage(primary.bytes, primary.finalUrl, 1);
+    if (ok !== null) return ok;
+  } else if (primary.kind === 'deferred' || primary.kind === 'refused') {
+    return readFailure(directory, primary);
   }
-  const clean = cleanRows(parsed.rows);
-  return {
-    kind: 'ok',
-    directory,
-    rows: clean.rows,
-    counts: countsOf(clean.rows, 1, clean.droppedContact, parsed.unread.length),
-    refused: [],
-    failed: [],
-    unreadLines: [...parsed.unread],
-  };
+
+  const home = await fetchBody(ctx, LA_NOLA_HOME_URL, {
+    class: 'adapter',
+    maxBytes: MAX_BYTES,
+    state: 'LA',
+  });
+  if (home.kind !== 'ok') {
+    return primary.kind === 'ok'
+      ? { kind: 'format', directory, url: primary.finalUrl }
+      : readFailure(directory, primary);
+  }
+
+  const discoveredUrl = discoverNewOrleansCouncilMembersUrl(
+    new TextDecoder('utf-8').decode(home.bytes),
+    home.finalUrl,
+  );
+  if (discoveredUrl === null || discoveredUrl === LA_NOLA_COUNCIL_URL) {
+    return primary.kind === 'ok'
+      ? { kind: 'format', directory, url: primary.finalUrl }
+      : { kind: 'not_found', directory, url: LA_NOLA_COUNCIL_URL };
+  }
+
+  const fallback = await fetchBody(ctx, discoveredUrl, {
+    class: 'adapter',
+    maxBytes: MAX_BYTES,
+    state: 'LA',
+  });
+  if (fallback.kind !== 'ok') return readFailure(directory, fallback);
+
+  const ok = parsePage(fallback.bytes, fallback.finalUrl, 2);
+  if (ok === null) return { kind: 'format', directory, url: fallback.finalUrl };
+  return ok;
 }

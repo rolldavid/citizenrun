@@ -1,22 +1,28 @@
-// Indiana Election Division official ENR JSON results reader (`in-results`):
+// Indiana Election Division official ENR results reader (`in-results`):
 // parses official Indiana Election Night Reporting (`enr.indianavoters.in.gov`) election packages
-// (`settings.json` + `OffCatC_*_A.json` category files) into `ContestTally` rows.
+// (`settings.json` + `AllOfficeResults.csv` or `OffCatC_*_A.json` category files) into
+// `ContestTally` rows, including the certified 2022, 2023, and 2024 general election archives.
 //
 // Strict certification gate: every election payload must carry `Root.Certified === 'T'` in
 // `settings.json` (and match the expected ISO election date when supplied) before any contest
 // tally or precinct committeeman winner is accepted.
 import { Readable } from 'node:stream';
+import { crc32, deflateRawSync } from 'node:zlib';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { readDelimited } from '../../lib/csv.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { choiceRole } from './aggregate.ts';
 import {
   ContestAccumulator,
   assertCertifiedElection,
   cleanCell,
+  fetchPage,
   parseJsonPayload,
   sortTallies,
   withZip,
 } from './read.ts';
-import { ResultsFormatError } from './types.ts';
+import { EXPORT_MAX_BYTES, ExportSidecarSchema, exportKey } from './store.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['in-results'] as const;
@@ -24,6 +30,24 @@ const SOURCE_ID = SOURCE_IDS[0];
 
 export const IN_ENR_BASE_URL = 'https://enr.indianavoters.in.gov';
 export const IN_CERTIFIED_LABEL = 'Certified=T';
+export const IN_2022_GENERAL_DATE = '2022-11-08';
+export const IN_2023_GENERAL_DATE = '2023-11-07';
+export const IN_2024_GENERAL_DATE = '2024-11-05';
+export const IN_2022_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2022General/data/settings.json';
+export const IN_2022_GENERAL_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2022General/download/AllOfficeResults.csv';
+export const IN_2023_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2023General/data/settings.json';
+export const IN_2023_GENERAL_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2023General/download/AllOfficeResults.csv';
+export const IN_2024_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2024General/data/settings.json';
+export const IN_2024_GENERAL_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2024General/download/AllOfficeResults.csv';
+export const IN_LIVE_SETTINGS_URL = 'https://enr.indianavoters.in.gov/site/data/settings.json';
+export const IN_LIVE_CSV_URL =
+  'https://enr.indianavoters.in.gov/site/download/AllOfficeResults.csv';
 export const IN_2024_PRIMARY_CSV_URL =
   'https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv';
 export const IN_2026_PRIMARY_CSV_URL =
@@ -32,6 +56,48 @@ export const IN_2024_PRIMARY_SETTINGS_URL =
   'https://enr.indianavoters.in.gov/archive/2024Primary/data/settings.json';
 export const IN_2026_PRIMARY_SETTINGS_URL =
   'https://enr.indianavoters.in.gov/archive/2026Primary/data/settings.json';
+
+export type InArchiveFeed = {
+  readonly date: string;
+  readonly slug: string;
+  readonly settingsUrl: string;
+  readonly csvUrl: string;
+};
+
+/** Official certified Indiana general election archive feeds backfilled once by the results timer. */
+export const IN_ARCHIVE_GENERAL_FEEDS: readonly InArchiveFeed[] = Object.freeze([
+  {
+    date: IN_2022_GENERAL_DATE,
+    slug: '2022General',
+    settingsUrl: IN_2022_GENERAL_SETTINGS_URL,
+    csvUrl: IN_2022_GENERAL_CSV_URL,
+  },
+  {
+    date: IN_2023_GENERAL_DATE,
+    slug: '2023General',
+    settingsUrl: IN_2023_GENERAL_SETTINGS_URL,
+    csvUrl: IN_2023_GENERAL_CSV_URL,
+  },
+  {
+    date: IN_2024_GENERAL_DATE,
+    slug: '2024General',
+    settingsUrl: IN_2024_GENERAL_SETTINGS_URL,
+    csvUrl: IN_2024_GENERAL_CSV_URL,
+  },
+]);
+
+/** Returns the known official Indiana archive feed for `date`, or null for other election dates. */
+export function inArchiveFeedForDate(date: string): InArchiveFeed | null {
+  return IN_ARCHIVE_GENERAL_FEEDS.find((feed) => feed.date === date) ?? null;
+}
+
+/** Lists official certified Indiana archive dates strictly prior to `today`. */
+export function inListedArchiveDates(today: string): readonly string[] {
+  if (!IsoDateSchema.safeParse(today).success) return [];
+  return IN_ARCHIVE_GENERAL_FEEDS.map((feed) => feed.date)
+    .filter((date) => date < today)
+    .sort();
+}
 
 const NAMED_WRITE_IN = /^(.+?)\s*\(W\/I\)$/iu;
 const NON_PARTY_ABBREV: ReadonlySet<string> = new Set(['', 'N', 'NP', 'NONPARTISAN', 'O']);
@@ -421,6 +487,434 @@ export function parseInEnrBundle(
   return { settings, tallies: sortTallies(all) };
 }
 
+const ALL_OFFICE_REQUIRED_COLUMNS = [
+  'JurisdictionName',
+  'ReportingCountyName',
+  'Office',
+  'OfficeCategory',
+  'NameonBallot',
+  'PoliticalParty',
+  'Winner',
+  'NumberofOfficeSeats',
+  'TotalVotes',
+] as const;
+
+/** Party-office categories excluded from public-seat `ContestTally` output. */
+const SKIPPED_ALL_OFFICE_CATEGORIES: ReadonlySet<string> = new Set([
+  'precinct committeeman',
+  'state convention delegate',
+]);
+
+/**
+ * Office categories strictly scoped to a single Indiana county so identical local office titles
+ * across different counties (for example, `Center Township Trustee` or `County Council Of 3rd
+ * District`) never collide when grouping rows from `AllOfficeResults.csv`.
+ */
+const SINGLE_COUNTY_CATEGORIES: ReadonlySet<string> = new Set([
+  'county council member',
+  'county commissioner',
+  'county sheriff',
+  'county assessor',
+  'county auditor',
+  'clerk of the circuit court',
+  'county recorder',
+  'county surveyor',
+  'county coroner',
+  'county treasurer',
+  'township trustee',
+  'township board member',
+  'township assessor',
+  'judge, small claims court',
+  'constable of small claims court',
+  'judge, superior court',
+  'judge, probate court',
+]);
+
+const BARE_NUMERIC_JURISDICTION = /^(?:\d+|[a-z]?\d{1,3}|w\d+|d\d+)$/iu;
+
+function cleanMunicipalJurisdiction(raw: string): string {
+  return cleanCell(raw)
+    .replace(/^(?:the\s+)?(?:city|town)\s+of\s+/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Enriches bare or punctuated `Office` strings from `AllOfficeResults.csv` (such as `'Mayor'`,
+ * `'.'`, `'City Judge'`, `'Clerk'`, `'Coroner'`, `'Town Council'`) using `OfficeCategory`,
+ * `JurisdictionName`, or `ReportingCountyName`. Leaves descriptive office headings (including
+ * `'City-County Council, District 1'` and `'Mayor Of Indianapolis'`) untouched so numeric district
+ * codes (`001`..`025`) or `'Marion'` never overwrite them.
+ */
+export function resolveInCsvContestName(
+  officeCategory: string,
+  jurisdictionName: string,
+  reportingCounty: string,
+  rawOffice: string,
+): string {
+  const office = cleanCell(rawOffice).replace(/\s+/gu, ' ');
+  const cat = cleanCell(officeCategory).toLowerCase();
+  const county = cleanCell(reportingCounty)
+    .replace(/\s+county$/iu, '')
+    .trim();
+  const jPlace = cleanMunicipalJurisdiction(jurisdictionName);
+  const hasUsablePlace =
+    jPlace !== '' && !jPlace.includes(',') && !BARE_NUMERIC_JURISDICTION.test(jPlace);
+  const norm = office.toLowerCase().replace(/^[.\-,\s]+|[.\-,\s]+$/gu, '');
+
+  if (cat === 'clerk of the circuit court' && (norm === '' || norm === 'clerk')) {
+    return county !== '' ? `${county} County Clerk of the Circuit Court` : office;
+  }
+  if (cat === 'county coroner' && (norm === '' || norm === 'coroner')) {
+    return county !== '' ? `${county} County Coroner` : office;
+  }
+  if (cat === 'mayor' && (norm === '' || norm === 'mayor')) {
+    return hasUsablePlace ? `Mayor Of ${jPlace}` : office;
+  }
+  if (
+    cat === 'city clerk or clerk/treasurer' &&
+    (norm === '' ||
+      norm === 'city clerk' ||
+      norm === 'city clerk treasurer' ||
+      norm === 'city clerk-treasurer' ||
+      norm === 'clerk-treasurer' ||
+      norm === 'clerk treasurer' ||
+      norm === 'clerk')
+  ) {
+    if (hasUsablePlace) {
+      return norm === 'city clerk' ? `${jPlace} City Clerk` : `${jPlace} City Clerk-Treasurer`;
+    }
+    return office;
+  }
+  if (
+    cat === 'town clerk-treasurer' &&
+    (norm === '' ||
+      norm === 'town clerk-treasurer' ||
+      norm === 'town clerk treasurer' ||
+      norm === 'clerk-treasurer' ||
+      norm === 'clerk treasurer' ||
+      norm === 'town clerk')
+  ) {
+    return hasUsablePlace ? `${jPlace} Town Clerk-Treasurer` : office;
+  }
+  if (cat === 'judge, city court' && (norm === '' || norm === 'city judge' || norm === 'judge')) {
+    return hasUsablePlace ? `${jPlace} City Judge` : office;
+  }
+  if (cat === 'judge, town court') {
+    if (norm === '' || norm === 'town judge' || norm === 'judge') {
+      return hasUsablePlace ? `${jPlace} Town Judge` : office;
+    }
+    const bareTownJudge = /^([a-z .'-]+?)\s+judge$/iu.exec(office);
+    if (bareTownJudge?.[1] !== undefined && !/\b(?:town|city|court)\b/iu.test(bareTownJudge[1])) {
+      return `${bareTownJudge[1].trim()} Town Judge`;
+    }
+  }
+  if (
+    cat === 'town council member' &&
+    (norm === '' || norm === 'town council' || norm === 'town council member')
+  ) {
+    return hasUsablePlace ? `${jPlace} Town Council` : office;
+  }
+  return office;
+}
+
+function resolveCsvParty(raw: string | undefined, settings: ValidatedInSettings): string | null {
+  const cleaned = cleanCell(raw);
+  if (cleaned === '') return null;
+  const upper = cleaned.toUpperCase();
+  if (NON_PARTY_ABBREV.has(upper) || /^non[\s-]*partisan$/iu.test(cleaned)) return null;
+  const mapped = settings.partyByAbbrev.get(upper) ?? cleaned;
+  return /^non[\s-]*partisan$/iu.test(mapped) ? null : mapped;
+}
+
+type MutableCsvCandidate = {
+  votes: number;
+  readonly parties: Set<string>;
+  writeIn: boolean;
+  hasYes: boolean;
+  hasNo: boolean;
+};
+
+type MutableCsvContest = {
+  readonly contestName: string;
+  readonly partyText: string | null;
+  readonly counties: Set<string>;
+  readonly seats: Set<number>;
+  readonly candidates: Map<string, MutableCsvCandidate>;
+  writeInTotal: number;
+};
+
+/**
+ * Streams an official certified Indiana `AllOfficeResults.csv` file into `ContestTally` rows
+ * using previously validated `settings.json` metadata (`Root.Certified === 'T'`).
+ *
+ * Winner policy:
+ * - Honors explicit official `Winner === 'Yes'` flags (including 0-vote unopposed municipal
+ *   winners and tie-broken official winners).
+ * - Holds any contest where an unmarked non-write-in candidate received strictly more votes than
+ *   a marked winner (`holdWinner: true`).
+ * - When a certified contest has zero `Winner === 'Yes'` rows: accepts a sole named candidate with
+ *   positive votes and no write-in total as winner (`isWinner: true`), and holds every contested
+ *   no-winner race (`holdWinner: true`) rather than guessing.
+ */
+export async function parseInAllOfficeResultsCsvStream(
+  body: Readable,
+  settings: ValidatedInSettings,
+): Promise<readonly ContestTally[]> {
+  let colIndex: Record<(typeof ALL_OFFICE_REQUIRED_COLUMNS)[number], number> | null = null;
+  const contests = new Map<string, MutableCsvContest>();
+
+  for await (const { record } of readDelimited(body, {
+    delimiter: ',',
+    header: true,
+    encoding: 'utf8',
+  })) {
+    if (colIndex === null) {
+      const headerMap = new Map<string, number>();
+      record.forEach((col, i) => {
+        headerMap.set(cleanCell(col), i);
+      });
+      const resolved = {} as Record<(typeof ALL_OFFICE_REQUIRED_COLUMNS)[number], number>;
+      for (const req of ALL_OFFICE_REQUIRED_COLUMNS) {
+        const idx = headerMap.get(req);
+        if (idx === undefined) {
+          throw new ResultsFormatError(
+            SOURCE_ID,
+            `Indiana AllOfficeResults.csv is missing required column ${req}`,
+          );
+        }
+        resolved[req] = idx;
+      }
+      colIndex = resolved;
+      continue;
+    }
+
+    const rawCategory = cleanCell(record[colIndex.OfficeCategory]);
+    const categoryKey = rawCategory.toLowerCase();
+    if (SKIPPED_ALL_OFFICE_CATEGORIES.has(categoryKey)) continue;
+
+    const rawJurisdiction = cleanCell(record[colIndex.JurisdictionName]);
+    const rawCounty = cleanCell(record[colIndex.ReportingCountyName]);
+    const rawOffice = cleanCell(record[colIndex.Office]);
+    if (rawOffice === '') continue;
+
+    const rawName = cleanCell(record[colIndex.NameonBallot]).replace(/\s+/gu, ' ');
+    if (rawName === '' || looksPersonal(rawName)) continue;
+
+    const partyText = resolveCsvParty(record[colIndex.PoliticalParty], settings);
+    const votes = parseCsvVotes(record[colIndex.TotalVotes]);
+    const seats = parseSeats(record[colIndex.NumberofOfficeSeats]);
+    const winnerFlag = cleanCell(record[colIndex.Winner]).toLowerCase();
+    const isYes = winnerFlag === 'yes' || winnerFlag === 'y' || winnerFlag === 'true';
+    const isNo = winnerFlag === 'no' || winnerFlag === 'n' || winnerFlag === 'false';
+
+    const contestName = resolveInCsvContestName(rawCategory, rawJurisdiction, rawCounty, rawOffice);
+    if (contestName === '' || contestName === '.') continue;
+
+    const keyCounty = SINGLE_COUNTY_CATEGORIES.has(categoryKey) ? rawCounty.toLowerCase() : '';
+    const primaryPartyKey = settings.electionType === 'P' ? (partyText ?? '') : '';
+    const contestKey = [
+      categoryKey,
+      rawJurisdiction.toLowerCase(),
+      rawOffice.toLowerCase(),
+      keyCounty,
+      primaryPartyKey,
+    ].join('\u0000');
+
+    let contest = contests.get(contestKey);
+    if (contest === undefined) {
+      contest = {
+        contestName,
+        partyText: settings.electionType === 'P' ? partyText : null,
+        counties: new Set<string>(),
+        seats: new Set<number>(),
+        candidates: new Map<string, MutableCsvCandidate>(),
+        writeInTotal: 0,
+      };
+      contests.set(contestKey, contest);
+    }
+
+    if (rawCounty !== '') contest.counties.add(rawCounty);
+    if (seats !== null) contest.seats.add(seats);
+
+    const namedWi = writeInName(rawName);
+    if (namedWi === null) {
+      const role = choiceRole(rawName);
+      if (role === 'non_vote') continue;
+      if (role === 'aggregate_writein') {
+        contest.writeInTotal += votes;
+        continue;
+      }
+    }
+
+    const candName = cleanCell(namedWi ?? rawName);
+    if (candName === '' || looksPersonal(candName)) continue;
+
+    const existing = contest.candidates.get(candName) ?? {
+      votes: 0,
+      parties: new Set<string>(),
+      writeIn: true,
+      hasYes: false,
+      hasNo: false,
+    };
+    existing.votes += votes;
+    existing.writeIn = existing.writeIn && namedWi !== null;
+    if (isYes) existing.hasYes = true;
+    if (isNo) existing.hasNo = true;
+    if (partyText !== null) existing.parties.add(partyText);
+    contest.candidates.set(candName, existing);
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const contest of contests.values()) {
+    if (contest.candidates.size === 0 && contest.writeInTotal === 0) continue;
+
+    const [onlyCounty] = contest.counties;
+    const jurisdictionText =
+      contest.counties.size === 1 && onlyCounty !== undefined ? onlyCounty : null;
+    const [onlySeat] = contest.seats;
+    const magnitude = contest.seats.size === 1 && onlySeat !== undefined ? onlySeat : null;
+
+    const entries = [...contest.candidates.entries()].sort(([a], [b]) => byteOrder(a, b));
+    const yesEntries = entries.filter(([, cand]) => cand.hasYes);
+    const unmarkedNamed = entries.filter(([, cand]) => !cand.hasYes && !cand.writeIn);
+
+    let holdWinner = false;
+    let promoteLoneCandidate = false;
+    if (yesEntries.length > 0) {
+      const minYesVotes = Math.min(...yesEntries.map(([, cand]) => cand.votes));
+      const maxUnmarkedVotes =
+        unmarkedNamed.length > 0 ? Math.max(...unmarkedNamed.map(([, cand]) => cand.votes)) : -1;
+      if (maxUnmarkedVotes > minYesVotes) {
+        holdWinner = true;
+      }
+    } else if (
+      entries.length === 1 &&
+      entries[0] !== undefined &&
+      !entries[0][1].writeIn &&
+      entries[0][1].votes > 0 &&
+      contest.writeInTotal === 0
+    ) {
+      promoteLoneCandidate = true;
+    } else {
+      holdWinner = true;
+    }
+
+    const candidates = entries.map(([name, cand]) => {
+      const [onlyParty] = cand.parties;
+      const isWinner = holdWinner
+        ? undefined
+        : yesEntries.length > 0
+          ? cand.hasYes
+          : promoteLoneCandidate
+            ? true
+            : undefined;
+      return {
+        name,
+        partyText: cand.parties.size === 1 && onlyParty !== undefined ? onlyParty : null,
+        votes: cand.votes,
+        writeIn: cand.writeIn,
+        ...(isWinner !== undefined ? { isWinner } : {}),
+      };
+    });
+
+    tallies.push({
+      contestName: contest.contestName,
+      jurisdictionText,
+      districtText: null,
+      partyText: contest.partyText,
+      electionLabel: settings.electionLabel,
+      magnitude,
+      candidates,
+      writeInTotal: contest.writeInTotal,
+      ...(holdWinner ? { holdWinner: true } : {}),
+    });
+  }
+
+  tallies.sort((a, b) => byteOrder(a.partyText ?? '', b.partyText ?? ''));
+  return sortTallies(tallies);
+}
+
+/** Convenience wrapper parsing an in-memory `AllOfficeResults.csv` string or buffer. */
+export function parseInAllOfficeResultsCsv(
+  input: string | Uint8Array,
+  settings: ValidatedInSettings,
+): Promise<readonly ContestTally[]> {
+  return parseInAllOfficeResultsCsvStream(Readable.from([input]), settings);
+}
+
+const ZIP_LOCAL_HEADER = 0x04034b50;
+const ZIP_CENTRAL_HEADER = 0x02014b50;
+const ZIP_END_OF_CENTRAL = 0x06054b50;
+const ZIP_VERSION = 20;
+const ZIP_UTF8_FLAG = 0x0800;
+const ZIP_DEFLATE = 8;
+const ZIP_DOS_DATE = 0x0021;
+
+/** Packs named byte entries into a standard DEFLATE-compressed ZIP archive. */
+export function packDeflateZip(
+  entries: readonly { readonly name: string; readonly data: Uint8Array }[],
+): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name, 'utf8');
+    const raw = Buffer.from(entry.data);
+    const compressed = deflateRawSync(raw);
+    const crc = crc32(raw);
+
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(ZIP_LOCAL_HEADER, 0);
+    local.writeUInt16LE(ZIP_VERSION, 4);
+    local.writeUInt16LE(ZIP_UTF8_FLAG, 6);
+    local.writeUInt16LE(ZIP_DEFLATE, 8);
+    local.writeUInt16LE(0, 10);
+    local.writeUInt16LE(ZIP_DOS_DATE, 12);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(compressed.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    local.writeUInt16LE(0, 28);
+    locals.push(local, name, compressed);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(ZIP_CENTRAL_HEADER, 0);
+    central.writeUInt16LE(ZIP_VERSION, 4);
+    central.writeUInt16LE(ZIP_VERSION, 6);
+    central.writeUInt16LE(ZIP_UTF8_FLAG, 8);
+    central.writeUInt16LE(ZIP_DEFLATE, 10);
+    central.writeUInt16LE(0, 12);
+    central.writeUInt16LE(ZIP_DOS_DATE, 14);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(compressed.length, 20);
+    central.writeUInt32LE(raw.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt16LE(0, 30);
+    central.writeUInt16LE(0, 32);
+    central.writeUInt16LE(0, 34);
+    central.writeUInt16LE(0, 36);
+    central.writeUInt32LE(0, 38);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(central, name);
+
+    offset += local.length + name.length + compressed.length;
+  }
+
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(ZIP_END_OF_CENTRAL, 0);
+  end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  end.writeUInt16LE(0, 20);
+  return Buffer.concat([...locals, directory, end]);
+}
+
 function isZipBytes(raw: Uint8Array): boolean {
   return (
     raw.length >= 4 && raw[0] === 0x50 && raw[1] === 0x4b && raw[2] === 0x03 && raw[3] === 0x04
@@ -428,9 +922,10 @@ function isZipBytes(raw: Uint8Array): boolean {
 }
 
 /**
- * Parses a stored Indiana ENR export — either a ZIP archive containing `settings.json` plus
- * `OffCatC_*_A.json` files, or a single JSON bundle `{ settings, categories }`. Rejects any
- * payload whose `settings.json` does not explicitly state `Certified === 'T'`.
+ * Parses a stored Indiana ENR export — a ZIP archive containing `settings.json` plus either
+ * `AllOfficeResults.csv` or `OffCatC_*_A.json` files, or a single JSON bundle
+ * `{ settings, categories }`. Rejects any payload whose `settings.json` does not explicitly state
+ * `Certified === 'T'`.
  */
 export async function parseInExport(
   raw: Uint8Array,
@@ -447,13 +942,21 @@ export async function parseInExport(
       throw new ResultsFormatError(SOURCE_ID, 'Indiana ENR archive is missing settings.json');
     }
     const settings = validateInSettings(await zip.read(settingsEntry), expectedDate);
+    const csvEntry = zip.names.find(
+      (name) => (name.split('/').at(-1) ?? '').toLowerCase() === 'allofficeresults.csv',
+    );
+    if (csvEntry !== undefined) {
+      const csvBytes = await zip.read(csvEntry);
+      const tallies = await parseInAllOfficeResultsCsvStream(Readable.from([csvBytes]), settings);
+      return { settings, tallies };
+    }
     const categoryEntries = zip.names
       .filter((name) => /^OffCatC_\d+_A\.json$/iu.test(name.split('/').at(-1) ?? ''))
       .sort(byteOrder);
     if (categoryEntries.length === 0) {
       throw new ResultsFormatError(
         SOURCE_ID,
-        'Indiana ENR archive contains no OffCatC_*_A.json category files',
+        'Indiana ENR archive contains no AllOfficeResults.csv or OffCatC_*_A.json category files',
       );
     }
     const all: ContestTally[] = [];
@@ -465,21 +968,136 @@ export async function parseInExport(
   });
 }
 
+function candidateFeedsForDate(date: string): readonly InArchiveFeed[] {
+  const archived = inArchiveFeedForDate(date);
+  if (archived !== null) return [archived];
+  if (!IsoDateSchema.safeParse(date).success) return [];
+  const year = date.slice(0, 4);
+  const month = date.slice(5, 7);
+  const slug = month === '05' ? `${year}Primary` : `${year}General`;
+  return [
+    {
+      date,
+      slug,
+      settingsUrl: `${IN_ENR_BASE_URL}/archive/${slug}/data/settings.json`,
+      csvUrl: `${IN_ENR_BASE_URL}/archive/${slug}/download/AllOfficeResults.csv`,
+    },
+    {
+      date,
+      slug: `site-${date}`,
+      settingsUrl: IN_LIVE_SETTINGS_URL,
+      csvUrl: IN_LIVE_CSV_URL,
+    },
+  ];
+}
+
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'IN',
-  // Keep disabled for automated fetching until listDates and fetchDate are wired.
-  status: 'terms',
+  status: 'export',
   resolver: 'inventory',
   certifiedLabel: IN_CERTIFIED_LABEL,
-  parserVersion: 1,
+  backfillListedDates: true,
+  parserVersion: 2,
 
-  listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve(null);
+  listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    return Promise.resolve(inListedArchiveDates(ctx.today));
   },
 
-  fetchDate(): Promise<StoredExport | null> {
-    return Promise.resolve(null);
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    if (!IsoDateSchema.safeParse(date).success) return null;
+
+    for (const feed of candidateFeedsForDate(date)) {
+      const settingsPage = await fetchPage(ctx, SOURCE, feed.settingsUrl);
+      if (settingsPage === null) continue;
+
+      // Strict Certified === 'T' and matching election date gate: never store or parse
+      // uncertified exports (for example `Certified: "F"` on an ongoing canvass).
+      try {
+        validateInSettings(settingsPage.bytes, date);
+      } catch (error) {
+        if (error instanceof ResultsFormatError) continue;
+        throw error;
+      }
+
+      const prevSameUrl = previous !== null && previous.url === feed.csvUrl ? previous : null;
+      const fetched = await ctx.fetcher.fetch({
+        url: feed.csvUrl,
+        class: 'adapter',
+        state: 'IN',
+        maxBytes: EXPORT_MAX_BYTES,
+        ...(prevSameUrl === null
+          ? {}
+          : { conditional: { etag: prevSameUrl.etag, lastModified: prevSameUrl.lastModified } }),
+      });
+
+      if (fetched.kind === 'not_modified') {
+        if (prevSameUrl !== null) {
+          const verifiedAt = ctx.now.toISOString();
+          const sidecarKey = `${prevSameUrl.objectKey}.json`;
+          const existingSidecar = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
+          if (existingSidecar !== null) {
+            await ctx.bucket.putJson(
+              sidecarKey,
+              { ...existingSidecar, verified_at: verifiedAt },
+              ExportSidecarSchema,
+            );
+          }
+        }
+        return null;
+      }
+
+      if (fetched.kind === 'error') {
+        if (fetched.status === 404) continue;
+        throw new ResultsFetchError(SOURCE_ID, fetched.reason);
+      }
+      if (fetched.kind === 'disallowed') {
+        throw new ResultsFetchError(SOURCE_ID, fetched.reason);
+      }
+      if (fetched.kind === 'challenge') {
+        throw new ResultsFetchError(SOURCE_ID, 'challenge');
+      }
+
+      const csvBytes = await ctx.bucket.getBytes(fetched.cacheKey);
+      if (csvBytes === null) {
+        throw new ResultsFetchError(SOURCE_ID, 'not_cached');
+      }
+
+      const archiveBytes = packDeflateZip([
+        { name: `${feed.slug}/settings.json`, data: settingsPage.bytes },
+        { name: `${feed.slug}/AllOfficeResults.csv`, data: csvBytes },
+      ]);
+      const objectKey = exportKey(SOURCE, date, ctx.today, `${feed.slug}.zip`);
+      const fetchedAt = ctx.now.toISOString();
+      const written = await ctx.bucket.putBytes(objectKey, archiveBytes, 'application/zip');
+      await ctx.bucket.putJson(
+        `${objectKey}.json`,
+        {
+          url: feed.csvUrl,
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: fetched.etag,
+          last_modified: fetched.lastModified,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+      return {
+        date,
+        objectKey,
+        url: feed.csvUrl,
+        sha256: written.sha256,
+        etag: fetched.etag,
+        lastModified: fetched.lastModified,
+        fetchedAt,
+      };
+    }
+
+    return null;
   },
 
   async parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

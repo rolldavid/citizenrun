@@ -927,6 +927,47 @@ export function isMnAppointedMarchTownOfficer(
   return MN_APPOINTED_MARCH_TOWN_OFFICERS.has(`${jurisdictionKey}:${templateKey}`);
 }
 
+/**
+ * March-election Minnesota townships whose full 2027 filing notice names no treasurer contest.
+ * Without a notice or town page confirming the seat is on the March 9, 2027 ballot, the treasurer
+ * office remains on file while its March 2027 contest is left unknown rather than emitted by default.
+ */
+export const MN_UNCONFIRMED_MARCH_TREASURER_TOWNS: ReadonlySet<string> = new Set([
+  'census:106950', // Eckles township, Beltrami County
+  'census:167743', // Frohn township, Beltrami County
+  'census:167749', // Liberty township, Beltrami County
+  'census:167752', // Port Hope township, Beltrami County
+  'census:190561', // Albin township, Brown County
+  'census:167827', // Grace township, Chippewa County
+  'census:193566', // Mandt township, Chippewa County
+  'census:167831', // Sparta township, Chippewa County
+  'census:186089', // Cannon Falls township, Goodhue County
+  'census:167946', // Leon township, Goodhue County
+  'census:167949', // Warsaw township, Goodhue County
+  'census:107026', // Straight River township, Hubbard County
+  'census:168031', // Roseland township, Kandiyohi County
+  'census:128995', // Cascade township, Olmsted County
+  'census:168214', // Rochester township, Olmsted County
+  'census:168224', // Dead Lake township, Otter Tail County
+  'census:193590', // Oak Valley township, Otter Tail County
+  'census:190596', // Granite Rock township, Redwood County
+  'census:129066', // Ault township, St. Louis County
+  'census:168389', // Gnesen township, St. Louis County
+  'census:252970', // Goodwill township, St. Louis County
+  'census:168393', // Lakewood township, St. Louis County
+  'census:186121', // Normanna township, St. Louis County
+  'census:208565', // Solway township, St. Louis County
+]);
+
+/** True when a March township treasurer contest is omitted from the full filing notice and marked unknown. */
+export function isMnUnconfirmedMarchTreasurer(
+  jurisdictionKey: string | null | undefined,
+  templateKey: string | null | undefined,
+): boolean {
+  if (!jurisdictionKey || templateKey !== 'town-treasurer') return false;
+  return MN_UNCONFIRMED_MARCH_TREASURER_TOWNS.has(jurisdictionKey);
+}
+
 /** Proven six-year supervisor towns (Minn. Stat. 367.03, subd. 4a; 52 towns). */
 export const MN_SIX_YEAR_SUPERVISOR_TOWNS: ReadonlySet<string> = new Set(
   [...MN_NOVEMBER_TOWN_SCHEDULES.entries()]

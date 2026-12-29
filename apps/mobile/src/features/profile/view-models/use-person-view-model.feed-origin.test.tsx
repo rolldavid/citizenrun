@@ -77,11 +77,6 @@ function serve(routeSlug: string): void {
       path: '/v1/offices/county-treasurer-wren',
       reply: json(200, { partisan: true }),
     },
-    {
-      method: 'GET',
-      path: `/v1/people/${CAROL.id}/posts`,
-      reply: json(200, { items: [], nextCursor: null }),
-    },
   ]);
   configureTestApiClient();
 }
@@ -203,14 +198,7 @@ const CANDIDACY_ORIGIN: FeedOrigin = {
 };
 
 async function candidate(detail: PersonDetail, options: { fromFeed: boolean; signedIn: boolean }) {
-  installApiStub([
-    { method: 'GET', path: `/v1/people/${detail.slug}`, reply: json(200, detail) },
-    {
-      method: 'GET',
-      path: `/v1/people/${detail.id}/posts`,
-      reply: json(200, { items: [], nextCursor: null }),
-    },
-  ]);
+  installApiStub([{ method: 'GET', path: `/v1/people/${detail.slug}`, reply: json(200, detail) }]);
   configureTestApiClient();
   if (options.signedIn) writeMeToCache(queryClient.get(), fixtureMe());
   if (options.fromFeed) rememberFeedOrigin(CANDIDACY_ORIGIN, `/c/${detail.slug}`);

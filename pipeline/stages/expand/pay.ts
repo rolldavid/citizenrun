@@ -15,7 +15,13 @@ import type { RunContext } from '../../lib/runner.ts';
 import { riIssues, riRate } from '../../pay/rhode-island.ts';
 import { nhOffice } from '../../pay/new-hampshire-county.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
-import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
+import {
+  PA_EXECUTIVES,
+  PA_FIRST_CLASS_COMMISSIONERS_45000_KEY,
+  PA_FIRST_CLASS_COMMISSIONERS_URL,
+  paFirstClassCommissionersMaxCents,
+  pennsylvaniaSalary,
+} from '../../pay/pennsylvania-salary.ts';
 import {
   ARIZONA_JP_STATUTE,
   ARIZONA_PAY,
@@ -999,6 +1005,25 @@ export function officePay(input: OfficePayInput): OfficePay {
           },
         ];
       }
+      if (
+        row.key === PA_FIRST_CLASS_COMMISSIONERS_45000_KEY &&
+        row.pay_max.source_url === PA_FIRST_CLASS_COMMISSIONERS_URL
+      ) {
+        const capCents = paFirstClassCommissionersMaxCents(office.population);
+        if (capCents === null) return [];
+        const stated: StatedMax = {
+          amount_cents: capCents,
+          period: 'year',
+          annual_cap_cents: capCents,
+        };
+        return [
+          {
+            evidence: markEvidence(row.grounded.pay_max, stated, row.pay_max, now),
+            stated,
+            source: 'statute_file' as const,
+          },
+        ];
+      }
       const stated: StatedMax = {
         amount_cents: row.pay_max.amount_cents,
         period: row.pay_max.period,
@@ -1220,13 +1245,17 @@ export function officePay(input: OfficePayInput): OfficePay {
     const retirementMark = row.grounded['benefits.retirement'];
     const both = healthMark?.grounded === true && retirementMark?.grounded === true;
     const checkedAt = older(healthMark?.checked_at, retirementMark?.checked_at);
+    const combinedCitation =
+      health.citation === retirement.citation
+        ? health.citation
+        : `${health.citation}; ${retirement.citation}`;
     benefitItems.push({
       evidence: {
         kind: both ? 'statute' : 'template_default',
         value: stated,
         source_url: health.source_url,
         quote: health.quote,
-        rule_citation: health.citation,
+        rule_citation: combinedCitation,
         checked_at: checkedAt ?? now.toISOString(),
       },
       stated,
@@ -1261,7 +1290,18 @@ export function officePay(input: OfficePayInput): OfficePay {
     const benefits = resolveComposite('benefits', benefitItems, sortedBenefits, now);
     if (benefits !== null) {
       columns.benefits = sortedBenefits(benefits.stated);
-      meta['benefits'] = benefits.meta;
+      const [onlyBenefit] = benefits.members;
+      const citation =
+        benefits.members.length === 1 &&
+        onlyBenefit?.source === 'statute_file' &&
+        onlyBenefit.evidence.source_url === benefits.meta.source_url &&
+        onlyBenefit.evidence.quote === benefits.meta.quote
+          ? onlyBenefit.evidence.rule_citation
+          : null;
+      meta['benefits'] =
+        citation && benefits.meta.rule_citation === undefined
+          ? { ...benefits.meta, rule_citation: citation }
+          : benefits.meta;
       const row = conflictRow(office.source_key, 'benefits', benefits, benefitsText);
       if (row !== null) conflicts.push(row);
     }

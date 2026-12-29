@@ -101,6 +101,8 @@ export const notifications = {
     rowOpen: 'Filing for {{office}} closes {{date}}.',
     rowOpenAt: 'Filing for {{office}} closes {{date}} at {{time}}.',
     rowClosed: 'Filing for {{office}} closed {{date}}.',
+    rowUnsettled:
+      'The filing day for {{office}} is not settled. Ask the election office before you plan.',
   },
   deadlineChanged: {
     body: 'The filing details for {{office}} changed. Check your run plan.',

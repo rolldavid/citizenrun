@@ -398,7 +398,7 @@ describe('SpotlightCarousel', () => {
     expect(STATES.officeUnknown.pages[1]?.office).toMatchObject({
       ease: { score: null, phrase: null },
       impact: { score: null, phrase: null },
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       costLine: null,
       source: { confidence: 'low' },
     });
@@ -516,24 +516,24 @@ describe('SpotlightCarousel', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('names only what is known, and says that the closing day is unavailable', () => {
     const width = pageWidth(COMPACT);
     for (const theme of ['light', 'dark'] as const) {
-      // An office with nothing on record: its alt text, its canvas, both meters and its closing
-      // line all say so.
+      // An office with nothing on record but its vote: its name and its canvas say that, its meters
+      // and its closing line what is missing.
       const props = STATES.officeUnknown;
       const card = draw(props, { theme });
       swipeTo(1, width);
       const target = screen.getByTestId(`${props.testID}-page-1`);
-      expect(target.getAttribute('aria-label')).toContain(UNKNOWN);
-      expect(card.querySelector('[data-pager]')?.children[1]?.textContent).toContain(UNKNOWN);
+      expect(target.getAttribute('aria-label')).not.toContain(UNKNOWN);
+      expect(card.querySelector('[data-pager]')?.children[1]?.textContent).not.toContain(UNKNOWN);
       for (const meter of ['ease', 'impact'] as const) {
         expect(
           within(screen.getByTestId(`${props.testID}-${meter}`)).getByText(UNKNOWN),
         ).toBeTruthy();
       }
       const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
-        'Filing deadline not known yet. Confirm with your election office.',
+        'Filing closes: date unavailable.',
       );
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');

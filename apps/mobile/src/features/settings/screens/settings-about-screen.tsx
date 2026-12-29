@@ -129,7 +129,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
         const rows = data.links.flatMap(
           (link) => linkRow(link, t, methodLoaded ? method : null) ?? [],
         );
-        // Where the data comes from: the sources as they are given, then the caution.
+        // Where the data comes from: the sources as they are given.
         const sources: readonly ProseBlock[] =
           data.sources.length === 0
             ? []
@@ -149,11 +149,6 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                       source.name
                     );
                   }),
-                },
-                {
-                  kind: 'paragraph',
-                  // Two whole sentences, each with its full stop.
-                  text: [t('settings:about.check'), t('common:confirmBeforeFiling')].join(' '),
                 },
               ];
         return (

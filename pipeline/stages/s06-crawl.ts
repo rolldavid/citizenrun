@@ -3,6 +3,7 @@
 // calendar and statewide roster pages, the registered pages of the state's governing bodies
 // (D-1017 B1), the page index, the state's current text units and the incoming queue entries the
 // AI commands merge. It needs no AI key and never writes the queue.
+import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
@@ -25,7 +26,8 @@ import {
   renderedSchoolPage,
 } from '../crawlers/school-shell.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { indexRow, writePageIndex } from '../crawlers/page-index.ts';
+import { exceedsSkippedItemLimit } from '../crawl/change.ts';
+import { indexRow, nonStandardStatusOf, writePageIndex } from '../crawlers/page-index.ts';
 import { readBodyPage, readByCode } from '../crawlers/parsers/bodies/index.ts';
 import { HOST_PARSERS } from '../crawlers/parsers/index.ts';
 import type { HostParser } from '../crawlers/parsers/index.ts';
@@ -390,6 +392,9 @@ type Counts = {
   deferred: number;
   unreachable: number;
   scanned_too_long: number;
+  unreadable_pdfs: number;
+  non_standard_status: number;
+  skipped_items: number;
   window_empty: number;
   body_pages: number;
   body_code: number;
@@ -479,6 +484,9 @@ class CrawlRun {
       deferred: 0,
       unreachable: 0,
       scanned_too_long: 0,
+      unreadable_pdfs: 0,
+      non_standard_status: 0,
+      skipped_items: 0,
       window_empty: 0,
       body_pages: 0,
       body_code: 0,
@@ -509,6 +517,18 @@ class CrawlRun {
     reason: string,
     text: string | null,
   ) {
+    const nonStandardStatus = nonStandardStatusOf(page);
+    if (nonStandardStatus !== null) {
+      const itemHash = createHash('sha256').update(page.url, 'utf8').digest('hex').slice(0, 16);
+      this.counts.non_standard_status += 1;
+      this.counts.skipped_items += 1;
+      this.ctx.log.warn('crawl.item_skipped', {
+        state: this.state,
+        reason: 'non_standard_status',
+        status: nonStandardStatus,
+        item_hash: itemHash,
+      });
+    }
     this.rows.set(
       page.url,
       indexRow(
@@ -564,6 +584,15 @@ class CrawlRun {
     const text = await pageText(this.ctx.bucket, full);
     if (text.kind === 'skip') {
       if (text.reason === 'scanned_too_long') this.counts.scanned_too_long += 1;
+      if (text.reason === 'pdf_unreadable') {
+        this.counts.unreadable_pdfs += 1;
+        this.counts.skipped_items += 1;
+        this.ctx.log.warn('crawl.item_skipped', {
+          state: this.state,
+          reason: 'pdf_unreadable',
+          item_hash: page.rawSha256.slice(0, 16),
+        });
+      }
       this.setRow(page, kept.jurisdictionKey, false, text.reason, null);
       return;
     }
@@ -1318,9 +1347,11 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       await writeIncoming(ctx.bucket, state, ctx.runId, entries);
       await saveFailures(ctx, state, failures, run.bodyPages.keys(), refused);
       const unitsFile = await opts.out.writeRows(S06_CRAWL_FILES.units, unitRows);
+      const totalChecked = Math.max(run.counts.pages_fetched, run.counts.skipped_items);
+      const passed = !exceedsSkippedItemLimit(run.counts.skipped_items, totalChecked);
       return {
         files: [unitsFile],
-        checks: [{ name: CRAWL_CHECK, passed: true, detail: run.detail() }],
+        checks: [{ name: CRAWL_CHECK, passed, detail: run.detail() }],
         datasets: {},
       };
     },

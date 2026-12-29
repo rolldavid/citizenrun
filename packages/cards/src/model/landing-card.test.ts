@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
-import { layoutBigNumber } from '../regions/big-number.tsx';
+import { lowerTop } from '../regions/big-number.tsx';
 import { FACT_GAP } from '../regions/facts.tsx';
 import { layoutOfficeTop } from '../regions/office-top.tsx';
 import { officeWith, t } from '../regions/testing/support.ts';
@@ -34,7 +34,7 @@ describe('the canvas of the landing card', () => {
 
   it('the figure tile follows the drawing, a gap under it', () => {
     const model = modelOf('Sheriff');
-    const { capTop } = layoutBigNumber(model.big);
+    const capTop = lowerTop(model);
     const { art } = layoutOfficeTop(model.top, capTop);
     if (art === null) throw new Error('the card draws no drawing');
     expect(landingCardSteps(model)).toBe(MOST);
@@ -50,7 +50,7 @@ describe('the canvas of the landing card', () => {
       'Associate Justice of the Supreme Court of Appeals, Division Three, Position Four',
     ]) {
       const model = modelOf(title);
-      const { capTop } = layoutBigNumber(model.big);
+      const capTop = lowerTop(model);
       const { bottom } = layoutOfficeTop(model.top, capTop);
       const steps = landingCardSteps(model);
       expect(steps, title).toBeGreaterThanOrEqual(0);

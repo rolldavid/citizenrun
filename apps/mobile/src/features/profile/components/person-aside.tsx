@@ -5,11 +5,8 @@ import type { ViewStyle } from 'react-native';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
-import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
-import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { space } from '@/ui/tokens';
 
-import { PersonOffice } from './person-office';
 import { PersonPositionsGroup } from './person-positions';
 import { PersonSupportLinks } from './person-support';
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -29,17 +26,16 @@ export type PersonAsideProps = {
   column: boolean;
   /** Record or Funding is on the screen: the page does not offer the claim beside it. */
   besideMoney: boolean;
-  /** Filings is on the screen: it names the office itself, with its dates. */
-  besideFilings: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
-  /** What the footing of the office held binds its actions to. */
-  bind: FieldProofBind;
-  /** Opens the footing of the office held. */
-  onOpenProof: (proof: FieldProofProps) => void;
   t: TFunction;
   ctx: PresentCtx;
 };
+
+/** Whether there is anything to say of the viewer's issues. */
+function hasPositions({ person, positions }: PersonReadyData): boolean {
+  return positions !== null && positions.length > 0 && person.retiredAt === null;
+}
 
 /** Whether the page offers the viewer to claim it. */
 function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): boolean {
@@ -53,9 +49,7 @@ function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): 
  */
 export function hasPersonColumn(data: PersonReadyData, support: PersonSupport | null): boolean {
   return (
-    data.where !== null ||
-    support !== null ||
-    (data.positions !== null && data.person.retiredAt === null)
+    data.where !== null || (support !== null && support.links.length > 0) || hasPositions(data)
   );
 }
 
@@ -68,26 +62,22 @@ export function hasPersonAside(
 ): boolean {
   return column
     ? hasPersonColumn(data, support)
-    : support !== null ||
+    : (support !== null && support.links.length > 0) ||
         offersClaim(data, besideMoney) ||
-        (data.positions !== null && data.person.retiredAt === null);
+        hasPositions(data);
 }
 
 /**
- * What stands beside a person's tabs in a column, and under them elsewhere: in the column the office
- * as a row with the source of who holds it and, on every tab, the map of where it is; the campaign's
- * links with their source, "Claim this profile" as one quiet button, and where the person stands on
- * the viewer's issues. The filings name the office themselves, so beside them it is not said again.
+ * What stands beside a person's tabs in a column, and under them elsewhere: in the column the map of
+ * where the office is; the campaign's links, "Claim this profile" as one quiet button, and where the
+ * person stands on the viewer's issues.
  */
 export function PersonAside({
   data,
   support,
   column,
   besideMoney,
-  besideFilings,
   stale,
-  bind,
-  onOpenProof,
   t,
   ctx,
 }: PersonAsideProps): JSX.Element {
@@ -95,10 +85,6 @@ export function PersonAside({
   const claims = offersClaim(data, besideMoney);
   return (
     <View style={column ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
-      {/* Elsewhere the office stands above what the tab shows, and the map of it in the filings. */}
-      {column && !besideFilings ? (
-        <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
-      ) : null}
       {column ? <PersonWhere where={data.where} t={t} /> : null}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {claims && claim !== null ? (

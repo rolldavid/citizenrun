@@ -9,6 +9,7 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { DiscussForm } from '@/lib/discuss-slot';
 import { useRunPress } from '@/lib/run-request';
 import { useSharePress } from '@/lib/shares-open';
 import { elevationStyle } from '@/ui/elevation';
@@ -22,6 +23,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Button } from './button';
+import { useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { IconButton, Pulsing } from './icon-button';
 import { PageDots } from './page-dots';
@@ -52,6 +54,11 @@ export type ActionRowProps =
       /** Null: the control is not offered and is not drawn. */
       onToggleFollow: (() => void) | null;
       onToggleBookmark: (() => void) | null;
+      /**
+       * 'sticky' and 'stacked': the way into the office's conversation, beside Follow, drawn in the
+       * form asked for. Left out, or null, its place is not kept.
+       */
+      discuss?: ((form: DiscussForm) => ReactNode) | null;
       /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
       onShare?: (() => void) | 'held' | null;
       /** The item the row acts on: a done state stamps once for each press on it. */
@@ -395,7 +402,20 @@ function StickyFrame({ testID, children, sideRoom = 0 }: FrameProps): JSX.Elemen
   );
 }
 
-/** The three office actions in the layout asked for. It draws its props and holds no state of theirs. */
+/**
+ * Whether the bar's third action is its sign alone: on a small phone, on any phone with larger text,
+ * and beside a first button that says why nobody can run, which would break into two lines. Run and
+ * Follow keep their words.
+ */
+function useSignAlone(run: RunSlot): boolean {
+  const layout = useBreakpoint();
+  const larger = useLargerText();
+  return (
+    layout.breakpoint === 'compact' && (layout.isNarrow || larger || run.state === 'unavailable')
+  );
+}
+
+/** The office's actions in the layout asked for. It draws its props and holds no state of theirs. */
 function OfficeActions({
   layout = 'row',
   sideRoom = 0,
@@ -405,11 +425,13 @@ function OfficeActions({
   onRun,
   onToggleFollow,
   onToggleBookmark,
+  discuss = null,
   onShare = null,
   partTestIDs,
   testID,
 }: OfficeRowProps): JSX.Element {
   const { t } = useTranslation('common');
+  const signAlone = useSignAlone(run);
   const idOf = (part: 'run' | 'follow' | 'bookmark' | 'share'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
 
@@ -462,6 +484,11 @@ function OfficeActions({
           {/* Run takes the free width; Follow keeps its own. */}
           <View style={SLOT}>{runControl}</View>
           {follow === null ? null : <View style={SLOT_NATURAL}>{follow}</View>}
+          {discuss === null ? null : (
+            <View style={SLOT_NATURAL}>
+              {discuss({ look: signAlone ? 'icon' : 'button', size: 'lg', fullWidth: false })}
+            </View>
+          )}
           {bookmark}
         </StickyFrame>
       );
@@ -469,9 +496,12 @@ function OfficeActions({
       return (
         <View testID={testID} style={STACKED}>
           {runControl}
-          {follow === null && bookmark === null ? null : (
+          {follow === null && bookmark === null && discuss === null ? null : (
             <View style={STACKED_ROW}>
               {follow === null ? null : <View style={SLOT}>{follow}</View>}
+              {discuss === null ? null : (
+                <View style={SLOT}>{discuss({ look: 'button', size: 'md', fullWidth: true })}</View>
+              )}
               {bookmark}
             </View>
           )}

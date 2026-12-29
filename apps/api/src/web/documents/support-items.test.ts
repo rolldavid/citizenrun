@@ -76,7 +76,7 @@ describe('the money and record kinds of the /support form', () => {
     expect(lines[input]).toContain('aria-invalid="true"');
     expect(lines[input]).toContain('aria-describedby="itemUrl-error"');
     expect(lines[input + 1]).toBe(
-      '<p role="alert" id="itemUrl-error">Use the item&#39;s own link on this site, from &quot;Report a problem&quot; or the share menu.</p>',
+      '<p role="alert" id="itemUrl-error">Use the item&#39;s own link on this site. The share menu copies it.</p>',
     );
     expect(lines.filter((line) => line.includes('role="alert"'))).toHaveLength(1);
   });

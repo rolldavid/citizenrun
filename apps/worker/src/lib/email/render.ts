@@ -42,6 +42,8 @@ export type EmailTemplateData = {
     publicUrl: string;
     unsubscribeUrl: string;
     days: number;
+    /** Sources differ on the day: the email says so and names none. */
+    unsettled: boolean;
     named: {
       office: string;
       slug: string;

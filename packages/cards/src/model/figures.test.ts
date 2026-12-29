@@ -9,8 +9,7 @@ import {
 } from '../__fixtures__/office.fixtures.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { layoutBigNumber } from '../regions/big-number.tsx';
-import { FACT_COLUMNS, layoutFact } from '../regions/facts.tsx';
-import { officeWith, t } from '../regions/testing/support.ts';
+import { officeWith, t, bigOf } from '../regions/testing/support.ts';
 import {
   bigNumberPrefix,
   electoralVotesIn,
@@ -52,7 +51,7 @@ describe('a pay maximum', () => {
     expect(facts.map((fact) => fact.label)).toEqual(['Votes to win', 'Days to file']);
 
     // The word stands where the estimate word stands: before the figure, on its baseline.
-    const layout = layoutBigNumber(big);
+    const layout = layoutBigNumber(bigOf({ big }));
     const word = upToWord(t);
     expect(word).toBe('up to');
     expect(layout.about).toMatchObject({ text: 'up to' });
@@ -122,14 +121,9 @@ describe('a pay maximum', () => {
     expect(upToOf(maximumOnly({ payMaxCents: null }))).toBeNull();
     expect(upToOf(maximumOnly({ payMaxPeriod: null }))).toBeNull();
     const { big, facts } = officeFigures(maximumOnly({ payMaxCents: null }), t, FIXTURE_CTX);
-    // As before: the votes take the figure tile and the pay is a fact, as not known.
+    // The votes take the figure tile, and nothing says that the pay is missing.
     expect(big).toMatchObject({ value: '2,100', caption: 'votes to win' });
-    expect(facts[0]).toEqual({
-      kind: 'phrase',
-      phrase: 'not known yet',
-      label: 'Pay',
-      dateLine: null,
-    });
+    expect(facts.map((fact) => fact.label)).toEqual(['Days to file']);
   });
 });
 
@@ -171,8 +165,9 @@ describe('electoral votes', () => {
       aboutWord: null,
       caption: 'electoral votes win it',
     });
-    expect(facts.map((fact) => fact.label)).toEqual(['Pay', 'Days to file']);
-    expect(layoutBigNumber(big).caption.cut).toBe(false);
+    // Neither its pay nor its filing day is on file.
+    expect(facts).toEqual([]);
+    expect(layoutBigNumber(bigOf({ big })).caption.cut).toBe(false);
   });
 
   it('electoral votes stand in place of votes to win', () => {
@@ -192,11 +187,10 @@ describe('electoral votes', () => {
     expect(factLabelFits(words)).toBe(false);
     expect(factLabelFits('Votes to win')).toBe(true);
     expect(electoralVotesIn('fact', president, t)).toBeNull();
-    // So beside a known pay the tile keeps the votes to win, whole.
+    // So beside a known pay there is no tile of votes.
     const { big, facts } = officeFigures(president, t, FIXTURE_CTX);
     expect(big).toMatchObject({ value: '$400,000' });
-    expect(facts[0]).toMatchObject({ label: 'Votes to win' });
-    expect(layoutFact(facts[0], FACT_COLUMNS[0]).label.cut).toBe(false);
+    expect(facts.map((fact) => fact.label)).not.toContain('Votes to win');
   });
 
   it('a label within the budget that is too wide does not fit', () => {

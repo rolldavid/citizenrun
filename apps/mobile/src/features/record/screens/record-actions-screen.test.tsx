@@ -161,49 +161,19 @@ describe('RecordActionsScreenView', () => {
     });
     // An order's own document is a second link, named as the document.
     expect(screen.getByTestId('actions.row-3-link-1').textContent).toBe('Open the document');
-    // A page with no site name under it is its whole row, however its words wrap.
+    // Each page is a row of its own, however its words wrap.
     const alone = screen.getByTestId('actions.row-0-link-0');
     expect(alone.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe('44px');
-    // 18 high, and 44 to press inside its own row: over the site's name, which lets a press through. The
-    // small button under the row takes what it lacks on its other side.
-    const first = screen.getByTestId('actions.row-3-link-1');
-    const reach = first.firstElementChild as HTMLElement;
-    expect([reach.style.top, reach.style.bottom]).toEqual(['-3px', '-23px']);
-    const host = first.parentElement?.nextElementSibling as HTMLElement;
-    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
-    const under = screen.getByTestId('actions.row-0-report').firstElementChild as HTMLElement;
-    expect([under.style.top, under.style.bottom]).toEqual(['0px', '-8px']);
     // Every act is drawn alike: one type for a signature and a veto, and no mark on either.
     const [signed, vetoed] = rows.map((row) => words(row)[0]);
     expect(signed?.style.cssText).toBe(vetoed?.style.cssText);
     expect(screen.getByTestId('actions.list').querySelectorAll('svg, img, canvas')).toHaveLength(0);
-    // Each act offers a report on its own target, and that is the only control in the list.
-    items.items.forEach((_row, n) => {
-      expect(screen.getByTestId(`actions.row-${String(n)}-report`).textContent).toBe(
-        'Report a problem',
-      );
-    });
-    expect(within(screen.getByTestId('actions.list')).getAllByRole('button')).toHaveLength(
-      items.items.length,
-    );
+    // The list has nothing to press but its official pages.
+    expect(within(screen.getByTestId('actions.list')).queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryByTestId('actions.empty')).toBeNull();
   });
 
-  it('a report opens the sheet on the act it was pressed on', () => {
-    const vm = readyOf(fixtures.recordActionsReady);
-    const onOpen = vi.fn<RecordActionsReadyData['report']['onOpen']>();
-    draw(withData(vm, { report: { ...vm.data.report, onOpen } }));
-    fireEvent.click(screen.getByTestId('actions.row-1-report'));
-    const sent = vm.data.items.items[1];
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenCalledWith({
-      targetType: 'executive_action',
-      targetKey: sent?.key,
-      subject: sent?.title,
-    });
-  });
-
-  it('a held act is the notice alone, with no report control', () => {
+  it('a held act is not drawn, and the others keep their ids', () => {
     const vm = readyOf(fixtures.recordActionsReady);
     const [first, ...rest] = vm.data.items.items;
     if (first === undefined) {
@@ -215,11 +185,10 @@ describe('RecordActionsScreenView', () => {
       line: { template: 'record.under_review', values: {} },
     };
     draw(withData(vm, { items: { ...vm.data.items, items: [held, ...rest] } }));
-    const row = screen.getByTestId('actions.row-0');
-    expect(row.textContent).toBe('Under review');
-    expect(screen.getByTestId('actions.row-0-under-review')).toBeDefined();
-    expect(screen.queryByTestId('actions.row-0-report')).toBeNull();
-    expect(screen.getByTestId('actions.row-1-report')).toBeDefined();
+    expect(screen.queryByTestId('actions.row-0')).toBeNull();
+    expect(screen.getByTestId('actions.row-1')).toBeDefined();
+    expect(screen.getByTestId('actions.list').textContent).not.toMatch(/under review/i);
+    expect(screen.queryByTestId('actions.newer-lines')).toBeNull();
   });
 
   it('the list asks for more at its end, and offers another try when that fails', () => {
@@ -295,22 +264,5 @@ describe('RecordActionsScreenView', () => {
       'Vetoed ZZ 139, "An act concerning fixture program 139".',
     );
     expect(screen.getByTestId('actions.newer-lines').textContent).toBe(NEWER);
-  });
-
-  it('a held act is the notice in its place', () => {
-    const vm = readyOf(fixtures.recordActionsReady);
-    const [first, ...others] = vm.data.items.items;
-    if (first === undefined) {
-      throw new Error('the fixture holds an act');
-    }
-    const held = { ...first, line: { template: 'record.under_review' as const, values: {} } };
-    draw(withData(vm, { items: { ...vm.data.items, items: [held, ...others] } }));
-    const row = screen.getByTestId('actions.row-0');
-    expect(row.textContent).toBe('Under review');
-    expect(within(row).queryByRole('link')).toBeNull();
-    // The act after it keeps its place.
-    expect(words(screen.getByTestId('actions.row-1'))[0]?.textContent).toBe(
-      'Vetoed ZZ 139, "An act concerning fixture program 139".',
-    );
   });
 });

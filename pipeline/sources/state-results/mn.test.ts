@@ -269,8 +269,19 @@ describe('mn-sos-results source', () => {
       '2023-11-07',
       '2024-08-13',
       '2024-11-05',
+      '2025-02-11',
+      '2025-04-08',
+      '2025-04-15',
+      '2025-04-29',
+      '2025-05-13',
       '2025-08-12',
+      '2025-08-26',
+      '2025-09-16',
       '2025-11-04',
+      '2026-01-27',
+      '2026-02-10',
+      '2026-04-14',
+      '2026-05-12',
       '2026-08-11',
       '2026-11-03',
       '2027-02-09',
@@ -301,6 +312,34 @@ describe('mn-sos-results source', () => {
       'SDRace.txt',
       'BallotQuestions.txt',
     ]);
+    // 2025-05-13 Traverse County Commissioner District 3 special election is listed and fetched via cntyRaces.txt.
+    expect(mnElectionDatesUpTo('2026-12-28')).toContain('2025-05-13');
+    expect(mnElectionDatesUpTo('2026-12-28')).toContain('2025-04-08');
+    const traverseRow =
+      'MN;78;;0393;Special Election for County Commissioner District 3;03;9001;Avery Park;;;NP;1;1;80;80.00;100\n' +
+      'MN;78;;0393;Special Election for County Commissioner District 3;03;9901;WRITE-IN;;;WI;1;1;20;20.00;100\n';
+    const { ctx: specialCtx } = tableContext({
+      'https://electionresultsfiles.sos.mn.gov/20250513/cntyRaces.txt': new TextEncoder().encode(
+        traverseRow,
+      ),
+    });
+    const specialStored = await SOURCE.fetchDate(specialCtx, '2025-05-13', null);
+    expect(specialStored).not.toBeNull();
+    const specialBytes = specialStored
+      ? await specialCtx.bucket.getBytes(specialStored.objectKey)
+      : null;
+    expect(specialBytes).not.toBeNull();
+    const specialTallies =
+      specialStored && specialBytes ? await SOURCE.parseStored?.(specialStored, specialBytes) : [];
+    expect(specialTallies).toEqual([
+      expect.objectContaining({
+        contestName: 'Special Election for County Commissioner District 3',
+        jurisdictionText: 'Traverse County',
+        districtText: '03',
+        magnitude: 1,
+        writeInTotal: 20,
+      }),
+    ]);
     expect(mnExportFilesForDate('2028-02-08')).toEqual([
       'local.txt',
       'cntyRaces.txt',
@@ -326,7 +365,8 @@ describe('mn-sos-results source', () => {
     const stored = await SOURCE.fetchDate(ctx, '2025-08-12', null);
     expect(stored).not.toBeNull();
     expect(stored?.url).toBe('https://electionresultsfiles.sos.mn.gov/20250812/local.txt');
-    expect(fetcher.calls.length).toBe(8);
+    // 4 files + allracesbycounty fallback on 2027-02-09 (5) + 4 files + allracesbycounty fallback on 2025-08-12 (5).
+    expect(fetcher.calls.length).toBe(10);
     if (stored !== null) {
       const parsed = await SOURCE.parseStored?.(stored, new TextEncoder().encode(localRow));
       expect(parsed?.map((t) => [t.contestName, t.districtText, t.unitCode])).toEqual([

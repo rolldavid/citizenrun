@@ -931,8 +931,8 @@ government_types:
               from: '2029-01-01'
             - unit_key: census:168470 # Burleene (Option B, 2026-11-03)
               from: '2029-01-01'
-            - unit_key: census:208567 # Eagle's Nest (Option B, 2026-11-03)
-              from: '2029-01-01'
+            - unit_key: census:208567 # Eagle's Nest (Option B, 2026-11-03; hired clerk from 2027-01-01)
+              from: '2027-01-01'
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large

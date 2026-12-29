@@ -261,8 +261,6 @@ describe("a person's page fixtures", () => {
         'personLongName',
         'personLongText',
         'personTextScale',
-        'personPosts',
-        'personNoPosts',
         'personReportSheet',
         'personShareMenu',
         'personMessage',
@@ -314,21 +312,6 @@ describe("a person's page fixtures", () => {
     expect(person.origin).toBe('filing');
     expect(person.nameAsFiled).toBe('WYNN, CAROL');
     expect(personData(personFixtures.personOfficeholder).person.nameAsFiled).toBeNull();
-  });
-
-  it('the posts that tag the person', () => {
-    const posts = personData(personFixtures.personPosts).posts;
-    expect(posts?.items).toHaveLength(6);
-    for (const cell of posts?.items ?? []) {
-      expect(cell.post.media.length).toBeGreaterThan(0);
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-    }
-    expect(personData(personFixtures.personNoPosts).posts).toMatchObject({
-      items: [],
-      status: 'end',
-    });
-    // No post tags the person of the other states either.
-    expect(personData(personFixtures.personOfficeholder).posts?.items).toEqual([]);
   });
 
   it('the report sheet and the share menu', () => {

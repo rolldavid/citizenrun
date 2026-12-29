@@ -25,7 +25,7 @@ type StateName = keyof typeof STATES;
 
 const STATE_NAMES = ['ready', 'unknown', 'empty'] as const;
 const DRAWN = ['ready', 'unknown'] as const;
-const PARTS = ['reported', 'shown', 'reach'] as const;
+const PARTS = ['reported', 'reach'] as const;
 
 const ALL: Readonly<Record<StateName, CommitteeTotalsProps>> = STATES;
 
@@ -73,7 +73,7 @@ describe('CommitteeTotals', () => {
             inside.getByRole('heading', { level: 2, name: fixture.title }),
             name,
           ).toBeDefined();
-          // The three tables in their order, each under its caption in the label role.
+          // The two tables in their order, each under its caption in the label role.
           let last: Element | null = null;
           for (const part of PARTS) {
             const caption = inside.getByText(fixture[part].caption);
@@ -98,7 +98,7 @@ describe('CommitteeTotals', () => {
           expect(follows(inside.getByTestId(fixture.partTestIDs.reach), note), name).toBe(true);
           const tables = root.lastElementChild as HTMLElement;
           expect(tables.style.rowGap, name).toBe(`${String(space.x6)}px`);
-          expect(tables.children, name).toHaveLength(3);
+          expect(tables.children, name).toHaveLength(2);
         }
         // With no row in any table nothing is drawn, the head and the note included.
         cleanup();
@@ -127,12 +127,6 @@ describe('CommitteeTotals', () => {
     for (const part of PARTS) {
       expect(STATES.empty[part].rows, part).toHaveLength(0);
     }
-    // Every count on a row a person could read as people is five or more, or a plain zero.
-    for (const state of DRAWN) {
-      for (const row of STATES[state].shown.rows) {
-        expect(Number(row.cells.rows.text), state).toBeGreaterThanOrEqual(5);
-      }
-    }
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -153,7 +147,7 @@ describe('CommitteeTotals', () => {
         );
       }
       expect(fixture.reported.columns, state).toHaveLength(5);
-      expect(within(root).getAllByRole('table'), state).toHaveLength(2);
+      expect(within(root).getAllByRole('table'), state).toHaveLength(1);
       expect(within(root).getAllByRole('heading'), state).toHaveLength(1);
     }
   });
@@ -170,12 +164,11 @@ describe('CommitteeTotals', () => {
       ...STATES.ready,
       partTestIDs: {
         reported: 'committee.totals-reported',
-        shown: 'committee.totals-shown',
         reach: 'committee.reach',
       },
       testID: 'committee.totals',
     });
-    for (const id of ['committee.totals-reported', 'committee.totals-shown', 'committee.reach']) {
+    for (const id of ['committee.totals-reported', 'committee.reach']) {
       expect(id).toMatch(TEST_ID);
       expect(within(named).getAllByTestId(id)).toHaveLength(1);
     }
@@ -239,16 +232,19 @@ describe('CommitteeTotals', () => {
 
   it('about', () => {
     setViewport(...EXPANDED);
-    const { shown } = STATES.ready;
-    const [first, ...rest] = shown.rows;
+    const { reach } = STATES.ready;
+    const [first, ...rest] = reach.rows;
     const root = draw({
       ...STATES.ready,
-      shown: {
-        ...shown,
-        rows: [{ ...first, cells: { ...first.cells, rows: { text: '61', about: true } } }, ...rest],
+      reach: {
+        ...reach,
+        rows: [
+          { ...first, cells: { ...first.cells, house: { text: '61', about: true } } },
+          ...rest,
+        ],
       },
     });
-    const table = within(root).getByTestId(STATES.ready.partTestIDs.shown);
+    const table = within(root).getByTestId(STATES.ready.partTestIDs.reach);
     const estimate = within(table).getByText('about 61');
     expect(estimate.style.color).toBe(written(color.light.text));
     expect(within(table).queryByText('61')).toBeNull();
@@ -278,6 +274,6 @@ describe('CommitteeTotals', () => {
     const partial = draw({ ...STATES.ready, reach: STATES.empty.reach });
     expect(within(partial).queryByText(STATES.ready.reach.caption)).toBeNull();
     expect(within(partial).queryByText(STATES.ready.reach.note)).toBeNull();
-    expect(within(partial).getByTestId(STATES.ready.partTestIDs.shown)).toBeDefined();
+    expect(within(partial).getByTestId(STATES.ready.partTestIDs.reported)).toBeDefined();
   });
 });

@@ -45,10 +45,9 @@ import {
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-run: Run on a partisan office, the plan's deadlines following the chosen ballot line,
-// every dated step's source and caution, the public listing, the calendar file and the nudge that
-// follows Run once a visit, as seed user 05 in all four projects. The projects run one after
-// another on one database, so the journey leaves the user as it found them: not public, not
-// running.
+// the public listing, the calendar file and the nudge that follows Run once a visit, as seed user
+// 05 in all four projects. The projects run one after another on one database, so the journey
+// leaves the user as it found them: not public, not running.
 
 const { appbar, office, run, shell } = SELECTORS;
 
@@ -63,8 +62,9 @@ const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
 /** The step rows' flags change with the date, inside rows whose ids are not live. */
 const STEP_DEADLINES = `[data-testid="${run.stepDeadline}"]`;
-/** A source line's confidence, in its own words. */
-const CONFIDENCE = /(High|Medium|Low) confidence/;
+/** Words about the data and not about the run: none stands in a step. */
+const DATA_TALK =
+  /confidence|not known yet|checked (?:today|[A-Z][a-z]{2} \d)|report a (?:problem|mistake)|^source/i;
 const CALENDAR_LINE = /^DTSTART;VALUE=DATE:/m;
 
 const SeedFactsSchema = z.object({ partisanOffice: z.string().min(1) });
@@ -258,7 +258,7 @@ test.beforeEach(async ({ page }) => {
   await freezeClock(page);
 });
 
-test('the run journey: plan, deadlines, sources, public listing and calendar', async ({
+test('the run journey: plan, deadlines, public listing and calendar', async ({
   page,
 }, testInfo) => {
   const { partisanOffice } = seedFacts();
@@ -328,7 +328,7 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       await shot(page, 'run-plan', { mask: [STEP_DEADLINES] });
     }
 
-    // Step 3: every dated step's sheet shows its source, its confidence and the caution (D-356).
+    // Step 3: every dated step's sheet opens, with no talk about the data.
     {
       let dated = 0;
       for (const stepId of RUN_STEP_IDS) {
@@ -340,14 +340,8 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
         await row.click();
         const sheet = page.getByTestId(run.stepSheet);
         await expect(sheet, stepId).toBeVisible();
-        const source = sheet.getByTestId(run.stepSource);
-        if ((await source.count()) > 0) {
-          await expect(source, `${stepId}: its source and confidence`).toHaveText(CONFIDENCE);
-        } else {
-          // A date whose proof is missing says so in place of the source row.
-          await expect(sheet, `${stepId}: no source`).toContainText(t('run:steps.sourceNotKnown'));
-        }
-        await expect(sheet, `${stepId}: the caution`).toContainText(common.confirmBeforeFiling);
+        // The step says what to do and by when, and nothing of where that was read (D-1175).
+        await expect(sheet, stepId).not.toContainText(DATA_TALK);
         await page.keyboard.press('Escape');
         await expect(sheet, stepId).toBeHidden();
       }
@@ -376,7 +370,6 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       await expect(page).toHaveURL(new RegExp(`${officePath}$`));
       const declared = page.getByTestId(office.declaredRunners);
       await expect(declared).toContainText(SEED_USER.handle);
-      await expect(declared).toContainText(t('office:running.declared'));
       await declared.scrollIntoViewIfNeeded();
       await expectNoA11yViolationsAtRunners(page);
       await shot(page, 'run-public');

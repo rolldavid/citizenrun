@@ -4,7 +4,6 @@ import type {
   RecordTopic,
   RecordVoteRow,
 } from '@citizenrun/shared';
-import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { renderLine } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 import { cleanup } from '@testing-library/react';
@@ -104,13 +103,6 @@ function sentence(line: RenderedLine): string | null {
 }
 
 const LIMITS_TOPIC = sentence({ template: 'money.limits_topic', values: {} });
-const COUNTED_YES = t('record:ui.counted.yes');
-/**
- * The floor a "none" line states (`money.pointer_none`, whose `floorCents` 12c sends): the one sum a
- * topic line holds, and no contribution. It is taken out before the line is read for an amount.
- */
-const FLOOR = `${getI18n().services.formatter?.format(ROW_FLOOR_CENTS, 'money', 'en', {}) ?? ''} or more`;
-
 type Ready<T> = Extract<T, { status: 'ready' }> extends { data: infer D } ? D : never;
 type SectionData = Ready<NonNullable<RecordSectionModel>>;
 
@@ -361,18 +353,24 @@ describe('order is the server’s', () => {
         });
         expect(byId(`record.topic-${String(topics.length)}`), name).toBeNull();
       }
-      // A held item keeps its position; what it holds is not drawn.
       voteRows(fixture).forEach((row, n) => {
-        expectHolds(
-          `record.vote-${String(n)}`,
-          row.underReview ? null : row.measure.identifier,
-          name,
-        );
+        const id = `record.vote-${String(n)}`;
+        // A held item is not drawn, and the ids of the others keep their places.
+        if (row.option === null) {
+          expect(byId(id), `${name}: ${id} is held`).toBeNull();
+        } else {
+          expectHolds(id, row.measure.identifier, name);
+        }
       });
       const measure = measureData(fixture);
       if (measure !== null) {
         measure.labels.forEach((label, n) => {
-          expectHolds(`measure.label-${String(n)}`, label.topicName, name);
+          const id = `measure.topic-${String(n)}`;
+          if (label.underReview) {
+            expect(byId(id), `${name}: ${id} is held`).toBeNull();
+          } else {
+            expectHolds(id, label.topicName, name);
+          }
         });
         measure.rollCalls.forEach((roll, n) => {
           expectHolds(`measure.roll-call-${String(n)}`, roll.motion, name);
@@ -381,11 +379,12 @@ describe('order is the server’s', () => {
       const committee = committeeData(fixture);
       if (committee !== null) {
         committee.topics.forEach((topic, n) => {
-          expectHolds(
-            `committee.topic-${String(n)}`,
-            topic.underReview ? null : topic.topicName,
-            name,
-          );
+          const id = `committee.topic-${String(n)}`;
+          if (topic.underReview) {
+            expect(byId(id), `${name}: ${id} is held`).toBeNull();
+          } else {
+            expectHolds(id, topic.topicName, name);
+          }
         });
       }
     },
@@ -448,8 +447,6 @@ describe('step one shows no direction', () => {
       ).toEqual([]);
       expect(byId('record.summary'), name).toBeNull();
       expect(byId('record.composition'), name).toBeNull();
-      const counted = domTexts(document.body).filter((node) => node.data.trim() === COUNTED_YES);
-      expect(counted, name).toEqual([]);
     },
   );
 });
@@ -463,13 +460,6 @@ describe('topic line: all or nothing', () => {
         return;
       }
       count('topic line: all or nothing');
-      if (views.every((view) => view.topic.moneyLine.status === 'not_live')) {
-        const lines = byTestIdPattern(document, /money-line/u).map(
-          (element) => element.dataset.testid,
-        );
-        expect(lines, name).toEqual([]);
-        return;
-      }
       for (const view of views) {
         const root = view.block === null ? byId('record.issue-screen') : byId(view.block);
         if (root === null) {
@@ -477,7 +467,8 @@ describe('topic line: all or nothing', () => {
           continue;
         }
         const line = byId(view.moneyLine);
-        if (view.topic.moneyLine.status === 'not_live') {
+        // Only a line that names committees is drawn: the others would say what was not found.
+        if (view.topic.moneyLine.status !== 'names') {
           expect(line, `${name}: ${view.moneyLine}`).toBeNull();
           continue;
         }
@@ -490,7 +481,7 @@ describe('topic line: all or nothing', () => {
           continue;
         }
         // Nothing of the topic follows the line but its footer and its own controls.
-        const own = `[data-testid="${view.moneyLine}-list"], [data-testid="${view.moneyLine}-report"]`;
+        const own = `[data-testid="${view.moneyLine}-list"]`;
         const after = domTexts(root).filter(
           (node) =>
             follows(line, node) &&
@@ -517,7 +508,7 @@ describe('topic line carries no amount', () => {
     (_fixture, name) => {
       for (const element of byTestIdPattern(document, /money-line/u)) {
         count('topic line carries no amount');
-        const text = element.textContent.replaceAll(FLOOR, '');
+        const text = element.textContent;
         const id = element.dataset.testid ?? '';
         expect(text, `${name}: ${id} names no amount`).not.toMatch(/\$\s?\d/u);
         expect(text, `${name}: ${id} counts no contributions`).not.toMatch(

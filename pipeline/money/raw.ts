@@ -5,7 +5,7 @@
 import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import {
-  INDIVIDUAL_LIMIT_CENTS_BY_CYCLE,
+  individualSmallGroupLimitCents,
   isSmallGroup,
   moneyRowKey,
 } from '@citizenrun/shared/funding';
@@ -195,7 +195,7 @@ export function writesOneRowPerContribution(
   earmarkAmountsCents: readonly number[],
   cycle: number,
 ): boolean | null {
-  const limit = INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[cycle];
+  const limit = individualSmallGroupLimitCents(cycle);
   if (limit === undefined) {
     return null;
   }

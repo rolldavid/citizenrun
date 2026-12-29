@@ -1,0 +1,10 @@
+{
+  "url": "https://enr.indianavoters.in.gov/archive/2022General/download/AllOfficeResults.csv",
+  "fetchedAt": "2026-12-27T13:15:00.000Z",
+  "sha256": "3c14a522b753857795c64403b9f79f33b78f3394706ac5e8bad392915b8a5294",
+  "contentType": "text/csv",
+  "originalSha256": "3edb9c7dc674255227b4ea4e37c82584dfecfcce6a681cac6982760a5bf6189a",
+  "transformations": [
+    "Selected representative 2022 county coroner, 6-year circuit judges, Marion small claims, and same-name township contests from official CSV."
+  ]
+}

@@ -605,3 +605,165 @@ export function comparePageTextNames(oldText: string | null, newText: string): P
     newVacancyMentions,
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Vanished-name rule on live board pages
+
+/** Minimum distinct ISO days of good reads omitting a sitting name before marking it unconfirmed. */
+export const VANISHED_NAME_MIN_DAYS = 2;
+
+/** Minimum share of known sitting board names that must remain on the page to rule out a layout fault. */
+export const VANISHED_NAME_MIN_BOARD_SHARE = 0.5;
+
+/** Ordered follow-up channels checked when a sitting name vanishes from its live board page. */
+export const VANISHED_NAME_FOLLOW_UP_CHANNELS = [
+  'minutes',
+  'vacancy_notices',
+  'county_list',
+] as const;
+export type VanishedNameFollowUpChannel = (typeof VANISHED_NAME_FOLLOW_UP_CHANNELS)[number];
+
+export type SittingBoardMember = {
+  readonly personKey: string;
+  readonly name: string;
+  readonly lastSeenOn: string;
+  readonly termEnd?: string | null;
+};
+
+export type BoardPageRead = {
+  /** UTC ISO day (`YYYY-MM-DD`) of the read. */
+  readonly day: string;
+  /** True only for a clean HTTP 200 read with extracted page text. */
+  readonly ok: boolean;
+  readonly pageText: string;
+};
+
+export type VanishedNameQuestion = {
+  readonly officeKey: string;
+  readonly personKey: string;
+  readonly normalizedName: string;
+  readonly status: 'unconfirmed';
+  /** Day of the second distinct good read that omitted the sitting name while the rest stayed. */
+  readonly unconfirmedSince: string;
+  /** Last day the sitting member was seen on an official source (kept visible). */
+  readonly lastSeenOn: string;
+  /** Distinct ISO days of qualifying good reads omitting the sitting name. */
+  readonly omittedDays: readonly string[];
+  /** Share of known sitting members still present on the latest qualifying read (0..1). */
+  readonly remainingKnownRatio: number;
+  readonly followUpChannels: readonly VanishedNameFollowUpChannel[];
+};
+
+export type VanishedBoardEvaluation = {
+  readonly officeKey: string;
+  /** Every sitting member remains visible; vanishing from a page never drops a holder alone. */
+  readonly keptHolders: readonly SittingBoardMember[];
+  /** Open unconfirmed questions requiring follow-up via minutes, vacancy notices, and county lists. */
+  readonly openQuestions: readonly VanishedNameQuestion[];
+  /** Count of good reads rejected as layout faults (fewer than half of known names remained). */
+  readonly layoutFaultReads: number;
+};
+
+/**
+ * Evaluates a board page's chronological reads against known sitting members:
+ * - A read must be a good read (`ok === true`) and still hold at least half (`>= 50%`) of the
+ *   known sitting names; a page that turns empty or drops more than half of the board is treated
+ *   as a layout/reader fault and creates no open questions.
+ * - When a sitting member is omitted on at least two good reads on two distinct days while at
+ *   least half of the board remains present (and has not reappeared on a later qualifying read),
+ *   returns an open `unconfirmed` question since that second distinct day with `lastSeenOn`
+ *   preserved and follow-up channels (`minutes`, `vacancy_notices`, `county_list`).
+ * - Never drops a sitting holder from `keptHolders`; the name stays visible with its last-seen
+ *   date until a source names a replacement, states vacant, or the term ends.
+ */
+export function evaluateVanishedBoardNames(input: {
+  readonly officeKey: string;
+  readonly sittingHolders: readonly SittingBoardMember[];
+  readonly reads: readonly BoardPageRead[];
+  readonly minDistinctDays?: number;
+  readonly minRemainingBoardShare?: number;
+}): VanishedBoardEvaluation {
+  const minDays = Math.max(1, Math.floor(input.minDistinctDays ?? VANISHED_NAME_MIN_DAYS));
+  const minShare = input.minRemainingBoardShare ?? VANISHED_NAME_MIN_BOARD_SHARE;
+
+  const indexed = input.sittingHolders
+    .map((member) => {
+      const normalized = extractRosterNames(member.name)[0] ?? normalizeCandidateName(member.name);
+      return normalized === null ? null : { member, normalized };
+    })
+    .filter((entry): entry is { member: SittingBoardMember; normalized: string } => entry !== null);
+
+  if (indexed.length === 0) {
+    return {
+      officeKey: input.officeKey,
+      keptHolders: [...input.sittingHolders],
+      openQuestions: [],
+      layoutFaultReads: 0,
+    };
+  }
+
+  const orderedGoodReads = [...input.reads]
+    .filter((read) => read.ok)
+    .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+
+  const omittedDaysByPerson = new Map<string, Set<string>>();
+  const lastRatioByPerson = new Map<string, number>();
+  let layoutFaultReads = 0;
+
+  for (const read of orderedGoodReads) {
+    const pageNames = new Set(extractRosterNames(read.pageText));
+    let presentCount = 0;
+    for (const entry of indexed) {
+      if (pageNames.has(entry.normalized)) presentCount += 1;
+    }
+    const remainingRatio = presentCount / indexed.length;
+    if (presentCount === 0 || remainingRatio < minShare) {
+      layoutFaultReads += 1;
+      continue;
+    }
+    for (const entry of indexed) {
+      if (pageNames.has(entry.normalized)) {
+        // Member reappeared on a later qualifying read: clear prior omission streak.
+        omittedDaysByPerson.delete(entry.member.personKey);
+        lastRatioByPerson.delete(entry.member.personKey);
+      } else {
+        const days = omittedDaysByPerson.get(entry.member.personKey) ?? new Set<string>();
+        days.add(read.day);
+        omittedDaysByPerson.set(entry.member.personKey, days);
+        lastRatioByPerson.set(entry.member.personKey, Math.round(remainingRatio * 10_000) / 10_000);
+      }
+    }
+  }
+
+  const openQuestions: VanishedNameQuestion[] = [];
+  for (const entry of indexed) {
+    const daysSet = omittedDaysByPerson.get(entry.member.personKey);
+    if (daysSet === undefined || daysSet.size < minDays) continue;
+    const omittedDays = [...daysSet].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const unconfirmedSince = omittedDays[minDays - 1] ?? omittedDays[0] ?? entry.member.lastSeenOn;
+    openQuestions.push({
+      officeKey: input.officeKey,
+      personKey: entry.member.personKey,
+      normalizedName: entry.normalized,
+      status: 'unconfirmed',
+      unconfirmedSince,
+      lastSeenOn: entry.member.lastSeenOn,
+      omittedDays,
+      remainingKnownRatio: lastRatioByPerson.get(entry.member.personKey) ?? minShare,
+      followUpChannels: VANISHED_NAME_FOLLOW_UP_CHANNELS,
+    });
+  }
+
+  openQuestions.sort(
+    (a, b) =>
+      a.unconfirmedSince.localeCompare(b.unconfirmedSince) ||
+      a.personKey.localeCompare(b.personKey),
+  );
+
+  return {
+    officeKey: input.officeKey,
+    keptHolders: [...input.sittingHolders],
+    openQuestions,
+    layoutFaultReads,
+  };
+}

@@ -447,7 +447,7 @@ describe('OnboardingIssuesScreenView', () => {
       stale: true,
       data: { ...fixtures.issuesFive.data, onContinue },
     });
-    expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(within(root).getByText('No connection.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs a connection' })).toBe(continueButton());
     expect(isDisabled(continueButton())).toBe(true);
     fireEvent.click(continueButton());

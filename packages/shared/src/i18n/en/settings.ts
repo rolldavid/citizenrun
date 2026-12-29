@@ -215,7 +215,6 @@ export const settings = {
     notGovernment:
       'This app is not affiliated with and does not represent any government or political entity.',
     sourcesTitle: 'Where the data comes from',
-    check: 'Every figure links to its source.',
     legalTitle: 'Policies and help',
     links: {
       childSafety: 'Child safety',

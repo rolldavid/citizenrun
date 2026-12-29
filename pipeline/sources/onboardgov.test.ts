@@ -256,6 +256,13 @@ describe('OnBoardGOV URLs, selection classification, and tenant registry', () =>
     const tenants = await loadOnBoardGovTenants();
     expect(tenants).toHaveLength(118);
     expect(tenants.every((t) => t.host.includes('.') && t.memberRows > 0)).toBe(true);
+    const keyed = tenants.filter((t) => t.unitKey !== undefined);
+    expect(keyed.length).toBeGreaterThanOrEqual(14);
+    expect(keyed.every((t) => /^census:\d{6}$/u.test(t.unitKey ?? ''))).toBe(true);
+    expect(tenants.find((t) => t.host === 'onboard.waterfordct.org')?.unitKey).toBe(
+      'census:183953',
+    );
+    expect(tenants.find((t) => t.host === 'onboard.suffieldct.gov')?.unitKey).toBe('census:101718');
   });
 
   it('distinguishes explicit Elected marks from appointing authorities including Board of Selectmen', () => {
@@ -300,7 +307,7 @@ describe('OnBoardGOV board HTML parser', () => {
       ]),
     ).toEqual([
       [
-        null,
+        'City Council Member',
         'City Council',
         'Maya Sterling',
         'President',
@@ -310,7 +317,7 @@ describe('OnBoardGOV board HTML parser', () => {
         'elected',
       ],
       [
-        null,
+        'City Council Member',
         'City Council',
         'Gideon Park',
         null,
@@ -453,6 +460,70 @@ describe('OnBoardGOV board HTML parser', () => {
     expect(parsed.droppedContact).toBe(0);
     expect(parsed.rows.map((r) => [r.holder?.full, r.seat])).toEqual([['Hannah Brooks', 'Seat 1']]);
     expectNoContactLeak(parsed.rows);
+  });
+
+  it('sets board member office titles, distinguishes selectmen from first selectman, routes CT school boards to school districts, and drops alternate boards', () => {
+    const ctTown = { state: 'CT', name: 'Waterford', kind: 'township' as const, county: null };
+    const selectmenHtml = `<!doctype html><html><body>
+      <h1>Board of Selectmen</h1>
+      <table>
+        <thead><tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr></thead>
+        <tbody>
+          <tr><td>Avery Stone</td><td>First Selectman</td><td>Elected</td><td>First Selectman</td><td>Active</td><td>11/18/2025 - 11/16/2027</td></tr>
+          <tr><td>Morgan Ellis</td><td>Selectman</td><td>Elected</td><td>Selectman</td><td>Active</td><td>11/18/2025 - 11/16/2027</td></tr>
+          <tr><td>Jordan Reid</td><td>Member</td><td>Elected</td><td>Seat 3</td><td>Active</td><td>11/18/2025 - 11/16/2027</td></tr>
+        </tbody>
+      </table>
+    </body></html>`;
+    const selectmen = parseOnBoardGovBoardHtml(selectmenHtml, {
+      sourceUrl: 'https://waterfordct.portal.civicclerk.com/board/10',
+      readOn: '2026-12-29',
+      unit: ctTown,
+    });
+    expect(selectmen.rows.map((r) => [r.officeTitle, r.bodyName, r.holder?.full])).toEqual([
+      ['First Selectman', null, 'Avery Stone'],
+      ['Selectman', 'Board of Selectmen', 'Morgan Ellis'],
+      ['Selectman', 'Board of Selectmen', 'Jordan Reid'],
+    ]);
+
+    const boeHtml = `<!doctype html><html><body>
+      <h1>Board of Education</h1>
+      <table>
+        <thead><tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr></thead>
+        <tbody>
+          <tr><td>Casey Brooks</td><td>Chair</td><td>Elected</td><td>Seat 1</td><td>Active</td><td>11/18/2025 - 11/16/2029</td></tr>
+        </tbody>
+      </table>
+    </body></html>`;
+    const boe = parseOnBoardGovBoardHtml(boeHtml, {
+      sourceUrl: 'https://waterfordct.portal.civicclerk.com/board/11',
+      readOn: '2026-12-29',
+      unit: ctTown,
+    });
+    expect(boe.rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.bodyName])).toEqual([
+      [
+        'Waterford School District',
+        'school_district',
+        'Board of Education Member',
+        'Board of Education',
+      ],
+    ]);
+
+    const altHtml = `<!doctype html><html><body>
+      <h1>Zoning Board of Appeals Alternates</h1>
+      <table>
+        <thead><tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr></thead>
+        <tbody>
+          <tr><td>Taylor Vance</td><td>Alternate</td><td>Elected</td><td>Alternate 1</td><td>Active</td><td>11/18/2025 - 11/16/2029</td></tr>
+        </tbody>
+      </table>
+    </body></html>`;
+    const alt = parseOnBoardGovBoardHtml(altHtml, {
+      sourceUrl: 'https://waterfordct.portal.civicclerk.com/board/12',
+      readOn: '2026-12-29',
+      unit: ctTown,
+    });
+    expect(alt.rows).toEqual([]);
   });
 });
 

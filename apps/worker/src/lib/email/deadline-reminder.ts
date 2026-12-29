@@ -24,6 +24,15 @@ function namedSubject(named: Named, days: number, t: NotificationsT): string {
     : t('notifications:emailDeadlineReminder.subject', { office, count: days, ...PLAIN_TEXT });
 }
 
+function unsettledSubject(named: Named | null, t: NotificationsT): string {
+  return named === null
+    ? t('notifications:emailDeadlineReminder.subjectUnsettledGeneric', PLAIN_TEXT)
+    : t('notifications:emailDeadlineReminder.subjectUnsettled', {
+        office: named.office,
+        ...PLAIN_TEXT,
+      });
+}
+
 // The date, and the closing time only when it is sourced (LR-2).
 function namedParagraphs(named: Named, locale: string, t: NotificationsT): string[] {
   return [
@@ -43,20 +52,22 @@ function namedParagraphs(named: Named, locale: string, t: NotificationsT): strin
 /**
  * The opt-in filing-deadline reminder: the office, the date, and the closing time or that it
  * is not known, with a button to the run plan. The generic form for a private declaration names no
- * office, slug or date and links to the profile. The footer carries the address, why, the
- * unsubscribe link and the settings link.
+ * office, slug or date and links to the profile. Where sources differ on the day, that it is not
+ * settled, and no day. The footer carries the address, why, the unsubscribe link and the settings link.
  */
 export function deadlineReminderParts(data: Data, t: NotificationsT): EmailParts {
-  const { named } = data;
-  const subject =
-    named === null
+  const { named, unsettled } = data;
+  const subject = unsettled
+    ? unsettledSubject(named, t)
+    : named === null
       ? t('notifications:emailDeadlineReminder.subjectGeneric', {
           count: data.days,
           ...PLAIN_TEXT,
         })
       : namedSubject(named, data.days, t);
-  const paragraphs =
-    named === null
+  const paragraphs = unsettled
+    ? [t('notifications:emailDeadlineReminder.unsettledBody', PLAIN_TEXT)]
+    : named === null
       ? [t('notifications:emailDeadlineReminder.genericBody', PLAIN_TEXT)]
       : namedParagraphs(named, data.locale, t);
   const target =

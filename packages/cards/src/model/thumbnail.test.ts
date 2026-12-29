@@ -526,7 +526,7 @@ describe('buildOfficeThumb', () => {
     for (const data of cases) {
       const { figure } = thumbOf(data);
       const { big } = buildRunAgainstModel(data, t, ctx, NO_PHOTO_OPTIONS);
-      if (figure === null || big.kind !== 'figure') {
+      if (figure === null || big?.kind !== 'figure') {
         throw new Error('Both canvases have a figure.');
       }
       expect(figure.before, data.office.id).toBe(big.aboutWord);

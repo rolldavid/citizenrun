@@ -97,7 +97,7 @@ describe('useCalendarFlow', () => {
       closesTime: null,
       timezone: null,
       sourceUrl: null,
-      report: { key, name: 'Fixture report', disputed: false },
+      report: { key, name: 'Fixture report' },
     });
     const { result } = renderFlow([due('zz_a-2027', '2027-01-20'), due('zz_b-2027', '2027-04-20')]);
     act(() => {

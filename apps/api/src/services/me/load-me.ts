@@ -256,6 +256,7 @@ export async function loadMe(
       db,
       userId,
       flagsOf(deps),
+      now,
       noticeReaderOf(deps, input.client),
     ),
     calendarFeedEnabled: user.calendarFeedEnabled,
