@@ -1,4 +1,5 @@
-import type { ConversationLookup, ConversationView, UserSummary } from '@citizenrun/shared';
+import type { ConversationLookup, UserSummary } from '@citizenrun/shared';
+import type { ConversationView } from '@citizenrun/shared/api';
 import { describe, expect, it } from 'vitest';
 
 import { fixtureFeedPerson } from '@/lib/optimistic-feed.fixtures';

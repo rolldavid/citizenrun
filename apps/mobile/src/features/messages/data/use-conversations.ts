@@ -1,10 +1,10 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ConversationView, ListConversationsResponse } from '@citizenrun/shared';
 import {
   getConversation,
   listConversations,
   useListConversationsInfinite,
 } from '@citizenrun/shared/api';
+import type { ConversationView, ConversationViewPage } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -14,8 +14,8 @@ import { isLimited, noteLimit, pagesFn } from '@/lib/realtime/page-reads-loader'
 
 export type ConversationBox = 'inbox' | 'requests';
 
-/** One page of E-MSG-01, typed as the shared schema's page. */
-export type ConversationPage = ListConversationsResponse;
+/** One page of E-MSG-01, typed as the generated client's page. */
+export type ConversationPage = ConversationViewPage;
 
 /** undefined, never null, at the end: TanStack reads only undefined as "no next page". */
 function nextCursorOf(page: ConversationPage): string | undefined {
@@ -66,7 +66,7 @@ export function useConversations(
   const client = useQueryClient();
   const queryFn = useMemo(() => conversationPageFn(client, box), [client, box]);
   const allowed = (): boolean => !isLimited(client);
-  return useListConversationsInfinite<InfiniteData<ConversationPage, string | undefined>>(
+  return useListConversationsInfinite(
     { box },
     {
       query: {
