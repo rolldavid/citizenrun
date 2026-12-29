@@ -7,6 +7,7 @@ import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { sqlStateOf } from '../../lib/sql-state.ts';
 import { RoomBusyError, roomGateOf } from './gate.ts';
+import type { RoomLane } from './gate.ts';
 
 // A request's own way to a room: in its turn, and with a short wait for the room's row.
 
@@ -32,16 +33,26 @@ export function isRoomBusy(error: unknown): boolean {
   );
 }
 
-/**
- * Runs everything a request asks of one room, its reads too, when it is this one's turn: one connection
- * for a room and a few for all rooms. A busy room is a 503 with a wait. Never inside another turn.
- */
-export async function atRoom<T>(deps: Deps, line: string, work: () => Promise<T>): Promise<T> {
+/** A busy room is a 503 with a wait of its own for each who is refused. */
+export async function refuseWhenBusy<T>(work: () => Promise<T>): Promise<T> {
   try {
-    return await roomGateOf(deps.db).run(line, work);
+    return await work();
   } catch (error) {
     throw isRoomBusy(error) ? busyAnswer() : error;
   }
+}
+
+/**
+ * Runs what a request asks of one room when it is this one's turn in its lane: one connection for a
+ * line and a few for all rooms. Never inside another turn.
+ */
+export function atRoom<T>(
+  deps: Deps,
+  lane: RoomLane,
+  line: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  return refuseWhenBusy(() => roomGateOf(deps.db).run(lane, line, work));
 }
 
 /** Runs `work` in one transaction that waits at most `lockMs` for a row. */

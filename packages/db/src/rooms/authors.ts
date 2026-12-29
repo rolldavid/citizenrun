@@ -34,5 +34,5 @@ export async function resetRoom(tx: Tx, roomId: string): Promise<void> {
     sql`update rooms set revision = revision + 1, reset_revision = revision + 1
         where id = ${roomId}::uuid`,
   );
-  await emitRoomChange(tx, roomId, true);
+  await emitRoomChange(tx, roomId, { reset: true });
 }

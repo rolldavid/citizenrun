@@ -1,8 +1,7 @@
 import { readMemberStanding, readRoomAtDoor, readWriteFacts } from '@citizenrun/db';
-import type { DiscussionRecord, WriteFacts } from '@citizenrun/db';
+import type { Db, DiscussionRecord, RoomAtDoor, Tx, WriteFacts } from '@citizenrun/db';
 import { ApiError, isNewAccount } from '@citizenrun/shared';
 import type { SendState } from '@citizenrun/shared';
-import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { attachmentKindsNow } from './attachments.ts';
 import { roomIdOf } from './doors.ts';
@@ -18,7 +17,28 @@ export type RoomStanding = {
   movedTo: DiscussionRecord | null;
 };
 
-export type OpenedRoom = { id: string; facts: WriteFacts; standing: RoomStanding };
+export type OpenedRoom = {
+  id: string;
+  door: RoomAtDoor;
+  facts: WriteFacts;
+  standing: RoomStanding;
+};
+
+/** Where the room stands for this member now; 404 when its page is gone. */
+export async function readStanding(
+  db: Db | Tx,
+  door: RoomAtDoor,
+  now: Date,
+): Promise<RoomStanding> {
+  if (door.kind === 'group') {
+    return { record: null, movedTo: null };
+  }
+  const found = await readMemberStanding(db, door, now);
+  if (found === null || found.record.standing === 'gone') {
+    throw new ApiError('not_found');
+  }
+  return { record: found.record, movedTo: found.frozen ? found.own : null };
+}
 
 /** The room for its active member; 404 for anybody else. */
 export async function openAsMember(
@@ -27,32 +47,24 @@ export async function openAsMember(
 ): Promise<OpenedRoom> {
   const { viewerId, now } = input;
   const id = roomIdOf(input.id);
-  const room = await readRoomAtDoor(deps.db, id, viewerId);
-  if (room === null || room.state === 'hidden' || room.member?.status !== 'active') {
+  const door = await readRoomAtDoor(deps.db, id, viewerId);
+  if (door === null || door.state === 'hidden' || door.member?.status !== 'active') {
     throw new ApiError('not_found');
   }
-  let standing: RoomStanding = { record: null, movedTo: null };
-  if (room.kind === 'discussion') {
-    const found = await readMemberStanding(deps.db, room, now);
-    if (found === null || found.record.standing === 'gone') {
-      throw new ApiError('not_found');
-    }
-    standing = { record: found.record, movedTo: found.frozen ? found.own : null };
-  }
+  const standing = await readStanding(deps.db, door, now);
   const facts = await readWriteFacts(deps.db, { roomId: id, userId: viewerId, now });
   if (facts === null) {
     throw new ApiError('not_found');
   }
-  return { id, facts, standing };
+  return { id, door, facts, standing };
 }
 
 type Refusal = Extract<SendState, { can: false }>;
 
 /** Why nothing can be written, or null. The switch is asked last, so a closed room says it is closed. */
 export function refusalOf(
-  facts: Pick<WriteFacts, 'state' | 'restricted' | 'accountActive'>,
+  facts: Pick<WriteFacts, 'state' | 'restricted' | 'accountActive' | 'sendsOpen'>,
   standing: RoomStanding,
-  sendsOpen: boolean,
 ): Refusal | null {
   const cannot = (reason: Refusal['reason'], until: Date | null = null): Refusal => ({
     can: false,
@@ -74,7 +86,7 @@ export function refusalOf(
   if (!facts.accountActive) {
     return cannot('restricted');
   }
-  return sendsOpen ? null : cannot('paused');
+  return facts.sendsOpen ? null : cannot('paused');
 }
 
 /** When the pause between two messages is over; null when there is none now. */
@@ -97,7 +109,7 @@ export async function sendStateOf(
   now: Date,
 ): Promise<SendState> {
   const { facts, standing } = opened;
-  const refusal = refusalOf(facts, standing, await flagsOf(deps).isOn('room_sends_open'));
+  const refusal = refusalOf(facts, standing);
   if (refusal !== null) {
     return refusal;
   }

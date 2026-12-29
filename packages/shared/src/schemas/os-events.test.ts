@@ -54,6 +54,7 @@ describe('OsEvent', () => {
       { u: U, t: 'unread' },
       { u: U, t: 'session_ended', s: S },
       { t: 'room', r: C, v: Number.MAX_SAFE_INTEGER, g: 1, z: 1 },
+      { u: U, t: 'room_reply', r: C, v: Number.MAX_SAFE_INTEGER },
       { u: U, t: 'room_out', r: C },
       { t: 'room_shut', r: C },
       { u: U, t: 'rooms_reset' },

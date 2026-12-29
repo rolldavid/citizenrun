@@ -111,7 +111,7 @@ describe('createRoomWatch', () => {
   it('moves notices apart as the number of all readers grows', async () => {
     const ann = await watching('ann');
     for (let n = 0; n < 99; n += 1) {
-      await watching(`reader-${String(n)}`, OTHER);
+      await watching(`reader-${String(n)}`, n < 30 ? ROOM : OTHER);
     }
     change(6);
     const spread = 100 * ROOM_WATCH.spread.perWatcherMs;
@@ -119,6 +119,50 @@ describe('createRoomWatch', () => {
     expect(ann.got).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
     expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: spread }]);
+  });
+
+  it('never lets more than 200 a second ask, also with thousands of open apps', async () => {
+    const ann = await watching('ann');
+    for (let n = 0; n < 2_999; n += 1) {
+      await watching(`reader-${String(n)}`, n < 30 ? ROOM : OTHER);
+    }
+    change(6);
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(ann.got).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: 15_000 }]);
+  });
+
+  it('tells a room with few open apps at once, however many the others have', async () => {
+    const ann = await watching('ann');
+    for (let n = 1; n < ROOM_WATCH.smallRoom; n += 1) {
+      await watching(`friend-${String(n)}`);
+    }
+    for (let n = 0; n < 1_000; n += 1) {
+      await watching(`reader-${String(n)}`, OTHER);
+    }
+    change(6);
+    await vi.advanceTimersByTimeAsync(LEAST);
+    expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: LEAST }]);
+    // One more, and it is told with the others.
+    await watching('one-more');
+    change(7);
+    await vi.advanceTimersByTimeAsync(LEAST);
+    expect(ann.got).toHaveLength(1);
+  });
+
+  it('tells who was answered at once, in that room alone', async () => {
+    const ann = await watching('ann');
+    const elsewhere = socket('ann');
+    const others: Socket[] = [];
+    for (let n = 0; n < 100; n += 1) {
+      others.push(await watching(`reader-${String(n)}`));
+    }
+    change(6);
+    rooms.answered('ann', ROOM, 6);
+    expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: 0 }]);
+    expect(elsewhere.got).toEqual([]);
+    expect(others.flatMap(({ got }) => got)).toEqual([]);
   });
 
   it('answers only the newest room of a socket', async () => {

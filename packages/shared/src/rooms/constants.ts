@@ -34,9 +34,17 @@ export const ROOM_HISTORY_KEEP_DAYS = 365;
 export const ROOM_ENDED_KEEP_DAYS = 30;
 
 /** Of one API process's database connections, the most that rooms use at one time. */
-export const ROOM_DB_SLOTS = 4;
-/** Requests that may wait for one of them, and for how long. */
-export const ROOM_DB_WAITING_MAX = 200;
-/** Those of them that may wait for one room, so a crowded one leaves places in line for the others. */
-export const ROOM_DB_WAITING_PER_ROOM = 50;
-export const ROOM_DB_WAIT_MS = 1_000;
+export const ROOM_DB_SLOTS = 5;
+/**
+ * How many of them each kind of work may hold, how many requests may wait for one, in all and for one
+ * room, and for how long. All but the sends together hold one less than there are, so one is always
+ * left to somebody who writes.
+ */
+export const ROOM_DB_LANES = {
+  send: { slots: 3, waiting: 200, waitingPerKey: 100, waitMs: 5_000 },
+  read: { slots: 2, waiting: 200, waitingPerKey: 50, waitMs: 2_000 },
+  other: { slots: 2, waiting: 200, waitingPerKey: 50, waitMs: 1_000 },
+} as const;
+/** Readers of one room that one read answers, and those that may wait for the next ones. */
+export const ROOM_READERS_AT_ONCE = 500;
+export const ROOM_READERS_WAITING_MAX = 5_000;

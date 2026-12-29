@@ -140,6 +140,36 @@ function blockedWithOwner(f: SQL): SQL {
     where p.id = ${standingPerson(sql`${f}.target_id`)}))`;
 }
 
+/**
+ * Of these followers of a page those a run may add now: null while no run is going, and without those
+ * who and the page's owner have blocked one another since. Holds the run, so that nobody is added once
+ * it was paused.
+ */
+export async function mayFillNow(
+  tx: Tx,
+  input: { subject: DiscussionSubjectRef; userIds: readonly string[] },
+): Promise<string[] | null> {
+  const { subject, userIds } = input;
+  // index: room_backfills_one
+  const [run] = await tx.execute<{ one: number }>(
+    sql`select 1 as one from room_backfills where mode = 'run' and status = 'running' for share`,
+    'objects',
+  );
+  if (run === undefined) {
+    return null;
+  }
+  // index: people_pkey, blocks_pkey, blocks_blocked
+  const rows = await tx.execute<{ userId: string }>(
+    sql`select f.follower_id as "userId"
+        from (select w.id as follower_id, ${subject.kind}::text as target_type,
+                     ${subject.id}::uuid as target_id, w.place
+              from unnest(${sql.param([...userIds])}::uuid[]) with ordinality as w (id, place)) f
+        where not ${blockedWithOwner(sql`f`)} order by f.place`,
+    'objects',
+  );
+  return rows.map(({ userId }) => userId);
+}
+
 /** How many accounts a run is about: a read of every follow, once in a run. */
 async function countPeople(tx: Tx): Promise<Pick<FillCounters, 'people' | 'peopleOverLimit'>> {
   // index: users_pkey; follows is read as a whole, at the end of a run an admin started

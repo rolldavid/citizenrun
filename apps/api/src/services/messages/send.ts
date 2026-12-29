@@ -9,7 +9,7 @@ import {
   visiblePost,
   visibleUser,
 } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
+import type { AttachmentKind, Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
   MESSAGE_ID_MAX_AGE_HOURS,
@@ -302,6 +302,20 @@ async function consumeUpload(tx: Tx, viewerId: string, key: string): Promise<str
   return upload.id;
 }
 
+/**
+ * What may go between two people now besides text; a photo goes with `uploadKey`. Read before the
+ * transaction opens: the switch may take a connection of its own.
+ */
+export async function directKinds(
+  deps: Deps,
+  message: NormalisedMessage,
+): Promise<readonly AttachmentKind[]> {
+  if ((message.attachment ?? null) === null) {
+    return [];
+  }
+  return (await attachmentKindsNow(deps)).filter((kind) => kind !== 'photo');
+}
+
 /** 03d 6.0.1 steps 1 to 8 inside tx, after the caller locked the conversation row and decided the plan. */
 export async function runSendCore(
   tx: Tx,
@@ -312,10 +326,12 @@ export async function runSendCore(
     otherId: string;
     plan: SendPlan;
     message: NormalisedMessage;
+    /** From `directKinds`. */
+    kinds: readonly AttachmentKind[];
     now: Date;
   },
 ): Promise<{ status: 'processing' | 'sent' | 'hidden' }> {
-  const { viewer, conversationId, otherId, plan, message, now } = input;
+  const { viewer, conversationId, otherId, plan, message, kinds, now } = input;
   const { id, body, uploadKey, attachment = null, shared } = message;
   const viewerId = viewer.userId;
   const c = sql`${conversationId}::uuid`;
@@ -349,8 +365,7 @@ export async function runSendCore(
       : await takeUpload(tx, {
           senderId: viewerId,
           ...attachment,
-          // A photo between two people goes with `uploadKey`.
-          kinds: (await attachmentKindsNow(deps)).filter((kind) => kind !== 'photo'),
+          kinds,
           now,
         });
 
@@ -480,6 +495,7 @@ export async function sendMessage(
       return { httpStatus: 200, message: await messageViewFor(deps, viewerId, message.id) };
     }
     await requireDmsOpen(deps);
+    const kinds = await directKinds(deps, message);
     try {
       await deps.db.transaction(async (tx) => {
         const row = await loadConversationForViewer(tx, {
@@ -520,6 +536,7 @@ export async function sendMessage(
           otherId: row.other.userId,
           plan: planFromExisting(decided.effect, viewerId, row.other.userId),
           message,
+          kinds,
           now,
         });
       });
