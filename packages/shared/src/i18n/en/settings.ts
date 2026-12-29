@@ -73,12 +73,17 @@ export const settings = {
   },
   notifications: {
     groupDevice: 'This device',
-    groupTypes: 'Push and email',
-    social: 'Likes, comments, replies, reposts and new followers',
-    tagsHelp: 'Tags and offers of help',
-    messages: 'Messages',
-    offices: "New filings, registrations and people who say they're running",
-    officesHelper: 'For offices you follow or run for. Also asks if a filing is\u00a0yours.',
+    groupRaces: 'Races you follow',
+    groupOwnRun: 'Your own run',
+    groupChats: 'Chats and groups',
+    groupAccount: 'Your account',
+    help: 'Offers of help',
+    messages: 'Messages, invitations and replies',
+    messagesHelper: 'From people, in groups and in discussions. A chat you muted stays\u00a0quiet.',
+    followers: 'New followers',
+    offices: 'News about candidates',
+    officesHelper:
+      "Who files, registers, says they're running or is no longer running. Also asks if a filing is\u00a0yours.",
     moneyVotes: 'New money and votes',
     moneyVotesHelper:
       'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',

@@ -421,6 +421,8 @@ export const SELECTORS = {
     list: 'activity.list',
     // Each notification row.
     row: 'activity.row',
+    // Beside the newest day while something is unread.
+    markAllRead: 'activity.mark-all-read',
     pushEnable: 'activity.push-enable',
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',
@@ -654,9 +656,9 @@ export const SELECTORS = {
     notifyHolders: 'settings.notify-holders',
     notifyDeadlineReminder: 'settings.notify-deadline-reminder',
     notifyDeadlineChanged: 'settings.notify-deadline-changed',
-    notifySocial: 'settings.notify-social',
+    notifyFollowers: 'settings.notify-followers',
     notifyMessages: 'settings.notify-messages',
-    notifyTagsHelp: 'settings.notify-tags-help',
+    notifyHelp: 'settings.notify-help',
     notifyAccount: 'settings.notify-account',
     notifyEmailDeadlineReminder: 'settings.notify-email-deadline-reminder',
     notifyEmailDeadlineChanged: 'settings.notify-email-deadline-changed',
