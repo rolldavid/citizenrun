@@ -725,13 +725,21 @@ function certificationDate(input: {
   const { office, contest } = input;
   let canvass: Canvass | null = null;
   if (office.schedule === MN_MUNI_TOWN_MARCH && contest.kind === 'general') {
-    canvass = selectVersion(TOWN_CANVASSES, contest.date);
+    canvass =
+      contest.date.slice(5, 7) === '11'
+        ? selectVersion(CITY_CANVASSES, contest.date)
+        : selectVersion(TOWN_CANVASSES, contest.date);
   } else if (
-    (office.schedule === MN_MUNI_CITY || office.schedule === MN_MUNI_CITY_WITH_PRIMARY) &&
+    (office.schedule === MN_MUNI_CITY ||
+      office.schedule === MN_MUNI_CITY_WITH_PRIMARY ||
+      office.schedule === MN_MUNI_CITY_CHARTER) &&
     contest.kind === 'general'
   ) {
     canvass = selectVersion(CITY_CANVASSES, contest.date);
-  } else if (office.schedule === MN_MUNI_CITY_WITH_PRIMARY && contest.kind === 'primary') {
+  } else if (
+    (office.schedule === MN_MUNI_CITY_WITH_PRIMARY || office.schedule === MN_MUNI_CITY_CHARTER) &&
+    contest.kind === 'primary'
+  ) {
     canvass = { days: 3, citation: PRIMARY_CANVASS };
   }
   return canvass === null ? null : computed(addDays(contest.date, canvass.days), canvass.citation);

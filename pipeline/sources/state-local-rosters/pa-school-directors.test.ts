@@ -1,8 +1,11 @@
 import { Readable } from 'node:stream';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { jurisdiction, office } from '../../bundle/testing/rows.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { matchDirectoryUnit, type DirectoryUnitRef } from '../../stages/local/directory-match.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
@@ -596,5 +599,109 @@ describe('Pennsylvania school directors reader', () => {
       expect(preserved.rows).toHaveLength(27);
       expect(preserved.rows.every((r) => r.readOn === '2026-12-26')).toBe(true);
     }
+  });
+
+  it('places both Riverside school districts end-to-end via county disambiguation without colliding and skips Philadelphia/IU/CTC and tax firms', () => {
+    const lackawannaPage = districtPageHtml({
+      title: 'Riverside School District',
+      countySlug: 'lackawanna',
+      countyLabel: 'Lackawanna County',
+      directors: [
+        { name: 'Robin Alder', role: 'Board President', term: '2025-2029' },
+        { name: 'Morgan Birch', role: 'Board Vice President', term: '2023-2027' },
+        { name: 'Berkheimer Tax Associates', term: '2025-2029' },
+      ],
+    });
+    const beaverPage = districtPageHtml({
+      title: 'Riverside School District',
+      countySlug: 'beaver',
+      countyLabel: 'Beaver County',
+      directors: [
+        { name: 'Avery Cedar', role: 'Board President', term: '2025-2029' },
+        { name: 'Quinn Maple', term: '2023-2027' },
+        { name: 'Keystone Collections Group', term: '2025-2029' },
+      ],
+    });
+
+    const parsedLack = parsePaSchoolDistrictPage(lackawannaPage, {
+      sourceUrl: 'https://greatpaschools.com/school-entity/riverside-school-district/',
+      readOn: '2026-12-26',
+    });
+    const parsedBeaver = parsePaSchoolDistrictPage(beaverPage, {
+      sourceUrl:
+        'https://greatpaschools.com/school-entity/riverside-beaver-county-school-district/',
+      readOn: '2026-12-26',
+    });
+    expect(parsedLack.rows).toHaveLength(2);
+    expect(parsedBeaver.rows).toHaveLength(2);
+
+    const lackCounty = jurisdiction('census:998001', {
+      kind: 'county',
+      name: 'Lackawanna County',
+      state: 'PA',
+      census_active: true,
+    });
+    const beaverCounty = jurisdiction('census:998002', {
+      kind: 'county',
+      name: 'Beaver County',
+      state: 'PA',
+      census_active: true,
+    });
+    const lackDistrict = jurisdiction('census:998011', {
+      kind: 'school_district',
+      name: 'Riverside School District',
+      state: 'PA',
+      parent_key: lackCounty.source_key,
+      census_active: true,
+    });
+    const beaverDistrict = jurisdiction('census:998012', {
+      kind: 'school_district',
+      name: 'Riverside School District',
+      state: 'PA',
+      parent_key: beaverCounty.source_key,
+      census_active: true,
+    });
+
+    const lackOffice = office('pa-riverside-lackawanna-board', {
+      title: 'Riverside School District Board of School Directors',
+      jurisdiction_key: lackDistrict.source_key,
+      district_key: 'tiger:unsd:4220190',
+      seats: 9,
+      body_size: 9,
+      office_type_id: 'school-board',
+    });
+    const beaverOffice = office('pa-riverside-beaver-board', {
+      title: 'Riverside School District Board of School Directors',
+      jurisdiction_key: beaverDistrict.source_key,
+      district_key: 'tiger:unsd:4220220',
+      seats: 9,
+      body_size: 9,
+      office_type_id: 'school-board',
+    });
+
+    const holderRows = [...parsedLack.rows, ...parsedBeaver.rows]
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+
+    const placed = placeDirectoryRows({
+      rows: holderRows,
+      units: [lackCounty, beaverCounty, lackDistrict, beaverDistrict],
+      offices: [bodyOfficeOf(lackOffice), bodyOfficeOf(beaverOffice)],
+      records: new Map([
+        [lackOffice.slug, lackOffice],
+        [beaverOffice.slug, beaverOffice],
+      ]),
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T12:00:00.000Z',
+    });
+
+    const byOffice = new Map<string, string[]>();
+    for (const h of placed.holdings) {
+      const list = byOffice.get(h.officeKey) ?? [];
+      list.push(h.name);
+      byOffice.set(h.officeKey, list);
+    }
+    expect(byOffice.get(lackOffice.slug)?.sort()).toEqual(['Morgan Birch', 'Robin Alder']);
+    expect(byOffice.get(beaverOffice.slug)?.sort()).toEqual(['Avery Cedar', 'Quinn Maple']);
   });
 });

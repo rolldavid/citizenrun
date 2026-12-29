@@ -289,11 +289,17 @@ describe('Utah municipal family', () => {
     expect(w2027?.signatures?.value).toEqual({ kind: 'none' });
   });
 
-  it('the canvass ends 14 days after the election', () => {
+  it('the canvass ends 14 days after the election, and December 6 for the 2023 moved general', () => {
     const at = (contest: ContestRef) =>
       rules.certificationDate({ office: TOWN_COUNCIL, contest })?.value ?? null;
     expect(at(primary('2027-08-10'))).toBe('2027-08-24');
     expect(at(general('2027-11-02'))).toBe('2027-11-16');
+    const cert2023 = rules.certificationDate({
+      office: TOWN_COUNCIL,
+      contest: general('2023-11-21'),
+    });
+    expect(cert2023?.value).toBe('2023-12-06');
+    expect(cert2023?.citation.citation).toContain('H.B. 2001');
     expect(
       rules.certificationDate({ office: CITY_MAYOR, contest: general('2027-11-02') }),
     ).toBeNull();

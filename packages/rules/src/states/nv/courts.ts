@@ -65,6 +65,7 @@ export const AB1_TO: IsoDate = '2022-12-31';
 export const JANUARY_PERIOD_FROM: IsoDate = '2023-01-01';
 
 const NRS = 'https://www.leg.state.nv.us/NRS/NRS-';
+const CHARTERS = 'https://www.leg.state.nv.us/CityCharters/';
 const CONST = 'https://www.leg.state.nv.us/Const/NvConst.html';
 const STATS_2021_SS33 = 'https://www.leg.state.nv.us/Statutes/33rdSS2021/Stats2021SS3301.html';
 const OFFICES_2022 =
@@ -241,12 +242,121 @@ function termCitation(office: OfficeRef): Citation {
   }
 }
 
+/**
+ * Charter-fixed 6-year municipal judge election cycles for Nevada's five major charter cities.
+ * Additional departments created by ordinance under the Henderson, Las Vegas, or North Las Vegas
+ * charters may begin with a shorter initial term before joining a 6-year rotation; those are
+ * tracked separately when observed.
+ */
+const MUNICIPAL_CHARTER_CYCLES: ReadonlyMap<string, readonly KeyCycleLike[]> = new Map([
+  [
+    'henderson-municipal-judge',
+    [
+      anchor(
+        2022,
+        'Henderson City Charter § 5.020(3)',
+        `${CHARTERS}CtyHCC.html`,
+        'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election to be held for that purpose, a Municipal Judge for Department 2 who shall hold office for a period of 6 years and until his or her successor has been elected and qualified.',
+      ),
+      anchor(
+        2024,
+        'Henderson City Charter § 5.020(5)',
+        `${CHARTERS}CtyHCC.html`,
+        'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 6 years, there must be elected, at a general municipal election to be held for that purpose, a Municipal Judge for Department 3 who shall hold office for a period of 6 years and until his or her successor has been elected and qualified.',
+      ),
+      anchor(
+        2026,
+        'Henderson City Charter § 5.020(6)',
+        `${CHARTERS}CtyHCC.html`,
+        'On the first Tuesday after the first Monday in November 2026, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, a Municipal Judge for Department 1 who shall hold office for a period of 6 years and until his or her successor has been elected and qualified.',
+      ),
+    ],
+  ],
+  [
+    'las-vegas-municipal-judge',
+    [
+      anchor(
+        2022,
+        'Las Vegas City Charter § 5.020(3)',
+        `${CHARTERS}CtyLasVegasCC.html`,
+        'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, Municipal Judges for Departments 1, 4 and 6 who shall hold office for a period of 6 years and until their successors have been elected and qualified.',
+      ),
+      anchor(
+        2024,
+        'Las Vegas City Charter § 5.020(5)',
+        `${CHARTERS}CtyLasVegasCC.html`,
+        'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, Municipal Judges for Departments 2, 3 and 5 who shall hold office for a period of 6 years and until their successors have been elected and qualified.',
+      ),
+    ],
+  ],
+  [
+    'north-las-vegas-municipal-judge',
+    [
+      anchor(
+        2022,
+        'North Las Vegas City Charter § 5.010(3)',
+        `${CHARTERS}CtyNLVCC.html`,
+        'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election to be held for that purpose, a Municipal Judge who shall hold office for a period of 6 years and until his or her successor has been elected and qualified.',
+      ),
+    ],
+  ],
+  [
+    'reno-municipal-judge',
+    [
+      anchor(
+        2002,
+        'Reno City Charter § 5.010(1)',
+        `${CHARTERS}CtyRCC.html`,
+        'On the date fixed by the election laws of the State for the statewide general election in November 2002, and at each successive interval of 6 years, there must be elected at the general election, a Municipal Judge, who holds office for a term of 6 years and until his or her successor has been elected and qualified.',
+      ),
+      anchor(
+        2004,
+        'Reno City Charter § 5.010(3)',
+        `${CHARTERS}CtyRCC.html`,
+        'On the date fixed by the election laws of the State for the statewide general election in November 2004, and at each successive interval of 6 years, there must be elected at the general election, one or more Municipal Judges, other than the Municipal Judge referred to in subsection 1, all of whom hold office for a term of 6 years and until their successors have been elected and qualified.',
+      ),
+    ],
+  ],
+  [
+    'sparks-municipal-judge',
+    [
+      anchor(
+        2006,
+        'Sparks City Charter § 5.010(3)',
+        `${CHARTERS}CtySCC.html`,
+        'On the Tuesday after the first Monday in November 2006, and at each successive interval of 6 years, there must be elected, at the general election, a Municipal Judge for Department 2, who holds office for a term of 6 years and until his or her successor has been elected and qualified.',
+      ),
+      anchor(
+        2008,
+        'Sparks City Charter § 5.010(4)',
+        `${CHARTERS}CtySCC.html`,
+        'On the Tuesday after the first Monday in November 2008, and at each successive interval of 6 years, there must be elected, at the general election, a Municipal Judge for Department 1, who holds office for a term of 6 years and until his or her successor has been elected and qualified.',
+      ),
+    ],
+  ],
+]);
+
 /** The nonpartisan primary in June and the general in November of each year of the seat's cycle. */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule === NV_COURT_MUNICIPAL) {
     assertServed(year);
-    // NRS 5.020(1): each city fixes the day; the state gives no default (D-330).
-    return [];
+    const charterCycles = MUNICIPAL_CHARTER_CYCLES.get(office.templateKey);
+    if (charterCycles !== undefined) {
+      const matched = charterCycles.find((c) => year % 2 === 0 && inCycle(c, year));
+      if (matched === undefined) return [];
+      return [
+        contest(primaryDay(year), 'primary', PRIMARY_DAY),
+        contest(novemberElectionDay(year), 'general', matched.citation),
+      ];
+    }
+    const derived = cycleOf(office, undefined);
+    if (derived === undefined || year % 2 !== 0 || !inCycle(derived, year)) {
+      return [];
+    }
+    return [
+      contest(primaryDay(year), 'primary', PRIMARY_DAY),
+      contest(novemberElectionDay(year), 'general', derived.citation),
+    ];
   }
   if (!ELECTED_SCHEDULES.includes(office.schedule)) {
     throw new RangeError(`NV courts: unknown schedule ${office.schedule}`);

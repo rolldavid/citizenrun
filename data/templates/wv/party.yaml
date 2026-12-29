@@ -88,6 +88,7 @@ party_committee:
           quote: 'All members of executive committees, selected for each political division as herein provided, shall reside within the county or district from which chosen.'
           citation: 'W. Va. Code § 3-1-9(f)'
         - kind: 'other'
+          replaces_common: true
           value: 'each district elects one man and one woman, or two men and two women in a county with three districts'
           source_url: 'https://code.wvlegislature.gov/3-1-9/'
           quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee except that in counties having three executive committee districts, there shall be elected two male and two female members of the party’s executive committee from each magisterial or executive committee district.'
@@ -166,6 +167,7 @@ party_committee:
           quote: 'All members of executive committees, selected for each political division as herein provided, shall reside within the county or district from which chosen.'
           citation: 'W. Va. Code § 3-1-9(f)'
         - kind: 'other'
+          replaces_common: true
           value: 'each senatorial district elects two men and two women, at most two of them residents of one county'
           source_url: 'https://code.wvlegislature.gov/3-1-9/'
           quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party. In state senatorial districts containing two or more counties, not more than two elected committee members shall be residents of the same county'

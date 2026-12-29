@@ -14,11 +14,14 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   MASC,
+  mascCouncilSize,
   mascDay,
   mascDays,
   mascMayor,
   mascOfficials,
   mascLinks,
+  mascProfileMeta,
+  mascUnitFact,
   readMascGroups,
 } from './sc-masc.ts';
 
@@ -133,8 +136,15 @@ it('retains election cadence and representation as evidence only, withholds mixe
   expect(JSON.stringify(row)).not.toMatch(/Casey|@/);
   const mixed = 'Combination single member and at large';
   expect(mascMayor(html.replace('Single member', mixed), t, url, today)?.quote).toContain(mixed);
+  // Even-year November schedules are also accepted (while leagueFallback preserves any loaded
+  // November 2026 certified winner).
+  expect(mascMayor(html.replace('odd years', 'even years'), t, url, today)).toMatchObject({
+    officeTitle: 'Mayor',
+    holder: { full: 'Lee Example' },
+    electionMonth: 11,
+  });
   for (const changed of [
-    html.replace('odd years', 'even years'),
+    html.replace('November of odd years', 'April of even years'),
     html.replace('November', 'June'),
     html.replace('Mayor', 'Former Mayor'),
     html.replace(mayor, mayor + mayor),
@@ -186,7 +196,7 @@ it('rechecks geography and proof with single mayor precedence over the associati
   expect(leagueFallback(h, [], [{ office_key: first.officeKey }])).toEqual([]);
   for (const change of [
     { rows: [...f.rows, ...f.rows] },
-    { rows: f.rows.map((r) => ({ ...r, quote: r.quote.replace('odd', 'even') })) },
+    { rows: f.rows.map((r) => ({ ...r, quote: r.quote.replace('November', 'June') })) },
     { rows: f.rows.map((r) => ({ ...r, source_url: r.source_url + 'x' })) },
     { rows: f.rows.map((r) => ({ ...r, directory: 'sc-masc-42' })) },
     { rows: f.rows.map((r) => ({ ...r, unit_kind: 'city' as const })) },
@@ -297,10 +307,23 @@ it('keeps Councilmember rows from MASC profiles for odd-year schedules and place
   ]);
   expect(JSON.stringify(parsed)).not.toMatch(/@|Staff Clerk|Vacant/);
 
-  // Even-year schedule holds councilmember rows too.
+  // Even-year November schedule also emits mayor and councilmember rows, while leagueFallback
+  // ensures an existing certified winner for that town is never displaced.
   const evenParsed = mascOfficials(multiHtml.replace('odd years', 'even years'), t, url, today);
-  expect(evenParsed).toHaveLength(1);
-  expect(evenParsed[0]).toMatchObject({ officeTitle: null, holder: null });
+  expect(evenParsed.map((r) => [r.officeTitle, r.bodyName, r.holder?.full])).toEqual([
+    ['Mayor', null, 'Lee Example'],
+    ['Councilmember', 'Municipal Council', 'Casey Sample'],
+    ['Councilmember', 'Municipal Council', 'Jordan Tester'],
+  ]);
+  // Even-year April schedule stays withheld.
+  const evenApril = mascOfficials(
+    multiHtml.replace('November of odd years', 'April of even years'),
+    t,
+    url,
+    today,
+  );
+  expect(evenApril).toHaveLength(1);
+  expect(evenApril[0]).toMatchObject({ officeTitle: null, holder: null });
 
   const f = model();
   const city = f.units.find((u) => u.kind === 'city');
@@ -335,4 +358,90 @@ it('keeps Councilmember rows from MASC profiles for odd-year schedules and place
     ['sc-fixture-town-council', 'Casey Sample'],
     ['sc-fixture-town-council', 'Jordan Tester'],
   ]);
+
+  // Even-year November town without a certified winner receives mayor + council; a town that
+  // already has a November 2026 winner in `current` keeps it via leagueFallback.
+  const evenStored = evenParsed.map(directoryHolderOf).filter((r) => r !== null);
+  const evenPlaced = placeDirectoryRows({
+    ...f,
+    offices: [...f.offices, bodyOfficeOf(councilOffice)],
+    records: new Map([...f.records, [councilOffice.slug, councilOffice]]),
+    refs: [...f.refs, councilRef],
+    rows: evenStored,
+  });
+  expect(evenPlaced.holdings).toHaveLength(3);
+  expect(
+    leagueFallback(evenPlaced.holdings, [{ office_key: 'sc-fixture-town-mayor', until: null }], []),
+  ).toHaveLength(2);
+  expect(leagueFallback(evenPlaced.holdings, [], []).map((h) => [h.officeKey, h.name])).toEqual([
+    ['sc-fixture-town-mayor', 'Lee Example'],
+    ['sc-fixture-town-council', 'Casey Sample'],
+    ['sc-fixture-town-council', 'Jordan Tester'],
+  ]);
+});
+
+it('extracts form of government, partisan method, representation, schedule, hours, and legal council size', () => {
+  const fullProfile =
+    '<h1 class="title">Town of Little Example</h1>' +
+    '<div><div class="views-label-name">County</div><div class="field-content">Fixture County</div></div>' +
+    '<div class="field--name-form-of-government"><div class="field__label">Form of Government</div><div class="field__item">Mayor-Council</div></div>' +
+    '<div class="field--name-regular-election-date"><div class="field__label">Election Date</div><div class="field__item">2nd Tuesday in November of even years</div></div>' +
+    '<div class="field--name-method-of-election"><div class="field__label">Election Method</div><div class="field__item">Nonpartisan</div></div>' +
+    '<div class="field--name-method-of-representation"><div class="field__label">Method of Representation</div><div class="field__item">At large</div></div>' +
+    '<div class="field--name-regular-council-meeting-date"><div class="field__label">Regular Council Meeting Date</div><div class="field__item">1st Mon</div></div>' +
+    '<div class="field--name-city-hall-hours"><div class="field__label">City Hall Hours</div><div class="field__item">M-F 8-5</div></div>' +
+    '<h2>Municipal Officials</h2><div class="content"><table><tbody>' +
+    '<tr><td><strong>Mayor</strong></td><td>Lee Example</td></tr>' +
+    '<tr><td><strong>Councilmember</strong></td><td>Casey Sample</td></tr>' +
+    '<tr><td><strong>Councilmember</strong></td><td>Jordan Tester</td></tr>' +
+    '<tr><td><strong>Councilmember</strong></td><td>Morgan Demo</td></tr>' +
+    '<tr><td><strong>Councilmember</strong></td><td>Riley Placeholder</td></tr>' +
+    '</tbody></table></div>';
+
+  expect(mascCouncilSize(4)).toBe(4);
+  expect(mascCouncilSize(6)).toBe(6);
+  expect(mascCouncilSize(8)).toBe(8);
+  expect(mascCouncilSize(5)).toBeNull();
+  expect(mascCouncilSize(5, 5)).toBe(5);
+  expect(mascCouncilSize(3, 5)).toBeNull();
+
+  const meta = mascProfileMeta(fullProfile);
+  expect(meta).toEqual({
+    electionDate: '2nd Tuesday in November of even years',
+    electionMonth: 11,
+    electionParity: 'even',
+    formOfGovernment: 'Mayor-Council',
+    electionMethod: 'Nonpartisan',
+    electedFrom: 'At large',
+    meetingSchedule: '1st Mon',
+    cityHallHours: 'M-F 8-5',
+    councilMemberCount: 4,
+    councilSize: 4,
+  });
+
+  const unitRow = mascUnitFact(fullProfile, t, url, today);
+  expect(unitRow).toMatchObject({
+    officeTitle: null,
+    holder: null,
+    bodyName: 'Municipal Council',
+    formOfGovernment: 'Mayor-Council',
+    electionMethod: 'Nonpartisan',
+    electedFrom: 'At large',
+    electionMonth: 11,
+    bodySize: 4,
+    meetingSchedule: '1st Mon',
+  });
+  expect(unitRow?.quote).toContain('Form of Government … Mayor-Council');
+  expect(unitRow?.quote).toContain('Election Method … Nonpartisan');
+  expect(unitRow?.quote).toContain('Councilmembers … 4');
+
+  const officials = mascOfficials(fullProfile, t, url, today);
+  expect(officials).toHaveLength(5);
+  expect(officials[0]).toMatchObject({
+    officeTitle: 'Mayor',
+    formOfGovernment: 'Mayor-Council',
+    electionMethod: 'Nonpartisan',
+    electedFrom: 'At large',
+    electionMonth: 11,
+  });
 });

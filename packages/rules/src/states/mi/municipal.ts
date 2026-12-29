@@ -182,7 +182,11 @@ function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
-/** The August regular election date: the Tuesday after the first Monday in August. */
+/**
+ * The August regular election date: the Tuesday after the first Monday in August.
+ * Verified on 2026-12-29 that 2025-SB-0691 (proposing a May primary starting in 2028) was
+ * presented to the Governor on 2026-12-21 and had not been signed into law; August stands.
+ */
 export function miMuniPrimary(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, AUGUST, MONDAY, 1), TUESDAY);
 }
@@ -305,10 +309,10 @@ const QUALIFYING_WHERE = cite(
   MCL('168-590c'),
   'A qualifying petition for an office shall be filed with the filing officer authorized to receive a partisan nominating petition or a certificate of nomination for that office.',
 );
-const QUALIFYING_SIGNATURES = cite(
-  'MCL 168.590b(1)',
+const QUALIFYING_FLOOR = cite(
+  'MCL 168.544f; MCL 168.590b(1)',
   MCL('168-590b'),
-  'a qualifying petition for an office shall be signed by a number of qualified and registered electors of the district that is represented by the office being sought by the candidate equal to not less than 2% of the total number of votes cast for all candidates for governor in the district at the last election in which a governor was elected.',
+  'In any case, at least 15 signatures shall be submitted.',
 );
 const VILLAGE_PETITION = cite(
   'MCL 168.381(4)',
@@ -389,6 +393,27 @@ const NONPARTISAN_ROWS: readonly {
   { below: 5_000_000, range: [6_200, 12_000] },
 ];
 
+/**
+ * The rows of MCL 168.544f by population: the qualifying petition's least and most signatures
+ * for a candidate without party affiliation. Under 10,000 people MCL 168.544f lists 9 to 30 while
+ * MCL 168.590b(1) sets a floor of at least 15 signatures (so 15 to 30).
+ */
+const QUALIFYING_ROWS: readonly {
+  readonly below: number;
+  readonly range: readonly [number, number];
+}[] = [
+  { below: 10_000, range: [15, 30] },
+  { below: 25_000, range: [60, 150] },
+  { below: 50_000, range: [150, 300] },
+  { below: 75_000, range: [300, 600] },
+  { below: 100_000, range: [600, 1_200] },
+  { below: 200_000, range: [900, 1_500] },
+  { below: 500_000, range: [1_500, 3_000] },
+  { below: 1_000_000, range: [3_000, 6_000] },
+  { below: 2_000_000, range: [6_000, 12_000] },
+  { below: 5_000_000, range: [12_000, 24_000] },
+];
+
 /** The Detroit offices whose petition the charter counts from the office's own last vote. */
 const DETROIT_OWN_VOTE_KEYS: ReadonlySet<string> = new Set(['detroit-mayor', 'detroit-clerk']);
 
@@ -406,6 +431,21 @@ function partisanSignatures(office: OfficeRef): Computed<SignatureRule> | null {
   return row === undefined
     ? null
     : { value: { kind: 'range', min: row.range[0], max: row.range[1] }, citation: SIGNATURE_TABLE };
+}
+
+function qualifyingSignatures(office: OfficeRef): Computed<SignatureRule> | null {
+  const population = office.population;
+  if (population === null) {
+    return null;
+  }
+  const row = QUALIFYING_ROWS.find((candidate) => population < candidate.below);
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    value: { kind: 'range', min: row.range[0], max: row.range[1] },
+    citation: row.below === 10_000 ? QUALIFYING_FLOOR : SIGNATURE_TABLE,
+  };
 }
 
 function nonpartisanSignatures(office: OfficeRef): Computed<SignatureRule> | null {
@@ -471,7 +511,11 @@ function townshipPetition(office: OfficeRef, primary: IsoDate, holidays: StateHo
 }
 
 /** A candidate without party affiliation's qualifying petition for the general (MCL 168.590c). */
-function qualifyingPetition(general: IsoDate, holidays: StateHolidays): TrackOut {
+function qualifyingPetition(
+  office: OfficeRef,
+  general: IsoDate,
+  holidays: StateHolidays,
+): TrackOut {
   return petitionTrack({
     track: 'independent',
     closesOn: moved(daysBefore(general, QUALIFYING_DAYS_BEFORE), holidays),
@@ -480,10 +524,7 @@ function qualifyingPetition(general: IsoDate, holidays: StateHolidays): TrackOut
     whereToFile: 'the township clerk, who receives a party nominating petition for the office',
     whereCitation: QUALIFYING_WHERE,
     fee: { value: { kind: 'none' }, citation: QUALIFYING_NO_FEE },
-    signatures: {
-      value: { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
-      citation: QUALIFYING_SIGNATURES,
-    },
+    signatures: qualifyingSignatures(office),
     alternatives: [],
     holidays,
   });
@@ -557,7 +598,7 @@ function filingTracks(
         return [townshipPetition(office, c.date, holidays), writeIn(c.date, holidays)];
       }
       return c.kind === 'general'
-        ? [qualifyingPetition(c.date, holidays), writeIn(c.date, holidays)]
+        ? [qualifyingPetition(office, c.date, holidays), writeIn(c.date, holidays)]
         : [];
     case MI_MUNI_VILLAGE_NONPARTISAN:
       return c.kind === 'general'

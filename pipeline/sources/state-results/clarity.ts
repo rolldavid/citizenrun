@@ -327,9 +327,10 @@ function encodeClarityCountyPath(rawCounty: string): string {
   return encodeURIComponent(rawCounty).replaceAll("'", '%27');
 }
 
-function participatingCountyBaseUrl(
+/** `<origin>/<ST>/<County>/<countyId>/` for a participating county child site. */
+export function participatingCountySiteUrl(
   siteUrl: string,
-  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId'>,
 ): string {
   const parsed = new URL(siteUrl);
   const path = sitePath(siteUrl);
@@ -338,7 +339,14 @@ function participatingCountyBaseUrl(
   }
   const state = path[1];
   const segment = encodeClarityCountyPath(county.rawCounty);
-  return `${parsed.origin}/${state}/${segment}/${county.electionId}/${county.version}/`;
+  return `${parsed.origin}/${state}/${segment}/${county.electionId}/`;
+}
+
+function participatingCountyBaseUrl(
+  siteUrl: string,
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
+): string {
+  return `${participatingCountySiteUrl(siteUrl, county)}${county.version}/`;
 }
 
 /** `<origin>/<ST>/<County>/<countyId>/<countyVersion>/json/en/summary.json` for a participating county. */
@@ -355,6 +363,226 @@ export function participatingCountyDetailXmlUrl(
   county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
 ): string {
   return `${participatingCountyBaseUrl(siteUrl, county)}reports/detailxml.zip`;
+}
+
+/**
+ * The settings file beside a Clarity export (statewide `detailxml.zip` or county-child
+ * `json/en/summary.json`), preserving that export's own version number; null for another URL.
+ */
+export function claritySettingsUrl(exportUrl: string): string | null {
+  if (/\/reports\/detailxml\.zip$/u.test(exportUrl)) {
+    return exportUrl.replace(/\/reports\/detailxml\.zip$/u, '/json/en/electionsettings.json');
+  }
+  if (/\/json\/(?:en\/summary|sum)\.json$/u.test(exportUrl)) {
+    return exportUrl.replace(
+      /\/json\/(?:en\/summary|sum)\.json$/u,
+      '/json/en/electionsettings.json',
+    );
+  }
+  return null;
+}
+
+/** `https://results.enr.clarityelections.com/<ST>/elections.json`. */
+export function clarityElectionsJsonUrl(state: StateCode): string {
+  return `https://${CLARITY_HOST}/${state}/elections.json`;
+}
+
+function parseClarityDate(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed;
+  const slash = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/u.exec(trimmed);
+  if (slash !== null) {
+    const month = (slash[1] ?? '').padStart(2, '0');
+    const day = (slash[2] ?? '').padStart(2, '0');
+    const year = slash[3] ?? '';
+    return `${year}-${month}-${day}`;
+  }
+  return null;
+}
+
+/**
+ * Parses a statewide Clarity `elections.json` listing into `ClarityElection` entries.
+ * Returns an empty list when the file is empty (some states publish an empty array).
+ */
+export function parseClarityElectionsJson(
+  raw: Uint8Array,
+  state: StateCode,
+  foundOn: string = clarityElectionsJsonUrl(state),
+  readOn: string = '2026-12-01',
+  fromYear: number = 2018,
+): readonly ClarityElection[] {
+  const text = decodeText(raw).trim();
+  if (text === '') return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const items: unknown[] = Array.isArray(parsed)
+    ? parsed
+    : typeof parsed === 'object' &&
+        parsed !== null &&
+        Array.isArray((parsed as Record<string, unknown>)['elections'])
+      ? ((parsed as Record<string, unknown>)['elections'] as unknown[])
+      : [];
+  const origin = new URL(foundOn).origin;
+  const out: ClarityElection[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (typeof item !== 'object' || item === null) continue;
+    const rec = item as Record<string, unknown>;
+    const rawId = rec['id'] ?? rec['electionid'] ?? rec['electionId'] ?? rec['EID'] ?? rec['eid'];
+    const id = typeof rawId === 'number' || typeof rawId === 'string' ? String(rawId).trim() : '';
+    if (!/^\d{1,9}$/u.test(id)) continue;
+    const rawDate =
+      rec['date'] ??
+      rec['electiondate'] ??
+      rec['electionDate'] ??
+      rec['ElectionDate'] ??
+      rec['ED'] ??
+      rec['ed'];
+    const isoDate = typeof rawDate === 'string' ? parseClarityDate(rawDate) : null;
+    if (isoDate === null || Number(isoDate.slice(0, 4)) < fromYear) continue;
+    const rawName =
+      rec['name'] ??
+      rec['electionname'] ??
+      rec['electionName'] ??
+      rec['ElectionName'] ??
+      rec['EN'] ??
+      rec['en'];
+    const kind =
+      typeof rawName === 'string' && rawName.trim() !== '' ? rawName.trim().slice(0, 160) : null;
+    const siteUrl = `${origin}/${state}/${id}/`;
+    if (seen.has(siteUrl)) continue;
+    seen.add(siteUrl);
+    out.push({
+      state,
+      county_fips: null,
+      election_date: isoDate,
+      kind,
+      site_url: siteUrl,
+      found_on: foundOn,
+      found_on_read: readOn,
+    });
+  }
+  return out;
+}
+
+/** Deterministic stored filename for one county child's `summary.json`. */
+export function countyChildFileName(
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId'>,
+): string {
+  const slug = county.rawCounty
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '');
+  return `county-${slug || 'unit'}-${county.electionId}-summary.json`;
+}
+
+/**
+ * Fetches every participating county child's `summary.json` beneath a statewide Clarity site.
+ * Reads the state's `electionsettings.json` for `participatingcounties`, resolves each county
+ * child's own version via the child's `current_ver.txt` (falling back to the child version in
+ * `participatingcounties`, never the state's version), and downloads each child's `summary.json`.
+ */
+export async function fetchParticipatingCountyExports(
+  ctx: RunContext,
+  source: Pick<StateResultsSource, 'id' | 'state'>,
+  input: {
+    readonly date: string;
+    readonly siteUrl: string;
+    readonly stateVersion: string;
+    readonly previous: StoredExport | null;
+  },
+): Promise<readonly StoredExport[]> {
+  const settingsPage = await fetchPage(
+    ctx,
+    source,
+    electionSettingsUrl(input.siteUrl, input.stateVersion),
+  );
+  if (settingsPage === null) return [];
+  let counties: readonly ClarityParticipatingCounty[];
+  try {
+    counties = parseParticipatingCounties(settingsPage.bytes, source.id);
+  } catch (error) {
+    if (error instanceof ResultsFormatError) return [];
+    throw error;
+  }
+  const stored: StoredExport[] = [];
+  for (const county of counties) {
+    const childSite = participatingCountySiteUrl(input.siteUrl, county);
+    let childVersion = county.version;
+    const verPage = await fetchPage(ctx, source, currentVersionUrl(childSite));
+    if (verPage !== null) {
+      try {
+        childVersion = parseCurrentVersion(source.id, decodeText(verPage.bytes));
+      } catch (error) {
+        if (!(error instanceof ResultsFormatError)) throw error;
+      }
+    }
+    const url = participatingCountySummaryJsonUrl(input.siteUrl, {
+      rawCounty: county.rawCounty,
+      electionId: county.electionId,
+      version: childVersion,
+    });
+    const downloaded = await downloadExport(ctx, source, {
+      date: input.date,
+      url,
+      fileName: countyChildFileName(county),
+      previous: input.previous !== null && input.previous.url === url ? input.previous : null,
+    });
+    if (downloaded !== null) {
+      stored.push(downloaded);
+    }
+  }
+  return stored;
+}
+
+function normalizedClarityHeading(contestName: string): string {
+  return contestName
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(CONTEST_PARTY, '')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Deduplicates county-child exports against the statewide export of the same date: any contest
+ * already reported statewide (or excluded by `excludeCountyContest`, such as multi-county
+ * legislative districts that look local on county pages) is omitted from county child slices so
+ * statewide contests are never duplicated or split across counties.
+ */
+export function dedupeClarityCountyChildren(
+  exports: readonly {
+    readonly stored: StoredExport;
+    readonly tallies: readonly ContestTally[];
+    readonly certifiedStated: boolean;
+  }[],
+  options?: { readonly excludeCountyContest?: (tally: ContestTally) => boolean },
+): readonly {
+  readonly stored: StoredExport;
+  readonly tallies: readonly ContestTally[];
+  readonly certifiedStated: boolean;
+}[] {
+  const statewideHeadings = new Set<string>();
+  for (const item of exports) {
+    if (clarityCountyFromUrl(item.stored.url) !== null) continue;
+    for (const tally of item.tallies) {
+      statewideHeadings.add(normalizedClarityHeading(tally.contestName));
+    }
+  }
+  return exports.map((item) => {
+    if (clarityCountyFromUrl(item.stored.url) === null) return item;
+    const filtered = item.tallies.filter((tally) => {
+      if (statewideHeadings.has(normalizedClarityHeading(tally.contestName))) return false;
+      if (options?.excludeCountyContest?.(tally) === true) return false;
+      return true;
+    });
+    return { ...item, tallies: filtered };
+  });
 }
 
 /** The site's published version, as `current_ver.txt` holds it. */
@@ -738,6 +966,13 @@ export function clarityLabelFromFoundOn(foundOn: string): string | null {
   return cleaned;
 }
 
+export type ClaritySourceOptions = {
+  /** Also fetch participating county-child `summary.json` exports beneath each statewide site. */
+  readonly includeCountyChildren?: boolean;
+  /** Optional predicate to exclude non-local contests from county-child exports. */
+  readonly excludeCountyContest?: (tally: ContestTally) => boolean;
+};
+
 /**
  * A Clarity results source: Colorado's statewide sites (`co-sos-results`) or the county sites of
  * one state (`clarity-enr`), each listed in data/clarity-elections.yaml. Contests reach offices
@@ -748,12 +983,15 @@ export function clarityLabelFromFoundOn(foundOn: string): string | null {
 export function claritySource(
   state: StateCode,
   scope: ClarityScope,
-  elections: () => Promise<readonly ClarityElection[]> = loadClarityElections,
+  elections: (ctx?: RunContext) => Promise<readonly ClarityElection[]> = () =>
+    loadClarityElections(),
   certifiedLabel: string | null = CLARITY_CERTIFIED_LABELS[sourceIdOf(state, scope)],
+  options?: ClaritySourceOptions,
 ): StateResultsSource {
   const id = sourceIdOf(state, scope);
-  const listed = async (): Promise<readonly ClarityElection[]> =>
-    (await elections())
+  const withChildren = scope === 'statewide' && options?.includeCountyChildren === true;
+  const listed = async (ctx?: RunContext): Promise<readonly ClarityElection[]> =>
+    (await elections(ctx))
       .filter(
         (entry) =>
           entry.state === state &&
@@ -772,15 +1010,15 @@ export function claritySource(
     resolver: 'inventory',
     // An export whose detail.xml carries the label states its results are certified (A1).
     certifiedLabel,
-    // A county source stores one export per county site of a date.
-    severalPerDate: scope === 'county',
+    // A county source or statewide source with county children stores multiple exports per date.
+    severalPerDate: scope === 'county' || withChildren,
     backfillListedDates: state === 'IL',
     // 2: a county site's party code ending a primary contest's name is the contest's party.
     // 3: a primary contest naming no party takes its candidates' one party code.
     // 4: preserve county on summary JSON, skip empty contest names, and parse -1 voteFor from titles.
     // 5: extract leading/trailing party prefixes and parenthesized single-letter party markers.
     // 6: support combined-authority county paths, prefer summary JSON where detail XML omits unit names,
-    //    and treat empty Clarity responses as unread rather than aborting sibling counties.
+    //    preserve participating county names on child exports, and treat empty Clarity responses as unread.
     parserVersion: 6,
 
     ...(scope === 'county'
@@ -793,9 +1031,8 @@ export function claritySource(
         }
       : {}),
 
-    async listDates(): Promise<readonly string[] | null> {
-      // The listed elections, not the host's own indexes: no request.
-      return [...new Set((await listed()).map((entry) => entry.election_date))].sort();
+    async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+      return [...new Set((await listed(ctx)).map((entry) => entry.election_date))].sort();
     },
 
     async fetchDate(
@@ -804,8 +1041,7 @@ export function claritySource(
       previous: StoredExport | null,
     ): Promise<StoredExport | null> {
       let first: StoredExport | null = null;
-      const onDate = (await listed()).filter((e) => e.election_date === date);
-      for (const entry of onDate) {
+      for (const entry of (await listed(ctx)).filter((e) => e.election_date === date)) {
         const page = await fetchPage(ctx, source, currentVersionUrl(entry.site_url));
         if (page === null) continue;
         const versionText = decodeText(page.bytes).trim();
@@ -850,6 +1086,15 @@ export function claritySource(
           });
         }
         first ??= stored;
+        if (withChildren) {
+          const children = await fetchParticipatingCountyExports(ctx, source, {
+            date,
+            siteUrl: entry.site_url,
+            stateVersion: version,
+            previous,
+          });
+          first ??= children[0] ?? null;
+        }
       }
       return first;
     },
@@ -870,7 +1115,7 @@ export function claritySource(
     async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
       const trimmed = decodeText(raw).trimStart();
       if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
-        const county = scope === 'county' ? clarityCountyFromUrl(stored.url) : null;
+        const county = clarityCountyFromUrl(stored.url);
         let label: string | null = null;
         try {
           const entry = (await listed()).find((item) => stored.url.startsWith(item.site_url));
@@ -889,6 +1134,23 @@ export function claritySource(
         return parseClarityDetailXml(await zip.read(DETAIL_XML), scope, id);
       });
     },
+    ...(withChildren
+      ? {
+          aggregateDateExports: (
+            exports: readonly {
+              readonly stored: StoredExport;
+              readonly tallies: readonly ContestTally[];
+              readonly certifiedStated: boolean;
+            }[],
+          ) =>
+            dedupeClarityCountyChildren(
+              exports,
+              options.excludeCountyContest === undefined
+                ? undefined
+                : { excludeCountyContest: options.excludeCountyContest },
+            ),
+        }
+      : {}),
   };
   return source;
 }

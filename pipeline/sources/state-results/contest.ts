@@ -74,6 +74,7 @@ import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolveOhCounty } from './oh-county-results.ts';
+import { resolveOhCountyCanvass } from './oh-county-canvass.ts';
 import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
@@ -1417,6 +1418,14 @@ function resolveResultContestUnchecked(
     inventory
   )
     return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OH' &&
+    source?.id === 'oh-county-canvass' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOhCountyCanvass(tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

@@ -555,9 +555,11 @@ describe('runStateResults', () => {
       'nm-sos-results',
       'nv-clark-results',
       'nv-sos-results',
+      'ny-greene-results',
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-sboe-results',
+      'oh-county-canvass',
       'oh-county-results',
       'oh-sos-results',
       'ok-sos-results',
@@ -593,8 +595,16 @@ describe('runStateResults', () => {
     if (mdGeneral === undefined) throw new Error('no Maryland general part');
     const readers = [arResults, coSosResults, idResults, mdGeneral, ndResults, scResults];
     const statewide = Object.entries(STATE_RESULTS_SOURCES).flatMap(([state, list]) =>
-      // County sources (Clarity, Enhanced Voting, county adapters) serve several states.
-      list.filter((source) => source.severalPerDate !== true).map((source) => ({ state, source })),
+      // County sources (Clarity, Enhanced Voting, county adapters) serve several states;
+      // Colorado's statewide Clarity source also reads participating county-child summaries.
+      list
+        .filter(
+          (source) =>
+            source.severalPerDate !== true ||
+            source.id === 'co-sos-results' ||
+            source.id === 'sc-results',
+        )
+        .map((source) => ({ state, source })),
     );
     for (const reader of readers) {
       const found = statewide.filter(({ source }) => source.id === reader.id);

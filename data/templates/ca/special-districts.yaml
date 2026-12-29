@@ -1067,22 +1067,104 @@ special_districts:
     offices:
       - key: public-utility-district-director
         office_type: public-power-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            # Kirkwood Meadows Public Utility District elects directors in odd-numbered years.
+            - census:141886
         title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
-          count:
-            value: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15951
-            quote: Where the district lies entirely in one county the number of directors shall be three, elected at large.
-            citation: Cal. Public Utilities Code § 15951
+          count: null
           district_count: null
           label_pattern: null
-        body_size:
-          value: 3
-          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15951
-          quote: Where the district lies entirely in one county the number of directors shall be three, elected at large.
-          citation: Cal. Public Utilities Code § 15951
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: large-load-contracts
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16192
+            quote: The board shall fix the hours of labor or service required of all employees of the district, and their compensation, and shall employ all necessary employees or may by ordinance provide for their employment by the several officers of the district.
+            citation: Cal. Public Utilities Code § 16192
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15952
+            quote: A director at large shall be a resident and qualified elector of the district.
+            citation: Cal. Pub. Util. Code § 15952
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15972
+          quote: If a majority of the electors voting at the election vote in favor of the proposition, the district shall have five directors elected at large.
+          citation: Cal. Public Utilities Code §§ 15951, 15972
+      - key: public-utility-district-director-odd
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            # Kirkwood Meadows Public Utility District elects directors in odd-numbered years.
+            - census:141886
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
         stagger: []
         term_years:
           value: 4
@@ -1143,6 +1225,14 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15972
+          quote: If a majority of the electors voting at the election vote in favor of the proposition, the district shall have five directors elected at large.
+          citation: Cal. Public Utilities Code §§ 15951, 15972
   - key: memorial-district
     enabling_statute:
       value: Memorial district law (Military and Veterans Code § 1170 and following)

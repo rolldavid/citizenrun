@@ -194,9 +194,15 @@ async function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
   }));
 }
 
+/** Keeps a stored token nobody is taken up with to end its session on the server, and takes it off the phone. */
+async function endStored(stored: string): Promise<void> {
+  if (TOKEN_PATTERN.test(stored)) await setAside(stored);
+  if (await removeStoredToken()) markEnded(false);
+}
+
 /**
- * Clears a token and remembered form details that survived a reinstall (the marker is gone with the
- * old documents).
+ * Ends the session whose token survived a reinstall, and clears the remembered form details that did
+ * (the marker is gone with the old documents). The server is told of it as of any logout.
  */
 async function checkReinstall(): Promise<void> {
   let marker: MarkerFile;
@@ -210,7 +216,13 @@ async function checkReinstall(): Promise<void> {
   }
   // Before the delete, which the keychain may refuse: the token is not taken up at any later start then.
   markEnded(true);
-  if (await removeStoredToken()) markEnded(false);
+  try {
+    const stored = await SecureStore.getItemAsync(TOKEN_KEY, STORE_OPTIONS);
+    if (stored !== null) await endStored(stored);
+  } catch {
+    // It cannot be read now. Marked, it waits for a start that can; without the mark it goes unread.
+    if (!isMarkedEnded()) await removeStoredToken();
+  }
   try {
     await pdf.forgetRemembered();
   } catch {
@@ -239,8 +251,7 @@ async function hydrate(): Promise<SessionPresence> {
   }
   if (isEnded) {
     // The person is logged out: the token only ends its session on the server.
-    if (TOKEN_PATTERN.test(stored)) await setAside(stored);
-    if (await removeStoredToken()) markEnded(false);
+    await endStored(stored);
     return 'absent';
   }
   if (!TOKEN_PATTERN.test(stored)) {

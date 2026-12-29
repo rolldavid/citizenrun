@@ -575,4 +575,46 @@ describe('the four joins match on each pilot state fixture', () => {
       ['census:247126', 'county:48201'],
     ]);
   });
+
+  it('marks Tuxedo (NY) and the 14 proven Kansas townships active while leaving unproven inactive townships closed', async () => {
+    const overrides = await loadUnitOverrides();
+    const ksProvenPid6s = [
+      '104775',
+      '164930',
+      '127056',
+      '165142',
+      '165477',
+      '165479',
+      '165480',
+      '190281',
+      '225574',
+      '165488',
+      '104959',
+      '127174',
+      '165716',
+      '185532',
+    ];
+    const mk = (pid6: string, state: string, unit_name: string) =>
+      ({
+        pid6,
+        state,
+        unit_name,
+        web_address: null,
+        fips_place: '00000',
+        active: false,
+      }) as unknown as Parameters<typeof applyUnitOverrides>[0][number];
+    const rows = [
+      mk('170934', 'NY', 'TOWN OF TUXEDO'),
+      ...ksProvenPid6s.map((pid6) => mk(pid6, 'KS', `TOWNSHIP ${pid6}`)),
+      // Unproven inactive Kansas township (2024 vote alone): must stay closed.
+      mk('164918', 'KS', 'INDIAN CREEK TOWNSHIP'),
+    ];
+    const out = applyUnitOverrides(rows, overrides, '2026-12-28');
+    const byPid = new Map(out.map((r) => [r.pid6, r.active]));
+    expect(byPid.get('170934')).toBe(true);
+    for (const pid6 of ksProvenPid6s) {
+      expect(byPid.get(pid6), pid6).toBe(true);
+    }
+    expect(byPid.get('164918')).toBe(false);
+  });
 });

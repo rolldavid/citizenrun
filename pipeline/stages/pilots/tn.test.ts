@@ -268,11 +268,11 @@ describe('Tennessee, the merged template', () => {
       ['state-house', 'tn_state_federal', 'tn_partisan', [['A', 2, 2022]]],
     ]);
     // The county type: the counties family's 19 entries and the courts family's 8 Shelby County
-    // courts; the municipal type's 17 and the counties family's 6 metropolitan county officers; the
-    // school district type's 2.
+    // courts; the municipal type's 18 (including general-law mayor-aldermanic mayors) and the
+    // counties family's 6 metropolitan county officers; the school district type's 2.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
       ['county', 'county', 27],
-      ['municipality', 'city', 23],
+      ['municipality', 'city', 24],
       ['school-district', 'school_district', 2],
     ]);
     // One placeholder commission entry, with no count (contract gap 5).
@@ -564,6 +564,11 @@ describe('Tennessee, the merged template', () => {
       expect(datesOf(r, key, `${name} Sheriff`), name).toEqual(COUNTY_2026);
       expect(datesOf(r, key, `${name} Assessor of Property`), name).toEqual(COUNTY_2028);
     }
+    // Nashville-Davidson keeps its 40 sitting council members (via verified-board-sizes.yaml)
+    // until term end and emits no contest for 40 seats pending restructuring under T.C.A. 7-1-113.
+    expect(
+      datesOf(r, NASHVILLE_DAVIDSON, 'Nashville-Davidson metropolitan government Governing Body'),
+    ).toEqual([]);
   });
 
   it('elections follow the schedules', () => {

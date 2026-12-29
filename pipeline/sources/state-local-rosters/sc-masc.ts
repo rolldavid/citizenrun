@@ -43,6 +43,213 @@ const root = 'https://www.masc.sc';
 const schedule =
   /^(?:1st|2nd|3rd|4th) Tuesday(?: after 1st Monday)? in (January|February|March|April|May|June|July|August|September|October|November|December) of (odd|even) years$/;
 const representation = /^(?:Single member|At large|Combination single member and at large)$/;
+const formOfGovernmentRe = /^(?:Mayor-Council|Council|Council-Manager)$/;
+const electionMethodRe = /^(?:Nonpartisan|Partisan)$/;
+
+const MONTH_NUMBER: Readonly<Record<string, number>> = {
+  January: 1,
+  February: 2,
+  March: 3,
+  April: 4,
+  May: 5,
+  June: 6,
+  July: 7,
+  August: 8,
+  September: 9,
+  October: 10,
+  November: 11,
+  December: 12,
+};
+
+/** S.C. Code §§ 5-9-20, 5-11-20, 5-13-20 statutory municipal council sizes (excluding the mayor). */
+const SC_LEGAL_COUNCIL_SIZES: ReadonlySet<number> = new Set([4, 6, 8]);
+
+/**
+ * Accepts a MASC councilmember count (excluding the mayor) when it equals a South Carolina legal
+ * municipal council size (4, 6, or 8) or matches the 1992 Census of Governments elected council
+ * count; otherwise returns null.
+ */
+export function mascCouncilSize(
+  councilCount: number,
+  census1992Count?: number | null,
+): number | null {
+  if (!Number.isInteger(councilCount) || councilCount < 1 || councilCount > 20) return null;
+  if (SC_LEGAL_COUNCIL_SIZES.has(councilCount)) return councilCount;
+  if (
+    census1992Count !== undefined &&
+    census1992Count !== null &&
+    Number.isInteger(census1992Count) &&
+    councilCount === census1992Count
+  ) {
+    return councilCount;
+  }
+  return null;
+}
+
+export type MascProfileMeta = {
+  readonly electionDate: string;
+  readonly electionMonth: number | null;
+  readonly electionParity: 'odd' | 'even' | null;
+  readonly formOfGovernment: string | null;
+  readonly electionMethod: string | null;
+  readonly electedFrom: string | null;
+  readonly meetingSchedule: string | null;
+  readonly cityHallHours: string | null;
+  readonly councilMemberCount: number;
+  readonly councilSize: number | null;
+};
+
+/**
+ * Extracts non-personal municipal governance metadata from a MASC profile page: form of
+ * government, partisan/nonpartisan election method, representation method, election month and
+ * parity, council meeting day, city hall hours, and councilmember count (excluding the mayor).
+ * Never reads street addresses, mailing addresses, phone numbers, fax numbers, or emails.
+ */
+export function mascProfileMeta(
+  html: string,
+  options?: { readonly census1992Count?: number | null },
+): MascProfileMeta {
+  const $ = load(html);
+  const field = (selector: string, label: string, cls: string) => {
+    const keys = $(selector).filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next(cls).text()) : '';
+  };
+  const electionDate = field(
+    '.field--name-regular-election-date > .field__label',
+    'Election Date',
+    '.field__item',
+  );
+  const timing = schedule.exec(electionDate);
+  const electionMonth = timing?.[1] !== undefined ? (MONTH_NUMBER[timing[1]] ?? null) : null;
+  const electionParity = timing?.[2] === 'odd' || timing?.[2] === 'even' ? timing[2] : null;
+  const rawForm = field(
+    '.field--name-form-of-government > .field__label',
+    'Form of Government',
+    '.field__item',
+  );
+  const formOfGovernment = formOfGovernmentRe.test(rawForm) ? rawForm : null;
+  const rawMethod = field(
+    '.field--name-method-of-election > .field__label',
+    'Election Method',
+    '.field__item',
+  );
+  const electionMethod = electionMethodRe.test(rawMethod) ? rawMethod : null;
+  const rawRep = field(
+    '.field--name-method-of-representation > .field__label',
+    'Method of Representation',
+    '.field__item',
+  );
+  const electedFrom = representation.test(rawRep) ? rawRep : null;
+  const rawMeeting = field(
+    '.field--name-regular-council-meeting-date > .field__label',
+    'Regular Council Meeting Date',
+    '.field__item',
+  );
+  const meetingSchedule = rawMeeting !== '' ? rawMeeting : null;
+  const rawHours = field(
+    '.field--name-city-hall-hours > .field__label',
+    'City Hall Hours',
+    '.field__item',
+  );
+  const cityHallHours = rawHours !== '' ? rawHours : null;
+
+  let councilMemberCount = 0;
+  const heading = $('h2').filter((_, e) => words($(e).text()) === 'Municipal Officials');
+  const table = heading.next('div.content').find('table');
+  if (heading.length === 1 && table.length === 1) {
+    for (const tr of table.children('tbody').children('tr').toArray()) {
+      const cells = $(tr).children('td');
+      const role = cells.eq(0).children('strong');
+      if (
+        cells.length === 2 &&
+        role.length === 1 &&
+        words(role.text()) === 'Councilmember' &&
+        words(cells.eq(0).text()) === 'Councilmember'
+      ) {
+        councilMemberCount += 1;
+      }
+    }
+  }
+  const councilSize = mascCouncilSize(councilMemberCount, options?.census1992Count);
+  return {
+    electionDate,
+    electionMonth,
+    electionParity,
+    formOfGovernment,
+    electionMethod,
+    electedFrom,
+    meetingSchedule,
+    cityHallHours,
+    councilMemberCount,
+    councilSize,
+  };
+}
+
+/**
+ * Builds a unit-level `DirectoryRow` (`officeTitle: null`, `holder: null`) carrying the municipal
+ * governance facts published on a MASC town profile: form of government, partisan/nonpartisan
+ * election method, representation method, election month/parity, meeting schedule, and verified
+ * council size (excluding the mayor).
+ */
+export function mascUnitFact(
+  html: string,
+  t: LeagueTarget,
+  url: string,
+  day: string,
+  directory = mascDay(day),
+  options?: { readonly census1992Count?: number | null },
+): DirectoryRow | null {
+  const $ = load(html);
+  const title = $('h1.title');
+  const field = (selector: string, label: string, cls: string) => {
+    const keys = $(selector).filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next(cls).text()) : '';
+  };
+  if (
+    !directory ||
+    !isMasc(directory) ||
+    !mascDay(day) ||
+    !t.kind ||
+    !/^45\d{5}$/.test(t.place) ||
+    url !== root + pathFor(t) ||
+    title.length !== 1 ||
+    cityKey(words(title.text())) !==
+      cityKey((t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city) ||
+    field('div.views-label-name', 'County', '.field-content') !== t.county
+  ) {
+    return null;
+  }
+  const meta = mascProfileMeta(html, options);
+  if (meta.electionMonth === null || meta.electedFrom === null) return null;
+  const quoteParts = [
+    (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city,
+    'County',
+    t.county,
+    ...(meta.formOfGovernment ? ['Form of Government', meta.formOfGovernment] : []),
+    'Election Date',
+    meta.electionDate,
+    ...(meta.electionMethod ? ['Election Method', meta.electionMethod] : []),
+    'Method of Representation',
+    meta.electedFrom,
+    ...(meta.meetingSchedule ? ['Regular Council Meeting Date', meta.meetingSchedule] : []),
+    ...(meta.councilSize !== null ? ['Councilmembers', String(meta.councilSize)] : []),
+  ];
+  const row = directoryRow({
+    directory,
+    unit: { state: 'SC', kind: t.kind, name: t.city, county: t.county },
+    bodyName: 'Municipal Council',
+    electionMonth: meta.electionMonth,
+    electionMethod: meta.electionMethod,
+    electedFrom: meta.electedFrom,
+    formOfGovernment: meta.formOfGovernment,
+    bodySize: meta.councilSize,
+    meetingSchedule: meta.meetingSchedule,
+    sourceUrl: url,
+    readOn: day,
+    quote: quoteParts.join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
 
 export function mascFact(
   t: LeagueTarget,
@@ -53,6 +260,10 @@ export function mascFact(
   day: string,
   today = day,
   directory = mascDay(day),
+  meta?: {
+    readonly formOfGovernment?: string | null;
+    readonly electionMethod?: string | null;
+  },
 ) {
   const timing = schedule.exec(date);
   if (
@@ -67,13 +278,15 @@ export function mascFact(
     !representation.test(method)
   )
     return null;
-  // Keep November even-year municipalities on hold over the recent transition.
-  // Only the odd-year schedules reviewed here can supply names. End before
-  // that city's election month, regardless of when the mayor's seat comes up.
+  // Allow both odd-year and even-year November municipalities through: `leagueFallback` ensures a
+  // municipality with an independently loaded November 2026 certified winner always keeps it, while
+  // even-November towns with no county/state winner on file still receive their MASC mayor. End
+  // odd-year April schedules before their election month.
   const current =
-    timing[2] === 'odd' &&
-    (timing[1] === 'November' || (timing[1] === 'April' && today < '2027-04-01'));
+    timing[1] === 'November' ||
+    (timing[2] === 'odd' && timing[1] === 'April' && today < '2027-04-01');
   const holder = current ? mayorName(name) : null;
+  const electionMonth = timing[1] !== undefined ? (MONTH_NUMBER[timing[1]] ?? null) : null;
   const row = directoryRow({
     directory,
     unit: { state: 'SC', kind: t.kind, name: t.city, county: t.county },
@@ -81,7 +294,10 @@ export function mascFact(
     officeTitle: holder ? 'Mayor' : null,
     sourceUrl: url,
     readOn: day,
+    electionMonth,
+    electionMethod: meta?.electionMethod ?? null,
     electedFrom: method,
+    formOfGovernment: meta?.formOfGovernment ?? null,
     quote: [
       (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city,
       'County',
@@ -105,6 +321,10 @@ export function mascCouncilFact(
   day: string,
   today = day,
   directory = mascDay(day),
+  meta?: {
+    readonly formOfGovernment?: string | null;
+    readonly electionMethod?: string | null;
+  },
 ) {
   const timing = schedule.exec(date);
   if (
@@ -120,11 +340,12 @@ export function mascCouncilFact(
   )
     return null;
   const current =
-    timing[2] === 'odd' &&
-    (timing[1] === 'November' || (timing[1] === 'April' && today < '2027-04-01'));
+    timing[1] === 'November' ||
+    (timing[2] === 'odd' && timing[1] === 'April' && today < '2027-04-01');
   if (!current) return null;
   const holder = mayorName(name);
   if (!holder) return null;
+  const electionMonth = timing[1] !== undefined ? (MONTH_NUMBER[timing[1]] ?? null) : null;
   const row = directoryRow({
     directory,
     unit: { state: 'SC', kind: t.kind, name: t.city, county: t.county },
@@ -133,7 +354,10 @@ export function mascCouncilFact(
     bodyName: 'Municipal Council',
     sourceUrl: url,
     readOn: day,
+    electionMonth,
+    electionMethod: meta?.electionMethod ?? null,
     electedFrom: method,
+    formOfGovernment: meta?.formOfGovernment ?? null,
     quote: [
       (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city,
       'County',
@@ -180,6 +404,7 @@ export function mascMayor(
     'Method of Representation',
     '.field__item',
   );
+  const meta = mascProfileMeta(html);
   const heading = $('h2').filter((_, e) => words($(e).text()) === 'Municipal Officials');
   const table = heading.next('div.content').find('table');
   if (heading.length !== 1 || table.length !== 1) return null;
@@ -201,7 +426,10 @@ export function mascMayor(
       .children()
       .toArray()
       .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
-  return mascFact(t, url, safe ? words(member.text()) : '', date, method, day, day, directory);
+  return mascFact(t, url, safe ? words(member.text()) : '', date, method, day, day, directory, {
+    formOfGovernment: meta.formOfGovernment,
+    electionMethod: meta.electionMethod,
+  });
 }
 
 export function mascOfficials(
@@ -228,6 +456,7 @@ export function mascOfficials(
     'Method of Representation',
     '.field__item',
   );
+  const meta = mascProfileMeta(html);
   const heading = $('h2').filter((_, e) => words($(e).text()) === 'Municipal Officials');
   const table = heading.next('div.content').find('table');
   if (heading.length !== 1 || table.length !== 1) return [mayor];
@@ -248,7 +477,10 @@ export function mascOfficials(
         .toArray()
         .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
     if (!safe) continue;
-    const row = mascCouncilFact(t, url, words(member.text()), date, method, day, day, directory);
+    const row = mascCouncilFact(t, url, words(member.text()), date, method, day, day, directory, {
+      formOfGovernment: meta.formOfGovernment,
+      electionMethod: meta.electionMethod,
+    });
     const id = row?.holder && nameKey(row.holder.first, row.holder.last);
     if (!row || !id) continue;
     if (seen.has(id)) dupes.add(id);

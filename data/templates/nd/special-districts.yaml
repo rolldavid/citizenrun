@@ -126,6 +126,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -193,6 +194,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -260,6 +262,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -327,6 +330,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -394,6 +398,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -461,6 +466,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -528,6 +534,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -595,6 +602,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -662,6 +670,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
           - kind: 'residency'
             value: 'not a resident of Mandan'
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
@@ -734,6 +743,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -801,6 +811,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -868,6 +879,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-06'
+            replaces_common: true
           - kind: 'residency'
             value: 'not a resident of the city of Dickinson'
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
@@ -941,6 +953,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the city of Dickinson or Mandan who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-07'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1008,6 +1021,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
             quote: 'Any person who is a resident and qualified elector of the city of Dickinson or Mandan who aspires to the office of director of the southwest water authority'
             citation: 'N.D.C.C. § 61-24.5-07'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1216,6 +1230,7 @@ special_districts:
             source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
             quote: 'The members of the board of park commissioners shall possess the qualifications of electors of the city and must be elected by the qualified electors of the park district.'
             citation: 'N.D.C.C. § 40-49-07(1)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null

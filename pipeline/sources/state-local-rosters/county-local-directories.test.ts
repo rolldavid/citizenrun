@@ -35,10 +35,12 @@ import {
   parseCountyTermEnd,
   parseOrDp012aLines,
   parseOrDp012aPages,
+  parseWasecaDirectoryPages,
   readCountyLocalDirectory,
   resolveCountyBodyAlias,
 } from './county-local-directories.ts';
 import type { PdfLine } from './batch23-shared.ts';
+import { createLogger } from '@citizenrun/shared';
 import { CountyLocalDirectoriesFileSchema } from '../../lib/data-files.ts';
 import { directoryRow, holderName, rowCarriesContact } from './types.ts';
 
@@ -3710,5 +3712,318 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Meadow Medical District', 'Director', null, null, 'Sage Patel'],
       ['Cedar Watershed', 'Director', 'President', null, 'Blake Diaz'],
     ]);
+  });
+
+  it('parses Waseca County MN sectioned column PDFs, holds pre-2027-01-05 cities, honors March 9 township turnover, and fails closed on changed headings', () => {
+    const waseca = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-waseca-local-directory',
+    );
+    if (!waseca) throw new Error('missing mn-waseca-local-directory entry');
+    expect(waseca.shape).toBe('waseca_directory');
+    expect(waseca.turnover_hold_on).toBe('2027-03-09');
+
+    const cell = (str: string, x: number, y: number) => ({
+      str,
+      x,
+      y,
+      width: Math.max(str.length * 5, 10),
+    });
+
+    const syntheticPage1: PdfLine[] = [
+      [cell('List of Officials', 366, 780)],
+      [
+        cell('For the Year:', 99, 765),
+        cell('2026', 139, 765),
+        cell('Current as of :', 461, 765),
+        cell('29-May-26', 552, 765),
+      ],
+      [cell('Alton Township', 20, 745), cell('Meetings:', 431, 745)],
+      [
+        cell('100 Sample St', 20, 730),
+        cell('Officer', 139, 730),
+        cell('Position', 306, 730),
+        cell('Term Ends', 394, 730),
+        cell('Address', 431, 730),
+        cell('City', 507, 730),
+        cell('Zip', 594, 730),
+        cell('Phone #1', 697, 730),
+      ],
+      [
+        cell('Janesville, MN 56048', 20, 715),
+        cell('Morgan Vance - clerk@example.invalid', 139, 715),
+        cell('Clerk', 306, 715),
+        cell('2028', 411, 715),
+        cell('100 Sample Rd', 431, 715),
+        cell('Janesville', 507, 715),
+        cell('56048', 605, 715),
+        cell('507-555-0101', 697, 715),
+      ],
+      [
+        cell('Elena Brooks', 139, 700),
+        cell('Treasurer', 306, 700),
+        cell('2027', 411, 700),
+        cell('200 Sample Rd', 431, 700),
+      ],
+      [
+        cell('Owen "Doc" Mercer', 139, 685),
+        cell('Chairman', 306, 685),
+        cell('2027', 411, 685),
+        cell('300 Sample Rd', 431, 685),
+      ],
+      [
+        cell('Hannah Reed', 139, 670),
+        cell('Vice Chair', 306, 670),
+        cell('2029', 411, 670),
+        cell('400 Sample Rd', 431, 670),
+      ],
+      [
+        cell('Victor Alvarez', 139, 655),
+        cell('Supervisor', 306, 655),
+        cell('2028', 411, 655),
+        cell('500 Sample Rd', 431, 655),
+      ],
+      // Even-year November-election township (Woodville pattern: 2026/2028/2030)
+      [cell('Woodville Township', 20, 635), cell('Meetings:', 431, 635)],
+      [
+        cell('200 Sample St', 20, 620),
+        cell('Nora Patel - woodville@example.invalid', 139, 620),
+        cell('Clerk', 306, 620),
+        cell('2026', 411, 620),
+        cell('200 Sample Ln', 431, 620),
+      ],
+      [
+        cell('Samuel Ortiz', 139, 605),
+        cell('Treasurer', 306, 605),
+        cell('2028', 411, 605),
+        cell('300 Sample Ln', 431, 605),
+      ],
+      [
+        cell('Grace Kim', 139, 590),
+        cell('Chairman/Supervisor', 306, 590),
+        cell('2030', 411, 590),
+        cell('400 Sample Ln', 431, 590),
+      ],
+      // Non-target Soil & Water section must not leak into township rows
+      [cell('Soil & Water Supervisors and Employees', 20, 565)],
+      [
+        cell('District 1', 113, 550),
+        cell('Skipped Swcd', 139, 550),
+        cell('Chairman', 306, 550),
+        cell('2026', 411, 550),
+      ],
+      // Cities: blank mayor, appointed staff, 3 Waseca County city mayors, and external Elysian
+      [cell('City of Janesville', 20, 525)],
+      [
+        cell('100 Sample St', 20, 510),
+        cell('Admin Staff', 139, 510),
+        cell('City Administrator', 306, 510),
+      ],
+      [cell('Mayor', 306, 495), cell('PO Box 1, Sample Hall', 431, 495)],
+      [cell('City of New Richland', 20, 475)],
+      [cell('Clara Nguyen', 139, 460), cell('Mayor', 306, 460), cell('Sample PO Box 2', 431, 460)],
+      [cell('City of Waldorf', 20, 440)],
+      [cell('Devon Reid', 139, 425), cell('Mayor', 306, 425), cell('Sample PO Box 3', 431, 425)],
+      [cell('City of Waseca', 20, 405)],
+      [cell('Staff Clerk', 139, 390), cell('City Clerk', 306, 390)],
+      [cell('Avery Stone', 139, 375), cell('Mayor', 306, 375)],
+      [cell('City of Elysian', 20, 355)],
+      [cell('External Mayor', 139, 340), cell('Mayor', 306, 340)],
+      // County appointed staff skipped; Sheriff, Attorney, and 5 Commissioners parsed
+      [
+        cell('County Highway Eng.', 20, 315),
+        cell('Staff Eng', 139, 315),
+        cell('Hwy Engineer', 306, 315),
+      ],
+      [
+        cell('County Ditch Insp.', 20, 300),
+        cell('Staff Ditch', 139, 300),
+        cell('Drainage Mgmt. Coordinator', 306, 300),
+      ],
+      [
+        cell('County Sheriff', 20, 285),
+        cell('Jordan Hale', 139, 285),
+        cell('County Sheriff', 306, 285),
+        cell('2026', 411, 285),
+      ],
+      [
+        cell('County Attorney', 20, 270),
+        cell('Casey Price', 139, 270),
+        cell('County Attorney', 306, 270),
+        cell('2026', 411, 270),
+      ],
+      [cell('County Commissioners', 20, 250)],
+      [cell('Robin Ellis', 139, 235), cell('District 1', 306, 235), cell('2028', 411, 235)],
+      [cell('Dana Hart', 139, 220), cell('District 2', 306, 220), cell('2026', 411, 220)],
+      // Stop cleanly at Commissioner Districts lookup table
+      [cell('Commissioner Districts', 20, 195)],
+      [cell('Alton Township', 139, 180), cell('Woodville Township', 306, 180)],
+    ];
+
+    // 1. Pre-handover May 2026 edition on 2026-12-28: 8 township + 4 county = 12 emitted, 3 cities held (15 recognized).
+    const preHandover = parseWasecaDirectoryPages({
+      entry: waseca,
+      pages: [syntheticPage1],
+      sourceUrl: waseca.edition_link.direct_url,
+      readOn: '2026-12-28',
+    });
+    expect(preHandover.diagnostics.guardFailed).toBe(false);
+    expect(preHandover.diagnostics.editionDate).toBe('2026-05-29');
+    expect(preHandover.diagnostics.recognizedRows).toBe(15);
+    expect(preHandover.diagnostics.townshipRows).toBe(8);
+    expect(preHandover.diagnostics.countyRows).toBe(4);
+    expect(preHandover.diagnostics.cityRows).toBe(0);
+    expect(preHandover.diagnostics.heldCityRows).toBe(3);
+    expect(preHandover.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(
+      preHandover.rows.map((r) => [
+        r.unit.kind,
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['township', 'Alton', 'Clerk', null, 'Morgan Vance', '2028-03-14'],
+      ['township', 'Alton', 'Treasurer', null, 'Elena Brooks', '2027-03-09'],
+      ['township', 'Alton', 'Supervisor', null, 'Owen "Doc" Mercer', '2027-03-09'],
+      ['township', 'Alton', 'Supervisor', null, 'Hannah Reed', '2029-03-13'],
+      ['township', 'Alton', 'Supervisor', null, 'Victor Alvarez', '2028-03-14'],
+      ['township', 'Woodville', 'Clerk', null, 'Nora Patel', '2027-01-04'],
+      ['township', 'Woodville', 'Treasurer', null, 'Samuel Ortiz', '2029-01-01'],
+      ['township', 'Woodville', 'Supervisor', null, 'Grace Kim', '2031-01-06'],
+      ['county', 'Waseca', 'Sheriff', null, 'Jordan Hale', '2027-01-04'],
+      ['county', 'Waseca', 'County Attorney', null, 'Casey Price', '2027-01-04'],
+      ['county', 'Waseca', 'County Commissioner', 'District 1', 'Robin Ellis', '2029-01-01'],
+      ['county', 'Waseca', 'County Commissioner', 'District 2', 'Dana Hart', '2027-01-04'],
+    ]);
+
+    // 2. After March 9, 2027 township vote: March-2027 Alton Treasurer & Chairman drop/hold while 2028/2029 survive.
+    const afterMarch = parseWasecaDirectoryPages({
+      entry: waseca,
+      pages: [syntheticPage1],
+      sourceUrl: waseca.edition_link.direct_url,
+      readOn: '2027-03-10',
+    });
+    expect(afterMarch.diagnostics.guardFailed).toBe(false);
+    expect(afterMarch.rows.map((r) => r.holder?.full)).toEqual([
+      'Morgan Vance',
+      'Hannah Reed',
+      'Victor Alvarez',
+      'Samuel Ortiz',
+      'Grace Kim',
+      'Robin Ellis',
+    ]);
+
+    // 3. Post-handover edition (2027-01-15) on 2027-01-20 admits the 3 Waseca County city mayors.
+    const postHandover = parseWasecaDirectoryPages({
+      entry: { ...waseca, edition_date: '2027-01-15' },
+      pages: [syntheticPage1],
+      sourceUrl: waseca.edition_link.direct_url,
+      readOn: '2027-01-20',
+    });
+    expect(postHandover.diagnostics.guardFailed).toBe(false);
+    expect(postHandover.diagnostics.cityRows).toBe(3);
+    expect(
+      postHandover.rows
+        .filter((r) => r.unit.kind === 'city')
+        .map((r) => [r.unit.name, r.holder?.full]),
+    ).toEqual([
+      ['New Richland', 'Clara Nguyen'],
+      ['Waldorf', 'Devon Reid'],
+      ['Waseca', 'Avery Stone'],
+    ]);
+
+    // 4. Changed section heading stops the list fail-closed.
+    const changedHeadingPage: PdfLine[] = [
+      ...syntheticPage1.slice(0, 5),
+      [cell('Unrecognized Regional Board', 20, 690)],
+    ];
+    const stoppedHeading = parseWasecaDirectoryPages({
+      entry: waseca,
+      pages: [changedHeadingPage],
+      sourceUrl: waseca.edition_link.direct_url,
+      readOn: '2026-12-28',
+    });
+    expect(stoppedHeading.diagnostics.guardFailed).toBe(true);
+    expect(stoppedHeading.diagnostics.stopReason).toBe('changed_heading');
+    expect(stoppedHeading.diagnostics.changedHeading).toBe('Unrecognized Regional Board');
+    expect(stoppedHeading.rows).toEqual([]);
+
+    // 5. Missing/changed column header stops the list fail-closed.
+    const changedHeader = parseWasecaDirectoryPages({
+      entry: waseca,
+      pages: [[[cell('List of Officials', 366, 780), cell('Full Name', 139, 730)]]],
+      sourceUrl: waseca.edition_link.direct_url,
+      readOn: '2026-12-28',
+    });
+    expect(changedHeader.diagnostics.guardFailed).toBe(true);
+    expect(changedHeader.diagnostics.stopReason).toBe('changed_header');
+    expect(changedHeader.rows).toEqual([]);
+  });
+
+  it('logs clear warnings when a fetched county local directory stops on a guard or yields zero rows', async () => {
+    const logged: string[] = [];
+    const html = Buffer.from('<html><body><p>Notice only</p></body></html>', 'utf8');
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        const verdict = await consume(Readable.from([html]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: html.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          bytes: html.byteLength,
+          finalUrl: req.url,
+          status: 200,
+          aborted: verdict === 'abort',
+        };
+      },
+    };
+    const baseCtx = fixtureContext({
+      fetcher,
+      bucket,
+      now: new Date('2026-12-28T12:00:00.000Z'),
+    });
+    const ctx = {
+      ...baseCtx,
+      log: createLogger({
+        service: 'pipeline',
+        level: 'warn',
+        sink: (line) => logged.push(line),
+      }),
+    };
+
+    const emptyEntry = makeEntry({
+      directory: 'mn-empty-warning-test',
+      state: 'MN',
+      county: 'Waseca',
+      county_geoid: '27161',
+      landing_url: 'https://example.gov/empty-dir.html',
+      edition_link: {
+        href_pattern: null,
+        text_pattern: null,
+        direct_url: 'https://example.gov/empty-dir.html',
+        pick: 'direct',
+      },
+      format: 'html',
+      shape: 'inline',
+      expected_kinds: ['township'],
+    });
+
+    const emptyRead = await readCountyLocalDirectory(ctx, emptyEntry);
+    expect(emptyRead.kind).toBe('format');
+    expect(
+      logged.some(
+        (line) =>
+          line.includes('county_local_directory_empty') && line.includes('mn-empty-warning-test'),
+      ),
+    ).toBe(true);
   });
 });

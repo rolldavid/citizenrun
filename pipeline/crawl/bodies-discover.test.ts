@@ -1793,6 +1793,39 @@ describe('state_directory named board pages', () => {
     });
     expect(body?.pages.some((p) => p.url === offSite)).toBe(false);
   });
+
+  it('saves a special district site via strict site identity fallback when bare name matching refuses it', async () => {
+    const distUrl = 'https://oakvalleywater.example.org/';
+    const distUnit: BodyUnit = {
+      key: 'census:999801',
+      kind: 'special_district',
+      name: 'Oak Valley Municipal Utility District',
+      state: 'OH',
+      city: 'Fixtureville',
+      county: 'Fixture County',
+      zip: '43001',
+      population: null,
+      officeTypeIds: ['water-district-board'],
+      candidates: [{ url: distUrl, found_via: 'unit_website' }],
+      legistarPages: [],
+    };
+    const { ctx } = harness(
+      {
+        [distUrl]: page(
+          'Oak Valley Services',
+          '<h1>Oak Valley</h1><p>123 Main St, Fixtureville, OH 43001.</p> <a href="/board">Board of Directors</a>',
+        ),
+        ['https://oakvalleywater.example.org/board']: page(
+          'Board of Directors | Oak Valley',
+          '<h1>Board of Directors</h1>',
+        ),
+      },
+      NOW,
+    );
+    const { unit: row, body } = await discoverUnit(ctx, 'OH', distUnit, REGISTERS);
+    expect(row.outcome).toBe('body');
+    expect(body?.unit_key).toBe('census:999801');
+  });
 });
 
 describe('page-table proof words', () => {

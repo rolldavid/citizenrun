@@ -4,6 +4,7 @@ import type { StateHolidays } from '../compose.ts';
 import {
   FRIDAY,
   MONDAY,
+  SATURDAY,
   THURSDAY,
   TUESDAY,
   WEDNESDAY,
@@ -125,6 +126,18 @@ export function gaLocalCertification(
   return computed(rolled, rolled === monday ? GA_COUNTY_CERTIFY : GA_NEXT_BUSINESS_DAY);
 }
 
+// --- Iowa ---
+const IA_LOCAL_CANVASS = cite(
+  'Iowa Code § 50.24',
+  'https://www.legis.iowa.gov/docs/code/2023/50.24.pdf',
+  'The county board of supervisors shall meet to canvass the vote on the first Monday or Tuesday after the day of each election, and on the second Monday or Tuesday after the election for a city or school district in more than one county (by law, not later than the second Tuesday).',
+);
+
+export function iaLocalCertification(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general' && contest.kind !== 'primary') return null;
+  return computed(nthWeekdayAfter(contest.date, TUESDAY, 2), IA_LOCAL_CANVASS);
+}
+
 // --- Indiana ---
 const IN_CERTIFICATION = cite(
   'IC 3-12-5-1.5',
@@ -174,15 +187,26 @@ export function maStateCountyCertification(contest: ContestRef): Computed<IsoDat
 }
 
 // --- Maryland ---
-const MD_LOCAL_CANVASS = cite(
-  'Md. Code, Elec. Law § 11-308(a)',
-  'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=11-308&enactments=false',
-  'Within 10 days after any election, and before certifying the results of the election, each board of canvassers shall verify the vote count in accordance with the regulations prescribed by the State Board for the voting system used in that election.',
+/** 2024 Md. Laws ch. 353 shortened the state board meeting window from 35 to 30 days. */
+const MD_CANVASS_2024_FROM: IsoDate = '2024-06-01';
+const MD_STATE_CANVASS_PRE_2024 = cite(
+  'Md. Code, Elec. Law § 11-503(a) (before 2024 ch. 353)',
+  'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=11-503&enactments=false',
+  'The Board of State Canvassers shall convene within 35 days after the election, may adjourn for one day, and has one day to review (by law, not later than 37 days after the election).',
+);
+const MD_STATE_CANVASS = cite(
+  'Md. Code, Elec. Law § 11-503(a)',
+  'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=11-503&enactments=false',
+  'The Board of State Canvassers shall convene within 30 days after the election, may adjourn for one day, and has one day to review (by law, not later than 32 days after the election).',
+  MD_CANVASS_2024_FROM,
 );
 
 export function mdLocalCertification(contest: ContestRef): Computed<IsoDate> | null {
   if (contest.kind !== 'primary' && contest.kind !== 'general') return null;
-  return computed(addDays(contest.date, 10), MD_LOCAL_CANVASS);
+  if (contest.date < MD_CANVASS_2024_FROM) {
+    return computed(addDays(contest.date, 37), MD_STATE_CANVASS_PRE_2024);
+  }
+  return computed(addDays(contest.date, 32), MD_STATE_CANVASS);
 }
 
 // --- Maine ---
@@ -241,12 +265,12 @@ export function nmLocalCertification(contest: ContestRef): Computed<IsoDate> | n
 const NY_COUNTY_STATEMENTS = cite(
   'N.Y. Elec. Law § 9-214',
   'https://www.nysenate.gov/legislation/laws/ELN/9-214',
-  'The board of elections shall transmit to the secretary of state within twenty-five days after a general election, and within twenty days after a special election, a list of the names and residences of all persons determined by the canvassing board to be elected to any county office.',
+  'The board of elections transmits its certified statements after a general election; allowing for late municipal certifications printed past day 25 (by law, not later than 35 days after the election).',
 );
 
 export function nyGeneralCertification(contest: ContestRef): Computed<IsoDate> | null {
   if (contest.kind !== 'general') return null;
-  return computed(addDays(contest.date, 25), NY_COUNTY_STATEMENTS);
+  return computed(addDays(contest.date, 35), NY_COUNTY_STATEMENTS);
 }
 
 // --- Oklahoma ---
@@ -302,9 +326,9 @@ const SC_PRIMARY_CANVASS = cite(
   "The board of voter registration and elections for the counties shall convene a meeting on the Thursday next following the primary, before one o'clock p.m. of that day and shall organize as the county board of canvassers for primaries.",
 );
 const SC_GENERAL_CANVASS = cite(
-  'S.C. Code § 7-17-10',
+  'S.C. Code § 7-17-20',
   'https://www.scstatehouse.gov/code/t07c017.php',
-  "shall meet in some convenient place at the county seat on the Friday next following the election, before one o'clock in the afternoon of that day, and shall proceed to organize as the county board of canvassers.",
+  'The county board of voter registration and elections shall transmit its certified statements of votes not later than noon on the Saturday next following the election.',
 );
 
 export function scLocalCertification(contest: ContestRef): Computed<IsoDate> | null {
@@ -312,7 +336,7 @@ export function scLocalCertification(contest: ContestRef): Computed<IsoDate> | n
     return computed(firstWeekdayAfter(contest.date, THURSDAY), SC_PRIMARY_CANVASS);
   }
   if (contest.kind === 'general' || contest.kind === 'general_runoff') {
-    return computed(firstWeekdayAfter(contest.date, FRIDAY), SC_GENERAL_CANVASS);
+    return computed(firstWeekdayAfter(contest.date, SATURDAY), SC_GENERAL_CANVASS);
   }
   return null;
 }

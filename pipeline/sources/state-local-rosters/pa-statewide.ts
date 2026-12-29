@@ -3,6 +3,7 @@
 import { IsoDateSchema, nameKey } from '@citizenrun/shared';
 import type { PostBack } from '../../lib/fetch/browser.ts';
 import { readBiffWorkbook, type BiffCell } from '../state-results/al.ts';
+import { paVerifiedBoardSize } from './pa-board-sizes.ts';
 import { paCouncil } from './pa-borough-council.ts';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE, officialName } from './pa.ts';
 import {
@@ -12,6 +13,7 @@ import {
   words,
   type DirectoryRead,
   type DirectoryRow,
+  type DirectoryUnitKind,
 } from './types.ts';
 
 export const PA_EXPORT: PostBack = {
@@ -23,8 +25,16 @@ export const PA_EXPORT: PostBack = {
   relativeAction: 'ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel',
   maxBytes: 32_000_000,
 };
-const township = 'Second Class Townships',
-  borough = 'Boroughs';
+const secondClassTownship = 'Second Class Townships',
+  firstClassTownship = 'First Class Townships',
+  borough = 'Boroughs',
+  city = 'Cities',
+  countyClass = 'Counties';
+
+// Two townships that converted from Second Class to First Class retained their
+// original DCED municipality IDs ending in 5 (Lower Macungie, Pocono).
+const CONVERTED_FIRST_CLASS_IDS: ReadonlySet<string> = new Set(['390305', '450365']);
+
 const fields = [
   'COUNTY_NAME',
   'MUNICIPALITY_ID',
@@ -40,39 +50,154 @@ const fields = [
 const divider = ' … ';
 const dayMs = 86400000;
 const blank =
-  /\b(vacant|vacancy|pending|unfilled|unknown|none|former|resigned|deceased|interim|acting|appointed|tbd|elect|office|audit|associates|council|supervisor|tax|collector|treasurer|borough|township|county|secretary|auditor)\b/i;
+  /\b(vacant|vacancy|pending|unfilled|unknown|none|former|resigned|deceased|interim|acting|appointed|tbd|elect|office|audit|associates|council|supervisor|commissioner|tax|collector|treasurer|borough|township|county|secretary|auditor|berkheimer|keystone\s+collections?|jordan\s+tax|hab[-\s]?dlt|portnoff|muniservices|collections?\s+(?:bureau|agency)|bureau)\b/i;
 
-// The first Monday of January after the odd-year municipal elections. Hold
-// the whole turnover week. Never manufacture a January start/end for a person.
-function cycle(day: string) {
-  const year = Number(day.slice(0, 4));
-  return year - (year % 2);
+function firstMonday(year: number) {
+  const first = new Date(Date.UTC(year, 0, 1));
+  return String(year) + '-01-0' + String(1 + ((8 - first.getUTCDay()) % 7));
 }
 
-function roleOf(kind: string, code: string) {
-  const town = kind === township;
-  if (!town && kind !== borough) return null;
-  if (code === '01' && !town) return { role: 'Mayor', title: 'Mayor / Executive', seats: 1 };
-  if (code === '20') return { role: 'Tax Collector', title: 'Tax Collector', seats: 1 };
-  // Include the whole governing block so duplicate codes, duplicate names,
-  // ward titles, or over-capacity boards are caught at the group level.
-  if (/^0[2-9]$|^1\d$/.test(code))
+// The most recent even-year municipal turnover year on or before `day`.
+// In an even year before the first Monday of January, the prior cycle is still
+// active so the first week of January is never blanked.
+export function paTurnoverYear(day: string): number {
+  const year = Number(day.slice(0, 4));
+  if (year % 2 === 0) {
+    return day < firstMonday(year) ? year - 2 : year;
+  }
+  return year - 1;
+}
+
+type PaRoleSpec = {
+  readonly role: string;
+  readonly titles: readonly string[];
+  readonly seats: number;
+  readonly termYears: number;
+  readonly variableSeats?: boolean;
+};
+
+export function paRoleOf(kind: string, code: string, id = ''): PaRoleSpec | null {
+  if (
+    kind !== secondClassTownship &&
+    kind !== firstClassTownship &&
+    kind !== borough &&
+    kind !== city &&
+    kind !== countyClass
+  ) {
+    return null;
+  }
+  if (code === '01' && (kind === borough || kind === city || kind === firstClassTownship)) {
+    return { role: 'Mayor', titles: ['Mayor / Executive'], seats: 1, termYears: 4 };
+  }
+  // Governing body block: codes 02 through 17 (chair/president + board members).
+  if (/^0[2-9]$|^1[0-7]$/.test(code)) {
+    const verified = id !== '' ? paVerifiedBoardSize(id, kind) : null;
+    if (kind === secondClassTownship) {
+      return {
+        role: 'Board of Supervisors',
+        titles: code === '02' ? ['President / Chairperson'] : ['Supervisor'],
+        seats: verified ?? 3,
+        termYears: 6,
+      };
+    }
+    if (kind === firstClassTownship) {
+      return {
+        role: 'Board of Commissioners',
+        titles: code === '02' ? ['President / Chairperson'] : ['Commissioner', 'Council Member'],
+        seats: verified ?? 5,
+        termYears: 4,
+      };
+    }
+    if (kind === borough) {
+      return {
+        role: 'Council',
+        titles: code === '02' ? ['President / Chairperson'] : ['Council Member'],
+        seats: verified ?? 7,
+        termYears: 4,
+      };
+    }
+    if (kind === city) {
+      return {
+        role: 'Council',
+        titles: code === '02' ? ['President / Chairperson'] : ['Council Member'],
+        seats: verified ?? 16,
+        variableSeats: verified === null,
+        termYears: 4,
+      };
+    }
     return {
-      role: town ? 'Board of Supervisors' : 'Council',
-      title: code === '02' ? 'President / Chairperson' : town ? 'Supervisor' : 'Council Member',
-      seats: town ? 3 : 7,
+      role: 'Commissioners',
+      titles: code === '02' ? ['President / Chairperson'] : ['Commissioner', 'Council Member'],
+      seats: 15,
+      variableSeats: true,
+      termYears: 4,
     };
-  if (code === '23' || code === '24' || code === '25')
+  }
+  if (code === '20' && kind !== countyClass) {
+    return { role: 'Tax Collector', titles: ['Tax Collector'], seats: 1, termYears: 4 };
+  }
+  if (code === '21' && (kind === city || kind === countyClass || kind === firstClassTownship)) {
+    return {
+      role: 'Treasurer',
+      titles: ['Elected Treasurer', 'Treasurer'],
+      seats: 1,
+      termYears: 4,
+    };
+  }
+  if (
+    code === '22' &&
+    (kind === city || kind === countyClass || kind === borough || kind === firstClassTownship)
+  ) {
+    return {
+      role: 'Controller',
+      titles: ['Controller', 'Elected Controller'],
+      seats: 1,
+      termYears: 4,
+    };
+  }
+  if (
+    (code === '23' || code === '24' || code === '25') &&
+    (kind === borough ||
+      kind === secondClassTownship ||
+      kind === firstClassTownship ||
+      kind === countyClass)
+  ) {
     return {
       role: 'Auditor',
-      title:
+      titles: [
         code === '23'
           ? 'Chair, Auditors'
           : code === '24'
             ? 'Secretary, Auditors'
             : 'Elected Auditor',
+      ],
       seats: 3,
+      termYears: kind === countyClass ? 4 : 6,
     };
+  }
+  if (kind === countyClass) {
+    switch (code) {
+      case '60':
+        return { role: 'Coroner', titles: ['Coroner'], seats: 1, termYears: 4 };
+      case '61':
+        return { role: 'Recorder of Deeds', titles: ['Recorder of Deeds'], seats: 1, termYears: 4 };
+      case '62':
+        return { role: 'Prothonotary', titles: ['Prothonotary'], seats: 1, termYears: 4 };
+      case '63':
+        return { role: 'Clerk of Courts', titles: ['Clerk of Courts'], seats: 1, termYears: 4 };
+      case '64':
+        return { role: 'Register of Wills', titles: ['Register of Wills'], seats: 1, termYears: 4 };
+      case '65':
+        return { role: 'Sheriff', titles: ['Sheriff'], seats: 1, termYears: 4 };
+      case '66':
+        return { role: 'District Attorney', titles: ['District Attorney'], seats: 1, termYears: 4 };
+      case '67':
+      case '68':
+        return { role: 'Jury Commissioner', titles: ['Jury Commissioner'], seats: 2, termYears: 4 };
+      default:
+        return null;
+    }
+  }
   return null;
 }
 
@@ -88,15 +213,52 @@ function needsCountyReview(county: string, role: string) {
   );
 }
 
-function firstMonday(year: number) {
-  const first = new Date(Date.UTC(year, 0, 1));
-  return String(year) + '-01-0' + String(1 + ((8 - first.getUTCDay()) % 7));
+function classMetadata(kind: string): {
+  readonly unitKind: DirectoryUnitKind;
+  readonly suffix: RegExp;
+  readonly validId: (id: string) => boolean;
+} | null {
+  switch (kind) {
+    case secondClassTownship:
+      return {
+        unitKind: 'township',
+        suffix: / (TWP|TOWNSHIP)$/,
+        validId: (id) => id.endsWith('5'),
+      };
+    case firstClassTownship:
+      return {
+        unitKind: 'township',
+        suffix: / (TWP|TOWNSHIP)$/,
+        validId: (id) => id.endsWith('4') || CONVERTED_FIRST_CLASS_IDS.has(id),
+      };
+    case borough:
+      return {
+        unitKind: 'borough',
+        suffix: / (BORO|BOROUGH|TOWN)$/,
+        validId: (id) => id.endsWith('3'),
+      };
+    case city:
+      return {
+        unitKind: 'city',
+        suffix: / (CITY|MUNICIPALITY)$/,
+        validId: (id) => id.endsWith('2'),
+      };
+    case countyClass:
+      return {
+        unitKind: 'county',
+        suffix: / COUNTY$/,
+        validId: (id) => id.endsWith('1'),
+      };
+    default:
+      return null;
+  }
 }
 
 // A nightly workbook has independent last-edit dates for staggered seats.
-// A continuing entry may establish the structure of a three-member group,
-// but cannot establish a holder or affiliation after this cycle's turnover.
-// The 6-year check only excludes impossible entries. It supplies no dates.
+// Evaluate each row by its own running term and own edit day rather than a
+// single global cycle, without blanking the first week of January. When only
+// the end year is wrong (future/impossible) or blank on a row edited in the
+// current cycle, keep the person and leave termEnd empty.
 export function paRosterEvidence(quote: string, day: string) {
   const parts = quote.split(divider);
   const [county, id, unit, kind, code, title, name, party, end, asOf] = parts;
@@ -107,39 +269,62 @@ export function paRosterEvidence(quote: string, day: string) {
     !unit ||
     !kind ||
     !code ||
+    !title ||
     !name ||
-    !end ||
     !asOf ||
-    party === undefined
+    party === undefined ||
+    end === undefined
   )
     return null;
-  const role = roleOf(kind, code);
-  const suffix = kind === township ? / (TWP|TOWNSHIP)$/ : / (BORO|BOROUGH)$/;
-  const base = unit.replace(suffix, '');
-  const year = cycle(day),
-    remaining = Number(end) - year;
-  const current = asOf >= firstMonday(year);
-  const council = role?.role === 'Council' ? paCouncil(county, id, base, day) : null;
+  if (kind === countyClass && county === 'PHILADELPHIA') return null;
+  const meta = classMetadata(kind);
+  const role = paRoleOf(kind, code, id);
+  if (!meta || !role || !role.titles.includes(title)) return null;
+  const base = unit.replace(meta.suffix, '');
   if (
-    !role ||
-    role.title !== title ||
     needsCountyReview(county, role.role) ||
     !base ||
     base === unit ||
-    !/^\d{5}$/.test(id.slice(0, -1)) ||
-    !id.endsWith(kind === township ? '5' : '3') ||
+    !/^\d{6}$/.test(id) ||
+    !meta.validId(id) ||
     !/^[A-Z .'-]+$/.test(county) ||
-    !/^20\d\d$/.test(end) ||
-    ![2, 4, ...(role.seats === 3 ? [6] : [])].includes(remaining) ||
+    !IsoDateSchema.safeParse(day).success ||
     !IsoDateSchema.safeParse(asOf).success ||
-    day < String(year) + '-01-08' ||
-    (role.role === 'Council'
-      ? asOf < firstMonday(Number(end) - 4)
-      : !current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
     asOf > day ||
     !/^[A-Za-z .'-]{0,42}$/.test(party)
   )
     return null;
+
+  const turnover = paTurnoverYear(day);
+  const hasFourDigitEnd = /^20\d\d$/.test(end);
+  const endYear = hasFourDigitEnd ? Number(end) : null;
+  const validRunningTerm =
+    endYear !== null &&
+    endYear % 2 === 0 &&
+    endYear > turnover &&
+    endYear <= turnover + role.termYears &&
+    asOf >= firstMonday(endYear - role.termYears);
+  const expiredEnd = endYear !== null && (endYear <= turnover || firstMonday(endYear) <= day);
+  const editedInCurrentCycle = asOf >= firstMonday(turnover);
+  // Avoid seating an incoming next-cycle winner entered after the November
+  // election before the January swear-in day.
+  const incomingNextCycleEntry =
+    endYear !== null &&
+    endYear % 2 === 0 &&
+    endYear - role.termYears === turnover + 2 &&
+    asOf >= String(turnover + 1) + '-11-01';
+  const acceptedWrongOrBlankEnd =
+    !validRunningTerm &&
+    !expiredEnd &&
+    !incomingNextCycleEntry &&
+    editedInCurrentCycle &&
+    (end === '' || hasFourDigitEnd);
+
+  if (!validRunningTerm && !acceptedWrongOrBlankEnd) return null;
+
+  const current = editedInCurrentCycle;
+  const council =
+    kind === borough && role.role === 'Council' ? paCouncil(county, id, base, day) : null;
   const person = officialName(name);
   if (
     !person.holder?.first ||
@@ -150,36 +335,40 @@ export function paRosterEvidence(quote: string, day: string) {
     return null;
   const row = directoryRow({
     directory: PA_DCED_OFFICIALS.key,
-    unit: { state: 'PA', name: base, kind: kind === township ? 'township' : 'borough', county },
+    unit: {
+      state: 'PA',
+      name: base,
+      kind: meta.unitKind,
+      county: meta.unitKind === 'county' ? null : county,
+    },
     officeTitle: title,
     holder: person.holder,
     role: person.role,
     party: party || null,
-    termEnd: end,
+    termEnd: validRunningTerm ? end : null,
     readOn: day,
     asOf,
     sourceUrl: PA_REPORT_PAGE,
     quote,
   });
-  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, current, council };
+  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, kind, current, council };
 }
 
-// Single-person uses (including the affiliation reader) always require
-// an update in the current cycle, irrespective of the rest of the board.
+// Single-person uses (including the affiliation reader) accept any row that
+// passes the per-person running-term and edit-day check.
 export function paEvidence(quote: string, day: string) {
-  const evidence = paRosterEvidence(quote, day);
-  return evidence?.current ? evidence : null;
+  return paRosterEvidence(quote, day);
 }
 
 type Evidence = NonNullable<ReturnType<typeof paRosterEvidence>>;
 const AUDITOR_CODES: ReadonlySet<string> = new Set(['23', '24', '25']);
 
-export function completePaGroup(group: readonly Evidence[]) {
+export function completePaGroup(group: readonly Evidence[], maxSeats?: number) {
   const first = group[0];
+  const cap = maxSeats ?? first?.seats ?? 0;
   if (
     !first ||
-    group.length > first.seats ||
-    (first.role !== 'Auditor' && !group.some((e) => e.current)) ||
+    group.length > cap ||
     !group.every(
       (e) =>
         e.role === first.role &&
@@ -194,9 +383,9 @@ export function completePaGroup(group: readonly Evidence[]) {
     group.map((e) => nameKey(e.row.holder?.first ?? null, e.row.holder?.last ?? null)),
   );
   if (names.has(null) || names.size !== group.length) return false;
-  // Township/borough elected auditors often have fewer than 3 filled seats, share an end year,
-  // or were last edited earlier within their 6-year term. Keep valid running-term auditor rows
-  // as long as slot codes are distinct and within the 3-seat cap.
+  // Township/borough/county elected auditors often have fewer than 3 filled seats, share an end
+  // year, or were last edited earlier within their term. Keep valid running-term auditor rows as
+  // long as slot codes are distinct and within the 3-seat cap.
   if (first.role === 'Auditor') {
     return group.every((e) => AUDITOR_CODES.has(e.code));
   }
@@ -254,8 +443,10 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
     const identity = [county, unit, kind].join('|');
     if (municipalities.has(id) && municipalities.get(id) !== identity) return null;
     municipalities.set(id, identity);
-    if (kind === township || kind === borough) localCounties.add(county);
-    const role = roleOf(kind, code);
+    if (kind === secondClassTownship || kind === firstClassTownship || kind === borough) {
+      localCounties.add(county);
+    }
+    const role = paRoleOf(kind, code, id);
     if (!role) continue;
     const key = id + '|' + role.role;
     const group = groups.get(key) ?? {

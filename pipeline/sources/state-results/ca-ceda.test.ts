@@ -128,7 +128,7 @@ describe('California city archive table 2.1', () => {
       ),
     ).toHaveLength(1);
   });
-  it('withholds off-date, partial, unlabeled and ambiguous seats and other city officers', () => {
+  it('withholds off-date, partial, unlabeled and ambiguous seats, non-officer boards, and appointive-measure officers', () => {
     expect(
       cityPage(
         [
@@ -139,7 +139,7 @@ describe('California city archive table 2.1', () => {
           cell(209, 490, 'CITY COUNCIL'),
           cell(306, 490, '3'),
           cell(330, 490, 'Short'),
-          cell(209, 465, 'CITY CLERK'),
+          cell(209, 465, 'RENT CONTROL BOARD'),
           cell(330, 465, 'Full'),
           ...council(450),
           cell(306, 450, '4'),
@@ -148,12 +148,92 @@ describe('California city archive table 2.1', () => {
           cell(103, 411, '3/5/2024'),
           cell(139, 411, 'Other'),
           ...mayor(411),
+          // Appointive-measure city officer (Corning 2024 Measure O passed): excluded.
+          cell(38, 390, 'TEHAMA'),
+          cell(103, 390, '11/5/2024'),
+          cell(139, 390, 'Corning'),
+          cell(209, 390, 'CITY CLERK'),
+          cell(330, 390, 'Full'),
+          cell(209, 375, 'CITY TREASURER'),
+          cell(330, 375, 'Full'),
         ],
         date,
       ),
     ).toEqual([]);
     expect(() => cityPage(headings.slice(1), date)).toThrow(ResultsFormatError);
     expect(() => cityPage(headings, '2022-11-08')).toThrow(ResultsFormatError);
+  });
+  it('emits elected city clerk, treasurer, attorney, auditor, and controller with distinct inventory keys', async () => {
+    const rows = cityPage(
+      [
+        ...headings,
+        ...first,
+        cell(209, 507, 'CITY CLERK'),
+        cell(330, 507, 'Full'),
+        cell(209, 490, 'CITY TREASURER'),
+        cell(330, 490, 'Full'),
+        cell(209, 473, 'CITY ATTORNEY'),
+        cell(330, 473, 'Full'),
+        cell(209, 456, 'CITY AUDITOR'),
+        cell(330, 456, 'Full'),
+        cell(209, 439, 'CITY CONTROLLER'),
+        cell(330, 439, 'Full'),
+        // New date row without a city clears the city carry field (never leaks to prior city).
+        cell(103, 420, '11/5/2024'),
+        cell(209, 420, 'CITY TREASURER'),
+        cell(330, 420, 'Full'),
+      ],
+      date,
+    );
+    expect(rows.map((t) => [t.contestName, t.jurisdictionText, t.districtText])).toEqual([
+      ['CITY CLERK', 'Fixture City, EXAMPLE', null],
+      ['CITY TREASURER', 'Fixture City, EXAMPLE', null],
+      ['CITY ATTORNEY', 'Fixture City, EXAMPLE', null],
+      ['CITY AUDITOR', 'Fixture City, EXAMPLE', null],
+      ['CITY CONTROLLER', 'Fixture City, EXAMPLE', null],
+    ]);
+
+    const rules = await loadLocalContestRules();
+    const index: UnitIndexEntry[] = [
+      {
+        key: 'census:000001',
+        name: 'Fixture City city',
+        kind: 'city',
+        active: true,
+        countyGeoids: ['06001'],
+        folded: 'fixture city city',
+      },
+      {
+        key: 'census:000002',
+        name: 'Example County',
+        kind: 'county',
+        active: true,
+        countyGeoids: ['06001'],
+        folded: 'example county',
+      },
+    ];
+    const groups = rows.map((r) => ({
+      source: SOURCE.id,
+      electionDate: date,
+      kind: 'general' as const,
+      special: false,
+      officeText: r.contestName,
+      districtText: r.districtText,
+      jurisdictionText: r.jurisdictionText,
+      countyFips: null,
+      magnitude: null,
+      sourceUrl: file.url,
+      rows: 1,
+    }));
+    const inv = buildInventory(groups, rules, index, 'CA');
+    expect(inv.unplaced).toEqual([]);
+    expect(inv.rows.map((r) => [r.key, r.title])).toEqual([
+      ['CA|census:000001|city-officer|all|city-attorney', 'Fixture City city City Attorney'],
+      ['CA|census:000001|city-officer|all|city-auditor', 'Fixture City city City Auditor'],
+      ['CA|census:000001|city-officer|all|city-clerk', 'Fixture City city City Clerk'],
+      ['CA|census:000001|city-officer|all|city-controller', 'Fixture City city City Controller'],
+      ['CA|census:000001|city-officer|all|city-treasurer', 'Fixture City city City Treasurer'],
+    ]);
   });
   it('binds the receipt, bytes and dates and does not retry a reviewed edition', async () => {
     expect(reviewedCedaReport('ca-ceda-city-results', file)).toBe(true);

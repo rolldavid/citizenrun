@@ -80,6 +80,12 @@ export function estimates(ids: readonly string[], durations: DurationTable): Map
   return result;
 }
 
+/** The identities with the longest first, so that no worker is left with a long file at the end. */
+export function longestFirst(ids: readonly string[], durations: DurationTable): string[] {
+  const weight = estimates(ids, durations);
+  return distinctSorted(ids).sort((a, b) => (weight.get(b) ?? 0) - (weight.get(a) ?? 0));
+}
+
 export type Partition = {
   /** The identities of each shard, sorted; shard i is element i - 1. */
   readonly shards: string[][];

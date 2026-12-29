@@ -41,29 +41,37 @@ const WORD_TO_NUM: Readonly<Record<string, number>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|state issue \d|issue \d|tax levy|local liquor|ballot (?:measure|question)|constitutional amendment|referendum|central committee|state central committee|delegate(?:-at-large)? to)\b|^president(?:\s*\((?:at-large|district)\))?(?:\s|$)/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|state issue \d|issue \d|tax levy|local liquor|ballot (?:measure|question)|constitutional amendment|referendum|central committee|state central committee|delegate(?:-at-large)? to|educational service center|\besc\b|governing board|clerk of (?:the )?municipal court|(?:board of )?(?:trustees of )?public affairs)\b|^president(?:\s*\((?:at-large|district)\))?(?:\s|$)/u;
 
 const LEADING_FOR = /^for\s+/u;
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib|grn)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|lib|grn|d|r|l|g|np)\))+$/u;
+const INLINE_TERM_QUALIFIER =
+  /(?:\s*\(?\s*\b(?:full term commencing|term commencing|ftc|unexpired term ending|unexpired term|ute|partial term ending|short term|to fill (?:a )?vacancy)\b(?:\s+(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+\d{1,2}\s+\d{2,4}|[a-z]+\s+\d{1,2}\s+\d{4}))?\)?)/gu;
 const TERM_DATE_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:full term commencing|term commencing|ftc|unexpired term ending|unexpired term|ute|partial term ending|short term|special(?: election)?|to fill (?:a )?vacancy)(?:\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\s+[a-z]+\s+\d{1,2}\s+\d{4})?\)?)+$/u;
+  /(?:\s*(?:-|\u2013|\u2014|\()?\s*\b(?:full term commencing|term commencing|ftc|unexpired term ending|unexpired term|ute|partial term ending|short term|special(?: election)?|to fill (?:a )?vacancy)\b(?:\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\s+[a-z]+\s+\d{1,2}\s+\d{4})?\)?)+$/u;
 
 function cleanHeading(raw: string): string {
   const preStripped = stripOhMiTermQualifiers(raw);
   return normaliseOfficeText(preStripped)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\btownship of(?=[a-z])/gu, 'township of ')
+    .replace(/\btowship\b/gu, 'township')
+    .replace(/\bdistrct\b/gu, 'district')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(LEADING_FOR, '')
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
+    .replace(INLINE_TERM_QUALIFIER, ' ')
     .replace(TERM_DATE_TAIL, '')
     .replace(PARTY_TAIL, '')
+    .replace(/\(\s*((?:ward|district)\s+\d{1,2})\s*\)/gu, '$1')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s+/gu, ' ')
     .trim();
 }
 
@@ -165,13 +173,17 @@ function ohCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+function normPlaceKey(value: string): string {
+  return normaliseOfficeText(value).replace(/-/gu, ' ').replace(/\s+/gu, ' ').trim();
+}
+
 function ohCity(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const rawNorm = normaliseOfficeText(raw);
+  const rawNorm = normPlaceKey(raw);
   const explicitVillage = /^(?:village of )|(?: village)$/u.test(rawNorm);
   const explicitCity = /^(?:city of )|(?: city)$/u.test(rawNorm);
   const norm = rawNorm
@@ -185,7 +197,7 @@ function ohCity(
       ? new Set([norm, `${norm} city`])
       : new Set([norm, `${norm} city`, `${norm} village`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+    (unit) => unit.kind === 'city' && names.has(normPlaceKey(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -196,14 +208,57 @@ function ohTownship(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
+  const norm = normPlaceKey(raw)
     .replace(/^(?:township|twp\.?) of /u, '')
     .replace(/ (?:township|twp\.?)$/u, '')
     .trim();
   if (norm === '' || norm === 'township' || norm === 'twp') return null;
   const names = new Set([norm, `${norm} township`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'township' && names.has(normaliseOfficeText(unit.name)),
+    (unit) => unit.kind === 'township' && names.has(normPlaceKey(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function expandOhSchoolName(raw: string): string {
+  return normPlaceKey(raw)
+    .replace(/\bexempted vsd$/u, 'exempted village school district')
+    .replace(/\bevsd$/u, 'exempted village school district')
+    .replace(/\bcsd$/u, 'city school district')
+    .replace(/\blsd$/u, 'local school district')
+    .replace(/\bsd$/u, 'school district')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function ohSchoolDistrict(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const expanded = expandOhSchoolName(raw);
+  if (expanded === '') return null;
+  const bare = expanded
+    .replace(/ (?:exempted village|city|local) school district$/u, '')
+    .replace(/ school district$/u, '')
+    .trim();
+  const candidates = new Set([
+    expanded,
+    ...(bare !== ''
+      ? [
+          `${bare} local school district`,
+          `${bare} city school district`,
+          `${bare} exempted village school district`,
+        ]
+      : []),
+  ]);
+  const exact = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'school_district' && normPlaceKey(unit.name) === expanded,
+  );
+  if (exact.length === 1) return exact[0] ?? null;
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'school_district' && candidates.has(normPlaceKey(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -508,6 +563,103 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?:(?:member(?:s)? of (?:the )?)?(?:board of education|brd of ed(?: mem(?:ber)?)?|school board)(?: (?:of )?(?<dist2>[a-z0-9 .'-]+))?|(?<dist1>[a-z0-9 .'-]+?) (?:member(?:s)? of (?:the )?)?(?:board of education|brd of ed(?: mem(?:ber)?)?|school board))`,
+    ),
+    resolve: (m, row, parse) => {
+      const district = ohSchoolDistrict(
+        m.groups?.['dist2'] || m.groups?.['dist1'] || '',
+        row,
+        parse,
+      );
+      if (district === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === district.key &&
+            office.officeTypeId === 'school-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council-president',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?president of (?:city )?council(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = ohCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      const wanted = `${normaliseOfficeText(city.name)} president of council`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-officer',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?(?:(?<placeKind>city|village) )?(?<role>auditor|treasurer|clerk[- ]treasurer|clerk|director of law|law director|solicitor)(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const rawCity1 = m.groups?.['city1'] ?? '';
+      const rawCity2 = m.groups?.['city2'] ?? '';
+      const placeKind = m.groups?.['placeKind'] ?? '';
+      if (/\b(?:county|township|twp|court|state)\b/u.test(`${rawCity1} ${rawCity2}`)) return null;
+      const named =
+        rawCity1 !== ''
+          ? placeKind !== '' && !/\b(?:city|village)\b/u.test(rawCity1)
+            ? `${rawCity1} ${placeKind}`
+            : rawCity1
+          : rawCity2 !== ''
+            ? placeKind !== '' && !/\b(?:city|village)\b/u.test(rawCity2)
+              ? `${placeKind} of ${rawCity2}`
+              : rawCity2
+            : '';
+      if (named === '') return null;
+      const city = ohCity(named, row, parse);
+      if (city === null) return null;
+      const role = m.groups?.['role'] ?? '';
+      const suffixes =
+        role === 'auditor'
+          ? ['auditor']
+          : role === 'treasurer'
+            ? ['treasurer']
+            : role === 'clerk' || role === 'clerk-treasurer' || role === 'clerk treasurer'
+              ? ['clerk', 'treasurer']
+              : ['director of law'];
+      const cityNorm = normaliseOfficeText(city.name);
+      for (const suffix of suffixes) {
+        const wanted = `${cityNorm} ${suffix}`;
+        const placed = pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === city.key &&
+              office.officeTypeId === 'city-officer' &&
+              normaliseOfficeText(office.title) === wanted,
+          ),
+          row,
+          parse,
+        );
+        if (placed !== null) return placed;
+      }
+      return null;
     },
   },
   {

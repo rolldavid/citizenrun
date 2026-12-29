@@ -222,13 +222,35 @@ export const NjElecMayorCycleEntrySchema = z.strictObject({
 });
 export type NjElecMayorCycleEntry = z.infer<typeof NjElecMayorCycleEntrySchema>;
 
+export const NjElecCouncilCycleEntrySchema = z.strictObject({
+  location: z.string().min(1).max(160),
+  exact_key: z.string().min(1).max(160),
+  stem_key: z.string().min(1).max(160),
+  term_years: z.int().min(1).max(15),
+  status: z.enum(['dated', 'held']),
+  election_type: z.enum(['GENERAL', 'MUNICIPAL - MAY']).nullable(),
+  last_election_year: z.int().min(1900).max(2200).nullable(),
+  next_election_year: z.int().min(1900).max(2200).nullable(),
+  contest_years: z.array(z.int().min(1900).max(2200)),
+  hold_reason: z
+    .enum([
+      'ambiguous_multi_county',
+      'multiple_classes',
+      'multiple_election_types',
+      'too_few_filers',
+    ])
+    .nullable(),
+});
+export type NjElecCouncilCycleEntry = z.infer<typeof NjElecCouncilCycleEntrySchema>;
+
 export const NjElecCycleRegisterSchema = z.strictObject({
   schema_version: z.literal(1),
-  window_years: z.array(z.int().min(2000).max(2200)).length(4),
+  window_years: z.array(z.int().min(2000).max(2200)).min(4).max(10),
   read_on: IsoDateSchema,
   checked_at: IsoInstantSchema,
   county_officers: z.array(NjElecCountyCycleEntrySchema),
   mayors: z.array(NjElecMayorCycleEntrySchema),
+  councils: z.array(NjElecCouncilCycleEntrySchema).optional().default([]),
 });
 export type NjElecCycleRegister = z.infer<typeof NjElecCycleRegisterSchema>;
 
@@ -362,12 +384,12 @@ export async function parseNjElecEntityCsv(
 }
 
 /**
- * Derives election cycles for all 71 NJ county officers and directly elected mayors from ELEC
- * entity records over `windowYears` (a sorted four-year window such as `[2023, 2024, 2025, 2026]`).
+ * Derives election cycles for all 71 NJ county officers, directly elected mayors, and single-class
+ * four-year municipal councils (`MUNICIPAL OFFICE`) from ELEC entity records over `windowYears`.
  */
 export function deriveNjElecCycles(input: {
   readonly records: readonly NjElecEntityRecord[];
-  readonly windowYears: readonly [number, number, number, number];
+  readonly windowYears: readonly number[];
   readonly readOn: string;
   readonly checkedAt: string;
 }): NjElecCycleRegister {
@@ -383,6 +405,14 @@ export function deriveNjElecCycles(input: {
       readonly rawLocation: string;
       readonly years: Set<number>;
       readonly types: Set<NjRegularElectionType>;
+    }
+  >();
+  // 3. Collect municipal council (`MUNICIPAL OFFICE`) filer counts by (electionType, year).
+  const councilObs = new Map<
+    string,
+    {
+      readonly rawLocation: string;
+      readonly counts: Map<string, { type: NjRegularElectionType; year: number; count: number }>;
     }
   >();
 
@@ -415,6 +445,28 @@ export function deriveNjElecCycles(input: {
       existing.years.add(record.year);
       existing.types.add(record.electionType);
       mayorObs.set(exactKey, existing);
+      continue;
+    }
+
+    if (
+      record.office === 'MUNICIPAL OFFICE' &&
+      (record.electionType === 'GENERAL' || record.electionType === 'MUNICIPAL - MAY')
+    ) {
+      const exactKey = normalizeNjMunicipalityExact(record.location);
+      if (exactKey === '' || /\bcounty\b/u.test(exactKey)) continue;
+      const existing = councilObs.get(exactKey) ?? {
+        rawLocation: record.location,
+        counts: new Map<string, { type: NjRegularElectionType; year: number; count: number }>(),
+      };
+      const pairKey = `${record.electionType}|${String(record.year)}`;
+      const bucket = existing.counts.get(pairKey) ?? {
+        type: record.electionType,
+        year: record.year,
+        count: 0,
+      };
+      bucket.count += 1;
+      existing.counts.set(pairKey, bucket);
+      councilObs.set(exactKey, existing);
     }
   }
 
@@ -559,6 +611,103 @@ export function deriveNjElecCycles(input: {
   }
   mayors.sort((a, b) => byteOrder(a.exact_key, b.exact_key));
 
+  // Evaluate municipal councils (`MUNICIPAL OFFICE`): date ONLY single-class four-year whole-board
+  // councils after dropping stray minor unexpired-term classes and comparing May vs November.
+  const councils: NjElecCouncilCycleEntry[] = [];
+  for (const [exactKey, obs] of councilObs.entries()) {
+    const stemKey = normalizeNjMunicipalityStem(obs.rawLocation);
+    if (stemKey === '') continue;
+    const allBuckets = [...obs.counts.values()];
+    const allYears = [...new Set(allBuckets.map((b) => b.year))].sort((a, b) => a - b);
+    if (NJ_AMBIGUOUS_TOWNSHIP_NAMES.has(exactKey)) {
+      councils.push({
+        location: obs.rawLocation,
+        exact_key: exactKey,
+        stem_key: stemKey,
+        term_years: 4,
+        status: 'held',
+        election_type: null,
+        last_election_year: null,
+        next_election_year: null,
+        contest_years: allYears,
+        hold_reason: 'ambiguous_multi_county',
+      });
+      continue;
+    }
+    const maxCount = Math.max(...allBuckets.map((b) => b.count));
+    // Drop stray off-year unexpired-term classes with tiny filer counts (<=2 filers and <=25% of
+    // the main class when the main class has >=4 filers) so Trenton/Clifton whole-board councils
+    // are not misread as two-class boards.
+    const majorBuckets = allBuckets.filter(
+      (b) => !(maxCount >= 4 && b.count <= 2 && b.count * 4 <= maxCount),
+    );
+    const remainingTypes = [...new Set(majorBuckets.map((b) => b.type))];
+    const remainingYears = [...new Set(majorBuckets.map((b) => b.year))].sort((a, b) => a - b);
+    if (remainingTypes.length !== 1 || remainingTypes[0] === undefined) {
+      councils.push({
+        location: obs.rawLocation,
+        exact_key: exactKey,
+        stem_key: stemKey,
+        term_years: 4,
+        status: 'held',
+        election_type: null,
+        last_election_year: null,
+        next_election_year: null,
+        contest_years: remainingYears,
+        hold_reason: 'multiple_election_types',
+      });
+      continue;
+    }
+    const classes = new Set(remainingYears.map((y) => y % 4));
+    if (classes.size !== 1) {
+      councils.push({
+        location: obs.rawLocation,
+        exact_key: exactKey,
+        stem_key: stemKey,
+        term_years: 4,
+        status: 'held',
+        election_type: null,
+        last_election_year: null,
+        next_election_year: null,
+        contest_years: remainingYears,
+        hold_reason: 'multiple_classes',
+      });
+      continue;
+    }
+    const lastYear = remainingYears[remainingYears.length - 1] ?? 0;
+    const lastYearCount = majorBuckets
+      .filter((b) => b.year === lastYear)
+      .reduce((sum, b) => sum + b.count, 0);
+    if (lastYearCount < 2) {
+      councils.push({
+        location: obs.rawLocation,
+        exact_key: exactKey,
+        stem_key: stemKey,
+        term_years: 4,
+        status: 'held',
+        election_type: null,
+        last_election_year: null,
+        next_election_year: null,
+        contest_years: remainingYears,
+        hold_reason: 'too_few_filers',
+      });
+      continue;
+    }
+    councils.push({
+      location: obs.rawLocation,
+      exact_key: exactKey,
+      stem_key: stemKey,
+      term_years: 4,
+      status: 'dated',
+      election_type: remainingTypes[0],
+      last_election_year: lastYear,
+      next_election_year: lastYear + 4,
+      contest_years: remainingYears,
+      hold_reason: null,
+    });
+  }
+  councils.sort((a, b) => byteOrder(a.exact_key, b.exact_key));
+
   return {
     schema_version: 1,
     window_years: [...input.windowYears],
@@ -566,18 +715,15 @@ export function deriveNjElecCycles(input: {
     checked_at: input.checkedAt,
     county_officers: countyOfficers,
     mayors,
+    councils,
   };
 }
 
-/**
- * Matches a single NJ municipality name (e.g. `Stratford Borough` or `Stratford borough`) to its
- * mayor entry in `register`. Never strips `county`; holds ambiguous multi-county townships.
- */
-export function findNjElecMayorEntry(
+function findNjElecEntry<T extends { readonly exact_key: string; readonly stem_key: string }>(
   municipality: string,
-  register: NjElecCycleRegister,
+  entries: readonly T[],
 ):
-  | { readonly entry: NjElecMayorCycleEntry }
+  | { readonly entry: T }
   | { readonly reason: 'not_in_register' | 'ambiguous_multi_county' | 'ambiguous_match' } {
   const exact = normalizeNjMunicipalityExact(municipality);
   if (exact === '' || /\bcounty\b/u.test(exact)) {
@@ -586,7 +732,7 @@ export function findNjElecMayorEntry(
   if (NJ_AMBIGUOUS_TOWNSHIP_NAMES.has(exact)) {
     return { reason: 'ambiguous_multi_county' };
   }
-  const exactMatches = register.mayors.filter(
+  const exactMatches = entries.filter(
     (entry) => entry.exact_key === exact || `${entry.exact_key} city` === exact,
   );
   if (exactMatches.length === 1 && exactMatches[0] !== undefined) {
@@ -597,7 +743,7 @@ export function findNjElecMayorEntry(
   }
   const stem = normalizeNjMunicipalityStem(municipality);
   if (stem === '') return { reason: 'not_in_register' };
-  const stemMatches = register.mayors.filter((entry) => entry.stem_key === stem);
+  const stemMatches = entries.filter((entry) => entry.stem_key === stem);
   if (stemMatches.length === 1 && stemMatches[0] !== undefined) {
     // Only allow a stem fallback when the municipality kind does not collide with another NJ
     // borough/township pair (e.g. Freehold Borough vs Freehold Township).
@@ -624,6 +770,31 @@ export function findNjElecMayorEntry(
     return { reason: 'ambiguous_match' };
   }
   return { reason: 'not_in_register' };
+}
+
+/**
+ * Matches a single NJ municipality name (e.g. `Stratford Borough` or `Stratford borough`) to its
+ * mayor entry in `register`. Never strips `county`; holds ambiguous multi-county townships.
+ */
+export function findNjElecMayorEntry(
+  municipality: string,
+  register: NjElecCycleRegister,
+):
+  | { readonly entry: NjElecMayorCycleEntry }
+  | { readonly reason: 'not_in_register' | 'ambiguous_multi_county' | 'ambiguous_match' } {
+  return findNjElecEntry(municipality, register.mayors);
+}
+
+/**
+ * Matches a single NJ municipality name to its single-class council entry in `register`.
+ */
+export function findNjElecCouncilEntry(
+  municipality: string,
+  register: NjElecCycleRegister,
+):
+  | { readonly entry: NjElecCouncilCycleEntry }
+  | { readonly reason: 'not_in_register' | 'ambiguous_multi_county' | 'ambiguous_match' } {
+  return findNjElecEntry(municipality, register.councils);
 }
 
 /**
@@ -805,6 +976,63 @@ export function njElecDerivedCycles(input: {
           citation: `NJ ELEC entity register, read ${input.register.read_on}`,
           sourceUrl: NJ_SEARCH_PAGE,
           quote: `NJ ELEC entity register: ${entry.location} MAYOR (${entry.election_type}, ${String(entry.last_election_year)})`,
+          validFrom: input.register.read_on,
+          validTo: null,
+        },
+        result_key: null,
+        checked_at: checkedAt,
+        basis: 'page',
+      });
+      continue;
+    }
+
+    // 3. Single-class whole-board four-year municipal councils (`MUNICIPAL OFFICE`).
+    if (
+      ref.office_type_id === 'city-council' &&
+      (unit.kind === 'city' || unit.kind === 'township') &&
+      ref.elected_in_part !== true &&
+      ref.stagger.length === 0
+    ) {
+      const exact = normalizeNjMunicipalityExact(unit.name);
+      if (
+        exact === '' ||
+        /\bcounty\b/u.test(exact) ||
+        NJ_AMBIGUOUS_TOWNSHIP_NAMES.has(exact) ||
+        (unitsByExact.get(exact) ?? 0) > 1
+      ) {
+        continue;
+      }
+      const found = findNjElecCouncilEntry(unit.name, input.register);
+      if ('reason' in found) continue;
+      const { entry } = found;
+      if (
+        entry.status !== 'dated' ||
+        entry.last_election_year === null ||
+        entry.election_type === null
+      ) {
+        continue;
+      }
+      // Compare May vs November against the office's schedule so a May council never dates a
+      // November schedule or vice versa.
+      const scheduleMatchesType =
+        (entry.election_type === 'MUNICIPAL - MAY' && ref.schedule === 'nj_muni_nonpartisan') ||
+        (entry.election_type === 'GENERAL' &&
+          (ref.schedule === 'nj_muni_general' || ref.schedule === 'nj_muni_nonpartisan_november'));
+      if (!scheduleMatchesType) continue;
+      if (
+        entry.exact_key !== exact &&
+        `${entry.exact_key} city` !== exact &&
+        (unitsByStem.get(entry.stem_key) ?? 0) > 1
+      ) {
+        continue;
+      }
+      cycles.set(ref.slug, {
+        first: entry.last_election_year,
+        every: entry.term_years,
+        citation: {
+          citation: `NJ ELEC entity register, read ${input.register.read_on}`,
+          sourceUrl: NJ_SEARCH_PAGE,
+          quote: `NJ ELEC entity register: ${entry.location} MUNICIPAL OFFICE (${entry.election_type}, ${String(entry.last_election_year)})`,
           validFrom: input.register.read_on,
           validTo: null,
         },

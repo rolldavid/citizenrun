@@ -8,10 +8,14 @@
 // - next: nothing usable on this page; inspect another page of the site
 // - wait: printed list is expired; wait until the new term starts
 
+import { isForeignSchoolCommitteeHeading, readBoardSizeFromPages } from './board-size.ts';
+
 export type Unit = {
   readonly name: string;
   readonly state: string;
   readonly kind: 'city' | 'township' | 'county' | 'school_district' | 'special_district';
+  /** County name when known; required to disambiguate namesakes in the same state. */
+  readonly county?: string | null;
   /** Another unit of the same state carries the same core name (e.g. Village of X, Town of X). */
   readonly namesake?: boolean;
   /** Another district of the state differs only by its number (e.g. Metropolitan District 1, 2, 3). */
@@ -47,6 +51,14 @@ export type Row = {
   why?: string;
 };
 
+export type SizeQuestion = {
+  readonly url: string;
+  readonly namesCount: number;
+  readonly modelSeats: number | null;
+  readonly pageSeats: number | null;
+  readonly reason: string;
+};
+
 export type Verdict = {
   verdict: 'seat' | 'part' | 'ask' | 'next' | 'wait';
   reason: string;
@@ -55,6 +67,8 @@ export type Verdict = {
   dropped: Row[];
   seats: number | null;
   question?: string;
+  pageSeats?: number | null;
+  sizeQuestion?: SizeQuestion;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -227,9 +241,9 @@ const END = `(?:\\d{1,2}[/-]\\d{1,2}[/-](?:20)?\\d\\d|${MON} \\d{1,2}(?:st|nd|rd
 const NOTNAME =
   /\b(board|council|district|city|town|village|township|county|school|schools|meeting|meetings|office|offices|department|committee|commission|agenda|minutes|public|contact|email|phone|fax|street|avenue|road|drive|box|hall|monday|tuesday|wednesday|thursday|friday|january|february|march|july|september|october|november|december|government|service|services|member|members|president|director|directors|clerk|treasurer|secretary|mayor|trustee|supervisor|commissioner|chairman|vice|term|website|copyright|all rights|read more|more info|learn|view|click|news|about|home|ordinance|budget|report|reports|information|statement|policy|calendar|election|elections|water|fire|library|park|parks|state|united|center|planning|zoning|staff|general|attorney|links?|resources?|documents?|forms?|permits?|privacy|accessibility|community|regular|special|north|south|east|west|po|llc|inc|lp|llp|street|st|ave|rd|suite|superintendent|principal|teacher|manager|engineer|administrator|assistant|deputy|police|chief|officer|officers|coordinator|skip|content|main|menu|toggle|powered|seat|your|our|meet|the|join|us|and|selectboard|selectman|commissioners|councilmembers|councilman|councilwoman|councilor|alderman|alderwoman|trustees|supervisors|superintendents|education|photo|picture|image|map|more|user|site|search|close|open|download|title|position|mission|vision|history|employment|emergency|college|university|bank|church|association|corporation|republican|democrat|ambulance|sheriff|highway|parking|utility|utilities|sewer|tax|taxes|payment|payments|online|back|top|mailing|address|bid|bids|opportunities|municipal|code|codes|maps|text|contrast|font|grayscale|background|underline|toolbar|readable|tools|request|notice|notices|subscribe|follow|facebook|youtube|instagram|twitter|first name|last name|name|elected|appointed|current|former|new|old|project|projects|events?|jobs?|days?|hours|week|month|year|annual|plan|plans|program|programs|games?|team|sports|elementary|middle|high|academy|creek|lake|river|valley|hills?|springs|building|room|floor|press|release|bill|pay|help|support|sign|log|login|register|submit|send|share|print|next|previous|resize|animal|control|garbage|recycling|cemetery|museum|foundation|society|club|lions|veterans|legion|chair\w*|council\w*|alder\w*|select(?:man|men|woman|person|board)|vice-\w+|interim|acting|incumbent|pro tem\w*|tempore|chamber|commerce|housing|authority|solid|waste|transfer|station|open space|land|soil|conservation|federal|national|american|ward|precinct|at large|vacant|vacancy|resident|residents|citizen|citizens|local|area|official|officials|directory|department|sanitation|electric|power|gas|health|hospital|clinic|medical|senior|youth|student|students|parent|parents|family|christmas|thanksgiving|holiday|labor|memorial|independence|veteran)\b/i;
 
-/** Words of NOTNAME that are also common family names: count only with a title or term beside them. */
+/** Words of NOTNAME that are also common family names (including title-word surnames, excluding clerk and mayor): count only with a title or term beside them. */
 const ALSO =
-  /^(?:hills?|parks?|lake|church|west|north|east|days?|banks?|rivers?|land|street|hall|law|bill|church|housing|fields?|major|white|gray|waters?)$/i;
+  /^(?:hills?|parks?|lake|church|west|north|east|days?|banks?|rivers?|land|street|hall|law|bill|housing|fields?|major|white|gray|waters?|ward|alderman|vice|council|sheriff)$/i;
 
 function notName(n: string): boolean {
   if (!NOTNAME.test(n)) return false;
@@ -245,10 +259,52 @@ function notName(n: string): boolean {
 }
 
 const HEAD =
-  /\b(?:board of (?:\w+ )?(?:directors|trustees?|education|commissioners|supervisors|select\w+|alder\w+|managers)|(?:town|township|village|city|borough|school|select|governing|plantation|community|district|fire|library|municipal|common|water) ?(?:board|council)\b|board (?:members|trustees|directors)|select ?board|council|elected officials|(?:town|township|village|city|borough|local) officials|trustees|commissioners|supervisors|directors|select(?:men|people|persons)|alder(?:men|persons|people)|city commission|school committee|governing body|committee members)\b/i;
+  /\b(?:board of (?:\w+ )?(?:directors|trustees?|education|commissioners|supervisors|select\w+|alder\w+|managers)|(?:town|township|village|city|borough|school|select|governing|plantation|community|district|fire|library|municipal|common|water) ?(?:board|council)\b|board (?:members|trustees|directors|roster)|(?:each )?(?:board|council|governing body) members?|each member of (?:the )?(?:board|council|governing body|commission|committee)|(?:council|trustee|director|commissioner) roster|meet (?:the|our|your) (?:board|council|trustees|directors|commissioners|supervisors|select ?board|governing body|alder\w+)|(?:current|our|your) (?:board|council|trustees|directors|commissioners|supervisors|select ?board)|select ?board|council|elected officials|(?:town|township|village|city|borough|local) officials|trustees|commissioners|supervisors|directors|select(?:men|people|persons)|alder(?:men|persons|people)|city commission|school committee|governing body|committee members)\b/i;
 
 const OTHER =
-  /\b(planning|zoning|appeals?|adjust\w*|ethics|audit|advisory|foundation|friends of|library|museum|former|past|previous|historic\w*|history|youth|student|agendas?|minutes|meetings? (?:schedule|dates|archive|notice)|board meetings|council meetings|polic(?:y|ies)|candidates?|elections?|archives?|calendar|(?:city|town|village|office|district|school)? ?staff|economic|tourism|cemetery|tree|recreation|parks?|housing|airport|representatives|contact the|ordinances?|president's|retired|honorary|alumni|superintendent|departments?|committees|employees|personnel|volunteers?|memoriam?|memory|remember\w*|chamber|senior|volunteer|state|federal|legislat\w+|congress\w*|county|water|sewer|sanitation|fire|police|hospital|cooperative|association|boards? (?:&|and) commissions?|civil service|review|equalization|pension|utilit(?:y|ies)|court|judicial|law|apply|application|vacanc\w+|vacant|goals?|roles?|responsibilit\w+|duties|how|what|why|when|faq|news|contact|email|mission|report|request|rules|procedures?|train\w+|award\w*|scholar\w*|election)\b/i;
+  /\b(planning|zoning|appeals?|adjust\w*|ethics|audit|advisory|foundation|friends of|library|museum|former|past|previous|historic\w*|history|youth|student|agendas?|minutes|meetings? (?:schedule|dates|archive|notice)|board meetings|council meetings|polic(?:y|ies)|candidates?|elections?|canvass|archives?|calendar|(?:city|town|village|office|district|school)? ?staff|economic|tourism|cemetery|cemeteries|tree|recreation|parks?|housing|airport|representatives|contact the|ordinances?|president's|retired|honorary|alumni|superintendent|departments?|committees|employees|personnel|volunteers?|memoriam?|memory|remember\w*|chamber|senior|volunteer|state|federal|legislat\w+|congress\w*|county|water|sewer|wastewater|sanitation|fire|police|hospital|cooperative|association|boards? (?:&|and) commissions?|civil service|review|equalization|pension|utilit(?:y|ies)|court|judicial|law|apply|application|vacanc\w+|vacant|goals?|roles?|responsibilit\w+|duties|how|what|why|when|faq|news|contact|email|mission|report|request|rules|procedures?|train\w+|award\w*|scholar\w*|election|supervisors? of (?:the )?checklist|checklist supervisors?|checklist|trust funds?|public funds?|solid waste|waste council|waste management|waste|recycling|transfer station|listers?|assessors?|road commissioners?|highway commissioners?|commissioners? of (?:roads|highways)|highway|budget committee|finance committee|board of finance|conservation commission|conservation|health)\b/i;
+
+/** Side-board phrases that must never pass as a city or town's main governing body. */
+const SIDE_BOARD =
+  /\b(?:trustees? of (?:the )?(?:public|trust) funds?|(?:public|trust) funds?|supervisors? of (?:the )?checklist|checklist supervisors?|checklist|(?:solid )?waste(?: council| board| committee| commission| management| district)?|recycling|transfer station|(?:board of )?listers?|(?:board of )?assessors?|(?:road|highway|hwy\.?) commissioners?|commissioners? of (?:roads|highways)|(?:budget|finance) committee|board of finance|conservation commission|cemetery (?:trustees|commission\w*|board)|library (?:trustees|board)|planning (?:board|commission)|zoning (?:board|commission)|board of (?:appeals|adjustment|health|review|equalization|elections?)|parks? (?:and|&) rec\w*|recreation (?:board|commission|committee)|housing authority|ethics (?:board|commission)|advisory (?:board|committee|council)|tree (?:board|commission)|historical (?:commission|society)|economic development|police (?:board|commission)|fire (?:board|commission)|water (?:board|commission)|sewer (?:board|commission)|wastewater (?:board|commission))\b/i;
+
+const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+function isNewEnglandTown(u: Unit): boolean {
+  return (
+    NEW_ENGLAND_STATES.has(u.state.toUpperCase()) &&
+    (u.kind === 'township' ||
+      (u.kind === 'city' && /\btown\b/i.test(u.name) && !/\bvillage\b/i.test(u.name)))
+  );
+}
+
+/** In New England, town boards are Select Boards or Town Councils, never supervisors, trustees, or commissioners. */
+const NEW_ENGLAND_FORBIDDEN_BOARD = /\b(?:supervisors?|trustees?|commissioners?)\b/i;
+const NEW_ENGLAND_TOWN_BOARD_WORD = /\b(?:select\w*|town council|city council|council\w*)\b/i;
+
+function hasSideBoardPhrase(text: string, u: Unit): string | null {
+  const own = u.name.toLowerCase();
+  const matches = [...text.matchAll(new RegExp(SIDE_BOARD.source, 'gi'))];
+  for (const m of matches) {
+    const phrase = m[0].toLowerCase().trim();
+    const keyWords = phrase
+      .split(/\s+/)
+      .filter(
+        (w) =>
+          w.length >= 4 &&
+          !/^(?:board|commission|commissioners|committee|council|trustees|supervisors|district|authority|public|funds|of|the|and)$/.test(
+            w,
+          ),
+      );
+    if (keyWords.length > 0 && keyWords.every((w) => own.includes(w))) continue;
+    if (own.includes(phrase)) continue;
+    return phrase;
+  }
+  return null;
+}
+
+const CONTACT_HEADING_EXCEPTION =
+  /\b(?:each (?:board|council|committee|commission|governing body) member|each member of (?:the )?(?:board|council|governing body|commission|committee)|(?:board|council|trustees?|directors?|commissioners?|supervisors?) (?:member )?contact)\b/i;
 
 const MEMBER =
   /\b(council|council ?(?:man|woman|member|person|or)s?|councillor|trustee|alder\w+|commissioner|supervisor|director|president|chair(?:man|woman|person)?|member|select ?(?:man|woman|person|board)|regent|burgess|ward|district \w+|seat|position \w|place \w|at[- ]large|zone \w|pro[- ]?tem\w*)\b/i;
@@ -400,7 +456,7 @@ const VAC_START = new RegExp(`^${VAC}`);
 const NAME_EXACT = new RegExp(`^${NAME}$`);
 const NAME_SEP_TITLE = new RegExp(`^(${NAME}|${VAC})\\s*(?:[-\\u2013\\u2014|:,(/]+)\\s*(.{2,90})$`);
 const NAME_SPACE_TITLE = new RegExp(
-  `^(${NAME}) ((?:President|Vice|Secretary|Treasurer|Mayor|Member|Director|Trustee|Council|Chair|Alder|Supervisor|Clerk|Commissioner|Ward|District|Seat|Position|Selectman).{0,60})$`,
+  `^(${NAME}) ((?:(?:Board|Town|Township|City|Village) )?(?:President|Vice|Secretary|Treasurer|Mayor|Member|Director|Trustee|Council|Chair|Alder|Supervisor|Clerk|Commissioner|Ward|District|Seat|Position|Selectman).{0,60})$`,
 );
 const TITLE_SEP_NAME = new RegExp(
   `^(.{2,60}?)(\\s*[-\\u2013\\u2014|:,]+\\s*|\\s+)(${NAME}|${VAC})(?:\\s*[(,|].{0,60})?$`,
@@ -468,13 +524,18 @@ export function token(x0: string): Tok {
     ) {
       return { k: 'N', name: right, title: unlabel(left), ...tokEnd(end) };
     }
+    const chairOrOfficerOfBoard =
+      /^(?:(?:vice[- ]?|co[- ]?)?chair(?:man|woman|person)?|president|member)\s+of\s+(?:the\s+)?(?:board|council|commission|committee)\b/i.test(
+        left.trim(),
+      );
     if (
       TITLEISH.test(left) &&
       left.length < 50 &&
       !notName(right) &&
-      !/(?:board|council|school|district|department)$/i.test(left.trim()) &&
+      (chairOrOfficerOfBoard ||
+        !/(?:board|council|school|district|department)$/i.test(left.trim())) &&
       (/[-\u2013\u2014|:,]/.test(sep) ||
-        /^(?:(?:city|town|village|township) )?(?:mayor(?: pro[- ]?tem\w*)?|president|vice[- ]?(?:president|mayor|chair\w*)|secretary|treasurer|chair\w*|trustee|director|council\s?\w*|alder\w*|supervisor|commissioner|clerk|selectman|(?:ward|district|seat|position|place) \w{1,3})$/i.test(
+        /^(?:(?:city|town|village|township|board|township board|town board) )?(?:mayor(?: pro[- ]?tem\w*)?|president|vice[- ]?(?:president|mayor|chair\w*)|secretary|treasurer|chair\w*|trustee|director|council\s?\w*|alder\w*|supervisor|commissioner|clerk|selectman|(?:ward|district|seat|position|place) \w{1,3})$/i.test(
           left.trim(),
         ))
     ) {
@@ -488,9 +549,14 @@ export function token(x0: string): Tok {
   if (/\bsince\b|\b(?:minutes|agendas?|notices?|meetings?|report|application|form)\b/i.test(y)) {
     return { k: 'X' };
   }
+  const chairOrMemberBoardTitle =
+    /^(?:(?:vice[- ]?|co[- ]?)?chair(?:man|woman|person)?|president|member)(?:\s+of\s+(?:the\s+)?|,\s*|\s*-\s*)(?:(?:town|township|city|village|school|district)\s+)?(?:board|council|commission|committee|board of \w+)$/i.test(
+      y,
+    );
   if (
     y.length < 60 &&
     BODYLINE.test(y) &&
+    !chairOrMemberBoardTitle &&
     !/^(?:council|board|commission|committee) member$/i.test(y)
   ) {
     return { k: 'X' };
@@ -576,6 +642,27 @@ function group(title0: string, b: Board, u: Unit): Row['group'] {
     return 'officer';
   }
   if (GUEST.test(title)) return 'guest';
+  // Under 16 V.S.A. § 561, the clerk of a Vermont school board is elected from among the board's members.
+  if (
+    u.kind === 'school_district' &&
+    u.state.toUpperCase() === 'VT' &&
+    /\bclerk\b/i.test(title) &&
+    !/\b(?:deputy|assistant|asst\.?|recording|district|town|city|administrative|business|office|non-?voting|not a member|staff|superintendent|finance|payroll|hired)\b/i.test(
+      title,
+    )
+  ) {
+    return 'member';
+  }
+  // Outside Vermont and California, a school board clerk is hired staff unless also carrying a member title.
+  if (
+    u.kind === 'school_district' &&
+    u.state.toUpperCase() !== 'VT' &&
+    u.state.toUpperCase() !== 'CA' &&
+    /\bclerk\b/i.test(title) &&
+    !MEMBER.test(title.replace(/\b(?:board|school|district) (?=clerk)/gi, ''))
+  ) {
+    return 'staff';
+  }
   if (
     b.mayor &&
     (MAYOR.test(title) ||
@@ -611,15 +698,91 @@ function group(title0: string, b: Board, u: Unit): Row['group'] {
 }
 
 const OWN: Readonly<Record<Unit['kind'], RegExp>> = {
-  city: /\b(council|alder\w+|city commission|commissioners|(?:board of |village |town )trustees|trustees|(?:town|village|city|borough) board|select ?(?:board|men|people)|governing body|(?:elected|city|town|village|borough) officials|mayor (?:and|&|\/))/i,
+  city: /\b(council|alder\w+|city commission|commissioners|(?:board of |village |town )trustees|trustees|(?:town|village|city|borough) board|select ?(?:board|men|people)|governing body|(?:elected|city|town|village|borough) officials|mayor (?:and|&|\/)|each (?:council|board) member|each member of (?:the )?(?:council|governing body))\b/i,
   township:
-    /\b((?:town|township) (?:board|council|committee|commission)|board of (?:supervisors|trustees|select\w+|commissioners)|select ?(?:board|men|people|persons)|supervisors|trustees|council|board members|(?:elected|town|township) officials|governing body)\b/i,
+    /\b((?:town|township) (?:board|council|committee|commission)|board of (?:supervisors|trustees|select\w+|commissioners)|select ?(?:board|men|people|persons)|supervisors|trustees|council|board members|each (?:board|council) member|each member of (?:the )?(?:board|governing body)|(?:elected|town|township) officials|governing body)\b/i,
   county:
-    /\b(commission\w*|supervisors|council|court|legislat\w+|freeholders|elected officials)\b/i,
-  school_district: /\b(board|trustees|school committee|directors|governing body)\b/i,
+    /\b(commission\w*|supervisors|council|court|legislat\w+|freeholders|elected officials|governing body)\b/i,
+  school_district:
+    /\b(board|trustees|school committee|directors|governing body|each (?:board|committee) member|each member of (?:the )?(?:board|governing body))\b/i,
   special_district:
-    /\b(board|directors|trustees|commissioners|supervisors|commission|governing body|council)\b/i,
+    /\b(board|directors|trustees|commissioners|supervisors|commission|governing body|council|each board member|each member of (?:the )?(?:board|governing body))\b/i,
 };
+
+const OWN_NEW_ENGLAND_TOWN =
+  /\b((?:town|select) (?:board|council)|board of select\w+|select ?(?:board|men|people|persons)|town council|council|board members|(?:elected|town) officials|governing body|each (?:board|council) member)\b/i;
+
+function matchesOwnHeading(text: string, u: Unit): boolean {
+  if (isNewEnglandTown(u)) {
+    if (NEW_ENGLAND_FORBIDDEN_BOARD.test(text) && !NEW_ENGLAND_TOWN_BOARD_WORD.test(text)) {
+      return false;
+    }
+    return OWN_NEW_ENGLAND_TOWN.test(text);
+  }
+  return OWN[u.kind].test(text);
+}
+
+/** True when a subheading inside a regional school committee list looks like a member-town district label. */
+function isTownGroupLabel(text: string): boolean {
+  const cleaned = text
+    .replace(/^(?:town|city)\s+of\s+/i, '')
+    .replace(/\s*\(\d+\)\s*$/, '')
+    .replace(/\s*(?:representatives?|members?|delegates?)\s*$/i, '')
+    .replace(/[:\s]+$/, '')
+    .trim();
+  if (cleaned === '' || cleaned.length > 40) return false;
+  if (/\d|@/.test(cleaned)) return false;
+  const words = cleaned.split(/[\s-]+/).filter(Boolean);
+  if (words.length < 1 || words.length > 3) return false;
+  if (!words.every((w) => /^[A-Z][A-Za-z.'-]*$/.test(w))) return false;
+  if (
+    /\b(?:board|committee|commission|council|district|school|staff|admin\w*|minutes|agenda|meeting|contact|office|former|past|member|president|chair|clerk|treasurer|secretary|superintendent)\b/i.test(
+      cleaned,
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** True when a row's explicit title matches the governing body for a headingless page fallback. */
+function isGoverningTitleForUnit(title: string, u: Unit): boolean {
+  if (title === '' || STAFF.test(title) || GUEST.test(title)) return false;
+  if (hasSideBoardPhrase(title, u) !== null) return false;
+  if (isNewEnglandTown(u)) {
+    if (NEW_ENGLAND_FORBIDDEN_BOARD.test(title) && !NEW_ENGLAND_TOWN_BOARD_WORD.test(title)) {
+      return false;
+    }
+    return /\b(?:select ?(?:man|woman|person|board)|town council|council ?(?:member|man|woman|person|or|lor)|mayor)\b/i.test(
+      title,
+    );
+  }
+  switch (u.kind) {
+    case 'city':
+      return /\b(?:mayor|council ?(?:member|man|woman|person|or|lor)|alder\w+|city commissioner|commissioner|trustee|burgess|select ?(?:man|woman|person|board))\b/i.test(
+        title,
+      );
+    case 'township':
+      return /\b(?:supervisor|trustee|select ?(?:man|woman|person|board)|township (?:board|council|committee)|council ?(?:member|man|woman|person|or|lor)|board (?:chair\w*|member)|chair(?:man|woman|person)?)\b/i.test(
+        title,
+      );
+    case 'county':
+      return /\b(?:county commissioner|commissioner|supervisor|council ?(?:member|man|woman|person|or|lor)|legislator|freeholder|magistrate|judge)\b/i.test(
+        title,
+      );
+    case 'school_district':
+      return (
+        /\b(?:school board|board of education|board (?:member|president|vice president|chair\w*|trustee|director)|trustee|director|committee member|president|vice president|chair(?:man|woman|person)?)\b/i.test(
+          title,
+        ) ||
+        (u.state.toUpperCase() === 'VT' && /\bclerk\b/i.test(title))
+      );
+    case 'special_district':
+      return /\b(?:director|trustee|commissioner|supervisor|board (?:member|president|vice president|chair\w*)|president|vice president|chair(?:man|woman|person)?)\b/i.test(
+        title,
+      );
+  }
+}
 
 const MEMBERS =
   /\b(?:board|council) members\b|^\W*(?:(?:current|our|the|board|council|elected) )*members\W*$/i;
@@ -645,25 +808,42 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
   const out: Block[] = [];
   const own = u.name.toLowerCase();
   const other = (t: string): boolean => {
-    const hits = [...t.matchAll(new RegExp(OTHER.source, 'gi'))].filter(
-      (x) => !own.includes(x[0].toLowerCase().trim()),
-    );
+    if (hasSideBoardPhrase(t, u) !== null) return true;
+    const allowContact = CONTACT_HEADING_EXCEPTION.test(t);
+    const hits = [...t.matchAll(new RegExp(OTHER.source, 'gi'))].filter((x) => {
+      const w = x[0].toLowerCase().trim();
+      if (own.includes(w)) return false;
+      if (allowContact && (w === 'contact' || w === 'email')) return false;
+      return true;
+    });
     return hits.length > 0;
   };
   const titled = (k: number): boolean => {
-    const z = L[k + 1];
-    const nextEntries = E[k + 1];
-    const first = nextEntries?.[0];
-    return (
-      z !== undefined &&
-      !z.nav &&
-      nextEntries?.length === 1 &&
-      first !== undefined &&
-      first.k === 'T' &&
-      MEMBER.test(first.title ?? '')
-    );
+    for (let step = 1; step <= 2; step++) {
+      const z = L[k + step];
+      const nextEntries = E[k + step];
+      const first = nextEntries?.[0];
+      if (z === undefined || z.nav || nextEntries === undefined || first === undefined)
+        return false;
+      if (step === 1 && first.k === '.') continue;
+      if (nextEntries.length !== 1) return false;
+      if (first.k === 'E') return true;
+      if (first.k === 'T') {
+        const titleText = first.title ?? '';
+        return MEMBER.test(titleText) || MAYOR.test(titleText) || OFFICER.test(titleText);
+      }
+      return false;
+    }
+    return false;
   };
-  const okTop = top.length < 100 && HEAD.test(top) && OWN[u.kind].test(top) && !other(top);
+  const isForeignSchool = (t: string): boolean =>
+    u.kind === 'school_district' && isForeignSchoolCommitteeHeading(t, u.name);
+  const okTop =
+    top.length < (CONTACT_HEADING_EXCEPTION.test(top) ? 115 : 100) &&
+    HEAD.test(top) &&
+    matchesOwnHeading(top, u) &&
+    !other(top) &&
+    !isForeignSchool(top);
   const candidates: readonly Line[] = [{ t: top, h: 1, nav: false }, ...L];
 
   candidates.forEach((l, h1) => {
@@ -677,24 +857,36 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
       (okTop ||
         L.slice(Math.max(0, h - 6), h).some(
           (x) =>
-            !x.nav && x.t.length < 60 && HEAD.test(x.t) && OWN[u.kind].test(x.t) && !other(x.t),
+            !x.nav &&
+            x.t.length < 60 &&
+            HEAD.test(x.t) &&
+            matchesOwnHeading(x.t, u) &&
+            !other(x.t) &&
+            !isForeignSchool(x.t),
         ));
     const headEntries = h >= 0 ? (E[h] ?? []) : [];
+    const maxHeadLen = CONTACT_HEADING_EXCEPTION.test(l.t) ? 115 : 90;
+    const isEachMemberHeading =
+      /\beach (?:board|council|committee|commission|governing body) member\b/i.test(l.t);
     if (!header) {
       if (h < 0) {
         if (!okTop) return;
       } else if (
         l.nav ||
-        l.t.length > 90 ||
+        l.t.length > maxHeadLen ||
         !(HEAD.test(l.t) || (okTop && MEMBERS.test(l.t))) ||
-        !(OWN[u.kind].test(l.t) || (okTop && MEMBERS.test(l.t))) ||
+        !(matchesOwnHeading(l.t, u) || (okTop && MEMBERS.test(l.t))) ||
         other(l.t) ||
+        isForeignSchool(l.t) ||
         headEntries.some((x) => x.k === 'N' || x.k === 'V') ||
         /[.?!]$/.test(l.t) ||
-        /^(?!.*(?:&|\band\b|\/)).*\b(?:member|chair(?:man|woman|person)?|president|mayor|trustee|director|commissioner|supervisor|select(?:man|woman)|alder(?:man|woman)|council(?:man|woman|or))\W*$/i.test(
+        (!isEachMemberHeading &&
+          /^(?!.*(?:&|\band\b|\/)).*\b(?:member|chair(?:man|woman|person)?|president|mayor|trustee|director|commissioner|supervisor|select(?:man|woman)|alder(?:man|woman)|council(?:man|woman|or))\W*$/i.test(
+            l.t,
+          )) ||
+        /^(?:click|read|view|see|email|contact(?! information for each)|visit|the .* (?:is|are|has|meets?))\b/i.test(
           l.t,
-        ) ||
-        /^(?:click|read|view|see|email|contact|visit|the .* (?:is|are|has|meets?))\b/i.test(l.t)
+        )
       ) {
         return;
       }
@@ -706,10 +898,14 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
     let n = 0;
     const faults: string[] = [];
 
-    for (let k = h + 1; k < L.length && k < h + (h < 0 ? 400 : 160); k++) {
+    for (let k = h + 1; k < L.length && k < h + (h < 0 ? 400 : 200); k++) {
       const x = L[k];
       const rawEntries = E[k];
       if (x === undefined || rawEntries === undefined || x.nav) continue;
+      if (x.t.length < 120 && isForeignSchool(x.t)) {
+        if (h < 0 && n === 0) continue;
+        break;
+      }
       const e = rawEntries.map((y): Tok => {
         if (
           y.k === 'N' &&
@@ -739,6 +935,34 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
       ) {
         if (h < 0 && n === 0) continue;
         break;
+      }
+      // On regional school committees grouped by town, a town subheading is a district label,
+      // not a section heading that ends the block.
+      if (
+        u.kind === 'school_district' &&
+        namesCount === 0 &&
+        firstTok !== undefined &&
+        (firstTok.k === 'X' || firstTok.k === '.') &&
+        (x.h > 0 || /:$|\(\d+\)$/.test(x.t)) &&
+        (h < 0 || l.h === 0 || x.h === 0 || x.h > l.h) &&
+        isTownGroupLabel(x.t)
+      ) {
+        continue;
+      }
+      // Inside a governing-body heading, a deeper own-body subheading (e.g. Chairman then Supervisors)
+      // continues the same board rather than splitting the chairman off from the board.
+      if (
+        namesCount === 0 &&
+        firstTok !== undefined &&
+        x.h > 0 &&
+        h >= 0 &&
+        l.h > 0 &&
+        x.h > l.h &&
+        n > 0 &&
+        matchesOwnHeading(x.t, u) &&
+        !other(x.t)
+      ) {
+        continue;
       }
       if (
         namesCount === 0 &&
@@ -793,10 +1017,62 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
     const before = /^T/.test(ks) && (first || !/T(?:E)?$/.test(ks));
     const lone = (ks.match(/T/g) ?? []).length;
 
+    // Detect an exact-size leading run of untitled board members followed only by officer/staff entries.
+    let splitAt = -1;
+    let exactRunThenOfficers = false;
+    if (b.seats !== null && b.seats >= 2 && !before && lone > 0) {
+      let leadBareNames = 0;
+      let idx = 0;
+      while (idx < S.length) {
+        const entry = S[idx];
+        if (entry === undefined) break;
+        if (entry.t.k === 'E') {
+          idx += 1;
+          continue;
+        }
+        if ((entry.t.k === 'N' || entry.t.k === 'V') && entry.t.title === undefined) {
+          leadBareNames += 1;
+          idx += 1;
+          continue;
+        }
+        break;
+      }
+      const isOfficerOrStaffTitle = (titleText: string): boolean =>
+        (OFFICER.test(titleText) || STAFF.test(titleText)) &&
+        !MEMBER.test(titleText) &&
+        !MAYOR.test(titleText);
+      const rest = S.slice(idx);
+      const restTitles = rest
+        .map((s) => (s.t.k === 'T' ? (s.t.title ?? '') : s.t.k === 'N' ? (s.t.title ?? '') : ''))
+        .filter((t) => t !== '');
+      if (
+        leadBareNames === b.seats &&
+        rest.length > 0 &&
+        restTitles.length > 0 &&
+        restTitles.every(isOfficerOrStaffTitle)
+      ) {
+        exactRunThenOfficers = true;
+        if (rest[0]?.t.k === 'T') {
+          splitAt = idx;
+        }
+      } else if (leadBareNames === b.seats + 1 && rest[0]?.t.k === 'T') {
+        // Case N{seats} followed by N T pairs (officer name, then officer title).
+        const restAfterFirstOfficer = S.slice(idx - 1);
+        const tailTitles = restAfterFirstOfficer
+          .map((s) => (s.t.k === 'T' ? (s.t.title ?? '') : s.t.k === 'N' ? (s.t.title ?? '') : ''))
+          .filter((t) => t !== '');
+        if (tailTitles.length > 0 && tailTitles.every(isOfficerOrStaffTitle)) {
+          exactRunThenOfficers = true;
+        }
+      }
+    }
+
     const rows: Row[] = [];
     let cur: Row | null = null;
     S.forEach((s, i) => {
       const t = s.t;
+      const inOfficerPrefixTail = splitAt >= 0 && i >= splitAt;
+      const useBefore = before || inOfficerPrefixTail;
       if (t.k === 'N' || t.k === 'V') {
         cur = {
           name: t.name ?? '',
@@ -807,11 +1083,11 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
           group: 'member',
         };
         const prev = S[i - 1];
-        if (before && cur.title === '' && prev?.t.k === 'T') {
+        if (useBefore && cur.title === '' && prev?.t.k === 'T') {
           cur.title = prev.t.title ?? '';
         }
         rows.push(cur);
-      } else if (t.k === 'T' && cur !== null && !before) {
+      } else if (t.k === 'T' && cur !== null && !useBefore) {
         const titleText = t.title ?? '';
         if (cur.title === '' || STAFF.test(titleText) || GUEST.test(titleText)) {
           cur.title = [cur.title, titleText].filter(Boolean).join(', ');
@@ -823,7 +1099,7 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
     });
 
     const bare = ks.replace(/E/g, '').replace(/V/g, 'N').replace(/B/g, 'NT');
-    if (lone > 0 && !before && !/^(?:NT+)*N*$/.test(bare)) {
+    if (lone > 0 && !before && !exactRunThenOfficers && !/^(?:NT+)*N*$/.test(bare)) {
       faults.push('titles stand between names and may belong to either');
     }
     for (let i = rows.length - 1; i >= 0; i--) {
@@ -909,6 +1185,132 @@ export function blocks(L: readonly Line[], u: Unit, b: Board, N: Names, top: str
     out.push({ head: l.t, at: h, rows, faults, ownHead: true });
   });
 
+  // Fallback 1: names printed as headings with their titles directly below (when no board heading matched).
+  if (out.length === 0 && !other(top) && !isForeignSchool(top)) {
+    const cardRows: Row[] = [];
+    let blockedLevel = 0;
+    for (let k = 0; k < L.length; k++) {
+      const x = L[k];
+      const rawEntries = E[k];
+      if (x === undefined || rawEntries === undefined || x.nav) continue;
+      if (x.h > 0 && rawEntries.every((e) => e.k !== 'N' && e.k !== 'V')) {
+        if (other(x.t) || isForeignSchool(x.t)) {
+          blockedLevel = x.h;
+          continue;
+        }
+        if (blockedLevel > 0 && x.h <= blockedLevel) blockedLevel = 0;
+      }
+      if (blockedLevel > 0 || x.h === 0) continue;
+      const first = rawEntries[0];
+      if (
+        rawEntries.length !== 1 ||
+        first === undefined ||
+        (first.k !== 'N' && first.k !== 'V') ||
+        first.name === undefined
+      ) {
+        continue;
+      }
+      let titleText = first.title ?? '';
+      let endText = first.end ?? '';
+      if (titleText === '') {
+        for (let step = 1; step <= 2; step++) {
+          const nextLine = L[k + step];
+          const nextEntries = E[k + step];
+          const nextFirst = nextEntries?.[0];
+          if (nextLine === undefined || nextLine.nav || nextFirst === undefined) break;
+          if (step === 1 && nextFirst.k === '.') continue;
+          if (nextFirst.k === 'T' && nextFirst.title !== undefined) {
+            titleText = nextFirst.title;
+            if (endText === '' && nextFirst.end !== undefined) endText = nextFirst.end;
+          }
+          break;
+        }
+      }
+      if (titleText === '') continue;
+      if (endText === '') {
+        for (let step = 1; step <= 3; step++) {
+          const nextLine = L[k + step];
+          const nextEntries = E[k + step];
+          const nextFirst = nextEntries?.[0];
+          if (nextLine === undefined || nextLine.nav || nextFirst === undefined) break;
+          if (nextFirst.k === 'N' || nextFirst.k === 'V') break;
+          if (nextFirst.k === 'E' && nextFirst.end !== undefined) {
+            endText = nextFirst.end;
+            break;
+          }
+        }
+      }
+      const row: Row = {
+        name: first.name,
+        title: titleText,
+        end: endText,
+        line: k,
+        vacant: first.k === 'V',
+        group: group(titleText, b, u),
+      };
+      if (!cardRows.some((r) => !r.vacant && r.name.toLowerCase() === row.name.toLowerCase())) {
+        cardRows.push(row);
+      }
+    }
+    const govCards = cardRows.filter(
+      (r) => (r.group === 'member' || r.group === 'mayor') && isGoverningTitleForUnit(r.title, u),
+    );
+    if (govCards.length >= 2) {
+      out.push({ head: top, at: -1, rows: cardRows, faults: [], ownHead: false });
+    }
+  }
+
+  // Fallback 2: a page without a matching board heading where explicit governing-title rows equal our seats.
+  if (out.length === 0 && b.seats !== null && !other(top) && !isForeignSchool(top)) {
+    const titledRows: Row[] = [];
+    let blockedLevel = 0;
+    for (let k = 0; k < L.length; k++) {
+      const x = L[k];
+      const rawEntries = E[k];
+      if (x === undefined || rawEntries === undefined || x.nav) continue;
+      if (x.h > 0 && rawEntries.every((e) => e.k !== 'N' && e.k !== 'V')) {
+        if (other(x.t) || isForeignSchool(x.t)) {
+          blockedLevel = x.h;
+          continue;
+        }
+        if (blockedLevel > 0 && x.h <= blockedLevel) blockedLevel = 0;
+      }
+      if (blockedLevel > 0) continue;
+      for (const entry of rawEntries) {
+        if ((entry.k !== 'N' && entry.k !== 'V') || entry.name === undefined) continue;
+        let titleText = entry.title ?? '';
+        let endText = entry.end ?? '';
+        if (titleText === '') {
+          const nextEntry = E[k + 1]?.[0];
+          const prevEntry = k > 0 ? E[k - 1]?.[0] : undefined;
+          if (nextEntry?.k === 'T' && nextEntry.title !== undefined && !L[k + 1]?.nav) {
+            titleText = nextEntry.title;
+            if (endText === '' && nextEntry.end !== undefined) endText = nextEntry.end;
+          } else if (prevEntry?.k === 'T' && prevEntry.title !== undefined && !L[k - 1]?.nav) {
+            titleText = prevEntry.title;
+            if (endText === '' && prevEntry.end !== undefined) endText = prevEntry.end;
+          }
+        }
+        if (titleText === '' || !isGoverningTitleForUnit(titleText, u)) continue;
+        const row: Row = {
+          name: entry.name,
+          title: titleText,
+          end: endText,
+          line: k,
+          vacant: entry.k === 'V',
+          group: group(titleText, b, u),
+        };
+        if (!titledRows.some((r) => !r.vacant && r.name.toLowerCase() === row.name.toLowerCase())) {
+          titledRows.push(row);
+        }
+      }
+    }
+    const memberCount = titledRows.filter((r) => r.group === 'member').length;
+    if (memberCount === b.seats && memberCount >= Math.min(3, b.seats)) {
+      out.push({ head: top, at: -1, rows: titledRows, faults: [], ownHead: false });
+    }
+  }
+
   // The page title stands in for a heading only when no printed heading holds names.
   return out.some((bl) => bl.at >= 0 && bl.rows.length >= 2) ? out.filter((bl) => bl.at >= 0) : out;
 }
@@ -946,13 +1348,14 @@ const core = (n: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Checks that the site or page prints the unit's core name, kind, and no conflicting district number. */
+/** Checks that the site or page prints the unit's core name, kind, county (for namesakes), and no conflicting district number. */
 export function rightUnit(
   u: Unit,
   home: string,
   page: string,
   urls: string,
   homeTitle: string,
+  allText = '',
 ): string | null {
   if (
     (u.kind === 'city' || u.kind === 'township') &&
@@ -980,6 +1383,32 @@ export function rightUnit(
         .every((w) => ` ${all} `.includes(` ${w} `) || (w.length > 4 && host.includes(w))))
   ) {
     return 'the pages never print the name of the unit';
+  }
+  if (u.kind === 'county') {
+    const pageLower = page.toLowerCase();
+    const stateUpper = u.state.toUpperCase();
+    const hasCountyWord =
+      /\bcounty\b/.test(pageLower) ||
+      (stateUpper === 'LA' && /\bparish\b/.test(pageLower)) ||
+      (stateUpper === 'AK' && /\bborough\b/.test(pageLower));
+    if (!hasCountyWord) {
+      return 'a county page must say county';
+    }
+  }
+  if (u.namesake === true) {
+    const countyCore = (u.county ?? '')
+      .toLowerCase()
+      .replace(/\b(?:county|parish|borough)\b/g, ' ')
+      .replace(/[^a-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const opened = `${home} ${page} ${allText} ${urls}`
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ');
+    if (countyCore === '' || !` ${opened} `.includes(` ${countyCore} `)) {
+      return 'two units share this name in the state and no page prints our county';
+    }
   }
   if (c.length > 2 && (u.kind === 'city' || u.kind === 'township')) {
     const n = (w: string): number =>
@@ -1062,6 +1491,7 @@ export function gatePage(
     rows: Row[] = [],
     dropped: Row[] = [],
     question?: string,
+    extra?: { readonly pageSeats?: number | null; readonly sizeQuestion?: SizeQuestion },
   ): Verdict => ({
     verdict,
     reason,
@@ -1070,9 +1500,13 @@ export function gatePage(
     dropped,
     seats: b.seats,
     ...(question !== undefined ? { question } : {}),
+    ...(extra?.pageSeats !== undefined ? { pageSeats: extra.pageSeats } : {}),
+    ...(extra?.sizeQuestion !== undefined ? { sizeQuestion: extra.sizeQuestion } : {}),
   });
   const own = u.name.toLowerCase();
   const off = (t: string): string | null => {
+    const side = hasSideBoardPhrase(t, u);
+    if (side !== null) return side;
     const m =
       /\b(planning|zoning|appeals|adjustment|library|museum|historical|former|past|previous|in memoriam|minutes|agendas?|candidates?|election|archives?|cemetery|airport|housing authority|foundation|staff directory|job|employment|news)\b/i.exec(
         t,
@@ -1090,7 +1524,23 @@ export function gatePage(
     .replace(/\.\w+$/, '')
     .replace(/[-_]+/g, ' ');
   const top =
-    [h1, cut[0] ?? '', cut[1] ?? '', path].find((x) => HEAD.test(x) && OWN[u.kind].test(x)) ?? '';
+    [h1, cut[0] ?? '', cut[1] ?? '', path].find(
+      (x) =>
+        HEAD.test(x) &&
+        matchesOwnHeading(x, u) &&
+        !(u.kind === 'school_district' && isForeignSchoolCommitteeHeading(x, u.name)),
+    ) ?? '';
+  if (
+    u.kind === 'school_district' &&
+    isForeignSchoolCommitteeHeading(h1 !== '' ? h1 : (cut[0] ?? ''), u.name)
+  ) {
+    return say('next', 'page is about another school committee');
+  }
+  const about =
+    off(h1) ??
+    (h1 !== '' ? null : off(title.split(/ [|\u2013-] /)[0] ?? '')) ??
+    hasSideBoardPhrase(path, u);
+  if (about !== null) return say('next', `page is about something else: ${about}`);
   const B = blocks(L, u, b, N, top);
   if (B.length === 0) {
     return say(
@@ -1098,8 +1548,6 @@ export function gatePage(
       L.length < 15 ? 'page is empty without a browser' : 'no names under a heading of the body',
     );
   }
-  const about = off(h1) ?? (h1 !== '' ? null : off(title.split(/ [|\u2013-] /)[0] ?? ''));
-  if (about !== null) return say('next', `page is about something else: ${about}`);
 
   const calendarEnds = b.calendarTermEnds;
   const seen: Verdict[] = [];
@@ -1325,6 +1773,40 @@ export function gatePage(
       F.push('board members of which board is not said');
     }
 
+    // Stop side-board lists whose heading, enclosing parent heading (for generic subheadings),
+    // or member titles name a non-governing board. Never borrow an unrelated sibling section heading.
+    const genericSubhead =
+      !bl.ownHead || /^\W*(?:current |our |the )?(?:board )?members\W*$/i.test(bl.head);
+    const parentLines =
+      genericSubhead && bl.at > 0
+        ? L.slice(Math.max(0, bl.at - 3), bl.at)
+            .filter((l) => l.h > 0 && (L[bl.at]?.h === 0 || l.h < (L[bl.at]?.h ?? 99)))
+            .map((l) => l.t)
+        : [];
+    const blockContext = [bl.head, ...parentLines].join(' ');
+    const sideBoardHit =
+      hasSideBoardPhrase(blockContext, u) ??
+      used.map((r) => hasSideBoardPhrase(r.title, u)).find((hit) => hit !== null) ??
+      null;
+    if (sideBoardHit !== null) {
+      F.push(`list belongs to a side board: ${sideBoardHit}`);
+    }
+
+    // In New England, town boards are never called supervisors, trustees, or commissioners.
+    if (
+      isNewEnglandTown(u) &&
+      ((NEW_ENGLAND_FORBIDDEN_BOARD.test(bl.head) && !NEW_ENGLAND_TOWN_BOARD_WORD.test(bl.head)) ||
+        (used.length > 0 &&
+          used.some((r) => NEW_ENGLAND_FORBIDDEN_BOARD.test(r.title)) &&
+          !used.some((r) => NEW_ENGLAND_TOWN_BOARD_WORD.test(r.title))))
+    ) {
+      F.push('in New England the town board is not supervisors, trustees or commissioners');
+    }
+
+    if (u.kind === 'school_district' && isForeignSchoolCommitteeHeading(bl.head, u.name)) {
+      F.push('list belongs to another school committee');
+    }
+
     if (u.kind === 'special_district') {
       const town =
         /\b(?:mayor|alder\w+|council ?(?:member|man|woman|person)|town council|city council|selectm[ae]n)\b/i;
@@ -1414,13 +1896,47 @@ export function gatePage(
         ),
       );
     } else if (b.seats !== null) {
+      const pageSeats =
+        u.kind === 'school_district'
+          ? readBoardSizeFromPages({
+              kind: 'school_district',
+              state: u.state,
+              unitName: u.name,
+              best: {
+                url: page.url,
+                title,
+                main: L.filter((x) => !x.nav)
+                  .map((x) => (x.h > 0 ? `${'#'.repeat(x.h)} ${x.t}` : x.t))
+                  .join('\n'),
+              },
+            }).size
+          : null;
+      const askSize =
+        used.length > b.seats ||
+        (pageSeats !== null && (pageSeats !== b.seats || pageSeats !== used.length));
+      const reason =
+        pageSeats !== null
+          ? `${String(used.length)} names for ${String(b.seats)} seats (page states ${String(pageSeats)})`
+          : `${String(used.length)} names for ${String(b.seats)} seats`;
       seen.push(
         say(
           'ask',
-          `${String(used.length)} names for ${String(b.seats)} seats`,
+          reason,
           [],
           bl.rows,
-          used.length > b.seats ? 'size' : 'who',
+          askSize ? 'size' : 'who',
+          askSize
+            ? {
+                pageSeats,
+                sizeQuestion: {
+                  url: page.url,
+                  namesCount: used.length,
+                  modelSeats: b.seats,
+                  pageSeats,
+                  reason,
+                },
+              }
+            : undefined,
         ),
       );
     } else if (
@@ -1446,6 +1962,15 @@ export function gatePage(
   const finish = (v: Verdict): Verdict => {
     if (v.verdict === 'ask') return v;
     const homeTitle = text(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(home.html)?.[1] ?? '');
+    const allText = all
+      .filter((p) => p !== home && p !== page)
+      .slice(0, 12)
+      .map((p) =>
+        lines(p.html)
+          .map((l) => l.t)
+          .join(' '),
+      )
+      .join(' ');
     const w = rightUnit(
       u,
       `${lines(home.html)
@@ -1454,6 +1979,7 @@ export function gatePage(
       `${title} ${L.map((l) => l.t).join(' ')}`,
       `${home.url} ${page.url}`,
       homeTitle,
+      allText,
     );
     return w !== null ? { ...v, verdict: 'ask', reason: w, rows: [], question: 'site' } : v;
   };

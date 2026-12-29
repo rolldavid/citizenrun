@@ -324,6 +324,24 @@ function runPlanFor(
   return SCHOOL_BOARD_PLAN;
 }
 
+const SCHOOL_CANVASS = cite(
+  'SDCL §§ 13-7-18, 13-8-10',
+  'https://sdlegislature.gov/Statutes/13-7-18',
+  'The school board canvasses the vote at its next regular meeting, held on the second Monday of each month (by law, not later than the second Monday of the month after the vote).',
+  '2016-01-01',
+);
+
+function schoolCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') {
+    return null;
+  }
+  const year = yearOf(contest.date);
+  const month = Number(contest.date.slice(5, 7));
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  return computed(nthWeekdayOfMonth(nextYear, nextMonth, MONDAY, 2), SCHOOL_CANVASS);
+}
+
 export const sdSchoolsPart: StateRulesPart = {
   family: 'schools',
   schedules: [SD_SCHOOL_BOARD],
@@ -337,7 +355,6 @@ export const sdSchoolsPart: StateRulesPart = {
     return [];
   },
   filingTracks: ({ office, contest }) => tracksFor(office, contest),
-  // The school board canvasses at its next meeting (13-7-18): no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => schoolCertificationDate(contest),
   runPlan: runPlanFor,
 };

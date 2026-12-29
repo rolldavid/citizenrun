@@ -477,4 +477,19 @@ describe('Arizona statute pass, municipal', () => {
       municipalEntries().map((o) => [o.key, null]),
     );
   });
+
+  it('names Glendale council districts by their six official desert-plant district names', () => {
+    const glendaleCouncil = entry('glendale-council');
+    expect(glendaleCouncil.seats.arrangement).toBe('by_district');
+    expect(glendaleCouncil.seats.district_count?.value).toBe(6);
+    expect(glendaleCouncil.seats.label_pattern).toBeNull();
+    expect(glendaleCouncil.seats.district_labels).toEqual([
+      'Barrel District',
+      'Cactus District',
+      'Cholla District',
+      'Ocotillo District',
+      'Sahuaro District',
+      'Yucca District',
+    ]);
+  });
 });

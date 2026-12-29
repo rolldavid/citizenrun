@@ -150,7 +150,13 @@ describe('West Virginia municipal family', () => {
         expect(track?.opensOn?.citation.citation).toBe('W. Va. Code § 3-5-7(c)');
         expect(track?.whereToFile?.value).toContain('check with your town recorder');
         expect(track?.whereToFile?.citation.citation).toBe('W. Va. Code § 8-5-6');
-        expect(rules.certificationDate({ office: target, contest })).toBeNull();
+        const cert = rules.certificationDate({ office: target, contest });
+        if (contest.kind === 'general') {
+          expect(cert?.value).toBe(`${contest.date.slice(0, 4)}-07-01`);
+          expect(cert?.citation.citation).toBe('W. Va. Code §§ 8-4-10, 8-5-9, 8-5-17, 3-6-9');
+        } else {
+          expect(cert).toBeNull();
+        }
       }
       expect(
         rules.filingTracks({
@@ -158,6 +164,12 @@ describe('West Virginia municipal family', () => {
           contest: { date: '2026-11-03', kind: 'general', party: null },
         }),
       ).toEqual([]);
+      expect(
+        rules.certificationDate({
+          office: target,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        })?.value,
+      ).toBe('2027-07-01');
     }
   });
 

@@ -11,9 +11,23 @@
 //    lengths and calculates next election dates from printed yearly / odd-year / even-year rules.
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
-import { words } from './state-local-rosters/types.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { officialUrl, words } from './state-local-rosters/types.ts';
 
 export const SOURCE_IDS = ['tribal-councils'] as const;
+
+/** Maximum scored links followed per tribe website beyond the home page. */
+export const MAX_TRIBAL_CRAWL_LINKS = 4;
+/** Minimum council members required to accept a tribe's council page. */
+export const MIN_TRIBAL_COUNCIL_MEMBERS = 3;
+/** Default maximum council members accepted on a tribe's council page. */
+export const MAX_TRIBAL_COUNCIL_MEMBERS = 16;
+/** Weekly refresh interval in days for tribal council pages outside election months. */
+export const TRIBAL_WEEKLY_CADENCE_DAYS = 7;
+/** Alarm threshold: fraction of previously proven pages losing the federal leader. */
+export const TRIBAL_LEADER_LOSS_ALARM_RATIO = 0.1;
+
+const MAX_TRIBAL_PAGE_BYTES = 4_000_000;
 
 /** BIA OBJECTIDs whose linked pages are known invalid/stale (association board or old roster). */
 export const REJECTED_TRIBE_OIDS: ReadonlySet<number> = new Set([
@@ -426,7 +440,7 @@ export function parseTribalCouncilBareHtml(html: string, maxNames = 15): readonl
  * 1) A second official page names the SAME first AND last name,
  * 2) In a HEAD title (Chair/President/Chief/Governor — not Vice/Secretary/Member), AND
  * 3) The page carries a verified modification date strictly AFTER `electionDate` (or a printed
- *    term extending past `readOn`).
+ *    term extending strictly past `readOn`).
  */
 export function canReleaseHeldTribalLeader(input: {
   readonly federalFirst: string;
@@ -434,8 +448,20 @@ export function canReleaseHeldTribalLeader(input: {
   readonly electionDate: string;
   readonly pageModifiedDate: string | null;
   readonly members: readonly TribalCouncilMember[];
+  readonly printedTermEnd?: string | null;
+  readonly readOn?: string;
 }): boolean {
-  if (input.pageModifiedDate === null || input.pageModifiedDate <= input.electionDate) {
+  const modifiedAfterElection =
+    input.pageModifiedDate !== null && input.pageModifiedDate > input.electionDate;
+  const termBeyondReadOn =
+    input.printedTermEnd !== undefined &&
+    input.printedTermEnd !== null &&
+    input.readOn !== undefined &&
+    (input.printedTermEnd.length === 4
+      ? input.printedTermEnd > input.readOn.slice(0, 4)
+      : input.printedTermEnd > input.readOn);
+
+  if (!modifiedAfterElection && !termBeyondReadOn) {
     return false;
   }
   return input.members.some(
@@ -754,4 +780,655 @@ export function computeNextTribalElectionFromRule(
     }
   }
   return null;
+}
+
+// --- Weekly Tribal Council Crawler & Caller ------------------------------------------------------
+
+export type TribalLeaderSeed = {
+  readonly oid: number;
+  readonly tribeName: string;
+  readonly state: string | null;
+  readonly website: string;
+  readonly federalFirst: string;
+  readonly federalLast: string;
+  readonly nextElection: string | null;
+  readonly pastElectionDate: string | null;
+  readonly knownCouncilUrl?: string | null;
+};
+
+export type TribalPageEvaluation = {
+  readonly accepted: boolean;
+  readonly reason:
+    | 'ok'
+    | 'rejected_bad_page'
+    | 'held_old_roster'
+    | 'too_few_members'
+    | 'too_many_members'
+    | 'leader_not_found';
+  readonly members: readonly TribalCouncilMember[];
+  readonly readBy: 'titles' | 'bare' | 'none';
+  readonly leaderFound: boolean;
+  /**
+   * True when the federal leader appears on the council page under a non-head title or another
+   * individual holds a HEAD title; callers load the council members while holding the head seat.
+   */
+  readonly headHeld: boolean;
+  readonly headHoldReason: 'conflicting_head' | 'leader_has_lower_title' | null;
+  readonly pageModifiedDate: string | null;
+  readonly stoppedAtOtherBoard: boolean;
+};
+
+const LINK_HIGH_RE =
+  /(?:tribal|village|business|executive|nation|general|traditional) ?-?(?:council|committee|board)|council[- ]?members|tribal[- ]leader|elected[- ](?:officials|leader)|leadership|board of (?:directors|trustees)|legislat|our[- ]council|\/council/iu;
+const LINK_MED_RE = /council|chairman|governor|officials/iu;
+const LINK_LOW_RE = /government|about|administration|our[- ]tribe|who we are/iu;
+const LINK_MEMBER_RE = /member/iu;
+const LINK_PENALTY_RE =
+  /minute|agenda|news|calendar|resolution|youth|housing|login|\.(?:pdf|docx?|jpg|jpeg|png|gif|zip)|event|former|past|video|blog|20\d\d\/\d\d|department|health|school|gaming|wildlife/iu;
+
+function normalizeTribeHost(rawUrl: string): string | null {
+  try {
+    return new URL(rawUrl).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function sameTribeSiteHost(candidateUrl: string, baseUrl: string): boolean {
+  const candHost = normalizeTribeHost(candidateUrl);
+  const baseHost = normalizeTribeHost(baseUrl);
+  if (candHost === null || baseHost === null) return false;
+  if (candHost === baseHost) return true;
+  const bareBase = baseHost.replace(/^www\./u, '');
+  return candHost.endsWith(`.${bareBase}`) || candHost === bareBase;
+}
+
+/**
+ * Extracts and scores same-host candidate links from a tribe webpage to locate its council page.
+ * Mirrors the scoring heuristic validated across 432 tribal websites, skipping PDFs, calendars,
+ * minutes, login pages, and off-site social domains.
+ */
+export function scoreTribalCouncilLinks(
+  html: string,
+  baseUrl: string,
+): readonly { readonly url: string; readonly score: number }[] {
+  const $ = load(html);
+  const bestByUrl = new Map<string, number>();
+
+  $('a[href]').each((_idx, el) => {
+    const rawHref = ($(el).attr('href') ?? '').trim();
+    if (
+      rawHref === '' ||
+      rawHref.startsWith('#') ||
+      rawHref.startsWith('mailto:') ||
+      rawHref.startsWith('tel:') ||
+      rawHref.startsWith('javascript:')
+    ) {
+      return;
+    }
+    let resolved: URL;
+    try {
+      resolved = new URL(rawHref, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return;
+    if (!sameTribeSiteHost(resolved.href, baseUrl)) return;
+    if (/\.(?:pdf|docx?|xlsx?|pptx?|jpg|jpeg|png|gif|zip)$/iu.test(resolved.pathname)) return;
+
+    resolved.hash = '';
+    const href = resolved.href;
+    const text = words($(el).text());
+    let decodedPath = resolved.pathname;
+    try {
+      decodedPath = decodeURIComponent(resolved.pathname);
+    } catch {
+      decodedPath = resolved.pathname;
+    }
+    const signal = `${text} ${decodedPath}`;
+
+    let score = 0;
+    if (LINK_HIGH_RE.test(signal)) score = 5;
+    else if (LINK_MED_RE.test(signal)) score = 4;
+    else if (LINK_LOW_RE.test(signal)) score = 2;
+    if (score >= 4 && LINK_MEMBER_RE.test(signal)) score += 1;
+    if (LINK_PENALTY_RE.test(signal)) score -= 5;
+
+    if (score > 0) {
+      const prev = bestByUrl.get(href) ?? 0;
+      if (score > prev) bestByUrl.set(href, score);
+    }
+  });
+
+  return [...bestByUrl.entries()]
+    .map(([url, score]) => ({ url, score }))
+    .sort((a, b) => b.score - a.score || a.url.length - b.url.length || (a.url < b.url ? -1 : 1));
+}
+
+/**
+ * Evaluates a single tribal webpage against the federal BIA leader proof rules:
+ * - Rejects known invalid/stale OIDs (e.g. San Carlos 577, Mescalero 523).
+ * - Requires 3 to 16 members (18 for Gila River) and the federal leader's first AND last name.
+ * - Falls back to untitled council heading extraction (`parseTribalCouncilBareHtml`) when the
+ *   titled parser finds fewer than 3 members.
+ * - Holds the head seat (while still loading the council) when another person is printed as HEAD
+ *   or when the federal leader appears with a lower council title.
+ */
+export function evaluateTribalCouncilPage(
+  html: string,
+  opts: {
+    readonly oid?: number;
+    readonly tribeName?: string;
+    readonly federalFirst: string;
+    readonly federalLast: string;
+    readonly readOn: string;
+  },
+): TribalPageEvaluation {
+  const parsed = parseTribalCouncilHtml(html, {
+    ...(opts.oid !== undefined ? { oid: opts.oid } : {}),
+    readOn: opts.readOn,
+  });
+
+  if (parsed.kind === 'rejected_bad_page') {
+    return {
+      accepted: false,
+      reason: 'rejected_bad_page',
+      members: [],
+      readBy: 'none',
+      leaderFound: false,
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      stoppedAtOtherBoard: false,
+    };
+  }
+  if (parsed.kind === 'held_old_roster') {
+    return {
+      accepted: false,
+      reason: 'held_old_roster',
+      members: [],
+      readBy: 'none',
+      leaderFound: false,
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      stoppedAtOtherBoard: false,
+    };
+  }
+
+  const maxAllowed =
+    opts.tribeName !== undefined && /gila\s+river/iu.test(opts.tribeName)
+      ? 18
+      : MAX_TRIBAL_COUNCIL_MEMBERS;
+
+  let members = parsed.members;
+  let readBy: 'titles' | 'bare' | 'none' = members.length > 0 ? 'titles' : 'none';
+
+  if (members.length < MIN_TRIBAL_COUNCIL_MEMBERS) {
+    const bareNames = parseTribalCouncilBareHtml(html, 15);
+    if (bareNames.length >= MIN_TRIBAL_COUNCIL_MEMBERS) {
+      members = bareNames.map((name) => ({
+        name,
+        title: null,
+        isHeadTitle: false,
+        termUnconfirmedSince: null,
+      }));
+      readBy = 'bare';
+    }
+  }
+
+  if (members.length < MIN_TRIBAL_COUNCIL_MEMBERS) {
+    return {
+      accepted: false,
+      reason: 'too_few_members',
+      members,
+      readBy,
+      leaderFound: members.some((m) =>
+        matchesFederalLeader(opts.federalFirst, opts.federalLast, m.name),
+      ),
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: parsed.pageModifiedDate,
+      stoppedAtOtherBoard: parsed.stoppedAtOtherBoard,
+    };
+  }
+
+  if (members.length > maxAllowed) {
+    return {
+      accepted: false,
+      reason: 'too_many_members',
+      members: [],
+      readBy,
+      leaderFound: false,
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: parsed.pageModifiedDate,
+      stoppedAtOtherBoard: parsed.stoppedAtOtherBoard,
+    };
+  }
+
+  const matchedLeader = members.find((m) =>
+    matchesFederalLeader(opts.federalFirst, opts.federalLast, m.name),
+  );
+  if (matchedLeader === undefined) {
+    return {
+      accepted: false,
+      reason: 'leader_not_found',
+      members: [],
+      readBy,
+      leaderFound: false,
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: parsed.pageModifiedDate,
+      stoppedAtOtherBoard: parsed.stoppedAtOtherBoard,
+    };
+  }
+
+  let headHeld = false;
+  let headHoldReason: TribalPageEvaluation['headHoldReason'] = null;
+  if (readBy === 'titles') {
+    const otherHeads = members.filter(
+      (m) => m.isHeadTitle && !matchesFederalLeader(opts.federalFirst, opts.federalLast, m.name),
+    );
+    if (otherHeads.length > 0 && !matchedLeader.isHeadTitle) {
+      headHeld = true;
+      headHoldReason = 'conflicting_head';
+    } else if (!matchedLeader.isHeadTitle && matchedLeader.title !== null) {
+      headHeld = true;
+      headHoldReason = 'leader_has_lower_title';
+    }
+  }
+
+  return {
+    accepted: true,
+    reason: 'ok',
+    members,
+    readBy,
+    leaderFound: true,
+    headHeld,
+    headHoldReason,
+    pageModifiedDate: parsed.pageModifiedDate,
+    stoppedAtOtherBoard: parsed.stoppedAtOtherBoard,
+  };
+}
+
+/**
+ * Checks whether a WordPress REST endpoint (`/wp-json/wp/v2/pages?slug=<slug>`) on the same
+ * official tribe host reports an ISO modification date for `pageUrl`.
+ */
+export async function fetchWordPressPageModifiedDate(
+  ctx: RunContext,
+  pageUrl: string,
+): Promise<string | null> {
+  let parsed: URL;
+  try {
+    parsed = new URL(pageUrl);
+  } catch {
+    return null;
+  }
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  const slug = segments.at(-1);
+  if (!slug || !/^[a-z0-9_-]{2,80}$/iu.test(slug)) return null;
+
+  const wpUrl = `${parsed.origin}/wp-json/wp/v2/pages?slug=${encodeURIComponent(slug)}&_fields=modified,modified_gmt`;
+  const res = await ctx.fetcher.fetch({
+    url: wpUrl,
+    class: 'crawl',
+    state: 'US',
+    maxBytes: 250_000,
+    expectedKind: 'json',
+  });
+  if (res.kind !== 'ok') return null;
+  const bytes = await ctx.bucket.getBytes(res.cacheKey);
+  if (bytes === null) return null;
+
+  try {
+    const data = JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown;
+    if (!Array.isArray(data) || data.length === 0) return null;
+    const first = data[0] as { readonly modified?: unknown; readonly modified_gmt?: unknown };
+    const candidate =
+      typeof first.modified_gmt === 'string'
+        ? first.modified_gmt
+        : typeof first.modified === 'string'
+          ? first.modified
+          : null;
+    if (candidate === null) return null;
+    const match = /^(\d{4}-\d{2}-\d{2})/u.exec(candidate);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type TribeCouncilCrawlOutcome = {
+  readonly oid: number;
+  readonly tribeName: string;
+  readonly status:
+    | 'proven'
+    | 'rejected_bad_page'
+    | 'held_old_roster'
+    | 'skipped_shared_or_social_host'
+    | 'unproven'
+    | 'fetch_failed';
+  readonly councilUrl: string | null;
+  readonly members: readonly TribalCouncilMember[];
+  readonly readBy: 'titles' | 'bare' | 'none';
+  readonly headHeld: boolean;
+  readonly headHoldReason: TribalPageEvaluation['headHoldReason'];
+  readonly pageModifiedDate: string | null;
+  readonly fetches: number;
+};
+
+/**
+ * Crawls a single tribe's official website (starting at `knownCouncilUrl` when supplied, else
+ * the home page plus at most `MAX_TRIBAL_CRAWL_LINKS` scored same-host links) through
+ * `ctx.fetcher.fetch` (respecting `robots.txt` and never bypassing logins/CAPTCHAs).
+ */
+export async function crawlTribeCouncilPage(
+  ctx: RunContext,
+  seed: TribalLeaderSeed,
+  opts: {
+    readonly maxLinks?: number;
+    readonly checkWordPressModified?: boolean;
+  } = {},
+): Promise<TribeCouncilCrawlOutcome> {
+  if (REJECTED_TRIBE_OIDS.has(seed.oid)) {
+    return {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      status: 'rejected_bad_page',
+      councilUrl: null,
+      members: [],
+      readBy: 'none',
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      fetches: 0,
+    };
+  }
+  if (HELD_TRIBE_OIDS.has(seed.oid)) {
+    return {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      status: 'held_old_roster',
+      councilUrl: null,
+      members: [],
+      readBy: 'none',
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      fetches: 0,
+    };
+  }
+
+  const startUrl = officialUrl(seed.knownCouncilUrl ?? seed.website);
+  if (startUrl === null) {
+    return {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      status: 'fetch_failed',
+      councilUrl: null,
+      members: [],
+      readBy: 'none',
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      fetches: 0,
+    };
+  }
+
+  const maxLinks = Math.min(opts.maxLinks ?? MAX_TRIBAL_CRAWL_LINKS, MAX_TRIBAL_CRAWL_LINKS);
+  const visited = new Set<string>();
+  const pool = new Map<string, number>();
+  let fetches = 0;
+
+  let best: {
+    readonly url: string;
+    readonly evalResult: TribalPageEvaluation;
+    readonly score: number;
+  } | null = null;
+
+  const fetchHtml = async (
+    url: string,
+  ): Promise<{ readonly url: string; readonly html: string } | null> => {
+    fetches += 1;
+    const res = await ctx.fetcher.fetch({
+      url,
+      class: 'crawl',
+      state: seed.state ?? 'US',
+      maxBytes: MAX_TRIBAL_PAGE_BYTES,
+      expectedKind: 'html',
+    });
+    if (res.kind !== 'ok') return null;
+    const bytes = await ctx.bucket.getBytes(res.cacheKey);
+    if (bytes === null) return null;
+    return { url: res.finalUrl, html: Buffer.from(bytes).toString('utf8') };
+  };
+
+  const inspectPage = (
+    url: string,
+    html: string,
+    currentBest: {
+      readonly url: string;
+      readonly evalResult: TribalPageEvaluation;
+      readonly score: number;
+    } | null,
+  ): {
+    readonly url: string;
+    readonly evalResult: TribalPageEvaluation;
+    readonly score: number;
+  } | null => {
+    let nextBest = currentBest;
+    const evalResult = evaluateTribalCouncilPage(html, {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      federalFirst: seed.federalFirst,
+      federalLast: seed.federalLast,
+      readOn: ctx.today,
+    });
+    if (evalResult.accepted) {
+      const score =
+        evalResult.members.length +
+        (evalResult.readBy === 'titles' ? 10 : 0) +
+        (evalResult.headHeld ? 0 : 3);
+      if (nextBest === null || score > nextBest.score) {
+        nextBest = { url, evalResult, score };
+      }
+    }
+    for (const link of scoreTribalCouncilLinks(html, url)) {
+      if (!visited.has(link.url)) {
+        const prev = pool.get(link.url) ?? 0;
+        if (link.score > prev) pool.set(link.url, link.score);
+      }
+    }
+    return nextBest;
+  };
+
+  visited.add(startUrl);
+  const firstPage = await fetchHtml(startUrl);
+  if (firstPage === null) {
+    return {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      status: 'fetch_failed',
+      councilUrl: null,
+      members: [],
+      readBy: 'none',
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      fetches,
+    };
+  }
+  visited.add(firstPage.url);
+  best = inspectPage(firstPage.url, firstPage.html, best);
+
+  for (let step = 0; step < maxLinks; step += 1) {
+    if (
+      best !== null &&
+      best.evalResult.readBy === 'titles' &&
+      best.evalResult.members.length >= 5 &&
+      !best.evalResult.headHeld
+    ) {
+      break;
+    }
+
+    const candidates = [...pool.entries()]
+      .filter(([u]) => !visited.has(u))
+      .sort((a, b) => b[1] - a[1] || a[0].length - b[0].length);
+    const next = candidates[0];
+    if (next === undefined) break;
+
+    const [nextUrl] = next;
+    visited.add(nextUrl);
+    const fetched = await fetchHtml(nextUrl);
+    if (fetched !== null) {
+      visited.add(fetched.url);
+      best = inspectPage(fetched.url, fetched.html, best);
+    }
+  }
+
+  if (best === null) {
+    return {
+      oid: seed.oid,
+      tribeName: seed.tribeName,
+      status: 'unproven',
+      councilUrl: null,
+      members: [],
+      readBy: 'none',
+      headHeld: false,
+      headHoldReason: null,
+      pageModifiedDate: null,
+      fetches,
+    };
+  }
+
+  let modifiedDate = best.evalResult.pageModifiedDate;
+  if (modifiedDate === null && (opts.checkWordPressModified ?? true)) {
+    modifiedDate = await fetchWordPressPageModifiedDate(ctx, best.url);
+  }
+
+  return {
+    oid: seed.oid,
+    tribeName: seed.tribeName,
+    status: 'proven',
+    councilUrl: best.url,
+    members: best.evalResult.members,
+    readBy: best.evalResult.readBy,
+    headHeld: best.evalResult.headHeld,
+    headHoldReason: best.evalResult.headHoldReason,
+    pageModifiedDate: modifiedDate,
+    fetches,
+  };
+}
+
+/**
+ * True when a tribe's council page is due for refresh: daily during the month of `nextElection`,
+ * otherwise weekly (every `TRIBAL_WEEKLY_CADENCE_DAYS` days).
+ */
+export function isTribalCouncilRefreshDue(opts: {
+  readonly today: string;
+  readonly lastReadOn: string | null;
+  readonly nextElection: string | null;
+}): boolean {
+  if (opts.lastReadOn === null) return true;
+  if (opts.nextElection !== null && opts.nextElection.slice(0, 7) === opts.today.slice(0, 7)) {
+    return opts.today > opts.lastReadOn;
+  }
+  const lastMs = Date.parse(`${opts.lastReadOn}T00:00:00Z`);
+  const todayMs = Date.parse(`${opts.today}T00:00:00Z`);
+  if (Number.isNaN(lastMs) || Number.isNaN(todayMs)) return true;
+  return todayMs - lastMs >= TRIBAL_WEEKLY_CADENCE_DAYS * 86_400_000;
+}
+
+export type TribalCouncilReadResult = {
+  readonly outcomes: readonly TribeCouncilCrawlOutcome[];
+  readonly provenCount: number;
+  readonly headHeldCount: number;
+  readonly skippedHostCount: number;
+  readonly previouslyProvenLostCount: number;
+  /** True when >= 10% of previously proven pages lost their federal leader in this run. */
+  readonly leaderLossAlarm: boolean;
+};
+
+/**
+ * Runs the weekly tribal council reader across a list of BIA tribal leader seeds.
+ * Skips Facebook domains and shared regional hosts serving > 2 tribes, follows at most 4 scored
+ * links per tribe site, and raises `leaderLossAlarm` when >= 10% of previously proven tribes
+ * fail to confirm their federal leader.
+ */
+export async function readTribalCouncils(
+  ctx: RunContext,
+  seeds: readonly TribalLeaderSeed[],
+  opts: {
+    readonly previouslyProvenOids?: ReadonlySet<number>;
+    readonly maxTribes?: number;
+    readonly checkWordPressModified?: boolean;
+  } = {},
+): Promise<TribalCouncilReadResult> {
+  const hostCounts = new Map<string, number>();
+  for (const seed of seeds) {
+    const normalized = officialUrl(seed.website);
+    const host = normalized !== null ? normalizeTribeHost(normalized) : null;
+    if (host !== null) {
+      hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
+    }
+  }
+
+  const limit = opts.maxTribes ?? seeds.length;
+  const targets = seeds.slice(0, Math.max(0, limit));
+  const outcomes: TribeCouncilCrawlOutcome[] = [];
+  let skippedHostCount = 0;
+
+  for (const seed of targets) {
+    const normalized = officialUrl(seed.website);
+    const host = normalized !== null ? normalizeTribeHost(normalized) : null;
+    if (host === null || host.includes('facebook') || (hostCounts.get(host) ?? 0) > 2) {
+      skippedHostCount += 1;
+      outcomes.push({
+        oid: seed.oid,
+        tribeName: seed.tribeName,
+        status: 'skipped_shared_or_social_host',
+        councilUrl: null,
+        members: [],
+        readBy: 'none',
+        headHeld: false,
+        headHoldReason: null,
+        pageModifiedDate: null,
+        fetches: 0,
+      });
+      continue;
+    }
+
+    const outcome = await crawlTribeCouncilPage(ctx, seed, {
+      ...(opts.checkWordPressModified !== undefined
+        ? { checkWordPressModified: opts.checkWordPressModified }
+        : {}),
+    });
+    outcomes.push(outcome);
+  }
+
+  const provenOids = new Set(outcomes.filter((o) => o.status === 'proven').map((o) => o.oid));
+  let previouslyProvenLostCount = 0;
+  if (opts.previouslyProvenOids !== undefined && opts.previouslyProvenOids.size > 0) {
+    for (const prevOid of opts.previouslyProvenOids) {
+      if (!provenOids.has(prevOid)) {
+        previouslyProvenLostCount += 1;
+      }
+    }
+  }
+
+  const leaderLossAlarm =
+    opts.previouslyProvenOids !== undefined &&
+    opts.previouslyProvenOids.size > 0 &&
+    previouslyProvenLostCount / opts.previouslyProvenOids.size >= TRIBAL_LEADER_LOSS_ALARM_RATIO;
+
+  return {
+    outcomes,
+    provenCount: provenOids.size,
+    headHeldCount: outcomes.filter((o) => o.status === 'proven' && o.headHeld).length,
+    skippedHostCount,
+    previouslyProvenLostCount,
+    leaderLossAlarm,
+  };
 }

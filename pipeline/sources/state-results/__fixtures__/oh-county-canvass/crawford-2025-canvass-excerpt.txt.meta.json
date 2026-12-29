@@ -1,0 +1,11 @@
+{
+  "url": "https://crawfordcountyohioboe.gov/wp-content/uploads/Official-Summary-Report-11-4-2025.pdf",
+  "fetchedAt": "2026-12-27T13:31:30.000Z",
+  "sha256": "1d177b59e450b2b9d54118b957757d2f914fe86dbe22ddf0655a7663ac89e432",
+  "contentType": "text/plain",
+  "originalSha256": "9cb7a6b49ce5db7cd3c2c74a29fe5aadc5dcb5ab1a1d6a1dace6b137d9d3a1cf",
+  "transformations": [
+    "extracted reading-order text lines from pages 1,2,3,4,8,11,12 of the official PDF with unpdf",
+    "normalized line endings to LF; source contains only public ballot names and vote totals with no personal contact info"
+  ]
+}

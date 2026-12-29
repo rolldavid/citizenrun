@@ -678,6 +678,9 @@ function makeTestRunContext(
     download() {
       return Promise.reject(new Error('unexpected download'));
     },
+    stream() {
+      return Promise.reject(new Error('unexpected stream'));
+    },
   };
   return {
     requested,
