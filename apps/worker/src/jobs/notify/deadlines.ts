@@ -11,17 +11,19 @@ import {
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
 import {
+  dayDispute,
   daysUntil,
   headlineDispute,
   isTrackKind,
   localDateTimeIn,
   newId,
   resolveNotificationSetting,
+  speakingTracks,
   sureWindow,
   trackDispute,
   trackSelected,
 } from '@citizenrun/shared';
-import type { WindowConflicts, WindowDispute, WindowTrack } from '@citizenrun/shared';
+import type { TrackDays, WindowConflicts, WindowDispute, WindowTrack } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -241,22 +243,28 @@ async function declaredPairs(
       Number(a.track === 'incumbent') - Number(b.track === 'incumbent') ||
       compareText(a.track, b.track),
   );
-  const ownRuns = new Set(
-    kept.filter((row) => row.track !== 'incumbent').map((row) => row.declaration_id),
-  );
   const disputeOf = (row: DeclaredRow): WindowDispute =>
     trackDispute(
       { track: row.track, opensOn: null, closesOn: row.closes_on, closesTime: row.closes_time },
       row.conflict,
     );
-  // A disputed day of holders alone is not announced to a run that has a track of its own.
-  const asked = kept
-    .map((row) => ({ row, dispute: disputeOf(row) }))
-    .filter(
-      ({ row, dispute }) =>
-        dispute.closes === null || row.track !== 'incumbent' || !ownRuns.has(row.declaration_id),
-    );
-  return asked.map(({ row, dispute }) => ({
+  const asked = kept.map((row) => ({ row, dispute: disputeOf(row) }));
+  const byRun = new Map<string, TrackDays[]>();
+  for (const { row, dispute } of asked) {
+    const days = byRun.get(row.declaration_id) ?? [];
+    const closesOn = dispute.closes === null ? row.closes_on : null;
+    days.push({ track: row.track, closesOn, unsettled: dispute.closes });
+    byRun.set(row.declaration_id, days);
+  }
+  // A disputed day of a few is not announced to a run that has a track of its own, and no other track
+  // makes the disputed day of its own sure.
+  const told = asked.filter(({ row, dispute }) => {
+    const days = byRun.get(row.declaration_id) ?? [];
+    return dispute.closes === null
+      ? row.closes_on === null || dayDispute(row.closes_on, days) === null
+      : speakingTracks(days).some(({ track }) => track === row.track);
+  });
+  return told.map(({ row, dispute }) => ({
     kind: 'declared',
     userId: row.user_id,
     officeId: row.office_id,

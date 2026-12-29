@@ -36,7 +36,7 @@ export const AR_FIPS = '05';
 const STATE_KEY = 'state:AR';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function escapeRx(literal: string): string {

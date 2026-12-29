@@ -132,17 +132,21 @@ describe('Nebraska municipal family', () => {
       ['Blue Springs city City Council', 'city-council', 1, false],
       ['Blue Springs city Mayor', 'mayor', 1, false],
     ]);
-    // A village: a board of three or five trustees (17-202), unsized statutory board.
+    // A village: a board of five trustees (17-202, legal sizes 3 or 5), four-year terms (32-532).
     expect(rows(CORTLAND)).toEqual([
-      ['Cortland village Board of Trustees', 'city-council', 1, false],
+      ['Cortland village Board of Trustees', 'city-council', 5, false],
     ]);
     // A township: the three officers of the township board (32-530).
     expect(rows(ADAMS_TOWNSHIP)).toEqual([
       ['Adams township Township Board', 'township-board', 3, false],
     ]);
-    // Lincoln: the mayor (15-310) and the council its charter sizes (32-537(1)).
+    // Lincoln: the mayor (15-310) and seven-member council (four by district and three at large).
     expect(rows(LINCOLN)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, false],
+      ['Lincoln city City Council, At Large', 'city-council', 3, false],
+      ['Lincoln city City Council, District 1', 'city-council', 1, false],
+      ['Lincoln city City Council, District 2', 'city-council', 1, false],
+      ['Lincoln city City Council, District 3', 'city-council', 1, false],
+      ['Lincoln city City Council, District 4', 'city-council', 1, false],
       ['Lincoln city Mayor', 'mayor', 1, false],
     ]);
   });
@@ -356,14 +360,13 @@ describe('Nebraska statute pass, municipal', () => {
     ]);
   });
 
-  it("a placeholder body keeps its entry's powers out of the expansion", () => {
-    // The councils and boards each city or village sizes itself are placeholders (PIPE-expand
-    // step 2): their entries cite the statute's powers, and their offices carry none.
+  it('statutory councils and village boards carry their cited powers', () => {
     for (const [key, title, entryKey] of [
       [BEATRICE, 'Beatrice city City Council', 'first-class-city-council'],
       [WYMORE, 'Wymore city City Council', 'second-class-city-council'],
       [CORTLAND, 'Cortland village Board of Trustees', 'village-board-of-trustees'],
-      [LINCOLN, 'Lincoln city City Council', 'lincoln-city-council'],
+      [LINCOLN, 'Lincoln city City Council, At Large', 'lincoln-city-council'],
+      [LINCOLN, 'Lincoln city City Council, District 1', 'lincoln-city-council-districts'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
       expect(powersOf(mergedOffice(key, title).slug).length, title).toBe(

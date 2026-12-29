@@ -26,6 +26,7 @@ import {
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 
 type RawJurisdictionLevel = string | { readonly name?: unknown } | null | undefined;
@@ -425,7 +426,7 @@ export function parseCaVoterFeed(
       if (parsed === null) continue;
 
       const termEnd = resolveBareYearTermEndIso(nextElection.year, 'CA', parsed.unitKind);
-      if (termEnd === null || termEnd <= opts.readOn) continue;
+      if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) continue;
 
       const rawTermLen = office.termLength;
       const termYears =

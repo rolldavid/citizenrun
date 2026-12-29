@@ -1,0 +1,871 @@
+# Verified five- and seven-member Vermont town selectboards from the Vermont
+# Secretary of State Elections Division Selectboard Members register (Last Updated:
+# June 5, 2026; 17 V.S.A. §§ 2649-2650). Replaces the default three-seat town
+# selectboard template where the state register lists a complete five- or
+# seven-member board.
+schema_version: 1
+sources:
+  - url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/town_meeting_local_elections/selectboardinformation.pdf
+    quote: 'Vermont Selectboard Members — Vermont Secretary of State - Elections Division (Last Updated: June 5, 2026)'
+sizes:
+  - state: VT
+    unit_key: census:114407
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Starksboro town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114412
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'St. Johnsbury town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114417
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bakersfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114418
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Georgia town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114419
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'St. Albans town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114425
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fair Haven town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114427
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Proctor town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114433
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hartland town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:114434
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Royalton town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135943
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Salisbury town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135945
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stamford town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135946
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Shelburne town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135947
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Williston town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135950
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Franklin town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135951
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'North Hero town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135954
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Randolph town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135960
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hubbardton town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135961
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pawlet town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135964
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Barre town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135965
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cabot town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:135971
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Norwich town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:140625
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Waterford town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:140633
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Derby town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:140639
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Plainfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176569
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bristol town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176571
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Leicester town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176572
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lincoln town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176573
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Middlebury town (7 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176574
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Orwell town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176575
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Panton town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176579
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Arlington town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176580
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pownal town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176584
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Danville town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176585
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lyndon town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176590
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Essex town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176592
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Richmond town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176599
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fairfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176600
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fletcher town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176601
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Highgate town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176604
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sheldon town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176607
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cambridge town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176609
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Morristown town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176612
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Braintree town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176613
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Chelsea town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176616
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Strafford town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176617
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Thetford town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176619
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Washington town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176620
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'West Fairlee town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176621
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Williamstown town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176628
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Westmore town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176635
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pittsford town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176640
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'West Rutland town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176641
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Calais town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176643
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Middlesex town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176645
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Northfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176649
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Dover town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176651
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Halifax town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176653
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Putney town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176660
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Chester town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176662
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pomfret town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176664
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Springfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:176665
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weathersfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:183936
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Manchester town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:183937
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Roxbury town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:183938
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Johnson town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:187831
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hardwick town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:187832
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Colchester town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:187833
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hyde Park town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:191735
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cornwall town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:191738
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Clarendon town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:191739
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Waitsfield town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:191740
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weston town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:194168
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Killington town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:194169
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Brattleboro town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:202719
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Addison town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:202722
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Peacham town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:202724
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hinesburg town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:202725
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Concord town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:205562
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stratton town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209672
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Searsburg town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209677
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'St. George town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209679
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Benson town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209680
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Brookline town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209681
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Wilmington town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:209682
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cavendish town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: VT
+    unit_key: census:211471
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sandgate town (5 selectboard members on Vermont SOS register, June 5, 2026)'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+removals: []

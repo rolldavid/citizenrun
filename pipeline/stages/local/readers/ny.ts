@@ -61,6 +61,10 @@ import {
   readNyErieSchools,
 } from '../../../sources/state-local-rosters/ny-erie-schools.ts';
 import {
+  NY_SYRACUSE_SCHOOL_BOARD,
+  readNySyracuseSchoolBoard,
+} from '../../../sources/state-local-rosters/ny-syracuse-school-board.ts';
+import {
   NY_STATE_LIBRARY_DISTRICTS,
   readNyStateLibraryDistricts,
 } from '../../../sources/ny-libraries.ts';
@@ -81,6 +85,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
   [NY_ERIE_LEGISLATURE.key, readNyErieLegislature],
   [NY_ERIE_SCHOOLS.key, (ctx) => readNyErieSchools(ctx)],
+  [NY_SYRACUSE_SCHOOL_BOARD.key, readNySyracuseSchoolBoard],
   [NY_STATE_LIBRARY_DISTRICTS.key, (ctx) => readNyStateLibraryDistricts(ctx)],
   [NY_FIRE_DISTRICT_WINNERS_2026.key, (ctx) => readNyFireDistrictWinners2026(ctx)],
   [

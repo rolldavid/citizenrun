@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { ParseContext } from '../../filings/types.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
+import { resolveResultContest } from './contest.ts';
 import {
   NC_HISTORY_FROM,
   NC_RESULTS_LAYOUTS,
@@ -191,5 +193,99 @@ describe('nc-enrs listing', () => {
     expect(enrsListingUrl('ENRS/', page.next ?? {})).toBe(
       'https://s3.amazonaws.com/dl.ncsbe.gov?delimiter=/&prefix=ENRS/&marker=ENRS%2F2012_11_06%2F',
     );
+  });
+
+  it('places regular and unexpired municipal mayor contests from the 2026-11-03 layout', () => {
+    const header = NC_RESULTS_LAYOUTS[0]?.join('\t') ?? '';
+    const text = [
+      header,
+      'BUNCOMBE\t11/03/2026\tP1\t9\tC\tCITY OF ASHEVILLE MAYOR\tAlex Mercer\t\t1\t100\t200\t50\t0\t350\tY',
+      'RUTHERFORD\t11/03/2026\tP1\t14\tC\tTOWN OF FOREST CITY MAYOR\tJordan Vale\t\t1\t40\t60\t10\t0\t110\tY',
+      'PITT\t11/03/2026\tP1\t14\tC\tVILLAGE OF SIMPSON MAYOR\tMorgan Hale\t\t1\t20\t30\t5\t0\t55\tY',
+      'WILKES\t11/03/2026\tP1\t6\tC\tTOWN OF RONDA MAYOR (UNEXPIRED)\tTaylor Brooks\t\t1\t30\t20\t5\t0\t55\tY',
+      '',
+    ].join('\r\n');
+    const tallies = parseNcText(text);
+    const parse: ParseContext = {
+      state: 'NC',
+      today: '2026-12-28',
+      checkedAt: '2026-12-28T00:00:00.000Z',
+      tracks: [],
+      officeholders: [],
+      jurisdictions: [
+        { key: 'census:171149', kind: 'city', name: 'Asheville city', parentKey: 'state:NC' },
+        { key: 'census:193819', kind: 'city', name: 'Forest City town', parentKey: 'state:NC' },
+        { key: 'census:131760', kind: 'city', name: 'Simpson village', parentKey: 'state:NC' },
+        { key: 'census:131782', kind: 'city', name: 'Ronda town', parentKey: 'state:NC' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nc-asheville-city-mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:171149',
+          districtKey: 'tiger:place:3702140',
+          title: 'Asheville city Mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-forest-city-town-mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:193819',
+          districtKey: 'tiger:place:3724120',
+          title: 'Forest City town Mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-simpson-village-mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:131760',
+          districtKey: 'tiger:place:3762040',
+          title: 'Simpson village Mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-ronda-town-mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:131782',
+          districtKey: 'tiger:place:3757700',
+          title: 'Ronda town Mayor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+
+    const resolved = tallies.map((t) => [
+      t.contestName,
+      resolveResultContest('NC', t, '2026-11-03', 'https://example.invalid/nc.zip', parse),
+    ]);
+    expect(resolved).toEqual([
+      [
+        'CITY OF ASHEVILLE MAYOR',
+        { officeSlug: 'nc-asheville-city-mayor', kind: 'general', party: null, electionKey: null },
+      ],
+      [
+        'TOWN OF FOREST CITY MAYOR',
+        {
+          officeSlug: 'nc-forest-city-town-mayor',
+          kind: 'general',
+          party: null,
+          electionKey: null,
+        },
+      ],
+      [
+        'TOWN OF RONDA MAYOR (UNEXPIRED)',
+        { officeSlug: 'nc-ronda-town-mayor', kind: 'special', party: null, electionKey: null },
+      ],
+      [
+        'VILLAGE OF SIMPSON MAYOR',
+        { officeSlug: 'nc-simpson-village-mayor', kind: 'general', party: null, electionKey: null },
+      ],
+    ]);
   });
 });

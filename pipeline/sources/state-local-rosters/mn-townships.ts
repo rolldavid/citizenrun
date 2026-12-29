@@ -130,7 +130,13 @@ function stevens(pages: readonly Line[]) {
       if (row.length === 1 && /^[A-Z][A-Z .'-]*$/.test(name)) {
         town = name;
       } else if (town && (name || cell(row, 167))) {
-        entries.push({ town, title: cell(row, 167), name, years: cell(row, 361) });
+        const rawTitle = cell(row, 167);
+        const title = /^Chairman\s*\/\s*Sup(?:ervisor)?\s+[A-E1-5]$/iu.test(rawTitle)
+          ? 'Chairman'
+          : /^Supervisor\s+[A-E1-5]$/iu.test(rawTitle)
+            ? 'Supervisor'
+            : rawTitle;
+        entries.push({ town, title, name, years: cell(row, 361) });
       }
     }
   }
@@ -317,51 +323,44 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
     group.push(entry);
     groups.set(key, group);
   }
+  const chairTitle =
+    s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
+      ? 'Chairperson'
+      : 'Chairman';
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
     const officers = group.map((e) => townshipOfficer(e, s, day));
-    if (s.county === 'Norman' || s.county === 'Polk') {
-      const years = group
-        .filter((e) => e.title !== 'Clerk' && e.title !== 'Treasurer')
-        .map((e) => e.years.slice(-4))
-        .sort();
-      const verified =
-        day < '2027-03-09' ? officers : group.map((e) => townshipOfficer(e, s, '2026-12-20'));
-      if (years.join(',') !== '2027,2028,2029' || verified.some((r) => !r)) continue;
-    }
-    const names = new Set(officers.map((x) => x?.holder?.full.toLowerCase()).filter(Boolean));
-    if (names.size !== officers.filter(Boolean).length) continue;
-    const titles = group
-      .map((e) => e.title)
-      .sort()
-      .join('|');
-    if (s.county === 'Mower') {
-      if (titles !== 'Clerk|Treasurer') continue;
-    } else {
-      // Minn. Stat. 366.01 subd. 1: the town supervisors constitute the town board.
-      // Require one chair, two supervisors and two separate town officers.
-      if (
-        titles !==
-        (s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
-          ? 'Chairperson'
-          : 'Chairman') +
-          '|Clerk|Supervisor|Supervisor|Treasurer'
-      )
-        continue;
-    }
-    const board = officers.filter(
-      (o) => o && o.officeTitle !== 'Clerk' && o.officeTitle !== 'Treasurer',
-    );
-    const complete =
-      board.length === 3 &&
-      (s.county !== 'Becker' ||
-        board
-          .map((r) => r?.termEnd)
-          .sort()
-          .join(',') === '2027,2028,2029');
-    for (const row of officers)
-      if (row && (row.officeTitle === 'Clerk' || row.officeTitle === 'Treasurer' || complete))
+    const valid = officers.filter((r): r is DirectoryRow => r !== null);
+    const names = new Set(valid.map((x) => x.holder?.full.toLowerCase()).filter(Boolean));
+    if (names.size !== valid.length) continue;
+
+    // Keep clear per-role rows without requiring every seat in the township to
+    // pass simultaneously. Enforce per-role capacity caps on the raw township
+    // entries so over-sized boards, duplicate chairs, or merged offices never
+    // leak onto modeled seats; ended terms stay refused per row.
+    const rawChairs = group.filter((e) => e.title === chairTitle).length;
+    const rawBoard =
+      s.county === 'Mower'
+        ? 0
+        : group.filter((e) => e.title === chairTitle || e.title === 'Supervisor').length;
+    const rawClerks = group.filter((e) => e.title === 'Clerk').length;
+    const rawTreasurers = group.filter((e) => e.title === 'Treasurer').length;
+    const allowBoard = s.county !== 'Mower' && rawChairs <= 1 && rawBoard <= 3;
+    const allowClerk = rawClerks === 1;
+    const allowTreasurer = rawTreasurers === 1;
+
+    for (const row of valid) {
+      if (row.officeTitle === 'Clerk') {
+        if (allowClerk) rows.push(row);
+      } else if (row.officeTitle === 'Treasurer') {
+        if (allowTreasurer) rows.push(row);
+      } else if (
+        allowBoard &&
+        (row.officeTitle === chairTitle || row.officeTitle === 'Supervisor')
+      ) {
         rows.push(row);
+      }
+    }
   }
   if ((s.county === 'Norman' || s.county === 'Polk' || s.county === 'Becker') && !rows.length)
     return invalid;

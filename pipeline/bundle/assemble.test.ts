@@ -16,6 +16,11 @@ import {
   mergeVerifiedHolderPlacements,
   prepareVerifiedHolderChanges,
 } from '../stages/derive/holder-changes.ts';
+import { deriveHolders } from '../stages/derive/holders.ts';
+import { deriveHoldersWithOpenSeats } from '../stages/derive/open-seats.ts';
+import { holdListsOlderThanVote, startedVotesByOffice } from '../stages/local/later-vote.ts';
+import { LaterVoteRowSchema } from '../stages/local/later-vote-rows.ts';
+import type { TermStartRule } from '../templates/schema.ts';
 import type { VerifiedHolderChangeEntry } from '../lib/data-files.ts';
 import {
   assemble,
@@ -1645,472 +1650,6 @@ describe('derived facts', () => {
       true,
     );
   });
-
-  it('uses stage 10 turnover_evidence in assemble to replace unchanged re-fetched rosters, honor printed dates, keep genuinely new names, and match known short first names', () => {
-    const slug = 'zz-fixture-treasurer';
-    const derivedKey = `result:${slug}:dana fox`;
-    const staleSourced = holder(slug, 'roster:zz:bob', {
-      since: '2023-01-02',
-      term_end: '2027-01-04',
-      // Re-fetched AFTER handover on Jan 18, which previously blocked replacement without turnover_evidence.
-      field_meta: { person: proof({ checked_at: '2027-01-18T03:17:00.000Z' }) },
-    });
-    const derivedWinner = holder(slug, derivedKey, {
-      since: '2027-01-04',
-      term_end: '2031-01-06',
-    });
-
-    // 1. Unchanged Dec 31 baseline hash lets the certified winner replace the stale re-fetched incumbent.
-    const replacedViaBaseline = assemble(
-      inputs({
-        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [
-            person('roster:zz:bob', { name: 'Bob Prior', first_name: 'Bob', last_name: 'Prior' }),
-          ],
-          person_aliases: [],
-          officeholders: [staleSourced],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
-          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
-          person_aliases: [],
-          officeholders: [derivedWinner],
-          facts: [],
-          turnover_evidence: [
-            {
-              target_key: staleSourced.source_key,
-              office_key: slug,
-              printed_date: null,
-              text_changed_on: null,
-              baseline_text_hash: 'sha256:same',
-              current_text_hash: 'sha256:same',
-              baseline_captured_on: '2026-12-31',
-              baseline_holder_names: ['bob prior'],
-            },
-          ],
-        },
-      }),
-      '2027-01-18',
-    ).states[0];
-    expect(replacedViaBaseline?.rows.officeholders.map((h) => h.person_key)).toEqual([derivedKey]);
-    expect(replacedViaBaseline?.counts['derived_replaced_sourced']).toBe(1);
-
-    // 2. Printed date before term start (without baseline hash) also lets the certified winner in.
-    const replacedViaPrinted = assemble(
-      inputs({
-        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [
-            person('roster:zz:bob', { name: 'Bob Prior', first_name: 'Bob', last_name: 'Prior' }),
-          ],
-          person_aliases: [],
-          officeholders: [staleSourced],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
-          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
-          person_aliases: [],
-          officeholders: [derivedWinner],
-          facts: [],
-          turnover_evidence: [
-            {
-              target_key: staleSourced.source_key,
-              office_key: slug,
-              printed_date: '2026-12-15',
-              text_changed_on: null,
-              baseline_text_hash: null,
-              current_text_hash: null,
-              baseline_captured_on: null,
-              baseline_holder_names: [],
-            },
-          ],
-        },
-      }),
-      '2027-01-18',
-    ).states[0];
-    expect(replacedViaPrinted?.rows.officeholders.map((h) => h.person_key)).toEqual([derivedKey]);
-
-    // 3. Post-turnover text change to a genuinely new name keeps the new sourced person!
-    const keptNewPerson = assemble(
-      inputs({
-        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [
-            person('roster:zz:carol', {
-              name: 'Carol Appointee',
-              first_name: 'Carol',
-              last_name: 'Appointee',
-            }),
-          ],
-          person_aliases: [],
-          officeholders: [
-            holder(slug, 'roster:zz:carol', {
-              since: '2023-01-02',
-              term_end: '2027-01-04',
-              field_meta: staleSourced.field_meta,
-            }),
-          ],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
-          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
-          person_aliases: [],
-          officeholders: [derivedWinner],
-          facts: [],
-          turnover_evidence: [
-            {
-              target_key: `${slug}|roster:zz:carol|2023-01-02`,
-              office_key: slug,
-              printed_date: null,
-              text_changed_on: '2027-01-12',
-              baseline_text_hash: 'sha256:old',
-              current_text_hash: 'sha256:new',
-              baseline_captured_on: '2026-12-31',
-              baseline_holder_names: ['bob prior'],
-            },
-          ],
-        },
-      }),
-      '2027-01-18',
-    ).states[0];
-    expect(keptNewPerson?.rows.officeholders.map((h) => h.person_key)).toEqual(['roster:zz:carol']);
-
-    // 4. Re-elected incumbent matching by known short first name ("Bill Fox" vs "William Fox") preserves sourced row.
-    const nickDerivedKey = `result:${slug}:william fox`;
-    const reelectedNick = assemble(
-      inputs({
-        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [
-            person('roster:zz:bill', {
-              name: 'Bill Fox',
-              first_name: 'Bill',
-              last_name: 'Fox',
-              party: 'republican',
-            }),
-          ],
-          person_aliases: [],
-          officeholders: [
-            holder(slug, 'roster:zz:bill', {
-              since: '2023-01-02',
-              term_end: '2027-01-04',
-              term_ended_on: '2027-01-04',
-              field_meta: {
-                person: proof({ checked_at: '2027-01-18T03:17:00.000Z' }),
-                term_ended_on: proof({ checked_at: '2027-01-18T03:17:00.000Z' }),
-              },
-            }),
-          ],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-18T06:00:00.000Z' }),
-          people: [
-            person(nickDerivedKey, {
-              name: 'William Fox',
-              first_name: 'William',
-              last_name: 'Fox',
-            }),
-          ],
-          person_aliases: [],
-          officeholders: [
-            holder(slug, nickDerivedKey, { since: '2027-01-04', term_end: '2031-01-06' }),
-          ],
-          facts: [],
-        },
-      }),
-      '2027-01-18',
-    ).states[0];
-    expect(reelectedNick?.rows.officeholders).toHaveLength(1);
-    expect(reelectedNick?.rows.officeholders[0]?.person_key).toBe('roster:zz:bill');
-    expect(reelectedNick?.rows.officeholders[0]?.term_end).toBe('2031-01-06');
-    expect(reelectedNick?.rows.officeholders[0]?.term_ended_on ?? null).toBeNull();
-  });
-
-  it('carries empty_since, leaves_on, and suspended seat states cleanly without touching vacant_seats_up_next', () => {
-    const leavingSlug = 'zz-fixture-mayor';
-    const suspendedSlug = 'zz-fixture-attorney';
-    const leavingPerson = person('roster:zz:pat', {
-      name: 'Pat Rivera',
-      first_name: 'Pat',
-      last_name: 'Rivera',
-    });
-    const suspendedPerson = person('roster:zz:morgan', {
-      name: 'Morgan Ellis',
-      first_name: 'Morgan',
-      last_name: 'Ellis',
-    });
-    const staleProof = { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) };
-
-    // Before leaves_on day (2027-01-05): both holders remain seated; seatStates carries leaves_on and suspended.
-    const beforeLeave = assemble(
-      inputs({
-        ...stateInputs({
-          expand: {
-            offices: [office(leavingSlug, { seats: 1 }), office(suspendedSlug, { seats: 1 })],
-          },
-        }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [leavingPerson, suspendedPerson],
-          person_aliases: [],
-          officeholders: [
-            holder(leavingSlug, leavingPerson.source_key, {
-              since: '2023-01-02',
-              field_meta: staleProof,
-            }),
-            holder(suspendedSlug, suspendedPerson.source_key, {
-              since: '2023-01-02',
-              field_meta: staleProof,
-            }),
-          ],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-05T06:00:00.000Z' }),
-          people: [],
-          person_aliases: [],
-          officeholders: [],
-          facts: [],
-          seat_states: [
-            {
-              office_key: leavingSlug,
-              seat_label: null,
-              state: 'leaves_on',
-              effective_on: '2027-01-15',
-              vacant_as_of: null,
-              vacant_until: null,
-              vacant_seats_count: null,
-              person_key: leavingPerson.source_key,
-              person_name: 'Patricia Rivera',
-              source: 'official-act',
-              basis: 'announced_resignation',
-              source_url: 'https://example.gov/resignations/mayor',
-              quote: 'Patricia Rivera leaves office January 15, 2027.',
-              checked_at: '2026-12-27T12:00:00.000Z',
-            },
-            {
-              office_key: suspendedSlug,
-              seat_label: null,
-              state: 'suspended',
-              effective_on: '2026-12-21',
-              vacant_as_of: null,
-              vacant_until: null,
-              vacant_seats_count: null,
-              person_key: suspendedPerson.source_key,
-              person_name: 'Morgan Ellis',
-              source: 'official-act',
-              basis: 'executive_suspension_order',
-              source_url: 'https://example.gov/orders/suspension',
-              quote: 'Suspends Morgan Ellis effective December 21, 2026.',
-              checked_at: '2026-12-27T12:00:00.000Z',
-            },
-          ],
-        },
-      }),
-      '2027-01-05',
-    ).states[0];
-    expect(beforeLeave?.rows.officeholders.map((h) => h.person_key)).toEqual([
-      leavingPerson.source_key,
-      suspendedPerson.source_key,
-    ]);
-    expect(beforeLeave?.rows.offices.every((o) => o.vacant_seats_up_next === null)).toBe(true);
-    expect(beforeLeave?.seatStates?.map((s) => [s.office_key, s.state, s.vacant_as_of])).toEqual([
-      [leavingSlug, 'leaves_on', null],
-      [suspendedSlug, 'suspended', null],
-    ]);
-
-    // On/after departure day (2027-01-15): empty_since removes stale departed Pat Rivera while suspended Morgan Ellis stays.
-    const onLeave = assemble(
-      inputs({
-        ...stateInputs({
-          expand: {
-            offices: [office(leavingSlug, { seats: 1 }), office(suspendedSlug, { seats: 1 })],
-          },
-        }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [leavingPerson, suspendedPerson],
-          person_aliases: [],
-          officeholders: [
-            holder(leavingSlug, leavingPerson.source_key, {
-              since: '2023-01-02',
-              field_meta: staleProof,
-            }),
-            holder(suspendedSlug, suspendedPerson.source_key, {
-              since: '2023-01-02',
-              field_meta: staleProof,
-            }),
-          ],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-15T06:00:00.000Z' }),
-          people: [],
-          person_aliases: [],
-          officeholders: [],
-          facts: [],
-          seat_states: [
-            {
-              office_key: leavingSlug,
-              seat_label: null,
-              state: 'empty_since',
-              effective_on: '2027-01-15',
-              vacant_as_of: '2027-01-15',
-              vacant_until: null,
-              vacant_seats_count: 1,
-              person_key: leavingPerson.source_key,
-              person_name: 'Patricia Rivera',
-              source: 'official-act',
-              basis: 'announced_resignation',
-              source_url: 'https://example.gov/resignations/mayor',
-              quote: 'Patricia Rivera leaves office January 15, 2027.',
-              checked_at: '2026-12-27T12:00:00.000Z',
-            },
-            {
-              office_key: suspendedSlug,
-              seat_label: null,
-              state: 'suspended',
-              effective_on: '2026-12-21',
-              vacant_as_of: null,
-              vacant_until: null,
-              vacant_seats_count: null,
-              person_key: suspendedPerson.source_key,
-              person_name: 'Morgan Ellis',
-              source: 'official-act',
-              basis: 'executive_suspension_order',
-              source_url: 'https://example.gov/orders/suspension',
-              quote: 'Suspends Morgan Ellis effective December 21, 2026.',
-              checked_at: '2026-12-27T12:00:00.000Z',
-            },
-          ],
-        },
-      }),
-      '2027-01-15',
-    ).states[0];
-    expect(onLeave?.rows.officeholders.map((h) => h.person_key)).toEqual([
-      suspendedPerson.source_key,
-    ]);
-    expect(onLeave?.rows.offices.every((o) => o.vacant_seats_up_next === null)).toBe(true);
-    expect(onLeave?.seatStates?.map((s) => [s.office_key, s.state, s.vacant_as_of])).toEqual([
-      [leavingSlug, 'empty_since', '2027-01-15'],
-      [suspendedSlug, 'suspended', null],
-    ]);
-  });
-
-  it('replaces only the stale outgoing cohort on a staggered multi-seat board while keeping continuing members', () => {
-    const slug = 'zz-fixture-staggered-board';
-    const p1 = person('roster:zz:1', {
-      name: 'Robert Old',
-      first_name: 'Robert',
-      last_name: 'Old',
-    });
-    const p2 = person('roster:zz:2', {
-      name: 'Patricia Out',
-      first_name: 'Patricia',
-      last_name: 'Out',
-    });
-    const p3 = person('roster:zz:3', {
-      name: 'Chris Stay',
-      first_name: 'Chris',
-      last_name: 'Stay',
-    });
-    const p4 = person('roster:zz:4', { name: 'Dana Stay', first_name: 'Dana', last_name: 'Stay' });
-    const p5 = person('roster:zz:5', {
-      name: 'Ellis Stay',
-      first_name: 'Ellis',
-      last_name: 'Stay',
-    });
-    const staleProof = { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) };
-
-    const out = assemble(
-      inputs({
-        ...stateInputs({ expand: { offices: [office(slug, { seats: 5 })] } }),
-        local: {
-          meta: stageMeta('s09-local'),
-          people: [p1, p2, p3, p4, p5],
-          person_aliases: [],
-          officeholders: [
-            holder(slug, p1.source_key, {
-              since: '2023-01-02',
-              term_end: '2027-01-04',
-              field_meta: staleProof,
-            }),
-            holder(slug, p2.source_key, {
-              since: '2023-01-02',
-              term_end: '2027-01-04',
-              field_meta: staleProof,
-            }),
-            holder(slug, p3.source_key, {
-              since: '2025-01-06',
-              term_end: '2029-01-01',
-              field_meta: staleProof,
-            }),
-            holder(slug, p4.source_key, {
-              since: '2025-01-06',
-              term_end: '2029-01-01',
-              field_meta: staleProof,
-            }),
-            holder(slug, p5.source_key, {
-              since: '2025-01-06',
-              term_end: '2029-01-01',
-              field_meta: staleProof,
-            }),
-          ],
-          facts: [],
-          assets: [],
-        },
-        derive: {
-          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-12T06:00:00.000Z' }),
-          people: [
-            person(`result:${slug}:sam new`, {
-              name: 'Sam New',
-              first_name: 'Sam',
-              last_name: 'New',
-            }),
-            person(`result:${slug}:robin new`, {
-              name: 'Robin New',
-              first_name: 'Robin',
-              last_name: 'New',
-            }),
-          ],
-          person_aliases: [],
-          officeholders: [
-            holder(slug, `result:${slug}:sam new`, { since: '2027-01-04', term_end: '2031-01-06' }),
-            holder(slug, `result:${slug}:robin new`, {
-              since: '2027-01-04',
-              term_end: '2031-01-06',
-            }),
-          ],
-          facts: [],
-        },
-      }),
-      '2027-01-12',
-    ).states[0];
-    expect(out?.rows.officeholders).toHaveLength(5);
-    expect(out?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
-      `result:${slug}:robin new`,
-      `result:${slug}:sam new`,
-      p3.source_key,
-      p4.source_key,
-      p5.source_key,
-    ]);
-    expect(out?.counts['derived_replaced_sourced']).toBe(2);
-  });
 });
 
 describe('finance report deadlines and campaign links', () => {
@@ -2460,6 +1999,952 @@ describe('assemble verified holder changes and unknown-size board protection', (
       '2027-01-02',
     );
     expect(out.states[0]?.rows.officeholders.map((h) => h.person_key)).toEqual(['p1', 'p2', 'p3']);
+  });
+
+  it('protects a sitting holder whose printed term end is strictly after the derived winner start, while allowing replacement when term end is on or before start', () => {
+    const slug = 'zz-fixture-mayor';
+    const sitting = person('roster:zz:old-oak', {
+      name: 'Old Oak',
+      first_name: 'Old',
+      last_name: 'Oak',
+    });
+    const winner = person(`result:${slug}:win wood`, {
+      name: 'Win Wood',
+      first_name: 'Win',
+      last_name: 'Wood',
+    });
+    const runWithEnd = (termEnd: string) =>
+      assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats: 1, term_years: 4 })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: [sitting],
+            person_aliases: [],
+            officeholders: [
+              holder(slug, sitting.source_key, {
+                since: null,
+                term_end: termEnd,
+                field_meta: { person: proof({ checked_at: '2023-12-20T06:00:00.000Z' }) },
+              }),
+            ],
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2026-12-28T06:00:00.000Z' }),
+            people: [winner],
+            person_aliases: [],
+            officeholders: [
+              holder(slug, winner.source_key, {
+                since: '2024-01-01',
+                term_end: '2028-01-01',
+              }),
+            ],
+            facts: [],
+          },
+        }),
+        '2026-12-28',
+      ).states[0];
+
+    expect(runWithEnd('2028-01-01')?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      sitting.source_key,
+    ]);
+    for (const oldEnd of ['2023-12-31', '2024-01-01']) {
+      expect(runWithEnd(oldEnd)?.rows.officeholders.map((h) => h.person_key)).toEqual([
+        winner.source_key,
+      ]);
+    }
+  });
+});
+
+describe('Congress turnover and partial-board election end-to-end assembly', () => {
+  const JAN_3: TermStartRule = { month: 1, day: 3, nth_weekday: null, year_offset: 1 };
+  const JAN_4: TermStartRule = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+  const WINDOW_RULE: TermStartRule = {
+    kind: 'window',
+    not_before: { kind: 'days_after_election', days: 3 },
+    not_after: { kind: 'days_after_election', days: 40 },
+  };
+
+  function makeVote(
+    slug: string,
+    date: string,
+    winners: readonly string[],
+    losers: readonly string[] = [],
+    ward = '',
+  ): BResult {
+    return {
+      source_key: `${slug}|${date}|general|${ward}`,
+      office_key: slug,
+      election_key: null,
+      election_date: date,
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 200,
+      contested: losers.length > 0,
+      candidates: [
+        ...winners.map((name, i) => ({ name, party: null, votes: 600 - i, winner: true })),
+        ...losers.map((name, i) => ({ name, party: null, votes: 300 - i, winner: false })),
+      ],
+      certified: true,
+      source_url: 'https://example.test/zz/results',
+      checked_at: `${date.slice(0, 4)}-12-10T00:00:00.000Z`,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      takes_office_on: null,
+      takes_office_basis: null,
+    };
+  }
+
+  function makePerson(key: string, name: string) {
+    const parts = name.split(' ');
+    return person(key, {
+      name,
+      first_name: parts[0] ?? name,
+      last_name: parts.at(-1) ?? null,
+    });
+  }
+
+  function runBoard(input: {
+    readonly today: string;
+    readonly officeRow: ReturnType<typeof office>;
+    readonly rule: TermStartRule;
+    readonly sourcedRows: readonly {
+      readonly name: string;
+      readonly since?: string | null;
+      readonly termEnd?: string | null;
+      readonly termEndedOn?: string;
+      readonly checkedAt?: string;
+    }[];
+    readonly results: readonly BResult[];
+    readonly baselineNames?: readonly string[];
+    readonly baselinePeriod?: string;
+    readonly listedDay?: string | null;
+    readonly withLaterVote?: boolean;
+  }) {
+    const { officeRow, today, rule } = input;
+    const people = input.sourcedRows.map((row, idx) =>
+      makePerson(`roster:${officeRow.slug}:${String(idx)}`, row.name),
+    );
+    const holders = input.sourcedRows.map((row, idx) => {
+      const checkedAt = row.checkedAt ?? `${today}T05:00:00.000Z`;
+      const pKey = people[idx]?.source_key ?? '';
+      return holder(officeRow.slug, pKey, {
+        source_key: `${officeRow.slug}|${pKey}|`,
+        since: row.since ?? null,
+        term_end: row.termEnd ?? null,
+        ...(row.termEndedOn !== undefined ? { term_ended_on: row.termEndedOn } : {}),
+        field_meta: {
+          person: proof({ checked_at: checkedAt }),
+          ...(row.termEndedOn !== undefined
+            ? { term_ended_on: proof({ checked_at: checkedAt }) }
+            : {}),
+        },
+      });
+    });
+    const termStarts = new Map<string, TermStartRule>([[officeRow.slug, rule]]);
+    const baseline =
+      input.baselineNames === undefined
+        ? undefined
+        : new Map<string, ReadonlySet<string>>([
+            [officeRow.slug, new Set(input.baselineNames.map((n) => n.toLowerCase()))],
+          ]);
+
+    let activeHolders = holders;
+    let laterVoteRows: ReturnType<typeof holdListsOlderThanVote>['rows'] = [];
+    let turnoverEvidence: Map<string, { readonly printedDate: string }> | undefined;
+    if (input.withLaterVote === true) {
+      const afterVote = holdListsOlderThanVote({
+        state: 'ZZ',
+        today,
+        offices: [officeRow],
+        votesOf: startedVotesByOffice({
+          state: 'ZZ',
+          today,
+          offices: [officeRow],
+          results: input.results,
+          elections: [],
+          termStarts,
+        }),
+        officeholders: holders,
+        people,
+        daysOf: () => [
+          input.listedDay === null || input.listedDay === undefined
+            ? {
+                day: today,
+                kind: 'read',
+                names: input.sourcedRows.map((r) => r.name),
+              }
+            : {
+                day: input.listedDay,
+                kind: 'stated',
+                names: input.sourcedRows.map((r) => r.name),
+              },
+        ],
+      });
+      activeHolders = [...afterVote.officeholders];
+      laterVoteRows = afterVote.rows;
+      if (afterVote.listDays.length > 0) {
+        turnoverEvidence = new Map(
+          afterVote.listDays.map((row) => [row.holder_key, { printedDate: row.listed_on }]),
+        );
+      }
+    }
+
+    const derived =
+      input.withLaterVote === true
+        ? deriveHoldersWithOpenSeats(
+            {
+              today,
+              state: 'ZZ',
+              offices: [officeRow],
+              termStarts,
+              results: input.results,
+              elections: [],
+              resultsCheckedAt: `${today}T06:00:00.000Z`,
+              datasetOf: () => 'zz-results',
+              holders: activeHolders,
+              people: new Map(people.map((p) => [p.source_key, p])),
+              ...(baseline !== undefined
+                ? {
+                    baselineHolderNames: baseline,
+                    baselinePeriod: input.baselinePeriod ?? '2026-12-31',
+                  }
+                : {}),
+              ...(turnoverEvidence !== undefined ? { turnoverEvidence } : {}),
+            },
+            laterVoteRows.map((row) => LaterVoteRowSchema.parse(row)),
+          )
+        : deriveHolders({
+            today,
+            state: 'ZZ',
+            offices: [officeRow],
+            termStarts,
+            results: input.results,
+            elections: [],
+            resultsCheckedAt: `${today}T06:00:00.000Z`,
+            datasetOf: () => 'zz-results',
+            holders: activeHolders,
+            people: new Map(people.map((p) => [p.source_key, p])),
+            ...(baseline !== undefined
+              ? {
+                  baselineHolderNames: baseline,
+                  baselinePeriod: input.baselinePeriod ?? '2026-12-31',
+                }
+              : {}),
+            ...(turnoverEvidence !== undefined ? { turnoverEvidence } : {}),
+          });
+
+    const assembled = assemble(
+      inputs({
+        ...stateInputs({
+          state: 'ZZ',
+          expand: { meta: stageMeta('s04-expand'), offices: [officeRow] },
+        }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people,
+          person_aliases: [],
+          officeholders: activeHolders,
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: `${today}T09:07:00.000Z` }),
+          people: derived.people,
+          person_aliases: derived.aliases,
+          officeholders: derived.officeholders,
+          facts: derived.termEndFacts,
+        },
+      }),
+      today,
+    ).states[0];
+
+    const names = new Map(assembled?.rows.people.map((p) => [p.source_key, p.name]) ?? []);
+    const shown = (assembled?.rows.officeholders ?? [])
+      .filter((h) => h.until === null)
+      .map((h) => ({
+        name: names.get(h.person_key) ?? '?',
+        termEnd: h.term_end,
+        termEndedOn: h.term_ended_on ?? null,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { derived, shown };
+  }
+
+  it('handles all 9 Congress turnover cases cleanly across the January 3 handover', () => {
+    const H = 'zz-us-house-1';
+    const S = 'zz-us-senate-class-2';
+    const houseOffice = office(H, { office_type_id: 'us-house', seats: 1, term_years: 2 });
+    const senateOffice = office(S, { office_type_id: 'us-senate', seats: 1, term_years: 6 });
+
+    const cases: readonly {
+      readonly label: string;
+      readonly officeRow: ReturnType<typeof office>;
+      readonly name: string;
+      readonly since: string;
+      readonly termEnd: string;
+      readonly results: readonly BResult[];
+      readonly before: readonly [string, string];
+      readonly after: readonly [string, string];
+    }[] = [
+      {
+        label: 'House: lost',
+        officeRow: houseOffice,
+        name: 'Olga Outgoing',
+        since: '2019-01-03',
+        termEnd: '2027-01-03',
+        results: [makeVote(H, '2026-11-03', ['Nina Newcomer'], ['Olga Outgoing'])],
+        before: ['Olga Outgoing', '2027-01-03'],
+        after: ['Nina Newcomer', '2029-01-03'],
+      },
+      {
+        label: 'House: retired, no older result on file',
+        officeRow: houseOffice,
+        name: 'Olga Outgoing',
+        since: '2019-01-03',
+        termEnd: '2027-01-03',
+        results: [makeVote(H, '2026-11-03', ['Nina Newcomer'], ['Some Body'])],
+        before: ['Olga Outgoing', '2027-01-03'],
+        after: ['Nina Newcomer', '2029-01-03'],
+      },
+      {
+        label: 'House: re-elected, file old',
+        officeRow: houseOffice,
+        name: 'Rita Reelected',
+        since: '2019-01-03',
+        termEnd: '2027-01-03',
+        results: [makeVote(H, '2026-11-03', ['Rita Reelected'], ['Some Body'])],
+        before: ['Rita Reelected', '2027-01-03'],
+        after: ['Rita Reelected', '2029-01-03'],
+      },
+      {
+        label: 'House: re-elected, other first name in the result',
+        officeRow: houseOffice,
+        name: 'Rita Reelected',
+        since: '2019-01-03',
+        termEnd: '2027-01-03',
+        results: [makeVote(H, '2026-11-03', ['Margaret Reelected'], ['Some Body'])],
+        before: ['Rita Reelected', '2027-01-03'],
+        after: ['Rita Reelected', '2027-01-03'],
+      },
+      {
+        label: 'House: file already new',
+        officeRow: houseOffice,
+        name: 'Nina Newcomer',
+        since: '2027-01-03',
+        termEnd: '2029-01-03',
+        results: [makeVote(H, '2026-11-03', ['Nina Newcomer'], ['Olga Outgoing'])],
+        before: ['Nina Newcomer', '2029-01-03'],
+        after: ['Nina Newcomer', '2029-01-03'],
+      },
+      {
+        label: 'House: file already new, a person not in the result',
+        officeRow: houseOffice,
+        name: 'Anna Appointed',
+        since: '2027-01-03',
+        termEnd: '2029-01-03',
+        results: [makeVote(H, '2026-11-03', ['Nina Newcomer'], ['Olga Outgoing'])],
+        before: ['Anna Appointed', '2029-01-03'],
+        after: ['Anna Appointed', '2029-01-03'],
+      },
+      {
+        label: 'House: no result on file',
+        officeRow: houseOffice,
+        name: 'Olga Outgoing',
+        since: '2019-01-03',
+        termEnd: '2027-01-03',
+        results: [],
+        before: ['Olga Outgoing', '2027-01-03'],
+        after: ['Olga Outgoing', '2027-01-03'],
+      },
+      {
+        label: 'Senate: retired, no older result',
+        officeRow: senateOffice,
+        name: 'Sven Senior',
+        since: '2015-01-03',
+        termEnd: '2027-01-03',
+        results: [makeVote(S, '2026-11-03', ['Nina Newcomer'], ['Some Body'])],
+        before: ['Sven Senior', '2027-01-03'],
+        after: ['Nina Newcomer', '2033-01-03'],
+      },
+      {
+        label: 'Senate: class not up in 2026',
+        officeRow: senateOffice,
+        name: 'Sven Senior',
+        since: '2015-01-03',
+        termEnd: '2029-01-03',
+        results: [makeVote(S, '2022-11-08', ['Sven Senior'], ['Some Body'])],
+        before: ['Sven Senior', '2029-01-03'],
+        after: ['Sven Senior', '2029-01-03'],
+      },
+    ];
+
+    for (const c of cases) {
+      for (const day of ['2026-12-31', '2027-01-02']) {
+        const res = runBoard({
+          today: day,
+          officeRow: c.officeRow,
+          rule: JAN_3,
+          sourcedRows: [{ name: c.name, since: c.since, termEnd: c.termEnd }],
+          results: c.results,
+        });
+        expect(res.shown, `${c.label} on ${day}`).toEqual([
+          { name: c.before[0], termEnd: c.before[1], termEndedOn: null },
+        ]);
+      }
+      for (const day of ['2027-01-03', '2027-01-06', '2027-01-12']) {
+        const res = runBoard({
+          today: day,
+          officeRow: c.officeRow,
+          rule: JAN_3,
+          sourcedRows: [{ name: c.name, since: c.since, termEnd: c.termEnd }],
+          results: c.results,
+        });
+        expect(res.shown, `${c.label} on ${day}`).toEqual([
+          { name: c.after[0], termEnd: c.after[1], termEndedOn: null },
+        ]);
+      }
+    }
+  });
+
+  it('handles all 7 printed-end 3-seat board cases cleanly', () => {
+    const slug = 'zz-printed-end-board';
+    const boardOffice = office(slug, { office_type_id: 'city-council', seats: 3, term_years: 4 });
+    const E = '2027-01-03';
+    const L = '2029-01-03';
+    const N = '2031-01-03';
+    const cases: readonly {
+      readonly label: string;
+      readonly rows: readonly [string, string][];
+      readonly winners: readonly string[];
+      readonly expected: readonly [string, string][];
+    }[] = [
+      {
+        label: 'all three end, three new winners',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+        winners: ['Dan Delta', 'Eve Epsilon', 'Fay Zeta'],
+        expected: [
+          ['Dan Delta', N],
+          ['Eve Epsilon', N],
+          ['Fay Zeta', N],
+        ],
+      },
+      {
+        label: 'all three end, one stays, two new',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+        winners: ['Ann Alpha', 'Eve Epsilon', 'Fay Zeta'],
+        expected: [
+          ['Ann Alpha', N],
+          ['Eve Epsilon', N],
+          ['Fay Zeta', N],
+        ],
+      },
+      {
+        label: 'all three end, result has two winners only (one re-elected)',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+        winners: ['Ann Alpha', 'Eve Epsilon'],
+        expected: [
+          ['Ann Alpha', N],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+      },
+      {
+        label: 'all three end, result has two new winners only',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+        winners: ['Dan Delta', 'Eve Epsilon'],
+        expected: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', E],
+        ],
+      },
+      {
+        label: 'one ends, two go on, one new winner',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', L],
+          ['Cid Gamma', L],
+        ],
+        winners: ['Dan Delta'],
+        expected: [
+          ['Bob Beta', L],
+          ['Cid Gamma', L],
+          ['Dan Delta', N],
+        ],
+      },
+      {
+        label: 'two end, one goes on, two new winners',
+        rows: [
+          ['Ann Alpha', E],
+          ['Bob Beta', E],
+          ['Cid Gamma', L],
+        ],
+        winners: ['Dan Delta', 'Eve Epsilon'],
+        expected: [
+          ['Cid Gamma', L],
+          ['Dan Delta', N],
+          ['Eve Epsilon', N],
+        ],
+      },
+      {
+        label: 'list already new names, old last day',
+        rows: [
+          ['Dan Delta', E],
+          ['Eve Epsilon', E],
+          ['Fay Zeta', E],
+        ],
+        winners: ['Dan Delta', 'Eve Epsilon', 'Fay Zeta'],
+        expected: [
+          ['Dan Delta', N],
+          ['Eve Epsilon', N],
+          ['Fay Zeta', N],
+        ],
+      },
+    ];
+
+    for (const c of cases) {
+      const out = runBoard({
+        today: '2027-01-12',
+        officeRow: boardOffice,
+        rule: JAN_3,
+        sourcedRows: c.rows.map(([name, termEnd]) => ({ name, termEnd })),
+        results: [makeVote(slug, '2026-11-03', c.winners, ['Some Body'])],
+      });
+      expect(
+        out.shown.map((s) => [s.name, s.termEnd]),
+        c.label,
+      ).toEqual(c.expected);
+    }
+  });
+
+  it('passes all 16 ward and partial-board cases together with the later-vote rule across Dec 31, Jan 2, Jan 4, and Jan 6', () => {
+    const slug = 'zz-ward-board';
+    const board4 = office(slug, { office_type_id: 'city-council', seats: 4, term_years: 4 });
+    const board5 = office(slug, { office_type_id: 'city-council', seats: 5, term_years: 4 });
+
+    // Case 1: 2 wards up on 4-seat board, both incumbents lost in separate ward results.
+    const c1 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+      ],
+    });
+    expect(c1.shown.map((s) => s.name)).toEqual([
+      'Cal Cedar',
+      'Dee Elder',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 2: 2 wards up on 4-seat board, Ward 1 re-elected, Ward 2 lost.
+    const c2 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+        { name: 'Ben Birch', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+        { name: 'Cal Cedar', termEnd: '2028-12-31' },
+        { name: 'Dee Elder', termEnd: '2028-12-31' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Ann Ash'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+      ],
+    });
+    expect(c2.shown).toEqual([
+      { name: 'Ann Ash', termEnd: '2031-01-06', termEndedOn: null },
+      { name: 'Cal Cedar', termEnd: '2028-12-31', termEndedOn: null },
+      { name: 'Dee Elder', termEnd: '2028-12-31', termEndedOn: null },
+      { name: 'Ivy Larch', termEnd: '2031-01-06', termEndedOn: null },
+    ]);
+
+    // Case 3: 2 wards up, both ward incumbents re-elected with printed expired 2026 end mark.
+    const c3 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+        { name: 'Ben Birch', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+        { name: 'Cal Cedar', termEnd: '2028-12-31' },
+        { name: 'Dee Elder', termEnd: '2028-12-31' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Ann Ash'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ben Birch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c3.shown).toEqual([
+      { name: 'Ann Ash', termEnd: '2031-01-06', termEndedOn: null },
+      { name: 'Ben Birch', termEnd: '2031-01-06', termEndedOn: null },
+      { name: 'Cal Cedar', termEnd: '2028-12-31', termEndedOn: null },
+      { name: 'Dee Elder', termEnd: '2028-12-31', termEndedOn: null },
+    ]);
+
+    // Case 4: 2 wards up, Ward 1 retired (not in losers), 2024 other-half winners all on list (halfKnown).
+    const c4 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2024-11-05', ['Cal Cedar', 'Dee Elder']),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+      ],
+    });
+    expect(c4.shown.map((s) => s.name)).toEqual([
+      'Cal Cedar',
+      'Dee Elder',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 5: 2 wards up, Ward 1 retired (not in losers), identified via 2022 prior-cycle winners.
+    const c5 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2022-11-08', ['Ann Ash'], [], 'ward-1'),
+        makeVote(slug, '2022-11-08', ['Ben Birch'], [], 'ward-2'),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c5.shown.map((s) => s.name)).toEqual([
+      'Cal Cedar',
+      'Dee Elder',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 6: Too many names (Ward 1 retired with no prior result), Ward 2 re-elected with expired mark:
+    // nobody moved, re-elected member still clears term_ended_on and gets new term end.
+    const c6 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ben Birch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c6.shown).toEqual([
+      { name: 'Ann Ash', termEnd: null, termEndedOn: null },
+      { name: 'Ben Birch', termEnd: '2031-01-06', termEndedOn: null },
+      { name: 'Cal Cedar', termEnd: null, termEndedOn: null },
+      { name: 'Dee Elder', termEnd: null, termEndedOn: null },
+    ]);
+
+    // Case 7: Both ward incumbents retired with no prior result and neither winner on list -> nobody moves.
+    const c7 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c7.shown.map((s) => s.name)).toEqual(['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Dee Elder']);
+
+    // Case 8: Printed 2026 term ends on the 2 seats up, 2028 on staying seats; both retired -> replaced.
+    const c8 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash', termEnd: '2026-12-31' },
+        { name: 'Ben Birch', termEnd: '2026-12-31' },
+        { name: 'Cal Cedar', termEnd: '2028-12-31' },
+        { name: 'Dee Elder', termEnd: '2028-12-31' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Kai Maple'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c8.shown.map((s) => s.name)).toEqual([
+      'Cal Cedar',
+      'Dee Elder',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 9: Resigned 2024 winner replaced by 2025 appointee; 2024+2026 results on file, old check date ->
+    // resigned 2024 member NEVER comes back; appointee stays while only 2026 seats turn over.
+    const c9 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash', checkedAt: '2026-12-26T05:00:00.000Z' },
+        { name: 'Ben Birch', checkedAt: '2026-12-26T05:00:00.000Z' },
+        { name: 'Cal Cedar', checkedAt: '2026-12-26T05:00:00.000Z' },
+        { name: 'Owen Spruce', checkedAt: '2026-12-26T05:00:00.000Z' },
+      ],
+      results: [
+        makeVote(slug, '2024-11-05', ['Cal Cedar', 'Dee Elder']),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ben Birch'], ['Nora Pine'], 'ward-2'),
+      ],
+    });
+    expect(c9.shown.map((s) => s.name)).toEqual([
+      'Ben Birch',
+      'Cal Cedar',
+      'Gus Hazel',
+      'Owen Spruce',
+    ]);
+
+    // Case 10: December baseline protects a newly arrived appointee not in the December copy.
+    const c10 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ruth Willow' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2024-11-05', ['Cal Cedar', 'Dee Elder']),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ben Birch'], ['Nora Pine'], 'ward-2'),
+      ],
+      baselineNames: ['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Dee Elder'],
+      baselinePeriod: '2026-12-31',
+    });
+    expect(c10.shown.map((s) => s.name)).toEqual([
+      'Ben Birch',
+      'Cal Cedar',
+      'Dee Elder',
+      'Ruth Willow',
+    ]);
+
+    // Case 11: Empty seats on a partial board (only 2 staying members listed) -> 2 ward winners fill open seats.
+    const c11 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [{ name: 'Cal Cedar' }, { name: 'Dee Elder' }],
+      results: [
+        makeVote(slug, '2024-11-05', ['Cal Cedar', 'Dee Elder']),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+      ],
+    });
+    expect(c11.shown.map((s) => s.name)).toEqual([
+      'Cal Cedar',
+      'Dee Elder',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 12: 4-ward whole-board election on a 4-seat board (4 separate ward results same day).
+    const c12 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+        makeVote(slug, '2026-11-03', ['Kai Maple'], ['Cal Cedar'], 'ward-3'),
+        makeVote(slug, '2026-11-03', ['Nora Pine'], ['Dee Elder'], 'ward-4'),
+      ],
+    });
+    expect(c12.shown.map((s) => s.name)).toEqual([
+      'Gus Hazel',
+      'Ivy Larch',
+      'Kai Maple',
+      'Nora Pine',
+    ]);
+
+    // Case 13: 3-ward partial election on a 5-seat board (3 seats up in separate wards, 2 staying).
+    const c13 = runBoard({
+      today: '2027-01-06',
+      officeRow: board5,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash' },
+        { name: 'Ben Birch' },
+        { name: 'Cal Cedar' },
+        { name: 'Dee Elder' },
+        { name: 'Eve Fir' },
+      ],
+      results: [
+        makeVote(slug, '2024-11-05', ['Dee Elder', 'Eve Fir']),
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ben Birch'], ['Kai Maple'], 'ward-2'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Cal Cedar'], 'ward-3'),
+      ],
+    });
+    expect(c13.shown.map((s) => s.name)).toEqual([
+      'Ben Birch',
+      'Dee Elder',
+      'Eve Fir',
+      'Gus Hazel',
+      'Ivy Larch',
+    ]);
+
+    // Case 14: Board with a window term-start rule (such as CA/NJ) is left untouched.
+    const c14 = runBoard({
+      today: '2027-01-06',
+      officeRow: board4,
+      rule: WINDOW_RULE,
+      sourcedRows: [
+        { name: 'Ann Ash', termEnd: '2026-12-31' },
+        { name: 'Ben Birch', termEnd: '2026-12-31' },
+        { name: 'Cal Cedar', termEnd: '2028-12-31' },
+        { name: 'Dee Elder', termEnd: '2028-12-31' },
+      ],
+      results: [
+        makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+        makeVote(slug, '2026-11-03', ['Ivy Larch'], ['Ben Birch'], 'ward-2'),
+      ],
+    });
+    expect(c14.shown.map((s) => s.name)).toEqual([
+      'Ann Ash',
+      'Ben Birch',
+      'Cal Cedar',
+      'Dee Elder',
+    ]);
+
+    // Case 15: Full later-vote + open-seats + assemble pipeline across Dec 31, Jan 2, Jan 4, Jan 6.
+    const wardResults = [
+      makeVote(slug, '2024-11-05', ['Cal Cedar', 'Dee Elder']),
+      makeVote(slug, '2026-11-03', ['Gus Hazel'], ['Ann Ash'], 'ward-1'),
+      makeVote(slug, '2026-11-03', ['Ben Birch'], ['Kai Maple'], 'ward-2'),
+    ];
+    const wardSourced = [
+      { name: 'Ann Ash', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+      { name: 'Ben Birch', termEnd: '2026-12-31', termEndedOn: '2026-12-31' },
+      { name: 'Cal Cedar', termEnd: '2028-12-31' },
+      { name: 'Dee Elder', termEnd: '2028-12-31' },
+    ];
+    for (const beforeDay of ['2026-12-31', '2027-01-02']) {
+      const before = runBoard({
+        today: beforeDay,
+        officeRow: board4,
+        rule: JAN_4,
+        sourcedRows: wardSourced,
+        results: wardResults,
+        listedDay: '2026-05-20',
+        withLaterVote: true,
+      });
+      expect(
+        before.shown.map((s) => s.name),
+        `before handover ${beforeDay}`,
+      ).toEqual(['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Dee Elder']);
+      expect(before.derived.elects.map((e) => e.name).sort()).toEqual(['Ben Birch', 'Gus Hazel']);
+    }
+    for (const afterDay of ['2027-01-04', '2027-01-06']) {
+      const after = runBoard({
+        today: afterDay,
+        officeRow: board4,
+        rule: JAN_4,
+        sourcedRows: wardSourced,
+        results: wardResults,
+        listedDay: '2026-05-20',
+        withLaterVote: true,
+      });
+      expect(after.shown, `after handover ${afterDay}`).toEqual([
+        { name: 'Ben Birch', termEnd: '2031-01-06', termEndedOn: null },
+        { name: 'Cal Cedar', termEnd: '2028-12-31', termEndedOn: null },
+        { name: 'Dee Elder', termEnd: '2028-12-31', termEndedOn: null },
+        { name: 'Gus Hazel', termEnd: '2031-01-06', termEndedOn: null },
+      ]);
+    }
+
+    // Case 16: Dated list after handover (or sitting loser with printed term_end > term start) protects sitting board.
+    const c16Dated = runBoard({
+      today: '2027-01-12',
+      officeRow: board4,
+      rule: JAN_4,
+      sourcedRows: [
+        { name: 'Ann Ash', termEnd: '2031-01-06' },
+        { name: 'Ben Birch', termEnd: '2031-01-06' },
+        { name: 'Cal Cedar', termEnd: '2028-12-31' },
+        { name: 'Dee Elder', termEnd: '2028-12-31' },
+      ],
+      results: wardResults,
+      listedDay: '2027-01-10',
+      withLaterVote: true,
+    });
+    expect(c16Dated.shown.map((s) => s.name)).toEqual([
+      'Ann Ash',
+      'Ben Birch',
+      'Cal Cedar',
+      'Dee Elder',
+    ]);
   });
 
   it('keeps a 2026 appointee across Dec 31, Jan 2, Jan 4, and Jan 6 even when the Dec 31 baseline copy exists and page text changes, while still replacing a 2022 incumbent with a 2026 winner on Jan 4', () => {

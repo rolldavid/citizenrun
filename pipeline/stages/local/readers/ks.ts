@@ -2,6 +2,14 @@ import type { DirectoryReader } from './types.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { ksTownships, readKsTownships } from '../../../sources/state-local-rosters/ks-townships.ts';
 import {
+  KS_BALLOT_NOTICES,
+  readKsBallotNotices,
+} from '../../../sources/state-local-rosters/ks-ballot-notices.ts';
+import {
+  KS_CLEARWATER_CEMETERY,
+  readKsClearwaterCemetery,
+} from '../../../sources/state-local-rosters/ks-clearwater-cemetery.ts';
+import {
   KS_COUNTY_CLERKS,
   readKansasCountyClerks,
 } from '../../../sources/state-local-rosters/ks-clerks.ts';
@@ -112,6 +120,8 @@ import {
 
 export const READERS: readonly DirectoryReader[] = [
   ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
+  [KS_BALLOT_NOTICES.key, (ctx) => readKsBallotNotices(ctx)],
+  [KS_CLEARWATER_CEMETERY.key, (ctx) => readKsClearwaterCemetery(ctx)],
   [KS_COUNTY_CLERKS.key, (ctx) => readKansasCountyClerks(ctx)],
   [KS_KRODA_REGISTERS_OF_DEEDS.key, readKsKrodaRegistersOfDeeds],
   [KS_KSA_SHERIFFS.key, readKsKsaSheriffs],
@@ -162,6 +172,8 @@ export const READERS: readonly DirectoryReader[] = [
 
 export const GATED_READERS: readonly string[] = [
   ...ksTownships.map((s) => s.key),
+  KS_BALLOT_NOTICES.key,
+  KS_CLEARWATER_CEMETERY.key,
   KS_JOHNSON_PRECINCT_COMMITTEE.key,
   KS_SEDGWICK_PRECINCT_COMMITTEE.key,
   KS_SALINE_PRECINCT_COMMITTEE.key,

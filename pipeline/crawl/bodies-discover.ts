@@ -41,6 +41,7 @@ import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readDiscovery } from '../ops/collection/discovery.ts';
+import { extractBoardSitemapUrls } from '../ops/collection/site-vendor.ts';
 import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import { DatasetFileMissingError, datasetEntry } from '../sources/dataset.ts';
@@ -1473,6 +1474,59 @@ async function walkSite(
       found.html
     ) {
       evaluateDirectoryHtml(directory, found.html);
+    }
+  }
+  // When the ordinary HTML walk found no members page (and no explicit directory hint was
+  // provided), try sitemap board-page discovery using spare budget strictly within site bounds.
+  if (
+    directory === undefined &&
+    !directoryOnly &&
+    !walk.stopped &&
+    budget.remaining >= 2 &&
+    !pages.some((p) => classifyPage(p, unitKind)?.role === 'members')
+  ) {
+    let sitemapUrl: string | null = null;
+    try {
+      sitemapUrl = new URL('/sitemap.xml', home.url).href;
+    } catch {
+      sitemapUrl = null;
+    }
+    if (
+      sitemapUrl !== null &&
+      !attempted.has(sitemapUrl) &&
+      follow(sitemapUrl) &&
+      crawlable(sitemapUrl)
+    ) {
+      budget.remaining -= 1;
+      attempted.add(sitemapUrl);
+      const sitemapAnswer = await request(ctx, state, sitemapUrl, follow);
+      if (
+        sitemapAnswer.kind === 'page' &&
+        sitemapAnswer.status === 200 &&
+        sitemapAnswer.bytes !== null
+      ) {
+        const xml = new TextDecoder('utf-8', { fatal: false }).decode(sitemapAnswer.bytes);
+        const sitemapCandidates = extractBoardSitemapUrls(xml, hostOf(home.url));
+        let openedFromSitemap = 0;
+        const isWalkStopped = (): boolean => walk.stopped;
+        for (const candidate of sitemapCandidates) {
+          if (budget.remaining < 1 || isWalkStopped() || openedFromSitemap >= 3) break;
+          const safeUrl = safeHttpsUrl(candidate.url);
+          if (
+            safeUrl === null ||
+            seen.has(safeUrl) ||
+            attempted.has(safeUrl) ||
+            !follow(safeUrl) ||
+            !crawlable(safeUrl) ||
+            looksLikePdf(safeUrl)
+          ) {
+            continue;
+          }
+          seen.add(safeUrl);
+          openedFromSitemap += 1;
+          await open({ url: safeUrl, anchor: '', depth: 1 });
+        }
+      }
     }
   }
   return {

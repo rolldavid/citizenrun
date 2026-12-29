@@ -37,7 +37,7 @@ export const PrecinctMapEntrySchema = z
     url: SafeUrlSchema,
     source_url: SafeUrlSchema,
     key_field: FieldNameSchema,
-    county_field: FieldNameSchema,
+    county_field: FieldNameSchema.optional(),
     county_fips_mode: z.enum(COUNTY_FIPS_MODES),
     label_field: FieldNameSchema,
     geoid_label_delimiter: z.string().min(1).max(4).optional(),
@@ -93,6 +93,21 @@ export const PrecinctMapEntrySchema = z
           message: `expected_counties (${String(entry.expected_counties)}) must equal counties.length (${String(entry.counties.length)})`,
         });
       }
+    }
+    if (entry.county_fips_mode === 'fixed') {
+      if (entry.counties === undefined || entry.counties.length !== 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['counties'],
+          message: 'county_fips_mode fixed requires exactly one county GEOID in counties',
+        });
+      }
+    } else if (entry.county_field === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['county_field'],
+        message: 'county_field is required unless county_fips_mode is fixed',
+      });
     }
     if (entry.format === 'arcgis_geojson' && entry.max_record_count === undefined) {
       ctx.addIssue({

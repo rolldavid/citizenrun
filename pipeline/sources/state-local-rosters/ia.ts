@@ -92,6 +92,9 @@ export function iowaTerm(year: string | null, day: string) {
 const vacancy =
   /\b(?:student|ex[ -]?officio|nonvoting|non-voting|vacant|vacancy|open|unfilled|pending|resigned|former|deceased|interim|elect|appointed|acting|unknown|none|tbd|contact|mayor|city|council|district|board|trustee|clerk|office|mayoral|ward|seat|director)\b/iu;
 
+const vacancyFillNoteRe = /^(?:Elected|Appointed) to Fill Vacancy\b/iu;
+const inlineVacancyNoteRe = /\s*\((?:Elected|Appointed)\s+to\s+Fill\s+Vacancy[^)]*\)\s*$/iu;
+
 export function parseIowaOfficials(html: string, s: Directory, day: string): DirectoryRead {
   const { key: directory, url } = s;
   const $ = load(html);
@@ -179,16 +182,29 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
         .toArray()
         .flatMap((node) => (node.nodeType === 3 && 'data' in node ? [words(node.data)] : []))
         .filter(Boolean);
-      const raw = fields[0] ?? '';
+      const raw = words((fields[0] ?? '').replace(inlineVacancyNoteRe, ''));
       const holder = holderName(raw);
       const atLarge = fields.length === 2 && fields[1] === 'At Large' && role !== 'Mayor';
+      const unexpectedNameChildren = name
+        .children(':not(b,br)')
+        .toArray()
+        .some((child) => {
+          const el = $(child);
+          if (child.tagName === 'a' && el.hasClass('officialInfoDescriptionInfo')) {
+            return words(el.text()) !== '';
+          }
+          if (child.tagName === 'div' && el.hasClass('officialInfoDescription')) {
+            return !vacancyFillNoteRe.test(words(el.text()));
+          }
+          return true;
+        });
       if (
         name.length !== 1 ||
         inline.length > 1 ||
         (!inline.length && tr.prevUntil('.positionTitle').not('.offRow').length > 0) ||
         (!inline.length && tr.prevUntil('.positionTitle').find('.offName b').length > 0) ||
         term.children(':not(.termLengthInfo,.termLengthDescription)').length ||
-        name.children(':not(b,br)').length ||
+        unexpectedNameChildren ||
         term.length !== 1 ||
         (fields.length !== 1 && !atLarge) ||
         tr.closest('[hidden],[aria-hidden=true]').length ||
@@ -213,24 +229,26 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
         seat: atLarge ? 'At Large' : null,
         holder,
         termEnd: year,
-        quote: [unitName, role, ...fields, termText].join(' … '),
+        quote: [unitName, role, raw, ...(atLarge ? ['At Large'] : []), termText].join(' … '),
         readOn: day,
         sourceUrl: url,
       });
       group.push(rowCarriesContact(row) ? null : row);
     }
     for (const [role, group] of groups) {
-      // A ward, director district, mixed term status or incomplete pool cannot substantiate
+      // A ward, director district, mixed term status or oversized pool cannot substantiate
       // an undivided five-seat office. Keep a separately stated mayor independent.
+      // Allow mixed At Large and blank seat labels within one group, and restrict short
+      // (< 5 card) groups strictly to school boards so partial county council lists never
+      // shut out the fuller municipal league directory.
       if (role !== 'Mayor' && divided) continue;
       const size = role === 'Mayor' ? 1 : 5;
       const valid = group.filter((row) => row !== null);
-      if (
-        group.length === size &&
-        valid.length === size &&
-        new Set(valid.map((r) => r.seat)).size === 1 &&
-        new Set(valid.map((r) => r.holder?.full.toLowerCase())).size === size
-      )
+      const allowShort = role === 'Board of Directors';
+      const countOk = allowShort
+        ? group.length >= 1 && group.length <= size && valid.length === group.length
+        : group.length === size && valid.length === size;
+      if (countOk && new Set(valid.map((r) => r.holder?.full.toLowerCase())).size === valid.length)
         rows.push(...valid);
     }
   }

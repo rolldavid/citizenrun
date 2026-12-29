@@ -1,0 +1,90 @@
+# Verified municipal and local election cycles for WA.
+- state: WA
+  unit_key: census:184255
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://www.seattle.gov/cityclerk/agendas-and-legislative-resources/terms-of-office-for-elected-officials
+  quote: 'Elected 11/2025 Term length: 4 years Term Expires: 12/2029'
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 2
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2027 and 2029
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2023
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2027
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2025
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2029
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2023
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2027
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2025
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2029
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2029
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176868
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://tacoma.gov/government/elections/
+  quote: Terms of office for Mayor and Council Members are four years.
+  citation: State list of scheduled races, 2029
+  read_on: 2026-12-27
+- state: WA
+  unit_key: census:176816
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://clark.wa.gov/sites/default/files/media/document/2025-11/final_report-11-25-2025_10-23-50_am.pdf
+  quote: City of Vancouver Mayor
+  citation: Clark County official results, 4 November 2025
+  read_on: 2026-12-27

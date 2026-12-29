@@ -59,7 +59,7 @@ function cleanHeading(raw: string): string {
 }
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function pickOne(
@@ -400,7 +400,7 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'marion-small-claims-court',
     test: rx(
-      String.raw`(?:judge(?: of(?: the)?)? )?(?:(?:marion county )?small claims(?: court)?(?: judge)? (?<twp1>[a-z .'-]+?) township|(?<twp2>[a-z .'-]+?) township (?:marion county )?small claims(?: court)?(?: judge)?)`,
+      String.raw`(?:judge(?: of(?: the)?)? )?(?:(?:marion(?: county)? )?small claims(?: court)?(?: judge)? (?<twp1>[a-z .'-]+?) (?:township|twp\.?)|(?<twp2>[a-z .'-]+?) (?:township|twp\.?) (?:marion(?: county)? )?small claims(?: court)?(?: judge)?)`,
     ),
     resolve: (m, row, parse) => {
       const twp = (m.groups?.['twp1'] || m.groups?.['twp2'] || '').trim();
@@ -446,11 +446,13 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'trial-court',
     test: rx(
-      String.raw`(?:judge(?: of the)? )?(?:(?<court>circuit|superior|probate) court(?: judge)?(?: (?:no\.? |number |division |div\.? )?(?<num>\d{1,2}))?(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?|\d{1,2}(?:st|nd|rd|th) judicial circuit(?: (?<jcourt>circuit) court)?(?: judge)?|(?<county>[a-z .'-]+?) (?:county )?(?<court2>circuit|superior|probate) court(?: judge)?(?: (?:no\.? |number |division |div\.? )?(?<num2>\d{1,2}))?(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?)`,
+      String.raw`(?:judge(?: of the)? )?(?:(?<court>circuit|superior|probate) court(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?(?: (?:no\.? |number |division |div\.? )?(?<num>\d{1,2}))?(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?|\d{1,2}(?:st|nd|rd|th) judicial circuit(?: (?<jcourt>circuit) court)?(?: judge)?|(?<county>[a-z .'/-]+?) (?:county )?(?<court2>circuit|superior|probate) court(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?(?: (?:no\.? |number |division |div\.? )?(?<num2>\d{1,2}))?(?: judge)?(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?)`,
     ),
     resolve: (m, row, parse) => {
       const rawCounty = (m.groups?.['county'] ?? '')
         .replace(/\b\d{1,2}(?:st|nd|rd|th) judicial circuit\b/gu, '')
+        .replace(/\s*[/&]\s*/gu, ' and ')
+        .replace(/\s+/gu, ' ')
         .trim();
       const base = countyBase(rawCounty !== '' ? rawCounty : (row.jurisdiction_text ?? ''));
       const court =
@@ -477,7 +479,7 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'dearborn-ohio-prosecutor',
     test: rx(
-      String.raw`prosecuting attorney dearborn (?:and|&) ohio counties|dearborn (?:and|&) ohio(?: counties)? prosecuting attorney`,
+      String.raw`prosecuting attorney (?:of )?dearborn (?:and|&|\/) ohio counties(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?|dearborn (?:and|&|\/) ohio(?: counties)? prosecuting attorney(?: \d{1,2}(?:st|nd|rd|th) judicial circuit)?`,
     ),
     resolve: (_m, row, parse) =>
       pickOne(
@@ -680,16 +682,16 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'township-office',
     test: rx(
-      String.raw`(?:(?<countyLead>[a-z .'-]+?) county )?(?:(?<twp>[a-z .'-]+?) township (?<role>trustee|board|assessor|constable)(?: members?)?|township (?<role2>trustee|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) township)?)(?: (?<county>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<countyLead>[a-z .'-]+?) county )?(?:(?<twp>[a-z .'-]+?) (?:township|twp\.?) (?<role>trustee|board|assessor|constable)(?: members?)?|township (?<role2>trustee|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) (?:township|twp\.?))?|(?<role3>constable) of(?: the)?(?: marion(?: county)?)? small claims(?: court)? (?<twp3>[a-z .'-]+?) (?:township|twp\.?))(?: (?<county>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const twp = inTownship(
-        m.groups?.['twp'] || m.groups?.['twp2'] || '',
+        m.groups?.['twp'] || m.groups?.['twp2'] || m.groups?.['twp3'] || '',
         m.groups?.['county'] || m.groups?.['countyLead'] || '',
         row,
         parse,
       );
-      const role = m.groups?.['role'] || m.groups?.['role2'] || '';
+      const role = m.groups?.['role'] || m.groups?.['role2'] || m.groups?.['role3'] || '';
       if (twp === null || role === '') return null;
       const type = role === 'board' ? 'township-board' : 'township-officer';
       const wanted = `${normaliseOfficeText(twp.name)} ${role}`;

@@ -40,17 +40,58 @@ special_districts:
       name_patterns:
         - 'water authority$'
     offices: []
-  # Town sanitary districts (Wis. Stat. 60.70 to 60.79), the state's water and sewer districts: the
-  # town board appoints the 3 or 5 commissioners, provides for their election at the spring
-  # election, or sits as the commission itself (60.74(1), 60.75(1)). Which districts elect is each
-  # town board's choice, recorded in no statewide list read, so the block has no office entry and
-  # each district takes the placeholder office ("not known yet") of PIPE-expand step 3.
+  # Proven elected town sanitary districts (Wis. Stat. 60.74(3)(b), 60.75(1)): districts where an
+  # official spring ballot contest or election notice proves the commissioners are elected rather
+  # than appointed by the town board or served by the town board itself. Terms are six years
+  # staggered (60.74(3)(b)), and boards have 3 or 5 commissioners (60.75(1)); until a district's
+  # commissioner count is verified it takes the placeholder office.
+  - key: 'elected-town-sanitary-district'
+    enabling_statute:
+      value: 'Wis. Stat. 60.70 to 60.79 (elected town sanitary district commissions under 60.74(3)(b) and 60.75(1))'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+      quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
+      citation: 'Wis. Stat. 60.74(3)(b)'
+    elected:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+      quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
+      citation: 'Wis. Stat. 60.74(3)(b)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns: []
+      unit_keys:
+        - 'census:115397'
+        - 'census:136826'
+        - 'census:140916'
+        - 'census:140926'
+        - 'census:140940'
+        - 'census:159601'
+        - 'census:159666'
+        - 'census:159667'
+        - 'census:159708'
+        - 'census:159721'
+        - 'census:159860'
+        - 'census:159916'
+        - 'census:240254'
+    offices: []
+  # Remaining town sanitary districts (Wis. Stat. 60.70 to 60.79): under Wis. Stat. 60.74(1), the
+  # town board appoints the commissioners, sits as the commission itself, or provides for their
+  # election at the spring election. Because regular terms run 6 years (60.74(3)(b)), a single
+  # April without a contest does not prove appointment, while at least two consecutive election
+  # cycles without a contest are needed for a 3-member board. Unproven sanitary districts remain
+  # placeholder ("not known yet") and are never modeled with fixed elected seats until an official
+  # contest or notice proves election.
   - key: 'town-sanitary-district'
     enabling_statute:
-      value: 'Wis. Stat. 60.70 to 60.79 (town sanitary districts; the commissioners in 60.74 and 60.75)'
-      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.71'
-      quote: 'The town board may establish one or more town sanitary districts under this section.'
-      citation: 'Wis. Stat. 60.71(1)(a)'
+      value: 'Wis. Stat. 60.70 to 60.79 (town sanitary districts; town board appointment or election choice in 60.74(1))'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+      quote: 'The town board may appoint the commissioners, constitute itself as the commission, or provide for the election of commissioners.'
+      citation: 'Wis. Stat. 60.74(1)'
     elected:
       value: true
       source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'

@@ -1,0 +1,400 @@
+# Nebraska 2026 image-only county canvass PDFs queued for the free scan reader.
+# These files carry no extractable PDF text layer and are excluded from text-only PDF parsing so
+# text parsers never fail or emit partial garbage. Unofficial scans stay excluded from certified
+# results until the county posts an official canvass PDF.
+- state: NE
+  county: 'Antelope County'
+  county_fips: '31003'
+  index_slug: 'Antelope'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Antelope/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Banner County'
+  county_fips: '31007'
+  index_slug: 'Banner'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Banner/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Boone County'
+  county_fips: '31011'
+  index_slug: 'Boone'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Boone/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Box Butte County'
+  county_fips: '31013'
+  index_slug: 'Box Butte'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Box%20Butte/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Brown County'
+  county_fips: '31017'
+  index_slug: 'Brown'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Brown/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Burt County'
+  county_fips: '31021'
+  index_slug: 'Burt'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Burt/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Chase County'
+  county_fips: '31029'
+  index_slug: 'Chase'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Chase/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Cherry County'
+  county_fips: '31031'
+  index_slug: 'Cherry'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Cherry/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Cheyenne County'
+  county_fips: '31033'
+  index_slug: 'Cheyenne'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Cheyenne/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Colfax County'
+  county_fips: '31037'
+  index_slug: 'Colfax'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Colfax/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Deuel County'
+  county_fips: '31049'
+  index_slug: 'Deuel'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Deuel/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Dixon County'
+  county_fips: '31051'
+  index_slug: 'Dixon'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Dixon/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Dodge County'
+  county_fips: '31053'
+  index_slug: 'Dodge'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Dodge/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Franklin County'
+  county_fips: '31061'
+  index_slug: 'Franklin'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Franklin/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Furnas County'
+  county_fips: '31065'
+  index_slug: 'Furnas'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Furnas/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Garden County'
+  county_fips: '31069'
+  index_slug: 'Garden'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Garden/2026_General_unofficial_results.pdf
+  official_status: unofficial
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Garfield County'
+  county_fips: '31071'
+  index_slug: 'Garfield'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Garfield/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Grant County'
+  county_fips: '31075'
+  index_slug: 'Grant'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Grant/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Greeley County'
+  county_fips: '31077'
+  index_slug: 'Greeley'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Greeley/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Hamilton County'
+  county_fips: '31081'
+  index_slug: 'Hamilton'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Hamilton/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Hitchcock County'
+  county_fips: '31087'
+  index_slug: 'Hitchcock'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Hitchcock/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Howard County'
+  county_fips: '31093'
+  index_slug: 'Howard'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Howard/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Jefferson County'
+  county_fips: '31095'
+  index_slug: 'Jefferson'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Jefferson/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Keya Paha County'
+  county_fips: '31103'
+  index_slug: 'Keya Paha'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Keya%20Paha/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Logan County'
+  county_fips: '31113'
+  index_slug: 'Logan'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Logan/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Loup County'
+  county_fips: '31115'
+  index_slug: 'Loup'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Loup/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'McPherson County'
+  county_fips: '31117'
+  index_slug: 'McPherson'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/McPherson/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Nance County'
+  county_fips: '31125'
+  index_slug: 'Nance'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Nance/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Nuckolls County'
+  county_fips: '31129'
+  index_slug: 'Nuckolls'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Nuckolls/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Pawnee County'
+  county_fips: '31133'
+  index_slug: 'Pawnee'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Pawnee/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Phelps County'
+  county_fips: '31137'
+  index_slug: 'Phelps'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Phelps/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Platte County'
+  county_fips: '31141'
+  index_slug: 'Platte'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Platte/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Rock County'
+  county_fips: '31149'
+  index_slug: 'Rock'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Rock/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Saline County'
+  county_fips: '31151'
+  index_slug: 'Saline'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Saline/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Scotts Bluff County'
+  county_fips: '31157'
+  index_slug: 'Scotts Bluff'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Scotts%20Bluff/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Seward County'
+  county_fips: '31159'
+  index_slug: 'Seward'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Seward/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Sherman County'
+  county_fips: '31163'
+  index_slug: 'Sherman'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Sherman/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Sioux County'
+  county_fips: '31165'
+  index_slug: 'Sioux'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Sioux/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Thomas County'
+  county_fips: '31171'
+  index_slug: 'Thomas'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Thomas/2026_General_official_results.pdf
+  official_status: official
+  batch: small_counties
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Washington County'
+  county_fips: '31177'
+  index_slug: 'Washington'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Washington/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Wayne County'
+  county_fips: '31179'
+  index_slug: 'Wayne'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Wayne/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Webster County'
+  county_fips: '31181'
+  index_slug: 'Webster'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Webster/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true
+- state: NE
+  county: 'Wheeler County'
+  county_fips: '31183'
+  index_slug: 'Wheeler'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/Wheeler/2026_General_official_results.pdf
+  official_status: official
+  batch: supplemental
+  exclude_from_text_parser: true
+- state: NE
+  county: 'York County'
+  county_fips: '31185'
+  index_slug: 'York'
+  election_date: 2026-11-03
+  url: https://countyelectionresults.nebraska.gov/election_files/York/2026_General_official_results.pdf
+  official_status: official
+  batch: primary
+  exclude_from_text_parser: true

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.whitehouse.gov/presidential-actions/feed/",
+  "fetchedAt": "2026-12-27T08:28:00.000Z",
+  "sha256": "2e6a228c53ebba19a0cf85338d1b9a3ffea0971596e060ed1db9ce843c60c698",
+  "contentType": "application/rss+xml; charset=UTF-8",
+  "originalSha256": "a34a94e6c1025677e8099f8f75f3398a2906be1778b96160800b0d9be3da76e0",
+  "transformations": [
+    "Kept 6 of 30 RSS items spanning executive orders, memoranda, proclamations, and nominations"
+  ]
+}

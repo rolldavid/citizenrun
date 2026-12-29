@@ -31,6 +31,7 @@ import {
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 
 /** Secondary PDF URL for Morrow County village officials paired with the township trustees PDF. */
@@ -87,7 +88,7 @@ function makeOhRow(opts: {
   readonly readOn: string;
   readonly sourceUrl: string;
 }): DirectoryRow | null {
-  if (opts.termEnd !== null && opts.termEnd !== undefined && opts.termEnd < opts.readOn) {
+  if (isTermEndBeyondReaderFloor(opts.termEnd ?? null, opts.readOn)) {
     return null;
   }
   const unitLabel =

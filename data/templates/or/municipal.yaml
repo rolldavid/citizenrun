@@ -336,6 +336,309 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: eugene-water-electric-board
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Eugene city$'
+          population_min: null
+          population_max: null
+        title: 'Eugene Water & Electric Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.eweb.org/about-us/board-of-commissioners
+            quote: EWEB is owned by our customers and governed by an elected five-member Board of Commissioners. The citizens of Eugene elect five commissioners to four-year terms.
+            citation: Eugene City Charter; EWEB Board of Commissioners (4 ward pairs + 1 at-large)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.eweb.org/about-us/board-of-commissioners
+          quote: EWEB is owned by our customers and governed by an elected five-member Board of Commissioners.
+          citation: Eugene City Charter; EWEB Board of Commissioners
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.eweb.org/about-us/board-of-commissioners
+          quote: The citizens of Eugene elect five commissioners to four-year terms.
+          citation: Eugene City Charter; EWEB Board of Commissioners
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574999
+          quote: EWEB Board Member Wards 1 & 8 (Vote for 1)
+          citation: Lane County Official Abstract of Votes, November 5, 2024 General Election, pp. 60-62
+        powers:
+          - power: utility-rates
+            relevance: 3
+            source_url: https://www.eweb.org/about-us/board-of-commissioners
+            quote: The citizens of Eugene elect five commissioners to four-year terms. Commissioners are responsible for overall governance of the utility.
+            citation: Eugene City Charter; EWEB Board of Commissioners
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.eweb.org/about-us/board-of-commissioners
+      - key: springfield-utility-board
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Springfield city$'
+          population_min: null
+          population_max: null
+        title: 'Springfield Utility Board, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.subutil.com/about-us/about-sub/board-bios/
+            quote: elected to 4-year terms and serve without pay.
+            citation: Springfield Utility Board (Positions 1-5; Lane County November 2024 abstract pp. 63-66)
+          label_pattern: 'Position {n}'
+        body_size:
+          value: 5
+          source_url: https://www.subutil.com/about-us/about-sub/board-bios/
+          quote: elected to 4-year terms and serve without pay.
+          citation: Springfield Utility Board (Positions 1-5)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.subutil.com/about-us/about-sub/board-bios/
+          quote: elected to 4-year terms and serve without pay.
+          citation: Springfield Utility Board
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574999
+          quote: Springfield Utility Board Member Position 1 (Vote for 1)
+          citation: Lane County Official Abstract of Votes, November 5, 2024 General Election, pp. 63-66
+        powers:
+          - power: utility-rates
+            relevance: 3
+            source_url: https://www.subutil.com/about-us/about-sub/board-bios/
+            quote: elected to 4-year terms and serve without pay.
+            citation: Springfield City Charter; Springfield Utility Board
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://www.subutil.com/about-us/about-sub/board-bios/
+          quote: elected to 4-year terms and serve without pay.
+          citation: Springfield Utility Board
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.subutil.com/about-us/about-sub/board-bios/
+      - key: ashland-park-commission
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Ashland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Park Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574994
+          quote: Ashland, Park Commissioner, Position 1 (Vote for 1)
+          citation: Jackson County Official Abstract of Votes, November 5, 2024 General Election
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: ashland-municipal-judge
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Ashland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574994
+            quote: Ashland (Municipal Judge) (Vote for 1)
+            citation: Jackson County Official Abstract of Votes, November 5, 2024 General Election
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574994
+          quote: Ashland (Municipal Judge) (Vote for 1)
+          citation: Jackson County Official Abstract of Votes, November 5, 2024 General Election
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: prescott-recorder
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Prescott city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+            quote: City of Prescott Recorder
+            citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+          quote: City of Prescott Recorder
+          citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+          quote: City of Prescott Recorder
+          citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: prescott-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Prescott city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+            quote: City of Prescott Treasurer
+            citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+          quote: City of Prescott Treasurer
+          citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574984
+          quote: City of Prescott Treasurer
+          citation: Columbia County Official Abstract of Votes, November 5, 2024 General Election, p. 9
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ballot-verified-elected-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Amity|Ashland|Bay City|Canby|Carlton|Clatskanie|Coburg|Columbia City|Cottage Grove|Creswell|Dundee|Dunes City|Florence|Garibaldi|Jefferson|Junction City|Keizer|Lafayette|Lake Oswego|Manzanita|McMinnville|Nehalem|Prescott|Rainier|Rockaway Beach|Springfield|St\. Helens|Vernonia|West Linn|Wheeler) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10575037
+            quote: Mayor - Vote for one
+            citation: Oregon Secretary of State Official County Abstracts of Votes, November 5, 2024 (Clackamas, Columbia, Jackson, Lane, Marion, Tillamook, Yamhill counties; excludes council-selected mayors such as Detroit, Idanha, Johnson City, and Rivergrove)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10575037
+          quote: Mayor - Vote for one
+          citation: Oregon Secretary of State Official County Abstracts of Votes, November 5, 2024
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-council
         office_type: city-council
         applies_to: null

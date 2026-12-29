@@ -42,6 +42,7 @@ import { FL_8CIR_JUDGES } from '../../sources/state-local-rosters/fl-8cir-judges
 import { FL_9CIR_JUDGES } from '../../sources/state-local-rosters/fl-9cir-judges.ts';
 import { FL_DOS_ELECTED } from '../../sources/state-local-rosters/fl-dos-elected.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
+import { GA_SUPERIOR_JUDGES } from '../../sources/state-local-rosters/ga-superior-judges.ts';
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
 import { IL_APPELLATE_JUDGES } from '../../sources/state-local-rosters/il-appellate-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
@@ -68,6 +69,7 @@ import { PA_MDJ } from '../../sources/state-local-rosters/pa-magisterial-judges.
 import { SD_SUPREME_COURT } from '../../sources/state-local-rosters/sd-supreme-court.ts';
 import { WA_COURTS } from '../../sources/state-local-rosters/wa-courts.ts';
 import { WI_APPEALS_JUDGES } from '../../sources/state-local-rosters/wi-appeals-judges.ts';
+import { WI_MUNICIPAL_JUDGES } from '../../sources/state-local-rosters/wi-municipal-judges.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { directoryPlaceKey } from './directory-match.ts';
@@ -114,7 +116,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     FL_20CIR_JUDGES.key,
     FL_DOS_ELECTED.key,
   ],
-  GA: [GA_APPELLATE_JUDGES.key],
+  GA: [GA_APPELLATE_JUDGES.key, GA_SUPERIOR_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
   IL: [
     IL_SUPREME_COURT.key,
@@ -136,7 +138,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   PA: [PA_MDJ.key],
   SD: [SD_SUPREME_COURT.key],
   WA: [WA_COURTS.key],
-  WI: [WI_APPEALS_JUDGES.key],
+  WI: [WI_APPEALS_JUDGES.key, WI_MUNICIPAL_JUDGES.key],
 };
 
 // Mixed-book directories (such as IL SBE and MN CFB official lists) must NOT be excluded from
@@ -254,18 +256,30 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
 
   const activeCountyByKey = new Map<string, string>();
   const activeCityByKey = new Map<string, string>();
+  const activeTownshipByKey = new Map<string, string>();
   for (const unit of units) {
     if (unit.state !== read.state || !unit.census_active) continue;
     if (unit.kind === 'county') {
       activeCountyByKey.set(unit.source_key, unit.name);
     } else if (unit.kind === 'city') {
       activeCityByKey.set(unit.source_key, unit.name);
+    } else if (unit.kind === 'township') {
+      activeTownshipByKey.set(unit.source_key, unit.name);
     }
   }
 
   const stateOfficesByTitle = new Map<string, OfficeRefRow[]>();
   const countyOfficesByKey = new Map<string, OfficeRefRow[]>();
   const cityOfficesByKey = new Map<string, OfficeRefRow[]>();
+  const townshipOfficesByKey = new Map<string, OfficeRefRow[]>();
+  const townshipOfficesByCountyKey = new Map<string, OfficeRefRow[]>();
+  const countyNameByFips = new Map<string, string>();
+  for (const ref of refs) {
+    if (ref.jurisdiction_kind === 'county' && ref.county_geoid) {
+      const cname = activeCountyByKey.get(ref.jurisdiction_key);
+      if (cname) countyNameByFips.set(ref.county_geoid, cname);
+    }
+  }
 
   for (const ref of refs) {
     if (!JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)) continue;
@@ -306,6 +320,24 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
       const list = cityOfficesByKey.get(mapKey) ?? [];
       list.push(ref);
       cityOfficesByKey.set(mapKey, list);
+      continue;
+    }
+
+    if (ref.jurisdiction_kind === 'township') {
+      const townName = activeTownshipByKey.get(ref.jurisdiction_key);
+      if (!townName) continue;
+      const placeKey = directoryPlaceKey(townName);
+      const mapKey = `${placeKey}|${office.title}`;
+      const list = townshipOfficesByKey.get(mapKey) ?? [];
+      list.push(ref);
+      townshipOfficesByKey.set(mapKey, list);
+      const countyName = ref.county_geoid ? countyNameByFips.get(ref.county_geoid) : undefined;
+      if (countyName) {
+        const countyMapKey = `${countyName.toLowerCase()}|${placeKey}|${office.title}`;
+        const cList = townshipOfficesByCountyKey.get(countyMapKey) ?? [];
+        cList.push(ref);
+        townshipOfficesByCountyKey.set(countyMapKey, cList);
+      }
     }
   }
 
@@ -335,10 +367,18 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
             ))
           : row.unit_kind === 'city'
             ? cityOfficesByKey.get(`${directoryPlaceKey(row.unit_name)}|${row.office_title}`)
-            : row.unit_kind === null
-              ? (stateOfficesByTitle.get(row.office_title) ??
-                stateOfficesByTitle.get(normalizedBatch2StateTitle(read.state, row.office_title)))
-              : undefined;
+            : row.unit_kind === 'township'
+              ? row.unit_county
+                ? townshipOfficesByCountyKey.get(
+                    `${row.unit_county.toLowerCase()}|${directoryPlaceKey(row.unit_name)}|${row.office_title}`,
+                  )
+                : townshipOfficesByKey.get(
+                    `${directoryPlaceKey(row.unit_name)}|${row.office_title}`,
+                  )
+              : row.unit_kind === null
+                ? (stateOfficesByTitle.get(row.office_title) ??
+                  stateOfficesByTitle.get(normalizedBatch2StateTitle(read.state, row.office_title)))
+                : undefined;
       if (!candidates || candidates.length !== 1) continue;
       const target = candidates[0];
       if (!target || blocked.has(target.slug) || placedOffices.has(target.slug)) continue;

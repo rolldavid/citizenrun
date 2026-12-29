@@ -1,0 +1,81 @@
+# Verified municipal and local election cycles for NE.
+- state: NE
+  unit_key: census:169646
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-05-04
+  source_url: https://nadc.nebraska.gov/sites/default/files/doc/2027%20Lincoln%20Candidate%20Brochure-merged-1.pdf
+  quote: General Election (May 4, 2027) Campaign Statements
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:108463
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://www.wowt.com/2026/04/17/papillion-mayor-will-not-seek-re-election-after-17-years/
+  quote: There are six candidates running for the mayor’s seat in Papillion.
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:169523
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://central.newschannelnebraska.com/story/51753856/beckby-wins-hastings-mayor-election-four-new-city-council-members-elected
+  quote: to become the next Hastings Mayor
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:169591
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://dodgecounty.nebraska.gov/sites/default/files/doc/2020GFinalResults.pdf
+  quote: Fremont Mayor Fremont Vote For 1
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:169656
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://norfolkne.gov/government/admin-mayor-and-council/
+  quote: The Mayor is elected at large by popular vote of the people for a four-year term.
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:169693
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://www.wowt.com/2026/11/06/political-newcomer-kevin-pflager-defeats-two-term-bellevue-mayor-rusty-hike/
+  quote: in the Bellevue mayoral election on Tuesday
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:184189
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://plattecounty.ne.gov/wp-content/uploads/2024/08/PR24-Official-results.pdf
+  quote: City of Columbus For Mayor
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27
+- state: NE
+  unit_key: census:184191
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://elections.hallcountyne.gov/candidatefilings/2026CandidateFilings.pdf
+  quote: Mayor of Grand Island (Vote for one) 4-Year Term
+  citation: Neb. Rev. Stat. 32-534
+  read_on: 2026-12-27

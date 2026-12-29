@@ -134,6 +134,7 @@ async function fixtureReaders(over: Partial<ExecutiveReaders> = {}) {
         pages: 1,
       });
     },
+    whiteHouseFeed: () => Promise.resolve({ status: 'unavailable' }),
     senateTallies: () => Promise.resolve([]),
     tieBreakers: () => Promise.resolve({ status: 'ok', tieBreakers: [], unavailable: 0 }),
     stateActions: () => {
@@ -621,6 +622,122 @@ describe('records-executive', () => {
       expect(requested).toEqual([['senate:119:1:11', 'senate:119:1:10'], ['senate:119:1:12']]);
       const us2 = await latestExecutiveOutput(r2.ctx, 'US');
       expect(us2?.rows.filter((row) => row.kind === 'tie_breaking_vote')).toHaveLength(1);
+    },
+    CASE_MS,
+  );
+
+  it(
+    'merges daily state executive bill actions and joins pending White House orders once Federal Register prints them',
+    async () => {
+      const first = await fixtureReaders();
+      await run(DAY_1, 'run-seed', ['US', 'NC'], { readers: first.readers });
+
+      const pendingOrder = {
+        postId: '59320',
+        kind: 'executive_order' as const,
+        title: 'PROTECTING AMERICAN INFRASTRUCTURE',
+        url: 'https://www.whitehouse.gov/presidential-actions/2026/12/protecting-american-infrastructure/',
+        publishedAt: '2026-12-14T02:00:00.000Z',
+        publishedDate: '2026-12-13',
+        signingDate: '2026-12-13',
+        categories: ['Presidential Actions', 'Executive Orders'],
+        text: 'THE WHITE HOUSE, December 13, 2026.',
+      };
+
+      const dailyBillId = 'ocd-bill/00000000-0000-4000-8000-00000000b777';
+      const dailyRun1 = await fixtureReaders({
+        orders: () =>
+          Promise.resolve({
+            status: 'ok',
+            orders: [],
+            skipped: { no_order_number: 0, no_signing_date: 0, no_document_type: 0, bad_row: 0 },
+            pages: 1,
+          }),
+        whiteHouseFeed: () => Promise.resolve({ status: 'ok', actions: [pendingOrder] }),
+        dailyStateActions: (_ctx, scope) =>
+          Promise.resolve(
+            scope === 'NC'
+              ? {
+                  bills: new Map([
+                    [
+                      dailyBillId,
+                      {
+                        identifier: 'HB 777',
+                        title: 'Daily Post-Session Veto Act',
+                        sourceUrl: 'https://www.ncleg.gov/BillLookUp/2026/H777',
+                      },
+                    ],
+                  ]),
+                  actions: [
+                    {
+                      billId: dailyBillId,
+                      description: 'Vetoed by Governor',
+                      date: '2026-06-15',
+                      classification: ['executive-veto'],
+                      order: 10,
+                    },
+                  ],
+                }
+              : null,
+          ),
+      });
+
+      const r1 = await run(DAY_2, 'run-daily-1', ['US', 'NC'], {
+        daily: true,
+        readers: dailyRun1.readers,
+      });
+      expect(r1.exitCode).toBe(0);
+
+      // NC now holds BOTH the carried monthly bill_signed and the new daily bill_vetoed!
+      const nc = await latestExecutiveOutput(r1.ctx, 'NC');
+      expect(nc?.rows.some((r) => r.kind === 'bill_signed')).toBe(true);
+      expect(
+        nc?.rows.find((r) => r.key === `exec:NC:bill_vetoed:openstates:${dailyBillId}`),
+      ).toMatchObject({
+        kind: 'bill_vetoed',
+        action_date: '2026-06-15',
+        person_key: GOVERNOR_2,
+      });
+
+      // US holds the pending White House order before Federal Register publication.
+      const usBefore = await latestExecutiveOutput(r1.ctx, 'US');
+      expect(usBefore?.rows.some((r) => r.key === 'exec:US:executive_order:wh-59320')).toBe(true);
+
+      // Next daily run: Federal Register prints the order (signed 1 day earlier, Title Case).
+      // The pending wh-59320 row MUST be replaced cleanly with exec:US:executive_order:14499.
+      const dailyRun2 = await fixtureReaders({
+        orders: () =>
+          Promise.resolve({
+            status: 'ok',
+            orders: [
+              {
+                documentNumber: '2026-29999',
+                orderNumber: '14499',
+                documentType: 'Executive Order',
+                title: 'Protecting American Infrastructure',
+                signingDate: '2026-12-12',
+                publicationDate: '2026-12-18',
+                presidentName: 'Briar T. Fixture',
+                htmlUrl:
+                  'https://www.federalregister.gov/documents/2026/12/18/2026-29999/protecting-american-infrastructure',
+                rawTextUrl: null,
+                citation: '91 FR 61000',
+              },
+            ],
+            skipped: { no_order_number: 0, no_signing_date: 0, no_document_type: 0, bad_row: 0 },
+            pages: 1,
+          }),
+        whiteHouseFeed: () => Promise.resolve({ status: 'ok', actions: [pendingOrder] }),
+      });
+
+      const r2 = await run('2026-12-18T12:00:00.000Z', 'run-daily-2', ['US'], {
+        daily: true,
+        readers: dailyRun2.readers,
+      });
+      expect(r2.exitCode).toBe(0);
+      const usAfter = await latestExecutiveOutput(r2.ctx, 'US');
+      expect(usAfter?.rows.some((r) => r.key === 'exec:US:executive_order:wh-59320')).toBe(false);
+      expect(usAfter?.rows.some((r) => r.key === 'exec:US:executive_order:14499')).toBe(true);
     },
     CASE_MS,
   );

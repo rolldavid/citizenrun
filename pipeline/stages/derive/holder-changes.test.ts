@@ -520,4 +520,140 @@ describe('verified post-election holder changes', () => {
     });
     expect(grMerged.appliedCount).toBe(7);
   });
+
+  it('marks Fate TX Mayor and Council Places 4, 5, and 6 vacant since November 17, 2026 while keeping Places 1-3', async () => {
+    const changes = await loadVerifiedHolderChanges();
+    const fateMayor = office('tx-fate-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:991001',
+      district_key: 'tiger:place:4825548',
+      title: 'Fate city Mayor',
+      seats: 1,
+      term_years: 3,
+    });
+    const fateCouncil = office('tx-fate-city-governing-body', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:991001',
+      district_key: 'tiger:place:4825548',
+      title: 'Fate city Governing Body',
+      seats: 6,
+      term_years: 3,
+    });
+    const recalledMayor = holder(fateMayor.slug, 'person:sample-mayor', {
+      since: '2025-05-15',
+    });
+    const sittingPlace1 = holder(fateCouncil.slug, 'person:sample-place-1', {
+      seat_label: 'Place 1',
+      since: '2025-05-15',
+    });
+    const recalledPlace4 = holder(fateCouncil.slug, 'person:sample-place-4', {
+      seat_label: 'Place 4',
+      since: '2025-05-15',
+    });
+    const recalledPlace5 = holder(fateCouncil.slug, 'person:sample-place-5', {
+      seat_label: 'Place 5',
+      since: '2024-05-15',
+    });
+    const recalledPlace6 = holder(fateCouncil.slug, 'person:sample-place-6', {
+      seat_label: 'Place 6',
+      since: '2025-05-15',
+    });
+
+    const prepared = prepareVerifiedHolderChanges({
+      state: 'TX',
+      today: '2026-12-28',
+      offices: [fateMayor, fateCouncil],
+      officeRefs: [],
+      sourced: [recalledMayor, sittingPlace1, recalledPlace4, recalledPlace5, recalledPlace6],
+      changes,
+    });
+    expect([...prepared.vacantOffices]).toEqual([fateMayor.slug]);
+    expect([...(prepared.vacantSeats.get(fateCouncil.slug) ?? [])].sort()).toEqual([
+      'place-4',
+      'place-5',
+      'place-6',
+    ]);
+    expect(prepared.vacancyCount).toBe(4);
+    expect(prepared.sourced.map((h) => h.person_key)).toEqual(['person:sample-place-1']);
+  });
+
+  it('marks St. Louis Ward 3 vacant from January 1, 2027 and seats Eagles Nest Township Seats A and D from the November 6 canvass', async () => {
+    const changes = await loadVerifiedHolderChanges();
+
+    // St. Louis Ward 3: occupied on 2026-12-31, vacant starting 2027-01-01.
+    const ward3 = office('mo-st-louis-city-st-louis-alderperson-ward-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:169159',
+      district_key: 'parent_fallback:census:169159:ward-3',
+      title: 'St. Louis Alderperson, Ward 3',
+      seats: 1,
+      term_years: 4,
+    });
+    const outgoing = person('fixture:stl-w3-outgoing', { name: 'Fixture Incumbent' });
+    const staleWard3 = holder(ward3.slug, outgoing.source_key, {
+      since: '2025-04-15',
+      term_end: '2029-04-16',
+    });
+
+    const beforeJan1 = prepareVerifiedHolderChanges({
+      state: 'MO',
+      today: '2026-12-31',
+      offices: [ward3],
+      officeRefs: [],
+      sourced: [staleWard3],
+      changes,
+    });
+    expect(beforeJan1.vacantOffices.has(ward3.slug)).toBe(false);
+    expect(beforeJan1.sourced).toHaveLength(1);
+
+    const onJan2 = prepareVerifiedHolderChanges({
+      state: 'MO',
+      today: '2027-01-02',
+      offices: [ward3],
+      officeRefs: [],
+      sourced: [staleWard3],
+      changes,
+    });
+    expect(onJan2.vacantOffices.has(ward3.slug)).toBe(true);
+    expect(onJan2.sourced).toEqual([]);
+
+    // Eagles Nest Township Board of Supervisors: Seats A and D from canvass minutes.
+    const eaglesNest = office('mn-eagles-nest-township-board-of-supervisors', {
+      office_type_id: 'township-board',
+      jurisdiction_key: 'census:208567',
+      district_key: 'tiger:cousub:2713717440',
+      title: 'Eagles Nest township Board of Supervisors',
+      seats: 5,
+      term_years: 4,
+    });
+    const mnJan4 = prepareVerifiedHolderChanges({
+      state: 'MN',
+      today: '2027-01-04',
+      offices: [eaglesNest],
+      officeRefs: [],
+      sourced: [],
+      changes,
+    });
+    expect(mnJan4.activePlacements).toHaveLength(2);
+    const mnMerged = mergeVerifiedHolderPlacements({
+      today: '2027-01-04',
+      placements: mnJan4.activePlacements,
+      sourced: mnJan4.sourced,
+      sourcedPeople: new Map(),
+      derivedPeople: [],
+      derivedAliases: [],
+      derivedHolders: [],
+    });
+    expect(mnMerged.appliedCount).toBe(2);
+    expect(
+      mnMerged.officeholders.map((h) => [
+        h.seat_label,
+        mnMerged.people.find((p) => p.source_key === h.person_key)?.name,
+        h.term_end,
+      ]),
+    ).toEqual([
+      ['Seat D', 'Keely Drange', '2031-01-06'],
+      ['Seat A', 'Ren Graham', '2031-01-06'],
+    ]);
+  });
 });

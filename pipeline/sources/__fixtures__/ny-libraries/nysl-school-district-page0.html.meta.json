@@ -1,0 +1,11 @@
+{
+  "url": "https://nysl.nysed.gov/find-your-public-library?field_library_type_target_id=24",
+  "fetchedAt": "2026-12-27T12:59:49.259Z",
+  "sha256": "39ef2cb52b13c2f8898cea077fa15700c1829b935a1a30b57b33ffb75a92d543",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "25358ec17fbe28eaaf18e943c8666bb405be0e922b55bd8aaaeaee10c31afa03",
+  "transformations": [
+    "Kept the directory results header, first five library rows, and pager nav from the live directory.",
+    "Removed geolocation map markers, exposed filter form, scripts, styles, and all street address, phone, email, and director fields."
+  ]
+}

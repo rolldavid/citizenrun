@@ -1,0 +1,107 @@
+[
+  {
+    "CAT": "Cities and Villages",
+    "C": "Village Of Addison Village Trustee",
+    "K": "6006",
+    "VF": 3,
+    "CH": [
+      "Tom Hundley",
+      "Dawn O'Brien",
+      "Maria A. Reyes"
+    ],
+    "P": [
+      "",
+      "",
+      ""
+    ],
+    "V": [
+      1249,
+      1143,
+      1249
+    ]
+  },
+  {
+    "CAT": "Cities and Villages",
+    "C": "City Of Darien Mayor",
+    "K": "6100",
+    "VF": 1,
+    "CH": [
+      "Joseph A. Marchese"
+    ],
+    "P": [
+      ""
+    ],
+    "V": [
+      2889
+    ]
+  },
+  {
+    "CAT": "Cities and Villages",
+    "C": "City Of Darien Ward 2 Alderman",
+    "K": "6108",
+    "VF": 1,
+    "CH": [
+      "Ralph Stompanato",
+      "Lester Vaughan"
+    ],
+    "P": [
+      "",
+      ""
+    ],
+    "V": [
+      249,
+      164
+    ]
+  },
+  {
+    "CAT": "Cities and Villages",
+    "C": "Village Of Lombard District 2 Village Trustee",
+    "K": "6252",
+    "VF": 1,
+    "CH": [
+      "Anthony Puccio"
+    ],
+    "P": [
+      ""
+    ],
+    "V": [
+      358
+    ]
+  },
+  {
+    "CAT": "Park, Fire, and Library",
+    "C": "Addison Park District Park Commissioner",
+    "K": "8040",
+    "VF": 2,
+    "CH": [
+      "Frank Angiulo",
+      "Michael 'Cap' Capizzano"
+    ],
+    "P": [
+      "",
+      ""
+    ],
+    "V": [
+      1126,
+      1206
+    ]
+  },
+  {
+    "CAT": "School",
+    "C": "Community Unit School District 200 Board Of Education Member Unexpired 2 Year Term",
+    "K": "10015",
+    "VF": 1,
+    "CH": [
+      "Kimberly Hobbs",
+      "John K. Rutledge"
+    ],
+    "P": [
+      "",
+      ""
+    ],
+    "V": [
+      6953,
+      8473
+    ]
+  }
+]

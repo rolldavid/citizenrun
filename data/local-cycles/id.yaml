@@ -1,0 +1,343 @@
+# Verified municipal and local election cycles for ID.
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2023
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 1 4 Years 2027
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2025
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 2 4 Years 2025
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2023
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 3 4 Years 2027
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2025
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 4 4 Years 2025
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2023
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 5 4 Years 2027
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2025
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: City Council District 6 4 Years 2025
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162035
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.cityofboise.org/departments/city-clerk/city-elections/information-for-voters/
+  quote: Position Term Next Election Year Mayor 4 Years 2027
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102381
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/11/en/Index_129.html
+  quote: Mayor City of Basalt
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162048
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/13/en/Index_129.html
+  quote: HAILEY MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162055
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/17/en/Index_129.html
+  quote: CITY OF SANDPOINT - MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102376
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/2/en/Index_129.html
+  quote: EAGLE MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102375
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/2/en/Index_129.html
+  quote: KUNA MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162037
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/2/en/Index_129.html
+  quote: MERIDIAN MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:137839
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/2/en/Index_129.html
+  quote: STAR MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162061
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/27/en/Index_129.html
+  quote: MIDDLETON MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162066
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/31/en/Index_129.html
+  quote: Mayor Declo
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:189881
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/37/en/Index_129.html
+  quote: City of Mackay - Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:124657
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/39/en/Index_129.html
+  quote: Mountain Home City Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:124659
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/43/en/Index_129.html
+  quote: MAYOR ASHTON
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162076
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/43/en/Index_129.html
+  quote: MAYOR ISLAND PARK
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162078
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/45/en/Index_129.html
+  quote: MAYOR Emmett City
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162041
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/5/en/Index_129.html
+  quote: Lava Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162086
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/55/en/Index_129.html
+  quote: ATHOL CITY MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:124667
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/55/en/Index_129.html
+  quote: HAYDEN CITY MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:211673
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/55/en/Index_129.html
+  quote: RATHDRUM CITY MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162093
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/57/en/Index_129.html
+  quote: Mayor - City of Juliaetta
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162097
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/59/en/Index_129.html
+  quote: City of Salmon Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102400
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/61/en/Index_129.html
+  quote: CITY OF CRAIGMONT MAYOR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:204246
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/65/en/Index_129.html
+  quote: City of Rexburg Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:211996
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/67/en/Index_129.html
+  quote: CITY OF PAUL MAYOR 4 YEAR
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102403
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/69/en/Index_129.html
+  quote: Mayor of Lapwai
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162105
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/69/en/Index_129.html
+  quote: Mayor of Peck
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:184869
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/73/en/Index_129.html
+  quote: Grand View Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102405
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/77/en/Index_129.html
+  quote: City Of Rockland Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:102406
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/79/en/Index_129.html
+  quote: City of Pinehurst Mayor
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162113
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/81/en/Index_129.html
+  quote: Tetonia Mayor 4 yr Term
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:162115
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/83/en/Index_129.html
+  quote: MAYOR HANSEN
+  read_on: 2026-12-27
+- state: ID
+  unit_key: census:204248
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.livevoterturnout.com/ENR/idaho/129/85/en/Index_129.html
+  quote: City of Cascade Mayor
+  read_on: 2026-12-27

@@ -35,6 +35,7 @@ import { toContestTermRow } from '../../stages/shared/contest-terms.ts';
 import type { ContestTermRow } from '../../stages/shared/contest-terms.ts';
 import { parseContestTerm } from './contest-term.ts';
 import { SOURCE as akDoeResults } from './ak.ts';
+import { akCountyResults } from './ak-county-results.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { asEoResults } from './as-eo.ts';
@@ -84,6 +85,8 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { ilCountyPdfResults } from './il-county-pdfs.ts';
 import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilKaneResults } from './il-kane.ts';
+import { ilLibertyTxtResults } from './il-liberty-txt.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
@@ -100,6 +103,7 @@ import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
+import { miCountyPdfResults, miMarquetteArchiveResults } from './mi-county-pdfs.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { moCountyResults } from './mo-county-results.ts';
@@ -108,7 +112,9 @@ import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
+import { SOURCE as neCanvassBookResults } from './ne-canvass-book.ts';
 import { SOURCE as neSosResults } from './ne.ts';
+import { neCountyResults } from './ne-county-results.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
@@ -154,6 +160,7 @@ import { wiCountyCanvassResults } from './wi-county-canvass.ts';
 import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
+import { wyCountyResults } from './wy-county-results.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
@@ -193,7 +200,7 @@ export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[
 
 /** Each state's statewide sources: its official export or the reason none is read. */
 const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[]>>> = {
-  AK: [akDoeResults],
+  AK: [akDoeResults, akCountyResults],
   AL: [alSosResults],
   AR: [arResults],
   AS: [asEoResults],
@@ -213,8 +220,10 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilSbeResults,
     ilRegionalEnrResults,
     ilElectionStatsResults,
+    ilLibertyTxtResults,
     ilCountyPdfResults,
     ilPlatinumResults,
+    ilKaneResults,
   ],
   IN: [inResults],
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
@@ -223,14 +232,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MA: [maSosResults],
   MD: MD_SOURCES,
   ME: [meSosResults],
-  MI: [miSosResults],
+  MI: [miSosResults, miCountyPdfResults, miMarquetteArchiveResults],
   MN: [mnSosResults],
   MO: [moSosResults, moCountyResults],
   MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
-  NE: [neSosResults],
+  NE: [neSosResults, neCanvassBookResults, neCountyResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
@@ -251,7 +260,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
-  WY: [wySosResults],
+  WY: [wySosResults, wyCountyResults],
 };
 
 function listed<T extends StateCode>(states: readonly T[], state: StateCode): state is T {
@@ -1199,7 +1208,8 @@ function rowsOfDate(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
-      officeSeats: office?.seats,
+      officeSeats:
+        input.facts.seatCountKnown.get(contest.officeSlug) === false ? null : office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
       certified,
@@ -1606,6 +1616,14 @@ async function runSource(
     for (const [day, files] of exportsByDate(existing)) {
       const saved = new Set(files.map((file) => file.url));
       if (source.expectedExportUrls(day).some((url) => !saved.has(url))) partial.add(day);
+    }
+  }
+  if (source.severalPerDate === true && source.expectedSitePrefixes !== undefined) {
+    for (const [day, files] of exportsByDate(existing)) {
+      const expected = await source.expectedSitePrefixes(day);
+      if (expected.some((prefix) => !files.some((file) => file.url.startsWith(prefix)))) {
+        partial.add(day);
+      }
     }
   }
   let failures = 0;

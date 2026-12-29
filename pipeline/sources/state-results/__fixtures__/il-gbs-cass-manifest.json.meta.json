@@ -1,0 +1,10 @@
+{
+  "url": "https://cass.results.gbsvote.com/results/cass/manifest.json",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "adbc759eefa5ff7a4ca6df553258c9680268c653db56fd44981bd09e919e9141",
+  "contentType": "application/json",
+  "originalSha256": "f86c1d42cee1ff434838ff296f53bc74e1dd4461d3ff4db64b651eb3deeaad5f",
+  "transformations": [
+    "redacted clerk phone and street address; kept 2026 elections and 2023-2026 legacy entries"
+  ]
+}

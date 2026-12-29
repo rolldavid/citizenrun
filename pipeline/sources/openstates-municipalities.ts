@@ -35,6 +35,10 @@ export type MunicipalityPerson = {
   readonly links: readonly string[];
   readonly sources: readonly string[];
   readonly otherNames: readonly string[];
+  /** Wikidata Q-id when declared by the person file's `ids` or `other_identifiers`. */
+  readonly wikidataQid?: string;
+  /** Bioguide id when declared by the person file's `other_identifiers`. */
+  readonly bioguideId?: string;
 };
 
 const DateValue = z
@@ -88,6 +92,23 @@ const MunicipalityFileSchema = z.object({
   sources: UrlList.optional(),
   other_names: z
     .array(z.object({ name: z.string().min(1).max(200) }))
+    .max(50)
+    .optional(),
+  ids: z
+    .object({
+      wikidata: z
+        .string()
+        .regex(/^Q\d+$/)
+        .optional(),
+    })
+    .optional(),
+  other_identifiers: z
+    .array(
+      z.object({
+        scheme: z.string().max(100),
+        identifier: z.string().max(100),
+      }),
+    )
     .max(50)
     .optional(),
 });
@@ -180,6 +201,21 @@ export function parseMunicipalityPerson(
     return null;
   }
   const file = parsed.data;
+  const rawWikidata =
+    file.ids?.wikidata ??
+    file.other_identifiers?.find((entry) => entry.scheme.trim().toLowerCase() === 'wikidata')
+      ?.identifier;
+  const wikidataQid =
+    rawWikidata !== undefined && /^Q\d+$/u.test(rawWikidata.trim())
+      ? rawWikidata.trim()
+      : undefined;
+  const rawBioguide = file.other_identifiers?.find(
+    (entry) => entry.scheme.trim().toLowerCase() === 'bioguide',
+  )?.identifier;
+  const bioguideId =
+    rawBioguide !== undefined && /^[A-Z]\d{6}$/u.test(rawBioguide.trim())
+      ? rawBioguide.trim()
+      : undefined;
   return {
     id: file.id,
     state: state.toUpperCase(),
@@ -204,6 +240,8 @@ export function parseMunicipalityPerson(
     otherNames: (file.other_names ?? [])
       .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
       .filter((entry) => entry !== ''),
+    ...(wikidataQid === undefined ? {} : { wikidataQid }),
+    ...(bioguideId === undefined ? {} : { bioguideId }),
   };
 }
 

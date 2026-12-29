@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.franklincountyia.gov/elected_officials/city/",
+  "fetchedAt": "2026-12-27T13:03:00.000Z",
+  "sha256": "de59b0ca8628393c0d247ff7b55ab2d83dee288e52c394d83d48fbfdbcb454ab",
+  "contentType": "text/html",
+  "originalSha256": "724d161ee721d6c6a5b8ade33a8e8d0fa249eb5cc0d0f7185536e90ade7065a5",
+  "transformations": [
+    "extracted Alexander and Coulter city sections from official Franklin County directory",
+    "removed .cityContact address/phone blocks and redacted all .offContact blocks"
+  ]
+}

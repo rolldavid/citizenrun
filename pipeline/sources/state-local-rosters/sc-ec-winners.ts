@@ -1,11 +1,13 @@
-// South Carolina State Election Commission elected county council and county row-office winners
-// from Candidate Tracking (`vrems.scvotes.sc.gov/Candidate/CandidateSearch/`).
+// South Carolina State Election Commission elected county council, county row-office, school
+// trustee, watershed conservation district, and special purpose district winners from Candidate
+// Tracking (`vrems.scvotes.sc.gov/Candidate/CandidateSearch/`).
 //
-// Reads the public HTML search table (`#gridCandidateSearch`) for the 2026, 2024, and 2022
-// statewide general elections — never the Export control (which carries filing contact data).
-// Keeps rows whose `Candidate Status` is `Elected` (including unopposed winners declared elected),
-// parses county council district numbers and 2026 county row offices with statutory term start
-// dates (S.C. Code §§ 4-9-610, 4-11-10, 12-45-20), and discards any row carrying contact data.
+// Reads the public HTML search table (`#gridCandidateSearch`) for the statewide general elections
+// (2026, 2024, 2022) and verified off-cycle local school and water district elections (2023–2026)
+// — never the Export control (which carries filing contact data). Keeps rows whose `Candidate
+// Status` is `Elected` (including unopposed winners declared elected), applies statutory term
+// start dates (S.C. Code §§ 4-9-610, 4-11-10, 12-45-20, 48-11-100, 59-19-315), and discards any
+// row carrying contact data.
 import { nameKey } from '@citizenrun/shared';
 import { SC_EC_HOST, SC_EC_SEARCH_URL, scSearchBody } from '../../collect/recipes/sc/sc-ec.ts';
 import {
@@ -15,12 +17,15 @@ import {
 } from '../../filings/adapters/sc-ec/adapter.ts';
 import { readInMemory } from '../../lib/fetch/recipes/json-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { SC_EC_LOCAL_WINNER_ELECTIONS, parseScSchoolOfficeLabel } from './sc-school-labels.ts';
+import { parseScSpdOffice, parseScWatershedOffice } from './sc-water-districts.ts';
 import {
   cleanRows,
   countsOf,
   directoryRow,
   failureOf,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -29,7 +34,7 @@ import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 export const SC_EC_WINNERS: DirectorySource = {
   key: 'sc-ec-winners',
   state: 'SC',
-  name: 'South Carolina State Election Commission Candidate Tracking (Elected County Council & Row Officers)',
+  name: 'South Carolina State Election Commission Candidate Tracking (Elected Local Officials)',
   publisher: 'South Carolina State Election Commission',
   url: SC_EC_LIST_URL,
   hosts: [SC_EC_HOST],
@@ -42,9 +47,9 @@ export const SC_EC_WINNERS: DirectorySource = {
       'Public Candidate Tracking search results table on vrems.scvotes.sc.gov; the Export control carrying contact data is never requested.',
     readOn: '2026-12-25',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'party', 'termStart'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'party', 'termStart', 'termEnd'],
   notes:
-    'Reads the Candidate Tracking HTML grid for statewide general elections (2026, 2024, 2022) and retains rows with status Elected (including unopposed winners) for county councils by district and county row officers elected in 2026.',
+    'Reads the Candidate Tracking HTML grid for statewide general elections (2026, 2024, 2022) and local school/water district elections (2023–2026), retaining rows with status Elected for county councils, county row officers, school board trustees, watershed conservation district directors, and elected special purpose district commissioners.',
 };
 
 export type ScEcWinnerElection = {
@@ -59,6 +64,12 @@ export const SC_EC_WINNER_ELECTIONS: readonly ScEcWinnerElection[] = [
   { id: '22596', year: 2026, date: '2026-11-03', label: '2026 Statewide General Election' },
   { id: '22114', year: 2024, date: '2024-11-05', label: '2024 Statewide General Election' },
   { id: '21643', year: 2022, date: '2022-11-08', label: '2022 Statewide General Election' },
+];
+
+/** All verified SC Candidate Tracking elections (statewide generals + off-cycle local school/water). */
+export const SC_EC_ALL_WINNER_ELECTIONS: readonly ScEcWinnerElection[] = [
+  ...SC_EC_WINNER_ELECTIONS,
+  ...SC_EC_LOCAL_WINNER_ELECTIONS,
 ];
 
 const TABLE_MAX_BYTES = 20_000_000;
@@ -293,8 +304,9 @@ export type ScEcElectionHtml = {
 
 /**
  * Parses one or more South Carolina Candidate Tracking HTML search responses and emits sitting or
- * incoming `DirectoryRow` records for Elected county council members (by district across 2022–2026,
- * newest winner per county and district) and county row officers elected in 2026.
+ * incoming `DirectoryRow` records for Elected county council members, 2026 county row officers,
+ * school board trustees (via `sc-school-labels.ts`), watershed conservation district directors
+ * (S.C. Code § 48-11-100), and elected special purpose district commissioners.
  */
 export function parseScEcWinners(
   answers: readonly ScEcElectionHtml[],
@@ -303,13 +315,42 @@ export function parseScEcWinners(
   readonly rows: DirectoryRow[];
   readonly droppedContact: number;
   readonly unread: number;
+  readonly heldOverflow: number;
 } | null {
   if (answers.length === 0) return null;
 
-  // Process newest election first so the newest winner per (county, seat) wins.
-  const ordered = [...answers].sort((a, b) => b.election.year - a.election.year);
-  const winnersBySeat = new Map<string, { readonly year: number; readonly row: DirectoryRow }>();
+  // Process newest election first so the newest winner per single-seat position wins.
+  const ordered = [...answers].sort((a, b) =>
+    a.election.date < b.election.date ? 1 : a.election.date > b.election.date ? -1 : 0,
+  );
+  const winnersBySeat = new Map<string, { readonly date: string; readonly row: DirectoryRow }>();
+  type MultiWinnerBucket = {
+    readonly cap: number | null;
+    readonly dates: Set<string>;
+    readonly byHolder: Map<string, { readonly date: string; readonly row: DirectoryRow }>;
+  };
+  const multiSeatBuckets = new Map<string, MultiWinnerBucket>();
   let unread = 0;
+
+  const addMultiWinner = (
+    bucketKey: string,
+    cap: number | null,
+    electionDate: string,
+    personKey: string,
+    row: DirectoryRow,
+  ): void => {
+    let bucket = multiSeatBuckets.get(bucketKey);
+    if (bucket === undefined) {
+      bucket = { cap, dates: new Set(), byHolder: new Map() };
+      multiSeatBuckets.set(bucketKey, bucket);
+    }
+    // Keep winners from the last two election dates for staggered at-large boards.
+    if (!bucket.dates.has(electionDate) && bucket.dates.size >= 2) return;
+    bucket.dates.add(electionDate);
+    if (!bucket.byHolder.has(personKey)) {
+      bucket.byHolder.set(personKey, { date: electionDate, row });
+    }
+  };
 
   for (const { election, html } of ordered) {
     let records: string[][];
@@ -329,79 +370,320 @@ export function parseScEcWinners(
       const partyRaw = words(cells[COL.party] ?? '');
 
       const parsedOffice = parseScWinnerOffice(officeRaw);
-      if (parsedOffice === null) continue;
+      if (parsedOffice !== null) {
+        // Row officers are emitted only for 2026 winners (older row-office terms are covered by the
+        // sitting county directory and many end on 2026-12-31).
+        if (parsedOffice.family === 'row_office' && election.year < 2026) {
+          continue;
+        }
+        // Council terms are at most 4 years: 2022 winners end by 2026-12-31 and must not carry into
+        // 2027 if no newer election record exists.
+        if (parsedOffice.family === 'council' && election.year <= 2022 && today >= '2027-01-01') {
+          continue;
+        }
 
-      // Row officers are emitted only for 2026 winners (older row-office terms are covered by the
-      // sitting county directory and many end on 2026-12-31).
-      if (parsedOffice.family === 'row_office' && election.year < 2026) {
+        const county = scCountyOf(countiesRaw);
+        if (county === null) {
+          unread += 1;
+          continue;
+        }
+
+        const holder = holderName(nameRaw);
+        if (!holder?.first || !holder.last) {
+          unread += 1;
+          continue;
+        }
+
+        const termStart = scStatutoryTermStart(parsedOffice, election.year);
+        const termEnd = scStatutoryTermEnd(parsedOffice, election.year);
+        const quoteParts = [
+          election.label,
+          officeRaw,
+          county,
+          holder.full,
+          partyRaw,
+          'Elected',
+        ].filter(Boolean);
+
+        const row = directoryRow({
+          directory: SC_EC_WINNERS.key,
+          unit: { state: 'SC', name: county, kind: 'county', county: null },
+          officeTitle: parsedOffice.officeTitle,
+          bodyName: parsedOffice.family === 'council' ? parsedOffice.bodyName : null,
+          seat: parsedOffice.family === 'council' ? parsedOffice.seat : null,
+          holder,
+          party: normalizeScWinnerParty(partyRaw),
+          termStart,
+          termEnd,
+          selection: 'elected',
+          sourceUrl: SC_EC_LIST_URL,
+          quote: quoteParts.join(' … '),
+          readOn: today,
+          asOf: election.date,
+        });
+
+        if (parsedOffice.family === 'council' && parsedOffice.seat === 'At Large') {
+          const pKey = nameKey(holder.first, holder.last);
+          if (pKey) {
+            addMultiWinner(
+              `council-at-large|${county.toLowerCase()}`,
+              null,
+              election.date,
+              pKey,
+              row,
+            );
+          }
+          continue;
+        }
+
+        const seatKey = `${county.toLowerCase()}|${parsedOffice.dedupKey}`;
+        const existing = winnersBySeat.get(seatKey);
+        if (existing !== undefined && existing.date >= election.date) {
+          continue;
+        }
+        winnersBySeat.set(seatKey, { date: election.date, row });
         continue;
       }
-      // Council terms are at most 4 years: 2022 winners end by 2026-12-31 and must not carry into
-      // 2027 if no newer election record exists.
-      if (parsedOffice.family === 'council' && election.year <= 2022 && today >= '2027-01-01') {
+
+      // School board trustees (S.C. Code § 59-19-315: term commences one week after certification;
+      // Candidate Tracking omits certification dates, so termStart stays null and regular 4-year
+      // terms carry month-precision termEnd so expired cycles such as 2023 drop after Nov 2027).
+      const parsedSchool = parseScSchoolOfficeLabel(officeRaw, countiesRaw);
+      if (parsedSchool !== null) {
+        // 4-year school trustee terms from 2022 expire after the November 2026 election.
+        if (election.year <= 2022 && today >= '2026-11-24') continue;
+        // Drop older unexpired-term rows from prior cycles when newer general cycles exist.
+        if (parsedSchool.isUnexpired && election.year <= 2024 && today >= '2026-11-24') continue;
+
+        const termEnd = parsedSchool.isUnexpired
+          ? null
+          : `${String(election.year + 4)}-${election.date.slice(5, 7)}`;
+        if (isTermEndBeyondReaderFloor(termEnd, today)) continue;
+
+        const holder = holderName(nameRaw);
+        if (!holder?.first || !holder.last) {
+          unread += 1;
+          continue;
+        }
+        const pKey = nameKey(holder.first, holder.last);
+        if (!pKey) {
+          unread += 1;
+          continue;
+        }
+
+        const quoteParts = [
+          election.label,
+          officeRaw,
+          parsedSchool.districtName,
+          parsedSchool.seat,
+          holder.full,
+          parsedSchool.partisan ? partyRaw : '',
+          'Elected',
+        ].filter(Boolean);
+
+        const row = directoryRow({
+          directory: SC_EC_WINNERS.key,
+          unit: {
+            state: 'SC',
+            name: parsedSchool.districtName,
+            kind: parsedSchool.unitKind,
+            county: parsedSchool.unitKind === 'county' ? null : parsedSchool.county,
+          },
+          officeTitle: parsedSchool.officeTitle,
+          bodyName: parsedSchool.bodyName,
+          seat: parsedSchool.seat,
+          holder,
+          party: parsedSchool.partisan ? normalizeScWinnerParty(partyRaw) : null,
+          termStart: null,
+          termEnd,
+          selection: 'elected',
+          sourceUrl: SC_EC_LIST_URL,
+          quote: quoteParts.join(' … '),
+          readOn: today,
+          asOf: election.date,
+        });
+
+        if (parsedSchool.isMultiMember) {
+          addMultiWinner(
+            `school|${parsedSchool.districtKey}|${parsedSchool.seat.toLowerCase()}`,
+            parsedSchool.seatCapacity,
+            election.date,
+            pKey,
+            row,
+          );
+        } else {
+          const seatKey = `school|${parsedSchool.districtKey}|${parsedSchool.seat.toLowerCase()}`;
+          const existing = winnersBySeat.get(seatKey);
+          if (existing === undefined || existing.date < election.date) {
+            winnersBySeat.set(seatKey, { date: election.date, row });
+          }
+        }
         continue;
       }
 
-      const county = scCountyOf(countiesRaw);
-      if (county === null) {
-        unread += 1;
+      // Watershed Conservation District directors (S.C. Code § 48-11-100: 5 directors, nonpartisan,
+      // 4-year staggered terms).
+      const parsedWatershed = parseScWatershedOffice(officeRaw, countiesRaw);
+      if (parsedWatershed !== null) {
+        if (election.year <= 2022 && today >= '2027-01-01') continue;
+        if (parsedWatershed.isUnexpired && election.year <= 2024 && today >= '2027-01-01') {
+          continue;
+        }
+        const holder = holderName(nameRaw);
+        if (!holder?.first || !holder.last) {
+          unread += 1;
+          continue;
+        }
+        const pKey = nameKey(holder.first, holder.last);
+        if (!pKey) {
+          unread += 1;
+          continue;
+        }
+        const row = directoryRow({
+          directory: SC_EC_WINNERS.key,
+          unit: {
+            state: 'SC',
+            name: parsedWatershed.unitName,
+            kind: 'special_district',
+            county: parsedWatershed.primaryCounty,
+          },
+          officeTitle: parsedWatershed.officeTitle,
+          bodyName: parsedWatershed.bodyName,
+          seat: parsedWatershed.seat,
+          holder,
+          party: null,
+          termStart: `${String(election.year + 1)}-01-01`,
+          termEnd: `${String(election.year + 4)}-12-31`,
+          selection: 'elected',
+          sourceUrl: SC_EC_LIST_URL,
+          quote: [election.label, officeRaw, parsedWatershed.unitName, holder.full, 'Elected'].join(
+            ' … ',
+          ),
+          readOn: today,
+          asOf: election.date,
+        });
+        addMultiWinner(
+          `watershed|${parsedWatershed.watershedKey}`,
+          parsedWatershed.boardSize,
+          election.date,
+          pKey,
+          row,
+        );
         continue;
       }
 
-      const holder = holderName(nameRaw);
-      if (!holder?.first || !holder.last) {
-        unread += 1;
-        continue;
+      // Elected Special Purpose District commissioners (fire, water, sewer, public service).
+      const parsedSpd = parseScSpdOffice(officeRaw, countiesRaw);
+      if (parsedSpd !== null) {
+        if (election.year <= 2022 && today >= '2027-01-01') continue;
+        // 2024 unexpired-term winners filled remainders ending in 2026 (e.g. Dunklin, Jonesville).
+        if (parsedSpd.isUnexpired && election.year <= 2024 && today >= '2026-11-03') continue;
+        const holder = holderName(nameRaw);
+        if (!holder?.first || !holder.last) {
+          unread += 1;
+          continue;
+        }
+        const pKey = nameKey(holder.first, holder.last);
+        if (!pKey) {
+          unread += 1;
+          continue;
+        }
+        const row = directoryRow({
+          directory: SC_EC_WINNERS.key,
+          unit: {
+            state: 'SC',
+            name: parsedSpd.unitName,
+            kind: 'special_district',
+            county: parsedSpd.primaryCounty,
+          },
+          officeTitle: parsedSpd.officeTitle,
+          bodyName: parsedSpd.bodyName,
+          seat: parsedSpd.seat,
+          holder,
+          party: null,
+          termStart: `${String(election.year + 1)}-01-01`,
+          termEnd: null,
+          selection: 'elected',
+          sourceUrl: SC_EC_LIST_URL,
+          quote: [
+            election.label,
+            officeRaw,
+            parsedSpd.unitName,
+            parsedSpd.seat,
+            holder.full,
+            'Elected',
+          ].join(' … '),
+          readOn: today,
+          asOf: election.date,
+        });
+        if (parsedSpd.isAtLarge) {
+          addMultiWinner(
+            `spd|${parsedSpd.spdKey}|at-large`,
+            parsedSpd.boardSize,
+            election.date,
+            pKey,
+            row,
+          );
+        } else {
+          const seatKey = `spd|${parsedSpd.spdKey}|${parsedSpd.seat.toLowerCase()}`;
+          const existing = winnersBySeat.get(seatKey);
+          if (existing === undefined || existing.date < election.date) {
+            winnersBySeat.set(seatKey, { date: election.date, row });
+          }
+        }
       }
-
-      const seatKey = `${county.toLowerCase()}|${parsedOffice.dedupKey}`;
-      const existing = winnersBySeat.get(seatKey);
-      if (existing !== undefined && existing.year >= election.year) {
-        continue;
-      }
-
-      const termStart = scStatutoryTermStart(parsedOffice, election.year);
-      const termEnd = scStatutoryTermEnd(parsedOffice, election.year);
-      const quoteParts = [
-        election.label,
-        officeRaw,
-        county,
-        holder.full,
-        partyRaw,
-        'Elected',
-      ].filter(Boolean);
-
-      const row = directoryRow({
-        directory: SC_EC_WINNERS.key,
-        unit: { state: 'SC', name: county, kind: 'county', county: null },
-        officeTitle: parsedOffice.officeTitle,
-        bodyName: parsedOffice.family === 'council' ? parsedOffice.bodyName : null,
-        seat: parsedOffice.family === 'council' ? parsedOffice.seat : null,
-        holder,
-        party: normalizeScWinnerParty(partyRaw),
-        termStart,
-        termEnd,
-        selection: 'elected',
-        sourceUrl: SC_EC_LIST_URL,
-        quote: quoteParts.join(' … '),
-        readOn: today,
-        asOf: election.date,
-      });
-
-      winnersBySeat.set(seatKey, { year: election.year, row });
     }
   }
 
-  const cleaned = cleanRows([...winnersBySeat.values()].map((entry) => entry.row));
+  const emitted: DirectoryRow[] = [...winnersBySeat.values()].map((entry) => entry.row);
+  let heldOverflow = 0;
+  for (const bucket of multiSeatBuckets.values()) {
+    const sorted = [...bucket.byHolder.values()].sort((a, b) =>
+      a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
+    );
+    if (bucket.cap === null || sorted.length <= bucket.cap) {
+      emitted.push(...sorted.map((entry) => entry.row));
+      continue;
+    }
+    // More winners than seats (e.g. a short-term election overlapping a prior cycle): keep only
+    // whole newer election dates that fit within capacity and hold older election dates back
+    // rather than arbitrarily cutting names in page order.
+    const byDate = new Map<string, DirectoryRow[]>();
+    for (const entry of sorted) {
+      const list = byDate.get(entry.date) ?? [];
+      list.push(entry.row);
+      byDate.set(entry.date, list);
+    }
+    let kept = 0;
+    let holdingOlder = false;
+    for (const dateRows of byDate.values()) {
+      if (!holdingOlder && kept + dateRows.length <= bucket.cap) {
+        emitted.push(...dateRows);
+        kept += dateRows.length;
+      } else {
+        holdingOlder = true;
+        heldOverflow += dateRows.length;
+      }
+    }
+  }
+
+  const cleaned = cleanRows(emitted);
   return {
     rows: cleaned.rows,
     droppedContact: cleaned.droppedContact,
     unread,
+    heldOverflow,
   };
 }
 
-/** Fetches the 2026, 2024, and 2022 SC Candidate Tracking tables in memory and emits Elected rows. */
-export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
+/**
+ * Fetches the statewide general (2026, 2024, 2022) and local school/water (2023–2026) SC
+ * Candidate Tracking tables in memory and emits Elected rows.
+ */
+export async function readScEcWinners(
+  ctx: RunContext,
+  elections: readonly ScEcWinnerElection[] = SC_EC_ALL_WINNER_ELECTIONS,
+): Promise<DirectoryRead> {
   const directory = SC_EC_WINNERS.key;
   const answers: ScEcElectionHtml[] = [];
   const refused: string[] = [];
@@ -411,7 +693,7 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
     readonly outcome: DirectoryRead;
   }[] = [];
 
-  for (const election of SC_EC_WINNER_ELECTIONS) {
+  for (const election of elections) {
     const answer = await readInMemory(
       ctx.fetcher,
       {
@@ -456,13 +738,16 @@ export async function readScEcWinners(ctx: RunContext): Promise<DirectoryRead> {
     };
   }
 
-  // Refuse to publish older election winners as current when a newer election table has already
-  // taken place (`date <= today`) and failed to load, so the last good rows stay in place.
+  // Refuse to publish older election winners as current when a newer statewide general or any
+  // past local election table (`date <= today`) failed to load, so last-good rows stay preserved.
+  const statewideIds = new Set(SC_EC_WINNER_ELECTIONS.map((e) => e.id));
   const newestYear = SC_EC_WINNER_ELECTIONS[0]?.year ?? 0;
   const missingNewer = failedOutcomes.find(
     ({ election }) =>
       election.date <= ctx.today &&
-      (election.year === newestYear || answers.some((a) => election.year > a.election.year)),
+      (statewideIds.has(election.id)
+        ? election.year === newestYear || answers.some((a) => election.year > a.election.year)
+        : true),
   );
   if (missingNewer !== undefined) {
     return missingNewer.outcome;

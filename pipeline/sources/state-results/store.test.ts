@@ -354,6 +354,74 @@ describe('readDateTallies', () => {
       ),
     ).toBe(true);
   });
+
+  it('drops a contest with a >300-char candidate name with hash warning and fails red when >2 in 100 contests are skipped', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', 'mt-results.csv', '2026-12-28', 'mt-body', 'MT');
+    const badCandidateName = `Candidate ${'X'.repeat(400)}`;
+    const badContest: ContestTally = {
+      ...tallyOf('Ballot Measure Corrupted Row'),
+      candidates: [{ name: badCandidateName, partyText: null, votes: 12, writeIn: false }],
+    };
+    const goodContests = Array.from({ length: 99 }, (_, i) => tallyOf(`District ${String(i + 1)}`));
+    const source: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'MT' }),
+      parse: () => Promise.resolve([...goodContests, badContest]),
+    };
+    const captured = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captured.log,
+    });
+    const exports = await listStoredExports(ctx, source);
+    const okResult = await readDateTallies(ctx, source, DATE, exports);
+    expect(okResult.failed).toEqual([]);
+    expect(okResult.read[0]?.tallies).toHaveLength(99);
+    // Never truncates the oversized candidate name; leaves the whole contest out.
+    expect(
+      okResult.read[0]?.tallies.some((t) => t.contestName === 'Ballot Measure Corrupted Row'),
+    ).toBe(false);
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.contest_skipped' &&
+          typeof line.parsed['item_hash'] === 'string' &&
+          /^[0-9a-f]{16}$/u.test(line.parsed['item_hash']),
+      ),
+    ).toBe(true);
+
+    // More than 2 skipped contests in 100 must turn the export red.
+    const bucketRed = createMemoryBucket();
+    await store(bucketRed, 'clarity-enr', 'mt-red.csv', '2026-12-28', 'mt-red', 'MT');
+    const threeBad: ContestTally[] = [1, 2, 3].map((n) => ({
+      ...tallyOf(`Bad ${String(n)}`),
+      countyVotes: [
+        {
+          county: 'Fixture',
+          candidates: [{ name: `Merged ${'Y'.repeat(350)}`, votes: 5 }],
+        },
+      ],
+    }));
+    const redSource: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'MT' }),
+      parse: () => Promise.resolve([...goodContests.slice(0, 97), ...threeBad]),
+    };
+    const redCtx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T12:00:00.000Z'),
+      bucket: bucketRed,
+      fetcher: NO_FETCHER,
+      log: captureLogger().log,
+    });
+    const redExports = await listStoredExports(redCtx, redSource);
+    const redResult = await readDateTallies(redCtx, redSource, DATE, redExports);
+    expect(redResult.failed).toHaveLength(1);
+    expect(redResult.failed[0]?.error).toBeInstanceOf(ResultsFormatError);
+  });
 });
 
 describe('statesCertified', () => {

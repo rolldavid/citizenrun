@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024MayGenPri.json",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "a98fe85d92b6977f7e4e710adb1de9504dbdea99593794dc7e0cea51517715c3",
+  "contentType": "application/json",
+  "originalSha256": "7a97d3c8987dfce62ed1e2b49b33af9723bd03254767b2e4a11f91708dc62ddc",
+  "transformations": [
+    "kept 12 representative Superior Court contests from GA May 2024 OpenElections export (misspellings, aliases, and 4 runoff races) with synthetic candidate names"
+  ]
+}

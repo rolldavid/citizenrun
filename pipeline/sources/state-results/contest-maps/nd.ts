@@ -251,14 +251,14 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'city-mayor',
-    test: /^(?:president(?:,? | of (?:the )?)?(?:board of )?city commissions?(?:ers)?|city commission president)$/u,
+    test: /^(?:mayor|commission president|president(?:,? | of (?:the )?)?(?:board of )?city commissions?(?:ers)?|city commission president)$/u,
     officeTypeId: 'mayor',
     title: null,
     place: 'city',
   },
   {
     id: 'city-council',
-    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:city )?(?:council ?members?|council|board of city commissioners|city commissioners?|city commission)|(?:city )?alderm[ae]n|city council alderm[ae]n)(?:(?:,? | - )?(?:at[- ]large|(?:ward|district) 0*\d{1,2}))?$/u,
+    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:city )?(?:council ?members?|council|board of city commissioners|city commissioners?|city commission)|commissioners?|(?:city )?alderm[ae]n|(?:city )?alderpersons?|city council alderm[ae]n)(?:(?:,? | - | )?(?:at[- ]large|(?:ward|district) 0*\d{1,2}))?$/u,
     officeTypeId: 'city-council',
     title: null,
     place: 'city',
@@ -307,7 +307,7 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'school-board',
-    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:public )?school (?:board|district board)(?: members?| directors?)?|school (?:board )?directors?|(?:rural|city|at[- ]large) school board(?: members?)?|board of education(?: members?)?)(?:(?:,? | - )?(?:at[- ]large|rural|city|area \d+|district \d+))?$/u,
+    test: /^(?!.*\b(?:measure|minutes|publication|publishing|levy|bond|tax|question|referendum)\b)(?:(?:member(?:,?\s*|\s*-\s*))?(?:(?:rural|city|at[- ]large)\s+)?(?:public )?school (?:board|district board)(?: members?| directors?)?|school (?:board )?directors?|board of education(?: members?)?)(?:(?:,? | - |-| )(?:(?:district )?at[- ]large|rural(?:[- ](?:at[- ]large|area|seat|position|west of [a-z0-9 ]+))?|city(?:[- ](?:at[- ]large|position))?|area #?\d+|areas \d+ & \d+|zone \d+(?: & \d+)? [a-z0-9 -]+|district \d+|representative from the [a-z0-9 -]+ area|[a-z0-9 -]+ (?:area|seat|position|city)))?$/u,
     officeTypeId: 'school-board',
     title: null,
     place: 'school_district',
@@ -367,6 +367,13 @@ function citySeatOf(officeText: string, jurisdictionText: string | null): string
 
 function plain(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
+}
+
+function foldPunct(text: string): string {
+  return plain(text)
+    .replace(/[^a-z0-9 ]+/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
 }
 
 /** The key of the one jurisdiction of `kind` named `name`; null when none or several. */
@@ -464,17 +471,43 @@ function placeOn(
           );
     }
     case 'city': {
-      const area =
+      const base =
         row.jurisdiction_text === null
           ? null
           : row.jurisdiction_text
               .trim()
               .replace(/^city of\s+/iu, '')
               .replace(/(?:\s*-\s*|\s+)(?:ward|district)\s+0*\d{1,2}$/iu, '')
-              .replace(/\s+city$/iu, '')
               .trim();
-      const city =
-        area === null || area === '' ? null : jurisdictionKey(parse, 'city', `${area} city`);
+      if (base === null || base === '') return null;
+      // Try `${base} city` before stripping trailing `City`, so cities whose proper name ends in
+      // "City" (Valley City, Watford City, Tower City, Grace City, Pick City, Willow City) match
+      // their Census name (`<Name> City city`) cleanly.
+      let city = jurisdictionKey(parse, 'city', `${base} city`);
+      if (city === null) {
+        const stripped = base.replace(/\s+city$/iu, '').trim();
+        if (stripped !== '' && stripped !== base) {
+          city = jurisdictionKey(parse, 'city', `${stripped} city`);
+        }
+      }
+      if (city === null) {
+        const cityStem = (value: string): string =>
+          foldPunct(
+            plain(value)
+              .replace(/\s+city$/u, '')
+              .replace(/\s*\([^)]*\)\s*/gu, ' ')
+              .trim()
+              .replace(/\s+city$/u, '')
+              .trim(),
+          );
+        const wanted = cityStem(base);
+        if (wanted !== '') {
+          const found = parse.jurisdictions.filter(
+            (j) => j.kind === 'city' && cityStem(j.name) === wanted,
+          );
+          city = found.length === 1 ? (found[0]?.key ?? null) : null;
+        }
+      }
       if (city === null) return null;
       const inCity = ofType.filter((office) => office.jurisdictionKey === city);
       const seat = citySeatOf(row.office_text, row.jurisdiction_text);
@@ -508,16 +541,31 @@ function placeOn(
       if (row.jurisdiction_text === null) return null;
       const strip = (value: string): string =>
         plain(value)
+          .replace(/\//gu, '-')
+          .replace(/\s+#\d+(?=\s+(?:public\s+)?school)/u, '')
           .replace(
-            /\s+(?:public school district|school district|public schools?|schools?|psd|district)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
+            /\s+(?:public\s+school\s+dist(?:rict)?\.?|school\s+dist(?:rict)?\.?|public\s+schools?|schools?|psd|sd|district)(?:\s*(?:no\.?\s*)?#?\d+)?$/u,
             '',
           )
+          .replace(/(?<=[a-z]{3})sd\s*#?\d+$/u, '')
           .trim();
       const wanted = strip(row.jurisdiction_text);
       if (wanted === '') return null;
-      const found = parse.jurisdictions.filter(
-        (j) => j.kind === 'school_district' && strip(j.name) === wanted,
-      );
+      const schools = parse.jurisdictions.filter((j) => j.kind === 'school_district');
+      let found = schools.filter((j) => strip(j.name) === wanted);
+      if (found.length === 0) {
+        const foldSchool = (value: string): string =>
+          foldPunct(
+            strip(value)
+              .replace(/-/gu, ' ')
+              .replace(/\s+county$/u, '')
+              .trim(),
+          ).replace(/\s+/gu, '');
+        const wantedFold = foldSchool(row.jurisdiction_text);
+        if (wantedFold !== '') {
+          found = schools.filter((j) => foldSchool(j.name) === wantedFold);
+        }
+      }
       const key = found.length === 1 ? (found[0]?.key ?? null) : null;
       return key === null
         ? null
@@ -549,6 +597,18 @@ function placeOn(
         const wantedStem = stripCounty(wanted);
         if (wantedStem !== '') {
           found = candidates.filter((j) => stripCounty(strip(j.name)) === wantedStem);
+        }
+      }
+      if (found.length === 0 && rule.id === 'park-commissioner') {
+        const parkStem = (value: string): string =>
+          foldPunct(
+            strip(value)
+              .replace(/\s+city$/u, '')
+              .trim(),
+          );
+        const wantedStem = parkStem(row.jurisdiction_text);
+        if (wantedStem !== '') {
+          found = candidates.filter((j) => parkStem(j.name) === wantedStem);
         }
       }
       const key = found.length === 1 ? (found[0]?.key ?? null) : null;

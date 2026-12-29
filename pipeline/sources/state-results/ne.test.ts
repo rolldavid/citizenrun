@@ -180,7 +180,7 @@ describe('ne-sos-results source', () => {
 
   it('resolves through the inventory and carries the certified label of its data/sources.yaml entry', async () => {
     expect(SOURCE_IDS).toEqual([SOURCE.id]);
-    expect(SOURCE).toMatchObject({ state: 'NE', resolver: 'inventory', parserVersion: 2 });
+    expect(SOURCE).toMatchObject({ state: 'NE', resolver: 'inventory', parserVersion: 3 });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'NE', results_host: true });
     expect(entry?.certified_label).toBe('Official Results');

@@ -53,6 +53,32 @@ describe('reminderUnsettled', () => {
     expect(currentDeadline(now, STORED, null, TODAY)?.closesOn).toBe('2027-03-01');
   });
 
+  it('is so though a track of a few is sure of the day', () => {
+    for (const side of ['write_in', 'incumbent']) {
+      const now = election([disputed('party_primary'), track(side, '2027-03-01')], {
+        filingDeadline: null,
+        unsettled: DAYS,
+      });
+      for (const run of [{ ballotLine: null }, { ballotLine: 'party:democratic' }, null]) {
+        expect(reminderUnsettled(now, '2027-03-01', run, TODAY)).toBe(true);
+        expect(currentDeadline(now, STORED, run, TODAY)).toBeNull();
+        // A day that moved is not made up from another track's either.
+        const moved = { closesOn: '2027-02-20', closesTime: null };
+        expect(currentDeadline(now, moved, run, TODAY)).toBeNull();
+      }
+    }
+  });
+
+  it('goes by the write-in track where it is the only one', () => {
+    const line = { ballotLine: null };
+    const sure = election([track('write_in', '2027-03-01'), disputed('incumbent')]);
+    for (const run of [line, null]) {
+      expect(currentDeadline(sure, STORED, run, TODAY)?.closesOn).toBe('2027-03-01');
+    }
+    const unsure = election([disputed('write_in'), track('incumbent', '2027-03-01')]);
+    expect(reminderUnsettled(unsure, '2027-03-01', line, TODAY)).toBe(true);
+  });
+
   it('ends with the last of the days, and with the election', () => {
     const now = election([disputed('independent')]);
     const at = (today: string, of = now) => reminderUnsettled(of, '2027-03-01', own, today);

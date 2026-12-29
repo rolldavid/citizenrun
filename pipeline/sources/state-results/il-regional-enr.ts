@@ -15,7 +15,11 @@ import { looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { parseCountyCanvassPdf } from './county-canvass-pdf.ts';
+import {
+  evaluateCanvassCertification,
+  extractCanvassPdfLines,
+  parseCountyCanvassPdf,
+} from './county-canvass-pdf.ts';
 import {
   IL_ADDITIONAL_COUNTIES,
   IL_COUNTY_CANVASS_DAYS,
@@ -144,7 +148,15 @@ const NON_CANDIDATE_ROW =
 const QUESTION_CHOICE_RE =
   /^(?:yes|no|for|against|retain|do\s+not\s+retain|not\s+retain|approve|reject|in\s+favor|opposed)$/iu;
 const QUESTION_TITLE_RE =
-  /\b(?:referendum|proposition|advisory\s+question|public\s+question|constitutional\s+amendment|ballot\s+(?:measure|question)|shall\s+the|judicial\s+retention)\b/iu;
+  /\b(?:referendum|proposition|advisory\s+question|public\s+question|constitutional\s+amendment|ballot\s+(?:measure|question)|shall\s+the|judicial\s+retention|sales\s+tax\s+question)\b/iu;
+
+function cleanJurisdictionPrefix(raw: string | null): string | null {
+  if (raw === null) return null;
+  const cleaned = cleanCell(raw)
+    .replace(/^Illinois\s*[-–—]\s*/iu, '')
+    .trim();
+  return cleaned === '' ? null : cleaned;
+}
 
 /**
  * Strictly returns true only when an IL regional ENR status flag explicitly states official or
@@ -381,6 +393,7 @@ function parseContestListJson(
 
     for (const choice of choices) {
       if (!isObj(choice)) continue;
+      if (pickBool(choice, ['isNoCandidate', 'noCandidate']) === true) continue;
       const choiceRaw = pickString(choice, [
         'name',
         'candidateName',
@@ -407,6 +420,21 @@ function parseContestListJson(
         namedWriteIn,
         partyText: candParty,
         votes,
+        place,
+        magnitude,
+      });
+    }
+
+    const unassignedWriteIns = pickNonNegInt(source, item, [
+      'unassignedWriteIns',
+      'unassignedWriteInVotes',
+    ]);
+    if (unassignedWriteIns !== null && unassignedWriteIns > 0) {
+      acc.add({
+        choice: 'Write-In',
+        namedWriteIn: null,
+        partyText: null,
+        votes: unassignedWriteIns,
         place,
         magnitude,
       });
@@ -928,9 +956,24 @@ function resolveSafeHttpsUrl(href: string, baseUrl: string): string | null {
   }
 }
 
+function gbsResultsRootFromBaseUrl(baseUrl: string): string {
+  try {
+    const parsed = new URL(baseUrl);
+    const idx = parsed.pathname.toLowerCase().indexOf('/results/');
+    if (idx >= 0) {
+      return `${parsed.origin}${parsed.pathname.slice(0, idx + '/results/'.length)}`;
+    }
+    return `${parsed.origin}/results/`;
+  } catch {
+    return 'https://results.gbsvote.com/results/';
+  }
+}
+
 /**
- * Parses a GBS Vote `manifest.json` (root or county-scoped `https://<slug>.results.gbsvote.com/results/<slug>/manifest.json`)
- * and filters to explicitly official/certified elections by default (`officialOnly: true`).
+ * Parses a GBS Vote `manifest.json` (root or county-scoped
+ * `https://<slug>.results.gbsvote.com/results/<slug>/manifest.json`), reading both modern
+ * `elections` entries (`<slug>/current/results.json`) and archived `legacy` HTML entries
+ * (`originalKey`), and filtering to explicitly official/final elections by default.
  */
 export function parseGbsManifest(
   raw: Uint8Array | string,
@@ -939,28 +982,76 @@ export function parseGbsManifest(
   const source = 'il-gbs-manifest';
   const officialOnly = opts.officialOnly ?? true;
   const baseUrl = opts.baseUrl ?? GBS_MANIFEST_URL;
+  const resultsRoot = gbsResultsRootFromBaseUrl(baseUrl);
   const payload = parseJsonPayload(source, raw);
 
-  type RawEntry = { readonly item: JsonObj; readonly parentJurisdiction: string | null };
+  type RawEntry = {
+    readonly item: JsonObj;
+    readonly parentJurisdiction: string | null;
+    readonly tenantSlug: string | null;
+    readonly isLegacy: boolean;
+  };
   const entries: RawEntry[] = [];
 
   if (Array.isArray(payload)) {
     for (const el of payload) {
-      if (isObj(el)) entries.push({ item: el, parentJurisdiction: null });
+      if (isObj(el)) {
+        entries.push({ item: el, parentJurisdiction: null, tenantSlug: null, isLegacy: false });
+      }
     }
   } else if (isObj(payload)) {
+    const tenantObj = isObj(payload['tenant']) ? payload['tenant'] : null;
+    const tenantName = tenantObj !== null ? pickString(tenantObj, ['name', 'county']) : null;
+    const tenantSlug = tenantObj !== null ? pickString(tenantObj, ['slug']) : null;
+
     const topElections = asArray(
       payload['elections'] ?? payload['Elections'] ?? payload['items'] ?? payload['results'],
     );
     for (const el of topElections) {
-      if (isObj(el)) entries.push({ item: el, parentJurisdiction: null });
+      if (isObj(el)) {
+        entries.push({
+          item: el,
+          parentJurisdiction: tenantName,
+          tenantSlug,
+          isLegacy: false,
+        });
+      }
+    }
+    const legacyEntries = asArray(payload['legacy'] ?? payload['Legacy']);
+    for (const el of legacyEntries) {
+      if (isObj(el)) {
+        entries.push({
+          item: el,
+          parentJurisdiction: tenantName,
+          tenantSlug,
+          isLegacy: true,
+        });
+      }
     }
     const groups = asArray(payload['jurisdictions'] ?? payload['counties'] ?? payload['clients']);
     for (const grp of groups) {
       if (!isObj(grp)) continue;
       const grpJurisdiction = pickString(grp, ['jurisdiction', 'county', 'countyName', 'name']);
+      const grpSlug = pickString(grp, ['slug']);
       for (const el of asArray(grp['elections'] ?? grp['items'])) {
-        if (isObj(el)) entries.push({ item: el, parentJurisdiction: grpJurisdiction });
+        if (isObj(el)) {
+          entries.push({
+            item: el,
+            parentJurisdiction: grpJurisdiction,
+            tenantSlug: grpSlug,
+            isLegacy: false,
+          });
+        }
+      }
+      for (const el of asArray(grp['legacy'] ?? grp['Legacy'])) {
+        if (isObj(el)) {
+          entries.push({
+            item: el,
+            parentJurisdiction: grpJurisdiction,
+            tenantSlug: grpSlug,
+            isLegacy: true,
+          });
+        }
       }
     }
   } else {
@@ -968,13 +1059,36 @@ export function parseGbsManifest(
   }
 
   const out: GbsManifestElection[] = [];
-  for (const { item, parentJurisdiction } of entries) {
-    const electionId = pickString(item, ['id', 'electionId', 'slug', 'code']);
+  for (const { item, parentJurisdiction, tenantSlug, isLegacy } of entries) {
+    const originalKey = pickString(item, ['originalKey']);
+    const slug = pickString(item, ['slug']);
+    const electionId =
+      pickString(item, ['id', 'electionId', 'slug', 'code']) ??
+      originalKey ??
+      pickString(item, ['sourceUrl']);
     const name = pickString(item, ['name', 'electionName', 'title']);
-    const rawUrl = pickString(item, ['resultsUrl', 'summaryUrl', 'dataUrl', 'url', 'path', 'file']);
-    if (electionId === null || name === null || rawUrl === null) continue;
+    if (electionId === null || name === null) continue;
 
-    const resultsUrl = resolveSafeHttpsUrl(rawUrl, baseUrl);
+    let resultsUrl: string | null = null;
+    const explicitUrl = pickString(item, [
+      'resultsUrl',
+      'summaryUrl',
+      'dataUrl',
+      'url',
+      'path',
+      'file',
+    ]);
+    if (explicitUrl !== null) {
+      resultsUrl = resolveSafeHttpsUrl(explicitUrl, baseUrl);
+    } else if (originalKey !== null) {
+      resultsUrl = resolveSafeHttpsUrl(originalKey.replace(/^\/+/u, ''), resultsRoot);
+    } else if (!isLegacy && slug !== null) {
+      const rel =
+        tenantSlug !== null
+          ? `${tenantSlug}/${slug}/current/results.json`
+          : `${slug}/current/results.json`;
+      resultsUrl = resolveSafeHttpsUrl(rel, tenantSlug !== null ? resultsRoot : baseUrl);
+    }
     if (resultsUrl === null) continue;
 
     const date =
@@ -988,18 +1102,24 @@ export function parseGbsManifest(
       continue;
     }
 
-    const jurisdiction =
-      pickString(item, ['jurisdiction', 'county', 'countyName']) ?? parentJurisdiction;
+    const jurisdiction = cleanJurisdictionPrefix(
+      pickString(item, ['jurisdiction', 'county', 'countyName']) ?? parentJurisdiction,
+    );
     const status = pickString(item, ['status', 'resultsStatus', 'certificationStatus']);
     const flagOfficial = pickBool(item, ['isOfficial', 'official', 'certified', 'isCertified']);
+    const unofficialPattern =
+      /\b(?:unofficial|preliminary|partial|incomplete|test|sample|draft)\b/iu;
     const statusIsUnofficial =
-      status !== null &&
-      /\b(?:unofficial|preliminary|partial|incomplete|test|sample|draft)\b/iu.test(status);
+      (status !== null && unofficialPattern.test(status)) || unofficialPattern.test(name);
+    const titleIsOfficialOrFinal =
+      /\b(?:official(?:\s+results?)?|certified|final\s+results?)\b/iu.test(name);
 
-    // Explicit unofficial status always overrides any truthy flag.
+    // Explicit unofficial status or title always overrides any truthy flag.
     const isOfficial =
       !statusIsUnofficial &&
-      (flagOfficial === true || (status !== null && isIlEnrOfficialStatus(status)));
+      (flagOfficial === true ||
+        (status !== null && isIlEnrOfficialStatus(status)) ||
+        (status === null && titleIsOfficialOrFinal));
 
     if (officialOnly && !isOfficial) continue;
 
@@ -1017,17 +1137,378 @@ export function parseGbsManifest(
   return out;
 }
 
+const GBS_VOTE_FOR_PAREN_NUM = /\bVote\s+for\s*\(\s*(\d{1,3})\s*\)/iu;
+
 /**
- * Parses a GBS Vote (`results.gbsvote.com`) election results JSON payload into `ContestTally`
- * rows. Rejects unofficial payloads by default (`requireOfficial: true`).
+ * Parses a legacy GBS Vote HTML summary report (both the GBS ASP `.race-results` layout and the
+ * GEMS Election Results HTML table layout) into `ContestTally` rows, rejecting unofficial or
+ * pre-election zero-ballot reports when `requireOfficial` is enabled.
  */
-export function parseGbsResults(
+export function parseGbsHtml(
   raw: Uint8Array | string,
   opts: IlRegionalEnrParseOptions = {},
 ): IlRegionalEnrResult {
   const source = 'il-gbs';
   const requireOfficial = opts.requireOfficial ?? true;
-  const payload = parseJsonPayload(source, raw);
+  const html = typeof raw === 'string' ? stripBom(raw) : decodeText(raw);
+  const $ = load(html);
+
+  const raceResultBlocks = $('.race-results');
+  if (raceResultBlocks.length > 0) {
+    const h1Title = cleanCell($('h1.par_title, h1').first().text()) || null;
+    const h2Jurisdiction = cleanCell($('h2.par_title').first().text()) || null;
+    const electionName = h1Title;
+    const electionDate =
+      extractIlElectionDate(h1Title) ?? extractIlElectionDate($('title').text()) ?? null;
+    assertIlElectionDateMatch(source, electionDate, opts.expectedElectionDate);
+
+    const jurisdiction = cleanJurisdictionPrefix(h2Jurisdiction) ?? opts.jurisdiction ?? null;
+    const statusText = h1Title;
+    const isOfficial = statusText !== null && isIlEnrOfficialStatus(statusText);
+
+    if (requireOfficial && !isOfficial) {
+      throw new ResultsFormatError(
+        source,
+        `GBS HTML rejected: status (${statusText ?? 'missing'}) is not official/certified`,
+      );
+    }
+
+    const tallies: ContestTally[] = [];
+    raceResultBlocks.each((_, block) => {
+      const $block = $(block);
+      const rawTitle = cleanCell($block.find('.race-title h2, h2').first().text());
+      if (rawTitle === '' || QUESTION_TITLE_RE.test(rawTitle) || looksPersonal(rawTitle)) return;
+
+      const titleMeta = cleanCell($block.find('.race-title').text());
+      const vfNum = GBS_VOTE_FOR_PAREN_NUM.exec(titleMeta)?.[1];
+      const parsedVf = vfNum !== undefined ? Number(vfNum) : null;
+      const explicitMag = parsedVf !== null && parsedVf > 0 ? parsedVf : null;
+
+      const pctMatch = /(\d+)\s+of\s+(\d+)\s+precincts\s+reporting/iu.exec(titleMeta);
+      const incompletePrecincts =
+        pctMatch !== null && Number(pctMatch[2]) > 0 && Number(pctMatch[1]) < Number(pctMatch[2]);
+
+      const { contestName, magnitude, partyText } = cleanContestHeading(
+        source,
+        rawTitle,
+        explicitMag,
+        null,
+      );
+      if (contestName === '' || QUESTION_TITLE_RE.test(contestName)) return;
+
+      const acc = new ContestAccumulator(contestName, {
+        districtText: null,
+        partyText,
+        electionLabel: electionName,
+      });
+
+      const rawChoices: string[] = [];
+      $block.find('table.itemResults tr, .race-stats table tr').each((__, tr) => {
+        const cells = $(tr)
+          .find('td')
+          .toArray()
+          .map((td) => cleanCell($(td).text()));
+        if (cells.length < 2) return;
+        const choiceRaw = cells[0] ?? '';
+        if (choiceRaw === '' || NON_CANDIDATE_ROW.test(choiceRaw)) return;
+
+        let votes: number | null = null;
+        for (let i = 1; i < cells.length; i += 1) {
+          const cell = cells[i] ?? '';
+          if (cell === '' || cell.includes('%')) continue;
+          const parsed = parseVoteCell(source, cell);
+          if (parsed !== null) {
+            votes = parsed;
+            break;
+          }
+        }
+        if (votes === null) return;
+
+        const isAggregateWi = AGGREGATE_WRITE_IN.test(choiceRaw);
+        const wiMatch = NAMED_WRITE_IN.exec(choiceRaw);
+        const namedWriteIn =
+          wiMatch?.[1] !== undefined ? cleanCell(wiMatch[1]).replace(/\s+/gu, ' ') : null;
+        let choiceName = cleanCell(choiceRaw).replace(/\s+/gu, ' ');
+        let candParty: string | null = null;
+        if (!isAggregateWi && namedWriteIn === null) {
+          const parenMatch = /^(.+?)\s*\(([^()]+)\)\s*$/u.exec(choiceName);
+          if (parenMatch?.[1] !== undefined && parenMatch[2] !== undefined) {
+            const stripped = cleanCell(parenMatch[1]).replace(/\s+/gu, ' ');
+            const bracket = cleanCell(parenMatch[2]).replace(/\s+/gu, ' ');
+            if (stripped !== '') {
+              choiceName = stripped;
+              if (bracket !== '' && !/\bcounty\b/iu.test(bracket)) {
+                candParty = bracket;
+              }
+            }
+          }
+        }
+        if (!isAggregateWi && looksPersonal(namedWriteIn ?? choiceName)) return;
+        rawChoices.push(choiceName);
+
+        acc.add({
+          choice: isAggregateWi ? 'Write-In' : choiceName,
+          namedWriteIn,
+          partyText: candParty,
+          votes,
+          place: jurisdiction,
+          magnitude,
+        });
+      });
+
+      if (rawChoices.length > 0 && rawChoices.every((c) => QUESTION_CHOICE_RE.test(c))) return;
+      if (acc.candidates.size === 0 && acc.writeInTotal === 0) return;
+
+      const tally = acc.tally(source, jurisdiction);
+      tallies.push(incompletePrecincts ? { ...tally, holdWinner: true } : tally);
+    });
+
+    if (tallies.length === 0) {
+      throw new ResultsFormatError(source, 'GBS HTML contains no parseable candidate contests');
+    }
+
+    return {
+      platform: 'gbs',
+      electionName,
+      electionDate,
+      jurisdiction,
+      statusText,
+      isOfficial,
+      tallies: sortTallies(tallies),
+    };
+  }
+
+  // GEMS ELECTION RESULTS HTML format (e.g. Cass County 2023 report 5957 vs zero report 5910)
+  const titleText = cleanCell($('title').text());
+  const headerH3 = cleanCell($('h3').first().text());
+  const bodyText = cleanCell($('body').text());
+  if (
+    /gems\s+election\s+results/iu.test(titleText) ||
+    /election\s+summary\s+report/iu.test(headerH3)
+  ) {
+    const h3Html = $('h3').first().html() ?? '';
+    const h3Lines = h3Html
+      .split(/<br\s*\/?>/iu)
+      .map((part) => cleanCell(load(`<span>${part}</span>`).text()))
+      .filter((part) => part !== '');
+    const h3Joined = h3Lines.join(' ');
+    const electionDate = extractIlElectionDate(h3Joined) ?? extractIlElectionDate(bodyText);
+    assertIlElectionDateMatch(source, electionDate, opts.expectedElectionDate);
+
+    const countyLine = h3Lines.find((line) => /\bCounty\b/iu.test(line)) ?? null;
+    const jurisdiction =
+      opts.jurisdiction ??
+      (countyLine !== null ? cleanCell(countyLine.replace(/,\s*IL\b/iu, '')) : null);
+    const electionName =
+      h3Lines.find((line) => /\bElection\b/iu.test(line) && !/Summary\s+Report/iu.test(line)) ??
+      (h3Joined || null);
+
+    // Extract report print date (top-right cell, e.g. "04/18/23" vs pre-election "03/22/23")
+    const firstTableText = cleanCell($('table').first().text());
+    const stampToken = /\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/u.exec(firstTableText)?.[1] ?? null;
+    const stampDate = extractIlElectionDate(stampToken);
+
+    const cardsCastMatch = /Cards\s+Cast\s+([\d,]+)/iu.exec(bodyText);
+    const cardsCast =
+      cardsCastMatch?.[1] !== undefined ? Number(cardsCastMatch[1].replaceAll(',', '')) : null;
+    const pctReportMatch = /Num\.\s*Reporting\s+(\d+)\s+(\d+(?:\.\d+)?)%/iu.exec(bodyText);
+    const reportingPct = pctReportMatch?.[2] !== undefined ? Number(pctReportMatch[2]) : null;
+
+    const statusLine = h3Lines.at(-1) ?? h3Joined;
+    const hasUnofficial = /\b(?:unofficial|preliminary|test|sample|draft)\b/iu.test(
+      `${h3Joined} ${titleText}`,
+    );
+    const hasExplicitOfficial = /\b(?:official|certified|canvass(?:ed)?)\b/iu.test(h3Joined);
+    const hasFinalResults = /\bfinal\s+results?\b/iu.test(h3Joined);
+    const isPreElectionOrZero =
+      cardsCast === 0 ||
+      reportingPct === 0 ||
+      (stampDate !== null && electionDate !== null && stampDate < electionDate);
+
+    const isOfficial =
+      !hasUnofficial &&
+      !isPreElectionOrZero &&
+      (hasExplicitOfficial ||
+        (hasFinalResults &&
+          (cardsCast === null || cardsCast > 0) &&
+          (reportingPct === null || reportingPct >= 100) &&
+          (stampDate === null || electionDate === null || stampDate > electionDate)));
+
+    if (requireOfficial && !isOfficial) {
+      throw new ResultsFormatError(
+        source,
+        `GEMS GBS HTML rejected: ${isPreElectionOrZero ? 'pre-election or zero-ballot report' : `status (${statusLine}) is not official`}`,
+      );
+    }
+
+    const tallies: ContestTally[] = [];
+    $('table').each((_, table) => {
+      const $table = $(table);
+      // Only process innermost contest tables that have a <th> heading and an <hr> separator
+      if ($table.find('table').length > 0) return;
+      const heading = cleanCell($table.find('th').first().text());
+      if (heading === '' || $table.find('hr').length === 0) return;
+      if (QUESTION_TITLE_RE.test(heading) || looksPersonal(heading)) return;
+
+      let voteFor: number | null = null;
+      let pastHr = false;
+      const rows = $table.find('tr').toArray();
+      const rawChoices: string[] = [];
+      const {
+        contestName,
+        magnitude: headingMag,
+        partyText,
+      } = cleanContestHeading(source, heading, null, null);
+
+      const pendingCandidates: {
+        readonly choice: string;
+        readonly namedWriteIn: string | null;
+        readonly partyText: string | null;
+        readonly votes: number;
+      }[] = [];
+
+      for (const tr of rows) {
+        const $tr = $(tr);
+        if ($tr.find('hr').length > 0) {
+          pastHr = true;
+          continue;
+        }
+        const cells = $tr
+          .find('td')
+          .toArray()
+          .map((td) => cleanCell($(td).text()));
+        if (cells.length === 0) continue;
+
+        if (!pastHr) {
+          if (/^Vote\s+For$/iu.test(cells[0] ?? '')) {
+            for (let i = 1; i < cells.length; i += 1) {
+              const parsed = parseVoteCell(source, cells[i] ?? '');
+              if (parsed !== null && parsed > 0) {
+                voteFor = parsed;
+                break;
+              }
+            }
+          }
+          continue;
+        }
+
+        const choiceRaw = cells[0] ?? '';
+        if (choiceRaw === '' || NON_CANDIDATE_ROW.test(choiceRaw)) continue;
+        let votes: number | null = null;
+        let candParty: string | null = null;
+        if (cells.length >= 3) {
+          const second = cells[1] ?? '';
+          const third = cells[2] ?? '';
+          const parsedThird = parseVoteCell(source, third);
+          if (parsedThird !== null) {
+            votes = parsedThird;
+            if (second !== '' && !second.includes('%') && parseVoteCell(source, second) === null) {
+              candParty = second;
+            }
+          }
+        }
+        if (votes === null) {
+          for (let i = 1; i < cells.length; i += 1) {
+            const c = cells[i] ?? '';
+            if (c === '' || c.includes('%')) continue;
+            const parsed = parseVoteCell(source, c);
+            if (parsed !== null) {
+              votes = parsed;
+              break;
+            }
+          }
+        }
+        if (votes === null) continue;
+
+        const isAggregateWi = AGGREGATE_WRITE_IN.test(choiceRaw);
+        const wiMatch = NAMED_WRITE_IN.exec(choiceRaw);
+        const namedWriteIn = wiMatch?.[1] !== undefined ? cleanCell(wiMatch[1]) : null;
+        if (!isAggregateWi && looksPersonal(namedWriteIn ?? choiceRaw)) continue;
+        rawChoices.push(choiceRaw);
+        pendingCandidates.push({
+          choice: isAggregateWi ? 'Write-In' : choiceRaw,
+          namedWriteIn,
+          partyText: candParty,
+          votes,
+        });
+      }
+
+      if (rawChoices.length > 0 && rawChoices.every((c) => QUESTION_CHOICE_RE.test(c))) return;
+      if (pendingCandidates.length === 0) return;
+
+      const magnitude = voteFor ?? headingMag;
+      const acc = new ContestAccumulator(contestName, {
+        districtText: null,
+        partyText,
+        electionLabel: electionName,
+      });
+      for (const c of pendingCandidates) {
+        acc.add({
+          choice: c.choice,
+          namedWriteIn: c.namedWriteIn,
+          partyText: c.partyText,
+          votes: c.votes,
+          place: jurisdiction,
+          magnitude,
+        });
+      }
+      if (acc.candidates.size > 0 || acc.writeInTotal > 0) {
+        tallies.push(acc.tally(source, jurisdiction));
+      }
+    });
+
+    if (tallies.length === 0) {
+      throw new ResultsFormatError(
+        source,
+        'GEMS GBS HTML contains no parseable candidate contests',
+      );
+    }
+
+    return {
+      platform: 'gbs',
+      electionName,
+      electionDate,
+      jurisdiction,
+      statusText: statusLine || null,
+      isOfficial,
+      tallies: sortTallies(tallies),
+    };
+  }
+
+  // Fallback to generic HTML summary table parser
+  const parsed = parseHtmlSummaryTables(source, html, opts.jurisdiction ?? null);
+  assertIlElectionDateMatch(source, parsed.electionDate, opts.expectedElectionDate);
+  if (requireOfficial && !parsed.isOfficial) {
+    throw new ResultsFormatError(
+      source,
+      `GBS HTML rejected: status (${parsed.statusText ?? 'missing'}) is not official/certified`,
+    );
+  }
+  if (parsed.tallies.length === 0) {
+    throw new ResultsFormatError(source, 'GBS HTML contains no parseable contest tables');
+  }
+  return {
+    platform: 'gbs',
+    ...parsed,
+  };
+}
+
+/**
+ * Parses a GBS Vote (`results.gbsvote.com`) election results JSON or legacy HTML payload into
+ * `ContestTally` rows. Rejects unofficial payloads by default (`requireOfficial: true`).
+ */
+export function parseGbsResults(
+  raw: Uint8Array | string,
+  opts: IlRegionalEnrParseOptions = {},
+): IlRegionalEnrResult {
+  const text = (typeof raw === 'string' ? stripBom(raw) : decodeText(raw)).trimStart();
+  if (text.startsWith('<')) {
+    return parseGbsHtml(raw, opts);
+  }
+
+  const source = 'il-gbs';
+  const requireOfficial = opts.requireOfficial ?? true;
+  const payload = parseJsonPayload(source, text);
   if (!isObj(payload)) {
     throw new ResultsFormatError(source, 'GBS results JSON root must be an object');
   }
@@ -1043,11 +1524,12 @@ export function parseGbsResults(
     extractIlElectionDate(electionName);
   assertIlElectionDateMatch(source, electionDate, opts.expectedElectionDate);
 
-  const jurisdiction =
+  const jurisdiction = cleanJurisdictionPrefix(
     pickString(payload, ['jurisdiction', 'county', 'countyName']) ??
-    pickString(electionObj, ['jurisdiction', 'county', 'countyName']) ??
-    opts.jurisdiction ??
-    null;
+      pickString(electionObj, ['jurisdiction', 'county', 'countyName']) ??
+      opts.jurisdiction ??
+      null,
+  );
 
   const statusText =
     pickString(payload, ['status', 'resultsStatus', 'certificationStatus']) ??
@@ -1297,6 +1779,19 @@ export async function parseIlCountyResultsExport(
 
   // 2. Real binary PDF (Platinum PDF summary, ES&S Electionware / Dominion / Hart canvass PDF)
   if (isBinaryPdf(raw)) {
+    if (
+      entry?.platform === 'platinum' ||
+      stored.url.toLowerCase().includes('platinumelectionresults.com')
+    ) {
+      return parsePlatinumSummaryExport(raw, {
+        jurisdiction,
+        electionDate: expectedElectionDate,
+        expectedElectionDate,
+        observedDate,
+        requireOfficial: false,
+        allowPostCanvassProvenance: true,
+      });
+    }
     const pdfRes = await parseCountyCanvassPdf(raw, {
       sourceId: SOURCE_ID,
       jurisdictionText: jurisdiction,
@@ -1312,7 +1807,7 @@ export async function parseIlCountyResultsExport(
       allowPostCanvassProvenance: true,
     });
     return {
-      platform: entry?.platform === 'platinum' ? 'platinum' : 'county-canvass',
+      platform: 'county-canvass',
       electionName: pdfRes.electionLabel,
       electionDate: pdfDate,
       jurisdiction,
@@ -1413,7 +1908,15 @@ export async function parseIlCountyResultsExport(
     };
   }
 
-  // 6. Platinum or Liberty HTML summary
+  // 6. GBS, Platinum, or Liberty HTML summary
+  if (entry?.platform === 'gbs' || stored.url.toLowerCase().includes('gbsvote.com')) {
+    return parseGbsHtml(text, {
+      jurisdiction,
+      expectedElectionDate,
+      observedDate,
+      requireOfficial: false,
+    });
+  }
   if (
     entry?.platform === 'platinum' ||
     stored.url.toLowerCase().includes('platinumelectionresults.com')
@@ -1665,10 +2168,11 @@ export async function fetchIlCountyResultsBatch(
           });
           continue;
         }
+        const gbsExt = /\.html?(?:\?|$)/iu.test(target.resultsUrl) ? 'html' : 'json';
         const dl = await downloadExport(ctx, ilRegionalEnrResults, {
           date,
           url: target.resultsUrl,
-          fileName: `${entry.fips}-gbs.json`,
+          fileName: `${entry.fips}-gbs.${gbsExt}`,
           previous: opts.previousByUrl?.get(target.resultsUrl) ?? null,
           notPublished: [404],
         });
@@ -1713,6 +2217,16 @@ export async function fetchIlCountyResultsBatch(
   return { stored, skipped };
 }
 
+const IL_REGIONAL_CONSOLIDATED_DATES: readonly string[] = Object.freeze([
+  '2023-04-04',
+  '2025-04-01',
+]);
+
+const IL_REGIONAL_ALL_DATES: readonly string[] = Object.freeze([
+  ...IL_REGIONAL_CONSOLIDATED_DATES,
+  IL_NOV_2026_ELECTION_DATE,
+]);
+
 /** Registered Illinois regional ENR & 80-county election results source (`il-regional-enr`). */
 export const ilRegionalEnrResults: StateResultsSource = {
   id: SOURCE_ID,
@@ -1722,10 +2236,11 @@ export const ilRegionalEnrResults: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   countyScoped: true,
-  parserVersion: 1,
+  backfillListedDates: true,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve([IL_NOV_2026_ELECTION_DATE]);
+    return Promise.resolve(IL_REGIONAL_ALL_DATES);
   },
 
   async fetchDate(
@@ -1733,10 +2248,17 @@ export const ilRegionalEnrResults: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
-    if (date !== IL_NOV_2026_ELECTION_DATE) return null;
+    if (!IL_REGIONAL_ALL_DATES.includes(date)) return null;
     const previousByUrl =
       previous === null ? undefined : new Map<string, StoredExport>([[previous.url, previous]]);
+    const counties =
+      date === IL_NOV_2026_ELECTION_DATE
+        ? IL_COUNTY_SOURCES
+        : IL_COUNTY_SOURCES.filter((entry) => entry.platform === 'gbs');
+    const includeRefusing = date === IL_NOV_2026_ELECTION_DATE ? IL_REFUSING_COUNTIES : [];
     const outcome = await fetchIlCountyResultsBatch(ctx, date, {
+      counties,
+      includeRefusing,
       ...(previousByUrl === undefined ? {} : { previousByUrl }),
     });
     return outcome.stored[0] ?? null;
@@ -1784,8 +2306,13 @@ export type PlatinumIlCountyConfig = {
    * remain uncertified unless the downloaded document itself carries an explicit official mark.
    */
   readonly verifiedOfficialDates: readonly string[];
-  /** True when Platinum summary reports omit Vote For seat counts (Williamson County). */
+  /** True when Platinum summary reports omit Vote For seat counts (e.g. Pike 2025, Williamson 2023). */
   readonly omitsVoteFor: boolean;
+  /**
+   * When true, filters out township and village contests (which are sourced from county clerks'
+   * dedicated rosters) while keeping cities, parks, libraries, and schools (Adams County 2025).
+   */
+  readonly excludeTownshipsAndVillages?: boolean;
 };
 
 /**
@@ -1795,8 +2322,8 @@ export type PlatinumIlCountyConfig = {
  *
  * - Clinton (10) and Wayne (14) cover April 2023 here; April 2025 is read from the signed county
  *   abstracts in `il-county-results`.
- * - Adams County (54) is intentionally omitted for 2023 because its 2023 Platinum file is empty.
- * - Williamson County (51) omits Vote For seat counts and uses `allowOfficeSizeFallback`.
+ * - Adams County (54) covers April 2025 only (its April 2023 Platinum file is empty) and limits
+ *   its contests to non-township, non-village offices (cities, parks, libraries, schools).
  */
 export const PLATINUM_IL_COUNTIES: readonly PlatinumIlCountyConfig[] = Object.freeze([
   {
@@ -1851,7 +2378,7 @@ export const PLATINUM_IL_COUNTIES: readonly PlatinumIlCountyConfig[] = Object.fr
     platinumId: 103,
     dates: ['2023-04-04', '2025-04-01'],
     verifiedOfficialDates: [],
-    omitsVoteFor: false,
+    omitsVoteFor: true,
   },
   {
     slug: 'randolph',
@@ -1888,6 +2415,16 @@ export const PLATINUM_IL_COUNTIES: readonly PlatinumIlCountyConfig[] = Object.fr
     dates: ['2023-04-04', '2025-04-01'],
     verifiedOfficialDates: [],
     omitsVoteFor: true,
+  },
+  {
+    slug: 'adams',
+    county: 'Adams County',
+    countyFips: '17001',
+    platinumId: 54,
+    dates: ['2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+    excludeTownshipsAndVillages: true,
   },
 ]);
 
@@ -1941,15 +2478,101 @@ function isPdfBytes(raw: Uint8Array): boolean {
   );
 }
 
+const PLATINUM_PAGE_FOOTER_RE = /^Page\s+\d+\s+of\s+\d+$/iu;
+const PLATINUM_PRECINCTS_NUM_RE = /^Number\s+of\s+Precincts\s*:\s*(\d+)$/iu;
+const PLATINUM_PRECINCTS_REP_RE = /^Precincts\s+Reporting\s*:\s*(\d+)$/iu;
+const PLATINUM_CANDIDATE_LINE_RE =
+  /^(?<left>.+?)\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)\s+\d{1,3}(?:\.\d+)?%$/u;
+const PLATINUM_NAME_SUFFIX_RE = /^(?:JR|SR|II|III|IV|V|VI|MD|DO|JD|DDS|DVM|ESQ|PHD|RN)$/u;
+const PLATINUM_PARTY_TOKEN_RE = /^[A-Z]{2,4}$/u;
+const PLATINUM_ADAMS_SKIP_RE = /\b(?:TOWNSHIP|TWP\.?|ROAD\s+DISTRICT|VILLAGE\s+OF)\b/iu;
+
+function decodePlatinumEntities(raw: string): string {
+  return raw
+    .replace(/&amp;/giu, '&')
+    .replace(/&nbsp;/giu, ' ')
+    .replace(/&lt;/giu, '<')
+    .replace(/&gt;/giu, '>')
+    .replace(/&quot;/giu, '"')
+    .replace(/&#39;|&apos;/giu, "'");
+}
+
 /**
- * Parses a Platinum summary download — supporting PDF summaries served by
- * `/history/reports/summary/<year>_ce/<id>` as well as HTML and JSON summaries.
+ * Strips literal HTML/formatting markup tags (`<b>`, `</b>`, `<div ...>`, `<P>`, `</NL>`,
+ * `<br>`, `&nbsp;`, `&lt;NL&gt;`, truncated `</b` / `</`, and stray leading `<`) embedded in
+ * Platinum Technology Resource PDF text streams so markup never contaminates contest titles or
+ * candidate names.
  */
-export async function parsePlatinumSummaryExport(
+export function stripPlatinumMarkup(raw: string): string {
+  // Decode twice to handle double-encoded entities such as `&amp;nbsp;` or `&amp;lt;div...&amp;gt;`
+  const decoded = decodePlatinumEntities(decodePlatinumEntities(raw));
+  return cleanCell(
+    decoded
+      .replace(/<\/?(?:br|nl|p|div)\b[^>]*\/?>/giu, ' ')
+      .replace(/<\/?[a-z][a-z0-9]*(?:\s+[^>]*)?\/?>/giu, '')
+      .replace(/<\/[a-z0-9]*$/giu, '')
+      .replace(/<[a-z]+(?:\s+[^>]*)?$/giu, '')
+      .replace(/^<\s*(?=[A-Z0-9])/u, '')
+      .replace(/\s+/gu, ' '),
+  );
+}
+
+function dedupeRepeatedPlatinumWords(lines: readonly string[]): string {
+  const joined: string[] = [];
+  for (const part of lines) {
+    const cleaned = part.trim();
+    if (cleaned === '') continue;
+    if (joined.length > 0 && joined.at(-1)?.toLowerCase() === cleaned.toLowerCase()) continue;
+    // Avoid repeating a trailing "WARD N" when the previous line already ended with it or contained it.
+    if (
+      /^WARD\s+[A-Z0-9]+$/iu.test(cleaned) &&
+      joined.some((prev) =>
+        new RegExp(`\\b${cleaned.replace(/\s+/gu, '\\s+')}\\b`, 'iu').test(prev),
+      )
+    ) {
+      continue;
+    }
+    joined.push(cleaned);
+  }
+  return joined.join(' ').replace(/\s+/gu, ' ').trim();
+}
+
+function splitPlatinumCandidateAndParty(rawLeft: string): {
+  readonly name: string;
+  readonly partyText: string | null;
+} {
+  const cleaned = stripPlatinumMarkup(rawLeft);
+  if (NON_CANDIDATE_ROW.test(cleaned) || AGGREGATE_WRITE_IN.test(cleaned)) {
+    return { name: cleaned, partyText: null };
+  }
+  const tokens = cleaned.split(/\s+/u);
+  if (tokens.length >= 2) {
+    const last = tokens.at(-1) ?? '';
+    if (PLATINUM_PARTY_TOKEN_RE.test(last) && !PLATINUM_NAME_SUFFIX_RE.test(last)) {
+      const rest = tokens.slice(0, -1).join(' ').trim();
+      if (rest !== '') {
+        return { name: rest, partyText: last };
+      }
+    }
+  }
+  return { name: cleaned, partyText: null };
+}
+
+/**
+ * Parses a Platinum Technology Resource PDF summary export (`Number of Precincts:` /
+ * `Precincts Reporting:` contest blocks) into canonical `ContestTally` rows, stripping embedded
+ * HTML bold/layout tags, preserving both word-form and omitted Vote For counts (never guessing
+ * missing seat counts), withholding incomplete-precinct blocks, and falling back to
+ * `parseCountyCanvassPdf` for non-Platinum-block PDFs.
+ */
+export async function parsePlatinumSummaryPdf(
   raw: Uint8Array,
   opts: IlRegionalEnrParseOptions & { readonly electionDate?: string | null } = {},
 ): Promise<IlRegionalEnrResult> {
-  if (isPdfBytes(raw)) {
+  const rawLines = await extractCanvassPdfLines(raw, { sourceId: PLATINUM_SOURCE_ID });
+  const hasPlatinumBlocks = rawLines.some((line) => PLATINUM_PRECINCTS_NUM_RE.test(line));
+
+  if (!hasPlatinumBlocks) {
     const year = opts.electionDate?.slice(0, 4) ?? '';
     const parsed = await parseCountyCanvassPdf(raw, {
       sourceId: PLATINUM_SOURCE_ID,
@@ -1974,7 +2597,262 @@ export async function parsePlatinumSummaryExport(
       tallies: parsed.tallies,
     };
   }
+
+  const firstPrecinctIdx = rawLines.findIndex((line) => PLATINUM_PRECINCTS_NUM_RE.test(line));
+  const topHeaderLines = rawLines
+    .slice(0, Math.min(firstPrecinctIdx > 0 ? firstPrecinctIdx : 10, 10))
+    .map(stripPlatinumMarkup)
+    .filter((line) => line !== '' && !PLATINUM_PAGE_FOOTER_RE.test(line));
+
+  // Detect the report header lines (County, Election title/date, Clerk name, Clerk title)
+  let headerEndIdx = 0;
+  let electionName: string | null = null;
+  let parsedDate: string | null = null;
+  let parsedJurisdiction: string | null = opts.jurisdiction ?? null;
+
+  for (let i = 0; i < Math.min(rawLines.length, 10) && i < firstPrecinctIdx; i += 1) {
+    const cleaned = stripPlatinumMarkup(rawLines[i] ?? '');
+    if (cleaned === '' || PLATINUM_PAGE_FOOTER_RE.test(cleaned)) {
+      headerEndIdx = i + 1;
+      continue;
+    }
+    if (/\b(?:CONSOLIDATED|GENERAL|PRIMARY|SPECIAL)\s+ELECTION\b/iu.test(cleaned)) {
+      electionName = cleaned;
+      parsedDate = extractIlElectionDate(cleaned);
+      headerEndIdx = i + 1;
+      continue;
+    }
+    if (/\bCOUNTY\s+CLERK\b/iu.test(cleaned)) {
+      headerEndIdx = i + 1;
+      continue;
+    }
+    if (i === 0 && /\bCOUNTY\b/iu.test(cleaned)) {
+      parsedJurisdiction ??= cleanCell(cleaned.replace(/,\s*ILLINOIS\b/iu, ''));
+      headerEndIdx = i + 1;
+      continue;
+    }
+    // Clerk's personal name typically appears directly above "County Clerk"
+    const nextCleaned = stripPlatinumMarkup(rawLines[i + 1] ?? '');
+    if (/\bCOUNTY\s+CLERK\b/iu.test(nextCleaned)) {
+      headerEndIdx = i + 1;
+      continue;
+    }
+    break;
+  }
+
+  const electionDate = parsedDate ?? opts.electionDate ?? null;
+  assertIlElectionDateMatch(PLATINUM_SOURCE_ID, electionDate, opts.expectedElectionDate);
+
+  const certCheck = evaluateCanvassCertification(topHeaderLines.join('\n'), {
+    requireExplicitCertification: false,
+  });
+  const certification = evaluateIlCountyCertification({
+    electionDate,
+    ...(opts.expectedElectionDate === undefined
+      ? {}
+      : { expectedElectionDate: opts.expectedElectionDate }),
+    ...(opts.observedDate === undefined ? {} : { observedDate: opts.observedDate }),
+    statusText: !certCheck.accepted ? 'Unofficial' : certCheck.certified ? 'Official' : null,
+    allowPostCanvassProvenance: opts.allowPostCanvassProvenance ?? false,
+  });
+  const isOfficial = certCheck.accepted && (certCheck.certified || certification.isOfficial);
+
+  if (opts.requireOfficial === true && !isOfficial) {
+    throw new ResultsFormatError(
+      PLATINUM_SOURCE_ID,
+      `Platinum summary PDF rejected: certification failed (${!certCheck.accepted ? certCheck.reason : certification.reason})`,
+    );
+  }
+
+  const tallies: ContestTally[] = [];
+  let idx = headerEndIdx;
+
+  while (idx < rawLines.length) {
+    const headingParts: string[] = [];
+    let numPrecincts: number | null = null;
+    let reportingPrecincts: number | null = null;
+
+    while (idx < rawLines.length) {
+      const rawLine = rawLines[idx] ?? '';
+      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) {
+        idx += 1;
+        continue;
+      }
+      const npMatch = PLATINUM_PRECINCTS_NUM_RE.exec(rawLine);
+      if (npMatch?.[1] !== undefined) {
+        numPrecincts = Number(npMatch[1]);
+        idx += 1;
+        // Consume optional Precincts Reporting line directly following
+        while (idx < rawLines.length && PLATINUM_PAGE_FOOTER_RE.test(rawLines[idx] ?? '')) {
+          idx += 1;
+        }
+        const prMatch = PLATINUM_PRECINCTS_REP_RE.exec(rawLines[idx] ?? '');
+        if (prMatch?.[1] !== undefined) {
+          reportingPrecincts = Number(prMatch[1]);
+          idx += 1;
+        }
+        break;
+      }
+      const cleaned = stripPlatinumMarkup(rawLine);
+      if (cleaned !== '') {
+        headingParts.push(cleaned);
+      }
+      idx += 1;
+    }
+
+    if (numPrecincts === null) break;
+
+    // Consume candidate lines belonging to this contest block
+    const candRows: {
+      readonly choice: string;
+      readonly namedWriteIn: string | null;
+      readonly partyText: string | null;
+      readonly votes: number;
+    }[] = [];
+    const rawChoices: string[] = [];
+
+    while (idx < rawLines.length) {
+      const rawLine = rawLines[idx] ?? '';
+      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) {
+        idx += 1;
+        continue;
+      }
+      const candMatch = PLATINUM_CANDIDATE_LINE_RE.exec(rawLine);
+      if (candMatch?.groups?.['left'] === undefined || candMatch.groups['votes'] === undefined) {
+        break;
+      }
+      idx += 1;
+      const votes = countCell(PLATINUM_SOURCE_ID, candMatch.groups['votes'].replaceAll(',', ''));
+      if (votes === null) continue;
+
+      const { name: rawName, partyText } = splitPlatinumCandidateAndParty(candMatch.groups['left']);
+      if (rawName === '' || NON_CANDIDATE_ROW.test(rawName)) continue;
+
+      const isAggregateWi = AGGREGATE_WRITE_IN.test(rawName);
+      const wiMatch = NAMED_WRITE_IN.exec(rawName);
+      const namedWriteIn = wiMatch?.[1] !== undefined ? cleanCell(wiMatch[1]) : null;
+      if (!isAggregateWi && looksPersonal(namedWriteIn ?? rawName)) continue;
+
+      rawChoices.push(rawName);
+      candRows.push({
+        choice: isAggregateWi ? 'Write-In' : rawName,
+        namedWriteIn,
+        partyText: isAggregateWi ? null : partyText,
+        votes,
+      });
+    }
+
+    if (headingParts.length === 0) continue;
+
+    // Extract Vote For magnitude from any heading line (supports English words ONE/TWO/THREE/FOUR and digits)
+    let explicitMag: number | null = null;
+    const strippedHeadingParts: string[] = [];
+    for (const part of headingParts) {
+      const vfMatch = VOTE_FOR_PATTERN.exec(part);
+      if (vfMatch?.[1] !== undefined) {
+        explicitMag ??= parseMagnitude(PLATINUM_SOURCE_ID, vfMatch[1]);
+      }
+      const withoutVf = cleanCell(
+        part
+          .replace(VOTE_FOR_PAREN, '')
+          .replace(
+            new RegExp(
+              `(?:[-|]\\s*)?\\bVote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?${VOTE_FOR_WORD_OR_DIGIT}\\b`,
+              'iu',
+            ),
+            '',
+          ),
+      );
+      if (withoutVf !== '') strippedHeadingParts.push(withoutVf);
+    }
+
+    const contestTitle = stripPlatinumMarkup(dedupeRepeatedPlatinumWords(strippedHeadingParts));
+    if (
+      contestTitle === '' ||
+      QUESTION_TITLE_RE.test(contestTitle) ||
+      looksPersonal(contestTitle)
+    ) {
+      continue;
+    }
+    if (rawChoices.length > 0 && rawChoices.every((choice) => QUESTION_CHOICE_RE.test(choice))) {
+      continue;
+    }
+    if (candRows.length === 0) continue;
+
+    const { contestName, magnitude, partyText } = cleanContestHeading(
+      PLATINUM_SOURCE_ID,
+      contestTitle,
+      explicitMag,
+      null,
+    );
+    if (contestName === '') continue;
+
+    const acc = new ContestAccumulator(contestName, {
+      districtText: null,
+      partyText,
+      electionLabel:
+        electionName ??
+        (electionDate !== null ? `${electionDate.slice(0, 4)} Consolidated Election` : null),
+    });
+    for (const row of candRows) {
+      acc.add({
+        choice: row.choice,
+        namedWriteIn: row.namedWriteIn,
+        partyText: row.partyText,
+        votes: row.votes,
+        place: parsedJurisdiction,
+        magnitude,
+      });
+    }
+    if (acc.candidates.size === 0 && acc.writeInTotal === 0) continue;
+
+    const incompletePrecincts =
+      reportingPrecincts !== null && numPrecincts > 0 && reportingPrecincts < numPrecincts;
+    const tally = acc.tally(PLATINUM_SOURCE_ID, parsedJurisdiction);
+    tallies.push(incompletePrecincts ? { ...tally, holdWinner: true } : tally);
+  }
+
+  if (tallies.length === 0) {
+    throw new ResultsFormatError(
+      PLATINUM_SOURCE_ID,
+      'Platinum summary PDF contains no parseable contests',
+    );
+  }
+
+  return {
+    platform: 'platinum',
+    electionName:
+      electionName ??
+      (electionDate !== null ? `${electionDate.slice(0, 4)} Consolidated Election` : null),
+    electionDate,
+    jurisdiction: parsedJurisdiction,
+    statusText: isOfficial ? 'Official' : !certCheck.accepted ? 'Unofficial' : null,
+    isOfficial,
+    certification,
+    tallies: sortTallies(tallies),
+  };
+}
+
+/**
+ * Parses a Platinum summary download — supporting PDF summaries served by
+ * `/history/reports/summary/<year>_ce/<id>` as well as HTML and JSON summaries.
+ */
+export async function parsePlatinumSummaryExport(
+  raw: Uint8Array,
+  opts: IlRegionalEnrParseOptions & { readonly electionDate?: string | null } = {},
+): Promise<IlRegionalEnrResult> {
+  if (isPdfBytes(raw)) {
+    return parsePlatinumSummaryPdf(raw, opts);
+  }
   return parsePlatinumSummary(raw, opts);
+}
+
+function filterPlatinumCountyTallies(
+  tallies: readonly ContestTally[],
+  county: PlatinumIlCountyConfig | null,
+): readonly ContestTally[] {
+  if (county?.excludeTownshipsAndVillages !== true) return tallies;
+  return tallies.filter((tally) => !PLATINUM_ADAMS_SKIP_RE.test(tally.contestName));
 }
 
 function platinumCountiesForDate(date: string): readonly PlatinumIlCountyConfig[] {
@@ -1983,9 +2861,11 @@ function platinumCountiesForDate(date: string): readonly PlatinumIlCountyConfig[
 
 /**
  * Illinois Platinum Technology Resource consolidated election source (`il-platinum-results`):
- * fetches April 2023 and April 2025 summary PDFs across ten verified Illinois counties, using
- * office-size fallback for Williamson County (which omits Vote For counts) and keeping unmarked
- * Platinum summaries uncertified unless explicitly marked official or matched to a signed abstract.
+ * fetches April 2023 and April 2025 summary PDFs across eleven verified Illinois counties
+ * (DeKalb, Marion, Clinton, Wayne, Franklin, Pike, Randolph, Fayette, Union, Williamson, and
+ * Adams for 2025), taking missing seat counts only when the office provides an exact seat count
+ * (never guessing on multi-seat boards) and keeping unmarked summaries uncertified unless
+ * explicitly marked official or matched to a signed county abstract.
  */
 export const ilPlatinumResults: StateResultsSource = {
   id: PLATINUM_SOURCE_ID,
@@ -1997,7 +2877,7 @@ export const ilPlatinumResults: StateResultsSource = {
   countyScoped: true,
   backfillListedDates: true,
   allowOfficeSizeFallback: false,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(PLATINUM_ALL_DATES);
@@ -2050,7 +2930,7 @@ export const ilPlatinumResults: StateResultsSource = {
       electionDate: stored.date,
       requireOfficial: false,
     });
-    return parsed.tallies;
+    return filterPlatinumCountyTallies(parsed.tallies, county);
   },
 
   async parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

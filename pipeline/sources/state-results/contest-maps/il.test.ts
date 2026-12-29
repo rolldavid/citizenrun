@@ -777,4 +777,385 @@ describe('IL results contest map', () => {
       resolveOffice(row('Troy FPD Trustees', { jurisdiction_text: 'Sangamon County' }), localParse),
     ).toBeNull();
   });
+
+  it('resolves live Clarity and Kane County Illinois municipal, township, school, and special-district title formats', () => {
+    const ilLocalParse: ParseContext = {
+      state: 'IL',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      tracks: [],
+      jurisdictions: [
+        { key: 'state:IL', kind: 'state', name: 'Illinois', parentKey: null },
+        { key: 'census:170043', kind: 'county', name: 'DuPage County', parentKey: null },
+        { key: 'census:170089', kind: 'county', name: 'Kane County', parentKey: null },
+        { key: 'census:170111', kind: 'county', name: 'McHenry County', parentKey: null },
+        { key: 'census:170201', kind: 'county', name: 'Winnebago County', parentKey: null },
+        { key: 'census:170091', kind: 'county', name: 'Kankakee County', parentKey: null },
+        { key: 'census:171001', kind: 'city', name: 'Addison village', parentKey: 'census:170043' },
+        { key: 'census:171002', kind: 'city', name: 'Batavia city', parentKey: 'census:170089' },
+        { key: 'census:171003', kind: 'city', name: 'Algonquin village', parentKey: null },
+        { key: 'census:171004', kind: 'city', name: 'Loves Park city', parentKey: 'census:170201' },
+        { key: 'census:171005', kind: 'city', name: 'Lombard village', parentKey: 'census:170043' },
+        { key: 'census:171006', kind: 'city', name: 'Kankakee city', parentKey: 'census:170091' },
+        { key: 'census:171007', kind: 'city', name: 'Harvard city', parentKey: 'census:170111' },
+        {
+          key: 'census:171008',
+          kind: 'city',
+          name: 'South Beloit city',
+          parentKey: 'census:170201',
+        },
+        {
+          key: 'census:171009',
+          kind: 'city',
+          name: 'Crystal Lake city',
+          parentKey: 'census:170111',
+        },
+        {
+          key: 'census:172001',
+          kind: 'township',
+          name: 'Aurora township',
+          parentKey: 'census:170089',
+        },
+        {
+          key: 'census:173001',
+          kind: 'school_district',
+          name: 'Wauconda Community Unit School District 118',
+          parentKey: null,
+        },
+        {
+          key: 'census:173002',
+          kind: 'school_district',
+          name: 'Central Community Unit School District 4',
+          parentKey: 'census:170091',
+        },
+        {
+          key: 'census:173003',
+          kind: 'school_district',
+          name: 'Durand Community Unit School District 322',
+          parentKey: 'census:170201',
+        },
+        {
+          key: 'census:174001',
+          kind: 'special_district',
+          name: 'Crystal Lake Park District',
+          parentKey: 'census:170111',
+        },
+        {
+          key: 'census:174002',
+          kind: 'special_district',
+          name: 'Elburn and Countryside Fire Protection District',
+          parentKey: 'census:170089',
+        },
+        {
+          key: 'census:174003',
+          kind: 'special_district',
+          name: 'Seward Park District',
+          parentKey: 'census:170201',
+        },
+        {
+          key: 'census:174004',
+          kind: 'special_district',
+          name: 'Addison Public Library District',
+          parentKey: 'census:170043',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'il-addison-mayor',
+          title: 'Addison village President',
+          jurisdictionKey: 'census:171001',
+          districtKey: 'tiger:place:1700243',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-addison-trustees',
+          title: 'Addison village Board of Trustees',
+          jurisdictionKey: 'census:171001',
+          districtKey: 'tiger:place:1700243',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'il-batavia-mayor',
+          title: 'Batavia city Mayor',
+          jurisdictionKey: 'census:171002',
+          districtKey: 'tiger:place:1704078',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-batavia-ward-6',
+          title: 'Batavia city Alderperson, Ward 6',
+          jurisdictionKey: 'census:171002',
+          districtKey: 'parent_fallback:census:171002:ward-6',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-algonquin-pres',
+          title: 'Algonquin village President',
+          jurisdictionKey: 'census:171003',
+          districtKey: 'tiger:place:1700685',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-algonquin-trustees',
+          title: 'Algonquin village Board of Trustees',
+          jurisdictionKey: 'census:171003',
+          districtKey: 'tiger:place:1700685',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'il-loves-park-ward-1',
+          title: 'Loves Park city Alderperson, Ward 1',
+          jurisdictionKey: 'census:171004',
+          districtKey: 'parent_fallback:census:171004:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-lombard-dist-2',
+          title: 'Lombard village Board of Trustees, District 2',
+          jurisdictionKey: 'census:171005',
+          districtKey: 'parent_fallback:census:171005:district-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-kankakee-ward-4',
+          title: 'Kankakee city Alderperson, Ward 4',
+          jurisdictionKey: 'census:171006',
+          districtKey: 'parent_fallback:census:171006:ward-4',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-harvard-mayor',
+          title: 'Harvard city Mayor',
+          jurisdictionKey: 'census:171007',
+          districtKey: 'tiger:place:1733331',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-harvard-ward-1',
+          title: 'Harvard city Alderperson, Ward 1',
+          jurisdictionKey: 'census:171007',
+          districtKey: 'parent_fallback:census:171007:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-south-beloit-mayor',
+          title: 'South Beloit city Mayor',
+          jurisdictionKey: 'census:171008',
+          districtKey: 'tiger:place:1770629',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-crystal-lake-council',
+          title: 'Crystal Lake city Council',
+          jurisdictionKey: 'census:171009',
+          districtKey: 'tiger:place:1717887',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'il-aurora-twp-trustees',
+          title: 'Aurora township Board of Trustees',
+          jurisdictionKey: 'census:172001',
+          districtKey: 'tiger:cousub:1708903025',
+          officeTypeId: 'township-board',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'il-dupage-regional-school',
+          title: 'Regional Board of School Trustees of DuPage County',
+          jurisdictionKey: 'census:170043',
+          districtKey: 'tiger:county:17043',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-wauconda-118',
+          title: 'Wauconda Community Unit School District 118 Board of Education',
+          jurisdictionKey: 'census:173001',
+          districtKey: 'tiger:unsd:1740860',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-central-cusd-4',
+          title: 'Central Community Unit School District 4 Board of Education',
+          jurisdictionKey: 'census:173002',
+          districtKey: 'tiger:unsd:1709330',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-durand-322',
+          title: 'Durand Community Unit School District 322 Board of Education',
+          jurisdictionKey: 'census:173003',
+          districtKey: 'tiger:unsd:1712840',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-crystal-lake-park',
+          title: 'Crystal Lake Park District Board of Commissioners',
+          jurisdictionKey: 'census:174001',
+          districtKey: 'parent_fallback:census:174001:board',
+          officeTypeId: 'special-district-other',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-elburn-fire',
+          title: 'Elburn and Countryside Fire Protection District Board of Trustees',
+          jurisdictionKey: 'census:174002',
+          districtKey: 'parent_fallback:census:174002:board',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'il-seward-park',
+          title: 'Seward Park District Board of Commissioners',
+          jurisdictionKey: 'census:174003',
+          districtKey: 'parent_fallback:census:174003:board',
+          officeTypeId: 'special-district-other',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'il-addison-library',
+          title: 'Addison Public Library District Board of Trustees',
+          jurisdictionKey: 'census:174004',
+          districtKey: 'parent_fallback:census:174004:board',
+          officeTypeId: 'special-district-other',
+          seats: 7,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      officeholders: [],
+    };
+
+    // DuPage Clarity formats
+    expect(resolveOffice(row('Village of Addison Mayor'), ilLocalParse)).toBe('il-addison-mayor');
+    expect(resolveOffice(row('Village of Addison Village Trustee'), ilLocalParse)).toBe(
+      'il-addison-trustees',
+    );
+    expect(resolveOffice(row('Village Of Lombard District 2 Village Trustee'), ilLocalParse)).toBe(
+      'il-lombard-dist-2',
+    );
+    expect(resolveOffice(row('DuPage Regional School Board Trustee'), ilLocalParse)).toBe(
+      'il-dupage-regional-school',
+    );
+    expect(resolveOffice(row('Village of Addison Library Trustee'), ilLocalParse)).toBe(
+      'il-addison-library',
+    );
+
+    // Kane HTML formats
+    expect(resolveOffice(row('CITY OF BATAVIA FOR MAYOR'), ilLocalParse)).toBe('il-batavia-mayor');
+    expect(
+      resolveOffice(row('CITY OF BATAVIA, WARD 6 FOR ALDERPERSON, WARD 6'), ilLocalParse),
+    ).toBe('il-batavia-ward-6');
+    expect(
+      resolveOffice(row('VILLAGE OF ALGONQUIN FOR TRUSTEE TO SERVE A 4-YEAR TERM'), ilLocalParse),
+    ).toBe('il-algonquin-trustees');
+    expect(resolveOffice(row('AURORA TOWNSHIP FOR TRUSTEE'), ilLocalParse)).toBe(
+      'il-aurora-twp-trustees',
+    );
+    expect(
+      resolveOffice(
+        row(
+          'ELBURN & COUNTRYSIDE FIRE PROTECTION DISTRICT FOR FIRE TRUSTEES TO SERVE A FULL 6-YEAR TERM',
+        ),
+        ilLocalParse,
+      ),
+    ).toBe('il-elburn-fire');
+
+    // McHenry Clarity formats (including OF OF / FOR OF typos)
+    expect(resolveOffice(row('FOR  PRESIDENT OF THE VILLAGE OF ALGONQUIN'), ilLocalParse)).toBe(
+      'il-algonquin-pres',
+    );
+    expect(resolveOffice(row('FOR  MAYOR OF OF THE CITY OF HARVARD'), ilLocalParse)).toBe(
+      'il-harvard-mayor',
+    );
+    expect(
+      resolveOffice(row('FOR  ALDERPERSON FOR WARD 1 OF THE CITY OF HARVARD'), ilLocalParse),
+    ).toBe('il-harvard-ward-1');
+    expect(resolveOffice(row('FOR ALDERMAN WARD 1  -  CITY OF HARVARD WARD 1'), ilLocalParse)).toBe(
+      'il-harvard-ward-1',
+    );
+    expect(
+      resolveOffice(row('FOR  COUNCIL MEMBER FOR OF THE CITY OF CRYSTAL LAKE'), ilLocalParse),
+    ).toBe('il-crystal-lake-council');
+    expect(
+      resolveOffice(
+        row(
+          'FOR  MEMBER OF THE BOARD OF EDUCATION FOR WAUCONDA COMMUNITY UNIT SCHOOL DISTRICT #118 -  4-YEAR FULL TERM',
+        ),
+        ilLocalParse,
+      ),
+    ).toBe('il-wauconda-118');
+    expect(
+      resolveOffice(row('FOR  COMMISSIONER FOR CRYSTAL LAKE PARK DISTRICT'), ilLocalParse),
+    ).toBe('il-crystal-lake-park');
+
+    // Winnebago 2025 word wards & 2023 compact formats
+    expect(resolveOffice(row('ALDERPERSON CITY OF LOVES PARK WARD ONE'), ilLocalParse)).toBe(
+      'il-loves-park-ward-1',
+    );
+    expect(resolveOffice(row('C LOVES PRK WARD 1 ALD'), ilLocalParse)).toBe('il-loves-park-ward-1');
+    expect(resolveOffice(row('C SO BELOIT MAYOR'), ilLocalParse)).toBe('il-south-beloit-mayor');
+    expect(
+      resolveOffice(
+        row('PARK COMMISSIONER TO SERVE AN UNEXPIRED 4-YEAR TERM SEWARD PARK'),
+        ilLocalParse,
+      ),
+    ).toBe('il-seward-park');
+
+    // Kankakee formats
+    expect(resolveOffice(row('KANKAKEE CITY WARD 4 ALDERPERSON-4YR TERM'), ilLocalParse)).toBe(
+      'il-kankakee-ward-4',
+    );
+    expect(resolveOffice(row('CENTRAL CUSD NO. 4 BOARD MEMBER'), ilLocalParse)).toBe(
+      'il-central-cusd-4',
+    );
+
+    // Multi-county Regional Board of School Trustees stays unmatched
+    expect(
+      resolveOffice(
+        row(
+          'MEMBERS OF THE REGIONAL BOARD OF SCHOOL TRUSTEES - FULL TERM BOONE and WINNEBAGO COUNTY',
+        ),
+        ilLocalParse,
+      ),
+    ).toBeNull();
+  });
 });

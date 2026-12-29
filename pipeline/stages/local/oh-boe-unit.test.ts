@@ -298,9 +298,15 @@ describe('Ohio board of elections rows in the local stage', () => {
         today,
       }).holdings.map((h) => `${h.officeKey}:${h.name}`);
     };
-    // 35 days after capture (> 21 days): unexpired trustee remains seated, expired fiscal officer is gone.
-    expect(placeOn('2027-01-25')).toEqual(['twp-board:Avery Longterm']);
-    // After the trustee's printed term end: nobody remains seated.
-    expect(placeOn('2030-01-01')).toEqual([]);
+    // 35 days after capture (> 21 days): unexpired trustee remains seated and recently ended
+    // fiscal officer stays within the one-year reader floor so stage 9 can mark it past-term.
+    expect(placeOn('2027-01-25')).toEqual([
+      'twp-board:Avery Longterm',
+      'twp-fiscal:Blake Shortterm',
+    ]);
+    // Past the one-year reader floor for the fiscal officer, only the trustee remains seated.
+    expect(placeOn('2028-01-16')).toEqual(['twp-board:Avery Longterm']);
+    // Past the one-year reader floor for the trustee's printed term end: nobody remains seated.
+    expect(placeOn('2031-01-01')).toEqual([]);
   });
 });

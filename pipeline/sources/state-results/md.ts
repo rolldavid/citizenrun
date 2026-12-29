@@ -10,14 +10,16 @@ import { novemberElectionDay, rulesFor } from '@citizenrun/rules';
 import { MD_FEDERAL, MD_PARTISAN } from '@citizenrun/rules/states/md/statewide';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { load } from 'cheerio';
+import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { downloadExport } from './store.ts';
+import { ExportSidecarSchema, downloadExport, exportKey } from './store.ts';
 import {
   ContestAccumulator,
   cleanCell,
   countCell,
   decodeText,
   fetchPage,
+  parseSeatCountFromTitle,
   sortTallies,
 } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -46,17 +48,88 @@ export const MD_CERTIFIED_LABEL = 'Official';
 export const MD_PRECINCT_TOTALS_FROM = 2020;
 
 /**
- * The matching results summary page on `elections.maryland.gov` for a stored precinct CSV URL,
- * whose heading carries `Official` once certified; null when the URL is not a recognized data file.
+ * The matching results summary page on `elections.maryland.gov` for a stored precinct CSV URL or
+ * official results index URL, whose heading carries `Official` once certified; null when the URL
+ * is not a recognized Maryland results page or data file.
  */
 export function mdResultsPageUrl(storedUrl: string, part: MdPart): string | null {
+  const folder = part === 'general' ? 'general_results' : 'primary_results';
+  const indexMatch =
+    /^(https:\/\/elections\.maryland\.gov\/elections\/(?:archive\/)?\d{4}\/(?:general|primary)_results\/index\.html)(?:[?#].*)?$/iu.exec(
+      storedUrl,
+    );
+  if (indexMatch?.[1] !== undefined) {
+    return indexMatch[1];
+  }
   const match =
     /^(https:\/\/elections\.maryland\.gov\/elections\/(?:archive\/)?\d{4})\/election_data\/[^/?#]+\.csv(?:[?#].*)?$/iu.exec(
       storedUrl,
     );
   if (match?.[1] === undefined) return null;
-  const folder = part === 'general' ? 'general_results' : 'primary_results';
   return `${match[1]}/${folder}/index.html`;
+}
+
+/** Candidate official results index URLs for a year and part (current year path first, then archive). */
+export function mdResultsIndexUrls(year: number, part: MdPart): readonly string[] {
+  const folder = part === 'general' ? 'general_results' : 'primary_results';
+  return [
+    `${HOST_URL}/elections/${String(year)}/${folder}/index.html`,
+    `${HOST_URL}/elections/archive/${String(year)}/${folder}/index.html`,
+  ];
+}
+
+/**
+ * True only when a Maryland State Board of Elections HTML results page explicitly states `Official`
+ * in its title or primary heading and does not state `Unofficial`.
+ */
+export function isMdOfficialPage(html: string): boolean {
+  const $ = load(html);
+  const banners = [
+    cleanCell($('title').first().text()),
+    ...$('h1')
+      .toArray()
+      .map((el) => cleanCell($(el).text())),
+  ].filter((t) => t !== '');
+  if (banners.length === 0) return false;
+  if (banners.some((t) => /\bUnofficial\b/iu.test(t))) return false;
+  return banners.some((t) => /\bOfficial\b/u.test(t));
+}
+
+export type MdCountyResultLink = {
+  readonly countyCode: string;
+  readonly countyName: string;
+  readonly url: string;
+};
+
+/** Extracts official per-county general results page links from a year's results index HTML. */
+export function mdCountyResultLinks(
+  html: string,
+  pageUrl: string,
+  year: number,
+): readonly MdCountyResultLink[] {
+  const $ = load(html);
+  const pattern = new RegExp(`^gen_results_${String(year)}_by_county_(\\d{1,2})\\.html$`, 'iu');
+  const byCode = new Map<string, MdCountyResultLink>();
+  $('a[href]').each((_, anchor) => {
+    const href = ($(anchor).attr('href') ?? '').trim();
+    const file =
+      href
+        .replace(/[?#].*$/u, '')
+        .split('/')
+        .at(-1) ?? '';
+    const match = pattern.exec(file);
+    const rawCode = match?.[1];
+    if (rawCode === undefined) return;
+    const countyCode = rawCode.padStart(2, '0');
+    const countyName = MD_COUNTY_NAMES[countyCode];
+    if (countyName === undefined || byCode.has(countyCode)) return;
+    byCode.set(countyCode, {
+      countyCode,
+      countyName,
+      url: new URL(href, pageUrl).toString(),
+    });
+  });
+  return [...byCode.values()].sort((a, b) => a.countyCode.localeCompare(b.countyCode));
 }
 
 /** The link of each part on a year's data page: `GG22_AllPrecincts.csv`, `PP24_AllPrecinctsNon-partisian.csv`. */
@@ -401,6 +474,296 @@ function dataPage(
   return page;
 }
 
+const MD_COUNTY_SNAPSHOT_FORMAT = 'md-county-results-v1';
+
+const MdCountySnapshotCandidateSchema = z.object({
+  name: z.string(),
+  partyText: z.string().nullable(),
+  votes: z.number().int().min(0),
+  writeIn: z.boolean(),
+  isWinner: z.boolean().optional(),
+});
+
+const MdCountySnapshotTallySchema = z.object({
+  contestName: z.string().min(1),
+  jurisdictionText: z.string().nullable(),
+  districtText: z.string().nullable(),
+  partyText: z.string().nullable(),
+  electionLabel: z.string().nullable(),
+  magnitude: z.number().int().min(1).nullable(),
+  writeInTotal: z.number().int().min(0),
+  candidates: z.array(MdCountySnapshotCandidateSchema),
+});
+
+const MdCountySnapshotSchema = z.object({
+  format: z.literal(MD_COUNTY_SNAPSHOT_FORMAT),
+  official: z.literal(true),
+  year: z.number().int().min(MD_PRECINCT_TOTALS_FROM),
+  indexUrl: z.string(),
+  tallies: z.array(MdCountySnapshotTallySchema),
+});
+
+function parseMdVoteNumber(raw: string | undefined, sourceId: string): number {
+  const stripped = cleanCell(raw).replaceAll(',', '');
+  return countCell(sourceId, stripped) ?? 0;
+}
+
+/**
+ * Parses one official Maryland county-level HTML results page (`gen_results_<year>_by_county_<n>.html`)
+ * into `ContestTally` entries. Returns an empty array unless the page is explicitly marked
+ * `Official` (and not `Unofficial`). Retention questions and ballot questions are skipped.
+ */
+export function parseMdCountyResultsHtml(
+  html: string,
+  countyName: string,
+  part: MdPart = 'general',
+): readonly ContestTally[] {
+  if (!isMdOfficialPage(html)) return [];
+  const $ = load(html);
+  const sourceId = PART_IDS[part];
+  const tallies: ContestTally[] = [];
+
+  let currentOffice = '';
+  let currentDistrict: string | null = null;
+  let currentMagnitude: number | null = null;
+  let isRetention = false;
+  let isQuestion = false;
+
+  const elements = $('h2, h3, h4, table.table-banded').toArray();
+  for (const el of elements) {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'h2') {
+      currentOffice = cleanCell($(el).text());
+      currentDistrict = null;
+      currentMagnitude = null;
+      isRetention = false;
+      isQuestion = /^Question\b/iu.test(currentOffice);
+      continue;
+    }
+    if (tag === 'h3') {
+      const text = cleanCell($(el).text());
+      if (/Vote\s+Yes\s+or\s+No|For\s+continuance\s+in\s+office/iu.test(text)) {
+        isRetention = true;
+      } else if (/^Vote\s+for\b/iu.test(text)) {
+        currentMagnitude = parseSeatCountFromTitle(text);
+      } else if (text !== '') {
+        currentDistrict = text;
+        currentMagnitude = null;
+        isRetention = false;
+      }
+      continue;
+    }
+    if (tag === 'h4') {
+      const text = cleanCell($(el).text());
+      if (/^Vote\s+for\b/iu.test(text)) {
+        currentMagnitude = parseSeatCountFromTitle(text);
+      }
+      continue;
+    }
+    if (tag === 'table') {
+      if (currentOffice === '' || isRetention || isQuestion) continue;
+      const headers = $(el)
+        .find('thead th')
+        .toArray()
+        .map((th) => cleanCell($(th).text()).toLowerCase());
+      if (headers[0] !== 'name') continue;
+      const partyIdx = headers.indexOf('party');
+      const totalIdx = headers.indexOf('total');
+      if (totalIdx === -1) continue;
+
+      const contest = new ContestAccumulator(currentOffice, {
+        districtText: currentDistrict,
+        partyText: PART_PARTY[part],
+        electionLabel: null,
+      });
+
+      for (const tr of $(el).find('tbody tr').toArray()) {
+        const tds = $(tr).find('td').toArray();
+        const firstTd = tds[0];
+        if (firstTd === undefined || tds.length <= totalIdx) continue;
+        const rawName = cleanCell($(firstTd).text());
+        if (rawName === '' || /^Totals?$/iu.test(rawName)) continue;
+
+        const votes = parseMdVoteNumber($(tds[totalIdx]).text(), sourceId);
+        if (rawName === OTHER_WRITE_INS) {
+          contest.places.add(countyName);
+          contest.writeInTotal += votes;
+          continue;
+        }
+        const isWinner = $(firstTd).find('img[alt*="Winner" i]').length > 0;
+        const rawParty = partyIdx === -1 ? '' : cleanCell($(tds[partyIdx]).text());
+        const partyText = rawParty === '' || /^nonpartisan$/iu.test(rawParty) ? null : rawParty;
+        const writeInMatch = /\s*\(Write[- ]?In\)\s*$/iu.exec(rawName);
+        const name =
+          writeInMatch === null ? rawName : cleanCell(rawName.slice(0, writeInMatch.index));
+        contest.add({
+          choice: name,
+          namedWriteIn: writeInMatch === null ? null : name,
+          partyText,
+          votes,
+          place: countyName,
+          magnitude: currentMagnitude,
+          isWinner,
+        });
+      }
+
+      const tally = contest.tally(sourceId);
+      if (tally.candidates.length === 0 && tally.writeInTotal === 0) continue;
+      const winnerCount = tally.candidates.filter((c) => c.isWinner === true).length;
+      const magnitude = currentMagnitude ?? (winnerCount > 0 ? winnerCount : null);
+      tallies.push(magnitude === null ? tally : { ...tally, magnitude });
+    }
+  }
+
+  return sortTallies(tallies);
+}
+
+/**
+ * Merges tallies parsed from individual official Maryland county result pages, joining statewide
+ * and multi-county contests whose candidate signatures match while preserving county-only contests
+ * under their county name.
+ */
+export function mergeMdCountyTallies(
+  perCounty: readonly (readonly ContestTally[])[],
+  part: MdPart = 'general',
+): readonly ContestTally[] {
+  const sourceId = PART_IDS[part];
+  const byContest = new Map<string, ContestAccumulator[]>();
+  for (const list of perCounty) {
+    for (const tally of list) {
+      const acc = new ContestAccumulator(tally.contestName, {
+        districtText: tally.districtText,
+        partyText: tally.partyText,
+        electionLabel: tally.electionLabel,
+      });
+      if (tally.jurisdictionText !== null) acc.places.add(tally.jurisdictionText);
+      acc.writeInTotal += tally.writeInTotal;
+      for (const c of tally.candidates) {
+        acc.add({
+          choice: c.name,
+          namedWriteIn: c.writeIn ? c.name : null,
+          partyText: c.partyText,
+          votes: c.votes,
+          place: tally.jurisdictionText,
+          magnitude: tally.magnitude,
+          ...(c.isWinner === undefined ? {} : { isWinner: c.isWinner }),
+        });
+      }
+      const contestKey = `${tally.contestName}\u0000${tally.districtText ?? ''}`;
+      const joined = byContest.get(contestKey) ?? [];
+      const sig = acc.signature();
+      const same = sig === '' ? undefined : joined.find((other) => other.signature() === sig);
+      if (same === undefined) joined.push(acc);
+      else same.absorb(acc);
+      byContest.set(contestKey, joined);
+    }
+  }
+  return sortTallies(
+    [...byContest.values()].flat().map((contest) => {
+      const tally = contest.tally(sourceId);
+      const winnerCount = tally.candidates.filter((c) => c.isWinner === true).length;
+      return tally.magnitude === null && winnerCount > 0
+        ? { ...tally, magnitude: winnerCount }
+        : tally;
+    }),
+  );
+}
+
+function parseMdCountySnapshot(rawText: string, part: MdPart): readonly ContestTally[] {
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(rawText);
+  } catch {
+    throw new ResultsFormatError(PART_IDS[part], 'the county results snapshot is not valid JSON');
+  }
+  const parsed = MdCountySnapshotSchema.safeParse(decoded);
+  if (!parsed.success) {
+    throw new ResultsFormatError(
+      PART_IDS[part],
+      'the county results snapshot has an unknown shape',
+    );
+  }
+  return sortTallies(
+    parsed.data.tallies.map((t) => ({
+      ...t,
+      candidates: t.candidates.map((c) => ({
+        name: c.name,
+        partyText: c.partyText,
+        votes: c.votes,
+        writeIn: c.writeIn,
+        ...(c.isWinner === undefined ? {} : { isWinner: c.isWinner }),
+      })),
+    })),
+  );
+}
+
+async function fetchOfficialCountyResultsFallback(
+  ctx: RunContext,
+  source: StateResultsSource,
+  year: number,
+  date: string,
+  part: MdPart,
+): Promise<StoredExport | null> {
+  let indexPage: { readonly html: string; readonly url: string } | null = null;
+  for (const indexUrl of mdResultsIndexUrls(year, part)) {
+    const found = await fetchPage(ctx, source, indexUrl);
+    if (found !== null) {
+      indexPage = { html: decodeText(found.bytes), url: found.finalUrl };
+      break;
+    }
+  }
+  if (indexPage === null || !isMdOfficialPage(indexPage.html)) return null;
+
+  const countyLinks = mdCountyResultLinks(indexPage.html, indexPage.url, year);
+  if (countyLinks.length === 0) return null;
+
+  const perCounty: (readonly ContestTally[])[] = [];
+  for (const link of countyLinks) {
+    const found = await fetchPage(ctx, source, link.url);
+    if (found === null) continue;
+    const html = decodeText(found.bytes);
+    if (!isMdOfficialPage(html)) continue;
+    const countyTallies = parseMdCountyResultsHtml(html, link.countyName, part);
+    if (countyTallies.length > 0) perCounty.push(countyTallies);
+  }
+  if (perCounty.length === 0) return null;
+
+  const tallies = mergeMdCountyTallies(perCounty, part);
+  const payload = JSON.stringify({
+    format: MD_COUNTY_SNAPSHOT_FORMAT,
+    official: true,
+    year,
+    indexUrl: indexPage.url,
+    tallies,
+  });
+  const bytes = new TextEncoder().encode(payload);
+  const fileName = `md-${String(year)}-county-results.json`;
+  const key = exportKey(source, date, ctx.today, fileName);
+  const written = await ctx.bucket.putBytes(key, bytes, 'application/json');
+  const fetchedAt = ctx.now.toISOString();
+  await ctx.bucket.putJson(
+    `${key}.json`,
+    {
+      url: indexPage.url,
+      fetched_at: fetchedAt,
+      sha256: written.sha256,
+      etag: null,
+      last_modified: null,
+      bytes: bytes.byteLength,
+    },
+    ExportSidecarSchema,
+  );
+  return {
+    date,
+    objectKey: key,
+    url: indexPage.url,
+    sha256: written.sha256,
+    etag: null,
+    lastModified: null,
+    fetchedAt,
+  };
+}
+
 function mdSource(part: MdPart): StateResultsSource {
   const source: StateResultsSource = {
     // The id joins ResultsSourceId when the reader is registered.
@@ -409,7 +772,7 @@ function mdSource(part: MdPart): StateResultsSource {
     status: 'export',
     resolver: 'inventory',
     certifiedLabel: MD_CERTIFIED_LABEL,
-    parserVersion: 2,
+    parserVersion: 3,
 
     certifiedLabelUrl(stored: StoredExport): string | null {
       return mdResultsPageUrl(stored.url, part);
@@ -433,11 +796,14 @@ function mdSource(part: MdPart): StateResultsSource {
       const year = Number(date.slice(0, 4));
       if (mdPartDate(part, year) !== date) return null;
       const page = await dataPage(ctx, source, year);
-      if (page === null) return null;
-      const url = mdPartLink(page.html, page.url, part);
+      const url = page === null ? null : mdPartLink(page.html, page.url, part);
       if (url === null) {
         if (part === 'general' && ctx.today > date) {
-          throw new ResultsFetchError(PART_IDS[part], 'no_precinct_file_link');
+          const fallback = await fetchOfficialCountyResultsFallback(ctx, source, year, date, part);
+          if (fallback !== null) return fallback;
+          if (page !== null) {
+            throw new ResultsFetchError(PART_IDS[part], 'no_precinct_file_link');
+          }
         }
         return null;
       }
@@ -446,7 +812,13 @@ function mdSource(part: MdPart): StateResultsSource {
     },
 
     parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
-      return Promise.resolve().then(() => parseMdText(decodeText(raw), part));
+      return Promise.resolve().then(() => {
+        const text = decodeText(raw);
+        if (text.trimStart().startsWith('{')) {
+          return parseMdCountySnapshot(text, part);
+        }
+        return parseMdText(text, part);
+      });
     },
   };
   return source;

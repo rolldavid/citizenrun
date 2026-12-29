@@ -86,6 +86,29 @@ export async function storeLocalSave(
     if (projection.length !== file.bytes || !parseKsConservation(projection, file.name))
       throw Error('Invalid Kansas conservation roster projection');
   }
+  if (file.folder === 'ks-watershed' || /^ks-watershed-.*\.json$/iu.test(file.name.trim())) {
+    const { ksWatershed, ksWatershedLimit, parseKsWatershed } =
+      await import('../sources/state-local-rosters/ks-watershed.ts');
+    if (file.folder !== ksWatershed.folder || file.bytes > ksWatershedLimit)
+      throw Error('Only the prepared Kansas watershed roster is allowed');
+    projection = await readFile(file.path);
+    if (projection.length !== file.bytes || !parseKsWatershed(projection, file.name))
+      throw Error('Invalid Kansas watershed roster projection');
+  }
+  if (
+    file.folder === 'sd-townships' ||
+    file.folder === 'nd-townships' ||
+    file.folder === 'mn-townships' ||
+    /^(?:sd|nd|mn)-[a-z-]+-townships-.*\.json$/iu.test(file.name.trim())
+  ) {
+    const { PLAINS_TOWNSHIP_FOLDERS, plainsTownshipsJsonLimit, parsePlainsTownships } =
+      await import('../sources/state-local-rosters/plains-townships-save.ts');
+    if (!PLAINS_TOWNSHIP_FOLDERS.has(file.folder) || file.bytes > plainsTownshipsJsonLimit)
+      throw Error('Only prepared Plains township rosters are allowed');
+    projection = await readFile(file.path);
+    if (projection.length !== file.bytes || !parsePlainsTownships(projection, file.name))
+      throw Error('Invalid Plains township roster projection');
+  }
   const sha256 = projection
     ? createHash('sha256').update(projection).digest('hex')
     : await sha256Of(file.path);

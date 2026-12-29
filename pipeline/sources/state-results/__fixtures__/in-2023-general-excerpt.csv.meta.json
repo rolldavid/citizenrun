@@ -1,0 +1,10 @@
+{
+  "url": "https://enr.indianavoters.in.gov/archive/2023General/download/AllOfficeResults.csv",
+  "fetchedAt": "2026-12-27T13:15:00.000Z",
+  "sha256": "afbc2203c8ab29e22639a01203bb0fd8e33a8fb44ef49ae91a3c154d29e4b9e0",
+  "contentType": "text/csv",
+  "originalSha256": "1825576618ce113c9eee883583d5bd5fbd550d57eae6bbc80836d26c235f329e",
+  "transformations": [
+    "Selected Indianapolis mayor/council, bare municipal titles, multi-county Batesville judge, 0-vote unopposed mayor, and Austin tie from official CSV."
+  ]
+}

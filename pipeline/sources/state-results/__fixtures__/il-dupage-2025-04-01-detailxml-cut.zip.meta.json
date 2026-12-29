@@ -1,0 +1,11 @@
+{
+  "url": "https://www.dupageresults.gov/IL/DuPage/123485/357747/reports/detailxml.zip",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "ae084d1e1be9ccc1ae340e9b3ce60f484a366301c6cec962baa8f4d27b8d496a",
+  "contentType": "application/zip",
+  "originalSha256": "a488c8f9f168cff1b55f0fcf136a240c90787aecdc041c726d1570b751e11968",
+  "transformations": [
+    "detail.xml cut to 4 of 337 contests (keys 6000, 6004, 6020, 7040)",
+    "omitted precinct-level turnout and VoteType children; re-zipped holding only detail.xml"
+  ]
+}

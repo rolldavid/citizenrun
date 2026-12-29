@@ -28,7 +28,7 @@ export type ContestRule = {
 export const AK_AT_LARGE_KEY = 'tiger:cd:0200';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

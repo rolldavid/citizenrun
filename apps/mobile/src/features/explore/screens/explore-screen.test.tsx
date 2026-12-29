@@ -462,6 +462,7 @@ describe('ExploreScreenView', () => {
     const offices = links.filter((link) => !others.has(link.getAttribute('data-testid') ?? ''));
     expect(offices).toHaveLength(8);
     expect(offices.map(nameOf)).toEqual(altTexts(vm));
+    expect(grid.innerHTML).not.toMatch(/likely open/iu);
     // Each cell is a thumbnail, drawn under its link.
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(10);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');

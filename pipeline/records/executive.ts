@@ -26,6 +26,12 @@ import {
   readExecutiveOrders,
 } from '../sources/federal-register.ts';
 import type { ExecutiveOrdersRead, OrdersWindow } from '../sources/federal-register.ts';
+import {
+  WHITEHOUSE_SOURCE_ID,
+  readWhiteHouseFeed,
+  writeWhiteHouseSnapshot,
+} from '../sources/whitehouse-feed.ts';
+import type { WhiteHouseFeedRead } from '../sources/whitehouse-feed.ts';
 import { PRESENTED_TYPES, loadBillPresidentActions } from '../sources/govinfo.ts';
 import { IceAgencyFileError, readIceAgencies } from '../sources/ice-287g.ts';
 import type { IceAgency, IceRead } from '../sources/ice-287g.ts';
@@ -44,10 +50,16 @@ import { appendAll } from '../lib/arrays.ts';
 import { buildSheriffAgreements } from './executive-287g.ts';
 import {
   buildFederalExecutive,
+  isPendingWhiteHouseOrderRow,
+  isSupersededPendingOrder,
   isVicePresidentTieBreaker,
   tieBreakerCandidates,
 } from './executive-federal.ts';
-import type { FederalBillStatusInput, FederalTieBreakersInput } from './executive-federal.ts';
+import type {
+  FederalBillStatusInput,
+  FederalTieBreakersInput,
+  FederalWhiteHouseInput,
+} from './executive-federal.ts';
 import {
   buildExecutiveOutput,
   findOffices,
@@ -64,7 +76,8 @@ import {
   governorOfficeKey,
   readStateExecutiveInputs,
 } from './executive-states.ts';
-import type { StateExecutiveRead } from './executive-states.ts';
+import type { StateExecutiveInputs, StateExecutiveRead } from './executive-states.ts';
+import { readDailyExecutiveActions } from './openstates-daily.ts';
 import type {
   ExecutiveDraft,
   ExecutiveOutput,
@@ -145,6 +158,8 @@ export type ExecutiveReaders = {
   /** Every presented bill with a presidential act, of the window's Congresses; throws DatasetUnavailableError. */
   readonly billStatus: (ctx: RunContext) => Promise<FederalBillStatusInput>;
   readonly orders: (ctx: RunContext, window: OrdersWindow) => Promise<ExecutiveOrdersRead>;
+  /** White House presidential actions RSS feed (orders, memoranda, proclamations, nominations). */
+  readonly whiteHouseFeed?: (ctx: RunContext) => Promise<WhiteHouseFeedRead>;
   /** The Senate roll calls of the Congress ingest's newest output. */
   readonly senateTallies: (ctx: RunContext) => Promise<readonly SenateTally[]>;
   readonly tieBreakers: (
@@ -156,6 +171,11 @@ export type ExecutiveReaders = {
     ctx: RunContext,
     states: ReadonlySet<string>,
   ) => Promise<StateExecutiveRead | null>;
+  /** Daily changed-bill executive actions for one state (captured from daily Open States API reads). */
+  readonly dailyStateActions?: (
+    ctx: RunContext,
+    state: string,
+  ) => Promise<StateExecutiveInputs | null>;
   readonly ice: (
     ctx: RunContext,
     conditional: { readonly etag: string | null; readonly lastModified: string | null } | null,
@@ -259,6 +279,7 @@ export function defaultExecutiveReaders(): ExecutiveReaders {
     holders: loadHolderIndex,
     billStatus: readFederalBillStatus,
     orders: readExecutiveOrders,
+    whiteHouseFeed: readWhiteHouseFeed,
     async senateTallies(ctx) {
       const out: SenateTally[] = [];
       for await (const row of readRecordsRows(
@@ -274,6 +295,14 @@ export function defaultExecutiveReaders(): ExecutiveReaders {
     },
     tieBreakers: readSenateTieBreakers,
     stateActions: readDumpStates,
+    async dailyStateActions(ctx, scope) {
+      const snapshot = await readDailyExecutiveActions(ctx, scope);
+      if (snapshot === null || snapshot.actions.length === 0) return null;
+      return {
+        bills: new Map(Object.entries(snapshot.bills)),
+        actions: snapshot.actions,
+      };
+    },
     ice: (ctx, conditional) => readIceAgencies(ctx, conditional === null ? {} : { conditional }),
     legistarClients: () => loadRecordsFiles(repoRoot()).legistarClients ?? [],
     localVetoes: buildLocalExecutive,
@@ -563,6 +592,23 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       since === null ? { signedSince: EXECUTIVE_ORDERS_SINCE } : dailyWindow(since);
     const orders = await readers.orders(ctx, window);
     if (orders.status === 'ok') polled.add('federal-register-eo');
+    let whiteHouseFeed: FederalWhiteHouseInput | undefined;
+    if (
+      readers.whiteHouseFeed !== undefined &&
+      (opts.readers === undefined || opts.readers.whiteHouseFeed !== undefined)
+    ) {
+      const wh = await readers.whiteHouseFeed(ctx);
+      if (wh.status === 'ok') {
+        polled.add(WHITEHOUSE_SOURCE_ID);
+        await writeWhiteHouseSnapshot(ctx, wh.actions);
+        whiteHouseFeed = wh;
+      } else if (opts.readers?.whiteHouseFeed !== undefined) {
+        whiteHouseFeed = wh;
+      }
+    }
+    const carriedOfficialOrders = (last?.rows ?? [])
+      .filter((row) => row.kind === 'executive_order' && !isPendingWhiteHouseOrderRow(row))
+      .map((row) => ({ title: row.title, signingDate: row.action_date }));
     const storedChecks = await checks();
     const alreadyChecked = new Set<string>(storedChecks.checked_ties);
     for (const row of last?.rows ?? []) {
@@ -619,16 +665,29 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
     const fresh = buildFederalExecutive({
       billStatus,
       orders,
+      ...(whiteHouseFeed !== undefined ? { whiteHouseFeed } : {}),
+      knownOrders: carriedOfficialOrders,
       tieBreakers: ties,
       holders: index,
       presidentOfficeKey,
       vicePresidentOfficeKey,
       now: ctx.now,
     });
+    const allOfficialOrders = [
+      ...carriedOfficialOrders,
+      ...fresh.rows
+        .filter((row) => row.kind === 'executive_order' && !isPendingWhiteHouseOrderRow(row))
+        .map((row) => ({ title: row.title, signingDate: row.action_date })),
+    ];
     const keep = (row: ExecutiveRow): boolean => {
       const family = familyOf(row);
       if (family === 'bills') return !billsRead;
-      if (family === 'orders') return orders.status !== 'ok' || since !== null;
+      if (family === 'orders') {
+        if (isPendingWhiteHouseOrderRow(row)) {
+          return !isSupersededPendingOrder(row, allOfficialOrders);
+        }
+        return orders.status !== 'ok' || since !== null;
+      }
       if (family === 'ties') return true;
       return false;
     };
@@ -648,8 +707,9 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
     const counters: Record<string, number> = {};
     const kept = new Set<Family>();
 
-    // The governors: the month's dump in a full run; a daily or checks run keeps the month's rows
-    // (the daily state ingest carries no bill actions, R4).
+    // The governors: the month's dump in a full run; a daily run merges fresh executive actions
+    // captured from daily Open States changed-bill reads over the carried month rows; a checks run
+    // keeps the month's rows.
     if (mode === 'full') {
       const read = await stateRead();
       const office = governorOfficeKey(index, scope);
@@ -673,6 +733,26 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       }
     } else {
       kept.add('governors');
+      if (mode === 'daily' && readers.dailyStateActions !== undefined) {
+        const dailyInputs = await readers.dailyStateActions(ctx, scope);
+        if (dailyInputs !== null && dailyInputs.actions.length > 0) {
+          const office = governorOfficeKey(index, scope);
+          if (office === null) {
+            counters['governor_office_missing'] = 1;
+          } else {
+            fresh.push(
+              executiveActionsFromBillActions(
+                scope,
+                dailyInputs.bills,
+                dailyInputs.actions,
+                index,
+                office,
+                ctx.now.toISOString(),
+              ).output,
+            );
+          }
+        }
+      }
     }
 
     // The governor's executive orders from the governor's own list: a full run reads back to the

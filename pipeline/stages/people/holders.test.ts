@@ -533,6 +533,53 @@ describe('Open States municipalities, committees, and aliases', () => {
     });
   });
 
+  it('reuses the Congress bioguide person when a municipal mayor matches a former member by Wikidata QID', () => {
+    const out = municipal({
+      municipalities: [
+        {
+          ...current,
+          wikidataQid: 'Q99000123',
+        },
+      ],
+      history: {
+        stateFips: '99',
+        currentMembers: [],
+        pastMembers: [
+          {
+            bioguide: 'F000123',
+            ids: { lis: null, fec: [], icpsr: null, wikidata: 'Q99000123' },
+            name: {
+              first: 'Fixture',
+              middle: null,
+              last: 'Former Rep',
+              suffix: null,
+              full: 'Fixture Former Rep',
+            },
+            parties: ['Democrat'],
+            terms: [],
+          },
+        ],
+        congressCheckedAt: '2026-11-20T00:00:00.000Z',
+        legislators: [],
+        openStatesCheckedAt: '2026-11-20T00:00:00.000Z',
+        overlap: new Map(),
+        overlapYears: [],
+      },
+    });
+    expect(out.counts.municipal_mayors).toBe(1);
+    expect(out.people.map((p) => p.source_key)).toContain('bioguide:F000123');
+    expect(out.people.map((p) => p.source_key)).not.toContain(mayorKey);
+    expect(out.officeholders).toContainEqual(
+      expect.objectContaining({
+        office_key: 'zz-oakville-mayor',
+        person_key: 'bioguide:F000123',
+      }),
+    );
+    expect(out.aliases.map((a) => `${a.person_key}|${a.alias}`)).toContain(
+      'bioguide:F000123|Mayor, F.',
+    );
+  });
+
   it('requires a single confirmed non-placeholder office and reference in the right city', () => {
     const other = { ...mayorRef, slug: 'zz-oakville-other-mayor' };
     for (const overrides of [

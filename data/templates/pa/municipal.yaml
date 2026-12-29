@@ -1240,7 +1240,102 @@ government_types:
     offices:
       - key: township-supervisors
         office_type: township-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:112089
+            - census:112095
+            - census:112096
+            - census:112106
+            - census:112175
+            - census:112178
+            - census:112180
+            - census:112181
+            - census:112222
+            - census:112254
+            - census:112318
+            - census:133652
+            - census:133654
+            - census:133656
+            - census:133658
+            - census:133752
+            - census:133755
+            - census:133804
+            - census:133818
+            - census:133845
+            - census:133849
+            - census:133912
+            - census:174192
+            - census:174193
+            - census:174195
+            - census:174197
+            - census:174198
+            - census:174199
+            - census:174201
+            - census:174202
+            - census:174203
+            - census:174205
+            - census:174206
+            - census:174207
+            - census:174220
+            - census:174223
+            - census:174238
+            - census:174239
+            - census:174248
+            - census:174278
+            - census:174289
+            - census:174312
+            - census:174410
+            - census:174411
+            - census:174428
+            - census:174432
+            - census:174434
+            - census:174435
+            - census:174436
+            - census:174437
+            - census:174551
+            - census:174562
+            - census:174572
+            - census:174574
+            - census:174577
+            - census:174625
+            - census:174627
+            - census:174630
+            - census:174632
+            - census:174634
+            - census:174636
+            - census:174638
+            - census:174646
+            - census:174653
+            - census:174776
+            - census:174804
+            - census:174805
+            - census:174828
+            - census:174829
+            - census:191360
+            - census:191361
+            - census:191390
+            - census:191391
+            - census:194002
+            - census:194878
+            - census:205284
+            - census:205300
+            - census:205302
+            - census:205318
+            - census:209288
+            - census:209299
+            - census:209302
+            - census:209346
+            - census:209350
+            - census:209351
+            - census:209355
+            - census:209380
+            - census:209382
+            - census:209384
+            - census:209400
+            - census:212245
         title: '{jurisdiction} Board of Supervisors'
         seats:
           arrangement: at_large
@@ -1350,25 +1445,15 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: elector of the township (Second Class Townships; non-home-rule First Class Townships require a registered elector under 73 Pa.C.S. § 1701(a)(1); check home rule charter if applicable)
+            value: elector of the township (Second Class Townships; check home rule charter if applicable)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
             citation: 53 P.S. § 65401
-          - kind: registered_voter
-            value: registered elector of the township (First Class Townships without a home rule charter)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: Only a registered elector of a township may be eligible to an elective office in the township.
-            citation: 73 Pa.C.S. § 1701(a)(1)
           - kind: residency
             value: resident of the township continuously for at least one year before the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: Supervisors shall reside in the township from which elected and shall have resided in that township continuously for at least one year before their election.
             citation: 53 P.S. § 65403(c); 53 Pa.C.S. § 1142
-          - kind: residency
-            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
-            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
         job_restrictions:
           - kind: outside_employment_ban
             value: may not hold any other elective township office at the same time
@@ -1385,7 +1470,102 @@ government_types:
         roster_url: null
       - key: township-tax-collector
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:112089
+            - census:112095
+            - census:112096
+            - census:112106
+            - census:112175
+            - census:112178
+            - census:112180
+            - census:112181
+            - census:112222
+            - census:112254
+            - census:112318
+            - census:133652
+            - census:133654
+            - census:133656
+            - census:133658
+            - census:133752
+            - census:133755
+            - census:133804
+            - census:133818
+            - census:133845
+            - census:133849
+            - census:133912
+            - census:174192
+            - census:174193
+            - census:174195
+            - census:174197
+            - census:174198
+            - census:174199
+            - census:174201
+            - census:174202
+            - census:174203
+            - census:174205
+            - census:174206
+            - census:174207
+            - census:174220
+            - census:174223
+            - census:174238
+            - census:174239
+            - census:174248
+            - census:174278
+            - census:174289
+            - census:174312
+            - census:174410
+            - census:174411
+            - census:174428
+            - census:174432
+            - census:174434
+            - census:174435
+            - census:174436
+            - census:174437
+            - census:174551
+            - census:174562
+            - census:174572
+            - census:174574
+            - census:174577
+            - census:174625
+            - census:174627
+            - census:174630
+            - census:174632
+            - census:174634
+            - census:174636
+            - census:174638
+            - census:174646
+            - census:174653
+            - census:174776
+            - census:174804
+            - census:174805
+            - census:174828
+            - census:174829
+            - census:191360
+            - census:191361
+            - census:191390
+            - census:191391
+            - census:194002
+            - census:194878
+            - census:205284
+            - census:205300
+            - census:205302
+            - census:205318
+            - census:209288
+            - census:209299
+            - census:209302
+            - census:209346
+            - census:209350
+            - census:209351
+            - census:209355
+            - census:209380
+            - census:209382
+            - census:209384
+            - census:209400
+            - census:212245
         title: '{jurisdiction} Tax Collector'
         seats:
           arrangement: at_large
@@ -1442,25 +1622,15 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: elector of the township (Second Class Townships; non-home-rule First Class Townships require a registered elector under 73 Pa.C.S. § 1701(a)(1); check home rule charter if applicable)
+            value: elector of the township (Second Class Townships; check home rule charter if applicable)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
             citation: 53 P.S. § 65401
-          - kind: registered_voter
-            value: registered elector of the township (First Class Townships without a home rule charter)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: Only a registered elector of a township may be eligible to an elective office in the township.
-            citation: 73 Pa.C.S. § 1701(a)(1)
           - kind: residency
             value: resident of the township continuously for at least one year immediately preceding the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: Tax collectors shall reside in the township from which elected and shall have resided in that township continuously for at least one year immediately preceding their election.
             citation: 53 P.S. § 65406(a); 53 Pa.C.S. § 1142
-          - kind: residency
-            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
-            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
           - kind: other
             value: first-time candidate must file a PA State Police criminal history record report (obtained within one year) with the nomination petition; incumbents seeking re-election are exempt under § 4.5(g.1)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
@@ -1487,7 +1657,100 @@ government_types:
         roster_url: null
       - key: township-auditors
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:112095
+            - census:112096
+            - census:112106
+            - census:112175
+            - census:112178
+            - census:112180
+            - census:112181
+            - census:112222
+            - census:112254
+            - census:112318
+            - census:133652
+            - census:133654
+            - census:133656
+            - census:133658
+            - census:133752
+            - census:133755
+            - census:133804
+            - census:133818
+            - census:133845
+            - census:133849
+            - census:133912
+            - census:174192
+            - census:174193
+            - census:174195
+            - census:174197
+            - census:174198
+            - census:174199
+            - census:174201
+            - census:174202
+            - census:174203
+            - census:174205
+            - census:174206
+            - census:174207
+            - census:174220
+            - census:174223
+            - census:174238
+            - census:174239
+            - census:174248
+            - census:174278
+            - census:174289
+            - census:174312
+            - census:174410
+            - census:174411
+            - census:174428
+            - census:174432
+            - census:174434
+            - census:174435
+            - census:174436
+            - census:174437
+            - census:174551
+            - census:174562
+            - census:174572
+            - census:174574
+            - census:174577
+            - census:174625
+            - census:174627
+            - census:174630
+            - census:174632
+            - census:174634
+            - census:174636
+            - census:174638
+            - census:174646
+            - census:174653
+            - census:174776
+            - census:174804
+            - census:174805
+            - census:174828
+            - census:174829
+            - census:191360
+            - census:191361
+            - census:191390
+            - census:191391
+            - census:194002
+            - census:205284
+            - census:205300
+            - census:205302
+            - census:205318
+            - census:209288
+            - census:209299
+            - census:209302
+            - census:209346
+            - census:209350
+            - census:209351
+            - census:209355
+            - census:209380
+            - census:209382
+            - census:209384
+            - census:209400
+            - census:212245
         title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
@@ -1552,25 +1815,15 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: elector of the township (applies in Second Class Townships and the few First Class Townships without an appointed independent auditor under 73 Pa.C.S. § 1703(a)(3)(ii))
+            value: elector of the township (Second Class Townships)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
             citation: 53 P.S. § 65401
-          - kind: registered_voter
-            value: registered elector of the township (First Class Townships without a home rule charter or appointed independent auditor)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: Only a registered elector of a township may be eligible to an elective office in the township.
-            citation: 73 Pa.C.S. § 1701(a)(1)
           - kind: residency
             value: resident of the township continuously for at least one year immediately preceding the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: Auditors shall reside in the township from which elected and shall have resided in that township continuously for at least one year immediately preceding their election.
             citation: 53 P.S. § 65404(a); 53 Pa.C.S. § 1142
-          - kind: residency
-            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
-            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
-            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
-            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
         job_restrictions:
           - kind: outside_employment_ban
             value: may not hold any other elective or appointive township office or position, or be an employee of the township
@@ -1582,6 +1835,354 @@ government_types:
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: The position of police officer is incompatible with the office of supervisor, auditor, tax collector and manager.
             citation: 53 P.S. § 66902 (1933 Act 69 § 1902)
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: first-class-township-commissioners
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:112089
+            - census:112095
+            - census:112096
+            - census:112106
+            - census:112175
+            - census:112178
+            - census:112180
+            - census:112181
+            - census:112222
+            - census:112254
+            - census:112318
+            - census:133652
+            - census:133654
+            - census:133656
+            - census:133658
+            - census:133752
+            - census:133755
+            - census:133804
+            - census:133818
+            - census:133845
+            - census:133849
+            - census:133912
+            - census:174192
+            - census:174193
+            - census:174195
+            - census:174197
+            - census:174198
+            - census:174199
+            - census:174201
+            - census:174202
+            - census:174203
+            - census:174205
+            - census:174206
+            - census:174207
+            - census:174220
+            - census:174223
+            - census:174238
+            - census:174239
+            - census:174248
+            - census:174278
+            - census:174289
+            - census:174312
+            - census:174410
+            - census:174411
+            - census:174428
+            - census:174432
+            - census:174434
+            - census:174435
+            - census:174436
+            - census:174437
+            - census:174551
+            - census:174562
+            - census:174572
+            - census:174574
+            - census:174577
+            - census:174625
+            - census:174627
+            - census:174630
+            - census:174632
+            - census:174634
+            - census:174636
+            - census:174638
+            - census:174646
+            - census:174653
+            - census:174776
+            - census:174804
+            - census:174805
+            - census:174828
+            - census:174829
+            - census:191360
+            - census:191361
+            - census:191390
+            - census:191391
+            - census:194002
+            - census:194878
+            - census:205284
+            - census:205300
+            - census:205302
+            - census:205318
+            - census:209288
+            - census:209299
+            - census:209302
+            - census:209346
+            - census:209350
+            - census:209351
+            - census:209355
+            - census:209380
+            - census:209382
+            - census:209384
+            - census:209400
+            - census:212245
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+            quote: 'At least five township commissioners, and the following shall apply:'
+            citation: 73 Pa.C.S. § 1703(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: 'At least five township commissioners, and the following shall apply:'
+          citation: 73 Pa.C.S. § 1703(a)(1)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2021
+          - group: B
+            seats: 3
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: Township commissioners shall be elected at municipal elections, preceding the expiration of the terms of commissioners then in office, for terms of four years each.
+          citation: 73 Pa.C.S. § 1703(a)(1)(i)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: Township commissioners shall be elected at municipal elections, preceding the expiration of the terms of commissioners then in office, for terms of four years each.
+          citation: 73 Pa.C.S. § 1703(a)(1); First Class Township Code (first Monday of January after election)
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers:
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
+            quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
+            citation: 72 P.S. § 4724(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the township (First Class Townships without a home rule charter)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: Only a registered elector of a township may be eligible to an elective office in the township.
+            citation: 73 Pa.C.S. § 1701(a)(1)
+          - kind: residency
+            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
+            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: first-class-township-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:112089
+            - census:112095
+            - census:112096
+            - census:112106
+            - census:112175
+            - census:112178
+            - census:112180
+            - census:112181
+            - census:112222
+            - census:112254
+            - census:112318
+            - census:133652
+            - census:133654
+            - census:133656
+            - census:133658
+            - census:133752
+            - census:133755
+            - census:133804
+            - census:133818
+            - census:133845
+            - census:133849
+            - census:133912
+            - census:174192
+            - census:174193
+            - census:174195
+            - census:174197
+            - census:174198
+            - census:174199
+            - census:174201
+            - census:174202
+            - census:174203
+            - census:174205
+            - census:174206
+            - census:174207
+            - census:174220
+            - census:174223
+            - census:174238
+            - census:174239
+            - census:174248
+            - census:174278
+            - census:174289
+            - census:174312
+            - census:174410
+            - census:174411
+            - census:174428
+            - census:174432
+            - census:174434
+            - census:174435
+            - census:174436
+            - census:174437
+            - census:174551
+            - census:174562
+            - census:174572
+            - census:174574
+            - census:174577
+            - census:174625
+            - census:174627
+            - census:174630
+            - census:174632
+            - census:174634
+            - census:174636
+            - census:174638
+            - census:174646
+            - census:174653
+            - census:174776
+            - census:174804
+            - census:174805
+            - census:174828
+            - census:174829
+            - census:191360
+            - census:191361
+            - census:191390
+            - census:191391
+            - census:194002
+            - census:194878
+            - census:205284
+            - census:205300
+            - census:205302
+            - census:205318
+            - census:209288
+            - census:209299
+            - census:209302
+            - census:209346
+            - census:209350
+            - census:209351
+            - census:209355
+            - census:209380
+            - census:209382
+            - census:209384
+            - census:209400
+            - census:212245
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+            quote: 'One township tax collector, and the following shall apply: (i) The township tax collector shall be elected at municipal elections every four years.'
+            citation: 73 Pa.C.S. § 1703(a)(2)(i)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: 'One township tax collector, and the following shall apply: (i) The township tax collector shall be elected at municipal elections every four years.'
+          citation: 73 Pa.C.S. § 1703(a)(2)(i)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1993
+        term_years:
+          value: 4
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: The township tax collector shall be elected at municipal elections every four years.
+          citation: 73 Pa.C.S. § 1703(a)(2)(i)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.017.003.000..HTM
+          quote: The township tax collector shall be elected at municipal elections every four years.
+          citation: 73 Pa.C.S. § 1703(a)(2)(i); First Class Township Code (first Monday of January after election)
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name.
+            citation: 72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the township (First Class Townships without a home rule charter)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: Only a registered elector of a township may be eligible to an elective office in the township.
+            citation: 73 Pa.C.S. § 1701(a)(1)
+          - kind: residency
+            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
+            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
+          - kind: other
+            value: first-time candidate must file a PA State Police criminal history record report (obtained within one year) with the nomination petition; incumbents seeking re-election are exempt under § 4.5(g.1)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: An individual filing a nomination petition or papers for the office of tax collector to the county board of elections under the act of June 3, 1937 (P.L.1333, No.320), known as the "Pennsylvania Election Code," shall include the following information obtained within one year prior to filing the petition or papers
+            citation: Local Tax Collection Law (1945 Act 394) § 4.5(a), (d), (g.1)
+          - kind: other
+            value: must complete the state basic training program and pass the basic qualification examination before taking the oath of office
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: before taking the oath of office, an individual elected to the office of tax collector shall complete the basic training program provided by the department and pass the basic qualification examination
+            citation: Local Tax Collection Law (1945 Act 394) § 4.6(e)(1)
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null

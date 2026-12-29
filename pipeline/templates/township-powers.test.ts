@@ -14,6 +14,7 @@ const scopes: Record<string, Record<string, string[]>> = {
     'mi-muni-township-clerk': [bank, police, elections],
     'mi-muni-township-treasurer': [bank, police],
     'mi-muni-township-trustees': [bank, police],
+    'mi-muni-large-township-trustees': [bank, police],
     'mi-muni-charter-township-trustees': [bank, police],
   },
   KS: {

@@ -77,10 +77,9 @@ describe('North Dakota nonpartisan mayoral elections', () => {
   });
   it('requires a whole-city mayor and an unambiguous count on a nonpartisan ballot', () => {
     for (const patch of [
-      { contestName: 'Mayor Unexpired 2-year Term' },
       { districtText: 'District 1' },
       { jurisdictionText: 'Other' },
-      { electionLabel: 'General' },
+      { electionLabel: 'Special' },
       { magnitude: null },
       { magnitude: 2 },
       { partyText: 'REP' },
@@ -90,6 +89,22 @@ describe('North Dakota nonpartisan mayoral elections', () => {
       { candidates: ballot.candidates.slice(0, 1), writeInTotal: 7 },
     ])
       expect(resolve({ ...ballot, ...patch })).toBeNull();
+    // June municipal Mayor contests labeled General (from the updated ND readers) also resolve cleanly,
+    // and Mayor Unexpired terms resolve as special elections rather than colliding with regular generals.
+    expect(resolve({ ...ballot, electionLabel: 'General' })).toEqual({
+      officeSlug: mayor.slug,
+      party: null,
+      electionKey: null,
+      kind: 'general',
+    });
+    expect(
+      resolve({ ...ballot, contestName: 'Mayor Unexpired 2-year Term', electionLabel: 'General' }),
+    ).toEqual({
+      officeSlug: mayor.slug,
+      party: null,
+      electionKey: null,
+      kind: 'special',
+    });
     expect(
       resolve(ballot, {
         ...parse,

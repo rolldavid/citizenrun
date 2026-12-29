@@ -1,0 +1,11 @@
+{
+  "url": "https://www.cml.org/docs/default-source/municipal-directory/2026-municipal-directory.pdf",
+  "fetchedAt": "2026-12-27T13:03:00.000Z",
+  "sha256": "c7c9de67d588d137f8a8b4068a846a01414cdf018c363b6a0c132ec71498aa19",
+  "contentType": "application/json",
+  "originalSha256": "78a598cb922f82bb7a40f7d33a89006d37b4b7dd299319d22b0cd55bef365d19",
+  "transformations": [
+    "extracted positioned PDF text items for cover, schedule excerpt, and 6 municipalities",
+    "removed street/mailing addresses, phone/fax numbers, websites, and emails"
+  ]
+}

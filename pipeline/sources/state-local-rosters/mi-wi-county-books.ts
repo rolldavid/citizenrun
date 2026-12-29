@@ -148,6 +148,33 @@ export function isHeldByMiSchoolTurnover(input: {
   return true;
 }
 
+/** Michigan general village election day (MCL 168.642, 62.4-62.5). */
+export const MI_VILLAGE_ELECTION_DATE = '2026-11-03';
+
+/**
+ * True when a Michigan village row must be held because the county book predates the November 3,
+ * 2026 village election and the row does not print an explicit term end after that election day.
+ */
+export function isHeldByMiVillageTurnover(input: {
+  readonly state: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly termEnd: string | null;
+  readonly readOn: string;
+  readonly editionDate: string | null;
+}): boolean {
+  const { state, unitKind, termEnd, readOn, editionDate } = input;
+  if (state !== 'MI' || unitKind !== 'village') return false;
+  if (readOn < MI_VILLAGE_ELECTION_DATE) return false;
+  const editionIso =
+    editionDate !== null ? (normalizeTermEndIso(editionDate) ?? editionDate) : null;
+  if (editionIso === null || editionIso >= MI_VILLAGE_ELECTION_DATE) return false;
+  if (termEnd !== null) {
+    const termIso = normalizeTermEndIso(termEnd, { state: 'MI', unitKind });
+    if (termIso !== null && termIso > MI_VILLAGE_ELECTION_DATE) return false;
+  }
+  return true;
+}
+
 /** Parses printed terms such as `(Term 25-27)`, `(Term 26-28)`, `November 20, 2028`, or `2028`. */
 export function parseMiWiTermEnd(
   raw: string | null | undefined,
@@ -219,7 +246,10 @@ function stripContactAndNoise(raw: string): string {
       .replace(/[\u200b-\u200f\ufeff]/gu, ' ')
       .replace(/\[email\s*protected\]/giu, ' ')
       .replace(/\S+@\S+/gu, ' ')
-      .replace(/\b(?:e-?mail|phone|ph\.?|cell|home|work|office|fax|hall)\s*:?.*$/iu, '')
+      .replace(
+        /\b(?:(?:e-?mail|phone|cell|home|work|office|fax|hall)\b\s*[:#]|ph\.\s*|(?:e-?mail|phone|ph\.?|cell|home|work|office|fax)\b\s+(?=(?:\(?\d{3}|\d{3}[-.\s]\d{4}|\S+@))).*$/iu,
+        '',
+      )
       .replace(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}.*$/u, '')
       .replace(/\b\d{3}\s*[-–—.]\s*\d{4}\b.*$/u, '')
       .replace(/\b(?:p\.?\s*o\.?\s*box|box\s+\d+)\b.*$/iu, '')
@@ -400,6 +430,13 @@ function emitRow(
       termEnd,
       readOn,
       turnoverHoldOn: entry.turnover_hold_on ?? null,
+      editionDate: asOf,
+    }) ||
+    isHeldByMiVillageTurnover({
+      state: entry.state,
+      unitKind: input.unitKind,
+      termEnd,
+      readOn,
       editionDate: asOf,
     })
   ) {
@@ -3449,7 +3486,9 @@ export function parseMiMuskegonDepartmentHtml(
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? '';
-    if (!/^(?:Treasurer|Clerk|Supervisor|Mayor|President)$/iu.test(line)) continue;
+    if (!/^(?:Treasurer|Clerk(?:\s*[-/]\s*Treasurer)?|Supervisor|Mayor|President)$/iu.test(line)) {
+      continue;
+    }
     if (line.toLowerCase() === 'supervisor' && unit.unitKind !== 'township') continue;
     // Skip breadcrumb `Treasurer` before `Local Units`.
     if (/^Local\s+Units$/iu.test(lines[i + 1] ?? '')) continue;
@@ -3457,7 +3496,7 @@ export function parseMiMuskegonDepartmentHtml(
     // Look immediately above for the person's name (CivicPlus mobile card puts initials, then Full Name, then Title).
     const prev = lines[i - 1] ?? '';
     if (
-      /^(?:Treasurer|Clerk|Supervisor|Mayor|President|Phone\s+Number|Physical\s+Address)$/iu.test(
+      /^(?:Treasurer|Clerk(?:\s*[-/]\s*Treasurer)?|Supervisor|Mayor|President|Phone\s+Number|Physical\s+Address)$/iu.test(
         prev,
       )
     ) {
@@ -3465,8 +3504,9 @@ export function parseMiMuskegonDepartmentHtml(
     }
     const holder = parsePersonName(prev);
     if (holder !== null) {
-      const title =
-        /^President$/iu.test(line) && unit.unitKind === 'village'
+      const title = /^Clerk\s*[-/]\s*Treasurer$/iu.test(line)
+        ? 'Clerk-Treasurer'
+        : /^President$/iu.test(line) && unit.unitKind === 'village'
           ? 'Village President'
           : normalizeCase(line);
       emitRow(ctx, {
@@ -3513,7 +3553,12 @@ export function parseMiWayneResaPages(
         inTrustees = false;
         continue;
       }
-      const distTitle = bandText(page[0] ?? [], 0, 440);
+      const distTitle = words(
+        bandText(page[0] ?? [], 0, 430).replace(
+          /\s+[A-Za-z0-9.-]+\.(?:com|org|net|edu|gov|us|education)\b.*$/iu,
+          '',
+        ),
+      );
       if (distTitle !== '') {
         currentDistrict = normalizeSchoolDistrictName(distTitle);
         inBoard = false;
@@ -3542,14 +3587,20 @@ export function parseMiWayneResaPages(
       if (/\(\d{3}\)\s*\d{3}-\d{4}|^FAX:/iu.test(left)) continue;
 
       const labeled =
-        /^(President|Vice[-\s]President|Secretary|Treasurer|Trustees?|Trusteees|Board\s+Members?)\s*:?\s+(.+)$/iu.exec(
+        /^(President|Vice[-\s]President|Secretary(?:\s*(?:&|and)\s*Sergeant\s+(?:at|of)\s+Arms)?|Treasurers?|Trustees?|Trusteees|Board\s+Members?|Members?)\s*:?\s+(.+)$/iu.exec(
           left,
         );
       if (labeled?.[1] && labeled[2]) {
         const lbl = words(labeled[1]);
-        const isMulti = /^(?:Trustees?|Trusteees|Board\s+Members?)$/iu.test(lbl);
+        const isMulti = /^(?:Trustees?|Trusteees|Board\s+Members?|Members?)$/iu.test(lbl);
         inTrustees = isMulti;
-        const role = isMulti ? null : normalizeCase(lbl.replace(/-/gu, ' '));
+        const role = isMulti
+          ? null
+          : /^Treasurers?$/iu.test(lbl)
+            ? 'Treasurer'
+            : /^Secretary\b/iu.test(lbl)
+              ? 'Secretary'
+              : normalizeCase(lbl.replace(/-/gu, ' '));
         const holder = parsePersonName(labeled[2]);
         if (holder !== null) {
           emitRow(ctx, {
@@ -3638,6 +3689,433 @@ export function parseMiMaresaPages(
             bodyName: 'Board of Education',
             role,
             holder,
+          });
+        }
+      }
+    }
+  }
+
+  return finishParse(ctx);
+}
+
+// --- 20. Charlevoix-Emmet ISD (Char-Em ISD) Educational Directory PDF ---
+
+const CHAREM_DISTRICT_NAMES: Readonly<Record<string, { name: string; county: string }>> = {
+  '05035': { name: 'Central Lake Public Schools', county: 'Antrim' },
+  '05065': { name: 'Ellsworth Community School', county: 'Antrim' },
+  '15010': { name: 'Beaver Island Community School', county: 'Charlevoix' },
+  '15020': { name: 'Boyne City Public Schools', county: 'Charlevoix' },
+  '15030': { name: 'Boyne Falls Public School District', county: 'Charlevoix' },
+  '15050': { name: 'Charlevoix Public Schools', county: 'Charlevoix' },
+  '15060': { name: 'East Jordan Public Schools', county: 'Charlevoix' },
+  '24030': { name: 'Alanson Public Schools', county: 'Emmet' },
+  '24040': { name: 'Pellston Public Schools', county: 'Emmet' },
+  '24070': { name: 'Public Schools of Petoskey', county: 'Emmet' },
+  '24020': { name: 'Harbor Springs School District', county: 'Emmet' },
+};
+
+const CHAREM_COUNTY_BY_PREFIX: Readonly<Record<string, string>> = {
+  '05': 'Antrim',
+  '15': 'Charlevoix',
+  '24': 'Emmet',
+};
+
+export function parseMiCharemIsdPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): MiWiBookParseResult {
+  const ctx = makeEmitContext(entry, sourceUrl, readOn, entry.edition_date ?? '2025-10');
+
+  for (const page of pages) {
+    const lines = page.map(fullLineText).filter(Boolean);
+    if (lines.length === 0) continue;
+
+    // Constituent public K-12 school districts carry a 5-digit Michigan district code (`05xxx`, `15xxx`, `24xxx`)
+    // followed by `K-12`. Skip the appointed ISD board and Concord Academy charter schools.
+    let codeIdx = -1;
+    let code = '';
+    for (let i = 0; i < Math.min(lines.length, 10); i += 1) {
+      const m = /^((?:05|15|24)\d{3})\s+K-12\b/iu.exec(lines[i] ?? '');
+      if (m?.[1]) {
+        codeIdx = i;
+        code = m[1];
+        break;
+      }
+    }
+    if (codeIdx === -1) continue;
+
+    const known = CHAREM_DISTRICT_NAMES[code];
+    const county = known?.county ?? CHAREM_COUNTY_BY_PREFIX[code.slice(0, 2)] ?? entry.county;
+    let districtName = known?.name ?? '';
+    if (districtName === '') {
+      const headingParts = lines
+        .slice(0, codeIdx)
+        .filter((ln) => /^[A-Z][A-Z\s'-]+$/u.test(ln) && !/^—/.test(ln));
+      districtName = normalizeSchoolDistrictName(headingParts.join(' '));
+    }
+    if (districtName === '') continue;
+
+    let inBoard = false;
+    let inTrustees = false;
+    for (const line of lines.slice(codeIdx + 1)) {
+      if (/^Board\s+of\s+Education$/iu.test(line)) {
+        inBoard = true;
+        inTrustees = false;
+        continue;
+      }
+      if (!inBoard) continue;
+
+      const dotted = /^([^.…]+?)\s*[.…]{3,}\s*(.+)$/u.exec(line);
+      if (dotted?.[1] && dotted[2]) {
+        const officeLabel = words(dotted[1]);
+        const boardRole =
+          /^(President|(?:(?:1st|2nd)\s+)?Vice[-\s]President|Secretary|Treasurer|Trustees?)$/iu.exec(
+            officeLabel,
+          );
+        if (!boardRole?.[1]) {
+          // Non-board staff line (`Superintendent`, `Administrative Assistant`, etc.) closes the board block.
+          inBoard = false;
+          inTrustees = false;
+          continue;
+        }
+        const isTrustee = /^Trustees?$/iu.test(boardRole[1]);
+        inTrustees = isTrustee;
+        const role = isTrustee ? null : normalizeCase(boardRole[1].replace(/-/gu, ' '));
+        const namePart = dotted[2].replace(/,.*$/u, '').replace(/\s+\d{1,5}\s+.*$/u, '');
+        const holder = parsePersonName(namePart);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: districtName,
+            unitKind: 'school_district',
+            county,
+            officeTitle: 'Board Member',
+            bodyName: 'Board of Education',
+            role,
+            holder,
+          });
+        }
+        continue;
+      }
+
+      if (inTrustees) {
+        if (
+          /\b(?:superintendent|principal|director|coordinator|counselor|secretary|assistant|elementary|middle|high\s+school|academy|business\s+manager|transportation|athletic)\b/iu.test(
+            line,
+          ) ||
+          /^\d|@|\(\d{3}\)|\d{3}[-.]\d{3}/u.test(line)
+        ) {
+          inBoard = false;
+          inTrustees = false;
+          continue;
+        }
+        const namePart = line.replace(/,.*$/u, '').trim();
+        const holder = parsePersonName(namePart);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: districtName,
+            unitKind: 'school_district',
+            county,
+            officeTitle: 'Board Member',
+            bodyName: 'Board of Education',
+            role: null,
+            holder,
+          });
+        }
+      }
+    }
+  }
+
+  return finishParse(ctx);
+}
+
+// ============================================================================
+// NETWORKED DISPATCHER FOR `shape: 'mi_wi_county_book'`
+// ============================================================================
+
+// --- 21. Menominee County MI 2025 County Directory PDF ---
+
+function splitTrailingParty(raw: string): {
+  readonly name: string;
+  readonly party: string | null;
+} {
+  const m = /^(.+?)\s*\(\s*(R|D|NPA|I|L|G|Rep|Dem)\s*\)\s*$/iu.exec(words(raw));
+  if (m?.[1] && m[2]) {
+    const code = m[2].toUpperCase();
+    const party = code === 'NPA' ? 'Nonpartisan' : normalizeParty(code);
+    return { name: words(m[1]), party };
+  }
+  return { name: words(raw), party: null };
+}
+
+export function parseMiMenomineeBookPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): MiWiBookParseResult {
+  const ctx = makeEmitContext(entry, sourceUrl, readOn, entry.edition_date ?? '2025');
+  type Section = 'none' | 'county_board' | 'city' | 'village' | 'township' | 'school';
+  let section: Section = 'none';
+  let countyTermEnd = entry.county_board?.term_end ?? '2028-12-31';
+  let currentDistrictNum: string | null = null;
+  let currentUnit: { name: string; kind: DirectoryUnitKind } | null = null;
+  let cityInDeptHeads = false;
+  let townshipTermEnd = '2028-11-20';
+  let schoolInMembers = false;
+
+  for (const page of pages) {
+    for (const row of page) {
+      const full = fullLineText(row);
+      if (full === '' || /^\d{1,2}$/u.test(full)) continue;
+
+      if (/^MENOMINEE\s+COUNTY\s+BOARD\s+OF\s+COMMISSIONERS$/iu.test(full)) {
+        section = 'county_board';
+        currentDistrictNum = null;
+        continue;
+      }
+      if (
+        /^(?:2025\s+Committee\s+Members|COUNTY\s+BOARD\s+MEETINGS|MENOMINEE\s+COUNTY\s+COURTHOUSE|MUNICIPALITIES\s+WITH\s+ZONING|TOWNSHIP\s*&\s*CITY\s+ASSESSORS|NOTES)$/iu.test(
+          full,
+        )
+      ) {
+        section = 'none';
+        currentUnit = null;
+        currentDistrictNum = null;
+        schoolInMembers = false;
+        continue;
+      }
+
+      if (/4\s+YEAR\s+TERMS\s+EXPIRE/iu.test(full) && section === 'county_board') {
+        const parsedTerm = parseMiWiTermEnd(full, 'MI');
+        if (parsedTerm !== null) countyTermEnd = parsedTerm;
+        continue;
+      }
+
+      if (/Current\s+terms\s+expire\s+in\s+(20\d{2})/iu.test(full)) {
+        const yr = /(20\d{2})/u.exec(full)?.[1];
+        if (yr) townshipTermEnd = `${yr}-11-20`;
+        continue;
+      }
+
+      const cityHead = /^CITY\s+OF\s+([A-Z][A-Z .'-]+?)\s+OFFICIALS$/iu.exec(full);
+      if (cityHead?.[1]) {
+        section = 'city';
+        currentUnit = { name: normalizeUnitName(cityHead[1]), kind: 'city' };
+        cityInDeptHeads = false;
+        continue;
+      }
+
+      const villageHead = /^VILLAGE\s+OF\s+([A-Z][A-Z .'-]+?)\s+OFFICIALS$/iu.exec(full);
+      if (villageHead?.[1]) {
+        section = 'village';
+        let name = normalizeUnitName(villageHead[1]);
+        if (/^Power$/iu.test(name)) name = 'Powers';
+        currentUnit = { name, kind: 'village' };
+        continue;
+      }
+
+      const twpHead = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP$/iu.exec(full);
+      if (twpHead?.[1] && (row[0]?.x ?? 0) >= 80 && !/ASSESSORS/iu.test(full)) {
+        section = 'township';
+        currentUnit = { name: normalizeUnitName(twpHead[1]), kind: 'township' };
+        continue;
+      }
+
+      const schoolHead = /^([A-Z][A-Z0-9 .'-]+?PUBLIC\s+SCHOOLS?)$/iu.exec(full);
+      if (schoolHead?.[1] && (row[0]?.x ?? 0) >= 60) {
+        section = 'school';
+        currentUnit = {
+          name: normalizeSchoolDistrictName(schoolHead[1]),
+          kind: 'school_district',
+        };
+        schoolInMembers = false;
+        continue;
+      }
+
+      if (section === 'county_board') {
+        const dist = /^DISTRICT\s+(\d{1,2})$/iu.exec(full);
+        if (dist?.[1]) {
+          currentDistrictNum = dist[1];
+          continue;
+        }
+        if (currentDistrictNum === null) continue;
+        const left = bandText(row, 0, 175);
+        if (
+          left === '' ||
+          left.startsWith('(') ||
+          /@/u.test(left) ||
+          /^The\s+Menominee/iu.test(left) ||
+          /^Tuesday\s+of/iu.test(left)
+        ) {
+          continue;
+        }
+        const { name, party } = splitTrailingParty(left);
+        const holder = parsePersonName(name);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: 'Menominee County',
+            unitKind: 'county',
+            officeTitle: 'County Commissioner',
+            bodyName: 'Board of Commissioners',
+            seat: `District ${currentDistrictNum}`,
+            party,
+            holder,
+            termEnd: countyTermEnd,
+          });
+          currentDistrictNum = null;
+        }
+        continue;
+      }
+
+      if (section === 'city' && currentUnit !== null) {
+        if (/^Department\s+Heads\s*:?$/iu.test(full)) {
+          cityInDeptHeads = true;
+          continue;
+        }
+        if (cityInDeptHeads) continue;
+        const nameCol = bandText(row, 0, 110);
+        const roleCol = bandText(row, 108, 212);
+        const termCol = bandText(row, 210, 400);
+        if (nameCol === '' || roleCol === '' || !/Term\s+expires/iu.test(termCol)) continue;
+        const holder = parsePersonName(nameCol);
+        const termEnd = parseMiWiTermEnd(termCol, 'MI');
+        if (holder === null) continue;
+
+        if (/^Mayor\s+Pro[- ]?Te(?:r)?m/iu.test(roleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'city',
+            officeTitle: 'Councilmember',
+            bodyName: 'City Council',
+            role: 'Mayor Pro Tem',
+            holder,
+            termEnd,
+          });
+        } else if (/^Mayor\b/iu.test(roleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'city',
+            officeTitle: 'Mayor',
+            holder,
+            termEnd,
+          });
+        } else if (/^(First|Second|Third|Fourth|Fifth|Sixth)\s+Ward/iu.test(roleCol)) {
+          const ward =
+            /^(First|Second|Third|Fourth|Fifth|Sixth)\s+Ward/iu.exec(roleCol)?.[0] ?? null;
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'city',
+            officeTitle: 'Councilmember',
+            bodyName: 'City Council',
+            seat: ward !== null ? normalizeCase(ward) : null,
+            holder,
+            termEnd,
+          });
+        } else if (/^Council\s+Member/iu.test(roleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'city',
+            officeTitle: 'Councilmember',
+            bodyName: 'City Council',
+            holder,
+            termEnd,
+          });
+        }
+        continue;
+      }
+
+      if (section === 'village' && currentUnit !== null) {
+        const nameCol = bandText(row, 0, 200);
+        const titleCol = bandText(row, 200, 400);
+        if (nameCol === '' || titleCol === '') continue;
+        const holder = parsePersonName(nameCol);
+        if (holder === null) continue;
+        if (/^President$/iu.test(titleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'village',
+            officeTitle: 'Village President',
+            bodyName: 'Village Council',
+            role: 'President',
+            holder,
+          });
+        } else if (/^Vice[-\s]President$/iu.test(titleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'village',
+            officeTitle: 'Trustee',
+            bodyName: 'Village Council',
+            role: 'Vice President',
+            holder,
+          });
+        } else if (/^(?:Trustee|Council\s+Members?)$/iu.test(titleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'village',
+            officeTitle: 'Trustee',
+            bodyName: 'Village Council',
+            holder,
+          });
+        } else if (/^Clerk\s*\/\s*Treasurer$/iu.test(titleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'village',
+            officeTitle: 'Clerk-Treasurer',
+            holder,
+          });
+        } else if (/^(?:Clerk|Treasurer)$/iu.test(titleCol)) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'village',
+            officeTitle: normalizeCase(titleCol),
+            holder,
+          });
+        }
+        continue;
+      }
+
+      if (section === 'township' && currentUnit !== null) {
+        const left = bandText(row, 0, 208);
+        const m = /^(Supervisor|Clerk|Tre(?:a)?surer|Trustee)\s*[~–—-]\s*(.+)$/iu.exec(left);
+        if (!m?.[1] || !m[2]) continue;
+        const rawRole = m[1].toLowerCase();
+        const officeTitle = rawRole.startsWith('tre') ? 'Treasurer' : normalizeCase(rawRole);
+        const { name, party } = splitTrailingParty(m[2]);
+        const holder = parsePersonName(name);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'township',
+            officeTitle,
+            bodyName: 'Township Board',
+            party,
+            holder,
+            termEnd: townshipTermEnd,
+          });
+        }
+        continue;
+      }
+
+      if (section === 'school' && currentUnit !== null) {
+        if (/^SCHOOL\s+BOARD\s+MEMBERS\s*:?/iu.test(full)) {
+          schoolInMembers = true;
+          continue;
+        }
+        if (!schoolInMembers) continue;
+        const nameCol = bandText(row, 0, 280);
+        const yearCol = bandText(row, 280, 400);
+        if (nameCol === '' || !/^20\d{2}$/u.test(yearCol)) continue;
+        const holder = parsePersonName(nameCol);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: currentUnit.name,
+            unitKind: 'school_district',
+            officeTitle: 'Board Member',
+            bodyName: 'Board of Education',
+            holder,
+            termEnd: `${yearCol}-12-31`,
           });
         }
       }
@@ -3795,6 +4273,12 @@ export async function readMiWiCountyBook(
         break;
       case 'mi-maresa-school-boards':
         result = parseMiMaresaPages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      case 'mi-charemisd-school-boards':
+        result = parseMiCharemIsdPages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      case 'mi-menominee-directory':
+        result = parseMiMenomineeBookPages(pages, entry, fetched.finalUrl, readOn);
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

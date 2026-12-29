@@ -9,11 +9,14 @@ import {
   MD_SOURCES,
   SOURCE,
   SOURCE_IDS,
+  isMdOfficialPage,
+  mdCountyResultLinks,
   mdDataPageUrls,
   mdPartDate,
   mdPartLink,
   mdPrimaryDate,
   mdResultsPageUrl,
+  parseMdCountyResultsHtml,
   parseMdText,
 } from './md.ts';
 import { certifiedPageSeen, readDateTallies } from './store.ts';
@@ -279,7 +282,7 @@ describe('md-sbe-results data pages', () => {
         status: 'export',
         resolver: 'inventory',
         certifiedLabel: MD_CERTIFIED_LABEL,
-        parserVersion: 2,
+        parserVersion: 3,
       });
     }
     expect(
@@ -852,6 +855,156 @@ describe('the Maryland results contest map', () => {
     );
     expect(resolve('County Council President', null, 'Harford County')).toBe(
       'md-president-of-the-harford-county-council',
+    );
+  });
+
+  it('falls back to Official county-level general result pages when the statewide precinct CSV is not yet posted, and refuses Unofficial pages', async () => {
+    const indexUrl = 'https://elections.maryland.gov/elections/2026/general_results/index.html';
+    const frederickUrl =
+      'https://elections.maryland.gov/elections/2026/general_results/gen_results_2026_by_county_11.html';
+    const dataUrl = 'https://elections.maryland.gov/elections/2026/election_data/index.html';
+
+    const officialIndexHtml = `<!doctype html><html><head><title>Official 2026 Gubernatorial General Election Results</title></head><body>
+      <h1>Official 2026 Gubernatorial General Election Results</h1>
+      <a href="gen_results_2026_by_county_11.html">Frederick County</a>
+    </body></html>`;
+
+    const officialFrederickHtml = `<!doctype html><html><head><title>Official 2026 Gubernatorial General Election Results for Frederick County</title></head><body>
+      <h1>Official 2026 Gubernatorial General Election Results for Frederick County</h1>
+      <h2>Clerk of the Circuit Court</h2>
+      <h3>Vote for 1</h3>
+      <div class="tableWrapper"><table class="table-banded">
+        <thead><tr><th>Name</th><th>Party</th><th>Early Voting</th><th>Total</th><th>Percentage</th></tr></thead>
+        <tbody>
+          <tr><td><div>Morgan Ellis<img alt="Winner Selected" src="/img/check.gif"/></div></td><td>Democratic</td><td>12,000</td><td>64,510</td><td>56.10%</td></tr>
+          <tr><td><div>Taylor Brooks</div></td><td>Republican</td><td>10,500</td><td>50,480</td><td>43.90%</td></tr>
+          <tr><td><div><b>Totals</b></div></td><td></td><td>22,500</td><td>114,990</td><td>100.00%</td></tr>
+        </tbody>
+      </table></div>
+      <h2>Register of Wills</h2>
+      <h3>Vote for 1</h3>
+      <div class="tableWrapper"><table class="table-banded">
+        <thead><tr><th>Name</th><th>Party</th><th>Total</th><th>Percentage</th></tr></thead>
+        <tbody>
+          <tr><td><div>Jordan Patel<img alt="Winner Selected" src="/img/check.gif"/></div></td><td>Democratic</td><td>61,200</td><td>54.00%</td></tr>
+          <tr><td><div>Casey Reed</div></td><td>Republican</td><td>52,100</td><td>46.00%</td></tr>
+        </tbody>
+      </table></div>
+      <h2>Sheriff</h2>
+      <h3>Vote for 1</h3>
+      <div class="tableWrapper"><table class="table-banded">
+        <thead><tr><th>Name</th><th>Party</th><th>Total</th><th>Percentage</th></tr></thead>
+        <tbody>
+          <tr><td><div>Avery Chen<img alt="Winner Selected" src="/img/check.gif"/></div></td><td>Democratic</td><td>67,164</td><td>59.31%</td></tr>
+          <tr><td><div>Quinn Morales</div></td><td>Republican</td><td>45,900</td><td>40.53%</td></tr>
+          <tr><td><div>Other Write-Ins</div></td><td></td><td>180</td><td>0.16%</td></tr>
+        </tbody>
+      </table></div>
+      <h2>Judge, Appellate Court of Maryland At Large</h2>
+      <h3>Riley Stone<br>Vote Yes or No<br>For continuance in office</h3>
+      <div class="tableWrapper"><table class="table-banded">
+        <thead><tr><th>Riley Stone</th><th>Total</th></tr></thead>
+        <tbody><tr><td>Yes</td><td>70,000</td></tr></tbody>
+      </table></div>
+    </body></html>`;
+
+    expect(isMdOfficialPage(officialIndexHtml)).toBe(true);
+    expect(
+      isMdOfficialPage(
+        '<html><head><title>Unofficial 2026 Gubernatorial General Election Results</title></head><body><h1>Unofficial 2026 Results</h1></body></html>',
+      ),
+    ).toBe(false);
+    expect(mdCountyResultLinks(officialIndexHtml, indexUrl, 2026)).toEqual([
+      { countyCode: '11', countyName: 'Frederick County', url: frederickUrl },
+    ]);
+
+    // Unofficial county page must return zero tallies.
+    const unofficialFrederickHtml = officialFrederickHtml.replaceAll('Official', 'Unofficial');
+    expect(
+      parseMdCountyResultsHtml(unofficialFrederickHtml, 'Frederick County', 'general'),
+    ).toEqual([]);
+
+    // Direct HTML parse of official Frederick County page yields Sheriff, Clerk, and Register of Wills (skipping retention).
+    const parsedDirect = parseMdCountyResultsHtml(
+      officialFrederickHtml,
+      'Frederick County',
+      'general',
+    );
+    expect(parsedDirect.map((t) => t.contestName)).toEqual([
+      'Clerk of the Circuit Court',
+      'Register of Wills',
+      'Sheriff',
+    ]);
+    expect(find(parsedDirect, 'Sheriff')).toMatchObject({
+      jurisdictionText: 'Frederick County',
+      magnitude: 1,
+      writeInTotal: 180,
+    });
+    expect(
+      find(parsedDirect, 'Sheriff')
+        .candidates.filter((c) => c.isWinner)
+        .map((c) => c.name),
+    ).toEqual(['Avery Chen']);
+    expect(
+      find(parsedDirect, 'Clerk of the Circuit Court')
+        .candidates.filter((c) => c.isWinner)
+        .map((c) => c.name),
+    ).toEqual(['Morgan Ellis']);
+    expect(
+      find(parsedDirect, 'Register of Wills')
+        .candidates.filter((c) => c.isWinner)
+        .map((c) => c.name),
+    ).toEqual(['Jordan Patel']);
+
+    // End-to-end fetchDate fallback when data page has no GG26_AllPrecincts.csv link yet.
+    const enc = (s: string) => new TextEncoder().encode(s);
+    const { ctx } = scriptedRun((url) => {
+      if (url === dataUrl) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: enc('<html><body>No CSV yet</body></html>'),
+        };
+      }
+      if (url === indexUrl) {
+        return { kind: 'body', contentType: 'text/html', body: enc(officialIndexHtml) };
+      }
+      if (url === frederickUrl) {
+        return { kind: 'body', contentType: 'text/html', body: enc(officialFrederickHtml) };
+      }
+      return undefined;
+    }, new Date('2026-12-28T12:00:00.000Z'));
+
+    const stored = await GENERAL.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.url).toBe(indexUrl);
+    expect(mdResultsPageUrl(stored?.url ?? '', 'general')).toBe(indexUrl);
+    const raw = stored ? await ctx.bucket.getBytes(stored.objectKey) : null;
+    expect(raw).not.toBeNull();
+    const tallies = raw ? await GENERAL.parse(raw, '2026-11-03') : [];
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
+      ['Frederick County', 'Clerk of the Circuit Court'],
+      ['Frederick County', 'Register of Wills'],
+      ['Frederick County', 'Sheriff'],
+    ]);
+
+    // When the fallback index page is Unofficial, fetchDate refuses it and throws no_precinct_file_link.
+    const unofficialIndexHtml = officialIndexHtml.replaceAll('Official', 'Unofficial');
+    const { ctx: unofficialCtx } = scriptedRun((url) => {
+      if (url === dataUrl) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: enc('<html><body>No CSV yet</body></html>'),
+        };
+      }
+      if (url === indexUrl) {
+        return { kind: 'body', contentType: 'text/html', body: enc(unofficialIndexHtml) };
+      }
+      return undefined;
+    }, new Date('2026-12-28T12:00:00.000Z'));
+    await expect(GENERAL.fetchDate(unofficialCtx, '2026-11-03', null)).rejects.toThrow(
+      /no_precinct_file_link/u,
     );
   });
 });

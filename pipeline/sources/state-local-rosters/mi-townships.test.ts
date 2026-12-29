@@ -94,6 +94,11 @@ describe('Official Michigan township pages', () => {
     expect(currentSite(s, '2028-11-30')).toBe(true);
     expect(currentSite(s, '2028-12-01')).toBe(false);
     expect(currentSite(s, '2028-12-02')).toBe(false);
+    // MCL 168.362(1): 2024 township terms began November 20, 2024; December 1 applies after 2024.
+    const postNov2024 = { ...s, leadDate: '2024-11-25' };
+    expect(currentSite(postNov2024, '2024-11-26')).toBe(true);
+    expect(currentSite({ ...s, leadDate: '2024-11-19' }, '2024-11-20')).toBe(false);
+    expect(currentSite({ ...s, leadDate: '2024-11-19' }, '2024-11-21')).toBe(false);
     const m = model();
     expect(m.rows).toHaveLength(5);
     const result = placeDirectoryRows(m);

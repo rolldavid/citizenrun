@@ -281,7 +281,7 @@ describe('mt-lgs-reports', () => {
     });
     expect(activeRead.kind).toBe('ok');
     if (activeRead.kind !== 'ok') return;
-    expect(activeRead.rows).toHaveLength(2);
+    expect(activeRead.rows).toHaveLength(4);
 
     const expired = parseMtOpiExpiredTrustees(opiSheet, {
       readOn: TEST_TODAY,

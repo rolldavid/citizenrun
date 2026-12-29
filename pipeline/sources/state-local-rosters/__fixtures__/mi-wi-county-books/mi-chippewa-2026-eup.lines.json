@@ -1,0 +1,2944 @@
+[
+  [
+    [
+      {
+        "str": "Chippewa County",
+        "x": 242,
+        "y": 729,
+        "width": 135
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 244,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 286,
+        "y": 711,
+        "width": 89
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 196,
+        "y": 684,
+        "width": 57
+      },
+      {
+        "str": "906",
+        "x": 356,
+        "y": 684,
+        "width": 18
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 377,
+        "y": 684,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 215,
+        "y": 670,
+        "width": 45
+      },
+      {
+        "str": "www.chippewacountymi.gov",
+        "x": 263,
+        "y": 670,
+        "width": 141
+      }
+    ],
+    [
+      {
+        "str": "nd",
+        "x": 292,
+        "y": 661,
+        "width": 11
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 205,
+        "y": 656,
+        "width": 78
+      },
+      {
+        "str": "2",
+        "x": 286,
+        "y": 656,
+        "width": 6
+      },
+      {
+        "str": "Thursday of the Month",
+        "x": 303,
+        "y": 656,
+        "width": 111
+      }
+    ],
+    [
+      {
+        "str": "unless otherwise posted",
+        "x": 253,
+        "y": 642,
+        "width": 114
+      }
+    ],
+    [
+      {
+        "str": "Board of Commissioners",
+        "x": 72,
+        "y": 627,
+        "width": 149
+      }
+    ],
+    [
+      {
+        "str": "District",
+        "x": 78,
+        "y": 613,
+        "width": 41
+      },
+      {
+        "str": "Commissioner",
+        "x": 171,
+        "y": 613,
+        "width": 84
+      },
+      {
+        "str": "Address",
+        "x": 357,
+        "y": 613,
+        "width": 48
+      },
+      {
+        "str": "Telephone",
+        "x": 477,
+        "y": 613,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Justin Knepper",
+        "x": 131,
+        "y": 600,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "1",
+        "x": 97,
+        "y": 594,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Jim Martin",
+        "x": 131,
+        "y": 574,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "2",
+        "x": 97,
+        "y": 568,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Damon Lieurance",
+        "x": 131,
+        "y": 548,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "3",
+        "x": 97,
+        "y": 542,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "James Traynor",
+        "x": 131,
+        "y": 522,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "4",
+        "x": 97,
+        "y": 516,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Scott Shackleton",
+        "x": 131,
+        "y": 496,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "5",
+        "x": 97,
+        "y": 490,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "County Officials",
+        "x": 72,
+        "y": 464,
+        "width": 96
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 108,
+        "y": 451,
+        "width": 31
+      },
+      {
+        "str": "Official",
+        "x": 244,
+        "y": 451,
+        "width": 37
+      },
+      {
+        "str": "Address",
+        "x": 394,
+        "y": 451,
+        "width": 44
+      },
+      {
+        "str": "Telephone",
+        "x": 490,
+        "y": 451,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Kelly Church",
+        "x": 181,
+        "y": 438,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Administrator",
+        "x": 77,
+        "y": 432,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Animal Shelter",
+        "x": 77,
+        "y": 413,
+        "width": 64
+      },
+      {
+        "str": "Holly Henderson",
+        "x": 181,
+        "y": 413,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Manager",
+        "x": 77,
+        "y": 401,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Attorney Magistrate",
+        "x": 77,
+        "y": 383,
+        "width": 85
+      },
+      {
+        "str": "Elizabeth Chambers",
+        "x": 181,
+        "y": 383,
+        "width": 85
+      }
+    ],
+    [
+      {
+        "str": "Mike Ryckeghem",
+        "x": 181,
+        "y": 364,
+        "width": 75
+      }
+    ],
+    [
+      {
+        "str": "Building Inspector",
+        "x": 77,
+        "y": 358,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "Steve Woodgate",
+        "x": 181,
+        "y": 339,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 77,
+        "y": 333,
+        "width": 23
+      }
+    ],
+    [
+      {
+        "str": "Dulcee Ranta",
+        "x": 181,
+        "y": 315,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Equalization",
+        "x": 77,
+        "y": 309,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Friend of the Court",
+        "x": 77,
+        "y": 284,
+        "width": 81
+      },
+      {
+        "str": "Elizabeth Chambers",
+        "x": 181,
+        "y": 284,
+        "width": 85
+      }
+    ],
+    [
+      {
+        "str": "Robert Stratton",
+        "x": 181,
+        "y": 266,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "Prosecuting Attorney",
+        "x": 77,
+        "y": 260,
+        "width": 90
+      }
+    ],
+    [
+      {
+        "str": "Gigi Ferro",
+        "x": 181,
+        "y": 241,
+        "width": 44
+      }
+    ],
+    [
+      {
+        "str": "Register of Deeds",
+        "x": 77,
+        "y": 235,
+        "width": 75
+      }
+    ],
+    [
+      {
+        "str": "Michael Bitnar",
+        "x": 181,
+        "y": 216,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Sheriff",
+        "x": 77,
+        "y": 210,
+        "width": 29
+      }
+    ],
+    [
+      {
+        "str": "Jenni Pace",
+        "x": 181,
+        "y": 192,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 77,
+        "y": 186,
+        "width": 40
+      }
+    ],
+    [
+      {
+        "str": "John Miller",
+        "x": 181,
+        "y": 167,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Veteran Affairs",
+        "x": 77,
+        "y": 161,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "th",
+        "x": 88,
+        "y": 146,
+        "width": 8
+      }
+    ],
+    [
+      {
+        "str": "50",
+        "x": 77,
+        "y": 142,
+        "width": 11
+      },
+      {
+        "str": "Circuit Court",
+        "x": 96,
+        "y": 142,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "James Lambros",
+        "x": 181,
+        "y": 136,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Judge",
+        "x": 77,
+        "y": 130,
+        "width": 25
+      }
+    ],
+    [
+      {
+        "str": "st",
+        "x": 88,
+        "y": 121,
+        "width": 7
+      }
+    ],
+    [
+      {
+        "str": "91",
+        "x": 77,
+        "y": 118,
+        "width": 11
+      },
+      {
+        "str": "District /",
+        "x": 95,
+        "y": 118,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Eric Blubaugh",
+        "x": 181,
+        "y": 112,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "Probate Court Judge",
+        "x": 77,
+        "y": 106,
+        "width": 86
+      }
+    ],
+    [
+      {
+        "str": "Central Dispatch--",
+        "x": 77,
+        "y": 93,
+        "width": 78
+      }
+    ],
+    [
+      {
+        "str": "Greg Postma",
+        "x": 181,
+        "y": 87,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Emergency",
+        "x": 77,
+        "y": 81,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "Management",
+        "x": 77,
+        "y": 69,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 1 -",
+        "x": 298,
+        "y": 38,
+        "width": 17
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Bay Mills Indian",
+        "x": 239,
+        "y": 729,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "Community",
+        "x": 255,
+        "y": 711,
+        "width": 88
+      }
+    ],
+    [
+      {
+        "str": "Street Address",
+        "x": 197,
+        "y": 693,
+        "width": 76
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 273,
+        "y": 693,
+        "width": 128
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 236,
+        "y": 665,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 230,
+        "y": 638,
+        "width": 45
+      },
+      {
+        "str": "www.baymills.org",
+        "x": 279,
+        "y": 638,
+        "width": 89
+      }
+    ],
+    [
+      {
+        "str": "nd",
+        "x": 301,
+        "y": 629,
+        "width": 11
+      },
+      {
+        "str": "th",
+        "x": 330,
+        "y": 629,
+        "width": 9
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 214,
+        "y": 624,
+        "width": 78
+      },
+      {
+        "str": "2",
+        "x": 295,
+        "y": 624,
+        "width": 6
+      },
+      {
+        "str": "& 4",
+        "x": 312,
+        "y": 624,
+        "width": 18
+      },
+      {
+        "str": "Mondays",
+        "x": 339,
+        "y": 624,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "of the Month",
+        "x": 268,
+        "y": 610,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Officials",
+        "x": 72,
+        "y": 583,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 114,
+        "y": 567,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 239,
+        "y": 567,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 383,
+        "y": 567,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 490,
+        "y": 567,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Whitney Gravelle",
+        "x": 190,
+        "y": 554,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "President",
+        "x": 78,
+        "y": 547,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Vice President",
+        "x": 78,
+        "y": 522,
+        "width": 65
+      },
+      {
+        "str": "Andy LeBlanc, Jr.",
+        "x": 190,
+        "y": 522,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 78,
+        "y": 496,
+        "width": 42
+      },
+      {
+        "str": "Audrey Breakie",
+        "x": 190,
+        "y": 496,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "Beverly Carrick",
+        "x": 190,
+        "y": 476,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Secretary",
+        "x": 78,
+        "y": 470,
+        "width": 42
+      }
+    ],
+    [
+      {
+        "str": "Stephanie Walden",
+        "x": 190,
+        "y": 451,
+        "width": 80
+      }
+    ],
+    [
+      {
+        "str": "Council Person",
+        "x": 78,
+        "y": 444,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "Chief Judge Tribal",
+        "x": 78,
+        "y": 425,
+        "width": 83
+      }
+    ],
+    [
+      {
+        "str": "Katie Corbierre",
+        "x": 190,
+        "y": 418,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "Court",
+        "x": 78,
+        "y": 412,
+        "width": 25
+      }
+    ],
+    [
+      {
+        "str": "Conservation",
+        "x": 78,
+        "y": 399,
+        "width": 59
+      },
+      {
+        "str": "Don Carrick Jr.",
+        "x": 190,
+        "y": 399,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "Department Director",
+        "x": 78,
+        "y": 386,
+        "width": 91
+      }
+    ],
+    [
+      {
+        "str": "Ellen Marshall Health",
+        "x": 78,
+        "y": 373,
+        "width": 97
+      }
+    ],
+    [
+      {
+        "str": "Dr. Lucy DeWilde",
+        "x": 190,
+        "y": 367,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Center Director",
+        "x": 78,
+        "y": 361,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "EMS/Safety Director",
+        "x": 78,
+        "y": 341,
+        "width": 93
+      },
+      {
+        "str": "Amy Jere",
+        "x": 190,
+        "y": 341,
+        "width": 43
+      }
+    ],
+    [
+      {
+        "str": "Housing Authority",
+        "x": 78,
+        "y": 322,
+        "width": 83
+      },
+      {
+        "str": "Gail Glezen",
+        "x": 190,
+        "y": 322,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Director",
+        "x": 78,
+        "y": 309,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Bay Mills Police",
+        "x": 78,
+        "y": 296,
+        "width": 74
+      },
+      {
+        "str": "Ron Carrick",
+        "x": 190,
+        "y": 296,
+        "width": 54
+      }
+    ],
+    [
+      {
+        "str": "Department Captain",
+        "x": 78,
+        "y": 283,
+        "width": 89
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 2 -",
+        "x": 298,
+        "y": 38,
+        "width": 17
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Bruce Township",
+        "x": 220,
+        "y": 729,
+        "width": 123
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 207,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 249,
+        "y": 711,
+        "width": 107
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 218,
+        "y": 684,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 199,
+        "y": 670,
+        "width": 45
+      },
+      {
+        "str": "www.brucetownship.net",
+        "x": 247,
+        "y": 670,
+        "width": 117
+      }
+    ],
+    [
+      {
+        "str": "nd",
+        "x": 264,
+        "y": 661,
+        "width": 11
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 177,
+        "y": 656,
+        "width": 78
+      },
+      {
+        "str": "2",
+        "x": 258,
+        "y": 656,
+        "width": 6
+      },
+      {
+        "str": "Thursday of the Month",
+        "x": 275,
+        "y": 656,
+        "width": 111
+      }
+    ],
+    [
+      {
+        "str": "7:00 p.m.",
+        "x": 259,
+        "y": 642,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Officials",
+        "x": 72,
+        "y": 616,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 95,
+        "y": 599,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 228,
+        "y": 599,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 385,
+        "y": 599,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 482,
+        "y": 599,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Carl Marsh",
+        "x": 151,
+        "y": 586,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 78,
+        "y": 580,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "Ext. 1",
+        "x": 494,
+        "y": 573,
+        "width": 26
+      }
+    ],
+    [
+      {
+        "str": "Jason Kronemeyer",
+        "x": 151,
+        "y": 560,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 78,
+        "y": 554,
+        "width": 25
+      }
+    ],
+    [
+      {
+        "str": "Ext. 2",
+        "x": 494,
+        "y": 548,
+        "width": 26
+      }
+    ],
+    [
+      {
+        "str": "Vicki Gage",
+        "x": 151,
+        "y": 534,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 78,
+        "y": 528,
+        "width": 42
+      }
+    ],
+    [
+      {
+        "str": "Ext. 3",
+        "x": 494,
+        "y": 522,
+        "width": 26
+      }
+    ],
+    [
+      {
+        "str": "Connie Thompson",
+        "x": 151,
+        "y": 509,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 78,
+        "y": 502,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Michael Pins",
+        "x": 151,
+        "y": 483,
+        "width": 58
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 78,
+        "y": 477,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Pam Chipman",
+        "x": 151,
+        "y": 457,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 78,
+        "y": 451,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Tim Andrews",
+        "x": 151,
+        "y": 431,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "Fire Chief",
+        "x": 78,
+        "y": 425,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "Zoning",
+        "x": 78,
+        "y": 405,
+        "width": 32
+      },
+      {
+        "str": "Luis Perez",
+        "x": 151,
+        "y": 405,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "Administrator",
+        "x": 78,
+        "y": 393,
+        "width": 62
+      },
+      {
+        "str": "Ext. 4",
+        "x": 494,
+        "y": 393,
+        "width": 26
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 380,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 367,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 354,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Tom Gage",
+        "x": 151,
+        "y": 348,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 341,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 328,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Amy Kronemeyer",
+        "x": 151,
+        "y": 322,
+        "width": 80
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 315,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 302,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Marjorie Mitchell",
+        "x": 151,
+        "y": 296,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 290,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 276,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Connie Thompson",
+        "x": 151,
+        "y": 270,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 264,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Planning",
+        "x": 78,
+        "y": 251,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Craig Dawson",
+        "x": 151,
+        "y": 244,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Commission",
+        "x": 78,
+        "y": 238,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 4 -",
+        "x": 298,
+        "y": 38,
+        "width": 17
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "DeTour Village",
+        "x": 221,
+        "y": 729,
+        "width": 110
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 217,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 259,
+        "y": 711,
+        "width": 78
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 162,
+        "y": 684,
+        "width": 57
+      },
+      {
+        "str": "906",
+        "x": 222,
+        "y": 684,
+        "width": 18
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 243,
+        "y": 684,
+        "width": 46
+      },
+      {
+        "str": "906",
+        "x": 324,
+        "y": 684,
+        "width": 18
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 345,
+        "y": 684,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 197,
+        "y": 670,
+        "width": 45
+      },
+      {
+        "str": "www.detourvillage.org",
+        "x": 245,
+        "y": 670,
+        "width": 111
+      }
+    ],
+    [
+      {
+        "str": "st",
+        "x": 263,
+        "y": 661,
+        "width": 8
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 176,
+        "y": 656,
+        "width": 78
+      },
+      {
+        "str": "1",
+        "x": 257,
+        "y": 656,
+        "width": 6
+      },
+      {
+        "str": "Monday of the Month",
+        "x": 271,
+        "y": 656,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "6:00 p.m.",
+        "x": 254,
+        "y": 642,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Officials",
+        "x": 72,
+        "y": 616,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 100,
+        "y": 599,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 225,
+        "y": 599,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 376,
+        "y": 599,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 482,
+        "y": 599,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Lindsey McGuire",
+        "x": 163,
+        "y": 586,
+        "width": 78
+      }
+    ],
+    [
+      {
+        "str": "President",
+        "x": 77,
+        "y": 580,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Jennifer Postula",
+        "x": 163,
+        "y": 560,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 77,
+        "y": 554,
+        "width": 25
+      }
+    ],
+    [
+      {
+        "str": "Jennifer Postula",
+        "x": 163,
+        "y": 534,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 77,
+        "y": 528,
+        "width": 42
+      }
+    ],
+    [
+      {
+        "str": "Jay VanDam",
+        "x": 163,
+        "y": 509,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 502,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Linda Fisher",
+        "x": 163,
+        "y": 483,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 477,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Jeremy Vredenburg",
+        "x": 163,
+        "y": 457,
+        "width": 87
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 451,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Devon Wilson",
+        "x": 163,
+        "y": 431,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 425,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Karen Allison",
+        "x": 163,
+        "y": 405,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 399,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Joshua Quick",
+        "x": 163,
+        "y": 380,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 77,
+        "y": 373,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Tina Fuller",
+        "x": 163,
+        "y": 354,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 77,
+        "y": 348,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Maintenance",
+        "x": 77,
+        "y": 328,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Johnny Fountain Jr.",
+        "x": 163,
+        "y": 322,
+        "width": 87
+      }
+    ],
+    [
+      {
+        "str": "Dept.",
+        "x": 77,
+        "y": 315,
+        "width": 24
+      }
+    ],
+    [
+      {
+        "str": "Public Works",
+        "x": 77,
+        "y": 302,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Bob Trudo",
+        "x": 163,
+        "y": 296,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "Director",
+        "x": 77,
+        "y": 290,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "DeTour Area",
+        "x": 77,
+        "y": 276,
+        "width": 58
+      },
+      {
+        "str": "Rob Bloch",
+        "x": 163,
+        "y": 276,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "EDC",
+        "x": 77,
+        "y": 264,
+        "width": 22
+      }
+    ],
+    [
+      {
+        "str": "Brandon Rairigh",
+        "x": 163,
+        "y": 251,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "Fire Chief",
+        "x": 77,
+        "y": 244,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "Water & Sewer",
+        "x": 77,
+        "y": 225,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "Jeffrey Galarowic",
+        "x": 163,
+        "y": 219,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "Dept.",
+        "x": 77,
+        "y": 212,
+        "width": 24
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 8 -",
+        "x": 298,
+        "y": 38,
+        "width": 17
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "City of Sault Ste. Marie",
+        "x": 200,
+        "y": 729,
+        "width": 173
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 213,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 255,
+        "y": 711,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 173,
+        "y": 684,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 216,
+        "y": 670,
+        "width": 45
+      },
+      {
+        "str": "www.saultcity.com",
+        "x": 264,
+        "y": 670,
+        "width": 93
+      }
+    ],
+    [
+      {
+        "str": "st",
+        "x": 257,
+        "y": 661,
+        "width": 8
+      },
+      {
+        "str": "rd",
+        "x": 283,
+        "y": 661,
+        "width": 10
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 170,
+        "y": 656,
+        "width": 78
+      },
+      {
+        "str": "1",
+        "x": 251,
+        "y": 656,
+        "width": 6
+      },
+      {
+        "str": "& 3",
+        "x": 265,
+        "y": 656,
+        "width": 18
+      },
+      {
+        "str": "Mondays of the Month",
+        "x": 293,
+        "y": 656,
+        "width": 110
+      }
+    ],
+    [
+      {
+        "str": "7:00 p.m.",
+        "x": 264,
+        "y": 642,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Officials",
+        "x": 72,
+        "y": 616,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 114,
+        "y": 599,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 243,
+        "y": 599,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 388,
+        "y": 599,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 490,
+        "y": 599,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Don Gerrie",
+        "x": 190,
+        "y": 586,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Mayor",
+        "x": 78,
+        "y": 579,
+        "width": 29
+      }
+    ],
+    [
+      {
+        "str": "Ray Bauer",
+        "x": 190,
+        "y": 560,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 553,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Steve Habusta",
+        "x": 190,
+        "y": 534,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 527,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Scott Marble",
+        "x": 190,
+        "y": 508,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 501,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Jodi Bosbous-Rath",
+        "x": 190,
+        "y": 482,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 475,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Andrew Rubinstein",
+        "x": 190,
+        "y": 456,
+        "width": 86
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 449,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Tim Talentino",
+        "x": 190,
+        "y": 429,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Commissioner",
+        "x": 78,
+        "y": 423,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Joe Lavender",
+        "x": 190,
+        "y": 403,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 78,
+        "y": 397,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "David Boyle",
+        "x": 190,
+        "y": 377,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "City Engineer",
+        "x": 78,
+        "y": 371,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "Robin Troyer",
+        "x": 190,
+        "y": 351,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Acting City Manager",
+        "x": 78,
+        "y": 345,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Community",
+        "x": 78,
+        "y": 325,
+        "width": 53
+      },
+      {
+        "str": "Kelly Freeman",
+        "x": 190,
+        "y": 325,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Development Director",
+        "x": 78,
+        "y": 313,
+        "width": 99
+      }
+    ],
+    [
+      {
+        "str": "Deputy City",
+        "x": 78,
+        "y": 299,
+        "width": 54
+      },
+      {
+        "str": "Robin Troyer",
+        "x": 190,
+        "y": 299,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Manager/Clerk",
+        "x": 78,
+        "y": 287,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Edwin Miller",
+        "x": 190,
+        "y": 273,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Fire Chief",
+        "x": 78,
+        "y": 267,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "Robin Troyer",
+        "x": 190,
+        "y": 247,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Human Resources",
+        "x": 78,
+        "y": 241,
+        "width": 80
+      }
+    ],
+    [
+      {
+        "str": "Information",
+        "x": 78,
+        "y": 221,
+        "width": 53
+      },
+      {
+        "str": "Mike Rivenburgh",
+        "x": 190,
+        "y": 221,
+        "width": 78
+      }
+    ],
+    [
+      {
+        "str": "Technology",
+        "x": 78,
+        "y": 208,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Public Services",
+        "x": 78,
+        "y": 195,
+        "width": 68
+      },
+      {
+        "str": "Tyler Perron",
+        "x": 190,
+        "y": 195,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Director",
+        "x": 78,
+        "y": 182,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Wes Bierling",
+        "x": 190,
+        "y": 169,
+        "width": 58
+      }
+    ],
+    [
+      {
+        "str": "Police Chief",
+        "x": 78,
+        "y": 163,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Kali Perron",
+        "x": 190,
+        "y": 143,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Treasurer/Finance Dir.",
+        "x": 78,
+        "y": 137,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 15 -",
+        "x": 295,
+        "y": 38,
+        "width": 22
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Luce County",
+        "x": 260,
+        "y": 729,
+        "width": 97
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 240,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 282,
+        "y": 711,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 195,
+        "y": 684,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Website:",
+        "x": 225,
+        "y": 670,
+        "width": 45
+      },
+      {
+        "str": "www.lucecountymi.com",
+        "x": 273,
+        "y": 670,
+        "width": 118
+      }
+    ],
+    [
+      {
+        "str": "rd",
+        "x": 295,
+        "y": 661,
+        "width": 10
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 205,
+        "y": 656,
+        "width": 78
+      },
+      {
+        "str": "3",
+        "x": 289,
+        "y": 656,
+        "width": 6
+      },
+      {
+        "str": "Tuesday of the Month",
+        "x": 304,
+        "y": 656,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Board of Commissioners",
+        "x": 72,
+        "y": 620,
+        "width": 143
+      }
+    ],
+    [
+      {
+        "str": "District",
+        "x": 80,
+        "y": 604,
+        "width": 35
+      },
+      {
+        "str": "Commissioner",
+        "x": 172,
+        "y": 604,
+        "width": 68
+      },
+      {
+        "str": "Address",
+        "x": 357,
+        "y": 604,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 482,
+        "y": 604,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Nancy Morrison",
+        "x": 129,
+        "y": 591,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "1",
+        "x": 95,
+        "y": 585,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Angela Harris",
+        "x": 129,
+        "y": 567,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "2",
+        "x": 95,
+        "y": 561,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Christine Rathje",
+        "x": 129,
+        "y": 542,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "3",
+        "x": 95,
+        "y": 536,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Anthony Kitzman",
+        "x": 129,
+        "y": 517,
+        "width": 76
+      }
+    ],
+    [
+      {
+        "str": "4",
+        "x": 95,
+        "y": 511,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "Tony Immel",
+        "x": 129,
+        "y": 493,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "5",
+        "x": 95,
+        "y": 487,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "County Officials",
+        "x": 72,
+        "y": 455,
+        "width": 92
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 112,
+        "y": 438,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 243,
+        "y": 438,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 383,
+        "y": 438,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 484,
+        "y": 438,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Chief - Ambulance",
+        "x": 78,
+        "y": 426,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "Joe Smithson",
+        "x": 185,
+        "y": 420,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Corp.",
+        "x": 78,
+        "y": 414,
+        "width": 24
+      }
+    ],
+    [
+      {
+        "str": "Sharon Price",
+        "x": 185,
+        "y": 401,
+        "width": 54
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 78,
+        "y": 395,
+        "width": 23
+      }
+    ],
+    [
+      {
+        "str": "Director, Equalization",
+        "x": 78,
+        "y": 376,
+        "width": 93
+      },
+      {
+        "str": "Mike Woolford",
+        "x": 185,
+        "y": 376,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Dept.",
+        "x": 78,
+        "y": 364,
+        "width": 23
+      }
+    ],
+    [
+      {
+        "str": "David Hopper",
+        "x": 185,
+        "y": 352,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Director, OES",
+        "x": 78,
+        "y": 346,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Director, Parks &",
+        "x": 78,
+        "y": 327,
+        "width": 74
+      },
+      {
+        "str": "Raul Monalvo",
+        "x": 185,
+        "y": 327,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Recreation",
+        "x": 78,
+        "y": 315,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Friend of the Court",
+        "x": 78,
+        "y": 296,
+        "width": 81
+      },
+      {
+        "str": "Joshua Freed",
+        "x": 185,
+        "y": 296,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Juvenile Office",
+        "x": 78,
+        "y": 272,
+        "width": 65
+      },
+      {
+        "str": "Sara Stephenson",
+        "x": 185,
+        "y": 272,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "Probate Court Judge",
+        "x": 78,
+        "y": 247,
+        "width": 86
+      },
+      {
+        "str": "Clayton Graham",
+        "x": 185,
+        "y": 247,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "Prosecuting Attorney",
+        "x": 78,
+        "y": 222,
+        "width": 90
+      },
+      {
+        "str": "Lauren Dye Clark",
+        "x": 185,
+        "y": 222,
+        "width": 76
+      }
+    ],
+    [
+      {
+        "str": "Sharon Price",
+        "x": 185,
+        "y": 204,
+        "width": 54
+      }
+    ],
+    [
+      {
+        "str": "Register of Deeds",
+        "x": 78,
+        "y": 198,
+        "width": 75
+      }
+    ],
+    [
+      {
+        "str": "Eric Gravelle",
+        "x": 185,
+        "y": 179,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Sheriff",
+        "x": 78,
+        "y": 173,
+        "width": 29
+      }
+    ],
+    [
+      {
+        "str": "Belinda Bridges",
+        "x": 185,
+        "y": 154,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 78,
+        "y": 148,
+        "width": 40
+      }
+    ],
+    [
+      {
+        "str": "11th Circuit Court",
+        "x": 78,
+        "y": 124,
+        "width": 77
+      },
+      {
+        "str": "Brian Rahllly",
+        "x": 185,
+        "y": 124,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Rick Minard",
+        "x": 185,
+        "y": 105,
+        "width": 54
+      }
+    ],
+    [
+      {
+        "str": "Veteran Services",
+        "x": 78,
+        "y": 99,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 22 -",
+        "x": 295,
+        "y": 38,
+        "width": 22
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Columbus Township",
+        "x": 198,
+        "y": 729,
+        "width": 156
+      }
+    ],
+    [
+      {
+        "str": "Address",
+        "x": 219,
+        "y": 711,
+        "width": 42
+      },
+      {
+        "str": ": [address redacted]",
+        "x": 261,
+        "y": 711,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Telephone:",
+        "x": 212,
+        "y": 684,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "nd",
+        "x": 261,
+        "y": 675,
+        "width": 11
+      }
+    ],
+    [
+      {
+        "str": "Meeting Dates:",
+        "x": 174,
+        "y": 670,
+        "width": 78
+      },
+      {
+        "str": "2",
+        "x": 255,
+        "y": 670,
+        "width": 6
+      },
+      {
+        "str": "Tuesday of the Month",
+        "x": 272,
+        "y": 670,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "6:00 p.m.",
+        "x": 253,
+        "y": 656,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "Officials",
+        "x": 72,
+        "y": 625,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Office",
+        "x": 99,
+        "y": 609,
+        "width": 29
+      },
+      {
+        "str": "Official",
+        "x": 228,
+        "y": 609,
+        "width": 35
+      },
+      {
+        "str": "Address",
+        "x": 388,
+        "y": 609,
+        "width": 39
+      },
+      {
+        "str": "Telephone",
+        "x": 490,
+        "y": 609,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Roger Auble",
+        "x": 160,
+        "y": 596,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 78,
+        "y": 589,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "Jeff Anderson",
+        "x": 160,
+        "y": 570,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 78,
+        "y": 564,
+        "width": 25
+      }
+    ],
+    [
+      {
+        "str": "Dan Schultz",
+        "x": 160,
+        "y": 544,
+        "width": 54
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 78,
+        "y": 538,
+        "width": 42
+      }
+    ],
+    [
+      {
+        "str": "Laura Generou",
+        "x": 160,
+        "y": 518,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 78,
+        "y": 512,
+        "width": 33
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 78,
+        "y": 486,
+        "width": 33
+      },
+      {
+        "str": "Ed Stielstra",
+        "x": 160,
+        "y": 486,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Heidi Gartley",
+        "x": 160,
+        "y": 467,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 78,
+        "y": 460,
+        "width": 39
+      }
+    ],
+    [
+      {
+        "str": "Eastern Upper Peninsula Directory",
+        "x": 72,
+        "y": 38,
+        "width": 140
+      },
+      {
+        "str": "- 23 -",
+        "x": 295,
+        "y": 38,
+        "width": 22
+      },
+      {
+        "str": "Revised February 2026",
+        "x": 447,
+        "y": 38,
+        "width": 93
+      }
+    ]
+  ]
+]
