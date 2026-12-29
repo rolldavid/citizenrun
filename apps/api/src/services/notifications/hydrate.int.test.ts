@@ -695,35 +695,43 @@ describe('hydration of registrations, votes and money', () => {
     [[1, 1], 2, '1 more new vote.'],
     [[3, 1], 4, '3 more new votes.'],
     [[2, 4, 3], 9, '8 more new votes.'],
-  ])('loads of %j votes on one day are one row of %i', async (counts, votes, words) => {
-    const me = await viewer();
-    await setFlag('records_on', true);
-    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
-    const views = await items(me.auth);
-    expect(views).toHaveLength(1);
-    const [view] = views;
-    // The other holder's votes and the load whose vote is held are not counted.
-    expect(view).toMatchObject({
-      type: 'new_vote',
-      person: { name: 'Fixture Holder' },
-      rollCallCount: votes,
-    });
-    if (view?.type === 'new_vote') {
-      const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
-      const note = newVoteNote(
-        { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
-        t,
-        'en',
-      );
-      expect(note).toContain(words);
-    }
-  });
+  ])(
+    'loads of %j votes of one holder on one day are one row of %i',
+    async (counts, votes, words) => {
+      const me = await viewer();
+      await setFlag('records_on', true);
+      await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
+      // Each holder of the office has a row of their own: neither hides nor counts the other's votes.
+      const [view, ...rest] = await items(me.auth);
+      expect(rest).toMatchObject([
+        { type: 'new_vote', person: { name: 'Fixture Other' }, rollCallCount: 5 },
+      ]);
+      // The load whose vote is held is not counted.
+      expect(view).toMatchObject({
+        type: 'new_vote',
+        person: { name: 'Fixture Holder' },
+        rollCallCount: votes,
+      });
+      if (view?.type === 'new_vote') {
+        const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
+        const note = newVoteNote(
+          { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
+          t,
+          'en',
+        );
+        expect(note).toContain(words);
+      }
+    },
+  );
 
   it('one load on a day keeps its own number', async () => {
     const me = await viewer();
     await setFlag('records_on', true);
     await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts: [1] });
-    expect(await items(me.auth)).toMatchObject([{ rollCallCount: 1 }]);
+    expect(await items(me.auth)).toMatchObject([
+      { person: { name: 'Fixture Holder' }, rollCallCount: 1 },
+      { person: { name: 'Fixture Other' }, rollCallCount: 5 },
+    ]);
   });
 
   it.each([
