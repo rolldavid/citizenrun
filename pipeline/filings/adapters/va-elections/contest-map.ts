@@ -14,7 +14,7 @@ const STATE_KEY = 'state:VA';
 const STATE_FIPS = '51';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

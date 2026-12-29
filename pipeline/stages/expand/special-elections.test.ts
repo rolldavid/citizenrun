@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections and dated city votes', () => {
-  it('loads all 104 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 145 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(104);
+    expect(entries).toHaveLength(145);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -25,23 +25,24 @@ describe('verified 2027 special elections and dated city votes', () => {
       if (entry.election_date !== null) {
         expect(entry.election_date.startsWith('2027-')).toBe(true);
       } else {
+        expect(entry.filing.length).toBeGreaterThanOrEqual(1);
         expect(entry.filing.some((f) => f.closes_on !== null || f.petition_due !== null)).toBe(
           true,
         );
       }
-      expect(entry.filing.length).toBeGreaterThanOrEqual(1);
     }
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
       AK: 2,
       CA: 12,
       CO: 19,
       DC: 2,
-      FL: 8,
+      FL: 44,
+      IL: 3,
       LA: 7,
       MA: 1,
       ME: 1,
       MN: 1,
-      MO: 4,
+      MO: 6,
       MS: 4,
       ND: 1,
       RI: 1,
@@ -51,10 +52,62 @@ describe('verified 2027 special elections and dated city votes', () => {
       WI: 3,
     });
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
-      general: 20,
-      primary: 2,
-      special: 82,
+      general: 55,
+      primary: 5,
+      special: 85,
     });
+  });
+
+  it('emits March 2 primary and April 6 special general for St. Louis Ward 3 with January 4 filing close while keeping regular 2029 intact', async () => {
+    const entries = await loadSpecialElections();
+    const ward3 = officeRef('mo-st-louis-city-st-louis-alderperson-ward-3', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:169159',
+      jurisdiction_kind: 'city',
+      district_key: 'parent_fallback:census:169159:ward-3',
+      template_key: 'st-louis-alderperson-ward-3',
+    });
+    const regular2029: BElection = BElectionSchema.parse({
+      source_key: 'mo-st-louis-city-st-louis-alderperson-ward-3|2029-04-03|general|',
+      office_key: ward3.slug,
+      election_date: '2029-04-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'standalone_local',
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    });
+    const built = buildSpecialElections({
+      state: 'MO',
+      entries,
+      refs: [ward3],
+      offices: [{ slug: ward3.slug, title: 'St. Louis Alderperson, Ward 3' }],
+      units: [{ key: 'census:169159', name: 'St. Louis city', kind: 'city' }],
+      existingElections: [regular2029],
+    });
+    expect(built.elections.map((e) => [e.election_date, e.kind, e.elects_outright])).toEqual([
+      ['2027-03-02', 'primary', false],
+      ['2027-04-06', 'special', true],
+    ]);
+
+    const tracks = buildSpecialFilingTracks({
+      state: 'MO',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(),
+      refs: [ward3],
+    });
+    expect(tracks.implausible).toEqual([]);
+    expect(tracks.tracks).toHaveLength(2);
+    for (const track of tracks.tracks) {
+      expect(track.opens_on).toBe('2026-12-08');
+      expect(track.closes_on).toBe('2027-01-04');
+      expect(track.closes_time).toBe('17:00');
+      expect(track.fee_cents).toBe(10000);
+      expect(track.signatures).toBe(45);
+    }
   });
 
   it('emits clean special BElection rows for LA, DC, CA, and VA without duplicating regular elections', async () => {
@@ -1149,6 +1202,114 @@ describe('verified 2027 special elections and dated city votes', () => {
       [inglewoodD1.slug, '2027-03-02'],
       [vernon.slug, '2027-04-13'],
       [industry.slug, '2027-06-08'],
+    ]);
+  });
+
+  it('emits verified 2027 municipal vote days for all 30 dated Florida cities including Jacksonville, Tampa, Naples, and Orlando', async () => {
+    const entries = await loadSpecialElections();
+    const flCalendarEntries = entries.filter(
+      (e) => e.state === 'FL' && e.source_url === 'https://dos.elections.myflorida.com/calendar/',
+    );
+    expect(flCalendarEntries).toHaveLength(36);
+
+    const distinctCities = new Set(flCalendarEntries.map((e) => e.target.jurisdiction_name ?? ''));
+    expect(distinctCities.size).toBe(30);
+    // Runoff-only cities must remain held and absent from special-elections.yaml.
+    expect(distinctCities.has('Belle Isle')).toBe(false);
+    expect(distinctCities.has('Maitland')).toBe(false);
+    expect(distinctCities.has('Ocoee')).toBe(false);
+
+    // Multi-office cities (Jacksonville and Tampa via all_seats: true; Orlando via Mayor + odd districts)
+    const jaxMayor = officeRef('fl-jacksonville-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:101942',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1235000',
+    });
+    const jaxAtLarge = officeRef('fl-jacksonville-city-city-council-at-large', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:101942',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1235000',
+    });
+    const jaxD1 = officeRef('fl-jacksonville-city-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:101942',
+      jurisdiction_kind: 'city',
+      district_key: 'parent_fallback:census:101942:district-1',
+    });
+    const tampaMayor = officeRef('fl-tampa-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:161633',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1271000',
+    });
+    const tampaAtLarge = officeRef('fl-tampa-city-city-council-at-large', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:161633',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1271000',
+    });
+    const naples = officeRef('fl-naples-city', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:207658',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1247625',
+    });
+    const orlandoMayor = officeRef('fl-orlando-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:161665',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:1253000',
+    });
+    const orlandoD1 = officeRef('fl-orlando-city-city-commissioner-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:161665',
+      jurisdiction_kind: 'city',
+      district_key: 'parent_fallback:census:161665:district-1',
+    });
+
+    const flBuilt = buildSpecialElections({
+      state: 'FL',
+      entries: flCalendarEntries,
+      refs: [
+        jaxMayor,
+        jaxAtLarge,
+        jaxD1,
+        tampaMayor,
+        tampaAtLarge,
+        naples,
+        orlandoMayor,
+        orlandoD1,
+      ],
+      offices: [
+        { slug: jaxMayor.slug, title: 'Jacksonville Mayor' },
+        { slug: jaxAtLarge.slug, title: 'Jacksonville City Council, At-Large' },
+        { slug: jaxD1.slug, title: 'Jacksonville City Council, District 1' },
+        { slug: tampaMayor.slug, title: 'Tampa Mayor' },
+        { slug: tampaAtLarge.slug, title: 'Tampa City Council, At-Large' },
+        { slug: naples.slug, title: 'Naples city' },
+        { slug: orlandoMayor.slug, title: 'Orlando Mayor' },
+        { slug: orlandoD1.slug, title: 'Orlando City Commissioner, District 1' },
+      ],
+      units: [
+        { key: 'census:101942', name: 'Jacksonville city', kind: 'city' },
+        { key: 'census:161633', name: 'Tampa city', kind: 'city' },
+        { key: 'census:207658', name: 'Naples city', kind: 'city' },
+        { key: 'census:161665', name: 'Orlando city', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+
+    expect(flBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      ['fl-jacksonville-city-mayor', '2027-03-09', 'general'],
+      ['fl-jacksonville-city-city-council-at-large', '2027-03-09', 'general'],
+      ['fl-jacksonville-city-city-council-district-1', '2027-03-09', 'general'],
+      ['fl-naples-city', '2027-02-02', 'special'],
+      ['fl-orlando-city-mayor', '2027-11-02', 'general'],
+      ['fl-orlando-city-city-commissioner-district-1', '2027-11-02', 'general'],
+      ['fl-tampa-city-mayor', '2027-03-02', 'general'],
+      ['fl-tampa-city-city-council-at-large', '2027-03-02', 'general'],
     ]);
   });
 });

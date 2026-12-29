@@ -129,22 +129,30 @@ function typeOf(key: 'city' | 'township') {
   return found;
 }
 
-function holds(entry: OfficeEntry, name: string): boolean {
-  const pattern = entry.applies_to?.name_pattern ?? null;
-  return pattern === null || patternMatches(pattern, name);
+function holds(entry: OfficeEntry, name: string, unitKey?: string): boolean {
+  const narrow = entry.applies_to;
+  if (narrow === null) return true;
+  if (narrow.name_pattern !== null && !patternMatches(narrow.name_pattern, name)) return false;
+  if (narrow.unit_keys !== undefined) {
+    if (unitKey === undefined || !narrow.unit_keys.includes(unitKey)) return false;
+  }
+  if (narrow.exclude_unit_keys !== undefined && unitKey !== undefined) {
+    if (narrow.exclude_unit_keys.includes(unitKey)) return false;
+  }
+  return true;
 }
 
 /**
- * The entries a unit of the type takes by its name: every ordinary entry whose `applies_to` holds,
- * and a `placeholder: true` entry only where no other entry of its office type does (PIPE-expand
- * step 2). Population bounds are not used by this fragment.
+ * The entries a unit of the type takes by its name (and optional unit key): every ordinary entry
+ * whose `applies_to` holds, and a `placeholder: true` entry only where no other entry of its
+ * office type does (PIPE-expand step 2). Population bounds are not used by this fragment.
  */
-function entriesFor(key: 'city' | 'township', name: string): string[] {
+function entriesFor(key: 'city' | 'township', name: string, unitKey?: string): string[] {
   const offices = typeOf(key).offices;
-  const ordinary = offices.filter((e) => e.placeholder !== true && holds(e, name));
+  const ordinary = offices.filter((e) => e.placeholder !== true && holds(e, name, unitKey));
   const types = new Set(ordinary.map((e) => e.office_type));
   const placeholders = offices.filter(
-    (e) => e.placeholder === true && holds(e, name) && !types.has(e.office_type),
+    (e) => e.placeholder === true && holds(e, name, unitKey) && !types.has(e.office_type),
   );
   return [...ordinary, ...placeholders].map((e) => e.key).sort();
 }
@@ -220,7 +228,7 @@ describe('Pennsylvania municipal family', () => {
     }
   });
 
-  it('a second class township gets three supervisors, a tax collector and three auditors', () => {
+  it('a second class township gets three supervisors, a tax collector and three auditors; a first class township gets commissioners and tax collector', () => {
     // 53 P.S. § 65402(a); one supervisor and one auditor at each municipal election, six-year
     // terms (§§ 65403, 65404); the tax collector in 1993 and every four years after (§ 65406).
     expect(entriesFor('township', 'Upper Mifflin township')).toEqual([
@@ -228,11 +236,23 @@ describe('Pennsylvania municipal family', () => {
       'township-supervisors',
       'township-tax-collector',
     ]);
+    // First Class Township Code (73 Pa.C.S. § 1703): Board of Commissioners and Tax Collector,
+    // strictly disjoint from Second Class Township entries.
+    expect(entriesFor('township', 'Upper Darby township', 'census:174437')).toEqual([
+      'first-class-township-commissioners',
+      'first-class-township-tax-collector',
+    ]);
     const offices = typeOf('township').offices;
     const supervisors = offices.find((e) => e.key === 'township-supervisors');
     expect([supervisors?.seats.count?.value, supervisors?.term_years?.value]).toEqual([3, 6]);
     const collector = offices.find((e) => e.key === 'township-tax-collector');
     expect(collector?.stagger).toEqual([{ group: 'A', seats: 1, every: 4, first: 1993 }]);
+    const commissioners = offices.find((e) => e.key === 'first-class-township-commissioners');
+    expect([commissioners?.seats.count?.value, commissioners?.term_years?.value]).toEqual([5, 4]);
+    expect(commissioners?.applies_to?.unit_keys).toHaveLength(91);
+    expect(supervisors?.applies_to?.exclude_unit_keys).toEqual(
+      commissioners?.applies_to?.unit_keys,
+    );
   });
 
   it('every placeholder entry is shaped as validator rule 3 requires', () => {
@@ -472,8 +492,9 @@ describe('Pennsylvania municipal family', () => {
       ).toBe(true);
     }
 
-    // Township offices carry Second Class (Act 69) + First Class non-home-rule (73 Pa.C.S. § 1701)
-    // residency/voter rules, military service protection, and incompatible-office bans.
+    // Second Class Township offices carry Second Class Township Code (Act 69) residency/voter
+    // rules, military service protection, and incompatible-office bans; First Class Township
+    // entries carry 73 Pa.C.S. § 1701.
     for (const title of [
       'Kilbuck township Board of Supervisors',
       'Kilbuck township Tax Collector',
@@ -483,11 +504,11 @@ describe('Pennsylvania municipal family', () => {
       expect(
         items.filter((e) => e.kind === 'residency').map((e) => e.source_url),
         title,
-      ).toEqual([ACT_69, TITLE_73]);
+      ).toEqual([ACT_69]);
       expect(
         items.filter((e) => e.kind === 'registered_voter').map((e) => e.source_url),
         title,
-      ).toEqual([ACT_69, TITLE_73]);
+      ).toEqual([ACT_69]);
       expect(
         items.filter((e) => e.kind === 'outside_employment_ban'),
         title,
@@ -499,6 +520,12 @@ describe('Pennsylvania municipal family', () => {
         title,
       ).toBe(true);
     }
+    const firstClassComm = typeOf('township').offices.find(
+      (e) => e.key === 'first-class-township-commissioners',
+    );
+    expect(
+      firstClassComm?.eligibility.filter((e) => e.kind === 'residency').map((e) => e.source_url),
+    ).toEqual([TITLE_73]);
 
     // Both borough and township tax collectors carry the State Police record report & state exam (1945 Act 394 §§ 4.5, 4.6).
     for (const [unitKey, title] of [
@@ -650,6 +677,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'township-supervisors': SUPERVISORS,
   'township-tax-collector': [['public-fund-investment', 1]],
   'township-auditors': [['public-employee-bargaining', 1]],
+  'first-class-township-commissioners': [['tax-abatements', 2]],
+  'first-class-township-tax-collector': [['public-fund-investment', 1]],
 };
 const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
 // Philadelphia's entries cite the Home Rule Charter as American Legal Publishing prints it, or the
@@ -864,14 +893,16 @@ describe('Pennsylvania statute pass, municipal', () => {
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {
+    const firstClassKeys = entry('first-class-township-tax-collector').applies_to?.unit_keys ?? [];
+    expect(firstClassKeys).toHaveLength(91);
     for (const key of ['township-tax-collector', 'township-auditors']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set], key).toEqual([
         'township-officer',
         'pa_muni_regular',
         'pa_muni_borough_township',
-        null,
       ]);
+      expect(e.applies_to?.exclude_unit_keys, key).toEqual(firstClassKeys);
     }
     expect(
       officesOf(merged, KILBUCK)

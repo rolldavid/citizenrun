@@ -169,6 +169,7 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     (state === 'ID' && row.schedule === 'id_county_commission') ||
     (state === 'SD' && row.office_type_id === 'county-commission') ||
     (state === 'NE' && row.office_type_id === 'county-commission') ||
+    (state === 'NE' && row.schedule === 'ne_school_esu') ||
     (state === 'WI' &&
       (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')) ||
     (state === 'NY' &&

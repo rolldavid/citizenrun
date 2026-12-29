@@ -127,6 +127,7 @@ import {
   localRunCounts,
   makeS09Local,
   placeDirectoryRows,
+  preferOnBoardOverCtRegister,
   refreshLocalCharters,
   rosterPageHoldings,
   runHostPool,
@@ -5758,12 +5759,24 @@ describe('live cloud drop and matching leak fixes', () => {
       (o) => o.office_key === orPlaceholderOffice.slug,
     );
     expect(bentonHolders).toHaveLength(2);
-    expect(bentonHolders.every((o) => o.field_meta['person']?.confidence === 'high')).toBe(true);
+    // or-oda-swcd is skipped when or-oda-swcd-directors already returned rows from the same agency.
+    expect(bentonHolders.every((o) => o.field_meta['person']?.confidence === 'medium')).toBe(true);
     expect(
       orMerged.officeholders
         .filter((o) => o.office_key === orModeledOffice.slug)
         .map((o) => o.seat_label),
     ).toEqual(['Zone 3']);
+
+    // When or-oda-swcd-directors returns no rows, or-oda-swcd still places holders on its own.
+    const pdfOnlyPlaced = placeDirectoryRows({
+      rows: orRows.filter((r) => r.directory === 'or-oda-swcd'),
+      units: [orPlaceholderUnit],
+      offices: [bodyOfficeOf(orPlaceholderOffice)],
+      records: new Map([[orPlaceholderOffice.slug, orPlaceholderOffice]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(pdfOnlyPlaced.holdings).toHaveLength(2);
 
     // 6. TX batch 6 Grayson GOP, WA Island GOP (2026 precinct key), and WA Kitsap Dem PCOs.
     const graysonUnit = rowJurisdiction('party:TX:48181:republican', {
@@ -11409,5 +11422,215 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       derived: [],
     });
     expect(merged.officeholders).toHaveLength(6);
+  });
+
+  it('places Ohio CCAO and Oregon Blue Book multi-seat county boards alongside single-seat row officers', () => {
+    const ohUnit = rowJurisdiction('county:39049', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Franklin County',
+    });
+    const ohCommission = rowOffice('oh-franklin-county-commission', {
+      jurisdiction_key: ohUnit.source_key,
+      office_type_id: 'county-commission',
+      title: 'County commissioner, Franklin County',
+      seats: 3,
+      placeholder: false,
+    });
+    const ohAuditor = rowOffice('oh-franklin-county-auditor', {
+      jurisdiction_key: ohUnit.source_key,
+      office_type_id: 'county-auditor',
+      title: 'Franklin County Auditor',
+      seats: 1,
+      placeholder: false,
+    });
+    const orUnit = rowJurisdiction('county:41051', {
+      state: 'OR',
+      kind: 'county',
+      name: 'Multnomah County',
+    });
+    const orCommission = rowOffice('or-multnomah-county-commission', {
+      jurisdiction_key: orUnit.source_key,
+      office_type_id: 'county-commission',
+      title: 'County commissioner, Multnomah County',
+      seats: 4,
+      placeholder: false,
+    });
+    const orSheriff = rowOffice('or-multnomah-county-sheriff', {
+      jurisdiction_key: orUnit.source_key,
+      office_type_id: 'county-sheriff',
+      title: 'Multnomah County Sheriff',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const mk = (
+      directory: string,
+      state: string,
+      unitName: string,
+      officeTitle: string,
+      first: string,
+      last: string,
+    ) =>
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory,
+          unit: { state, kind: 'county', name: unitName, county: null },
+          officeTitle,
+          bodyName: null,
+          seat: null,
+          holder: { full: `${first} ${last}`, first, middle: null, last, suffix: null },
+          sourceUrl: 'https://example.gov/county-roster',
+          quote: `${unitName} | ${officeTitle} | ${first} ${last}`,
+          readOn: '2026-12-29',
+        }),
+      );
+
+    const rowsInput = [
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Avery', 'One'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Bailey', 'Two'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Casey', 'Three'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Auditor', 'Devon', 'Four'),
+      mk(
+        'or-sos-bluebook-counties',
+        'OR',
+        'Multnomah County',
+        'County Commissioner',
+        'Ellis',
+        'Five',
+      ),
+      mk(
+        'or-sos-bluebook-counties',
+        'OR',
+        'Multnomah County',
+        'County Commissioner',
+        'Finley',
+        'Six',
+      ),
+      mk('or-sos-bluebook-counties', 'OR', 'Multnomah County', 'Sheriff', 'Harper', 'Seven'),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+
+    const placed = placeDirectoryRows({
+      rows: rowsInput,
+      units: [ohUnit, orUnit],
+      offices: [ohCommission, ohAuditor, orCommission, orSheriff].map(bodyOfficeOf),
+      records: new Map([ohCommission, ohAuditor, orCommission, orSheriff].map((o) => [o.slug, o])),
+      checkedAt: '2026-12-29T12:00:00.000Z',
+      today: '2026-12-29',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [ohCommission.slug, 'Avery One'],
+      [ohCommission.slug, 'Bailey Two'],
+      [ohCommission.slug, 'Casey Three'],
+      [ohAuditor.slug, 'Devon Four'],
+      [orCommission.slug, 'Ellis Five'],
+      [orCommission.slug, 'Finley Six'],
+      [orSheriff.slug, 'Harper Seven'],
+    ]);
+  });
+
+  it('drops a single TX TEA Board Assistant Secretary row only when the board has seats + 1 rows', () => {
+    const officeKey = 'tx-fixture-isd-board';
+    const mk = (first: string, last: string, role?: string): RosterHolding => ({
+      kind: 'directory',
+      directory: 'tx-tea-school-boards',
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: 'https://tealprod.tea.state.tx.us/AskTED',
+        quote: `${first} ${last} | ${role ?? 'Board Member'}`,
+        confidence: 'medium',
+        checked_at: '2026-12-29T06:00:00.000Z',
+      },
+      ...(role === undefined ? {} : { role }),
+    });
+
+    const sevenTrustees = [
+      mk('Avery', 'One', 'Board President'),
+      mk('Bailey', 'Two', 'Board Vice President'),
+      mk('Casey', 'Three', 'Board Secretary'),
+      mk('Devon', 'Four', 'Board Member'),
+      mk('Ellis', 'Five', 'Board Member'),
+      mk('Finley', 'Six', 'Board Member'),
+      mk('Harper', 'Seven', 'Board Member'),
+    ];
+    const assistant = mk('Jordan', 'Staff', 'Board Assistant Secretary');
+
+    const overByOne = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...sevenTrustees, assistant],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(overByOne.counts['roster_over_seats_held_offices'] ?? 0).toBe(0);
+    expect(overByOne.officeholders).toHaveLength(7);
+    const placedPersonKeys = new Set(overByOne.officeholders.map((o) => o.person_key));
+    expect(
+      overByOne.people.some((p) => placedPersonKeys.has(p.source_key) && p.name === 'Jordan Staff'),
+    ).toBe(false);
+
+    // Within modeled seat count: keep the Board Assistant Secretary row.
+    const withinSeats = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...sevenTrustees.slice(0, 6), assistant],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(withinSeats.officeholders).toHaveLength(7);
+    const withinKeys = new Set(withinSeats.officeholders.map((o) => o.person_key));
+    expect(
+      withinSeats.people.some((p) => withinKeys.has(p.source_key) && p.name === 'Jordan Staff'),
+    ).toBe(true);
+  });
+
+  it('lets Connecticut OnBoardGOV win over CT State Register on shared offices while retaining Register-only offices', () => {
+    const mk = (officeKey: string, directory: string, name: string): RosterHolding => {
+      const [first = name, last = name] = name.split(' ');
+      return {
+        kind: 'directory',
+        directory,
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        proof: {
+          source_url: 'https://example.gov/ct',
+          quote: `${officeKey} | ${name}`,
+          confidence: 'medium',
+          checked_at: '2026-12-29T06:00:00.000Z',
+        },
+      };
+    };
+
+    const filtered = preferOnBoardOverCtRegister([
+      mk('ct-waterford-selectmen', 'ct-sots-register', 'Older Register'),
+      mk('ct-waterford-selectmen', 'onboardgov', 'Portal Member'),
+      mk('ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'),
+    ]);
+    expect(filtered.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
+      ['ct-waterford-selectmen', 'onboardgov', 'Portal Member'],
+      ['ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'],
+    ]);
   });
 });

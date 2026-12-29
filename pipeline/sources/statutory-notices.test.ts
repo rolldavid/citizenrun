@@ -930,6 +930,54 @@ describe('Minnesota March township filing notices (mnpublicnotice.com)', () => {
       expect(mergeMnTownshipFilingNotices(merged, null)).toEqual(merged);
       expect(mergeMnTownshipFilingNotices(merged, [])).toEqual(merged);
     }
+
+    // Distinct seat labels across punctuation formats: comma + Seat N (Rochester), parenthesized
+    // letters (Turtle River), and curly quotes (Bridgewater) must each yield two distinct seats.
+    const rochester = extractMnTownshipFilingNotice({
+      newspaper: 'Post-Bulletin (Rochester)',
+      publishedDate: '2026-12-10',
+      text: 'NOTICE OF FILING FOR ROCHESTER TOWNSHIP ELECTION: Affidavits of candidacy for One (1) Supervisor, Seat 1, 3-year term and One (1) Supervisor, Seat 5, 3-year term. Filing opens December 29, 2026 through January 12, 2027 for the March 9, 2027 election.',
+    });
+    expect(rochester?.townshipName).toBe('Rochester Township');
+    expect(rochester?.seats.map((s) => [s.office, s.seatLabel, s.termYears])).toEqual([
+      ['Supervisor', 'Seat 1', 3],
+      ['Supervisor', 'Seat 5', 3],
+    ]);
+
+    const turtleRiver = extractMnTownshipFilingNotice({
+      newspaper: 'Bemidji Pioneer',
+      publishedDate: '2026-12-02',
+      text: 'Notice of Filing for Turtle River Township, Beltrami County: Supervisor (C) for 3 year term, Supervisor (E) for 3 year term, Clerk for 1 year term.',
+    });
+    expect(turtleRiver?.townshipName).toBe('Turtle River Township');
+    expect(
+      turtleRiver?.seats.map((s) => [s.office, s.seatLabel, s.termYears, s.isShortTerm]),
+    ).toEqual([
+      ['Supervisor', 'Seat C', 3, false],
+      ['Supervisor', 'Seat E', 3, false],
+      ['Clerk', null, 1, true],
+    ]);
+
+    const bridgewater = extractMnTownshipFilingNotice({
+      newspaper: 'Northfield News',
+      publishedDate: '2026-12-08',
+      text: 'Notice of Filing Bridgewater Township, Rice County: Supervisor \u201cA\u201d for a 3-year term and Supervisor \u201cD\u201d for a 3-year term.',
+    });
+    expect(bridgewater?.townshipName).toBe('Bridgewater Township');
+    expect(bridgewater?.seats.map((s) => [s.office, s.seatLabel, s.termYears])).toEqual([
+      ['Supervisor', 'Seat A', 3],
+      ['Supervisor', 'Seat D', 3],
+    ]);
+
+    // Noise prefixes before township names must be dropped cleanly.
+    for (const prefix of ['Clerk Of', 'Be Elected', 'Following', 'Have Lived In', 'Residency In']) {
+      const parsed = extractMnTownshipFilingNotice({
+        newspaper: 'Detroit Lakes Tribune',
+        publishedDate: '2026-12-10',
+        text: `Affidavits of candidacy for ${prefix} Audubon Township election March 9, 2027: One Supervisor (3-year term).`,
+      });
+      expect(parsed?.townshipName, prefix).toBe('Audubon Township');
+    }
   });
 });
 

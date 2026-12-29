@@ -29,7 +29,10 @@ import {
   mnCharterTermYears,
   mnMunicipalPart,
 } from './municipal.ts';
-import { MN_NOVEMBER_TOWN_SCHEDULES } from './november-towns.ts';
+import {
+  MN_NOVEMBER_TOWN_SCHEDULES,
+  MN_UNCONFIRMED_MARCH_TREASURER_TOWNS,
+} from './november-towns.ts';
 import { MN_ODD_YEAR_CITIES } from './odd-year-cities.ts';
 
 // The family runs alone with the federal holidays (D-951): every date its fixtures hold is a
@@ -629,6 +632,33 @@ describe('Minnesota municipal family', () => {
       });
       expect(contestsOf(unknownCycle, 2028), templateKey).toEqual([]);
       expect(contestsOf(unknownCycle, 2030), templateKey).toEqual([]);
+    }
+  });
+
+  it('omits the March 2027 treasurer contest for the 24 towns whose full filing notice names no treasurer while keeping their supervisor contest', () => {
+    expect(MN_UNCONFIRMED_MARCH_TREASURER_TOWNS.size).toBe(24);
+    for (const jurisdictionKey of MN_UNCONFIRMED_MARCH_TREASURER_TOWNS) {
+      const treasurer = office({
+        templateKey: 'town-treasurer',
+        officeTypeId: 'township-officer',
+        jurisdictionKind: 'township',
+        jurisdictionKey,
+        schedule: MN_MUNI_TOWN_MARCH,
+        trackSet: MN_MUNI_TOWN,
+      });
+      expect(contestsOf(treasurer, 2027), `${jurisdictionKey} treasurer`).toEqual([]);
+
+      const board = office({
+        templateKey: 'town-supervisors',
+        officeTypeId: 'township-board',
+        jurisdictionKind: 'township',
+        jurisdictionKey,
+        schedule: MN_MUNI_TOWN_MARCH,
+        trackSet: MN_MUNI_TOWN,
+      });
+      expect(contestsOf(board, 2027), `${jurisdictionKey} board`).toEqual([
+        ['2027-03-09', 'general', null],
+      ]);
     }
   });
 

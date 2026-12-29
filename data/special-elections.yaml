@@ -2818,6 +2818,7 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Official district notice dated November 15, 2026; letters of intent due no later than December 31, 2026 at midnight (2400 hours).'
+
 - id: sc-2027-liberty-mayor
   state: SC
   election_date: 2027-04-06
@@ -3278,3 +3279,923 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Corroborated by signed March 2, 2027 Special Municipal Election Warrant (https://www.cityofattleboro.us/DocumentCenter/View/15447/20270302-Special-Municipal-Election-Warrant).'
+
+- id: mo-2027-st-louis-alderperson-ward-3-primary
+  state: MO
+  kind: primary
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: 2029-04-16
+  seats: 1
+  target:
+    office_slug: mo-st-louis-city-st-louis-alderperson-ward-3
+    office_type_id: city-council
+    jurisdiction_name: 'St. Louis'
+    jurisdiction_kind: city
+    seat_label: 'Ward 3'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-08
+      closes_on: 2027-01-04
+      closes_time: '17:00'
+      petition_opens: 2026-12-08
+      petition_due: 2027-01-04
+      fee_cents: 10000
+      signatures: 45
+      where_to_file: 'Board of Election Commissioners for the City of St. Louis'
+      basis: scraped
+      rule_citation: 'St. Louis Board of Aldermen Resolution No. 180'
+  source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
+  quote: 'March 2, 2027 Primary Municipal Election: Alderperson Ward 3 (To Fill Unexpired Term ending April 16, 2029); candidate filing opened December 8, 2026 and closes January 4, 2027 at 5:00 p.m. at the Board of Election Commissioners for the City of St. Louis.'
+  rule_citation: 'St. Louis Board of Aldermen Resolution No. 180'
+  verified_on: 2026-12-29
+  notes: 'Resolution No. 180 printed January 1 as the closing day, when the Board of Election Commissioners is closed; the election board notice sets filing close at 5:00 p.m. on Monday, January 4, 2027. Top two advance to the April 6, 2027 special general election; regular 2029 election stays unchanged.'
+
+- id: mo-2027-st-louis-alderperson-ward-3
+  state: MO
+  election_date: 2027-04-06
+  primary_date: 2027-03-02
+  party: null
+  elects_outright: true
+  term_end: 2029-04-16
+  seats: 1
+  target:
+    office_slug: mo-st-louis-city-st-louis-alderperson-ward-3
+    office_type_id: city-council
+    jurisdiction_name: 'St. Louis'
+    jurisdiction_kind: city
+    seat_label: 'Ward 3'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-08
+      closes_on: 2027-01-04
+      closes_time: '17:00'
+      petition_opens: 2026-12-08
+      petition_due: 2027-01-04
+      fee_cents: 10000
+      signatures: 45
+      where_to_file: 'Board of Election Commissioners for the City of St. Louis'
+      basis: scraped
+      rule_citation: 'St. Louis Board of Aldermen Resolution No. 180'
+  source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
+  quote: 'Special General Election April 6, 2027 (following March 2, 2027 Primary) for Alderperson Ward 3 to fill the unexpired term ending April 16, 2029; filing closes January 4, 2027 at 5:00 p.m. at the Board of Election Commissioners for the City of St. Louis.'
+  rule_citation: 'St. Louis Board of Aldermen Resolution No. 180'
+  verified_on: 2026-12-29
+  notes: 'Special election for remainder of the Ward 3 term ending April 16, 2029; seat is vacant from January 1, 2027 and regular 2029 election stays unchanged.'
+
+- id: il-2027-evanston-mayor-primary
+  state: IL
+  kind: primary
+  election_date: 2027-02-23
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: il-evanston-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Evanston'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-10-19
+      closes_on: 2026-10-26
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: 2026-10-26
+      fee_cents: 0
+      signatures: null
+      where_to_file: 'City of Evanston City Clerk'
+      basis: scraped
+      rule_citation: '10 ILCS 5/2A-1.1(b)'
+  source_url: https://www.cityofevanston.org/government/city_clerks_office/2025_consolidated_elections/index.php
+  quote: '2027 Special Mayoral Election: Consolidated Primary: Tuesday, February 23, 2027; Consolidated Election: Tuesday, April 6, 2027.'
+  rule_citation: '10 ILCS 5/2A-1.1(b)'
+  verified_on: 2026-12-29
+  notes: 'Confirmed on the City of Evanston City Clerk election page following the October 2026 mayoral vacancy; nonpartisan primary narrows the field for the April 6, 2027 Consolidated Election.'
+
+- id: il-2027-evanston-mayor-special
+  state: IL
+  kind: special
+  election_date: 2027-04-06
+  primary_date: 2027-02-23
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: il-evanston-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Evanston'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-10-19
+      closes_on: 2026-10-26
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: 2026-10-26
+      fee_cents: 0
+      signatures: null
+      where_to_file: 'City of Evanston City Clerk'
+      basis: scraped
+      rule_citation: '10 ILCS 5/2A-1.1(b)'
+  source_url: https://www.cityofevanston.org/government/city_clerks_office/2025_consolidated_elections/index.php
+  quote: '2027 Special Mayoral Election: Consolidated Primary: Tuesday, February 23, 2027; Consolidated Election: Tuesday, April 6, 2027.'
+  rule_citation: '10 ILCS 5/2A-1.1(b)'
+  verified_on: 2026-12-29
+  notes: 'Confirmed on the City of Evanston City Clerk election page for the unexpired mayoral term.'
+
+- id: il-2027-rockford-mayor-democratic-primary
+  state: IL
+  kind: primary
+  election_date: 2027-02-23
+  primary_date: null
+  party: democratic
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: il-rockford-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Rockford'
+    jurisdiction_kind: city
+  filing:
+    - track: party_primary
+      opens_on: 2026-10-19
+      closes_on: 2026-10-26
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: 2026-10-26
+      fee_cents: 0
+      signatures: null
+      where_to_file: 'Rockford Board of Election Commissioners'
+      basis: scraped
+      rule_citation: '10 ILCS 5/2A-1.1(b)'
+  source_url: https://www.voterockfordil.gov/images/pdf/PUBLICATION-Complete-specimen-ballot-Consolidated-Primary-2027.pdf
+  quote: 'I hereby certify the following sample ballot is a true and correct copy of the Democratic Party Official Ballot to be voted in the Consolidated Primary Election to be held in the City of Rockford, Illinois on February 23, 2027. FOR MAYOR (VOTE FOR ONE).'
+  rule_citation: '10 ILCS 5/2A-1.1(b)'
+  verified_on: 2026-12-29
+  notes: 'Confirmed from the certified specimen ballot published by the Rockford Board of Election Commissioners; only the Democratic mayoral primary is contested on February 23, 2027.'
+
+- id: fl-2027-auburndale-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-auburndale-city
+    office_type_id: city-council
+    jurisdiction_name: 'Auburndale'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Auburndale (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-bartow-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-bartow-city
+    office_type_id: city-council
+    jurisdiction_name: 'Bartow'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Bartow (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-12-07.'
+
+- id: fl-2027-beverly-beach-council
+  state: FL
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-beverly-beach-town
+    office_type_id: city-council
+    jurisdiction_name: 'Beverly Beach'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Beverly Beach (Flagler County): Municipal on 2027-03-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Flagler County).'
+
+- id: fl-2027-davenport-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-davenport-city
+    office_type_id: city-council
+    jurisdiction_name: 'Davenport'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Davenport (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-dundee-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-dundee-town
+    office_type_id: city-council
+    jurisdiction_name: 'Dundee'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Dundee (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-eagle-lake-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-eagle-lake-city
+    office_type_id: city-council
+    jurisdiction_name: 'Eagle Lake'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Eagle Lake (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-everglades-council
+  state: FL
+  kind: general
+  election_date: 2027-11-23
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-everglades-city
+    office_type_id: city-council
+    jurisdiction_name: 'Everglades'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Everglades (Collier County): Municipal on 2027-11-23.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Collier County).'
+
+- id: fl-2027-flagler-beach-council
+  state: FL
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-flagler-beach-city
+    office_type_id: city-council
+    jurisdiction_name: 'Flagler Beach'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Flagler Beach (Flagler County): Municipal on 2027-03-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Flagler County).'
+
+- id: fl-2027-fort-meade-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-fort-meade-city
+    office_type_id: city-council
+    jurisdiction_name: 'Fort Meade'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Fort Meade (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-11-30.'
+
+- id: fl-2027-frostproof-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-frostproof-city
+    office_type_id: city-council
+    jurisdiction_name: 'Frostproof'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Frostproof (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-04-27.'
+
+- id: fl-2027-haines-city-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-haines-city
+    office_type_id: city-council
+    jurisdiction_name: 'Haines City'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Haines City (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-highland-park-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-highland-park-village
+    office_type_id: city-council
+    jurisdiction_name: 'Highland Park'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Highland Park (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-04-15.'
+
+- id: fl-2027-hillcrest-heights-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-hillcrest-heights-town
+    office_type_id: city-council
+    jurisdiction_name: 'Hillcrest Heights'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Hillcrest Heights (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-jacksonville-mayor
+  state: FL
+  kind: general
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-jacksonville-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Jacksonville'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Jacksonville (Duval County): Municipal Election on March 9, 2027; second election on May 18, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Duval County). Second election scheduled for 2027-05-18.'
+
+- id: fl-2027-jacksonville-council
+  state: FL
+  kind: general
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Jacksonville'
+    jurisdiction_kind: city
+    all_seats: true
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Jacksonville (Duval County): Municipal Election on March 9, 2027; second election on May 18, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Duval County). Second election scheduled for 2027-05-18.'
+
+- id: fl-2027-keystone-heights-council
+  state: FL
+  kind: general
+  election_date: 2027-04-13
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-keystone-heights-city
+    office_type_id: city-council
+    jurisdiction_name: 'Keystone Heights'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Keystone Heights (Clay County): Municipal on 2027-04-13.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Clay County).'
+
+- id: fl-2027-lake-alfred-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-lake-alfred-city
+    office_type_id: city-council
+    jurisdiction_name: 'Lake Alfred'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Lake Alfred (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-lake-alfred-council-11
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-lake-alfred-city
+    office_type_id: city-council
+    jurisdiction_name: 'Lake Alfred'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Lake Alfred (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-lake-hamilton-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-lake-hamilton-town
+    office_type_id: city-council
+    jurisdiction_name: 'Lake Hamilton'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Lake Hamilton (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-lake-wales-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-lake-wales-city
+    office_type_id: city-council
+    jurisdiction_name: 'Lake Wales'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Lake Wales (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-lakeland-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-lakeland-city
+    office_type_id: city-council
+    jurisdiction_name: 'Lakeland'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Lakeland (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-11-30.'
+
+- id: fl-2027-mulberry-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-mulberry-city
+    office_type_id: city-council
+    jurisdiction_name: 'Mulberry'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Mulberry (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-05-04.'
+
+- id: fl-2027-naples-council
+  state: FL
+  kind: special
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-naples-city
+    office_type_id: city-council
+    jurisdiction_name: 'Naples'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Naples (Collier County): Special Election on 2027-02-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Collier County).'
+
+- id: fl-2027-orange-park-council
+  state: FL
+  kind: general
+  election_date: 2027-04-13
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-orange-park-town
+    office_type_id: city-council
+    jurisdiction_name: 'Orange Park'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Orange Park (Clay County): Municipal on 2027-04-13.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Clay County).'
+
+- id: fl-2027-orlando-mayor
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: fl-orlando-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Orlando'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Orlando (Orange County): Municipal Election on November 2, 2027; Runoff on December 7, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-12-07.'
+
+- id: fl-2027-orlando-commissioner-d1
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: fl-orlando-city-city-commissioner-district-1
+    office_type_id: city-council
+    jurisdiction_name: 'Orlando'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Orlando (Orange County): Municipal Election on November 2, 2027; Runoff on December 7, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-12-07.'
+
+- id: fl-2027-orlando-commissioner-d3
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: fl-orlando-city-city-commissioner-district-3
+    office_type_id: city-council
+    jurisdiction_name: 'Orlando'
+    jurisdiction_kind: city
+    seat_label: 'District 3'
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Orlando (Orange County): Municipal Election on November 2, 2027; Runoff on December 7, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-12-07.'
+
+- id: fl-2027-orlando-commissioner-d5
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_slug: fl-orlando-city-city-commissioner-district-5
+    office_type_id: city-council
+    jurisdiction_name: 'Orlando'
+    jurisdiction_kind: city
+    seat_label: 'District 5'
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Orlando (Orange County): Municipal Election on November 2, 2027; Runoff on December 7, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-12-07.'
+
+- id: fl-2027-plant-city-council
+  state: FL
+  kind: general
+  election_date: 2027-03-30
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-plant-city
+    office_type_id: city-council
+    jurisdiction_name: 'Plant City'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Plant City (Hillsborough County): Municipal on 2027-03-30.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Hillsborough County). Possible runoff on 2027-05-18.'
+
+- id: fl-2027-polk-city-council
+  state: FL
+  kind: general
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-polk-city-town
+    office_type_id: city-council
+    jurisdiction_name: 'Polk City'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Polk City (Polk County): Municipal on 2027-04-06.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County).'
+
+- id: fl-2027-tampa-mayor
+  state: FL
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-tampa-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Tampa'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Tampa (Hillsborough County): Municipal Election on March 2, 2027; Runoff on April 27, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Hillsborough County). Possible runoff on 2027-04-27.'
+
+- id: fl-2027-tampa-council
+  state: FL
+  kind: general
+  election_date: 2027-03-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Tampa'
+    jurisdiction_kind: city
+    all_seats: true
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Tampa (Hillsborough County): Municipal Election on March 2, 2027; Runoff on April 27, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Hillsborough County). Possible runoff on 2027-04-27.'
+
+- id: fl-2027-windermere-council
+  state: FL
+  kind: general
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-windermere-town
+    office_type_id: city-council
+    jurisdiction_name: 'Windermere'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Windermere (Orange County): Municipal on 2027-03-09.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County).'
+
+- id: fl-2027-winter-garden-council
+  state: FL
+  kind: general
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-winter-garden-city
+    office_type_id: city-council
+    jurisdiction_name: 'Winter Garden'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Winter Garden (Orange County): Municipal on 2027-03-09.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-04-13.'
+
+- id: fl-2027-winter-haven-council
+  state: FL
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-winter-haven-city
+    office_type_id: city-council
+    jurisdiction_name: 'Winter Haven'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Winter Haven (Polk County): Municipal on 2027-11-02.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Polk County). Possible runoff on 2027-11-30.'
+
+- id: fl-2027-winter-park-council
+  state: FL
+  kind: general
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: fl-winter-park-city
+    office_type_id: city-council
+    jurisdiction_name: 'Winter Park'
+    jurisdiction_kind: city
+  filing: []
+  source_url: https://dos.elections.myflorida.com/calendar/
+  quote: 'Winter Park (Orange County): Municipal on 2027-03-09.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-04-13.'

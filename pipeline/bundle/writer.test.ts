@@ -10,8 +10,9 @@ import {
   BundleLoadStatusSchema,
   BundleManifestSchema,
   FILE_FIRST_REVISION,
+  partsBehindOf,
 } from '@citizenrun/shared';
-import type { BFiling, BOffice, BParty, BResult } from '@citizenrun/shared';
+import type { BFiling, BOffice, BOfficeholder, BParty, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
 import { runFilings } from '../filings/run.ts';
@@ -1308,5 +1309,190 @@ describe('bundle writer lightweight metadata extraction and early memory release
     ).toMatchObject({
       totals: { directories: 1, people_seated: 1, people_landed: 1 },
     });
+  }, 60_000);
+
+  it('falls back per state on unexplained >5% and >10 holder loss after Feb 1 without restoring ended terms, emitting parts-behind alert', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2027-02-04T17:00:00.000Z');
+
+    // Seed ZZ with 15 continuing holders (term_end 2029-01-01) and 2 ended-term holders (2027-01-01).
+    const seedCtx = await zzContext(bucket, new Date('2027-02-04T17:30:00.000Z'), 'drop-fb-seed');
+    const extraHolders = Array.from({ length: 17 }, (_, i) => {
+      const idx = String(i + 1).padStart(2, '0');
+      const slug = `zz-fixture-county-extra-seat-${idx}`;
+      const personKey = `local:zz-extra-holder-${idx}`;
+      const isEnded = i >= 15;
+      return {
+        slug,
+        personKey,
+        isEnded,
+        title: `Extra Seat ${idx}`,
+        identity: `census:990001|extra-seat-${idx}|tiger:county:99001`,
+        person: {
+          source_key: personKey,
+          slug: `extra-holder-${idx}`,
+          name: `Extra Holder ${idx}`,
+          first_name: 'Extra',
+          middle_name: null,
+          last_name: `Holder${idx}`,
+          suffix: null,
+          party: null,
+          photo: null,
+          website: null,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
+        },
+        holder: {
+          source_key: `${slug}|${personKey}|`,
+          office_key: slug,
+          person_key: personKey,
+          seat_label: null,
+          since: '2025-01-01',
+          until: null,
+          term_end: isEnded ? '2027-01-01' : '2029-01-01',
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {
+            person: {
+              source_url: 'https://www.fixturecounty.gov/officials',
+              quote: `Extra Holder ${idx}`,
+              confidence: 'medium',
+              checked_at: '2027-02-04T10:00:00.000Z',
+            },
+          },
+        },
+      };
+    });
+
+    await rewriteStageOutput(seedCtx, 's04-expand', 'ZZ', {
+      offices: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          source_key: entry.slug,
+          title: entry.title,
+        })),
+      ],
+      office_refs: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          identity: entry.identity,
+        })),
+      ],
+    });
+    await rewriteStageOutput(seedCtx, 's05-deadlines', 'ZZ', {});
+    const seedLocal = fixtureStage('s09-local', 'ZZ', {
+      people: extraHolders.map((entry) => entry.person),
+      person_aliases: [],
+      officeholders: extraHolders.map((entry) => entry.holder),
+      facts: [],
+      assets: [],
+    });
+    expect((await runStage(seedLocal, seedCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const v1Time = '2027-02-04T18:00:00.000Z';
+    const v1Version = '20270204T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2027-02-05T18:05:00.000Z'),
+    });
+    expect(
+      await runBundle(
+        await zzContext(bucket, new Date(v1Time), 'drop-fb-v1'),
+        { kind: 'full', dryRun: false, states: [] },
+        deps,
+      ),
+    ).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2027-02-05T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2027-02-04T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // In v2 on 2027-02-05: ZZ loses 12 continuing holders + 2 ended holders; YY updates fresh.
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2', '2027-02-05T17:00:00.000Z');
+    const v2Version = '20270205T180000Z-full';
+    const v2Ctx = await zzContext(bucket, new Date('2027-02-05T18:00:00.000Z'), 'drop-fb-v2');
+    const droppedKeys = new Set([
+      ...extraHolders.slice(0, 12).map((entry) => entry.personKey),
+      ...extraHolders.filter((entry) => entry.isEnded).map((entry) => entry.personKey),
+    ]);
+    await rewriteStageOutput(v2Ctx, 's09-local', 'ZZ', {
+      officeholders: (existing) =>
+        existing.filter(
+          (row) => !(typeof row['person_key'] === 'string' && droppedKeys.has(row['person_key'])),
+        ),
+    });
+
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...v2Ctx, log },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    // ZZ fell back with immediate ops.alert check (parts_behind), while YY published fresh v2.
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.checks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'state_fallback:ZZ', passed: true }),
+      ]),
+    );
+    expect(partsBehindOf(manifest?.checks ?? [])).toEqual({ ZZ: 1 });
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_holder_drop_fallback')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      term_ended_dropped: 2,
+      unexplained_dropped: 12,
+    });
+
+    const publishedOffices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(publishedOffices.find((o) => o.slug === 'yy-governor')?.title).toBe('YY Governor v2');
+
+    // Fallback restored the 12 unexplained dropped continuing holders, NEVER the 2 ended-term ones.
+    const publishedHolders = await readNdjsonRows<BOfficeholder>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'officeholders.ndjson.gz'),
+    );
+    const zzHolderKeys = new Set(
+      publishedHolders
+        .filter((h) => h.office_key.startsWith('zz-fixture-county-extra-seat-'))
+        .map((h) => h.person_key),
+    );
+    expect(zzHolderKeys.size).toBe(15);
+    for (const ended of extraHolders.filter((entry) => entry.isEnded)) {
+      expect(zzHolderKeys.has(ended.personKey)).toBe(false);
+    }
   }, 60_000);
 });

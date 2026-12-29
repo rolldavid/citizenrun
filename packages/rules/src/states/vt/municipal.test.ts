@@ -20,6 +20,7 @@ import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   VT_MUNI_AUSTRALIAN,
+  VT_MUNI_BARRE_TOWN_MAY,
   VT_MUNI_BURLINGTON_DISTRICT,
   VT_MUNI_BURLINGTON_MAYOR,
   VT_MUNI_BURLINGTON_MAYOR_FILING,
@@ -219,6 +220,21 @@ describe('Vermont municipal family', () => {
         '2026-03-03 general null',
       ]);
     }
+  });
+
+  it('Barre Town votes on the second Tuesday in May under its charter (11 May 2027)', () => {
+    const barreSelectboard = office({
+      templateKey: 'barre-town-selectboard',
+      officeTypeId: 'township-board',
+      schedule: VT_MUNI_BARRE_TOWN_MAY,
+      trackSet: VT_MUNI_AUSTRALIAN,
+      termYears: 3,
+    });
+    expect(dates(barreSelectboard, 2026, 2028)).toEqual([
+      '2026-05-12 general null',
+      '2027-05-11 general null',
+      '2028-05-09 general null',
+    ]);
   });
 
   it('a floor-nomination town files nothing', () => {

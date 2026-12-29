@@ -17,7 +17,7 @@ const STATE_KEY = 'state:OK';
 const STATE_FIPS = '40';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 /** The district heading's number after the office title, as the parser writes it; an unexpired term's note is allowed. */

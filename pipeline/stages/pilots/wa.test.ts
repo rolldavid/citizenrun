@@ -615,6 +615,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'school-director': ['school-governance'], // RCW 28A.400.010
   'seattle-school-director': ['school-governance'],
   'pud-commissioner': ['public-power-governance'], // RCW 54.24.080
+  'pud-commissioner-at-large': ['public-power-governance'], // RCW 54.24.080
   'fire-commissioner': ['property-tax-levy'], // RCW 52.16.130
   'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
   'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220

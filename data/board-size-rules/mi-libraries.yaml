@@ -1,0 +1,242 @@
+# Verified Michigan district library board sizes and appointed-board removals under the
+# District Library Establishment Act (MCL 397.174 and MCL 397.181). An elected Michigan
+# district library board has exactly 7 members (MCL 397.181(1)); 32 boards whose own official
+# pages state appointment or list a board size other than 7 are closed as appointed_not_elected.
+# Brighton Area, Cromaine, Paw Paw, Plymouth, and Ypsilanti are elected with 7 trustees;
+# Sanilac District Library has 7 trustees.
+schema_version: 1
+sources:
+  - url: https://www.cromaine.org/board
+    quote: 'Cromaine District Library official board page states trustees are elected; an elected district library board has 7 members under MCL 397.181(1).'
+  - url: https://www.pawpawlib.org/board/
+    quote: 'Paw Paw District Library official board page states trustees are elected; an elected district library board has 7 members under MCL 397.181(1).'
+  - url: https://www.ypsilibrary.org/about/board/
+    quote: 'Ypsilanti District Library official board page states trustees are elected; an elected district library board has 7 members under MCL 397.181(1).'
+  - url: https://brightonlibrary.info/about-bdl/library-board/
+    quote: 'Brighton Area District Library official board page lists 7 elected trustees (excluding trustee-elect) under MCL 397.181.'
+  - url: https://plymouthlibrary.org/board/
+    quote: 'Plymouth Library District official board page states trustees are elected; an elected district library board has 7 members under MCL 397.181(1).'
+  - url: https://sanilacdistrictlibrary.lib.mi.us/board-members
+    quote: 'Sanilac District Library official board page confirms a 7-member district library board (MCL 397.181).'
+sizes:
+  - state: MI
+    unit_key: census:128588
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Cromaine District Library: elected 7-member district library board confirmed on official board page (MCL 397.181(1)).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: MI
+    unit_key: census:128609
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Paw Paw District Library: elected 7-member district library board confirmed on official board page (MCL 397.181(1)).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: MI
+    unit_key: census:128610
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 2
+    derived_from: 'Ypsilanti District Library: elected 7-member district library board confirmed on official board page (MCL 397.181(1)).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: MI
+    unit_key: census:149750
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Brighton Area District Library: elected 7-member district library board confirmed on official board page (MCL 397.181(1)).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: MI
+    unit_key: census:149813
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from: 'Plymouth Library District: elected 7-member district library board confirmed on official board page (MCL 397.181(1)).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: MI
+    unit_key: census:217063
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 5
+    derived_from: 'Sanilac District Library: 7-member district library board confirmed on official board page (MCL 397.181).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+removals:
+  - state: MI
+    unit_key: census:106611
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.yourmdl.org/about/library-board/
+  - state: MI
+    unit_key: census:128598
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.fremontlibrary.net/about-us/library-board-of-trustees
+  - state: MI
+    unit_key: census:138586
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.wlclib.org/board-members
+  - state: MI
+    unit_key: census:138592
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.baconlibrary.org/library-board
+  - state: MI
+    unit_key: census:149666
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.sdlibrary.org/about-us-1/board-of-trustees
+  - state: MI
+    unit_key: census:149684
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.bsclibrary.org/board-of-trustees
+  - state: MI
+    unit_key: census:149690
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.cassdistrictlibrary.org/about/library-board/
+  - state: MI
+    unit_key: census:149714
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.tadl.org/TADLboard
+  - state: MI
+    unit_key: census:149728
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.cadl.org/about/admin-funding/board-trustees
+  - state: MI
+    unit_key: census:149731
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.iadlib.org/about/library_board_of_trustees.php
+  - state: MI
+    unit_key: census:149749
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://howelllibrary.org/board-trustees/
+  - state: MI
+    unit_key: census:149799
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.mysdl.org/library-board
+  - state: MI
+    unit_key: census:149808
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://salinelibrary.org/about/board-of-trustees/
+  - state: MI
+    unit_key: census:149817
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.rtdl.org/about/board-of-trustees/
+  - state: MI
+    unit_key: census:185978
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.farmlib.org/about/library-board/
+  - state: MI
+    unit_key: census:190517
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.jvdl.info/board-members
+  - state: MI
+    unit_key: census:195618
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.whitecloudlibrary.org/board-of-directors
+  - state: MI
+    unit_key: census:195865
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.westbranchlibrary.org/board-of-trustees
+  - state: MI
+    unit_key: census:204710
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.ransomlibrary.org/about/staff-trustees/
+  - state: MI
+    unit_key: census:204718
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.lakeodessalibrary.org/about-us/board-of-trustees.html
+  - state: MI
+    unit_key: census:204719
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://myjdl.com/about/board-of-trustees
+  - state: MI
+    unit_key: census:204721
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://kdl.org/about/board/
+  - state: MI
+    unit_key: census:204728
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://dexter.lib.mi.us/about/library-board/
+  - state: MI
+    unit_key: census:206650
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://eauclairedistrictlibrary.org/about/library-board-of-trustees/
+  - state: MI
+    unit_key: census:206673
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.coopersvillelibrary.org/board-of-trustees-members
+  - state: MI
+    unit_key: census:213178
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.pigeondistrictlibrary.com/board-of-trustees
+  - state: MI
+    unit_key: census:213835
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://cmpl.org/about/board_of_trustees/index.php
+  - state: MI
+    unit_key: census:217047
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.crdl.org/connect/board-of-trustees
+  - state: MI
+    unit_key: census:217048
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.henikalibrary.org/library-board
+  - state: MI
+    unit_key: census:217049
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.dowagiacdl.org/board-roster
+  - state: MI
+    unit_key: census:217056
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.lyons.michlibrary.org/about-us/board-of-trustees.html
+  - state: MI
+    unit_key: census:217057
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    source_url: https://www.manchesterlibrary.info/board-of-trustees.html

@@ -43,11 +43,23 @@ import {
   fields,
   planKey,
   PlanSchema,
+  readerRepairEntries,
   statePlan,
   summarizeReaderRepairs,
   summary,
 } from './collection/engine.ts';
 import type { Plan } from './collection/engine.ts';
+import {
+  REPAIR_DRILL_REPORT_KEY,
+  RepairDrillReportSchema,
+  buildRepairDrillReport,
+  repairDrillLines,
+} from './collection/repair-drill.ts';
+import {
+  evaluateUnprovedSeats,
+  unprovedSeatLines,
+  type MonitoredSeat,
+} from './collection/unproved-seats.ts';
 import {
   DEFAULT_NATIONAL_DISPATCH_BUDGET,
   allocateDispatchBudget,
@@ -72,6 +84,14 @@ import {
 import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
+import {
+  SOURCE_CI_STATUS_REPORT_KEY,
+  SourceCiStatusReportSchema,
+  classifySourcesCiStatus,
+  renderSourceCiStatusMarkdown,
+  type SourceCiMetadata,
+  type SourceNightlyAnswer,
+} from './adapter-health.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
 import {
@@ -400,6 +420,9 @@ export async function scanOffices(
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
+  const termStartByOffice = new Map<string, string>();
+  const provedPostStartByOffice = new Map<string, Set<string>>();
+  const latestProofByOffice = new Map<string, string>();
   for await (const h of rows('officeholders', holderSchema)) {
     if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
     const office = offices.get(h.office_key);
@@ -415,6 +438,24 @@ export async function scanOffices(
       !person?.derived &&
       !h.person_key.startsWith('irs990:');
     const expired = h.term_end != null && h.term_end < today;
+    if (h.since !== null) {
+      const prevStart = termStartByOffice.get(h.office_key);
+      if (prevStart === undefined || h.since > prevStart) {
+        termStartByOffice.set(h.office_key, h.since);
+      }
+    }
+    const proofDay = sourced && person?.checked_at ? person.checked_at.slice(0, 10) : null;
+    if (proofDay !== null && /^\d{4}-\d{2}-\d{2}$/u.test(proofDay)) {
+      const prevProof = latestProofByOffice.get(h.office_key);
+      if (prevProof === undefined || proofDay > prevProof) {
+        latestProofByOffice.set(h.office_key, proofDay);
+      }
+      if (h.since !== null && proofDay >= h.since) {
+        const provedSet = provedPostStartByOffice.get(h.office_key) ?? new Set<string>();
+        provedSet.add(h.person_key);
+        provedPostStartByOffice.set(h.office_key, provedSet);
+      }
+    }
     if (!expired && sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
       const digest = evidenceDigest(
         h.office_key,
@@ -602,6 +643,32 @@ export async function scanOffices(
       Number(!powers.has(slug));
     units.set(o.unit, g);
   }
+  const monitoredSeats: MonitoredSeat[] = [];
+  let unknownTermStartOffices = 0;
+  let unknownTermStartSeats = 0;
+  for (const [slug, o] of offices) {
+    if (o.placeholder) continue;
+    const state = places.get(o.unit)?.state;
+    if (!state || !/^[A-Z]{2}$/u.test(state)) continue;
+    const termStart = termStartByOffice.get(slug);
+    if (termStart === undefined) {
+      unknownTermStartOffices += 1;
+      unknownTermStartSeats += o.seats;
+      continue;
+    }
+    const linked = holders.get(slug)?.size ?? 0;
+    const proved = Math.min(o.seats, provedPostStartByOffice.get(slug)?.size ?? 0);
+    monitoredSeats.push({
+      officeKey: slug,
+      state,
+      officeType: o.type,
+      seatCount: o.seats,
+      linkedSeats: linked,
+      provedSeats: proved,
+      termStart,
+      latestProofDate: latestProofByOffice.get(slug) ?? null,
+    });
+  }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
   return {
@@ -619,6 +686,8 @@ export async function scanOffices(
     proofs,
     observations,
     resultsMeasured,
+    monitoredSeats,
+    unknownTermStart: { offices: unknownTermStartOffices, seats: unknownTermStartSeats },
   };
 }
 
@@ -695,6 +764,8 @@ export async function publishPriorities(
   opts: {
     readonly dispatchBudget?: number;
     readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+    readonly sourceCiAnswers?: readonly SourceNightlyAnswer[];
+    readonly sourceCiMetadata?: readonly SourceCiMetadata[];
   } = {},
 ) {
   const { bucket } = ctx;
@@ -712,6 +783,8 @@ export async function publishPriorities(
     payClaims,
     publishedAt,
     resultsMeasured,
+    monitoredSeats,
+    unknownTermStart,
   } = await scanOffices(bucket, version, day, assignments);
   if (!resultsMeasured) {
     ctx.log.warn('office_scan.results_not_measured', { version });
@@ -1126,6 +1199,48 @@ export async function publishPriorities(
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
   const readerRepairs = summarizeReaderRepairs(measuredPlans, 25);
+  const allBrokenReaders = measuredPlans.flatMap((plan) => readerRepairEntries(plan));
+  const repairDrill = buildRepairDrillReport({
+    version,
+    day,
+    brokenReaders: allBrokenReaders,
+  });
+  if (repairDrill.totalBrokenReaders > 0) {
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version) {
+        await bucket.putJson(REPAIR_DRILL_REPORT_KEY, repairDrill, RepairDrillReportSchema);
+      }
+    } catch {
+      ctx.log.warn('collection.repair_drill_unavailable');
+    }
+  }
+  const unprovedSeatsReport = evaluateUnprovedSeats(monitoredSeats, day, {
+    unknownTermStartOffices: unknownTermStart.offices,
+    unknownTermStartSeats: unknownTermStart.seats,
+  });
+  const sourceCiStatus =
+    opts.sourceCiAnswers !== undefined
+      ? classifySourcesCiStatus({
+          day,
+          answers: opts.sourceCiAnswers,
+          ...(opts.sourceCiMetadata !== undefined ? { metadata: opts.sourceCiMetadata } : {}),
+        })
+      : null;
+  if (sourceCiStatus !== null) {
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version) {
+        await bucket.putJson(
+          SOURCE_CI_STATUS_REPORT_KEY,
+          sourceCiStatus,
+          SourceCiStatusReportSchema,
+        );
+      }
+    } catch {
+      ctx.log.warn('collection.source_ci_status_unavailable');
+    }
+  }
   const engineHealth = {
     version,
     day,
@@ -1138,6 +1253,19 @@ export async function publishPriorities(
     totalCost,
     reader_repair: readerRepairs.reader_repair,
     readerRepairs,
+    repairDrill: {
+      dryRun: repairDrill.dryRun,
+      autoApply: repairDrill.autoApply,
+      totalBrokenReaders: repairDrill.totalBrokenReaders,
+      statesAffected: repairDrill.statesAffected,
+      plannedSpendUsd: repairDrill.plannedSpendUsd,
+      counts: repairDrill.counts,
+    },
+    unprovedSeats: {
+      totals: unprovedSeatsReport.totals,
+      byState: unprovedSeatsReport.byState,
+    },
+    ...(sourceCiStatus !== null ? { sourceCiStatus: sourceCiStatus.totals } : {}),
     starvedRoutes: starvedByRoute.size,
     dispatchBudget: dispatchMetrics.budget,
     allocatedTotal: dispatchMetrics.allocatedTotal,
@@ -1303,6 +1431,11 @@ export async function publishPriorities(
       '|---|---|---|',
       ...readerRepairs.top.map((entry) => `| ${entry.state} | ${entry.source} | ${entry.reason} |`),
     );
+    lines.push(...repairDrillLines(repairDrill));
+  }
+  lines.push(...unprovedSeatLines(unprovedSeatsReport));
+  if (sourceCiStatus !== null) {
+    lines.push('', renderSourceCiStatusMarkdown(sourceCiStatus).trimEnd());
   }
   lines.push(...resultsLines);
   if (disputes.length)

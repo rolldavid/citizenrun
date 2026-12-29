@@ -424,16 +424,19 @@ export function withoutEndedTerms(
   rows: AssembledRows,
   today: string,
   cuts: RowCuts,
+  opts: { readonly excludeEndedOnOrBeforeToday?: boolean } = {},
 ): { readonly rows: AssembledRows; readonly people: readonly string[] } {
   const people: string[] = [];
   const officeholders = rows.officeholders.filter((row) => {
     const { term_end: end, term_ended_on: endedOn, until, field_meta: proofs } = row;
     const source = (proofs['term_end'] ?? proofs['person'])?.source_url ?? null;
+    const strictlyEnded = opts.excludeEndedOnOrBeforeToday === true && end !== null && end < today;
     const stays =
       until !== null ||
       (endedOn ?? null) !== null ||
-      evaluateLocalTermHold(end ?? null, today, termEndHoldDaysOfSource(source)).status !==
-        'expired';
+      (!strictlyEnded &&
+        evaluateLocalTermHold(end ?? null, today, termEndHoldDaysOfSource(source)).status !==
+          'expired');
     if (!stays) people.push(row.person_key);
     return stays;
   });
@@ -470,6 +473,7 @@ export function soundAcceptedRows(
   fresh: AssembledRows,
   today: string,
   unseated: (state: string) => ReadonlySet<string>,
+  opts: { readonly strictEndedTermStates?: ReadonlySet<string> } = {},
 ): {
   readonly rows: AssembledRows;
   readonly people: ReadonlyMap<string, readonly string[]>;
@@ -500,7 +504,9 @@ export function soundAcceptedRows(
         ...(accepted.campaign_links ?? []).filter((row) => earlier.has(row.subject_key)),
       ];
     }
-    const { rows: before, people: now } = withoutEndedTerms(all, today, cuts);
+    const { rows: before, people: now } = withoutEndedTerms(all, today, cuts, {
+      excludeEndedOnOrBeforeToday: opts.strictEndedTermStates?.has(state) === true,
+    });
     people.set(state, now);
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
     // There are no older rows to take, so a value taken out of these is logged and fails nothing.

@@ -780,3 +780,132 @@
   verified_on: 2026-12-28
   next_look: 2027-01-15
   notes: 'Six-year term on the seven-member Grand Rapids Public Library Board beginning January 1, 2027.'
+
+# --- Minnesota (Eagles Nest Township write-in supervisor winners from Board of Canvass) ---
+
+- id: mn-2026-eagles-nest-supervisor-seat-a
+  state: MN
+  kind: regular_winner
+  office_slug: mn-eagles-nest-township-board-of-supervisors
+  office_type_id: township-board
+  district_key: 'tiger:cousub:2713717440'
+  seat_label: 'Seat A'
+  holder_name: 'Ren Graham'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.eaglesnestmn.gov/images/documents/bos/2026/2026%20Minutes/November%206%202026%20Board%20of%20Canvass%20Minutes.pdf
+  quote: 'Eagles Nest Township Board of Canvass Meeting, November 6, 2026, page 1: Supervisor Seat A: 31 write in votes total. Ren Graham and Charles Carlson (Skip) were tied with 4 votes total. Supervisor A was decided by lot (coin flip) and Ren Graham was determined the winner.'
+  rule_citation: 'Minn. Stat. § 367.03, subd. 4'
+  verified_on: 2026-12-29
+  next_look: 2027-02-01
+  notes: 'Write-in winner omitted from statewide SOS file; determined by lot at the November 6, 2026 Board of Canvass for a four-year term beginning the first Monday in January 2027.'
+
+- id: mn-2026-eagles-nest-supervisor-seat-d
+  state: MN
+  kind: regular_winner
+  office_slug: mn-eagles-nest-township-board-of-supervisors
+  office_type_id: township-board
+  district_key: 'tiger:cousub:2713717440'
+  seat_label: 'Seat D'
+  holder_name: 'Keely Drange'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.eaglesnestmn.gov/images/documents/bos/2026/2026%20Minutes/November%206%202026%20Board%20of%20Canvass%20Minutes.pdf
+  quote: 'Eagles Nest Township Board of Canvass Meeting, November 6, 2026, page 1: Supervisor Seat D: 26 total write in votes total. Ren Graham and Keely Drange were tied with 4 votes each. Due to Ren Graham being declared the winner of Supervisor A she was then disqualified for the Supervisor D Position and therefore it was determined that Keely Drange was the winner.'
+  rule_citation: 'Minn. Stat. § 367.03, subd. 4'
+  verified_on: 2026-12-29
+  next_look: 2027-02-01
+  notes: 'Write-in winner omitted from statewide SOS file; outgoing elected clerk won Supervisor Seat D for a four-year term beginning the first Monday in January 2027.'
+
+# --- Missouri (St. Louis Ward 3 vacancy effective January 1, 2027) ---
+
+- id: mo-2027-st-louis-alderperson-ward-3-vacancy
+  state: MO
+  kind: vacancy
+  office_slug: mo-st-louis-city-st-louis-alderperson-ward-3
+  office_type_id: city-council
+  seat_label: null
+  holder_name: null
+  party: null
+  effective_on: 2027-01-01
+  term_end: null
+  until: null
+  source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
+  quote: 'March 2, 2027 Primary Municipal Election List of Candidates: Alderperson Ward 3 (To Fill Unexpired Term). Resolution No. 180 calls a special election on March 2 and April 6, 2027 for the seat vacant from January 1, 2027.'
+  rule_citation: 'St. Louis Board of Aldermen Resolution No. 180'
+  verified_on: 2026-12-29
+  next_look: 2027-04-15
+  notes: 'Ward 3 Alderperson seat opens January 1, 2027 pending the March 2, 2027 special primary and April 6, 2027 special general election for the remainder of the term ending April 16, 2029.'
+# --- Nebraska (Omaha Public Schools Subdistricts 2, 4, 6, 8 — January 2027 handover; Millard held pending official count) ---
+
+- id: ne-2026-omaha-public-schools-district-2
+  state: NE
+  kind: regular_winner
+  office_slug: ne-omaha-public-schools-board-of-education-district-2
+  seat_label: null
+  holder_name: 'Jamar Dorsey, Sr.'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.wowt.com/politics/election-results/
+  quote: 'OPS School Board Sub 2: Jamar Dorsey, Sr. 4,176 (59.8%); ballot candidates confirmed by Douglas County Election Commissioner notice in Omaha Daily Record (2026-10-19).'
+  rule_citation: 'Neb. Rev. Stat. § 32-545(2)'
+  verified_on: 2026-12-29
+  next_look: 2027-01-15
+  notes: 'Elected November 3, 2026 for a four-year term starting the first Monday in January 2027 (January 4, 2027); verify against Omaha Public Schools January board minutes and Douglas County official canvass.'
+
+- id: ne-2026-omaha-public-schools-district-4
+  state: NE
+  kind: regular_winner
+  office_slug: ne-omaha-public-schools-board-of-education-district-4
+  seat_label: null
+  holder_name: 'Shavonna Holman'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.wowt.com/politics/election-results/
+  quote: 'OPS School Board Sub 4: Shavonna Holman 7,469 (61%); ballot candidates confirmed by Douglas County Election Commissioner notice in Omaha Daily Record (2026-10-19).'
+  rule_citation: 'Neb. Rev. Stat. § 32-545(2)'
+  verified_on: 2026-12-29
+  next_look: 2027-01-15
+  notes: 'Re-elected November 3, 2026 for a four-year term starting the first Monday in January 2027 (January 4, 2027); verify against Omaha Public Schools January board minutes and Douglas County official canvass.'
+
+- id: ne-2026-omaha-public-schools-district-6
+  state: NE
+  kind: regular_winner
+  office_slug: ne-omaha-public-schools-board-of-education-district-6
+  seat_label: null
+  holder_name: 'Lisa Sterba'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+  quote: 'For Board Of Education - Omaha Public Schools - Subdistrict Six (Nonpartisan): Lisa Sterba (sole candidate on the November 3, 2026 general election ballot).'
+  rule_citation: 'Neb. Rev. Stat. § 32-545(2)'
+  verified_on: 2026-12-29
+  next_look: 2027-01-15
+  notes: 'Sole candidate on the official ballot notice provided by the Douglas County Election Commissioner; four-year term starts January 4, 2027.'
+
+- id: ne-2026-omaha-public-schools-district-8
+  state: NE
+  kind: regular_winner
+  office_slug: ne-omaha-public-schools-board-of-education-district-8
+  seat_label: null
+  holder_name: 'Viridiana Almanza Zavala'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+  quote: 'For Board Of Education - Omaha Public Schools - Subdistrict Eight (Nonpartisan): Viridiana Almanza Zavala (sole candidate on the November 3, 2026 general election ballot).'
+  rule_citation: 'Neb. Rev. Stat. § 32-545(2)'
+  verified_on: 2026-12-29
+  next_look: 2027-01-15
+  notes: 'Sole candidate on the official ballot notice provided by the Douglas County Election Commissioner; four-year term starts January 4, 2027.'

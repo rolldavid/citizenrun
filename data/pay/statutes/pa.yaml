@@ -7,6 +7,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: null
@@ -28,6 +29,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: 5000
@@ -49,6 +51,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: 10000
@@ -70,6 +73,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: 15000
@@ -91,6 +95,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: 25000
@@ -112,6 +117,7 @@ entries:
     office_types: ['township-board']
     applies_to:
       jurisdiction_kind: 'township'
+      template_key_pattern: '^township-supervisors$'
       special_district_functions: null
       name_pattern: null
       population_min: 35000
@@ -499,3 +505,213 @@ entries:
       citation: 'Pa. Const. art. V, § 17(a)'
     hours_per_week: null
     note: 'Applies to justices and judges of the Supreme, Superior, Commonwealth, Common Pleas, and Philadelphia Municipal Courts; excludes magisterial district judges.'
+
+  # First Class Township Code (73 Pa.C.S. § 2103): maximum annual compensation for township
+  # commissioners established by ordinance based on the latest federal decennial census population.
+  - key: 'pa-first-class-township-commissioners-to-4999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 4999
+    pay: null
+    pay_max:
+      amount_cents: 314500
+      period: 'year'
+      annual_cap_cents: 314500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(1) In townships with a population of less than 5,000, a maximum of $3,145 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(1), population less than 5,000'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-5000-to-9999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 5000
+      population_max: 9999
+    pay: null
+    pay_max:
+      amount_cents: 419000
+      period: 'year'
+      annual_cap_cents: 419000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(2) In townships with a population of 5,000 or more but less than 10,000, a maximum of $4,190 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(2), population 5,000 to 9,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-10000-to-14999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 10000
+      population_max: 14999
+    pay: null
+    pay_max:
+      amount_cents: 545000
+      period: 'year'
+      annual_cap_cents: 545000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(3) In townships with a population of 10,000 or more but less than 15,000, a maximum of $5,450 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(3), population 10,000 to 14,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-15000-to-24999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 15000
+      population_max: 24999
+    pay: null
+    pay_max:
+      amount_cents: 691500
+      period: 'year'
+      annual_cap_cents: 691500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(4) In townships with a population of 15,000 or more but less than 25,000, a maximum of $6,915 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(4), population 15,000 to 24,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-25000-to-34999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 25000
+      population_max: 34999
+    pay: null
+    pay_max:
+      amount_cents: 733500
+      period: 'year'
+      annual_cap_cents: 733500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(5) In townships with a population of 25,000 or more but less than 35,000, a maximum of $7,335 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(5), population 25,000 to 34,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-35000-to-44999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: 44999
+    pay: null
+    pay_max:
+      amount_cents: 838500
+      period: 'year'
+      annual_cap_cents: 838500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(6) In townships with a population of 35,000 or more but less than 45,000, a maximum of $8,385 per year.'
+      citation: '73 Pa.C.S. § 2103(a)(6), population 35,000 to 44,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: commissioners set salary by ordinance within this cap; latest federal decennial census population applies, with no required reduction on decrease.'
+
+  - key: 'pa-first-class-township-commissioners-45000-up'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-commissioners$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 45000
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 945000
+      period: 'year'
+      annual_cap_cents: 945000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/00.021.003.000..HTM'
+      quote: '(7) In townships with a population of 45,000 or more, a maximum of $210 per year per 1,000 residents or fraction of 1,000.'
+      citation: '73 Pa.C.S. § 2103(a)(7), $210 per 1,000 residents or fraction of 1,000'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township Code: in townships of 45,000 or more, the annual maximum scales at $210 per 1,000 residents or fraction of 1,000 from the latest federal decennial census.'
+
+  # Local Tax Collection Law § 34(a) (1945 Act 394): $10,000 annual limit on township-paid
+  # compensation for First Class Township tax collectors.
+  - key: 'pa-first-class-township-tax-collector-cap'
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: 'township'
+      template_key_pattern: '^first-class-township-tax-collector$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 1000000
+      period: 'year'
+      annual_cap_cents: 1000000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM'
+      quote: 'Provided, That in no case shall the total compensation from the township exceed the sum of ten thousand dollars.'
+      citation: '72 P.S. § 5511.34(a) (Local Tax Collection Law, 1945 Act 394 § 34(a))'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'First Class Township tax collector cap applies to compensation paid by the township only; county and school district collection compensation is set separately under § 34(b).'
+
+  # County Code (16 Pa.C.S. § 14502) and County Pension Law (1971 Act 96 § 10): conditional
+  # eligibility for group health and county retirement in the 59 County Code counties (excluding
+  # per-diem county auditors, Philadelphia, Allegheny, and the six other home-rule counties).
+  - key: 'pa-county-officers-benefits'
+    office_types:
+      ['county-commission', 'sheriff', 'district-attorney', 'county-treasurer', 'county-row-other']
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^(?!.*(?:auditor|home-rule|election|constable|philadelphia|lackawanna)).+$'
+      special_district_functions: null
+      name_pattern: '^(?!(Allegheny|Delaware|Erie|Lackawanna|Lehigh|Luzerne|Northampton|Philadelphia) County$).* County$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits:
+      health:
+        value: true
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/00.145.002.000..HTM'
+        quote: 'In addition to other authorized compensation, county commissioners and other county officers and their dependents shall be eligible for inclusion in group life, health, hospitalization, medical service and accident insurance plans or other employee benefits, or payments made in lieu of the benefits, paid in whole or in part by the county, if the plans, benefits or payments are offered generally to employees of the county.'
+        citation: '16 Pa.C.S. § 14502 (eligible where the county offers a plan to employees)'
+      retirement:
+        value: true
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0096..HTM'
+        quote: 'Each county officer may and all other county employes shall be required to become a member of the retirement system established by this act at the date specified in the resolution establishing the retirement system, and thereafter when first becoming a county employe.'
+        citation: 'County Pension Law (1971 Act 96) § 10 (eligible where the county offers a retirement system; excludes officers working under 1,000 hours per year)'
+    full_time: null
+    hours_per_week: null
+    note: 'Eligible where the county offers a plan: group health insurance if offered generally to county employees (16 Pa.C.S. § 14502) and retirement system membership where the county has a system, excluding officers under 1,000 hours/year (County Pension Law § 10). Excludes per-diem county auditors and the eight home-rule counties.'

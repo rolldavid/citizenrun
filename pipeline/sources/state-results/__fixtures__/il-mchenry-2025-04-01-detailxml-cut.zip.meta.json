@@ -1,0 +1,11 @@
+{
+  "url": "https://results.enr.clarityelections.com/IL/McHenry/123537/357757/reports/detailxml.zip",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "8fd71498b227f2ade8c7de8b060bd59faee490400026c968d17a8d83cf11a1e5",
+  "contentType": "application/zip",
+  "originalSha256": "e275b14f7a660bc9b737561e282e6ebf8b18e5a836e3af3e6db67bdaba130ec9",
+  "transformations": [
+    "detail.xml cut to 6 of 246 contests (keys 0301, 0303, 0321, 0495, 0464, 0539)",
+    "omitted precinct-level turnout and VoteType children; re-zipped holding only detail.xml"
+  ]
+}

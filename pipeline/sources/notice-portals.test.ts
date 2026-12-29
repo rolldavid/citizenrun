@@ -8,16 +8,19 @@ import {
   buildAspxPerPageForm,
   buildAspxSearchForm,
   buildColumnSearchBody,
+  buildMnTownshipColumnQueries,
   buildMoArCountyElectionColumnQueries,
   buildMoFilingColumnQueries,
   extractAspxFormAction,
   extractAspxFormFields,
   fetchCoCancelledDistrictNotices,
   fetchColumnNotices,
+  mnTownshipFilingNoticesKey,
   parseAspxGridRows,
   parseCoCancelledElectionNotice,
   parseColumnSearchResponse,
   processPortalNoticeBatch,
+  runMnTownshipFilingNotices,
   trimTruncatedNoticeTail,
 } from './notice-portals.ts';
 import {
@@ -27,7 +30,11 @@ import {
 
 describe('notice-portals', () => {
   it('builds Column search payloads and parses full-text hits while flagging 9,000-char truncations', () => {
-    expect(COLUMN_STANDARD_QUERIES.length).toBe(7);
+    expect(COLUMN_STANDARD_QUERIES.length).toBe(9);
+    expect(buildMnTownshipColumnQueries().map((q) => q.id)).toEqual([
+      'mn-township-candidacy',
+      'mn-township-filing',
+    ]);
 
     const body = buildColumnSearchBody({
       words: 'incumbents',
@@ -541,5 +548,96 @@ describe('notice-portals', () => {
     ]);
     expect(batch.paTaxCollectorVacancies).toHaveLength(1);
     expect(batch.paTaxCollectorVacancies[0]?.status).toBe('confirmed_appointed_vacancy');
+  });
+
+  it('runs the Minnesota township filing notice caller across both Column queries, strips PII, and stores matched towns', async () => {
+    const bucket = createMemoryBucket();
+    const seenWords: string[] = [];
+    const fetcher: Fetcher = {
+      async fetch(req: FetchRequest): Promise<FetchResult> {
+        const rawBody =
+          typeof req.body === 'string'
+            ? req.body
+            : req.body instanceof Uint8Array
+              ? new TextDecoder().decode(req.body)
+              : '{}';
+        const parsed = JSON.parse(rawBody) as { search?: string };
+        seenWords.push(parsed.search ?? '');
+        const results =
+          parsed.search === 'township candidacy'
+            ? [
+                {
+                  id: 'mn-col-1',
+                  title: 'Rochester Township Filing Notice',
+                  text: 'NOTICE OF FILING Rochester Township, Olmsted County: Affidavits of candidacy for One (1) Supervisor, Seat 1, 3-year term and One (1) Supervisor, Seat 5, 3-year term. Call clerk at 507-555-0142 or clerk@example.invalid. Filing December 29, 2026 through January 12, 2027 for March 9, 2027 election.',
+                  state: 'Minnesota',
+                  county: 'Olmsted County',
+                  newspaper: 'Post-Bulletin (Rochester)',
+                  publishedtimestamp: Date.parse('2026-12-10T00:00:00Z'),
+                },
+              ]
+            : [
+                {
+                  id: 'mn-col-2',
+                  title: 'Turtle River Township Notice',
+                  text: 'Notice of Filing for Turtle River Township, Beltrami County: Supervisor (C) for 3 year term, Supervisor (E) for 3 year term. Filing December 29, 2026 through January 12, 2027.',
+                  state: 'Minnesota',
+                  county: 'Beltrami County',
+                  newspaper: 'Bemidji Pioneer',
+                  publishedtimestamp: Date.parse('2026-12-02T00:00:00Z'),
+                },
+                {
+                  id: 'mn-col-3',
+                  title: 'No County Notice',
+                  text: 'Notice of Filing for Pine Lake Township: Supervisor 3-year term. Filing December 29, 2026 through January 12, 2027.',
+                  state: 'Minnesota',
+                  newspaper: 'North Pine Multi-County News',
+                  publishedtimestamp: Date.parse('2026-12-10T00:00:00Z'),
+                },
+              ];
+        const raw = Buffer.from(JSON.stringify({ total: results.length, results }), 'utf8');
+        const written = await bucket.putBytes(
+          `cache/raw/mn-${String(seenWords.length)}.json`,
+          raw,
+          'application/json',
+        );
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: `cache/raw/mn-${String(seenWords.length)}.json`,
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const result = await runMnTownshipFilingNotices(
+      { fetcher, bucket },
+      {
+        censusUnits: [
+          { censusId: 'census:168214', name: 'Rochester township', county: 'Olmsted County' },
+          { censusId: 'census:167758', name: 'Turtle River township', county: 'Beltrami County' },
+        ],
+        targetElectionYear: 2027,
+        today: '2026-12-29',
+      },
+    );
+
+    expect(seenWords).toEqual(['township candidacy', 'township filing']);
+    expect(result.ok).toBe(true);
+    expect(result.matched).toHaveLength(2);
+    expect(result.missingCounty).toBe(1);
+    expect(result.piiTokensStripped).toBeGreaterThanOrEqual(2);
+    const savedBytes = await bucket.getBytes(mnTownshipFilingNoticesKey(2027));
+    expect(savedBytes).not.toBeNull();
+    const savedText = Buffer.from(savedBytes ?? new Uint8Array()).toString('utf8');
+    expect(savedText).not.toContain('507-555-0142');
+    expect(savedText).not.toContain('clerk@example.invalid');
   });
 });

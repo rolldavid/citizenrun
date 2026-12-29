@@ -66,6 +66,7 @@ export const PLACEHOLDER_BODY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-commission',
   'city-council',
   'school-board',
+  'community-college-board',
   'township-board',
   'soil-water-conservation-board',
   'water-district-board',
@@ -84,6 +85,7 @@ export const PLACEHOLDER_PAGE_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-commission',
   'city-council',
   'school-board',
+  'community-college-board',
   'township-board',
 ]);
 
@@ -419,6 +421,14 @@ export type RecentOfficeTermStart = {
   readonly termStartsOn: string;
   /** `YYYY-MM-DD`: the day the guard activates (defaults to `termStartsOn`; latest day for windows). */
   readonly enforcedOn?: string;
+  /** `YYYY-MM-DD`: earliest date on/after which a page text change proves a post-meeting update (defaults to `termStartsOn`). */
+  readonly changeAfter?: string;
+  /**
+   * When true, holds undated post-handover page members even without a pre-handover baseline,
+   * requiring either a page text change on/after `changeAfter` or a printed term running past
+   * `termStartsOn` (unless certified winners/non-losing incumbents confirm them).
+   */
+  readonly requirePostMeetingChangeOrTerm?: boolean;
   /** Official certified winners for this office from that election, if known. */
   readonly certifiedWinners?: readonly string[];
   /** Official certified non-winners (losers) for this office from that election, if known. */
@@ -1193,8 +1203,13 @@ export function shouldHoldPostElectionPageMember(input: {
   const enforcedOn = recentTermStart.enforcedOn ?? recentTermStart.termStartsOn;
   if (today < enforcedOn) return false;
   if (termRunsPastStart(member.termEnd, recentTermStart.termStartsOn)) return false;
-  if (!hasPreTermStartBaseline(page, recentTermStart.termStartsOn)) return false;
-  if (pageChangedAfterTermStart(page, recentTermStart.termStartsOn)) return false;
+  const changeCutoff = recentTermStart.changeAfter ?? recentTermStart.termStartsOn;
+  if (recentTermStart.requirePostMeetingChangeOrTerm === true) {
+    if (pageChangedAfterTermStart(page, changeCutoff)) return false;
+  } else {
+    if (!hasPreTermStartBaseline(page, recentTermStart.termStartsOn)) return false;
+    if (pageChangedAfterTermStart(page, changeCutoff)) return false;
+  }
   if (
     recentTermStart.certifiedWinners !== undefined &&
     memberMatchesCertifiedWinner(member, recentTermStart.certifiedWinners)

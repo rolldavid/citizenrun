@@ -24,6 +24,207 @@ special_districts:
   # supersedes the special acts on its board (s. 191.004); a board kept at three members by a
   # special act of 1997 or later, or one appointed collectively, stays on this default until a
   # source names it.
+  - key: 'south-walton-fire-control-district'
+    enabling_statute:
+      value: 'Chapter 191, F.S. (Independent Special Fire Control District Act)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+      quote: 'the business affairs of each district shall be conducted and administered by a five-member board.'
+      citation: 's. 191.005(1)(a), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+      quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+      citation: 's. 191.005(1)(a), F.S.'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns:
+        - '^South Walton Fire Control District$'
+    offices:
+      - key: 'south-walton-fire-control-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'South Walton Fire District: 2024 Notice Seats 1, 3, 5, and 7; 2026 Notice Seats 2, 3, 4, and 6 (7-member elected board).'
+            citation: 'Florida Division of Elections, Walton County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'South Walton Fire District: 2024 Notice Seats 1, 3, 5, and 7; 2026 Notice Seats 2, 3, 4, and 6 (7-member elected board).'
+          citation: 'Florida Division of Elections, Walton County Notices of General Election (2024 and 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'each member shall be elected for a term of 4 years and serve until the member’s successor assumes office.'
+          citation: 's. 191.005(1)(a), F.S.'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
+          quote: shall assume office 10 days following the member's election
+          citation: Fla. Stat. 191.005(3)
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+          citation: 's. 191.005(1)(a), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.009'
+            quote: 'An elected board may levy and assess ad valorem taxes on all taxable property in the district to construct, operate, and maintain district facilities and services, to pay the principal of, and interest on, general obligation bonds of the district, and to provide for any sinking or other funds established in connection with such bonds.'
+            citation: 's. 191.009(1), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.008'
+            quote: 'The compensation and other conditions of employment of the officers and employees of the district shall be provided by the board.'
+            citation: 's. 191.008(2), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.006'
+            quote: 'To select as a depository for its funds any qualified public depository as defined in s. 280.02 which meets all the requirements of chapter 280 and has been designated by the Chief Financial Officer as a qualified public depository, upon such terms and conditions as to the payment of interest upon the funds deposited as the board deems just and reasonable.'
+            citation: 's. 191.006(16), F.S.'
+        pay: { local: true }
+        pay_range:
+          min_cents: 0
+          max_cents: 600000
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'Members of the board may each be paid a salary or honorarium to be determined by at least a majority plus one vote of the board, which salary or honorarium may not exceed $500 per month for each member.'
+          citation: 's. 191.005(4), F.S.'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district when qualifying and throughout the term'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+            quote: 'Each member of the board must be a qualified elector at the time he or she qualifies and continually throughout his or her term.'
+            citation: 's. 191.005(2), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'However, in the first election following the effective date of this act, seats 1, 3, and 5 shall be designated for 4-year terms and seats 2 and 4 shall be designated for 2-year terms.'
+          citation: 's. 191.005(1)(b)3., F.S.'
+  - key: 'three-member-fire-control-district'
+    enabling_statute:
+      value: 'Chapter 191, F.S. (Independent Special Fire Control District Act)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+      quote: 'the business affairs of each district shall be conducted and administered by a five-member board.'
+      citation: 's. 191.005(1)(a), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+      quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+      citation: 's. 191.005(1)(a), F.S.'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns:
+        - '^Boca Grande Fire Control District$'
+        - '^Captiva Island Fire Control District$'
+    offices:
+      - key: 'three-member-fire-control-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Boca Grande Fire Control District (2024 Seat 3; 2026 Seats 1 and 2) and Captiva Island Fire Control District (2024 Seats 1, 2, and 3; 2026 Seat 3): 3-member elected boards.'
+            citation: 'Florida Division of Elections, Charlotte and Lee County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Boca Grande Fire Control District (2024 Seat 3; 2026 Seats 1 and 2) and Captiva Island Fire Control District (2024 Seats 1, 2, and 3; 2026 Seat 3): 3-member elected boards.'
+          citation: 'Florida Division of Elections, Charlotte and Lee County Notices of General Election (2024 and 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'each member shall be elected for a term of 4 years and serve until the member’s successor assumes office.'
+          citation: 's. 191.005(1)(a), F.S.'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
+          quote: shall assume office 10 days following the member's election
+          citation: Fla. Stat. 191.005(3)
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+          citation: 's. 191.005(1)(a), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.009'
+            quote: 'An elected board may levy and assess ad valorem taxes on all taxable property in the district to construct, operate, and maintain district facilities and services, to pay the principal of, and interest on, general obligation bonds of the district, and to provide for any sinking or other funds established in connection with such bonds.'
+            citation: 's. 191.009(1), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.008'
+            quote: 'The compensation and other conditions of employment of the officers and employees of the district shall be provided by the board.'
+            citation: 's. 191.008(2), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.006'
+            quote: 'To select as a depository for its funds any qualified public depository as defined in s. 280.02 which meets all the requirements of chapter 280 and has been designated by the Chief Financial Officer as a qualified public depository, upon such terms and conditions as to the payment of interest upon the funds deposited as the board deems just and reasonable.'
+            citation: 's. 191.006(16), F.S.'
+        pay: { local: true }
+        pay_range:
+          min_cents: 0
+          max_cents: 600000
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'Members of the board may each be paid a salary or honorarium to be determined by at least a majority plus one vote of the board, which salary or honorarium may not exceed $500 per month for each member.'
+          citation: 's. 191.005(4), F.S.'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district when qualifying and throughout the term'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+            quote: 'Each member of the board must be a qualified elector at the time he or she qualifies and continually throughout his or her term.'
+            citation: 's. 191.005(2), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'However, in the first election following the effective date of this act, seats 1, 3, and 5 shall be designated for 4-year terms and seats 2 and 4 shall be designated for 2-year terms.'
+          citation: 's. 191.005(1)(b)3., F.S.'
   - key: 'independent-special-fire-control-district'
     enabling_statute:
       value: 'Chapter 191, F.S. (Independent Special Fire Control District Act)'
@@ -169,6 +370,8 @@ special_districts:
         - '59 - OTHER NATURAL RESOURCES'
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns: ['soil( and)?( water)? conservation district$']
+      extra_unit_keys:
+        - 'census:991258'
     offices:
       - key: 'soil-water-conservation-district-supervisors'
         office_type: 'soil-water-conservation-board'
@@ -259,6 +462,484 @@ special_districts:
   # Then the other elected kinds, largest unit count first: mosquito control districts (chapter
   # 388). Three commissioners on the county officers' cycle is the default; a board that resolved
   # to sit five or to stagger its terms (s. 388.101(2), (3)) stays on it until a source names it.
+  - key: 'lee-county-mosquito-control-district'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Lee County Mosquito Control District$'
+    offices:
+      - key: 'lee-county-mosquito-control-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Lee County Mosquito Control District: 2024 Notice Areas 1, 3, 5, and 7 (4 seats); 2026 Notice Areas 2, 4, and 6 (3 seats); 7-member staggered board.'
+            citation: 'Florida Division of Elections, Lee County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Lee County Mosquito Control District: 2024 Notice Areas 1, 3, 5, and 7 (4 seats); 2026 Notice Areas 2, 4, and 6 (3 seats); 7-member staggered board.'
+          citation: 'Florida Division of Elections, Lee County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 4, every: 4, first: 2024 }
+          - { group: 'B', seats: 3, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'anastasia-mosquito-control-district'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Anastasia Mosquito Control District$'
+    offices:
+      - key: 'anastasia-mosquito-control-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Anastasia Mosquito Control District: 2024 Notice Seats 1, 3, and 5 (3 seats); 2026 Notice Seats 2 and 4 (2 seats); 5-member staggered board.'
+            citation: 'Florida Division of Elections, St. Johns County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Anastasia Mosquito Control District: 2024 Notice Seats 1, 3, and 5 (3 seats); 2026 Notice Seats 2 and 4 (2 seats); 5-member staggered board.'
+          citation: 'Florida Division of Elections, St. Johns County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2024 }
+          - { group: 'B', seats: 2, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'collier-mosquito-control-district'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Collier Mosquito Control District$'
+    offices:
+      - key: 'collier-mosquito-control-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Collier Mosquito Control District: 2024 Notice Seats 4 and 5 (2 seats); 2026 Notice Seats 1, 2, and 3 (3 seats); 5-member staggered board.'
+            citation: 'Florida Division of Elections, Collier County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Collier Mosquito Control District: 2024 Notice Seats 4 and 5 (2 seats); 2026 Notice Seats 1, 2, and 3 (3 seats); 5-member staggered board.'
+          citation: 'Florida Division of Elections, Collier County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2024 }
+          - { group: 'B', seats: 3, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'florida-keys-mosquito-control-district'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Florida Keys \(monroe County\) Mosquito Control District$'
+    offices:
+      - key: 'florida-keys-mosquito-control-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Florida Keys Mosquito Control District: 2024 Notice Districts 1, 3, and 4 (3 seats); 2026 Notice Districts 2 and 5 (2 seats); 5-member staggered board.'
+            citation: 'Florida Division of Elections, Monroe County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Florida Keys Mosquito Control District: 2024 Notice Districts 1, 3, and 4 (3 seats); 2026 Notice Districts 2 and 5 (2 seats); 5-member staggered board.'
+          citation: 'Florida Division of Elections, Monroe County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2024 }
+          - { group: 'B', seats: 2, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'mosquito-control-district-stagger-1-2'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Amelia Island Mosquito Control District$'
+        - '^Citrus County Mosquito Control District$'
+        - '^Manatee County Mosquito Control District$'
+    offices:
+      - key: 'mosquito-control-district-stagger-1-2-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Three-member staggered mosquito control boards electing 1 seat in 2024/2028 and 2 seats in 2026/2030 (Amelia Island, Citrus County, Manatee County).'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Three-member staggered mosquito control boards electing 1 seat in 2024/2028 and 2 seats in 2026/2030 (Amelia Island, Citrus County, Manatee County).'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2024 }
+          - { group: 'B', seats: 2, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'mosquito-control-district-stagger-2-1'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        - '^Fort Myers Beach Mosquito Control Tax District$'
+        - '^Pasco County Mosquito Control District$'
+        - '^South Walton County Mosquito Control District$'
+    offices:
+      - key: 'mosquito-control-district-stagger-2-1-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Three-member staggered mosquito control boards electing 2 seats in 2024/2028 and 1 seat in 2026/2030 (Fort Myers Beach, Pasco County, South Walton County).'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Three-member staggered mosquito control boards electing 2 seats in 2024/2028 and 1 seat in 2026/2030 (Fort Myers Beach, Pasco County, South Walton County).'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2024 }
+          - { group: 'B', seats: 1, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'mosquito-control-district'
     enabling_statute:
       value: 'Chapter 388, F.S. (mosquito control special districts)'
@@ -568,3 +1249,705 @@ special_districts:
         - census:144587
         - census:216795
     offices: []
+  - key: 'elected-special-district-9-stagger-5-4'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Northdale Special District: 2024 Notice 5 Members; 2026 Notice 4 Members (9-member staggered elected board).'
+      citation: 'Florida Division of Elections, Hillsborough County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991241'
+    offices:
+      - key: 'elected-special-district-9-stagger-5-4-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Northdale Special District: 2024 Notice 5 Members; 2026 Notice 4 Members (9-member staggered elected board).'
+            citation: 'Florida Division of Elections, Hillsborough County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Northdale Special District: 2024 Notice 5 Members; 2026 Notice 4 Members (9-member staggered elected board).'
+          citation: 'Florida Division of Elections, Hillsborough County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 5, every: 4, first: 2024 }
+          - { group: 'B', seats: 4, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-7-stagger-4-3'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Seven-member Florida special districts electing 4 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+      citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991207'
+        - 'census:991213'
+        - 'census:991214'
+        - 'census:991216'
+        - 'census:991222'
+        - 'census:991223'
+        - 'census:991226'
+        - 'census:991227'
+        - 'census:991228'
+        - 'census:991229'
+        - 'census:991231'
+        - 'census:991232'
+        - 'census:991237'
+        - 'census:991240'
+        - 'census:991242'
+        - 'census:991243'
+        - 'census:991244'
+        - 'census:991245'
+        - 'census:991246'
+        - 'census:991248'
+        - 'census:991249'
+        - 'census:991251'
+        - 'census:991252'
+        - 'census:991253'
+    offices:
+      - key: 'elected-special-district-7-stagger-4-3-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Seven-member Florida special districts electing 4 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Seven-member Florida special districts electing 4 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 4, every: 4, first: 2024 }
+          - { group: 'B', seats: 3, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-7-stagger-3-4'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Seven-member Florida special districts electing 3 seats in 2024/2028 and 4 seats in 2026/2030 per official county Notices of General Election.'
+      citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991201'
+        - 'census:991210'
+        - 'census:991211'
+        - 'census:991212'
+        - 'census:991215'
+        - 'census:991217'
+        - 'census:991218'
+        - 'census:991219'
+        - 'census:991220'
+        - 'census:991221'
+        - 'census:991224'
+        - 'census:991225'
+        - 'census:991230'
+        - 'census:991233'
+        - 'census:991234'
+        - 'census:991235'
+        - 'census:991236'
+        - 'census:991238'
+        - 'census:991239'
+        - 'census:991247'
+        - 'census:991250'
+        - 'census:991259'
+    offices:
+      - key: 'elected-special-district-7-stagger-3-4-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Seven-member Florida special districts electing 3 seats in 2024/2028 and 4 seats in 2026/2030 per official county Notices of General Election.'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Seven-member Florida special districts electing 3 seats in 2024/2028 and 4 seats in 2026/2030 per official county Notices of General Election.'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2024 }
+          - { group: 'B', seats: 4, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-7-elected-in-part'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Bay Meadows Community Improvement District: 2024 Notice Seats 1 through 7; 2026 Notice Seats 1 and 3 (7-member elected board).'
+      citation: 'Florida Division of Elections, Duval County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991204'
+    offices:
+      - key: 'elected-special-district-7-elected-in-part-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Bay Meadows Community Improvement District: 2024 Notice Seats 1 through 7; 2026 Notice Seats 1 and 3 (7-member elected board).'
+            citation: 'Florida Division of Elections, Duval County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Bay Meadows Community Improvement District: 2024 Notice Seats 1 through 7; 2026 Notice Seats 1 and 3 (7-member elected board).'
+          citation: 'Florida Division of Elections, Duval County Notices of General Election (2024 and 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Bay Meadows Community Improvement District: 2024 Notice Seats 1 through 7; 2026 Notice Seats 1 and 3 (7-member elected board).'
+          citation: 'Florida Division of Elections, Duval County Notices of General Election (2024 and 2026)'
+  - key: 'elected-special-district-5-stagger-3-2'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Five-member Florida special districts electing 3 seats in 2024/2028 and 2 seats in 2026/2030 per official county Notices of General Election.'
+      citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:195396'
+        - 'census:213956'
+        - 'census:213957'
+        - 'census:991205'
+        - 'census:991206'
+    offices:
+      - key: 'elected-special-district-5-stagger-3-2-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Five-member Florida special districts electing 3 seats in 2024/2028 and 2 seats in 2026/2030 per official county Notices of General Election.'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Five-member Florida special districts electing 3 seats in 2024/2028 and 2 seats in 2026/2030 per official county Notices of General Election.'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2024 }
+          - { group: 'B', seats: 2, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-5-stagger-2-3'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Five-member Florida special districts electing 2 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+      citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:102048'
+        - 'census:214037'
+        - 'census:214540'
+        - 'census:215226'
+        - 'census:217877'
+        - 'census:219615'
+        - 'census:236003'
+        - 'census:991208'
+        - 'census:991260'
+        - 'census:991261'
+    offices:
+      - key: 'elected-special-district-5-stagger-2-3-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Five-member Florida special districts electing 2 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+            citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Five-member Florida special districts electing 2 seats in 2024/2028 and 3 seats in 2026/2030 per official county Notices of General Election.'
+          citation: 'Florida Division of Elections, County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2024 }
+          - { group: 'B', seats: 3, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-5-cycle-2026'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'City of Naples Airport Authority: 2026 Notice Seats 1, 2, 3, 4, and 5 (5-member elected board).'
+      citation: 'Florida Division of Elections, Collier County Notice of General Election (2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991203'
+    offices:
+      - key: 'elected-special-district-5-cycle-2026-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'City of Naples Airport Authority: 2026 Notice Seats 1, 2, 3, 4, and 5 (5-member elected board).'
+            citation: 'Florida Division of Elections, Collier County Notice of General Election (2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'City of Naples Airport Authority: 2026 Notice Seats 1, 2, 3, 4, and 5 (5-member elected board).'
+          citation: 'Florida Division of Elections, Collier County Notice of General Election (2026)'
+        stagger:
+          - { group: 'A', seats: 5, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-3-stagger-1-2'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Three-member Osceola County common facilities districts electing 1 seat in 2024/2028 and 2 seats in 2026/2030 per official Notices of General Election.'
+      citation: 'Florida Division of Elections, Osceola County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991254'
+        - 'census:991255'
+        - 'census:991256'
+        - 'census:991257'
+    offices:
+      - key: 'elected-special-district-3-stagger-1-2-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Three-member Osceola County common facilities districts electing 1 seat in 2024/2028 and 2 seats in 2026/2030 per official Notices of General Election.'
+            citation: 'Florida Division of Elections, Osceola County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Three-member Osceola County common facilities districts electing 1 seat in 2024/2028 and 2 seats in 2026/2030 per official Notices of General Election.'
+          citation: 'Florida Division of Elections, Osceola County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2024 }
+          - { group: 'B', seats: 2, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'elected-special-district-2-stagger-1-1'
+    enabling_statute:
+      value: 'Chapter 189, F.S. (Florida special district elected governing boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+      quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+      citation: 's. 189.04(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+      quote: 'Two-member Florida elected special districts electing 1 seat in 2024/2028 and 1 seat in 2026/2030 per official county Notices of General Election.'
+      citation: 'Florida Division of Elections, Citrus and Escambia County Notices of General Election (2024 and 2026)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^$']
+      extra_unit_keys:
+        - 'census:991202'
+        - 'census:991209'
+    offices:
+      - key: 'elected-special-district-2-stagger-1-1-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+            quote: 'Two-member Florida elected special districts electing 1 seat in 2024/2028 and 1 seat in 2026/2030 per official county Notices of General Election.'
+            citation: 'Florida Division of Elections, Citrus and Escambia County Notices of General Election (2024 and 2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://dos.fl.gov/elections/for-voters/notices-of-general-election/'
+          quote: 'Two-member Florida elected special districts electing 1 seat in 2024/2028 and 1 seat in 2026/2030 per official county Notices of General Election.'
+          citation: 'Florida Division of Elections, Citrus and Escambia County Notices of General Election (2024 and 2026)'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2024 }
+          - { group: 'B', seats: 1, every: 4, first: 2026 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null

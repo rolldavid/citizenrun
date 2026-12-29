@@ -75,6 +75,7 @@ export type ResultsSourceId =
   | 'la-results'
   | 'va-results'
   | 'mn-sos-results'
+  | 'ne-canvass-book'
   | 'ne-sos-results'
   | 'co-sos-results'
   | 'county-archive-official'
@@ -198,6 +199,12 @@ export interface StateResultsSource {
   readonly backfillListedDates?: boolean;
   /** For a known set of independent files, resume partial dates even after the due window. */
   expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
+  /**
+   * For multi-site county sources whose stored URLs carry a dynamic version suffix (such as Clarity
+   * ENR `<site_url><version>/...`), returns the expected site URL prefixes on `date` so partial
+   * dates resume automatically whenever new county sites are added.
+   */
+  expectedSitePrefixes?: ((date: string) => Promise<readonly string[]>) | undefined;
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

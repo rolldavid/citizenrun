@@ -146,9 +146,10 @@ import {
   STATE_WIDE_LAYERS,
   approxDistrictRow,
   approxGeometryRow,
+  approxViaKeys,
   districtKey,
   exactDistrictRow,
-  fallbackRow,
+  fallbackRows,
   isUndefinedDistrict,
   levelFor,
   planApproxDistricts,
@@ -1059,18 +1060,32 @@ export async function runState(
       jurisdictionName(unit.listed.unit_name, joinedName, overrideNames.get(unit.row.pid6) ?? null),
     );
   }
-  const approxUnits: ApproxUnit[] = units.map((unit) => ({
-    pid6: unit.row.pid6,
-    tab: unit.row.tab,
-    fips_state: unit.row.fips_state,
-    fips_county: unit.row.fips_county,
-    parent_pid6:
-      unit.row.parent_pid6 !== null && loaded.has(unit.row.parent_pid6)
-        ? unit.row.parent_pid6
-        : null,
-    kind: unit.kind,
-    name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
-  }));
+  const extraCountiesByPid6 = new Map<string, readonly string[]>();
+  for (const override of overrides) {
+    if (
+      override.extra_fips_counties !== undefined &&
+      override.extra_fips_counties.length > 0 &&
+      isUnitOverrideActive(override, ctx.today)
+    ) {
+      extraCountiesByPid6.set(override.pid6, override.extra_fips_counties);
+    }
+  }
+  const approxUnits: ApproxUnit[] = units.map((unit) => {
+    const extraCounties = extraCountiesByPid6.get(unit.row.pid6);
+    return {
+      pid6: unit.row.pid6,
+      tab: unit.row.tab,
+      fips_state: unit.row.fips_state,
+      fips_county: unit.row.fips_county,
+      ...(extraCounties !== undefined ? { extra_fips_counties: extraCounties } : {}),
+      parent_pid6:
+        unit.row.parent_pid6 !== null && loaded.has(unit.row.parent_pid6)
+          ? unit.row.parent_pid6
+          : null,
+      kind: unit.kind,
+      name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+    };
+  });
   const countyGeoids = new Set(
     (layers.features.get('county') ?? []).map((feature) => feature.geoid),
   );
@@ -1082,16 +1097,19 @@ export async function runState(
   coverage.set('approx_unplaced', unplaced.length);
   let viaOnly = 0;
   for (const district of approx) {
-    if (exact.has(district.via)) continue;
-    const geoid = district.via.slice('tiger:county:'.length);
-    exact.set(district.via, {
-      key: district.via,
-      layer: 'county',
-      geoid,
-      jurisdictionKey: stateKey(state),
-      level: 'county',
-    });
-    viaOnly += 1;
+    for (const viaKey of approxViaKeys(district)) {
+      if (exact.has(viaKey)) continue;
+      if (!viaKey.startsWith('tiger:county:')) continue;
+      const geoid = viaKey.slice('tiger:county:'.length);
+      exact.set(viaKey, {
+        key: viaKey,
+        layer: 'county',
+        geoid,
+        jurisdictionKey: stateKey(state),
+        level: 'county',
+      });
+      viaOnly += 1;
+    }
   }
   if (viaOnly > 0) ctx.log.info('districts.via_only_counties', { state, count: viaOnly });
   // Every other county of the layer, as Kalawao County, which has no government in the listing and
@@ -1325,9 +1343,21 @@ export async function runState(
         throw Error('Missing county outline for a reporting district');
       continue;
     }
+    const extraViaRows: GeometryRow[] = [];
+    const extraViaDisplays: MultiPolygonCoords[] = [];
+    for (const extraKey of district.extraVias ?? []) {
+      const extraRow = geometry.rows.get(extraKey);
+      const extraDisp = geometry.display.get(extraKey) ?? null;
+      if (extraRow !== undefined && extraDisp !== null) {
+        extraViaRows.push(extraRow);
+        extraViaDisplays.push(extraDisp);
+      }
+    }
     districts.push(approxDistrictRow(district));
-    fallbacks.push(fallbackRow(district));
-    geometryRows.push(await approxGeometryRow(district, via, viaDisplay));
+    fallbacks.push(...fallbackRows(district));
+    geometryRows.push(
+      await approxGeometryRow(district, via, viaDisplay, extraViaRows, extraViaDisplays),
+    );
     if (district.quality === 'county_approx') approxCount += 1;
     else parentCount += 1;
   }

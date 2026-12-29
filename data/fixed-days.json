@@ -3004,6 +3004,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/sources/sd-rosters.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Orange County ESD 2 post-election oath hold for the November 3, 2026 commissioner seats taking office January 12, 2027."
+    },
+    {
+      "finder": "line",
       "day": "2029-01-01",
       "target": "pipeline/stages/local/iowa-townships.ts",
       "state": "IA",

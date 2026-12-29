@@ -94,7 +94,25 @@ export const IA_CLARITY_SCHOOL_BOARDS: DirectorySource = {
 /** Known Clarity short/variant labels mapped to canonical Iowa school district names. */
 export const IA_SCHOOL_DISTRICT_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   'belle plain': 'Belle Plaine Community School District',
+  'belle plaine': 'Belle Plaine Community School District',
+  'clear creek amana': 'Clear Creek-Amana Community School District',
+  'clear creek-amana': 'Clear Creek-Amana Community School District',
+  'dallas center grimes': 'Dallas Center-Grimes Community School District',
+  'dallas center-grimes': 'Dallas Center-Grimes Community School District',
   'des moines': 'Des Moines Independent Community School District',
+  'des moines independent': 'Des Moines Independent Community School District',
+  'glidden ralston': 'Glidden-Ralston Community School District',
+  'glidden-ralston': 'Glidden-Ralston Community School District',
+  'h-l-v': 'H-L-V Community School District',
+  'hartwick-ladora-victor': 'H-L-V Community School District',
+  hlv: 'H-L-V Community School District',
+  'mt pleasant': 'Mount Pleasant Community School District',
+  'mt. pleasant': 'Mount Pleasant Community School District',
+  'van buren': 'Van Buren County Community School District',
+  'van buren county': 'Van Buren County Community School District',
+  woodward: 'Woodward-Granger Community School District',
+  'woodward granger': 'Woodward-Granger Community School District',
+  'woodward-granger': 'Woodward-Granger Community School District',
   davenport: 'Davenport Community School District',
   'cedar rapids': 'Cedar Rapids Community School District',
   'sioux city': 'Sioux City Community School District',
@@ -120,6 +138,35 @@ export const IA_SCHOOL_DISTRICT_ALIASES: Readonly<Record<string, string>> = Obje
   'pleasant valley': 'Pleasant Valley Community School District',
 });
 
+/**
+ * Audit-verified board sizes (5 or 7 under Iowa Code § 277.23) for the 22 Iowa school districts
+ * whose two-cycle Clarity sums were ambiguous; matches `data/board-size-rules/ia-school-boards.yaml`.
+ */
+export const IA_VERIFIED_HELD_BOARD_SIZES: Readonly<Record<string, 5 | 7>> = Object.freeze({
+  'Albia Community School District': 7,
+  'Clarke Community School District': 7,
+  'Clear Creek-Amana Community School District': 7,
+  'Colfax-Mingo Community School District': 7,
+  'Dike-New Hartford Community School District': 5,
+  'East Marshall Community School District': 5,
+  'Forest City Community School District': 7,
+  'Fort Madison Community School District': 7,
+  'Gilmore City-Bradgate Community School District': 5,
+  'Grinnell-Newburg Community School District': 7,
+  'Hampton-Dumont Community School District': 7,
+  'Lawton-Bronson Community School District': 5,
+  'Maquoketa Valley Community School District': 5,
+  'Mount Pleasant Community School District': 7,
+  'North Fayette Valley Community School District': 7,
+  'North Iowa Community School District': 7,
+  'PCM Community School District': 7,
+  'Panorama Community School District': 5,
+  'South Hamilton Community School District': 5,
+  'Southeast Warren Community School District': 5,
+  'Underwood Community School District': 5,
+  'West Central Community School District': 5,
+});
+
 const MAX_BYTES = 10_000_000;
 
 const ClarityContestSchema = z.object({
@@ -136,10 +183,13 @@ const ClarityPayloadSchema = z.union([
 
 /**
  * Exact Clarity Iowa school director contest title pattern covering At-Large, numbered/lettered
- * director districts, named director areas, and vacancy contests.
+ * director districts, named director areas, short-term (`2-year Term`) / full-term (`4-year Term`)
+ * suffixes, and vacancy contests.
  */
 export const IA_SCHOOL_DIRECTOR_TITLE_RE =
-  /^(?<district>.+?)\s+School\s+Director\s+(?:(?<atlarge>At[- ]Large)|District\s+(?<n>\d{1,2})(?:\s?(?<letter>[A-Z]))?(?:\s+At[- ]Large)?|(?<area>.+?))(?<vacancy>\s+To\s+Fill\s+(?:a\s+)?Vacancy)?$/iu;
+  /^(?<district>.+?)\s+School\s+Director\s+(?:(?<atlarge>At[- ]Large)|District\s+(?<n>\d{1,2})(?:\s?(?<letter>[A-Z]))?(?:\s+At[- ]Large)?|(?<area>.+?))(?<term>\s+(?:(?:2|two)[- ]?(?:year|yr)|(?:4|four)[- ]?(?:year|yr))\s+Term)?(?<vacancy>\s+To\s+Fill\s+(?:a\s+)?Vacancy)?$/iu;
+
+const SHORT_TERM_RE = /\b(?:2|two)[- ]?(?:year|yr)\s+Term\b/iu;
 
 const WRITE_IN_RE = /^(?:write[- ]?in|scattering|over\s*votes?|under\s*votes?)$/iu;
 
@@ -183,9 +233,11 @@ export type ParsedIaSchoolContestTitle = {
   readonly districtName: string;
   readonly seat: string;
   readonly isVacancy: boolean;
+  readonly isShortTerm: boolean;
+  readonly termYears: 2 | 4;
 };
 
-/** Parses an Iowa Clarity school director contest title into district, seat/area, and vacancy flag. */
+/** Parses an Iowa Clarity school director contest title into district, seat/area, term length, and vacancy flag. */
 export function parseIaSchoolDirectorTitle(title: string): ParsedIaSchoolContestTitle | null {
   const cleaned = words(title);
   const match = IA_SCHOOL_DIRECTOR_TITLE_RE.exec(cleaned);
@@ -195,6 +247,10 @@ export function parseIaSchoolDirectorTitle(title: string): ParsedIaSchoolContest
   if (rawDistrict === '' || /\bcommunity\s+college\b/iu.test(rawDistrict)) return null;
 
   const isVacancy = Boolean(match.groups['vacancy']);
+  const termSuffix = match.groups['term'] ?? '';
+  const isShortTerm = SHORT_TERM_RE.test(termSuffix);
+  const termYears: 2 | 4 = isShortTerm ? 2 : 4;
+
   let seat: string;
   if (match.groups['atlarge']) {
     seat = 'At-Large';
@@ -210,6 +266,8 @@ export function parseIaSchoolDirectorTitle(title: string): ParsedIaSchoolContest
     districtName: normalizeIaSchoolDistrictName(rawDistrict),
     seat,
     isVacancy,
+    isShortTerm,
+    termYears,
   };
 }
 
@@ -259,6 +317,8 @@ type IaContestWinner = {
   readonly districtName: string;
   readonly seat: string;
   readonly isVacancy: boolean;
+  readonly isShortTerm: boolean;
+  readonly termYears: 2 | 4;
   readonly voteFor: number;
   readonly electionDate: string;
   readonly contestTitle: string;
@@ -267,21 +327,39 @@ type IaContestWinner = {
   readonly votes: number;
 };
 
+type MergedIaContest = {
+  readonly districtName: string;
+  readonly seat: string;
+  readonly isVacancy: boolean;
+  readonly isShortTerm: boolean;
+  readonly termYears: 2 | 4;
+  voteFor: number;
+  readonly electionDate: string;
+  readonly contestTitle: string;
+  readonly sourceUrl: string;
+  readonly totals: Map<string, { display: string; votes: number }>;
+};
+
 /**
  * Parses one or more Iowa odd-year Clarity `summary.json` payloads (typically 2023 and 2025)
  * into sitting school board `DirectoryRow` entries and two-cycle regular board sizes.
  */
 export function parseIaClaritySchoolSummaries(
   cycles: readonly IaClarityCycleInput[],
-  opts: { readonly readOn: string },
+  opts: {
+    readonly readOn: string;
+    readonly verifiedBodySizes?: Readonly<Record<string, 5 | 7>>;
+  },
 ): IaClaritySchoolParseResult | null {
   if (!IsoDateSchema.safeParse(opts.readOn).success || cycles.length === 0) return null;
 
+  const verifiedSizes = opts.verifiedBodySizes ?? IA_VERIFIED_HELD_BOARD_SIZES;
   let skippedTies = 0;
   let skippedWriteInWins = 0;
 
-  const regularSeatsByDistrict = new Map<string, Map<string, number>>();
-  const allWinners: IaContestWinner[] = [];
+  // Merge cross-county duplicate contests sharing the same canonical district, seat, election
+  // date, and term kind before summing `VF` seats or ranking winners.
+  const mergedContests = new Map<string, MergedIaContest>();
   let matchedContests = 0;
 
   for (const cycle of cycles) {
@@ -299,56 +377,95 @@ export function parseIaClaritySchoolSummaries(
 
       matchedContests += 1;
       const voteFor = parseVoteFor(contest.VF);
+      const mergeKey = [
+        cycle.electionDate,
+        parsedTitle.districtName.toLowerCase(),
+        parsedTitle.seat.toLowerCase(),
+        parsedTitle.isVacancy ? 'vacancy' : 'regular',
+        String(parsedTitle.termYears),
+      ].join('|');
 
-      if (!parsedTitle.isVacancy) {
-        const yearMap =
-          regularSeatsByDistrict.get(parsedTitle.districtName) ?? new Map<string, number>();
-        yearMap.set(cycle.electionDate, (yearMap.get(cycle.electionDate) ?? 0) + voteFor);
-        regularSeatsByDistrict.set(parsedTitle.districtName, yearMap);
-      }
-
-      const totals = new Map<string, number>();
-      for (let i = 0; i < contest.CH.length; i += 1) {
-        const choice = words(contest.CH[i] ?? '');
-        const votes = parseVotes(contest.V[i]);
-        if (choice === '' || votes === null) continue;
-        totals.set(choice, (totals.get(choice) ?? 0) + votes);
-      }
-
-      const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1] || byteOrder(a[0], b[0]));
-      if (ranked.length === 0) continue;
-
-      if (ranked.length > voteFor) {
-        const lastIn = ranked[voteFor - 1];
-        const firstOut = ranked[voteFor];
-        if (lastIn !== undefined && firstOut !== undefined && lastIn[1] === firstOut[1]) {
-          skippedTies += 1;
-          continue;
-        }
-      }
-
-      for (const [candidate, votes] of ranked.slice(0, voteFor)) {
-        if (votes <= 0) continue;
-        if (WRITE_IN_RE.test(candidate)) {
-          skippedWriteInWins += 1;
-          continue;
-        }
-        allWinners.push({
+      let bucket = mergedContests.get(mergeKey);
+      if (bucket === undefined) {
+        bucket = {
           districtName: parsedTitle.districtName,
           seat: parsedTitle.seat,
           isVacancy: parsedTitle.isVacancy,
+          isShortTerm: parsedTitle.isShortTerm,
+          termYears: parsedTitle.termYears,
           voteFor,
           electionDate: cycle.electionDate,
           contestTitle: title,
           sourceUrl: cycle.sourceUrl,
-          winnerName: candidate,
-          votes,
-        });
+          totals: new Map(),
+        };
+        mergedContests.set(mergeKey, bucket);
+      } else if (voteFor > bucket.voteFor) {
+        bucket.voteFor = voteFor;
+      }
+
+      for (let i = 0; i < contest.CH.length; i += 1) {
+        const choice = words(contest.CH[i] ?? '');
+        const votes = parseVotes(contest.V[i]);
+        if (choice === '' || votes === null) continue;
+        const choiceKey = choice.toLowerCase();
+        const prev = bucket.totals.get(choiceKey);
+        if (prev === undefined) {
+          bucket.totals.set(choiceKey, { display: choice, votes });
+        } else {
+          prev.votes += votes;
+        }
       }
     }
   }
 
   if (matchedContests === 0) return null;
+
+  const regularSeatsByDistrict = new Map<string, Map<string, number>>();
+  const allWinners: IaContestWinner[] = [];
+
+  for (const contest of mergedContests.values()) {
+    if (!contest.isVacancy && !contest.isShortTerm) {
+      const yearMap = regularSeatsByDistrict.get(contest.districtName) ?? new Map<string, number>();
+      yearMap.set(contest.electionDate, (yearMap.get(contest.electionDate) ?? 0) + contest.voteFor);
+      regularSeatsByDistrict.set(contest.districtName, yearMap);
+    }
+
+    const ranked = [...contest.totals.values()].sort(
+      (a, b) => b.votes - a.votes || byteOrder(a.display, b.display),
+    );
+    if (ranked.length === 0) continue;
+
+    if (ranked.length > contest.voteFor) {
+      const lastIn = ranked[contest.voteFor - 1];
+      const firstOut = ranked[contest.voteFor];
+      if (lastIn !== undefined && firstOut !== undefined && lastIn.votes === firstOut.votes) {
+        skippedTies += 1;
+        continue;
+      }
+    }
+
+    for (const entry of ranked.slice(0, contest.voteFor)) {
+      if (entry.votes <= 0) continue;
+      if (WRITE_IN_RE.test(entry.display)) {
+        skippedWriteInWins += 1;
+        continue;
+      }
+      allWinners.push({
+        districtName: contest.districtName,
+        seat: contest.seat,
+        isVacancy: contest.isVacancy,
+        isShortTerm: contest.isShortTerm,
+        termYears: contest.termYears,
+        voteFor: contest.voteFor,
+        electionDate: contest.electionDate,
+        contestTitle: contest.contestTitle,
+        sourceUrl: contest.sourceUrl,
+        winnerName: entry.display,
+        votes: entry.votes,
+      });
+    }
+  }
 
   // Group winners by district; sort newest election first so later winners win on seat/person conflicts.
   const winnersByDistrict = new Map<string, IaContestWinner[]>();
@@ -368,11 +485,15 @@ export function parseIaClaritySchoolSummaries(
     const regularCycles = yearMap ? [...yearMap.keys()].sort(byteOrder).slice(-2) : [];
     const regularSeatsTotal = regularCycles.reduce((acc, y) => acc + (yearMap?.get(y) ?? 0), 0);
 
-    // Hold anomalous boards where two full cycles sum to 0-2 seats.
+    // Iowa school boards legally have 5 or 7 members (Iowa Code § 277.23). Use verified audit
+    // sizes for the 22 held boards; otherwise accept only legal two-cycle totals (5 or 7).
+    const verifiedSize = verifiedSizes[districtName];
     const bodySize =
-      regularCycles.length >= 2 && regularSeatsTotal >= 3 && regularSeatsTotal <= 11
-        ? regularSeatsTotal
-        : null;
+      verifiedSize !== undefined
+        ? verifiedSize
+        : regularCycles.length >= 2 && (regularSeatsTotal === 5 || regularSeatsTotal === 7)
+          ? regularSeatsTotal
+          : null;
     if (regularCycles.length >= 2 && regularSeatsTotal <= 2) {
       skippedSmallBoards += 1;
     }
@@ -392,6 +513,19 @@ export function parseIaClaritySchoolSummaries(
     let vacancyWinners = 0;
 
     for (const w of winners) {
+      const electionYear = Number(w.electionDate.slice(0, 4));
+      const termStart = `${String(electionYear)}-12`;
+      const termEnd = w.isShortTerm
+        ? `${String(electionYear + 2)}-11`
+        : w.isVacancy
+          ? null
+          : `${String(electionYear + 4)}-12`;
+
+      // Do not seat short-term winners whose 2-year term has already ended before `readOn`.
+      if (w.isShortTerm && termEnd !== null && termEnd < opts.readOn.slice(0, termEnd.length)) {
+        continue;
+      }
+
       const cleanedName = titleCaseName(w.winnerName);
       const holder = holderName(cleanedName);
       if (
@@ -419,11 +553,7 @@ export function parseIaClaritySchoolSummaries(
 
       seenPeople.add(personKey);
       directorCount += 1;
-      if (w.isVacancy) vacancyWinners += 1;
-
-      const electionYear = Number(w.electionDate.slice(0, 4));
-      const termStart = `${String(electionYear)}-12`;
-      const termEnd = w.isVacancy ? null : `${String(electionYear + 4)}-12`;
+      if (w.isVacancy || w.isShortTerm) vacancyWinners += 1;
 
       rawRows.push(
         directoryRow({

@@ -2033,6 +2033,8 @@ export type CanonicalRowOfficerFamily =
   | 'planning_and_zoning'
   | 'zoning_board_of_appeals'
   | 'library_board'
+  | 'police_commission'
+  | 'fire_commission'
   | 'police_fire_commission'
   | 'water_sewer_commission'
   | 'town_justice'
@@ -2135,6 +2137,8 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   planning_and_zoning: new Set(['township-officer', 'city-officer']),
   zoning_board_of_appeals: new Set(['township-officer', 'city-officer']),
   library_board: new Set(['township-officer', 'city-officer']),
+  police_commission: new Set(['township-officer', 'city-officer']),
+  fire_commission: new Set(['township-officer', 'city-officer']),
   police_fire_commission: new Set(['township-officer', 'city-officer']),
   water_sewer_commission: new Set(['township-officer', 'city-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2160,6 +2164,8 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'lister',
   'local_justice',
   'planning_and_zoning',
+  'police_commission',
+  'fire_commission',
   'police_fire_commission',
   'town_justice',
   'trust_fund_trustee',
@@ -2436,8 +2442,16 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'library_board',
   ],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police|fire)(?:\s+(?:and|or)\s+(?:fire|police))?\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
+    /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police\s+(?:and|or)\s+fire|fire\s+(?:and|or)\s+police)\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
     'police_fire_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?police\s+commission(?:ers?)?(?:\s+member)?$/u,
+    'police_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?fire\s+commission(?:ers?)?(?:\s+member)?$/u,
+    'fire_commission',
   ],
   [
     /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
@@ -2491,6 +2505,12 @@ function compatibleRowFamily(
   officeTypeId: string,
 ): boolean {
   if (rowFamily === officeFamily) return true;
+  if (
+    officeFamily === 'police_fire_commission' &&
+    (rowFamily === 'police_commission' || rowFamily === 'fire_commission')
+  ) {
+    return true;
+  }
   // Combined Clerk-Recorder matches County Clerk or Register of Deeds / Recorder.
   if (
     officeFamily === 'clerk_recorder' &&

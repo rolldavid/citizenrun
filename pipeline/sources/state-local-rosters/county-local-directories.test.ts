@@ -35,6 +35,7 @@ import {
   parseCountyTermEnd,
   parseOrDp012aLines,
   parseOrDp012aPages,
+  parseYoloSpecialDistrictsHtml,
   readCountyLocalDirectory,
   resolveCountyBodyAlias,
 } from './county-local-directories.ts';
@@ -112,7 +113,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 278 county lists across 19 states with unique keys and 1-line reader export', () => {
+  it('loads all 297 county lists across 19 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -127,11 +128,11 @@ describe('county-local-directories register and reader wiring', () => {
     const sdEntries = countyLocalDirectories('SD');
     const ksEntries = countyLocalDirectories('KS');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(278);
-    expect(caEntries).toHaveLength(10);
-    expect(wiEntries).toHaveLength(39);
+    expect(allEntries).toHaveLength(297);
+    expect(caEntries).toHaveLength(11);
+    expect(wiEntries).toHaveLength(56);
     expect(nyEntries).toHaveLength(33);
-    expect(miEntries).toHaveLength(28);
+    expect(miEntries).toHaveLength(29);
     expect(ilEntries).toHaveLength(43);
     expect(mnEntries).toHaveLength(47);
     expect(ndEntries).toHaveLength(19);
@@ -172,25 +173,26 @@ describe('county-local-directories register and reader wiring', () => {
     expect(txEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('tx-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(278);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(278);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(297);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(297);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
 
     const caReaders = countyLocalDirectoryReaders('CA');
-    expect(caReaders).toHaveLength(10);
+    expect(caReaders).toHaveLength(11);
     expect(caReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('ca-')));
 
     const wiReaders = countyLocalDirectoryReaders('WI');
-    expect(wiReaders).toHaveLength(39);
+    expect(wiReaders).toHaveLength(56);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
-    expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
-    expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(27);
+    const wiMunicipalEntries = wiEntries.filter((e) => !e.directory.endsWith('-county-board'));
+    expect(wiMunicipalEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
+    expect(wiMunicipalEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
+    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(45);
 
     const miReaders = countyLocalDirectoryReaders('MI');
-    expect(miReaders).toHaveLength(28);
+    expect(miReaders).toHaveLength(29);
     expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
 
     const ilReaders = countyLocalDirectoryReaders('IL');
@@ -3658,5 +3660,204 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Meadow Medical District', 'Director', null, null, 'Sage Patel'],
       ['Cedar Watershed', 'Director', 'President', null, 'Blake Diaz'],
     ]);
+  });
+
+  it('parses Alameda bare city headings, at-large District Director rows, regional park districts, and unit aliases', () => {
+    const alameda = countyLocalDirectories('CA').find(
+      (e) => e.directory === 'ca-alameda-local-directory',
+    );
+    if (!alameda) throw new Error('missing ca-alameda-local-directory');
+
+    const html = `
+      <html><body>
+        <h3>City Offices</h3>
+        <h4>Alameda</h4>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Term</th><th>Website</th></tr></thead>
+          <tbody>
+            <tr><td>Mayor</td><td>Avery Stone</td><td>12/2026</td><td>https://www.alamedaca.gov</td></tr>
+            <tr><td>City Council Member</td><td>Jordan Vale</td><td>12/2028</td><td></td></tr>
+          </tbody>
+        </table>
+        <h3>Special District Offices</h3>
+        <h4>Castro Valley Sanitary District</h4>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Term</th></tr></thead>
+          <tbody>
+            <tr><td>District Director</td><td>Morgan Reid</td><td>12/2028</td></tr>
+          </tbody>
+        </table>
+        <h4>Byron-Bethany Irrigation District, Division 3</h4>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Term</th></tr></thead>
+          <tbody>
+            <tr><td>District Director</td><td>Casey Ellis</td><td>12/2028</td></tr>
+          </tbody>
+        </table>
+        <h4>East Bay Regional Park District</h4>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Term</th></tr></thead>
+          <tbody>
+            <tr><td>Director, Ward 1</td><td>Taylor Quinn</td><td>12/2028</td></tr>
+          </tbody>
+        </table>
+      </body></html>
+    `;
+    const parsed = parseCountyLocalDirectory({
+      entry: alameda,
+      lines: extractHtmlLines(html),
+      sourceUrl: alameda.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['city', 'Alameda', 'Mayor', null, 'Avery Stone'],
+      ['city', 'Alameda', 'Councilmember', null, 'Jordan Vale'],
+      ['special_district', 'Castro Valley Sanitary District', 'Director', null, 'Morgan Reid'],
+      [
+        'special_district',
+        'Byron-Bethany Irrigation District',
+        'Director',
+        'Division 3',
+        'Casey Ellis',
+      ],
+      ['special_district', 'East Bay Regional Park District', 'Director', 'Ward 1', 'Taylor Quinn'],
+    ]);
+
+    const aliases = countyDirectoryUnitAliases();
+    expect(
+      resolveCountyBodyAlias(
+        {
+          state: 'CA',
+          countyGeoid: '06001',
+          printedName: 'Bay Area Rapid Transit District (BART)',
+          unitKind: 'special_district',
+        },
+        aliases,
+      )?.census_unit_key,
+    ).toBe('census:100767');
+    expect(
+      resolveCountyBodyAlias(
+        {
+          state: 'CA',
+          countyGeoid: '06001',
+          printedName: 'City of Alameda Healthcare District',
+          unitKind: 'special_district',
+        },
+        aliases,
+      )?.census_unit_key,
+    ).toBe('census:217455');
+    expect(
+      resolveCountyBodyAlias(
+        {
+          state: 'CA',
+          countyGeoid: '06001',
+          printedName: 'Eden Township Healthcare District',
+          unitKind: 'special_district',
+        },
+        aliases,
+      )?.census_unit_key,
+    ).toBe('census:189643');
+    expect(
+      resolveCountyBodyAlias(
+        {
+          state: 'CA',
+          countyGeoid: '06001',
+          printedName: 'Washington Township Healthcare District',
+          unitKind: 'special_district',
+        },
+        aliases,
+      )?.census_unit_key,
+    ).toBe('census:123172');
+  });
+
+  it('splits Yolo 330 table office cells and reads Yolo 297 special-district rosters including dated vacancies', () => {
+    const yolo330 = countyLocalDirectories('CA').find(
+      (e) => e.directory === 'ca-yolo-local-directory',
+    );
+    const yolo297 = countyLocalDirectories('CA').find(
+      (e) => e.directory === 'ca-yolo-special-districts',
+    );
+    if (!yolo330 || !yolo297) throw new Error('missing Yolo CA entries');
+
+    const yolo330Html = `
+      <table>
+        <thead><tr><th>Office</th><th>Name</th><th>Term</th></tr></thead>
+        <tbody>
+          <tr><td>Davis Joint Unified School District, Trustee Area 1 Governing Board Member</td><td>Avery Stone</td><td>12/2028</td></tr>
+          <tr><td>City of Davis City Council Member, District 1</td><td>Jordan Vale</td><td>12/2028</td></tr>
+          <tr><td>Cacheville Community Services District Director</td><td>Morgan Reid</td><td>12/2028</td></tr>
+          <tr><td>Colusa Basin Drainage District, Division III Director</td><td>Casey Ellis</td><td>12/2028</td></tr>
+        </tbody>
+      </table>
+    `;
+    const parsed330 = parseCountyLocalDirectory({
+      entry: yolo330,
+      lines: extractHtmlLines(yolo330Html),
+      sourceUrl: yolo330.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed330.diagnostics.guardFailed).toBe(false);
+    expect(
+      parsed330.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      [
+        'school_district',
+        'Davis Joint Unified School District',
+        'Board Member',
+        'Trustee Area 1',
+        'Avery Stone',
+      ],
+      ['city', 'Davis', 'Councilmember', 'District 1', 'Jordan Vale'],
+      [
+        'special_district',
+        'Cacheville Community Services District',
+        'Director',
+        null,
+        'Morgan Reid',
+      ],
+      [
+        'special_district',
+        'Colusa Basin Drainage District',
+        'Director',
+        'Division III',
+        'Casey Ellis',
+      ],
+    ]);
+
+    const yolo297Html = `
+      <html><body>
+        <ol class="tabbedWidgetNarrow cpTabs"><li>Cacheville Community Services District</li></ol>
+        <h2>Director</h2>
+        <table>
+          <thead><tr><th>Official</th><th>Term</th><th>Next Election</th></tr></thead>
+          <tbody>
+            <tr><td>Riley Mercer</td><td>December 2024 to December 2028</td><td>November 2028</td></tr>
+            <tr><td>Vacant 05/12/2026</td><td>December 2024 to December 2028</td><td>November 2028</td></tr>
+            <tr><td>Vacant 07/16/2025</td><td>December 2021 to December 2025</td><td>November 2025</td></tr>
+          </tbody>
+        </table>
+      </body></html>
+    `;
+    const parsed297 = parseYoloSpecialDistrictsHtml(yolo297Html, yolo297, {
+      sourceUrl: yolo297.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed297.unreadLines).toEqual([]);
+    expect(
+      parsed297.rows.map((r) => [
+        r.unit.name,
+        r.holder?.full ?? null,
+        r.termStart,
+        r.termEnd,
+        r.electionYears,
+      ]),
+    ).toEqual([
+      ['Cacheville Community Services District', 'Riley Mercer', '2024-12', '2028-12', [2028]],
+      ['Cacheville Community Services District', null, '2024-12', '2028-12', [2028]],
+    ]);
+    expect(parsed297.rows[1]?.quote).toContain('Vacant 05/12/2026');
   });
 });

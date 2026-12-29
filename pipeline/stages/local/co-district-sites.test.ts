@@ -568,4 +568,29 @@ describe('coloradoDistrictSites stage runner', () => {
     expect(parseSiteDirectorName('Call-In Number')).toBeNull();
     expect(parseSiteDirectorName('Meeting Passcode')).toBeNull();
   });
+
+  it('registers Redlands 360 Nos. 1-9, Meadoworks No. 1, Eastern Hills No. 5, and Castle Pines Town Center Nos. 1-3', () => {
+    const expectedCensusKeys = [
+      'census:251174',
+      'census:252063',
+      'census:252056',
+      'census:252057',
+      'census:252058',
+      'census:252059',
+      'census:252064',
+      'census:252060',
+      'census:251175',
+      'census:251998',
+      'census:215824',
+      'census:247831',
+      'census:247832',
+      'census:247833',
+    ];
+    const byKey = new Map(CO_DISTRICT_SITES.map((entry) => [entry.censusKey, entry]));
+    for (const key of expectedCensusKeys) {
+      const entry = byKey.get(key);
+      expect(entry, key).toBeDefined();
+      expect(entry?.seats, key).toBe(5);
+    }
+  });
 });

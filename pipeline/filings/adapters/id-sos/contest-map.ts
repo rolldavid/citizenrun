@@ -29,7 +29,7 @@ export const ID_FIPS = '16';
 const SUFFIX = String.raw`(?: \([^()]*\))?`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}${SUFFIX}$`, 'u');
+  return new RegExp(`^(?:${source})${SUFFIX}$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

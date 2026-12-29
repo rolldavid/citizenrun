@@ -65,7 +65,7 @@ export type FetchResult =
       /** Only a browser-local page may supply evidence to a citation reader. */
       readonly localBrowser?: true;
       /**
-       * `retry_later`: crawl only, the host asked for a wait over a minute (D-884).
+       * `retry_later`: the host asked for a wait over the limit or spent its busy retries for this run.
        * `election_night_pace`: a results host read on election night was asked less than 30
        * minutes before (D-945).
        * `needs_browser`: a `browser` URL asked for by a process that has no browser (D-1005).

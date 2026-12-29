@@ -57,6 +57,21 @@ describe('office reference rows', () => {
     expect(toRulesOfficeRef(ROW, 'WI')).not.toHaveProperty('districtKey');
   });
 
+  it('passes the district key to Nebraska educational service unit boards', () => {
+    const row = {
+      ...ROW,
+      schedule: 'ne_school_esu',
+      track_set: 'ne_school_general_filing',
+      template_key: 'esu-board-8-districts',
+      district_key: 'ward:census:117450:district-1',
+    };
+    expect(toRulesOfficeRef(row, 'NE').districtKey).toBe(row.district_key);
+    expect(toRulesOfficeRef({ ...row, schedule: 'ne_school_board' }, 'NE')).not.toHaveProperty(
+      'districtKey',
+    );
+    expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
+  });
+
   it('passes the exact village district to New York without changing unrelated references', () => {
     const row = {
       ...ROW,

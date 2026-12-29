@@ -655,8 +655,33 @@ describe('Minnesota statute pass, municipal', () => {
       ...(clerk.applies_to?.exclude_unit_keys_from ?? []),
       ...(treasurer.applies_to?.exclude_unit_keys_from ?? []),
     ];
+    expect(allDated.filter((d) => d.from === '2027-01-01')).toHaveLength(1);
     expect(allDated.filter((d) => d.from === '2027-01-04')).toHaveLength(10);
-    expect(allDated.filter((d) => d.from === '2029-01-01')).toHaveLength(15);
+    expect(allDated.filter((d) => d.from === '2029-01-01')).toHaveLength(14);
+
+    // Eagles Nest (census:208567) hired an appointed clerk from January 1, 2027.
+    expect(
+      appliesTo(
+        clerk,
+        'town-clerk',
+        'Eagles Nest township',
+        250,
+        'census:208567',
+        [],
+        '2026-12-31',
+      ),
+    ).toBe(true);
+    expect(
+      appliesTo(
+        clerk,
+        'town-clerk',
+        'Eagles Nest township',
+        250,
+        'census:208567',
+        [],
+        '2027-01-02',
+      ),
+    ).toBe(false);
 
     // Immediate Option B / Option D exclusions drop off right away (e.g., Alma clerk, Brunswick
     // treasurer, Belgrade Option D treasurer, Walden clerk).

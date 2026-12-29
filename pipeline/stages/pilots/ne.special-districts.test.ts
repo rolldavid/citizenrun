@@ -234,31 +234,28 @@ describe('Nebraska special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // Natural resources, public power and cemetery districts now have unsized statutory board
-    // blocks; a health center's act is not named, so it keeps the placeholder office.
+    // Natural resources and public power districts expand to one seat per subdistrict/subdivision
+    // printed in the official canvass books; cemetery districts keep an unsized statutory board
+    // block; a health center's act is not named, so it keeps the placeholder office.
     expect(
       [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER, LEXINGTON_HEALTH_CENTER, MAULTON_CEMETERY].map(
         (key) => offices(key),
       ),
     ).toEqual([
-      [
-        [
-          'Papio-missouri River Natural Resources District Board',
-          'soil-water-conservation-board',
-          1,
-          false,
-          `county_approx:${PAPIO_MISSOURI_NRD}`,
-        ],
-      ],
-      [
-        [
-          'Omaha Public Power District Board',
-          'public-power-board',
-          1,
-          false,
-          `county_approx:${OMAHA_PUBLIC_POWER}`,
-        ],
-      ],
+      [1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+        `Papio-missouri River Natural Resources District Board of Directors, Subdistrict ${String(n)}`,
+        'soil-water-conservation-board',
+        1,
+        false,
+        `parent_fallback:${PAPIO_MISSOURI_NRD}:subdistrict-${String(n)}`,
+      ]),
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n): Row => [
+        `Omaha Public Power District Board of Directors, Subdivision ${String(n)}`,
+        'public-power-board',
+        1,
+        false,
+        `parent_fallback:${OMAHA_PUBLIC_POWER}:subdivision-${String(n)}`,
+      ]),
       [
         [
           'Lexington Regional Health Center',
@@ -278,15 +275,12 @@ describe('Nebraska special districts', () => {
         ],
       ],
     ]);
-    for (const key of [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER]) {
-      expect(elections(key), key).toEqual([
-        ['2026-05-12', 'primary', null],
-        ['2026-11-03', 'general', null],
-        ['2028-05-09', 'primary', null],
-        ['2028-11-07', 'general', null],
-      ]);
-    }
-    for (const key of [LEXINGTON_HEALTH_CENTER, MAULTON_CEMETERY]) {
+    for (const key of [
+      PAPIO_MISSOURI_NRD,
+      OMAHA_PUBLIC_POWER,
+      LEXINGTON_HEALTH_CENTER,
+      MAULTON_CEMETERY,
+    ]) {
       expect(elections(key), key).toEqual([]);
     }
   });
@@ -294,10 +288,11 @@ describe('Nebraska special districts', () => {
   it('elections follow the schedules: no year is known for a staggered board', () => {
     // Each board elects part of its seats at every election of its schedule, and no source gives
     // a district's groups (D-923): the hospital district (4-year terms, a contest at every
-    // statewide primary), the utilities district (6-year terms, a primary and a general every
-    // even year), the county airport authority (6 years) and the road improvement district
-    // (6 years, a September election every odd year). The fire protection district's annual
-    // meeting and the city airport authority's city election give no statewide date at all.
+    // statewide primary), the utilities, natural resources, and public power districts (a primary
+    // and a general every even year), the county airport authority (6 years) and the road
+    // improvement district (6 years, a September election every odd year). The fire protection
+    // district's annual meeting and the city airport authority's city election give no statewide
+    // date at all.
     for (const key of [
       GOTHENBURG_FIRE,
       OMAHA_MUD,
@@ -306,11 +301,12 @@ describe('Nebraska special districts', () => {
       LINCOLN_AIRPORT,
       HIDDEN_VALLEY_ROAD,
       DOUGLAS_SID_405,
+      PAPIO_MISSOURI_NRD,
+      OMAHA_PUBLIC_POWER,
     ]) {
       expect(elections(key), key).toEqual([]);
     }
-    // The two unsized boards on ne_district_primary_general each emit four even-year contests.
-    expect(run.expand.elections.length).toBe(8);
+    expect(run.expand.elections.length).toBe(0);
   });
 });
 

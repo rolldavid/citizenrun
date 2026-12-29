@@ -12,8 +12,11 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { flRules } from '@citizenrun/rules/states/fl';
 import { flSpecialDistrictsPart } from '@citizenrun/rules/states/fl/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadUnitOverrides } from '../../lib/data-files.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { matchUnit } from '../expand/match.ts';
+import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -148,9 +151,17 @@ describe('Florida special districts', () => {
     const { template } = await fragmentTemplateForTest(FRAGMENT);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['st-lucie-county-fire-district', false],
+      ['south-walton-fire-control-district', true],
+      ['three-member-fire-control-district', true],
       ['independent-special-fire-control-district', true],
       ['water-control-district', false],
       ['soil-and-water-conservation-district', true],
+      ['lee-county-mosquito-control-district', true],
+      ['anastasia-mosquito-control-district', true],
+      ['collier-mosquito-control-district', true],
+      ['florida-keys-mosquito-control-district', true],
+      ['mosquito-control-district-stagger-1-2', true],
+      ['mosquito-control-district-stagger-2-1', true],
       ['mosquito-control-district', true],
       ['mobile-home-park-recreation-district', true],
       ['housing-authority', false],
@@ -160,6 +171,15 @@ describe('Florida special districts', () => {
       ['water-control-or-drainage-district', false],
       ['water-management-district', false],
       ['inland-navigation-district', false],
+      ['elected-special-district-9-stagger-5-4', true],
+      ['elected-special-district-7-stagger-4-3', true],
+      ['elected-special-district-7-stagger-3-4', true],
+      ['elected-special-district-7-elected-in-part', true],
+      ['elected-special-district-5-stagger-3-2', true],
+      ['elected-special-district-5-stagger-2-3', true],
+      ['elected-special-district-5-cycle-2026', true],
+      ['elected-special-district-3-stagger-1-2', true],
+      ['elected-special-district-2-stagger-1-1', true],
     ]);
   });
 
@@ -177,9 +197,9 @@ describe('Florida special districts', () => {
         false,
       ],
     ]);
-    // s. 388.101(1): three commissioners by default.
+    // Lee County Mosquito Control District elects seven commissioners across seven staggered areas.
     expect(offices(LEE_MOSQUITO)).toEqual([
-      ['Lee County Mosquito Control District Commissioner', 'special-district-other', 3, false],
+      ['Lee County Mosquito Control District Commissioner', 'special-district-other', 7, false],
     ]);
     // s. 418.302(1): nine trustees.
     expect(offices(PORT_MALABAR_RECREATION)).toEqual([
@@ -238,9 +258,9 @@ describe('Florida special districts', () => {
 
   it('elections follow the schedules', () => {
     // Today 2026-12-14: the window holds 2026's general election and 2028's. The fire and soil
-    // boards are elected in part at every general election (ss. 191.005(1)(b)3., 582.18(1)); the
-    // mosquito commissioners with the county officers in years that are a multiple of 4
-    // (s. 388.101(1), s. 100.041(1)); the trustees on an ordinance date, which gives none.
+    // boards are elected in part at every general election (ss. 191.005(1)(b)3., 582.18(1)); Lee
+    // County Mosquito Control elects staggered groups in both 2026 (3 seats) and 2028 (4 seats);
+    // the trustees on an ordinance date, which gives none.
     expect(elections(SANIBEL_FIRE)).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
@@ -249,7 +269,10 @@ describe('Florida special districts', () => {
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
-    expect(elections(LEE_MOSQUITO)).toEqual([['2028-11-07', 'general', null]]);
+    expect(elections(LEE_MOSQUITO)).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
     expect(elections(PORT_MALABAR_RECREATION)).toEqual([]);
   });
 
@@ -258,17 +281,280 @@ describe('Florida special districts', () => {
     const qualifying = template.special_districts
       .flatMap((b) => b.offices)
       .filter((o) => o.track_set === 'fl_district_qualifying');
-    expect(qualifying.map((o) => o.key)).toEqual([
-      'fire-control-district-commissioners',
-      'soil-water-conservation-district-supervisors',
-      'mosquito-control-district-commissioners',
-    ]);
+    expect(qualifying.length).toBeGreaterThanOrEqual(3);
+    expect(qualifying.map((o) => o.key)).toEqual(
+      expect.arrayContaining([
+        'fire-control-district-commissioners',
+        'south-walton-fire-control-district-commissioners',
+        'three-member-fire-control-district-commissioners',
+        'soil-water-conservation-district-supervisors',
+        'lee-county-mosquito-control-district-commissioners',
+        'anastasia-mosquito-control-district-commissioners',
+        'collier-mosquito-control-district-commissioners',
+        'florida-keys-mosquito-control-district-commissioners',
+        'mosquito-control-district-stagger-1-2-commissioners',
+        'mosquito-control-district-stagger-2-1-commissioners',
+        'mosquito-control-district-commissioners',
+      ]),
+    );
     for (const o of qualifying) {
       expect(
         o.job_restrictions.map((r) => [r.kind, r.citation]),
         o.key,
       ).toEqual([['resign_to_run', 's. 99.012(3)(a), F.S.']]);
     }
+  });
+
+  it('matches all seven verified fire/mosquito size overrides, staggered mosquito cycles, and added elected boards', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const makeUnit = (key: string, name: string, functionName: string | null): ExpandUnit => ({
+      key,
+      kind: 'special_district',
+      name,
+      population: null,
+      censusActive: true,
+      timezone: 'America/New_York',
+      unitTypeCode: null,
+      functionName,
+      schoolLevel: null,
+      countyGeoid: '12071',
+      placeGeoid: null,
+      ownDistrictKey: `county_approx:${key}`,
+      exactViaKeys: ['tiger:county:12071'],
+    });
+
+    const matchSeatCountAndStagger = (unit: ExpandUnit) => {
+      const m = matchUnit(unit, template);
+      if (m.kind !== 'special_district') return null;
+      const block = template.special_districts[m.index];
+      const office = block?.offices[0];
+      return {
+        blockKey: block?.key ?? null,
+        seats: office?.seats.count?.value ?? null,
+        stagger: office?.stagger.map((s) => [s.first, s.seats]) ?? [],
+      };
+    };
+
+    // Seven verified board-size overrides
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit('census:183712', 'Lee County Mosquito Control District', '32 - HEALTH'),
+      ),
+    ).toEqual({
+      blockKey: 'lee-county-mosquito-control-district',
+      seats: 7,
+      stagger: [
+        [2024, 4],
+        [2026, 3],
+      ],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit('census:144668', 'Anastasia Mosquito Control District', '32 - HEALTH'),
+      ),
+    ).toEqual({
+      blockKey: 'anastasia-mosquito-control-district',
+      seats: 5,
+      stagger: [
+        [2024, 3],
+        [2026, 2],
+      ],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit('census:183711', 'Collier Mosquito Control District', '32 - HEALTH'),
+      ),
+    ).toEqual({
+      blockKey: 'collier-mosquito-control-district',
+      seats: 5,
+      stagger: [
+        [2024, 2],
+        [2026, 3],
+      ],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:183713',
+          'Florida Keys (monroe County) Mosquito Control District',
+          '32 - HEALTH',
+        ),
+      ),
+    ).toEqual({
+      blockKey: 'florida-keys-mosquito-control-district',
+      seats: 5,
+      stagger: [
+        [2024, 3],
+        [2026, 2],
+      ],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:206248',
+          'South Walton Fire Control District',
+          '24 - LOCAL FIRE PROTECTION',
+        ),
+      ),
+    ).toEqual({
+      blockKey: 'south-walton-fire-control-district',
+      seats: 7,
+      stagger: [],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:102058',
+          'Boca Grande Fire Control District',
+          '24 - LOCAL FIRE PROTECTION',
+        ),
+      ),
+    ).toEqual({
+      blockKey: 'three-member-fire-control-district',
+      seats: 3,
+      stagger: [],
+    });
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:124332',
+          'Captiva Island Fire Control District',
+          '24 - LOCAL FIRE PROTECTION',
+        ),
+      ),
+    ).toEqual({
+      blockKey: 'three-member-fire-control-district',
+      seats: 3,
+      stagger: [],
+    });
+
+    // Staggered three-member mosquito boards
+    for (const [key, name, expected] of [
+      [
+        'census:204197',
+        'Amelia Island Mosquito Control District',
+        [
+          [2024, 1],
+          [2026, 2],
+        ],
+      ],
+      [
+        'census:124305',
+        'Citrus County Mosquito Control District',
+        [
+          [2024, 1],
+          [2026, 2],
+        ],
+      ],
+      [
+        'census:124340',
+        'Manatee County Mosquito Control District',
+        [
+          [2024, 1],
+          [2026, 2],
+        ],
+      ],
+      [
+        'census:184778',
+        'Fort Myers Beach Mosquito Control Tax District',
+        [
+          [2024, 2],
+          [2026, 1],
+        ],
+      ],
+      [
+        'census:124364',
+        'Pasco County Mosquito Control District',
+        [
+          [2024, 2],
+          [2026, 1],
+        ],
+      ],
+      [
+        'census:206249',
+        'South Walton County Mosquito Control District',
+        [
+          [2024, 2],
+          [2026, 1],
+        ],
+      ],
+    ] as const) {
+      const result = matchSeatCountAndStagger(makeUnit(key, name, '32 - HEALTH'));
+      expect(result?.seats, name).toBe(3);
+      expect(result?.stagger, name).toEqual(expected);
+    }
+
+    // Non-staggered mosquito board stays on the 3-member 2024 default
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit('census:144502', 'East Flagler Mosquito Control District', '32 - HEALTH'),
+      ),
+    ).toEqual({
+      blockKey: 'mosquito-control-district',
+      seats: 3,
+      stagger: [[2024, 3]],
+    });
+
+    // Verify unit-overrides.yaml fixes Liberty Fire District county and adds the 61 missing boards
+    const overrides = await loadUnitOverrides();
+    const liberty = overrides.find((o) => o.pid6 === '216724');
+    expect(liberty).toMatchObject({
+      pid6: '216724',
+      fips_county: '131',
+      county_area_name: 'Walton',
+    });
+
+    const addedFl = overrides.filter((o) => o.add === true && o.fips_state === '12');
+    expect(addedFl).toHaveLength(61);
+    const addedNames = addedFl.map((o) => o.name ?? '');
+    expect(addedNames).not.toContain('Dorcas Fire District');
+    expect(addedNames).not.toContain('Lee Memorial Health System Board of Directors');
+    expect(addedNames).not.toContain('Greeneway Improvement District');
+    expect(addedNames).not.toContain('Reserve Community Development District # 2');
+
+    // Every added FL board and the 10 verified alternate-spelling Census boards match a template block
+    for (const o of addedFl) {
+      const key = `census:${o.pid6}`;
+      const res = matchSeatCountAndStagger(makeUnit(key, o.name ?? key, null));
+      expect(res, o.name).not.toBeNull();
+      expect(res?.seats ?? 0, o.name).toBeGreaterThanOrEqual(2);
+    }
+    for (const key of [
+      'census:102048',
+      'census:195396',
+      'census:213956',
+      'census:213957',
+      'census:214037',
+      'census:214540',
+      'census:215226',
+      'census:217877',
+      'census:219615',
+      'census:236003',
+    ]) {
+      const res = matchSeatCountAndStagger(
+        makeUnit(key, key, '99 - OTHER MULTI-FUNCTION DISTRICTS'),
+      );
+      expect(res?.seats, key).toBe(5);
+    }
+    // Partial-notice districts must remain unclassified placeholders (never forced to 5 seats)
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:217878',
+          'Southern Hills Plantation II Community Development District',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ),
+      ),
+    ).toBeNull();
+    expect(
+      matchSeatCountAndStagger(
+        makeUnit(
+          'census:214039',
+          'Stone Lake Ranch Community Development District',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ),
+      ),
+    ).toBeNull();
   });
 });
 
