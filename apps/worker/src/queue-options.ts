@@ -928,4 +928,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-record-notices.send
     },
   },
+  'rooms.sweep-joins': {
+    queue: {
+      policy: JOB_POLICIES['rooms.sweep-joins'],
+      retryLimit: 2, // D-238
+      retryDelay: 60,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 120, // a run ends itself after 50 seconds
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
+  'rooms.reconcile': {
+    queue: {
+      policy: JOB_POLICIES['rooms.reconcile'],
+      retryLimit: 2, // D-238
+      retryDelay: 300,
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600,
+      expireInSeconds: 900, // one read of every membership
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
 };

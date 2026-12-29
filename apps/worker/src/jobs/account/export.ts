@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dataExports, people, selectExportMessages, users } from '@citizenrun/db';
+import { dataExports, people, readRoomsOfUser, selectExportMessages, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { personReplies, recordReports } from '@citizenrun/db/records';
 import { BRAND, EXPORT_FILE_TTL_MS } from '@citizenrun/shared';
@@ -82,6 +82,16 @@ export async function repliesWrittenBy(
     body: row.body,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  }));
+}
+
+/** The rooms the user is or was in, as the export names them. */
+export async function roomsOf(db: Db, userId: string, now: Date): Promise<ExportFile['rooms']> {
+  const rooms = await readRoomsOfUser(db, userId, now);
+  return rooms.map((room) => ({
+    ...room,
+    joinedAt: room.joinedAt.toISOString(),
+    leftAt: room.leftAt === null ? null : room.leftAt.toISOString(),
   }));
 }
 
@@ -200,6 +210,7 @@ export const accountExport: JobDefinition<'account.export'> = {
         recordReportsFiled: filed,
         repliesWritten: replies,
         conversations,
+        rooms: await roomsOf(ctx.db, row.userId, now),
       });
       await ctx.touch();
       const key = exportKey(row.userId, exportId);

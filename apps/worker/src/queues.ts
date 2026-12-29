@@ -54,6 +54,8 @@ import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
 import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
+import { roomsReconcile } from './jobs/rooms/reconcile.ts';
+import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { placesOverlapsJob } from './jobs/places/overlaps.ts';
@@ -96,6 +98,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   scoreOffices,
   tilesPrewarmJob,
   placesOverlapsJob,
+  roomsSweepJoins,
+  roomsReconcile,
   notifyEvent,
   notifyPush,
   notifyPushReceipts,
@@ -297,6 +301,24 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Every minute: a follow whose room was busy gets its chat within a minute or two.
+  {
+    id: 'S-rooms.sweep-joins',
+    queue: 'rooms.sweep-joins',
+    cron: '* * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // Every night, after the retention rules.
+  {
+    id: 'S-rooms.reconcile',
+    queue: 'rooms.reconcile',
+    cron: '55 7 * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Daily, so next month's partitions exist well before the month turns (D-237).
   {

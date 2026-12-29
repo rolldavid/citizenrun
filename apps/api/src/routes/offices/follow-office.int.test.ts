@@ -116,7 +116,10 @@ describe('POST /v1/offices/:id/follow', () => {
     const target = await office();
     const response = await follow(target.id, { auth: await viewerAuth() });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: true });
+    expect(await response.json()).toEqual({
+      following: true,
+      chat: { state: 'joined', roomId: expect.any(String) as string },
+    });
   });
 
   it('rejects invalid input', async () => {
@@ -214,7 +217,10 @@ describe('POST /v1/offices/:id/follow', () => {
     for (let call = 0; call < 3; call += 1) {
       const response = await follow(target.id, { auth });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ following: true });
+      expect(await response.json()).toEqual({
+        following: true,
+        chat: { state: 'joined', roomId: expect.any(String) as string },
+      });
     }
     expect(await followRows(userId, target.id)).toHaveLength(1);
   });
@@ -297,7 +303,10 @@ describe('POST /v1/offices/:id/follow', () => {
     );
     const response = await follow(target.id, { auth });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: true });
+    expect(await response.json()).toEqual({
+      following: true,
+      chat: { state: 'joined', roomId: expect.any(String) as string },
+    });
   });
 
   it('no job and no notification', async () => {

@@ -1085,6 +1085,8 @@ describe('the worker smoke', () => {
       'record-reports.sla',
       'data-ops.ingest',
       'data-ops.digest',
+      'rooms.sweep-joins',
+      'rooms.reconcile',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };

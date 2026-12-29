@@ -119,6 +119,7 @@ export const errors = {
   not_a_request: "This conversation isn't a request anymore.",
   request_text_only: 'Message requests can only contain text.',
   shared_item_unavailable: "That can't be shared right now.",
+  membership_changed: 'This chat has changed. Open it again to see where you are.',
   snapshot_expired: 'Your feed has changed. Refresh to see the latest.',
   outcome_not_allowed: "That action isn't available for this report.",
   target_gone: 'The reported item no longer exists. Dismiss the report instead.',

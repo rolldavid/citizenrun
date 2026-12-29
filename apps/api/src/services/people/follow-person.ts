@@ -1,7 +1,6 @@
-import { follows, visibleTo } from '@citizenrun/db';
+import { follows, noteJoinIntent, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import type { FollowPersonResponse } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
@@ -24,11 +23,15 @@ async function visibleToViewer(tx: Tx, viewerId: string, userId: string): Promis
   return rows[0]?.visible === true;
 }
 
-/** E-PPL-03: 404, 422 `person_retired`, 403 for a blocked pair, then the daily follow limit. */
+/**
+ * E-PPL-03: 404, 422 `person_retired`, 403 for a blocked pair, then the daily follow limit. Answers the
+ * surviving person's id. The wish to be in their discussion is saved with the follow; the caller tries
+ * the join afterwards.
+ */
 export function followPerson(
   deps: Deps,
   input: { viewer: FollowViewer; personId: string; now: Date },
-): Promise<FollowPersonResponse> {
+): Promise<{ personId: string }> {
   const { viewer, now } = input;
   return deps.db.transaction(async (tx) => {
     const person = await personRowOf(tx, input.personId);
@@ -52,8 +55,16 @@ export function followPerson(
           eq(follows.targetId, person.id),
         ),
       );
+    const chat = {
+      userId: viewer.userId,
+      subject: { kind: 'person', id: person.id },
+      source: 'follow',
+      now,
+    } as const;
     if (existing !== undefined) {
-      return { following: true };
+      // A follow from before the discussions, or one whose join ended without a chat, asks again.
+      await noteJoinIntent(tx, chat);
+      return { personId: person.id };
     }
     const allowed = await checkDailyLimit(tx, 'follows', viewer, now);
     if (!allowed.ok) {
@@ -77,6 +88,7 @@ export function followPerson(
         { tx },
       );
     }
-    return { following: true };
+    await noteJoinIntent(tx, chat);
+    return { personId: person.id };
   });
 }

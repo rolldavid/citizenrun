@@ -12,6 +12,7 @@ import {
   BundleManifestSchema,
   EXPORT_FILE_TTL_MS,
   REMOVED_CONTENT_KEEP_DAYS,
+  ROOM_HISTORY_KEEP_DAYS,
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
 } from '@citizenrun/shared';
@@ -197,7 +198,8 @@ export type RetentionRuleId =
   | 'N34'
   | 'N35'
   | 'N36'
-  | 'N37';
+  | 'N37'
+  | 'N38';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -1731,6 +1733,27 @@ const N37: RetentionRule = {
   },
 };
 
+// T-room_sanctions: a sanction one year after it was lifted.
+const N38: RetentionRule = {
+  id: 'N38',
+  scope: 'nightly',
+  tables: ['room_sanctions'],
+  run: (ctx, now) => {
+    const cutoff = before(now, ROOM_HISTORY_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: room_sanctions_lifted
+        changed(
+          ctx,
+          sql`delete from room_sanctions where id in (
+                select id from room_sanctions where lifted_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -1778,6 +1801,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N35,
   N36,
   N37,
+  N38,
   // Last: it never sees a copy this run made, which is dated today.
   N30,
 ];
