@@ -38,6 +38,7 @@ import { ohRules } from './oh.ts';
 import { okRules } from './ok.ts';
 import { orRules } from './or.ts';
 import { paRules } from './pa.ts';
+import { prRules } from './pr.ts';
 import { riRules } from './ri.ts';
 import { scRules } from './sc.ts';
 import { sdRules } from './sd.ts';
@@ -104,4 +105,9 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['WI', wiRules],
   ['WV', wvRules],
   ['WY', wyRules],
+]);
+
+/** Territory rules modules by two-letter code, kept separate from the 51-state map. */
+export const TERRITORY_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
+  ['PR', prRules],
 ]);
