@@ -1,3 +1,4 @@
+import { nameKey } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   IL_LRSEIS_COUNTIES,
@@ -189,5 +190,39 @@ describe('Illinois LRSEIS Statement of Economic Interests filer reader', () => {
 
     await expect(fetchIlLrseisCountyFilers('shelby', fakeDriver)).rejects.toThrow(/excluded/i);
     await expect(fetchIlLrseisCountyFilers('alexander', fakeDriver)).rejects.toThrow(/excluded/i);
+  });
+
+  it('refuses unwarded filers on ward seats and enforces second-proof corroboration when requested', () => {
+    const csv = [
+      'Filer Name,Agency,Office / Position,Date Filed',
+      'Alex Mercer,City of Example,Commissioner,2026-04-15',
+      'Jordan Vale,City of Example,Alderman Ward 2,2026-04-16',
+      'Morgan Hale,Village of Sample,Village Trustee,2026-04-17',
+      'Taylor Brooks,Village of Sample,Village Trustee,2026-04-18',
+    ].join('\n');
+    const county = IL_LRSEIS_COUNTIES[0];
+    const corroboratedKey = nameKey('Morgan Hale');
+    expect(county).toBeDefined();
+    expect(corroboratedKey).not.toBeNull();
+    if (county === undefined || corroboratedKey === null) return;
+    const parsed = parseIlLrseisCsv([csv], county);
+    const outcome = seatIlLrseisFilers(parsed.mappedFilers, [
+      {
+        body: 'City of Example',
+        officeTypeId: 'city-council',
+        expectedSeats: 2,
+        isWardSeat: true,
+      },
+      {
+        body: 'Village of Sample',
+        officeTypeId: 'city-council',
+        expectedSeats: 6,
+        requiresSecondProof: true,
+        corroboratedNameKeys: new Set([corroboratedKey]),
+      },
+    ]);
+    expect(outcome.heldUnwardedOnWardSeat).toBe(1);
+    expect(outcome.heldAwaitingSecondProof).toBe(1);
+    expect(outcome.seated.map((f) => f.holder.full)).toEqual(['Jordan Vale', 'Morgan Hale']);
   });
 });

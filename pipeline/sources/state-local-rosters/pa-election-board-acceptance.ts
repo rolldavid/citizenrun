@@ -19,7 +19,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { cleanRows, directoryRow, holderName, words } from './types.ts';
 import type { DirectoryRow, HolderName } from './types.ts';
 
-export const SOURCE_IDS = ['pa-county-election-boards'] as const;
+export const PA_ELECTION_BOARD_SOURCE_ID = 'pa-county-election-boards' as const;
 
 export type PaWriteInAcceptance =
   'ballot_winner' | 'accepted' | 'declined' | 'unknown' | 'no_winner';

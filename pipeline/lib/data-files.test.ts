@@ -4155,7 +4155,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('il-macon-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('il-lasalle-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('il-quad-cities-regional-directory');
-    expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(29);
+    expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(31);
     expect(
       il
         .filter(

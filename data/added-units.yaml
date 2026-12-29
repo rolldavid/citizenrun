@@ -5450,7 +5450,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:68147
   state: CO
@@ -5465,7 +5466,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:68141
   state: CO
@@ -5480,7 +5482,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:68142
   state: CO
@@ -5495,7 +5498,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:68144
   state: CO
@@ -5510,7 +5514,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:68145
   state: CO
@@ -5525,7 +5530,8 @@
   status_basis: state_register_active
   source_url: https://storage.googleapis.com/co-publicdata/lgbasic.csv
   statute: C.R.S. 32-1-902.5 / C.R.S. 32-1-104(4)
-  notes: Numbered sister district of the Legacy Metropolitan District family; shared board page stops
+  notes:
+    Numbered sister district of the Legacy Metropolitan District family; shared board page stops
     before Community Authority heading.
 - key: co_dola:65690
   state: CO

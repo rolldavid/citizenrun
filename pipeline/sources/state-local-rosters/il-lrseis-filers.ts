@@ -515,7 +515,15 @@ export type IlSeatTarget = {
   readonly expectedSeats: number | null;
   /** True when a 2025 election winner already holds this office (beats any filer). */
   readonly has2025ElectionWinner?: boolean;
+  /** True when the target office is a ward- or district-specific seat (refuse unwarded filers). */
+  readonly isWardSeat?: boolean;
+  /** True when filers must be corroborated by a second official proof (e.g. April canvass or yearbook). */
+  readonly requiresSecondProof?: boolean;
+  /** Normalized `nameKey` values corroborated by an independent official source for this target. */
+  readonly corroboratedNameKeys?: ReadonlySet<string>;
 };
+
+const EXPLICIT_WARD_OR_DISTRICT_RE = /\b(?:ward|dist(?:rict)?)\s*#?\s*\d+\b/i;
 
 export type IlSeatingOutcome = {
   readonly seated: readonly IlLrseisParsedFiler[];
@@ -527,6 +535,8 @@ export type IlSeatingOutcome = {
     readonly filerCount: number;
   }[];
   readonly skippedElectionWinnerPrecedence: number;
+  readonly heldUnwardedOnWardSeat: number;
+  readonly heldAwaitingSecondProof: number;
   readonly proposedBoardSizes: readonly {
     readonly body: string;
     readonly officeTypeId: IlMappedOfficeType;
@@ -540,9 +550,11 @@ export type IlSeatingOutcome = {
  * Applies Illinois LRSEIS seating safety rules:
  * - Additive only: never removes an existing holder.
  * - A 2025 election winner beats a filer.
+ * - Never matches an unwarded filer row onto a ward- or district-specific seat.
+ * - When `requiresSecondProof` is set, seats only filers corroborated by an independent official
+ *   record (e.g. April 2025 canvass, county yearbook, or township directory).
  * - Seats names ONLY when distinct filers <= expectedSeats (never guesses when filers > seats).
- * - For boards of unknown size with 1..9 filers, emits a `proposedBoardSizes` lead requiring a
- *   second source to confirm.
+ * - Never infers board size from filer counts (`confirmed: false` lead only).
  */
 export function seatIlLrseisFilers(
   filers: readonly IlLrseisParsedFiler[],
@@ -585,10 +597,12 @@ export function seatIlLrseisFilers(
     confirmed: false;
   }[] = [];
   let skippedElectionWinnerPrecedence = 0;
+  let heldUnwardedOnWardSeat = 0;
+  let heldAwaitingSecondProof = 0;
 
   for (const target of targets) {
     const baseKey = `${target.body.toLowerCase()}|${target.officeTypeId}`;
-    const group =
+    let group =
       target.canonicalTitle !== undefined
         ? (byTitle.get(`${baseKey}|${target.canonicalTitle.toLowerCase()}`) ?? [])
         : (byType.get(baseKey) ?? []);
@@ -597,6 +611,27 @@ export function seatIlLrseisFilers(
     if (target.has2025ElectionWinner) {
       skippedElectionWinnerPrecedence += group.length;
       continue;
+    }
+
+    if (target.isWardSeat) {
+      const warded = group.filter((f) => EXPLICIT_WARD_OR_DISTRICT_RE.test(f.title));
+      heldUnwardedOnWardSeat += group.length - warded.length;
+      group = warded;
+      if (group.length === 0) continue;
+    }
+
+    if (target.requiresSecondProof) {
+      const corroborated = target.corroboratedNameKeys;
+      const verified =
+        corroborated === undefined
+          ? []
+          : group.filter((f) => {
+              const k = nameKey(f.holder.full);
+              return k !== null && corroborated.has(k);
+            });
+      heldAwaitingSecondProof += group.length - verified.length;
+      group = verified;
+      if (group.length === 0) continue;
     }
 
     if (target.expectedSeats === null) {
@@ -629,6 +664,8 @@ export function seatIlLrseisFilers(
     seated,
     heldMoreFilersThanSeats,
     skippedElectionWinnerPrecedence,
+    heldUnwardedOnWardSeat,
+    heldAwaitingSecondProof,
     proposedBoardSizes,
     additiveOnly: true,
   };

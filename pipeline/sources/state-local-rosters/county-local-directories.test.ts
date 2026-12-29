@@ -210,7 +210,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
 
     const ilReaders = countyLocalDirectoryReaders('IL');
-    expect(ilReaders).toHaveLength(43);
+    expect(ilReaders).toHaveLength(45);
     expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
 
     const mnReaders = countyLocalDirectoryReaders('MN');

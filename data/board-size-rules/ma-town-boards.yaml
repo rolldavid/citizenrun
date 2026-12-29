@@ -10765,7 +10765,7 @@ sizes:
     seats: 1
     basis: charter_or_official_record
     source: 466
-    derived_from: 'Hardwick town: G''ville-W''Wright Sewer Commissioner (1 seats)'
+    derived_from: "Hardwick town: G'ville-W'Wright Sewer Commissioner (1 seats)"
     arrangement: at_large
     grade: B
   - state: MA
