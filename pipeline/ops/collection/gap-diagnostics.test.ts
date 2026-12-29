@@ -697,4 +697,48 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('| CivicPlus | 18 | 2 | body_no_members | body_no_members=18 |');
     expect(md).not.toMatch(/https?:|census:/u);
   });
+
+  it('renders two-night directory work orders, silent hosts on cached copies, and single-seat conflict first days', () => {
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addDirectoryLossWorkOrders([
+      {
+        directory: 'ar-ade-school-boards',
+        state: 'AR',
+        consecutive_nights: 2,
+        names: 1364,
+        unexpected_lost: 200,
+        top_losses: [{ reason: 'unit_unmatched', title: 'School Board Member', count: 200 }],
+      },
+    ]);
+    acc.addSilentDirectoryHosts([
+      {
+        directory: 'oh-ccao',
+        state: 'OH',
+        host: 'ccao.org',
+        last_read_on: '2026-12-12',
+        cached_rows: 970,
+        age_days: 17,
+        days_until_expiry: 4,
+        expiring_soon: true,
+      },
+    ]);
+    acc.addSingleSeatConflicts([
+      {
+        office_key: 'tx-sample-county-sheriff',
+        state: 'TX',
+        source_lists: ['tx-sheriffs', 'tx-county-clerks'],
+        first_days: ['2023-01-01', '2027-01-01'],
+        held_count: 2,
+      },
+    ]);
+
+    const report = acc.finish();
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Two-night directory loss work orders');
+    expect(md).toContain('ar-ade-school-boards');
+    expect(md).toContain('#### Silent directory hosts on cached copies');
+    expect(md).toContain('ccao.org');
+    expect(md).toContain('#### Held single-seat offices with conflicting lists');
+    expect(md).toContain('2023-01-01 vs 2027-01-01');
+  });
 });

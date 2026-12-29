@@ -147,6 +147,54 @@
   census_name: Valley of the Tetons Library District
   notes: Teton County Idaho master list drops District from library district name.
 
+- state: MN
+  county_geoid: '27119'
+  printed_name: Polk, East Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:149949
+  census_name: East Polk Soil & Conservation District
+  notes: Minnesota Campaign Finance Board inverted directional soil district heading.
+
+- state: MN
+  county_geoid: '27163'
+  printed_name: Washington Conservation District Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:150009
+  census_name: Washington County Soil and Water Conservation District
+  notes: Minnesota Campaign Finance Board duplicated conservation suffix heading.
+
+- state: NC
+  county_geoid: '37029'
+  printed_name: Albemarle - Camden Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:153429
+  census_name: Camden Soil and Water Conservation District
+  notes: North Carolina soil district directory multi-county Albemarle prefix.
+
+- state: NC
+  county_geoid: '37041'
+  printed_name: Albemarle - Chowan Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:153440
+  census_name: Chowan Soil and Water Conservation District
+  notes: North Carolina soil district directory multi-county Albemarle prefix.
+
+- state: NC
+  county_geoid: '37053'
+  printed_name: Albemarle - Currituck Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:206941
+  census_name: Currituck Soil and Water Conservation District
+  notes: North Carolina soil district directory multi-county Albemarle prefix.
+
+- state: NC
+  county_geoid: '37139'
+  printed_name: Albemarle - Pasquotank Soil and Water Conservation District
+  unit_kind: special_district
+  census_unit_key: census:192814
+  census_name: Pasquotank Soil and Water Conservation District
+  notes: North Carolina soil district directory multi-county Albemarle prefix.
+
 - state: MT
   county_geoid: '30047'
   printed_name: Ferndale Rural Fire District

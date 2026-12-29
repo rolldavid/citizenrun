@@ -9,6 +9,11 @@ import type { CmsFamily } from '../../crawlers/parsers/bodies/cms.ts';
 import type { ResultRoute } from './contest-feedback.ts';
 import type { Dispatch } from './dispatch.ts';
 import type { Plan } from './engine.ts';
+import type {
+  DirectoryLossWorkOrder,
+  SilentDirectoryHost,
+  SingleSeatConflictSummary,
+} from '../../bundle/directory-funnel.ts';
 
 export type GapClosureAction = 'run-or-fix-reader' | 'build-reader' | 'mixed';
 
@@ -215,6 +220,9 @@ export type GapDiagnostics = {
   readonly cmsFailures: CmsFailureSummary;
   readonly resultsBacklog: ResultsBacklogSummary;
   readonly crawlDiscovery: CrawlDiscoverySummary;
+  readonly directoryLossWorkOrders?: readonly DirectoryLossWorkOrder[];
+  readonly silentDirectoryHosts?: readonly SilentDirectoryHost[];
+  readonly singleSeatConflicts?: readonly SingleSeatConflictSummary[];
 };
 
 export type StateGapInput = {
@@ -647,6 +655,21 @@ export function createGapDiagnosticsAccumulator() {
   const crawlByCms = new Map<string, CmsPlatformAccumulator>();
   const crawlFailureReasons = new Map<string, { count: number; byState: Map<string, number> }>();
   const crawlByState = new Map<string, StateCrawlAccumulator>();
+  const directoryLossWorkOrders: DirectoryLossWorkOrder[] = [];
+  const silentDirectoryHosts: SilentDirectoryHost[] = [];
+  const singleSeatConflicts: SingleSeatConflictSummary[] = [];
+
+  function addDirectoryLossWorkOrders(items: readonly DirectoryLossWorkOrder[]): void {
+    directoryLossWorkOrders.push(...items);
+  }
+
+  function addSilentDirectoryHosts(items: readonly SilentDirectoryHost[]): void {
+    silentDirectoryHosts.push(...items);
+  }
+
+  function addSingleSeatConflicts(items: readonly SingleSeatConflictSummary[]): void {
+    singleSeatConflicts.push(...items);
+  }
 
   function bumpCms(platform: string): CmsPlatformAccumulator {
     const existing = crawlByCms.get(platform);
@@ -1348,6 +1371,9 @@ export function createGapDiagnosticsAccumulator() {
         failedCrawlReasons,
         topStates: topCrawlStates,
       },
+      ...(directoryLossWorkOrders.length > 0 ? { directoryLossWorkOrders } : {}),
+      ...(silentDirectoryHosts.length > 0 ? { silentDirectoryHosts } : {}),
+      ...(singleSeatConflicts.length > 0 ? { singleSeatConflicts } : {}),
     };
   }
 
@@ -1357,6 +1383,9 @@ export function createGapDiagnosticsAccumulator() {
     addCmsFailureDiagnostics,
     addResultRoutes,
     addBodyDiscovery,
+    addDirectoryLossWorkOrders,
+    addSilentDirectoryHosts,
+    addSingleSeatConflicts,
     finish,
   };
 }
@@ -1511,6 +1540,47 @@ export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
       ...cd.byCmsPlatform.map(
         (c) =>
           `| ${c.platform} | ${String(c.sites)} | ${String(c.bodies)} | ${String(c.noBodyPages)} | ${String(c.withMembers)} | ${String(c.withoutMembers)} | ${c.topUnitKind ?? '—'} | ${c.topState || '—'} |`,
+      ),
+    );
+  }
+  if (report.directoryLossWorkOrders && report.directoryLossWorkOrders.length > 0) {
+    lines.push(
+      '',
+      '#### Two-night directory loss work orders',
+      '',
+      '| State | List | Consecutive nights | Names | Unexpected lost | Leading losses |',
+      '|---|---|---:|---:|---:|---|',
+      ...report.directoryLossWorkOrders.map((wo) => {
+        const leading = wo.top_losses
+          .map((l) => `${l.reason}:${l.title}=${String(l.count)}`)
+          .join(', ');
+        return `| ${wo.state} | ${wo.directory} | ${String(wo.consecutive_nights)} | ${String(wo.names)} | ${String(wo.unexpected_lost)} | ${leading || '—'} |`;
+      }),
+    );
+  }
+  if (report.silentDirectoryHosts && report.silentDirectoryHosts.length > 0) {
+    lines.push(
+      '',
+      '#### Silent directory hosts on cached copies',
+      '',
+      '| State | List | Host | Last read on | Cached rows | Days until 21d expiry | Expiring soon |',
+      '|---|---|---|---|---:|---:|---|',
+      ...report.silentDirectoryHosts.map(
+        (sh) =>
+          `| ${sh.state} | ${sh.directory} | ${sh.host} | ${sh.last_read_on} | ${String(sh.cached_rows)} | ${String(sh.days_until_expiry)} | ${sh.expiring_soon ? 'yes' : 'no'} |`,
+      ),
+    );
+  }
+  if (report.singleSeatConflicts && report.singleSeatConflicts.length > 0) {
+    lines.push(
+      '',
+      '#### Held single-seat offices with conflicting lists',
+      '',
+      '| State | Office | Source lists | First days | Held names |',
+      '|---|---|---|---|---:|',
+      ...report.singleSeatConflicts.map(
+        (c) =>
+          `| ${c.state} | ${c.office_key} | ${c.source_lists.join(' vs ')} | ${c.first_days.map((d) => d ?? 'unknown').join(' vs ')} | ${String(c.held_count)} |`,
       ),
     );
   }

@@ -813,6 +813,33 @@ function alternateUnitNames(name: string): readonly string[] {
       if (trimmed.length > 5) out.push(trimmed);
     }
   }
+  const albemarleSwcd =
+    /^Albemarle\s*[-–—]\s+(.+\bSoil\s+(?:and|&)\s+Water\s+Conservation\s+District)$/iu.exec(
+      name.trim(),
+    );
+  if (albemarleSwcd?.[1] !== undefined) {
+    out.push(albemarleSwcd[1].trim());
+  }
+  const invertedSwcd =
+    /^([A-Za-z][A-Za-z.' -]+?),\s*(East|West|North|South)\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (invertedSwcd?.[1] !== undefined && invertedSwcd[2] !== undefined) {
+    out.push(
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil and Water Conservation District`,
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil & Conservation District`,
+    );
+  }
+  const doubledSwcd =
+    /^(.+?)\s+Conservation\s+District\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (doubledSwcd?.[1] !== undefined) {
+    out.push(
+      `${doubledSwcd[1].trim()} County Soil and Water Conservation District`,
+      `${doubledSwcd[1].trim()} Soil and Water Conservation District`,
+    );
+  }
   return out;
 }
 
@@ -2668,6 +2695,9 @@ function classifyRowOfficerTitle(
   if (stripped === 'justice' || stripped === 'justices') {
     if (/\btown\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'town_justice';
     if (/\bvillage\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'village_justice';
+  }
+  if (stripped === 'marshal' && /\bcity\s+marshal\b/u.test(fullCleaned)) {
+    return 'city_marshal';
   }
   const direct = canonicalRowOfficerFamily(stripped, officeTypeId);
   if (direct !== null) return direct;
@@ -4893,11 +4923,19 @@ export type DirectorySampleCount = {
   readonly count: number;
 };
 
+export type DirectoryReasonTitleLoss = {
+  readonly reason: DirectoryDropReason;
+  readonly title: string;
+  readonly count: number;
+};
+
 export type DirectoryMatchTelemetry = {
   readonly directory: string;
   readonly rows: number;
   readonly holders: number;
   readonly placed: number;
+  readonly held: number;
+  readonly waitingForFirstDay: number;
   readonly canonicalRowPlaced: number;
   readonly unmatchedHolders: number;
   /** Fraction of holder rows placed (`0..1`), rounded to 4 decimals; `null` when `holders === 0`. */
@@ -4907,6 +4945,8 @@ export type DirectoryMatchTelemetry = {
   /** Placed holdings that retained a party label. */
   readonly partyKept: number;
   readonly dropReasons: Readonly<Partial<Record<DirectoryDropReason, number>>>;
+  /** Full per-reason and per-title loss breakdown (including rows without a matched unit; zero PII). */
+  readonly lossesByReasonAndTitle: readonly DirectoryReasonTitleLoss[];
   /** Count of party-precinct holder rows whose precinct label still failed after all tiers. */
   readonly failedPrecinctLabels?: number;
   /** Top unmatched office titles (sanitized, capped, strictly zero PII). */
@@ -4939,11 +4979,17 @@ type MutableDirectoryStats = {
   rows: number;
   holders: number;
   placed: number;
+  held: number;
+  waitingForFirstDay: number;
   canonicalRowPlaced: number;
   partyPrinted: number;
   partyKept: number;
   failedPrecinctLabels: number;
   dropReasons: Partial<Record<DirectoryDropReason, number>>;
+  lossesByReasonAndTitle: Map<
+    string,
+    { readonly reason: DirectoryDropReason; readonly title: string; count: number }
+  >;
   unmatchedTitles: Map<string, number>;
   unmatchedUnits: Map<string, number>;
   unmatchedSeats: Map<string, number>;
@@ -4960,11 +5006,14 @@ export class DirectoryTelemetryCollector {
         rows: 0,
         holders: 0,
         placed: 0,
+        held: 0,
+        waitingForFirstDay: 0,
         canonicalRowPlaced: 0,
         partyPrinted: 0,
         partyKept: 0,
         failedPrecinctLabels: 0,
         dropReasons: {},
+        lossesByReasonAndTitle: new Map(),
         unmatchedTitles: new Map(),
         unmatchedUnits: new Map(),
         unmatchedSeats: new Map(),
@@ -4990,6 +5039,16 @@ export class DirectoryTelemetryCollector {
     if (canonicalRow) entry.canonicalRowPlaced += 1;
   }
 
+  noteHeld(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).held += by;
+  }
+
+  noteWaitingForFirstDay(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).waitingForFirstDay += by;
+  }
+
   notePartyKept(directory: string): void {
     this.#entry(directory).partyKept += 1;
   }
@@ -5005,6 +5064,16 @@ export class DirectoryTelemetryCollector {
   ): void {
     const entry = this.#entry(directory);
     entry.dropReasons[reason] = (entry.dropReasons[reason] ?? 0) + 1;
+    // Count EVERY dropped row by (reason, title) — including rows without a matched unit —
+    // using sanitized office title labels only (never person names or quotes).
+    const lossTitle = sanitizeTelemetrySample(row.office_title) ?? '(untitled)';
+    const lossKey = `${reason}|${lossTitle.toLowerCase()}`;
+    const existingLoss = entry.lossesByReasonAndTitle.get(lossKey);
+    if (existingLoss === undefined) {
+      entry.lossesByReasonAndTitle.set(lossKey, { reason, title: lossTitle, count: 1 });
+    } else {
+      existingLoss.count += 1;
+    }
     // Only sample structural labels (unit name, office title, seat) — never person names or quotes.
     if (reason === 'unit_unmatched') {
       const unitSample = sanitizeTelemetrySample(row.unit_name);
@@ -5031,11 +5100,21 @@ export class DirectoryTelemetryCollector {
         const unmatchedHolders = Math.max(0, stats.holders - stats.placed);
         const matchRate =
           stats.holders === 0 ? null : Math.round((stats.placed / stats.holders) * 10000) / 10000;
+        const lossesByReasonAndTitle: DirectoryReasonTitleLoss[] = [
+          ...stats.lossesByReasonAndTitle.values(),
+        ].sort(
+          (a, b) =>
+            b.count - a.count ||
+            (a.reason < b.reason ? -1 : a.reason > b.reason ? 1 : 0) ||
+            (a.title < b.title ? -1 : a.title > b.title ? 1 : 0),
+        );
         return {
           directory,
           rows: stats.rows,
           holders: stats.holders,
           placed: stats.placed,
+          held: stats.held,
+          waitingForFirstDay: stats.waitingForFirstDay,
           canonicalRowPlaced: stats.canonicalRowPlaced,
           unmatchedHolders,
           matchRate,
@@ -5045,6 +5124,7 @@ export class DirectoryTelemetryCollector {
             ? { failedPrecinctLabels: stats.failedPrecinctLabels }
             : {}),
           dropReasons: { ...stats.dropReasons },
+          lossesByReasonAndTitle,
           topUnmatchedTitles: topSamples(stats.unmatchedTitles),
           topUnmatchedUnits: topSamples(stats.unmatchedUnits),
           topUnmatchedSeats: topSamples(stats.unmatchedSeats),

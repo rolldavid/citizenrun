@@ -42,7 +42,21 @@ import {
   isHeldByIlMunicipalTurnover,
   readIlCountyBook,
 } from './il-county-books.ts';
-import { readCaRegistrarDirectory } from './ca-registrar-directories.ts';
+import {
+  SANTA_CRUZ_CATEGORIES,
+  canonicalizeSantaCruzUrl,
+  parseSantaCruzAllBoardLinks,
+  parseSantaCruzBoardPage,
+  parseSantaCruzCategoryLinks,
+  readCaRegistrarDirectory,
+} from './ca-registrar-directories.ts';
+export {
+  SANTA_CRUZ_CATEGORIES,
+  canonicalizeSantaCruzUrl,
+  parseSantaCruzAllBoardLinks,
+  parseSantaCruzBoardPage,
+  parseSantaCruzCategoryLinks,
+};
 import { readCaVoterFeedDirectory } from './ca-voter-feed.ts';
 import { readFlSoeDirectory } from './fl-soe-directories.ts';
 import { readMidAtlanticLocalDirectory } from './midatlantic-local-directories.ts';
@@ -61,6 +75,7 @@ import {
   readCustomPaNjCountyDirectory,
 } from './pa-nj-county-directories.ts';
 import {
+  cleanRows,
   directoryRow,
   holderName,
   officialUrl,
@@ -2585,6 +2600,353 @@ function resolveEditionDate(configured: string | null, extracted: string | null)
   return extIso > confIso ? extracted : configured;
 }
 
+/** All 28 organized townships of Hubbard County, Minnesota. */
+const HUBBARD_COUNTY_TOWNSHIPS: ReadonlySet<string> = new Set([
+  'AKELEY',
+  'ARAGO',
+  'BADOURA',
+  'CLAY',
+  'CLOVER',
+  'CROW WING LAKE',
+  'FARDEN',
+  'FERN',
+  'GUTHRIE',
+  'HART LAKE',
+  'HELGA',
+  'HENDRICKSON',
+  'HENRIETTA',
+  'HUBBARD',
+  'LAKE ALICE',
+  'LAKE EMMA',
+  'LAKE GEORGE',
+  'LAKE HATTIE',
+  'LAKEPORT',
+  'MANTRAP',
+  'NEVIS',
+  'ROCKWOOD',
+  'SCHOOLCRAFT',
+  'STEGO',
+  'STRAIGHT RIVER',
+  'THORPE',
+  'TODD',
+  'WHITE OAK',
+]);
+
+const HUBBARD_GRID_TITLE_RE = /\bTownship\s+(Clerk|Treasurer|Assessor|Supervisor|Deputy\s+\w+)\b/gu;
+
+const HUBBARD_ROLE_CAPS: Readonly<Record<string, number>> = {
+  Supervisor: 3,
+  Clerk: 1,
+  Treasurer: 1,
+};
+
+function titleCaseHubbardTownship(upperName: string): string {
+  return upperName.toLowerCase().replace(/\b([a-z])/gu, (_, c: string) => c.toUpperCase());
+}
+
+/**
+ * Parses the Hubbard County, Minnesota township officer grid PDF (`As of June 26, 2026`).
+ *
+ * Each township section prints up to 3 officer names on a line above a line of matching
+ * `Township Supervisor` / `Township Clerk` / `Township Treasurer` titles, with home addresses
+ * and phone numbers standing beneath. Enforces:
+ * - `HUBBARD COUNTY` page headers are never misread as Hubbard Township.
+ * - Lines ending in `CITY` (such as `AKELEY CITY`) immediately end the current township.
+ * - Any name or title marked `appointed` (or `Township Assessor` / `Deputy`) is excluded.
+ * - All home addresses and phone numbers under each name are never read or stored.
+ * - No township may exceed its elected seat count (`Supervisor <= 3`, `Clerk <= 1`, `Treasurer <= 1`).
+ */
+export function parseHubbardTownshipGrid(
+  options: ParseCountyDirectoryOptions,
+): CountyDirectoryParseResult {
+  const { entry, lines, sourceUrl, readOn, units, seatLimits } = options;
+  const rawText = lines.join('\n');
+  const editionDate = resolveEditionDate(entry.edition_date, extractEditionDateFromText(rawText));
+
+  const unitNames: readonly { readonly upper: string; readonly display: string }[] =
+    units !== undefined && units.length > 0
+      ? units
+          .filter((u) => u.kind === 'township')
+          .map((u) => {
+            const bare = words(u.name.replace(/\s+(?:township|town)$/iu, ''));
+            return { upper: bare.toUpperCase(), display: bare };
+          })
+          .sort((a, b) => b.upper.length - a.upper.length)
+      : [...HUBBARD_COUNTY_TOWNSHIPS]
+          .map((upper) => ({ upper, display: titleCaseHubbardTownship(upper) }))
+          .sort((a, b) => b.upper.length - a.upper.length);
+
+  type RawHubbardEntry = {
+    readonly township: string;
+    readonly officeTitle: 'Supervisor' | 'Clerk' | 'Treasurer';
+    readonly holder: NonNullable<ReturnType<typeof holderName>>;
+  };
+
+  const collected: RawHubbardEntry[] = [];
+  const unreadLines: string[] = [];
+  let currentTownship: { readonly upper: string; readonly display: string } | null = null;
+  let prev = '';
+  let prevWasTitle = false;
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/ \| /gu, ' ').replace(/\s+/gu, ' ').trim();
+    if (line === '') continue;
+
+    // Page header `HUBBARD COUNTY` (or any `* COUNTY` line) is NOT Hubbard Township.
+    if (/\bCOUNTY\b$/iu.test(line) || /^HUBBARD\s+COUNTY\b/iu.test(line)) {
+      continue;
+    }
+
+    // Check for an all-caps municipal/township heading at the start of the line.
+    const capsMatch = /^([A-Z]{3,}(?: [A-Z]{3,})*)(?= |$)/u.exec(line);
+    if (capsMatch?.[1] !== undefined && !/^(?:HUBBARD COUNTY|JFMA)\b/u.test(line)) {
+      const caps = capsMatch[1];
+      if (/\bCITY$/u.test(caps)) {
+        // `AKELEY CITY`, `NEVIS CITY`, etc. immediately end the active township section.
+        currentTownship = null;
+        prev = line;
+        prevWasTitle = false;
+        continue;
+      }
+      const exact = unitNames.filter((u) => u.upper === caps);
+      const matched =
+        exact.length > 0 ? exact : unitNames.filter((u) => u.upper.startsWith(`${caps} `));
+      if (matched.length === 1 && matched[0] !== undefined) {
+        currentTownship = matched[0];
+      } else if (/^(.+?)\s+TOWNSHIP$/iu.test(caps)) {
+        const bare = caps.replace(/\s+TOWNSHIP$/iu, '').trim();
+        const byBare = unitNames.find((u) => u.upper === bare);
+        currentTownship = byBare ?? { upper: bare, display: titleCaseHubbardTownship(bare) };
+      }
+    } else if (/^(?:City\s+of\s+|[A-Za-z][A-Za-z .'-]+\s+City$)/iu.test(line)) {
+      currentTownship = null;
+      prev = line;
+      prevWasTitle = false;
+      continue;
+    }
+
+    const titleMatches = [...line.matchAll(HUBBARD_GRID_TITLE_RE)];
+    const isTitleRow = titleMatches.length > 0;
+
+    if (isTitleRow && currentTownship !== null && !prevWasTitle) {
+      let nameLine = prev;
+      if (nameLine.startsWith(`${currentTownship.upper} `)) {
+        nameLine = nameLine.slice(currentTownship.upper.length + 1);
+      }
+
+      // Mark any `(appointed)` tag attached to a name BEFORE stripping parentheticals so an
+      // appointed assessor or deputy never slips through.
+      const markedLine = nameLine
+        .replace(/\([^)]*\bappointed\b[^)]*\)/giu, ' __APPOINTED__ ')
+        .replace(/\bappointed\b/giu, ' __APPOINTED__ ')
+        .replace(/\([^)]*\)/gu, ' ')
+        .replace(/\b(?:20\d\d-?|\d\d-\d\d)(?= |$)/gu, ' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
+
+      // Tokenize names while preserving Jr/Sr/II/III suffixes, initials, and __APPOINTED__ markers.
+      const rawTokens = markedLine.split(' ').filter(Boolean);
+      const appointedTokenIndices = new Set<number>();
+      const cleanTokens: string[] = [];
+      for (const tok of rawTokens) {
+        if (tok === '__APPOINTED__') {
+          if (cleanTokens.length > 0) appointedTokenIndices.add(cleanTokens.length - 1);
+          continue;
+        }
+        cleanTokens.push(tok);
+      }
+
+      const suffixMerged: { readonly token: string; readonly appointed: boolean }[] = [];
+      for (let i = cleanTokens.length - 1; i >= 0; i -= 1) {
+        const tok = cleanTokens[i] ?? '';
+        if (/^(?:Jr|Sr|II|III)\.?,?$/u.test(tok)) {
+          suffixMerged.unshift({ token: `~${tok}`, appointed: appointedTokenIndices.has(i) });
+          continue;
+        }
+        suffixMerged.unshift({ token: tok, appointed: appointedTokenIndices.has(i) });
+      }
+
+      const wordItems: { text: string; appointed: boolean }[] = [];
+      let pendingInitial = '';
+      let pendingInitialAppointed = false;
+      for (const item of suffixMerged) {
+        if (item.token.startsWith('~')) {
+          const last = wordItems[wordItems.length - 1];
+          if (last !== undefined) {
+            last.text = `${last.text} ${item.token.slice(1)}`;
+            if (item.appointed) last.appointed = true;
+          }
+          continue;
+        }
+        if (/^(?:[A-Z]\.?|[A-Z]{2})$/u.test(item.token) && wordItems.length > 0) {
+          pendingInitial = item.token;
+          pendingInitialAppointed = item.appointed;
+          continue;
+        }
+        wordItems.push({
+          text: pendingInitial !== '' ? `${pendingInitial} ${item.token}` : item.token,
+          appointed: item.appointed || pendingInitialAppointed,
+        });
+        pendingInitial = '';
+        pendingInitialAppointed = false;
+      }
+
+      // Check title row segments for inline `(appointed)` markers alongside each title.
+      const titleSlots = titleMatches.map((m, idx) => {
+        const start = m.index;
+        const end =
+          idx + 1 < titleMatches.length
+            ? (titleMatches[idx + 1]?.index ?? line.length)
+            : line.length;
+        const segment = line.slice(start, end);
+        return {
+          rawRole: m[1] ?? '',
+          appointedInTitle: /\bappointed\b/iu.test(segment),
+        };
+      });
+
+      const need = titleSlots.length * 2;
+      const good = wordItems.slice(-need);
+      const left = wordItems.slice(0, -need);
+      const wordOk = (text: string): boolean =>
+        /^(?:[A-Z]{1,2}\.? )?\p{Lu}[\p{L}'’.-]+(?: (?:Jr|Sr|II|III)\.?)?$/u.test(text);
+
+      const looksAligned =
+        good.length === need &&
+        good.every((item) => wordOk(item.text)) &&
+        !(
+          left.length > 0 &&
+          /^\p{Lu}[\p{L}'’-]+$/u.test(left[left.length - 1]?.text ?? '') &&
+          nameLine === prev &&
+          titleSlots.length < 3
+        );
+
+      if (looksAligned) {
+        for (let i = 0; i < titleSlots.length; i += 1) {
+          const slot = titleSlots[i];
+          const firstWord = good[2 * i];
+          const lastWord = good[2 * i + 1];
+          if (slot === undefined || firstWord === undefined || lastWord === undefined) continue;
+          if (slot.appointedInTitle || firstWord.appointed || lastWord.appointed) continue;
+
+          const officeTitle: 'Supervisor' | 'Clerk' | 'Treasurer' | null = /^Clerk/u.test(
+            slot.rawRole,
+          )
+            ? 'Clerk'
+            : /^Treas/u.test(slot.rawRole)
+              ? 'Treasurer'
+              : /^Superv/u.test(slot.rawRole)
+                ? 'Supervisor'
+                : null;
+          if (officeTitle === null) continue;
+
+          const rawFull = words(`${firstWord.text} ${lastWord.text}`);
+          const holder = holderName(rawFull);
+          if (holder === null || holder.first === null || holder.last === null) continue;
+
+          collected.push({
+            township: currentTownship.display,
+            officeTitle,
+            holder,
+          });
+        }
+      } else {
+        unreadLines.push(`${currentTownship.display}: unclear grid row`);
+      }
+    }
+
+    prev = line;
+    prevWasTitle = isTitleRow;
+  }
+
+  // Deduplicate per (township, officeTitle, person) and enforce per-township seat limits.
+  const byTownshipRole = new Map<string, RawHubbardEntry[]>();
+  const seenPerson = new Set<string>();
+  for (const item of collected) {
+    const personKey = `${item.township.toLowerCase()}|${item.officeTitle}|${item.holder.full.toLowerCase()}`;
+    if (seenPerson.has(personKey)) continue;
+    seenPerson.add(personKey);
+    const groupKey = `${item.township}|${item.officeTitle}`;
+    const list = byTownshipRole.get(groupKey) ?? [];
+    list.push(item);
+    byTownshipRole.set(groupKey, list);
+  }
+
+  const rows: DirectoryRow[] = [];
+  const overSeatBodies: OverSeatBodyDiagnostic[] = [];
+
+  for (const [groupKey, items] of byTownshipRole) {
+    const [township, officeTitle] = groupKey.split('|') as [
+      string,
+      'Supervisor' | 'Clerk' | 'Treasurer',
+    ];
+    const bodyKey = `township|${normalizePlaceKey(township)}|${officeTitle.toLowerCase()}`;
+    const cap = seatLimits?.get(bodyKey) ?? HUBBARD_ROLE_CAPS[officeTitle] ?? 1;
+    if (items.length > cap) {
+      overSeatBodies.push({
+        bodyKey,
+        unitName: township,
+        officeTitle,
+        parsedCount: items.length,
+        seatLimit: cap,
+      });
+      unreadLines.push(
+        `Hubbard ${township} ${officeTitle}: held over-seat township (${String(items.length)} > ${String(cap)})`,
+      );
+      continue;
+    }
+
+    const bodyName =
+      officeTitle === 'Supervisor'
+        ? 'Town Board of Supervisors'
+        : officeTitle === 'Clerk'
+          ? 'Office of the Town Clerk'
+          : 'Office of the Town Treasurer';
+
+    for (const item of items) {
+      rows.push(
+        directoryRow({
+          directory: entry.directory,
+          unit: {
+            state: 'MN',
+            name: item.township,
+            kind: 'township',
+            county: entry.county,
+          },
+          officeTitle: item.officeTitle,
+          bodyName,
+          holder: item.holder,
+          selection: 'elected',
+          sourceUrl,
+          quote: words(`${item.township} Township | ${item.officeTitle} | ${item.holder.full}`),
+          readOn,
+          asOf: editionDate,
+        }),
+      );
+    }
+  }
+
+  const cleaned = cleanRows(rows);
+  return {
+    rows: cleaned.rows,
+    unreadLines,
+    diagnostics: {
+      editionDate,
+      refusedPreElectionEdition: false,
+      heldFutureEdition: false,
+      turnoverHoldActive: false,
+      heldTurnoverRows: 0,
+      expiredTermRows: 0,
+      refusedPlaceNames: [],
+      rejectedFirms: [],
+      missingPlacesInText: [],
+      overSeatBodies,
+      countyBoard: null,
+      guardFailed: false,
+    },
+  };
+}
+
 /**
  * Parses lines extracted from a county local directory according to its table profile (`entry`),
  * applying all shared guards (pre-election edition refusal, April 20 turnover hold, `MM/YYYY` & CA
@@ -2598,6 +2960,13 @@ export function parseCountyLocalDirectory(
     options;
   const rawText = lines.join('\n');
   const editionDate = resolveEditionDate(entry.edition_date, extractEditionDateFromText(rawText));
+
+  if (
+    entry.directory === 'mn-hubbard-local-directory' &&
+    /\bTownship\s+(?:Clerk|Treasurer|Assessor|Supervisor|Deputy\s+\w+)\b/u.test(rawText)
+  ) {
+    return parseHubbardTownshipGrid(options);
+  }
 
   const diagnosticsMut = {
     refusedPlaceNames: [] as string[],

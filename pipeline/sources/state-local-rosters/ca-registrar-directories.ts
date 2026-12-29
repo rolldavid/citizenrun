@@ -869,35 +869,141 @@ export const SANTA_CRUZ_CATEGORIES: readonly {
   },
 ];
 
-/** Extracts all unique board page URLs from a Santa Cruz category HTML page. */
+const SANTA_CRUZ_CANONICAL_ORIGIN = 'https://votescount.santacruzcountyca.gov';
+const SANTA_CRUZ_ROSTER_PREFIX = '/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/';
+
+const SANTA_CRUZ_CATEGORY_KIND_BY_SLUG: Readonly<Record<string, DirectoryUnitKind>> = {
+  city: 'city',
+  cities: 'city',
+  communitycollege: 'school_district',
+  boardsofeducation: 'school_district',
+  schooldistricts: 'school_district',
+  firedistricts: 'special_district',
+  waterdistricts: 'special_district',
+  recreationdistricts: 'special_district',
+  otherdistricts: 'special_district',
+};
+
+const SANTA_CRUZ_CATEGORY_INDEX_SLUGS: ReadonlySet<string> = new Set(
+  SANTA_CRUZ_CATEGORIES.map((c) => `${c.slug.toLowerCase()}.aspx`),
+);
+
+/**
+ * Normalizes any Santa Cruz County public officials roster URL to one canonical spelling:
+ * - Forces `https://votescount.santacruzcountyca.gov` for Santa Cruz elections hosts.
+ * - Normalizes the `/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/` prefix casing.
+ * - Collapses duplicate slashes, strips trailing slash, query string, and hash fragment.
+ * - Preserves canonical percent-encoding so duplicate links with different spellings collapse to one URL.
+ */
+export function canonicalizeSantaCruzUrl(rawHref: string, baseUrl: string): string | null {
+  const trimmed = rawHref.trim();
+  if (trimmed === '' || /^(?:mailto:|tel:|javascript:|#)/iu.test(trimmed)) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed, baseUrl);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host !== 'votescount.santacruzcountyca.gov' &&
+    host !== 'www.votescount.santacruzcountyca.gov' &&
+    host !== 'votescount.us' &&
+    host !== 'www.votescount.us'
+  ) {
+    return null;
+  }
+  let pathname = parsed.pathname.replace(/\/{2,}/gu, '/').replace(/\/+$/u, '');
+  try {
+    pathname = decodeURIComponent(pathname)
+      .split('/')
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+  } catch {
+    // Keep original pathname if percent-encoding is malformed.
+  }
+  const prefixIdx = pathname
+    .toLowerCase()
+    .indexOf('/home/publicofficialsroster/electedofficialsofsantacruzcounty/');
+  if (prefixIdx >= 0) {
+    const tail = pathname.slice(
+      prefixIdx + '/home/publicofficialsroster/electedofficialsofsantacruzcounty/'.length,
+    );
+    pathname = `${SANTA_CRUZ_ROSTER_PREFIX}${tail}`;
+  }
+  return `${SANTA_CRUZ_CANONICAL_ORIGIN}${pathname}`;
+}
+
+function inferSantaCruzBoardKind(
+  canonicalUrl: string,
+  fallback: DirectoryUnitKind,
+): DirectoryUnitKind {
+  const match = /\/ElectedOfficialsofSantaCruzCounty\/([^/]+)\//iu.exec(canonicalUrl);
+  const folder = match?.[1]?.toLowerCase() ?? '';
+  return SANTA_CRUZ_CATEGORY_KIND_BY_SLUG[folder] ?? fallback;
+}
+
+/** Extracts all unique canonical board page URLs from a Santa Cruz category HTML page. */
 export function parseSantaCruzCategoryLinks(
   html: string,
   baseUrl: string,
   categorySlug: string,
 ): readonly string[] {
   const $ = load(html);
-  const pattern = new RegExp(
-    `/ElectedOfficialsofSantaCruzCounty/${categorySlug}/[^/]+\\.aspx$`,
-    'iu',
-  );
+  const escapedSlug = categorySlug.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const pattern = new RegExp(`/ElectedOfficialsofSantaCruzCounty/${escapedSlug}/.+\\.aspx$`, 'iu');
   const seen = new Set<string>();
   const urls: string[] = [];
 
   $('a[href]').each((_, a) => {
     const href = $(a).attr('href') ?? '';
-    if (!pattern.test(href)) return;
-    try {
-      const full = new URL(href, baseUrl).toString();
-      const key = full.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        urls.push(full);
-      }
-    } catch {
-      // ignore malformed href
+    const canonical = canonicalizeSantaCruzUrl(href, baseUrl);
+    if (canonical === null || !pattern.test(canonical)) return;
+    const key = canonical.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      urls.push(canonical);
     }
   });
   return urls;
+}
+
+/**
+ * Extracts EVERY unique board page URL under `/ElectedOfficialsofSantaCruzCounty/` from
+ * any Santa Cruz landing or category page, normalizing each URL to one canonical spelling
+ * and excluding top-level category index pages themselves.
+ */
+export function parseSantaCruzAllBoardLinks(
+  html: string,
+  baseUrl: string,
+  fallbackKind: DirectoryUnitKind = 'special_district',
+): readonly { readonly url: string; readonly kind: DirectoryUnitKind }[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const results: { readonly url: string; readonly kind: DirectoryUnitKind }[] = [];
+
+  $('a[href]').each((_, a) => {
+    const href = $(a).attr('href') ?? '';
+    const canonical = canonicalizeSantaCruzUrl(href, baseUrl);
+    if (canonical === null) return;
+    const match = /\/ElectedOfficialsofSantaCruzCounty\/(.+\.aspx)$/iu.exec(canonical);
+    if (match?.[1] === undefined) return;
+    const relPath = match[1];
+    // Exclude the top-level category index pages (single segment like `city.aspx` or `FireDistricts.aspx`).
+    if (!relPath.includes('/') && SANTA_CRUZ_CATEGORY_INDEX_SLUGS.has(relPath.toLowerCase())) {
+      return;
+    }
+    if (!relPath.includes('/')) return;
+    const key = canonical.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    results.push({
+      url: canonical,
+      kind: inferSantaCruzBoardKind(canonical, fallbackKind),
+    });
+  });
+
+  return results;
 }
 
 function normalizeSantaCruzSeat(rawSeat: string, headerLabel: string): string | null {
@@ -1374,32 +1480,85 @@ async function readSantaCruzDirectory(
 ): Promise<DirectoryRead> {
   const readOn = ctx.now.toISOString().slice(0, 10);
   const rows: DirectoryRow[] = [];
+  const failedUrls: string[] = [];
   let documents = 0;
 
-  for (const category of SANTA_CRUZ_CATEGORIES) {
-    const catFetched = await streamTransient(ctx, category.url, 'CA', entry.max_bytes ?? 5_000_000);
-    if (catFetched.kind !== 'ok') return readFailure(entry.directory, catFetched);
-    documents += 1;
-    const catHtml = catFetched.bytes.toString('utf8');
-    const boardUrls = parseSantaCruzCategoryLinks(catHtml, catFetched.finalUrl, category.slug);
+  // Canonical deduplicated map of every board page discovered across the landing page and all 8 category pages.
+  const discoveredBoards = new Map<
+    string,
+    { readonly url: string; readonly kind: DirectoryUnitKind }
+  >();
+  const registerBoard = (url: string, kind: DirectoryUnitKind): void => {
+    const key = url.toLowerCase();
+    if (!discoveredBoards.has(key)) {
+      discoveredBoards.set(key, { url, kind });
+    }
+  };
 
-    for (const boardUrl of boardUrls) {
-      const boardFetched = await streamTransient(ctx, boardUrl, 'CA', entry.max_bytes ?? 5_000_000);
-      if (boardFetched.kind !== 'ok') return readFailure(entry.directory, boardFetched);
-      documents += 1;
-      const boardHtml = boardFetched.bytes.toString('utf8');
-      rows.push(
-        ...parseSantaCruzBoardPage(boardHtml, {
-          directory: entry.directory,
-          kind: category.kind,
-          readOn,
-          sourceUrl: boardFetched.finalUrl,
-        }),
-      );
+  // Check the landing page first in case any board or cross-category links are published there.
+  const landingFetched = await streamTransient(
+    ctx,
+    entry.landing_url,
+    'CA',
+    entry.max_bytes ?? 5_000_000,
+  );
+  if (landingFetched.kind === 'ok') {
+    documents += 1;
+    const landingHtml = landingFetched.bytes.toString('utf8');
+    for (const board of parseSantaCruzAllBoardLinks(landingHtml, landingFetched.finalUrl)) {
+      registerBoard(board.url, board.kind);
     }
   }
 
-  return finalizeDirectoryRead(entry.directory, entry.landing_url, rows, documents);
+  for (const category of SANTA_CRUZ_CATEGORIES) {
+    const catFetched = await streamTransient(ctx, category.url, 'CA', entry.max_bytes ?? 5_000_000);
+    if (catFetched.kind !== 'ok') {
+      if (catFetched.kind === 'refused') return readFailure(entry.directory, catFetched);
+      failedUrls.push(category.url);
+      continue;
+    }
+    documents += 1;
+    const catHtml = catFetched.bytes.toString('utf8');
+    for (const url of parseSantaCruzCategoryLinks(catHtml, catFetched.finalUrl, category.slug)) {
+      registerBoard(url, category.kind);
+    }
+    for (const board of parseSantaCruzAllBoardLinks(catHtml, catFetched.finalUrl, category.kind)) {
+      registerBoard(board.url, board.kind);
+    }
+  }
+
+  const orderedBoards = [...discoveredBoards.values()].sort((a, b) =>
+    a.url < b.url ? -1 : a.url > b.url ? 1 : 0,
+  );
+  for (const board of orderedBoards) {
+    const boardFetched = await streamTransient(ctx, board.url, 'CA', entry.max_bytes ?? 5_000_000);
+    if (boardFetched.kind !== 'ok') {
+      if (boardFetched.kind === 'refused') return readFailure(entry.directory, boardFetched);
+      failedUrls.push(board.url);
+      continue;
+    }
+    documents += 1;
+    const boardHtml = boardFetched.bytes.toString('utf8');
+    const canonicalSourceUrl =
+      canonicalizeSantaCruzUrl(boardFetched.finalUrl, board.url) ?? board.url;
+    rows.push(
+      ...parseSantaCruzBoardPage(boardHtml, {
+        directory: entry.directory,
+        kind: board.kind,
+        readOn,
+        sourceUrl: canonicalSourceUrl,
+      }),
+    );
+  }
+
+  const finalized = finalizeDirectoryRead(entry.directory, entry.landing_url, rows, documents);
+  if (finalized.kind === 'ok' && failedUrls.length > 0) {
+    return {
+      ...finalized,
+      failed: [...finalized.failed, ...failedUrls],
+    };
+  }
+  return finalized;
 }
 
 async function readSonomaSpecialDistrictDirectory(

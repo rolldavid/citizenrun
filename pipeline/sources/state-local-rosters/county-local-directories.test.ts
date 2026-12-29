@@ -4042,4 +4042,69 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ),
     ).toBe(true);
   });
+
+  it('parses Hubbard County MN township officer grids, excludes HUBBARD COUNTY headers, AKELEY CITY lines, appointed assessors, home addresses/phones, and enforces seat caps', () => {
+    const hubbard = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-hubbard-local-directory',
+    );
+    if (!hubbard) throw new Error('missing Hubbard MN entry');
+
+    const lines = [
+      'HUBBARD COUNTY',
+      'As of June 26, 2026',
+      'AKELEY Alice Brooks Brian Carter Carla Diaz',
+      'Township Supervisor A - Chair Township Supervisor B Township Supervisor C',
+      '123 Main St, Akeley MN 56433  218-555-0101',
+      'David Ellis Elena Foster Frank Grant (appointed)',
+      'Township Clerk Township Treasurer Township Assessor',
+      '123 Main St, Akeley MN 56433  218-555-0102',
+      'AKELEY CITY',
+      'Mayor Person Council MemberOne',
+      'Township Supervisor Township Clerk',
+      'HUBBARD Grace Hayes Henry Irwin',
+      'Township Clerk Township Treasurer',
+      '123 Main St, Park Rapids MN 56470  218-555-0103',
+    ];
+
+    const parsed = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines,
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Akeley', 'Supervisor', 'Alice Brooks'],
+      ['Akeley', 'Supervisor', 'Brian Carter'],
+      ['Akeley', 'Supervisor', 'Carla Diaz'],
+      ['Akeley', 'Clerk', 'David Ellis'],
+      ['Akeley', 'Treasurer', 'Elena Foster'],
+      ['Hubbard', 'Clerk', 'Grace Hayes'],
+      ['Hubbard', 'Treasurer', 'Henry Irwin'],
+    ]);
+
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Frank Grant');
+    expect(serialized).not.toContain('Mayor Person');
+    expect(serialized).not.toContain('123 Main St');
+    expect(serialized).not.toContain('555-0101');
+
+    // Enforce township seat cap: 4 Supervisors on one township must be held (> 3 seats).
+    const overSeatLines = [
+      'ARAGO Alice Brooks Brian Carter Carla Diaz',
+      'Township Supervisor A Township Supervisor B Township Supervisor C',
+      'ARAGO David Ellis',
+      'Township Supervisor D',
+    ];
+    const overSeat = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines: overSeatLines,
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+    expect(overSeat.rows).toHaveLength(0);
+    expect(overSeat.diagnostics.overSeatBodies).toHaveLength(1);
+    expect(overSeat.diagnostics.overSeatBodies[0]?.seatLimit).toBe(3);
+  });
 });
