@@ -243,10 +243,15 @@ describe('ny-greene-results', () => {
     const parseCtx: ParseContext = {
       state: 'NY',
       jurisdictions: [
-        { key: 'census:170834', kind: 'township', name: 'Catskill town', countyFips: '36039' },
-        { key: 'census:131358', kind: 'township', name: 'Athens town', countyFips: '36039' },
-        { key: 'census:170841', kind: 'city', name: 'Athens village', countyFips: '36039' },
-        { key: 'census:170831', kind: 'county', name: 'Greene County', countyFips: '36039' },
+        {
+          key: 'census:170834',
+          kind: 'township',
+          name: 'Catskill town',
+          parentKey: 'census:170831',
+        },
+        { key: 'census:131358', kind: 'township', name: 'Athens town', parentKey: 'census:170831' },
+        { key: 'census:170841', kind: 'city', name: 'Athens village', parentKey: 'census:170831' },
+        { key: 'census:170831', kind: 'county', name: 'Greene County', parentKey: null },
       ],
       offices: [
         {
@@ -255,6 +260,7 @@ describe('ny-greene-results', () => {
           officeTypeId: 'township-officer',
           title: 'Catskill town Clerk',
           districtKey: 'tiger:cousub:3603913002',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -263,6 +269,7 @@ describe('ny-greene-results', () => {
           officeTypeId: 'township-board',
           title: 'Catskill town Supervisor',
           districtKey: 'tiger:cousub:3603913002',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -271,6 +278,7 @@ describe('ny-greene-results', () => {
           officeTypeId: 'township-officer',
           title: 'Catskill town Superintendent of Highways',
           districtKey: 'tiger:cousub:3603913002',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -279,6 +287,7 @@ describe('ny-greene-results', () => {
           officeTypeId: 'mayor',
           title: 'Athens village Mayor',
           districtKey: 'tiger:place:3602902',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -287,6 +296,7 @@ describe('ny-greene-results', () => {
           officeTypeId: 'city-council',
           title: 'Athens village Trustee',
           districtKey: 'tiger:place:3602902',
+          seats: 1,
           placeholder: false,
         },
       ],
@@ -305,7 +315,7 @@ describe('ny-greene-results', () => {
       candidate_name: 'Alice Mercer',
       party_text: null,
       incumbent: null,
-      status: 'elected',
+      status: 'on_ballot',
       filed_date: null,
       source_url: 'https://greenecountyny.gov/wp-content/uploads/2025/12/Official-GE25.pdf',
       raw_row: {},

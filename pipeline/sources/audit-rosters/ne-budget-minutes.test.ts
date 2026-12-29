@@ -67,7 +67,13 @@ function makeStreamingFetcher(
       const bytes =
         typeof ans.body === 'string' ? Buffer.from(ans.body, 'utf8') : Buffer.from(ans.body);
       const status = ans.status ?? 200;
-      const outcome = await consume(Readable.from([bytes]));
+      const contentType = ans.contentType ?? 'application/pdf';
+      const outcome = await consume(Readable.from([bytes]), {
+        status,
+        contentType,
+        finalUrl: ans.finalUrl ?? req.url,
+        headers: new Headers({ 'content-type': contentType }),
+      });
       return {
         kind: 'streamed',
         finalUrl: ans.finalUrl ?? req.url,

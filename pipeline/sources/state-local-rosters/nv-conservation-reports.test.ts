@@ -235,9 +235,12 @@ describe('Nevada conservation district annual reports reader', () => {
       ]);
     };
 
+    const readPdfMutable = async (bytes: Uint8Array): Promise<PdfItem[][]> =>
+      (await readPdf(bytes)).map((page) => [...page]);
+
     // On 2026-12-28 both sitting members are active.
     const dec = await readNvConservationReports(mockStreamContext('2026-12-28', responses), {
-      readPdf,
+      readPdf: readPdfMutable,
     });
     expect(dec.kind).toBe('ok');
     if (dec.kind === 'ok') {
@@ -250,7 +253,7 @@ describe('Nevada conservation district annual reports reader', () => {
 
     // On 2027-01-04 the seat ending 2026-12-31 is dropped and never extended.
     const jan = await readNvConservationReports(mockStreamContext('2027-01-04', responses), {
-      readPdf,
+      readPdf: readPdfMutable,
     });
     expect(jan.kind).toBe('ok');
     if (jan.kind === 'ok') {

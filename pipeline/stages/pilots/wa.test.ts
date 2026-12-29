@@ -1029,19 +1029,28 @@ describe('WA statute powers and trial courts', () => {
     expect(block?.classifier.extra_unit_keys).toEqual(['census:136324', 'census:136325']);
     expect(block?.classifier.name_patterns.some((p) => /lexington/i.test(p))).toBe(false);
 
+    const sampleJurisdiction = units.jurisdictions.find((j) => j.kind === 'special_district');
+    const sampleDistrict = units.districts.find((d) => d.level === 'special');
+    const sampleListing = units.listing.find((l) => l.tab === 'Special District');
+    if (
+      sampleJurisdiction === undefined ||
+      sampleDistrict === undefined ||
+      sampleListing === undefined
+    ) {
+      throw new Error('expected captured special district fixture rows');
+    }
+
     const mkSpecial = (id: string, name: string, functionName: string) => ({
       jurisdiction: {
+        ...sampleJurisdiction,
         source_key: `census:${id}`,
-        state: 'WA',
-        kind: 'special_district' as const,
         name,
         parent_key: 'census:wa-state',
         geoid: null,
         fips: null,
+        census_id: id,
         population: null,
         website: null,
-        source_name: 'test',
-        source_url: 'https://example.test/wa',
         attributes: {
           census_id: id,
           unit_type_code: '4',
@@ -1053,21 +1062,15 @@ describe('WA statute powers and trial courts', () => {
         },
       },
       district: {
+        ...sampleDistrict,
         source_key: `county_approx:census:${id}`,
-        state: 'WA',
-        level: 'special_district' as const,
-        kind: 'special_district',
+        jurisdiction_key: `census:${id}`,
         name,
-        geoid: null,
-        code: null,
-        source_name: 'test',
-        source_url: 'https://example.test/wa',
       },
       listing: {
-        jurisdiction_key: `census:${id}`,
-        source_name: 'test',
-        source_url: 'https://example.test/wa',
-        raw_record: {},
+        ...sampleListing,
+        pid6: id,
+        unit_name: name,
       },
     });
 

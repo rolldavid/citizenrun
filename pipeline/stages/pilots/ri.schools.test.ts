@@ -267,7 +267,10 @@ describe('RI school and education boards', () => {
     expect(atLarge).toBeDefined();
     expect(atLarge?.body_size).toBe(5);
     expect(atLarge?.term_years).toBe(4);
-    expect(electionRows(atLarge?.slug ?? '')).toEqual([]);
+    expect(electionRows(atLarge?.slug ?? '')).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
   });
 
   it('Chariho Regional elects twelve members across its three towns while Central Falls stays placeholder', () => {

@@ -41,7 +41,14 @@ function makePortalStreamFetcher(
       const ans = handler(req);
       const bytes =
         typeof ans.body === 'string' ? Buffer.from(ans.body, 'utf8') : Buffer.from(ans.body);
-      const outcome = await consume(Readable.from([bytes]));
+      const status = ans.status ?? 200;
+      const contentType = ans.contentType ?? 'application/json';
+      const outcome = await consume(Readable.from([bytes]), {
+        status,
+        contentType,
+        finalUrl: req.url,
+        headers: new Headers({ 'content-type': contentType }),
+      });
       return {
         kind: 'streamed',
         finalUrl: req.url,

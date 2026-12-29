@@ -29,7 +29,7 @@ export const READERS: readonly DirectoryReader[] = [
   [RI_SOS_MUNICIPAL_OFFICIALS.key, readRiSosMunicipalOfficials],
   [RI_PAWTUCKET_COUNCIL.key, readRiPawtucketCouncil],
   [RI_EASTPROV_COUNCIL.key, readRiEastProvidenceCouncil],
-  [RI_FOSTER_CANVASSERS.key, readRiFosterCanvassers],
+  [RI_FOSTER_CANVASSERS.key, (ctx) => readRiFosterCanvassers(ctx)],
   [RI_EV_PARTY_COMMITTEES.key, (ctx) => readRiEvPartyCommittees(ctx)],
 ];
 

@@ -166,6 +166,8 @@ describe('Illinois judicial retention and judicial contests', () => {
       staggerGroup: null,
       population: 30_000,
       derivedCycle: null,
+      countyGeoid: null,
+      payAnnualCents: null,
     };
 
     // Danville city clerk (census:102859): mayor is 2027 in IL_MUNI_FIRST_YEAR -> clerk inherits 2027.

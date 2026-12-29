@@ -1529,7 +1529,9 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
           ),
         ).size > 1);
     // Members, one reading per person.
-    const unitNamePool = [body.name, ...unitOffices.map((o) => o.title)];
+    const unitNamePool = [body.name, ...unitOffices.map((o) => o.title)].filter(
+      (s): s is string => s !== undefined,
+    );
     const chosen = new Map<string, { member: BodyMember; stored: StoredBodyPage }>();
     for (const { read, stored } of reads) {
       if (skipSchool && read.family === 'school_board') continue;
