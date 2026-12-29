@@ -22,7 +22,7 @@ ALTER TABLE "reports" DROP CONSTRAINT "reports_target_type_check", ADD CONSTRAIN
 ALTER TABLE "legal_holds" DROP CONSTRAINT "legal_holds_target_type_check", ADD CONSTRAINT "legal_holds_target_type_check" CHECK ("target_type" in (
     'post', 'post_media', 'comment', 'message', 'user', 'room_message', 'room'));--> statement-breakpoint
 
--- Sending waits for its own switch; joining and files do not.
+-- Sending waits for its own switch, and so do files and videos; joining does not.
 insert into app_flags (key, enabled) values
-  ('room_joins_open', true), ('room_sends_open', false), ('room_files_open', true)
+  ('room_joins_open', true), ('room_sends_open', false), ('room_files_open', false)
   on conflict (key) do nothing;

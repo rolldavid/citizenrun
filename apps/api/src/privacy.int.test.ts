@@ -573,6 +573,7 @@ async function groupMember(
   testApp: TestApp,
 ): Promise<{ roomId: string; userId: string; auth: TestAuth }> {
   await turn(testApp, 'room_sends_open', true);
+  await turn(testApp, 'room_files_open', true);
   const { userId, auth } = await unmarkedUserWithId(testApp);
   const room = await insertRoom(testApp.deps.db, {
     kind: 'group',

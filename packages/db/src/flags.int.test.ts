@@ -168,11 +168,12 @@ describe('createFlagReader', () => {
       'lobbying_on',
       'shares_open',
       'room_sends_open',
+      'room_files_open',
     ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));
     }
-    expect(KILL_SWITCH_KEYS.filter((key) => !offAtLaunch.includes(key))).toHaveLength(10);
+    expect(KILL_SWITCH_KEYS.filter((key) => !offAtLaunch.includes(key))).toHaveLength(9);
     expect(await flags.outsideMediaSeen()).toBe(false);
   });
 

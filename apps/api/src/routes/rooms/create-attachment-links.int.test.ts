@@ -68,6 +68,7 @@ beforeEach(async () => {
   // The store looks at its own clock when it takes a link.
   testApp.deps.clock.set(new Date());
   await turn(testApp, 'room_sends_open', true);
+  await turn(testApp, 'room_files_open', true);
   testApp.deps.clock.set(new Date());
   const ageMs = 60 * DAY_MS;
   ann = await personOf(testApp, { ageMs });
@@ -177,8 +178,14 @@ describe('uploading for a chat', () => {
     );
     await turn(testApp, 'room_files_open', false);
     expect(errorOf(await ticket(a, body))).toEqual([403, 'uploads_paused']);
+    const video = { purpose: 'chat', kind: 'video', contentType: 'video/mp4', size: 10 };
+    expect(errorOf(await ticket(a, video))).toEqual([403, 'uploads_paused']);
     const picture = { purpose: 'chat', kind: 'photo', contentType: 'image/png', size: 10 };
     expect((await ticket(a, picture)).status).toBe(201);
+    // The switch is of the chats alone.
+    expect((await ticket(a, { ...video, purpose: 'post' })).status).toBe(201);
+    await turn(testApp, 'room_files_open', true);
+    expect((await ticket(a, video)).status).toBe(201);
   });
 
   it('takes 50 files a day, and 10 from a new account', async () => {
@@ -293,7 +300,7 @@ describe('a file in a room', () => {
     expect(errorOf(await trySend(testApp, a, roomId, both))[1]).toBe('invalid_request');
   });
 
-  it('comes from no new account in a discussion, and from nobody while files are closed', async () => {
+  it('comes from no new account in a discussion, and and neither a file nor a video from anybody while the switch is closed', async () => {
     const [a] = people();
     const fresh = await personOf(testApp, { ageMs: 0 });
     const { roomId } = await discussionOf(testApp, [a, fresh]);
@@ -305,19 +312,22 @@ describe('a file in a room', () => {
       return RoomViewSchema.parse(access.access === 'member' ? access.room : null);
     };
     expect((await room()).send).toMatchObject({ attachments: ['photo', 'video', 'file'] });
-    const [file, picture] = [
+    const [file, video, picture] = [
       await upload(a),
+      await upload(a, { kind: 'video', contentType: 'video/mp4' }),
       await upload(a, { kind: 'photo', contentType: 'image/png' }),
     ];
     await turn(testApp, 'room_files_open', false);
-    expect((await room()).send).toMatchObject({ attachments: ['photo', 'video'] });
-    expect(errorOf(await trySend(testApp, a, roomId, { uploadId: file }))).toEqual([
-      422,
-      'attachment_not_allowed',
-    ]);
-    // What was refused is not used up.
-    const [row] = await db().select().from(uploads).where(eq(uploads.id, file));
-    expect(row?.consumedAt).toBeNull();
+    expect((await room()).send).toMatchObject({ attachments: ['photo'] });
+    for (const uploadId of [file, video]) {
+      expect(errorOf(await trySend(testApp, a, roomId, { uploadId }))).toEqual([
+        422,
+        'attachment_not_allowed',
+      ]);
+      // What was refused is not used up.
+      const [row] = await db().select().from(uploads).where(eq(uploads.id, uploadId));
+      expect(row?.consumedAt).toBeNull();
+    }
     expect((await trySend(testApp, a, roomId, { uploadId: picture })).status).toBe(201);
   });
 });
