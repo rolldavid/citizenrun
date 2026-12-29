@@ -439,7 +439,13 @@ describe('IconButton', () => {
   });
 
   it('focus draws the ring round the drawing', () => {
-    for (const state of ['plainFocus', 'framedFocus', 'primaryFocus', 'tintFocus', 'glassFocus'] as const) {
+    for (const state of [
+      'plainFocus',
+      'framedFocus',
+      'primaryFocus',
+      'tintFocus',
+      'glassFocus',
+    ] as const) {
       const { target } = drawState(state);
       expect(target.style.outlineStyle, state).toBe('solid');
       expect(target.style.outlineWidth, state).toBe('3px');
