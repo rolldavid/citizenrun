@@ -190,7 +190,7 @@ describe('SignInScreenView', () => {
 
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
-    expect(title()).toBe('Sign up or log in');
+    expect(title()).toBe('Sign up or sign in');
     expect(within(root).getByText('New here or coming back, start here.')).toBeTruthy();
     expect(waysIn(root)).toEqual([
       'auth.email-field',

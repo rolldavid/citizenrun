@@ -27,7 +27,7 @@ const BAR: ViewStyle = {
 const ACTIONS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 
 /**
- * C-VisitorBar: what a visitor has on a phone in place of the tab bar: the lockup, Log in and
+ * C-VisitorBar: what a visitor has on a phone in place of the tab bar: the lockup, Sign in and
  * Sign up. It stands over the screens and stays while they scroll.
  */
 export function VisitorBar({ onSignUp, onLogIn }: VisitorBarProps): JSX.Element {

@@ -562,7 +562,7 @@ export const common = {
     visitor: {
       prompt: 'Follow races, save offices, start a run plan.',
       signUp: 'Sign up',
-      logIn: 'Log in',
+      logIn: 'Sign in',
     },
     signUp: {
       run: 'Create an account to run for this office',

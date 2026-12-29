@@ -97,9 +97,9 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session stays on / and sees the landing page: "Log in", the
+  // Step 1: a visitor with no session stays on / and sees the landing page: "Sign in", the
   // featured office's card (the seeded sample decides which), the page's own footer and the
-  // announcement bar. "Log in" opens the sign-in screen, which offers both ways in.
+  // announcement bar. "Sign in" opens the sign-in screen, which offers both ways in.
   await page.goto('/');
   await expect(page).toHaveURL(new URL('/', baseURL).href);
   await expect(page.getByTestId(landing.logIn)).toBeVisible();

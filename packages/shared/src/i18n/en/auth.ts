@@ -27,9 +27,9 @@ export const auth = {
     },
   },
   methods: {
-    title: 'Sign up or log in',
+    title: 'Sign up or sign in',
     body: 'New here or coming back, start here.',
-    documentTitle: 'Sign up or log in',
+    documentTitle: 'Sign up or sign in',
     or: 'or',
     email: 'Continue with email',
     apple: 'Continue with Apple',
