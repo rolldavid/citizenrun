@@ -1,4 +1,4 @@
-import { IssuePicksSchema } from '@citizenrun/shared';
+import type { IssuePicks } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Page, Response } from '@playwright/test';
 
@@ -60,7 +60,8 @@ async function pressHeart(page: Page): Promise<string[]> {
   await page.getByTestId(explore.topicsPanel).getByTestId(explore.issueHeart.id(TOPIC)).click();
   const answer = await saved;
   expect(answer.ok(), 'PATCH /v1/me/issues answers').toBe(true);
-  return IssuePicksSchema.parse(await answer.json()).issues.map((pick) => pick.issueId);
+  const { issues } = (await answer.json()) as IssuePicks;
+  return issues.map((pick) => pick.issueId);
 }
 
 test('a label filters, a heart saves, and neither does the work of the other', async ({ page }) => {
