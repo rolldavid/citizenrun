@@ -7,6 +7,7 @@ import {
   ProfileRunningEntrySchema,
   UserProfileSchema,
 } from './user-profile.ts';
+import * as follow from './follow-user.ts';
 import * as users from './users.ts';
 import * as profile from './user-profile.ts';
 import * as createPost from './create-post.ts';
@@ -146,8 +147,8 @@ describe('UserProfile', () => {
       BlockUserParams: users.BlockUserParamsSchema,
       UnblockUserParams: users.UnblockUserParamsSchema,
       ListMyBlocksQuery: users.ListMyBlocksQuerySchema,
-      FollowUserResponse: users.FollowUserResponseSchema,
-      UnfollowUserResponse: users.UnfollowUserResponseSchema,
+      FollowUserResponse: follow.FollowUserResponseSchema,
+      UnfollowUserResponse: follow.UnfollowUserResponseSchema,
       BlockUserResponse: users.BlockUserResponseSchema,
       UnblockUserResponse: users.UnblockUserResponseSchema,
       ProfileRunningEntry: profile.ProfileRunningEntrySchema,

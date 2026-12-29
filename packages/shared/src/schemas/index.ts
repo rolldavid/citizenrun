@@ -15,6 +15,7 @@ export * from './explore.ts';
 export * from './people.ts';
 export * from './geo.ts';
 export * from './users.ts';
+export * from './follow-user.ts';
 export * from './user-profile.ts';
 export * from './help.ts';
 export * from './slide.ts';

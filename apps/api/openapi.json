@@ -837,6 +837,213 @@
           "blurhash"
         ]
       },
+      "ChatKind": {
+        "type": "string",
+        "enum": [
+          "dm",
+          "group",
+          "discussion"
+        ]
+      },
+      "ChatPreview": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attachment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "photo",
+              "video",
+              "file",
+              null
+            ]
+          },
+          "shared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "author",
+          "own",
+          "text",
+          "attachment",
+          "shared"
+        ]
+      },
+      "ChatThread": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ChatKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photo": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "activityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/ChatPreview"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "subject": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomSubject"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "subtitle",
+          "photo",
+          "activityAt",
+          "preview",
+          "unread",
+          "muted",
+          "subject"
+        ]
+      },
+      "ChatsPage": {
+        "type": "object",
+        "properties": {
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatThread"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "headChanged": {
+            "type": "boolean"
+          },
+          "addedByFollowsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "refreshSeconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "threads",
+          "nextCursor",
+          "asOf",
+          "headChanged",
+          "addedByFollowsAt",
+          "refreshSeconds"
+        ]
+      },
+      "ChatsUnread": {
+        "type": "object",
+        "properties": {
+          "dms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "groups": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "discussions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "invitations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "threads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "refreshSeconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "dms",
+          "groups",
+          "discussions",
+          "requests",
+          "invitations",
+          "threads",
+          "refreshSeconds"
+        ]
+      },
       "ClaimCategory": {
         "type": [
           "string",
@@ -5940,6 +6147,9 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "chat": {
+            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
@@ -25453,6 +25663,9 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "chat": {
+            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
@@ -28397,6 +28610,246 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats": {
+      "get": {
+        "operationId": "listChats",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "chats.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "invalid_cursor",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "dm",
+                "group",
+                "discussion"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 30
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of direct messages, groups and discussions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or the daily limit is reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/unread": {
+      "get": {
+        "operationId": "getChatsUnread",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "chats.unread"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The number of chats with something new, by kind.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatsUnread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or the daily limit is reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
             "content": {
               "application/json": {
                 "schema": {

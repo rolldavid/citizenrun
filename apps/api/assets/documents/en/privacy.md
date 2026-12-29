@@ -28,6 +28,7 @@ We collect only what the service needs to work:
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Direct messages.** The messages and photos you send and receive.
+- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
 - **Export files.** The file made when you ask to export your data.
@@ -38,6 +39,8 @@ We collect only what the service needs to work:
 ## What is public and what is never public
 
 Public: your handle, name, bio, link and profile photo; your posts, comments and reposts; the people and accounts you follow; the offices you are running for, when you choose to make them public; and, if you have claimed a candidate page, your replies on it.
+
+A discussion has no list of its members and no count. Nobody is told that you are in it, came or left. Once you write in it, any signed-in member who is in it can see your message with your handle, name and profile photo. The people in a private group see who else is in it.
 
 Never public: your issue picks, your location and districts, offices you are running for privately, your bookmarks, the offices you follow and your email address.
 
@@ -123,6 +126,11 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Public runs: until deletion. Others stop seeing one 14 days after the filing deadline if no filing is linked to it.
 - Follows of accounts and candidates: until you unfollow, or until deletion.
 - Follows of offices: until you unfollow, or until deletion.
+- Discussions you are in: until you choose Leave chat, or until deletion. Unfollowing does not take you out of a discussion. That you left one is kept until deletion, so that a later follow does not add you again.
+- A discussion you are still to be added to after a follow: 7 days at most.
+- Private groups you are in: until you leave or are removed, and for 1 year after that, or until deletion.
+- Group invitations: open for 30 days, then deleted 30 days after they end, or at deletion.
+- Limits placed on you in a chat: 1 year after they are lifted, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
 - Likes: until you unlike, or until deletion.
 

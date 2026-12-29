@@ -19,6 +19,8 @@ import type {
 
 import type {
   AcceptInvitationResponse,
+  ChatsPage,
+  ChatsUnread,
   CreateGroupBody,
   CreateGroupResponse,
   DiscussionDoor,
@@ -28,6 +30,7 @@ import type {
   InvitationsPage,
   InviteBody,
   LeftRoom,
+  ListChatsParams,
   ListInvitationsParams,
   ListRoomChangesParams,
   ListRoomMessagesParams,
@@ -98,6 +101,236 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListChatsUrl = (params?: ListChatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/chats?${stringifiedParams}` : `/v1/chats`;
+};
+
+export const listChats = async (
+  params?: ListChatsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ChatsPage> => {
+  return apiFetch<ChatsPage>(getListChatsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListChatsQueryKey = (params?: ListChatsParams) => {
+  return [`/v1/chats`, ...(params ? [params] : [])] as const;
+};
+
+export const getListChatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChats>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListChatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChats>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChats>>> = ({ signal }) =>
+    listChats(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListChatsQueryResult = NonNullable<Awaited<ReturnType<typeof listChats>>>;
+export type ListChatsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListChats<
+  TData = Awaited<ReturnType<typeof listChats>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListChatsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChats>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChats>>,
+          TError,
+          Awaited<ReturnType<typeof listChats>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChats<
+  TData = Awaited<ReturnType<typeof listChats>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListChatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChats>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChats>>,
+          TError,
+          Awaited<ReturnType<typeof listChats>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChats<
+  TData = Awaited<ReturnType<typeof listChats>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListChatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChats>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChats<
+  TData = Awaited<ReturnType<typeof listChats>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListChatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChats>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListChatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetChatsUnreadUrl = () => {
+  return `/v1/chats/unread`;
+};
+
+export const getChatsUnread = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ChatsUnread> => {
+  return apiFetch<ChatsUnread>(getGetChatsUnreadUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetChatsUnreadQueryKey = () => {
+  return [`/v1/chats/unread`] as const;
+};
+
+export const getGetChatsUnreadQueryOptions = <
+  TData = Awaited<ReturnType<typeof getChatsUnread>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatsUnread>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetChatsUnreadQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatsUnread>>> = ({ signal }) =>
+    getChatsUnread({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getChatsUnread>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetChatsUnreadQueryResult = NonNullable<Awaited<ReturnType<typeof getChatsUnread>>>;
+export type GetChatsUnreadQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetChatsUnread<
+  TData = Awaited<ReturnType<typeof getChatsUnread>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatsUnread>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChatsUnread>>,
+          TError,
+          Awaited<ReturnType<typeof getChatsUnread>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatsUnread<
+  TData = Awaited<ReturnType<typeof getChatsUnread>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatsUnread>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChatsUnread>>,
+          TError,
+          Awaited<ReturnType<typeof getChatsUnread>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatsUnread<
+  TData = Awaited<ReturnType<typeof getChatsUnread>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatsUnread>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetChatsUnread<
+  TData = Awaited<ReturnType<typeof getChatsUnread>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatsUnread>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetChatsUnreadQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getGetDiscussionUrl = (kind: 'office' | 'person', id: string) => {
   return `/v1/discussions/${kind}/${id}`;
