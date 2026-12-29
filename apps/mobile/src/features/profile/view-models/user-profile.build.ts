@@ -1,13 +1,11 @@
 import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { FeedOriginEvent } from '@/lib/navigation';
 import { sharedOf } from '@/lib/shared-of';
 import type {
   BlockFlow,
   Href,
   ItemMenu,
-  Paged,
   ReportFlow,
   ShareMenuViewModel,
 } from '@/lib/view-models/common.types';
@@ -31,12 +29,6 @@ export type UserProfileHandlers = {
   onRefresh: () => void;
 };
 
-/** The feed event a follow on this profile reports when the page was opened from a feed item; null when none. */
-export function userFollowEvent(profile: UserProfile): FeedOriginEvent | null {
-  // One's own profile cannot be followed, and an unfollow reports nothing.
-  return !profile.isSelf && !profile.viewer.following ? 'follow' : null;
-}
-
 /** The path to replace the route with before drawing: the claimed person's page, or null. */
 export function redirectFor(profile: UserProfile): Href | null {
   return profile.claimedPerson === null ? null : `/c/${profile.claimedPerson.slug}`;
@@ -55,8 +47,6 @@ export function postCells(posts: readonly PostView[]): PostCell[] {
 /** SCR-u-handle's ready data. Running is what the API sends: public open declarations only (INV-18). */
 export function buildUserProfile(input: {
   profile: UserProfile;
-  posts: readonly PostView[];
-  postsPaging: Pick<Paged<never>, 'status' | 'onEndReached' | 'onRetryMore'>;
   viewerId: string | null;
   blockedByViewer: boolean;
   messageHref: Href | null;
@@ -99,7 +89,6 @@ export function buildUserProfile(input: {
       entry,
       officeHref: `/office/${entry.office.slug}`,
     })),
-    posts: { items: postCells(input.posts), ...input.postsPaging },
     blockedByViewer: input.blockedByViewer,
     onUnblock: handlers.onUnblock,
     followList: handlers.followList,

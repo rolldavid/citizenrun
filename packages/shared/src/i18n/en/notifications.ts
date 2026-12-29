@@ -1,6 +1,6 @@
 export const notifications = {
   channel: {
-    social: 'Likes, comments and follows',
+    social: 'New followers',
     messages: 'Messages',
     civic: 'Offices and candidates',
     deadlines: 'Filing deadlines',

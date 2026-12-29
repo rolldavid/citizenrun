@@ -1,4 +1,4 @@
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { focusManager } from '@tanstack/react-query';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
@@ -9,8 +9,6 @@ import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { ExploreScreenView, loadExploreMapParts } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { LandingScreenView } from '@/features/feed';
-import { landingFixtures } from '@/features/feed/fixtures';
 import { loadOfficeFundingPointer } from '@/features/office';
 import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
@@ -143,12 +141,6 @@ const SCREENS: readonly Screen[] = [
     before: 'closes',
     after: 'closed',
   },
-  {
-    name: 'the landing page',
-    draw: (at) => <LandingScreenView vm={closingAt(landingFixtures.landingSample, at)} />,
-    before: 'Filing closes today',
-    after: 'Closed Thu, Jan 7',
-  },
 ];
 
 const text = (): string =>
@@ -163,10 +155,6 @@ beforeAll(async () => {
   await loadExploreMapParts();
   await loadOfficeFundingPointer();
   await loadOnDemandPages();
-  // The landing page is a part of its own, read when it is first drawn.
-  renderWithProviders(<LandingScreenView vm={landingFixtures.landingSample} />);
-  await screen.findByTestId('landing.screen', {}, { timeout: 30_000 });
-  cleanup();
 }, 60_000);
 
 beforeEach(() => {

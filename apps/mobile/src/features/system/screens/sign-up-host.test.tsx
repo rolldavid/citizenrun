@@ -77,7 +77,7 @@ function draw(): HTMLElement {
           );
         }}
       />
-      <SignUpHost onPost={vi.fn()} />
+      <SignUpHost />
     </ToastHost>,
   );
   return screen.getByTestId('probe.press');

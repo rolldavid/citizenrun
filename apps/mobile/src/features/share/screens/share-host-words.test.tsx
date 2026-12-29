@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { openShare, showSharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, openShare, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
@@ -11,7 +11,6 @@ import { WithTestClient } from '@/test/render-hook';
 import { ToastHost } from '@/ui/components/toast';
 
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 
@@ -49,7 +48,9 @@ beforeEach(() => {
 });
 afterEach(() => {
   showSharesOpen(null);
-  act(resetShareStore);
+  act(() => {
+    hideShareWindow({ forget: true });
+  });
 });
 
 it('the window waits for its words, so it never shows a key in their place', async () => {
@@ -85,5 +86,5 @@ it('the window waits for its words, so it never shows a key in their place', asy
     await askedCodeSettles();
   });
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
-  expect(screen.getByTestId(SHARE_TEST_IDS.main).textContent).toBe('Share to your followers');
+  expect(screen.getByTestId(SHARE_TEST_IDS.sendInMessage).textContent).toBe('Send in a message');
 });

@@ -2,11 +2,11 @@ import { assertNever } from '@citizenrun/shared';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
 
-import { NO_BADGES } from '@/lib/nav-items';
+import { withLiveExploreMap } from '@/features/dev/live-map';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry, ScreenShell } from '@/features/dev/screen-fixtures';
-import { HomeScreenView } from '@/features/feed';
-import { homeFixtures } from '@/features/feed/fixtures';
+import { ExploreScreenView } from '@/features/explore';
+import { exploreFixtures } from '@/features/explore/fixtures';
 import {
   AdultsOnlyScreenView,
   NotFoundScreenView,
@@ -20,6 +20,7 @@ import {
   systemUpdateFixtures,
 } from '@/features/system/fixtures';
 import type { RootViewModel } from '@/features/system';
+import { NO_BADGES } from '@/lib/nav-items';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { showSharesOpen } from '@/lib/shares-open';
 import { ToastOutlet } from '@/ui/components/toast';
@@ -43,6 +44,9 @@ export type FixtureScreenProps = FixtureViewProps & {
 };
 
 const BARE: ScreenShell = { mode: 'bare' };
+
+/** Explore as its own fixtures draw it, with the running stack's map. */
+const ExploreUnder = withLiveExploreMap(ExploreScreenView);
 
 /** The shell around a fixture leads nowhere. */
 function stay(): void {
@@ -106,8 +110,8 @@ function systemScreenOf(system: RootViewModel['system']): JSX.Element | null {
 }
 
 /**
- * SCR-root-layout around Home, with the system screen its fixture names: over a hidden Home, or
- * for the agreements, as a sheet over a Home that stays in view.
+ * SCR-root-layout around Explore, with the system screen its fixture names: over a hidden Explore,
+ * or for the agreements, as a sheet over an Explore that stays in view.
  */
 export function RootLayoutFixtureView({ vm }: { vm: RootViewModel }): JSX.Element {
   return (
@@ -120,7 +124,7 @@ export function RootLayoutFixtureView({ vm }: { vm: RootViewModel }): JSX.Elemen
         ) : null
       }
     >
-      <HomeScreenView vm={homeFixtures.homeFeed} />
+      <ExploreUnder vm={exploreFixtures.exploreGrid} />
     </RootLayoutScreenView>
   );
 }

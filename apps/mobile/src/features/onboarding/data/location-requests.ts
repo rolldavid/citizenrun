@@ -12,7 +12,6 @@ import { useCallback } from 'react';
 
 import { attempt } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
-import { restartFeed } from '@/lib/feed-restart';
 import { VIEWER_LISTS } from '@/lib/viewer-lists';
 
 // INV-04: a point or a typed address travels in the request body only. Each mutation is reset once it
@@ -70,11 +69,9 @@ export function useRecordAdultSignal(): (
 
 /**
  * After a location change: refetch Me, every cached list of Explore and of offices and
- * the viewer's districts (E-ME-18), which the map keeps with no stale time. The feed made from the
- * old districts starts over.
+ * the viewer's districts (E-ME-18), which the map keeps with no stale time.
  */
 export async function invalidateAfterLocationChange(client: QueryClient): Promise<void> {
-  restartFeed(client);
   await Promise.all([
     client.invalidateQueries({ queryKey: getGetMeQueryKey() }),
     client.invalidateQueries({ queryKey: getGetMyDistrictsQueryKey() }),

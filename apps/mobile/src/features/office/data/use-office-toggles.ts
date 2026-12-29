@@ -11,7 +11,6 @@ import { endSeatLine, offerSeat } from '@/features/share';
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
-import { feedCachePlaces } from '@/lib/optimistic-feed';
 import { holdSession } from '@/lib/session-generation';
 
 import { OFFICE_CACHE_FILTERS, patchOfficeViewer } from './office-cache';
@@ -43,12 +42,12 @@ export function useOfficeToggles(): OfficeToggles {
   const { toggle: follow } = useOptimisticToggle<FollowVars>({
     mutationFn: ({ id, following }) => (following ? followOffice(id) : unfollowOffice(id)),
     action: ({ following }) => (following ? 'follow' : 'unfollow'),
+    field: ({ id }) => `office:${id}:follow`,
     places: ({ id, following }) => [
       {
         filters: OFFICE_CACHE_FILTERS,
         patch: (data) => patchOfficeViewer(data, id, { following }),
       },
-      ...feedCachePlaces({ entity: 'office', id, following }),
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS, { queryKey: CAMPAIGNS_KEY }],
     // After the server has answered E-OFF-04, never E-OFF-05; the registry keeps the visit's first.
@@ -74,12 +73,12 @@ export function useOfficeToggles(): OfficeToggles {
     mutationFn: ({ officeId, bookmarked }) =>
       bookmarked ? bookmarkOffice(officeId) : unbookmarkOffice(officeId),
     action: ({ bookmarked }) => (bookmarked ? 'bookmark' : 'unbookmark'),
+    field: ({ officeId }) => `office:${officeId}:bookmark`,
     places: ({ officeId, bookmarked }) => [
       {
         filters: OFFICE_CACHE_FILTERS,
         patch: (data) => patchOfficeViewer(data, officeId, { bookmarked }),
       },
-      ...feedCachePlaces({ entity: 'office', id: officeId, bookmarked }),
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS],
   });

@@ -45,8 +45,8 @@ const EMAIL_IDS = [
 ];
 // Each switch as it is drawn, top to bottom: its id and its name.
 const SWITCHES: readonly (readonly [string, string])[] = [
-  ['settings.notify-social', 'Likes, comments, replies, reposts and new followers'],
-  ['settings.notify-tags-help', 'Tags and offers of help'],
+  ['settings.notify-social', 'New followers'],
+  ['settings.notify-tags-help', 'Offers of help'],
   ['settings.notify-messages', 'Messages'],
   ['settings.notify-offices', "New filings, registrations and people who say they're running"],
   ['settings.notify-money-votes', 'New money and votes'],
@@ -145,13 +145,13 @@ describe('NotificationSwitches', () => {
         settings: {
           ...settings,
           items: settings.items.map((item) =>
-            item.type === 'comment' ? { ...item, push: false } : item,
+            item.type === 'new_filing' ? { ...item, push: false } : item,
           ),
         },
       }),
     );
-    expect(isOn('settings.notify-social')).toBe(false);
-    expect(isOn('settings.notify-offices')).toBe(true);
+    expect(isOn('settings.notify-offices')).toBe(false);
+    expect(isOn('settings.notify-social')).toBe(true);
     draw(fixtures.notificationsMoneyVotesOff.data);
     expect(isOn('settings.notify-money-votes')).toBe(false);
     expect(isOn('settings.notify-offices')).toBe(true);

@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -19,7 +19,6 @@ import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 
 import { ShareButton } from '../components/share-button';
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 
@@ -35,7 +34,7 @@ vi.mock('@/lib/on-demand', async (importOriginal) =>
 );
 vi.mock('@/features/system', () => ({
   useMe: () => ({
-    me: { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } },
+    me: { onboardingStep: 'done' },
   }),
 }));
 
@@ -78,7 +77,9 @@ beforeEach(() => {
   ]);
 });
 afterEach(() => {
-  act(resetShareStore);
+  act(() => {
+    hideShareWindow({ forget: true });
+  });
   showSharesOpen(null);
 });
 

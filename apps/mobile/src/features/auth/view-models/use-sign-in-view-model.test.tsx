@@ -398,7 +398,11 @@ describe('useSignInViewModel', () => {
   });
 
   it('a person who may not have an account finishes nothing they pressed before', async () => {
-    askForAccount({ kind: 'like_post', postId: '01890000-0000-7000-8000-000000000001' });
+    askForAccount({
+      kind: 'follow_office',
+      officeId: '01890000-0000-7000-8000-000000000001',
+      slug: 'wren-county-clerk',
+    });
     answers({ verify: newPerson() });
     ageAssuranceFake.scriptSignal({ kind: 'minor', tier: 'confirmed', under13: false });
     const hook = render();

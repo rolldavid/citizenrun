@@ -22,6 +22,7 @@ export function useRepostMutations(): RepostMutations {
   const repost = useOptimisticToggle<RepostVars>({
     mutationFn: ({ postId, note }) => repostPost(postId, { note }),
     action: () => 'repost',
+    field: ({ postId }) => `post:${postId}:repost`,
     places: ({ postId }) => repostCachePlaces(postId, true),
     invalidate: () => repostInvalidations(),
     errorToast: false,
@@ -29,6 +30,7 @@ export function useRepostMutations(): RepostMutations {
   const undo = useOptimisticToggle<UndoVars>({
     mutationFn: ({ postId }) => unrepostPost(postId),
     action: () => 'unrepost',
+    field: ({ postId }) => `post:${postId}:repost`,
     places: ({ postId }) => repostCachePlaces(postId, false),
     invalidate: () => repostInvalidations(),
   });

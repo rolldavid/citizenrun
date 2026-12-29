@@ -29,8 +29,6 @@ import { RecordVotesScreenView } from '@/features/record/screens/record-votes-sc
 import { recordVotesReady } from '@/features/record/view-models/record-votes.fixtures';
 import { HowWeCountScreenView } from '@/features/method/screens/how-we-count-screen';
 import { howWeCountFull } from '@/features/method/view-models/how-we-count.fixtures';
-import { CreateScreenView } from '@/features/post/screens/create-screen';
-import { createDetails } from '@/features/post/view-models/create.fixtures';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 // The fetches of what the screens draw their loaded content with, held by the test: each waits
@@ -124,10 +122,6 @@ vi.mock('@/features/method/components/method-page', async () => {
   await fetching.arrive('method');
   return { MethodPage: StandIn };
 });
-vi.mock('@/features/post/components/studio/create-studio', async () => {
-  await fetching.arrive('create');
-  return { CreateStudio: StandIn };
-});
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -203,11 +197,6 @@ const SCREENS: readonly { name: string; draw: () => ReactElement; retry: string 
     name: 'method',
     draw: () => <HowWeCountScreenView vm={howWeCountFull} />,
     retry: 'method.screen-retry',
-  },
-  {
-    name: 'create',
-    draw: () => <CreateScreenView vm={createDetails} />,
-    retry: 'post.studio-retry',
   },
 ];
 

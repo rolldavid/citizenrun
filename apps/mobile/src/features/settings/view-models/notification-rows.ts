@@ -24,11 +24,12 @@ type NotificationRow = {
   emailType: EmailType | null;
 };
 
-// Every settable type is in exactly one row. The account row's email switch writes account_notice only:
+// Every settable type is in exactly one row, except those about posts: they are no longer sent, and
+// a person's saved choice for them stays as it is. The account row's email switch writes account_notice only:
 // E-ME-16 refuses `email` on claim_decision and report_outcome.
 export const NOTIFICATION_ROWS: readonly NotificationRow[] = [
-  { id: 'social', types: ['like', 'comment', 'reply', 'repost', 'follow'], emailType: null },
-  { id: 'tags_help', types: ['tag', 'help_offer'], emailType: null },
+  { id: 'social', types: ['follow'], emailType: null },
+  { id: 'tags_help', types: ['help_offer'], emailType: null },
   { id: 'messages', types: ['message'], emailType: null },
   {
     id: 'offices',

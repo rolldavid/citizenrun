@@ -4,10 +4,9 @@ import {
   getGetPostQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
-  getListSuggestionsQueryKey,
   getListUserPostsInfiniteQueryKey,
 } from '@citizenrun/shared/api';
-import type { FeedItem, Page, PostView, SuggestionView } from '@citizenrun/shared';
+import type { Page, PostView } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient, QueryFilters, QueryKey } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
@@ -15,21 +14,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import {
-  deadlineItem,
-  fixtureFeedData,
-  fixtureFeedOffice,
-  fixtureFeedPage,
-  fixtureFeedPost,
-  fixtureFeedUser,
-  officeSuggestion,
-  postItem,
-  repostItem,
-  runAgainstItem,
-} from '@/lib/optimistic-feed.fixtures';
 import { repostCachePlaces, repostInvalidations } from '@/lib/optimistic-repost';
-import { feedCachePlaces, feedQueryKey, suggestionsQueryKeyPrefix } from '@/lib/optimistic-feed';
-import type { FeedInfiniteData } from '@/lib/optimistic-feed';
+import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
@@ -136,6 +122,7 @@ function mount(
     useOptimisticToggle<null>({
       mutationFn,
       action: () => 'follow',
+      field: () => 'office:follow',
       places: () => PLACES,
       invalidate: () => invalidate,
     }),
@@ -268,87 +255,112 @@ describe('useOptimisticToggle', () => {
     expect(failures).toEqual([]);
   });
 
-  it('a follow patches the cached feed and restores it on error', async () => {
-    const feedOffice = fixtureFeedOffice(1);
-    let fail: () => void = () => undefined;
+  type Press = { id: string; following: boolean };
+
+  /** Follows of the offices in the list, whose requests wait until the test answers them, in press order. */
+  function mountPresses() {
+    const answers: ((ok: boolean) => void)[] = [];
+    const patchOne = (office: CachedOffice, { id, following }: Press): CachedOffice =>
+      office.id === id ? { ...office, viewer: { ...office.viewer, following } } : office;
     const hook = renderHookWithClient(() =>
-      useOptimisticToggle<null>({
+      useOptimisticToggle<Press>({
         mutationFn: () =>
-          new Promise<never>((_resolve, reject) => {
-            fail = () => {
-              reject(new ApiError('internal'));
-            };
+          new Promise<unknown>((resolve, reject) => {
+            answers.push((ok) => {
+              if (ok) resolve({});
+              else reject(new ApiError('internal'));
+            });
           }),
-        action: () => 'follow',
-        places: () => [
-          ...PLACES,
-          ...feedCachePlaces({ entity: 'office', id: feedOffice.id, following: true }),
+        action: ({ following }) => (following ? 'follow' : 'unfollow'),
+        field: ({ id }) => `office:${id}:follow`,
+        places: (press) => [
+          {
+            filters: { queryKey: LIST },
+            patch: (data) => {
+              const page = data as CachedPage; // the page shape this test caches
+              return { ...page, items: page.items.map((office) => patchOne(office, press)) };
+            },
+          },
         ],
-        invalidate: () => [OFFICES],
+        invalidate: () => [],
       }),
     );
-    seed(hook.client);
-    const feed = fixtureFeedData([
-      fixtureFeedPage([runAgainstItem(0, feedOffice)], 'next'),
-      fixtureFeedPage([deadlineItem(1, feedOffice)]),
-    ]);
-    const suggestions: Page<SuggestionView> = {
-      items: [officeSuggestion(feedOffice)],
-      nextCursor: null,
+    hook.client.setQueryData(LIST, { items: [OTHER, OFFICE], nextCursor: null });
+    return {
+      list: () =>
+        hook.client.getQueryData<CachedPage>(LIST)?.items.map((each) => each.viewer.following),
+      press: async (press: Press, count: number) => {
+        act(() => {
+          hook.result.current.toggle(press);
+        });
+        await waitFor(() => {
+          expect(answers).toHaveLength(count);
+        });
+      },
+      answer: async (index: number, ok: boolean) => {
+        await act(async () => {
+          answers[index]?.(ok);
+          await Promise.resolve();
+        });
+      },
     };
-    const suggestionsKey = getListSuggestionsQueryKey({ limit: 3 });
-    hook.client.setQueryData(feedQueryKey(), feed);
-    hook.client.setQueryData(suggestionsKey, suggestions);
-    const feedFollowing = (): boolean[] => {
-      const data = hook.client.getQueryData<FeedInfiniteData>(feedQueryKey());
-      return (data?.pages ?? []).flatMap((page) =>
-        page.items.map((item) =>
-          item.type === 'run_against' || item.type === 'deadline'
-            ? item.office.viewer.following
-            : false,
-        ),
-      );
-    };
-    const suggestionFollowing = (): boolean => {
-      const first = hook.client.getQueryData<Page<SuggestionView>>(suggestionsKey)?.items[0];
-      return first?.targetType === 'office' && first.office.viewer.following;
-    };
+  }
 
-    act(() => {
-      hook.result.current.toggle(null);
-    });
-
-    await waitFor(() => {
-      expect(feedFollowing()).toEqual([true, true]);
-    });
-    expect(suggestionFollowing()).toBe(true);
-    expect(followingIn(hook.client)).toEqual([true, true, true, true]);
-
-    await act(async () => {
-      fail();
-      await Promise.resolve();
-    });
-
+  it('a refused follow does not undo the unfollow pressed after it', async () => {
+    const { list, press, answer } = mountPresses();
+    await press({ id: OFFICE.id, following: true }, 1);
+    await press({ id: OFFICE.id, following: false }, 2);
+    expect(list()).toEqual([false, false]);
+    await answer(1, true);
+    await answer(0, false);
     await waitFor(() => {
       expect(failures).toHaveLength(1);
     });
-    expect(hook.client.getQueryData(feedQueryKey())).toEqual(feed);
-    expect(hook.client.getQueryData(suggestionsKey)).toEqual(suggestions);
-    // The feed and the suggestions are never invalidated (D-179); the office's other places are.
+    expect(list()).toEqual([false, false]);
+  });
+
+  it('both refused, in any order, leave what stood before the first press', async () => {
+    for (const order of [
+      [0, 1],
+      [1, 0],
+    ]) {
+      failures.length = 0;
+      const { list, press, answer } = mountPresses();
+      await press({ id: OFFICE.id, following: true }, 1);
+      await press({ id: OFFICE.id, following: false }, 2);
+      for (const index of order) await answer(index, false);
+      await waitFor(() => {
+        expect(failures).toHaveLength(2);
+      });
+      expect(list()).toEqual([false, false]);
+      queryClientFake.reset();
+    }
+  });
+
+  it('the answer for one office of a list settles nothing of another', async () => {
+    const { list, press, answer } = mountPresses();
+    await press({ id: OTHER.id, following: true }, 1);
+    await press({ id: OFFICE.id, following: true }, 2);
+    expect(list()).toEqual([true, true]);
+    await answer(1, true);
+    await answer(0, false);
     await waitFor(() => {
-      expect(hook.client.getQueryState(BY_SLUG)?.isInvalidated).toBe(true);
+      expect(list()).toEqual([false, true]);
     });
-    expect(hook.client.getQueryState(feedQueryKey())?.isInvalidated).toBe(false);
-    expect(hook.client.getQueryState(suggestionsKey)?.isInvalidated).toBe(false);
-    expect(suggestionsQueryKeyPrefix()).toEqual(getListSuggestionsQueryKey());
   });
 });
 
 describe('the repost toggle', () => {
-  const ORIGINAL = fixtureFeedPost(60, { author: fixtureFeedUser(61) });
-  const REPOST: PostView = fixtureFeedPost(62, {
+  const idOf = (number: number): string =>
+    `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+  const repostUser = (number: number) =>
+    fixtureUser({ id: idOf(number), handle: `test_repost_${String(number)}` });
+  const repostPost = (number: number, overrides: Partial<PostView> = {}): PostView =>
+    fixturePost({ id: idOf(number), ...overrides });
+  const ORIGINAL = repostPost(60, { author: repostUser(61) });
+  const REPOST: PostView = repostPost(62, {
     kind: 'repost',
-    author: fixtureFeedUser(63),
+    author: repostUser(63),
     caption: null,
     media: [],
     mediaCount: 0,
@@ -359,7 +371,6 @@ describe('the repost toggle', () => {
   const DETAIL = getGetPostQueryKey(ORIGINAL.id);
   const REPOST_DETAIL = getGetPostQueryKey(REPOST.id);
   const GRID = getListUserPostsInfiniteQueryKey(ORIGINAL.author.handle);
-  const SUGGESTIONS = getListSuggestionsQueryKey({ limit: 3 });
 
   type Vars = { postId: string; reposted: boolean };
 
@@ -376,21 +387,19 @@ describe('the repost toggle', () => {
             };
           }),
         action: ({ reposted }) => (reposted ? 'repost' : 'unrepost'),
+        field: ({ postId }) => `post:${postId}:repost`,
         places: ({ postId, reposted }) => repostCachePlaces(postId, reposted),
         invalidate: () => repostInvalidations(),
         ...(errorToast === undefined ? {} : { errorToast }),
       }),
     );
     const grid: InfiniteData<Page<PostView>, string | undefined> = {
-      pages: [{ items: [ORIGINAL, fixtureFeedPost(64)], nextCursor: null }],
+      pages: [{ items: [ORIGINAL, repostPost(64)], nextCursor: null }],
       pageParams: [undefined],
     };
-    const feedItems: FeedItem[] = [postItem(0, ORIGINAL), repostItem(1, ORIGINAL, [])];
     hook.client.setQueryData(DETAIL, ORIGINAL);
     hook.client.setQueryData(REPOST_DETAIL, REPOST);
     hook.client.setQueryData(GRID, grid);
-    hook.client.setQueryData(feedQueryKey(), fixtureFeedData([fixtureFeedPage(feedItems)]));
-    hook.client.setQueryData(SUGGESTIONS, { items: [], nextCursor: null });
     return {
       hook,
       settle: async (ok: boolean) => {
@@ -406,39 +415,34 @@ describe('the repost toggle', () => {
     };
   }
 
-  /** The original's viewer flag and count in the detail, the grid and both feed items. */
+  /** The original's viewer flag and count in the detail and the grid. */
   function places(client: QueryClient): [boolean, number][] {
     const detail = client.getQueryData<PostView>(DETAIL);
     const grid = client.getQueryData<InfiniteData<Page<PostView>>>(GRID)?.pages[0]?.items[0];
-    const feed = client.getQueryData<FeedInfiniteData>(feedQueryKey())?.pages[0]?.items ?? [];
-    const posts = [
-      detail,
-      grid,
-      ...feed.map((item) =>
-        item.type === 'repost' ? item.original : item.type === 'post' ? item.post : undefined,
-      ),
-    ];
-    return posts.map((post) => [post?.viewer.reposted ?? false, post?.counts.reposts ?? -1]);
+    return [detail, grid].map((post) => [
+      post?.viewer.reposted ?? false,
+      post?.counts.reposts ?? -1,
+    ]);
   }
 
   const BEFORE: [boolean, number] = [false, ORIGINAL.counts.reposts];
   const AFTER: [boolean, number] = [true, ORIGINAL.counts.reposts + 1];
 
-  it('a repost toggle patches the detail, a grid and the feed at once', async () => {
+  it('a repost toggle patches the detail and a grid at once', async () => {
     const { hook } = mountRepost();
-    expect(places(hook.client)).toEqual([BEFORE, BEFORE, BEFORE, BEFORE]);
+    expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
 
     act(() => {
       hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
     });
 
     await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER, AFTER, AFTER]);
+      expect(places(hook.client)).toEqual([AFTER, AFTER]);
     });
     expect(hook.result.current.pending).toBe(true);
     // The grid's other post keeps its identity.
     const grid = hook.client.getQueryData<InfiniteData<Page<PostView>>>(GRID);
-    expect(grid?.pages[0]?.items[1]?.id).toBe(fixtureFeedPost(64).id);
+    expect(grid?.pages[0]?.items[1]?.id).toBe(repostPost(64).id);
   });
 
   it('the detail of a repost URL is patched through repostOf', async () => {
@@ -463,13 +467,13 @@ describe('the repost toggle', () => {
       hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
     });
     await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER, AFTER, AFTER]);
+      expect(places(hook.client)).toEqual([AFTER, AFTER]);
     });
     await settle(false);
     await waitFor(() => {
       expect(failures).toHaveLength(1);
     });
-    expect(places(hook.client)).toEqual([BEFORE, BEFORE, BEFORE, BEFORE]);
+    expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
     // The failure the toast host shows, with its warning haptic.
     expect(failures[0]).toMatchObject({ action: 'repost', code: 'daily_limit_reached' });
   });
@@ -485,11 +489,11 @@ describe('the repost toggle', () => {
         });
     });
     await waitFor(() => {
-      expect(places(hook.client)).toEqual([AFTER, AFTER, AFTER, AFTER]);
+      expect(places(hook.client)).toEqual([AFTER, AFTER]);
     });
     await settle(false);
     await waitFor(() => {
-      expect(places(hook.client)).toEqual([BEFORE, BEFORE, BEFORE, BEFORE]);
+      expect(places(hook.client)).toEqual([BEFORE, BEFORE]);
     });
     await waitFor(() => {
       expect(rejected).toBeInstanceOf(ApiError);
@@ -509,7 +513,7 @@ describe('the repost toggle', () => {
     expect(failures[0]).toMatchObject({ action: 'unrepost' });
   });
 
-  it('settling never invalidates the feed or the suggestions query', async () => {
+  it('settling reads the post and its grid again', async () => {
     const { hook, settle } = mountRepost();
     act(() => {
       hook.result.current.toggle({ postId: ORIGINAL.id, reposted: true });
@@ -522,10 +526,6 @@ describe('the repost toggle', () => {
       expect(hook.client.getQueryState(DETAIL)?.isInvalidated).toBe(true);
     });
     expect(hook.client.getQueryState(GRID)?.isInvalidated).toBe(true);
-    expect(hook.client.getQueryState(feedQueryKey())?.isInvalidated).toBe(false);
-    expect(hook.client.getQueryState(SUGGESTIONS)?.isInvalidated).toBe(false);
-    // The confirmed repost stays in the feed.
-    expect(places(hook.client).slice(2)).toEqual([AFTER, AFTER]);
     expect(failures).toEqual([]);
   });
 });

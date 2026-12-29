@@ -24,7 +24,6 @@ export const STATES = {
   discussNoSubject: { action: 'discuss_person', subject: null },
   // The caller knows the action and not yet what it is about.
   noSubject: { action: 'run', subject: null },
-  like: { action: 'like_post', subject: null },
   longText: {
     action: 'bookmark_office',
     subject: { ...OFFICE, title: 'Board of Equalization and Assessment Appeals, District 4' },

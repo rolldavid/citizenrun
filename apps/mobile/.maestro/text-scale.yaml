@@ -16,20 +16,14 @@ tags:
     file: subflows/sign-in-seed.yaml
     env:
       EMAIL: seed_user_01@example.test
-# Home: the first item's whole action row, which a small screen completes after a short scroll.
+# Explore: the grid and the five places of the menu.
 - extendedWaitUntil:
     visible:
-      id: 'feed.list'
+      id: 'explore.grid'
     timeout: 30000
 - assertVisible:
-    id: 'feed.messages-button'
-- scrollUntilVisible:
-    element:
-      id: 'feed.item'
-    direction: DOWN
-    visibilityPercentage: 100
-    timeout: 20000
-- takeScreenshot: text-scale-home
+    id: 'shell.tab-chats'
+- takeScreenshot: text-scale-explore
 # The office page: Run, Follow and Bookmark stand together in the action bar.
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 # The iOS simulator asks before it opens a link in the app.

@@ -1,5 +1,4 @@
 export const cards = {
-  suggestions: { label: 'People in your races' },
   kicker: {
     levelLocal: 'Local office',
     levelCounty: 'County office',

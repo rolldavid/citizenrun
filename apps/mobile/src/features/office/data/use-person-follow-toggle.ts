@@ -6,7 +6,6 @@ import { useCallback } from 'react';
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
-import { feedCachePlaces } from '@/lib/optimistic-feed';
 import { holdSession } from '@/lib/session-generation';
 
 import { OFFICE_CACHE_FILTERS, patchOfficePersonFollowing } from './office-cache';
@@ -59,6 +58,7 @@ export function usePersonFollowToggle(): (person: PersonSummary) => void {
     mutationFn: ({ personId, following }) =>
       following ? followPerson(personId) : unfollowPerson(personId),
     action: ({ following }) => (following ? 'follow' : 'unfollow'),
+    field: ({ personId }) => `person:${personId}:follow`,
     places: ({ personId, slug, following }) => [
       {
         filters: personQuery(slug),
@@ -69,7 +69,6 @@ export function usePersonFollowToggle(): (person: PersonSummary) => void {
         filters: OFFICE_CACHE_FILTERS,
         patch: (data) => patchOfficePersonFollowing(data, personId, following),
       },
-      ...feedCachePlaces({ entity: 'person', id: personId, following }),
     ],
     invalidate: ({ slug }) => [personQuery(slug), { queryKey: CAMPAIGNS_KEY }],
     onSuccess: (response, vars) => {

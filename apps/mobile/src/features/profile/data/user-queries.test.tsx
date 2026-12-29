@@ -18,11 +18,10 @@ import {
   useFollowingPages,
 } from './follow-list-queries';
 import { usePersonPostPages } from './person-posts';
-import { USER_POSTS_PAGE_SIZE, useUserPostPages, useUserProfileQuery } from './user-queries';
+import { useUserProfileQuery } from './user-queries';
 
 const HANDLE = 'test_ames';
 const PROFILE_PATH = `/v1/users/${HANDLE}`;
-const POSTS_PATH = `/v1/users/${HANDLE}/posts`;
 const FOLLOWERS_PATH = `/v1/users/${HANDLE}/followers`;
 const FOLLOWING_PATH = `/v1/users/${HANDLE}/following`;
 const PERSON_ID = '01890000-0000-7000-8000-000000000703';
@@ -100,57 +99,6 @@ describe('useUserProfileQuery', () => {
     renderHookWithClient(() => useUserProfileQuery(''));
     await settle();
     expect(stub.requests).toEqual([]);
-  });
-});
-
-describe('useUserPostPages', () => {
-  it('pages through the grid 24 at a time', async () => {
-    stub.use([{ method: 'GET', path: POSTS_PATH, reply: twoPages }]);
-    const hook = renderHookWithClient(() => useUserPostPages(HANDLE, true));
-    await settle();
-    expect(hook.result.current.posts).toEqual([FIRST]);
-    expect(hook.result.current.status).toBe('ready');
-    act(() => {
-      hook.result.current.onEndReached();
-    });
-    await settle();
-    expect(requestsTo(POSTS_PATH).map((request) => request.query)).toEqual([
-      { limit: String(USER_POSTS_PAGE_SIZE) },
-      { limit: String(USER_POSTS_PAGE_SIZE), cursor: 'c1' },
-    ]);
-    expect(hook.result.current.posts).toEqual([FIRST, SECOND]);
-    expect(hook.result.current.status).toBe('end');
-    // Nothing is left to ask for.
-    act(() => {
-      hook.result.current.onEndReached();
-    });
-    await settle();
-    expect(requestsTo(POSTS_PATH)).toHaveLength(2);
-  });
-
-  it('asks nothing while not enabled', async () => {
-    const hook = renderHookWithClient(() => useUserPostPages(HANDLE, false));
-    await settle();
-    expect(stub.requests).toEqual([]);
-    expect(hook.result.current.posts).toEqual([]);
-    expect(hook.result.current.status).toBe('loading');
-  });
-
-  it('a failed first page is asked again', async () => {
-    stub.use([{ method: 'GET', path: POSTS_PATH, reply: apiError(500, 'internal') }]);
-    const hook = renderHookWithClient(() => useUserPostPages(HANDLE, true));
-    await settle();
-    expect(hook.result.current.status).toBe('moreFailed');
-    stub.use([{ method: 'GET', path: POSTS_PATH, reply: twoPages }]);
-    act(() => {
-      hook.result.current.onRetryMore();
-    });
-    await settle();
-    expect(hook.result.current.posts).toEqual([FIRST]);
-    expect(requestsTo(POSTS_PATH).map((request) => request.query.cursor)).toEqual([
-      undefined,
-      undefined,
-    ]);
   });
 });
 

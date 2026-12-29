@@ -15,7 +15,6 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import { FinishedActionSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
-import { CreateDialogHost } from '@/features/post/root';
 import { ShareHost } from '@/features/share/root';
 // Opening the app only needs the presentation of an office's route, not the plan.
 import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentation';
@@ -24,7 +23,6 @@ import {
   AdultsOnlyScreen,
   AgreementsHost,
   FollowNotices,
-  openCreate,
   RetiredPageNotice,
   RootLayoutScreenView,
   SystemErrorScreenView,
@@ -160,14 +158,8 @@ export default function RootLayout() {
                           their session: the screens start new for whoever is next. */}
                       <Fragment key={ends}>
                         <RootStack />
-                        {vm.createDialogOpen ? (
-                          <CreateDialogHost
-                            behind={vm.createDialogBehind}
-                            onClose={vm.onCloseCreateDialog}
-                          />
-                        ) : null}
                       </Fragment>
-                      <SignUpHost onPost={openCreate} />
+                      <SignUpHost />
                       <FollowNotices />
                       <RetiredPageNotice />
                       <ShareHost />
@@ -218,13 +210,11 @@ function NavigationGuard(): null {
 
 /**
  * The root stack. Every navigator under it takes its ground from the theme, so a route that paints
- * none of its own stands on `bg` and not on the navigation library's gray. A post is a page up to
- * medium, and from expanded a dialog over the screen it was opened from (PC6B-09).
+ * none of its own stands on `bg` and not on the navigation library's gray.
  */
 function RootStack() {
   const navigatorTheme = useNavigatorTheme(DefaultTheme);
   const { breakpoint } = useBreakpoint();
-  const expanded = breakpoint === 'expanded';
   const rootState = useRootNavigationState();
   useLayoutEffect(() => {
     const keys = rootStackRouteKeys(rootState);
@@ -238,13 +228,6 @@ function RootStack() {
           options={({ route }) => ({
             ...officeUnderPlanOptions(breakpoint, rootState, route.key),
             ...(arrivesByHero(route) ? { animation: 'none' as const } : {}),
-          })}
-        />
-        <Stack.Screen
-          name="p/[id]"
-          options={({ route }) => ({
-            presentation: expanded ? 'transparentModal' : 'card',
-            animation: arrivesByHero(route) ? 'none' : expanded ? 'fade' : 'default',
           })}
         />
       </Stack>

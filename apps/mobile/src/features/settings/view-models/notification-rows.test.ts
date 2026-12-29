@@ -31,6 +31,9 @@ const ROW_IDS: readonly NotificationRowId[] = [
   'account',
 ];
 
+/** No longer sent: a switch for one of them would do nothing. */
+const ABOUT_POSTS = ['like', 'comment', 'reply', 'repost', 'tag'] as const;
+
 function withPush(
   settings: NotificationSettings,
   type: string,
@@ -43,11 +46,13 @@ function withPush(
 }
 
 describe('the notification rows', () => {
-  it('covers every settable type once', () => {
+  it('covers every settable type once, except those about posts', () => {
     const covered = NOTIFICATION_ROWS.flatMap((row) => row.types);
     expect(new Set(covered).size).toBe(covered.length);
-    expect([...covered].sort()).toEqual([...SettableNotificationTypeSchema.options].sort());
-    expect(covered).toHaveLength(21);
+    expect([...covered, ...ABOUT_POSTS].sort()).toEqual(
+      [...SettableNotificationTypeSchema.options].sort(),
+    );
+    expect(covered).toHaveLength(16);
   });
 
   it('the rows of news of offices are the types whose switch keeps the notice itself back', () => {
@@ -81,24 +86,33 @@ describe('the notification rows', () => {
     for (const row of ROW_IDS) {
       expect(rowPushOn(DEFAULTS, row)).toBe(true);
     }
-    const commentOff = withPush(DEFAULTS, 'comment', false);
-    expect(rowPushOn(commentOff, 'social')).toBe(false);
-    for (const row of ROW_IDS.filter((id) => id !== 'social')) {
-      expect(rowPushOn(commentOff, row)).toBe(true);
+    const filingOff = withPush(DEFAULTS, 'new_filing', false);
+    expect(rowPushOn(filingOff, 'offices')).toBe(false);
+    for (const row of ROW_IDS.filter((id) => id !== 'offices')) {
+      expect(rowPushOn(filingOff, row)).toBe(true);
+    }
+    // What was chosen for posts before moves no switch that is left.
+    for (const type of ABOUT_POSTS) {
+      for (const row of ROW_IDS) {
+        expect(rowPushOn(withPush(DEFAULTS, type, false), row)).toBe(true);
+      }
     }
     expect(rowPushOn(withPush(DEFAULTS, 'report_outcome', false), 'account')).toBe(false);
   });
 
   it("a row's switch writes every type it covers", () => {
-    const body = pushUpdate('social', false);
+    const body = pushUpdate('offices', false);
     expect(body).toEqual({
       items: [
-        { type: 'like', push: false },
-        { type: 'comment', push: false },
-        { type: 'reply', push: false },
-        { type: 'repost', push: false },
-        { type: 'follow', push: false },
+        { type: 'new_filing', push: false },
+        { type: 'public_declaration', push: false },
+        { type: 'claim_prompt', push: false },
+        { type: 'new_registration', push: false },
       ],
+    });
+    expect(pushUpdate('social', false)).toEqual({ items: [{ type: 'follow', push: false }] });
+    expect(pushUpdate('tags_help', false)).toEqual({
+      items: [{ type: 'help_offer', push: false }],
     });
     for (const item of body.items ?? []) {
       expect(Object.keys(item)).not.toContain('email');

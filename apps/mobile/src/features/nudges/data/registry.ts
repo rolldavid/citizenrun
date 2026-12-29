@@ -17,7 +17,7 @@ import { readStored } from './storage-read';
 import { notifyVisit, visit } from './visit-state';
 import type { AfterNudgeId } from './visit-state';
 
-const AFTER_IDS: ReadonlySet<string> = new Set(['after_run', 'after_follow_office', 'after_post']);
+const AFTER_IDS: ReadonlySet<string> = new Set(['after_run', 'after_follow_office']);
 
 function isAfterId(id: InlineNudgeId): id is AfterNudgeId {
   return AFTER_IDS.has(id);
@@ -155,13 +155,9 @@ export function dismissNudge(id: InlineNudgeId, pathname: string, holder: symbol
   notifyVisit();
 }
 
-/** Rule 4: the card shows once the bar is closed, except while Home shows its inline nudge. */
+/** Rule 4: the card shows once the bar is closed. */
 export function isGetAppCardVisible(): boolean {
-  return (
-    links.appOffered &&
-    !isAppBarShowing() &&
-    ![...visit().displayedOnPath.values()].includes('after_post')
-  );
+  return links.appOffered && !isAppBarShowing();
 }
 
 /** The card's nudge_shown, once per visit. */

@@ -6,7 +6,6 @@ import {
   askForAccount,
   pendingActionResult,
   resetPendingAction,
-  takeCommentFocus,
   takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
@@ -18,6 +17,7 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
+import { storageFake } from '@/test/platform/storage';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { resetPendingActionRunner, runActionNow, runPendingAction } from './pending-action-runner';
@@ -70,7 +70,6 @@ describe('runPendingAction', () => {
     [{ kind: 'bookmark_office', ...OFFICE }, `/v1/offices/${ID}/bookmark`],
     [{ kind: 'follow_person', personId: ID, slug: 'dana-example' }, `/v1/people/${ID}/follow`],
     [{ kind: 'follow_user', userId: ID, handle: 'test_bell' }, `/v1/users/${ID}/follow`],
-    [{ kind: 'like_post', postId: ID }, `/v1/posts/${ID}/like`],
   ];
   it.each(writes)('sends %o once', async (action, path) => {
     answer(path, json(200, {}));
@@ -186,21 +185,32 @@ describe('runPendingAction', () => {
   });
 
   it('a session that ended while it ran shows nothing', async () => {
-    answer(`/v1/posts/${ID}/like`, () => {
+    answer(`/v1/offices/${ID}/bookmark`, () => {
       setSessionPresence('absent');
       return apiError(401, 'unauthenticated');
     });
-    await press({ kind: 'like_post', postId: ID }, `/p/${ID}`);
+    await press({ kind: 'bookmark_office', ...OFFICE }, `/office/${OFFICE.slug}`);
     expect(pendingActionResult()).toBeNull();
   });
 
-  it('a comment opens its post with the field in focus and sends nothing', async () => {
-    await press({ kind: 'comment', postId: ID }, '/');
-    expect(stub.requests).toEqual([]);
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/p/${ID}` }]);
-    expect(takeCommentFocus(ID)).toBe(true);
-    expect(pendingActionResult()).toBeNull();
-  });
+  it.each(['like_post', 'comment'])(
+    'a press about a post that the version before kept (%s) is thrown away unread',
+    async (kind) => {
+      const kept: unknown = {
+        action: { kind, postId: ID },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      };
+      storageFake.seed({ 'action.pending': kept } as Parameters<typeof storageFake.seed>[0]);
+      setSessionPresence('present');
+      trackCurrentPath('/explore');
+      resetRouterMock();
+      await runPendingAction(ME, client);
+      expect(stub.requests).toEqual([]);
+      expect(routerCalls).toEqual([]);
+      expect(pendingActionResult()).toBeNull();
+    },
+  );
 
   it('a message opens the thread of a person who takes messages', async () => {
     const profile = fixtureUserProfile({ canMessage: true });

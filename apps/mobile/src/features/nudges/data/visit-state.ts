@@ -3,7 +3,7 @@ import type { NudgeId } from '@citizenrun/shared';
 import { dropQueuedNudgeEvents } from './events';
 
 /** The nudges that follow an action. */
-export type AfterNudgeId = 'after_run' | 'after_follow_office' | 'after_post';
+export type AfterNudgeId = 'after_run' | 'after_follow_office';
 
 /** The visit's memory: one page load, never stored. */
 export type VisitState = {

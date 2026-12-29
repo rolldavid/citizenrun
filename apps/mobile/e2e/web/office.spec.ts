@@ -21,7 +21,6 @@ import { shot } from './helpers/shot.ts';
 // as seed user 01 in all four projects; then the same page for a visitor with no session.
 
 const { office, appbar } = SELECTORS;
-const publicIds = SELECTORS.public;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 /** How soon a press shows its done state: before the server has answered (00 section 8.7). */
@@ -452,11 +451,10 @@ test('step 6: a visitor with no session has the same actions and signs up in pla
     await page.goto(path);
     await expect(page.getByTestId(office.dealLine)).toBeVisible();
     await expect(page.locator('#os-hero')).toHaveCount(0);
-    // The actions everyone has, no second footer, and the announcement bar.
+    // The actions everyone has, and the announcement bar.
     const follow = page.getByTestId(office.followButton).filter({ visible: true });
     await expect(page.getByTestId(office.runButton).filter({ visible: true })).toHaveCount(1);
     await expect(follow).toHaveCount(1);
-    await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
     await expect(page.getByTestId(appbar.close)).toBeVisible();
     await expectNoA11yViolations(page);
     await shot(page, 'office-public');

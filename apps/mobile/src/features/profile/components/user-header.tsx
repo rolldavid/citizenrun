@@ -11,7 +11,6 @@ import type { UserProfileViewModel } from '../view-models/user-profile.types';
 import { HelpButton } from './help-button';
 import { hasMessage, MessageButton } from './message-button';
 import { presentUserHeader } from './present-user-header';
-import { RunningChip } from './running-chip';
 
 type UserData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 
@@ -85,14 +84,13 @@ function actionsOf(
 
 /**
  * The header of an account's page (SCR-u-handle): C-ProfileHeader as every profile draws it, with
- * the account's figures, its buttons and what it runs for. "I'll help" stands with the other
+ * the account's figures and its buttons. What it runs for stands under the header. "I'll help" stands with the other
  * buttons for an account that takes offers. An account the viewer has just blocked shows who it
  * is, one sentence and Unblock, and nothing else.
  */
 export function UserHeader(props: UserHeaderProps): JSX.Element {
   const { data, stale, more, t, locale } = props;
   const compact = useBreakpoint().breakpoint === 'compact';
-  const [running] = data.running;
   return (
     <ProfileHeader
       {...presentUserHeader(data.profile, t, {
@@ -108,11 +106,7 @@ export function UserHeader(props: UserHeaderProps): JSX.Element {
           <HelpButton help={data.help} stale={stale} fullWidth={compact} t={t} />
         )
       }
-      chip={
-        running === undefined ? null : (
-          <RunningChip entry={running.entry} officeHref={running.officeHref} t={t} />
-        )
-      }
+      chip={null}
     />
   );
 }

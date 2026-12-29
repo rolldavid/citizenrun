@@ -1,5 +1,6 @@
+// What is left of the feed: the reasons and labels the server still writes for installed apps, the
+// sentence above the first offices, and the lines of an office's card.
 export const feed = {
-  documentTitle: 'Home',
   offices: { setLocation: 'Set location' },
   card: {
     closesAtHour: 'Filing closes at {{time}}.',
@@ -12,39 +13,11 @@ export const feed = {
     candidateInDistrict: 'Candidate near you',
     candidateOnIssue: 'Candidate for an office on your issues',
     similarOffice: 'Similar to your offices',
-    officeName: '{{office}}, {{place}}',
-    mixedTitle: 'Suggested follows',
-  },
-  prompt: {
-    useDevice: 'Use my location',
-    typeAddress: 'Type an address',
-    locating: 'Finding your districts',
-  },
-  hide: { done: 'Hidden. You will see less like this.' },
-  menu: { label: 'Item actions', why: 'Why am I seeing this?', hide: 'Not interested' },
-  newPosts: 'New posts',
-  shortcuts: {
-    open: 'Open this item',
-    like: 'Like this post, or undo the like',
-    bookmark: 'Bookmark this office, or remove the bookmark',
-  },
-  end: 'You are caught up',
-  aside: {
-    deadlines: 'Deadlines near you',
-    people: 'People in your races',
-    deadlineLine: '{{place}} · closes {{date}}',
-    days_one: 'day',
-    days_other: 'days',
-    today: 'Today',
   },
   why: {
-    title: 'Why you are seeing this',
-    personalize:
-      'Your feed uses your issues, your districts and what you do here. <privacy>Change feed settings</privacy>',
     explore: "Something different, so your feed doesn't narrow",
     suggestions: 'People and offices you might follow',
     setLocation: 'Add your location to see your own offices',
-    confirmLocation: 'Confirm your location',
     followUser: 'You follow {{name}}',
     followPerson: 'You follow {{name}}',
     followOffice: 'You follow {{office}}',
@@ -70,25 +43,5 @@ export const feed = {
     promiseSources: '<src>See\u00a0pay\u00a0and\u00a0deadline\u00a0sources</src>.',
     promisePlain:
       'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
-    exploreOffices: 'Explore offices',
-    account: 'Account',
-    noAccount: 'No account needed. Or <all>explore the whole country</all>.',
-    soonTitle: 'Filing closes soon',
-    soonBody: 'Pay on record, and a filing deadline coming up.',
-    exploreAll: 'Explore all offices',
-    raceTitle: 'Every race is a feed.',
-    raceBody:
-      "A candidate's page appears the day they file. Follow the people running where you live, post photos and video, and message them.",
-    countMore: 'Read how every number is made',
-    countPay: 'Pay',
-    countPayTitle: 'Only pay that is on record',
-    countPayBody: 'Each office page lists its sources, with the date we checked each one.',
-    countDates: 'Deadlines',
-    countDatesTitle: 'Dates with their source',
-    countGaps: 'Gaps',
-    countGapsTitle: 'We say what is not known',
-    countGapsBody: 'We never fill a gap with a guess, and we never show a chance of winning.',
-    footer: 'Free, and built from public records.',
-    corrections: 'Corrections',
   },
 } as const;

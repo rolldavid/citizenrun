@@ -1,4 +1,4 @@
-import { LIMITS, NUDGE_IDS } from '@citizenrun/shared';
+import { NUDGE_IDS } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -32,7 +32,6 @@ describe('storage keys', () => {
       'reload.upgradeReloaded',
       'session.ending',
       'session.epoch',
-      'share.waiting',
       'theme',
     ]);
     expectTypeOf<StorageKey>().toEqualTypeOf<
@@ -42,7 +41,6 @@ describe('storage keys', () => {
       | 'draft:post'
       | 'emoji.recent'
       | 'action.pending'
-      | 'share.waiting'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
       | 'appBar.closedAt'
@@ -148,8 +146,8 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending', 'share.waiting']);
-    expect(STORAGE_KEY_RULES['share.waiting'].scope).toBe('visit');
+    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending']);
+    expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 
   it('the emojis chosen last are a short list of short strings', () => {
@@ -179,35 +177,6 @@ describe('storage keys', () => {
     ]) {
       expect(draft.isValid(value)).toBe(false);
     }
-  });
-
-  it('a waiting share names its thing, holds the words as long as a note may be and lasts an hour', () => {
-    const rule = STORAGE_KEY_RULES['share.waiting'];
-    const waiting = {
-      type: 'office',
-      key: 'one',
-      path: '/office/fixture',
-      note: 'Worth a look.',
-      savedAt: NOW.toISOString(),
-    } as const;
-    expect(rule.isValid(waiting)).toBe(true);
-    expect(rule.isValid({ ...waiting, path: null })).toBe(true);
-    for (const value of [
-      { ...waiting, type: 'user' },
-      { ...waiting, path: 'https://example.test' },
-      { ...waiting, note: null },
-      { ...waiting, savedAt: 'now' },
-      null,
-    ]) {
-      expect(rule.isValid(value)).toBe(false);
-    }
-    expect(rule.normalize({ ...waiting, note: 'a'.repeat(400) })).toMatchObject({
-      note: 'a'.repeat(LIMITS.repostNoteChars),
-    });
-    const after = (ms: number): Date => new Date(NOW.getTime() + ms);
-    expect(rule.isExpired(waiting, after(3_600_000))).toBe(false);
-    expect(rule.isExpired(waiting, after(3_600_001))).toBe(true);
-    expect(rule.isExpired(waiting, after(-1))).toBe(true);
   });
 
   it('the marks of the session hold a random id and the moment of a sign-in, nothing of a person', () => {

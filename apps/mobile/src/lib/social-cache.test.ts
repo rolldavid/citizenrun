@@ -14,7 +14,6 @@ import { fixtureOfficeSummary } from './view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser, fixtureUserProfile } from './view-models/__fixtures__/social';
 import {
   isCacheUnder,
-  patchPostLiked,
   patchPostReposted,
   patchUserFollowing,
   POST_CACHE_PREFIXES,
@@ -42,61 +41,6 @@ function repostOf(post: PostView): PostView {
     repostOf: { ...post, repostOf: null },
   });
 }
-
-describe('patchPostLiked', () => {
-  it('likes a post wherever it is cached', () => {
-    const page: Page<PostView> = { items: [POST, OTHER, POST], nextCursor: null };
-    const patched = postsOf(patchPostLiked(page, POST.id, true));
-
-    expect(patched[0]?.viewer.liked).toBe(true);
-    expect(patched[0]?.counts.likes).toBe(13);
-    expect(patched[2]?.viewer.liked).toBe(true);
-    expect(patched[2]?.counts.likes).toBe(13);
-    expect(patched[1]).toBe(OTHER);
-    // The input is never changed in place.
-    expect(POST.viewer.liked).toBe(false);
-    expect(POST.counts.likes).toBe(12);
-  });
-
-  it('liking twice changes the count once', () => {
-    const once = patchPostLiked(POST, POST.id, true);
-    const twice = patchPostLiked(once, POST.id, true);
-    expect(twice).toBe(once);
-    expect((twice as PostView).counts.likes).toBe(13);
-  });
-
-  it('unliking never goes below zero', () => {
-    const liked = fixturePost({
-      counts: { likes: 0, comments: 0, reposts: 0 },
-      viewer: { liked: true, reposted: false, isAuthor: false },
-    });
-    const patched = patchPostLiked(liked, POST.id, false) as PostView;
-    expect(patched.viewer.liked).toBe(false);
-    expect(patched.counts.likes).toBe(0);
-  });
-
-  it('a repost moves with its original', () => {
-    const repost = repostOf(POST);
-    const pages = { pages: [{ items: [repost], nextCursor: null }], pageParams: [undefined] };
-    const patched = patchPostLiked(pages, POST.id, true) as {
-      pages: Page<PostView>[];
-    };
-    const item = patched.pages[0]?.items[0];
-    expect(item?.viewer.liked).toBe(true);
-    expect(item?.counts.likes).toBe(13);
-    expect(item?.repostOf?.viewer.liked).toBe(true);
-    expect(item?.repostOf?.counts.likes).toBe(13);
-  });
-
-  it('untouched data keeps its reference', () => {
-    const page: Page<PostView> = { items: [OTHER], nextCursor: null };
-    expect(patchPostLiked(page, POST.id, true)).toBe(page);
-    const liked = fixturePost({ viewer: { liked: true, reposted: false, isAuthor: false } });
-    expect(patchPostLiked(liked, POST.id, true)).toBe(liked);
-    expect(patchPostLiked(undefined, POST.id, true)).toBeUndefined();
-    expect(patchPostLiked('text', POST.id, true)).toBe('text');
-  });
-});
 
 describe('patchUserFollowing', () => {
   it('follows a user everywhere', () => {

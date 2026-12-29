@@ -26,10 +26,10 @@ onFlowComplete:
       EMAIL: seed_user_02@example.test
 - extendedWaitUntil:
     visible:
-      id: 'feed.list'
+      id: 'explore.grid'
     timeout: 30000
 - tapOn:
-    id: 'feed.messages-button'
+    id: 'shell.tab-chats'
 - extendedWaitUntil:
     visible:
       id: 'messages.inbox'

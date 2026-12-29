@@ -7,7 +7,6 @@ import {
   followPerson,
   followUser,
   getUser,
-  likePost,
   getOffice,
   getPerson,
   offerHelp,
@@ -40,9 +39,6 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
       return () => followPerson(action.personId);
     case 'follow_user':
       return () => followUser(action.userId);
-    case 'like_post':
-      return () => likePost(action.postId);
-    case 'comment':
     case 'message':
     case 'help':
     case 'run':

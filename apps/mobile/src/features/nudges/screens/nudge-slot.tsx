@@ -14,7 +14,6 @@ const NUDGE_TEST_IDS = {
   after_run: 'nudge.after_run',
   after_follow_office: 'nudge.after_follow_office',
   messages_inbox: 'nudge.messages_inbox',
-  after_post: 'nudge.after_post',
   activity_empty: 'nudge.activity_empty',
 } as const satisfies Record<InlineNudgeId, string>;
 

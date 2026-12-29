@@ -5,15 +5,12 @@ export type OptimisticAction =
   | 'unfollow'
   | 'bookmark'
   | 'unbookmark'
-  | 'like'
-  | 'unlike'
   | 'run'
   | 'logOut'
   | 'logOutUnconfirmed' // logged out here, and the server could not be told yet
   | 'repost' // E-POST-07
   | 'unrepost' // E-POST-08
-  | 'metricsRefresh'
-  | 'discardPost'; // E-POST-03 for a discarded post that may have been made
+  | 'metricsRefresh';
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;

@@ -32,7 +32,6 @@ const NAMES = [
   'nudgeAfterRun',
   'nudgeAfterFollowOffice',
   'nudgeMessagesInbox',
-  'nudgeAfterPost',
   'nudgeActivityEmpty',
   'nudgePublicPage',
   'nudgeRightRail',

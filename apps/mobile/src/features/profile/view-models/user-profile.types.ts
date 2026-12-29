@@ -44,7 +44,6 @@ export type UserProfileViewModel = ViewState<{
     onToggle: () => void;
   } | null; // null when profile.help is null (isSelf, or the user cannot receive offers)
   running: readonly { entry: ProfileRunningEntry; officeHref: Href }[];
-  posts: Paged<PostCell>;
   blockedByViewer: boolean; // the viewer blocked this user during this visit
   onUnblock: () => void; // E-USR-08
   followList: FollowListViewModel | null;

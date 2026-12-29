@@ -1,39 +1,24 @@
 import { sharedSentence } from '@citizenrun/cards/shared';
-import { assertNever, BRAND, newId } from '@citizenrun/shared';
-import type { CreateShareResponse, ErrorCode, SharedItem, SharedThing } from '@citizenrun/shared';
-import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { assertNever, BRAND } from '@citizenrun/shared';
+import type { SharedItem, SharedThing } from '@citizenrun/shared';
+import { useEffect, useState } from 'react';
 
 import { CHATS_SHARE_PATH } from '@/lib/chat-paths';
-import {
-  captureFeedReporter,
-  currentPath,
-  navigateTo,
-  publicPageUrl,
-  signInHref,
-} from '@/lib/navigation';
-import { repostInvalidations } from '@/lib/optimistic-repost';
+import { captureFeedReporter, navigateTo, publicPageUrl } from '@/lib/navigation';
 import { useAssumedPresence } from '@/lib/session-state';
+import { hideShareWindow } from '@/lib/shares-open';
 import type { ShareOpening } from '@/lib/shares-open';
 import { setPendingShare } from '@/lib/share-handoff';
 import { useShareT } from '../components/use-share-t';
 import { share } from '@/platform/share';
 import type { PreparedShare, ShareOutcome } from '@/platform/share';
 
-import { createShare, readSharePreview } from '../data/share-requests';
-import type { Answer } from '../data/share-requests';
-import { closeShare, keepWords, keptWords, waitForAccount, waitForAnswer } from './share-store';
+import { readSharePreview } from '../data/share-requests';
 
-import { initialShareSheetState, shareSheetReducer } from './share-sheet.state';
-import type { ShareProblem, ShareSheetViewModel } from './share-sheet.types';
+import type { ShareCardState, ShareSheetViewModel } from './share-sheet.types';
 
 /** What the window tells once it is over; the host says it in a toast. */
-export type ShareNews =
-  | { kind: 'shared'; postId: string }
-  /** The words are looked at first; followers see the share after that. */
-  | { kind: 'posting' }
-  | { kind: 'copied' }
-  | { kind: 'failed' };
+export type ShareNews = 'copied' | 'failed';
 
 /** What a message can carry of the shared thing: an office travels whole, anything else as its page gave it. */
 function messageItem(
@@ -51,29 +36,16 @@ function isPagePath(path: string | null): path is `/office/${string}` | `/c/${st
   return path !== null && (path.startsWith('/office/') || path.startsWith('/c/'));
 }
 
-type Failure = Extract<Answer<unknown>, { ok: false }>['failure'];
+/** The answer of the preview: awaited, here, not come, or that there is no such thing. */
+type Preview = 'loading' | 'ready' | 'failed' | 'missing';
 
-function problemOf(failure: Failure): ShareProblem {
-  if (failure.kind === 'late') return 'unknown';
-  return failure.kind === 'api' ? failure.code : 'offline';
-}
-
-/** Whether a failure is the API's own answer with this code. */
-function answers(failure: Failure, code: ErrorCode): boolean {
-  return failure.kind === 'api' && failure.code === code;
-}
-
-/** Words as the API keeps them, so two can be told apart: null where there are none. */
-function plain(text: string | null): string | null {
-  const words = (text ?? '').normalize('NFC').trim();
-  return words === '' ? null : words;
+function closeShare(): void {
+  hideShareWindow({ forget: false });
 }
 
 /**
  * One opening of the share window. It draws at once what the page knows and takes the API's card when
- * it comes. The words stay through every refusal and every failure, and through closing the window,
- * until the share is made. A visitor may copy the link or use the system's window at once, and is
- * asked for an account at the main button.
+ * it comes. Whatever becomes of the card, the link is there to copy.
  */
 export function useShareSheet(
   opening: ShareOpening,
@@ -83,19 +55,11 @@ export function useShareSheet(
   const { target } = opening;
   const { type, key } = target;
   const { t, locale } = useShareT();
-  const client = useQueryClient();
   const presence = useAssumedPresence();
-  const [state, dispatch] = useReducer(
-    shareSheetReducer,
-    target.known ?? null,
-    initialShareSheetState,
-  );
-  const [note, setNote] = useState(() => keptWords(target));
+  const [shared, setShared] = useState<SharedThing | null>(target.known ?? null);
+  const [preview, setPreview] = useState<Preview>('loading');
   // Asked again with each retry of the preview.
   const [round, setRound] = useState(0);
-  // One id for the share of this opening, however often it is sent.
-  const [id] = useState(newId);
-  const sending = useRef(false);
   const [prepared, setLink] = useState<PreparedShare | null>(null);
   const [report] = useState(() => captureFeedReporter(target.feedOrigin ?? null));
 
@@ -104,9 +68,17 @@ export function useShareSheet(
     const asked = new AbortController();
     void readSharePreview({ type, key }, asked.signal).then((outcome) => {
       if (asked.signal.aborted) return;
-      if (outcome.ok) dispatch({ type: 'preview', answer: outcome.value });
-      else if (answers(outcome.failure, 'not_found')) dispatch({ type: 'notFound' });
-      else dispatch({ type: 'previewFailed' });
+      if (outcome.ok) {
+        const answer = outcome.value.shared;
+        setShared((known) => answer ?? known);
+        setPreview('ready');
+        return;
+      }
+      const { failure } = outcome;
+      if (failure.kind === 'api' && failure.code === 'not_found') {
+        setShared(null);
+        setPreview('missing');
+      } else setPreview('failed');
     });
     return () => {
       asked.abort();
@@ -115,10 +87,9 @@ export function useShareSheet(
 
   // The link is made before it is pressed: the browser takes a share only within the tap.
   // A thing that is not found has no page either.
-  const path = state.refusal === 'not_found' ? null : (state.shared?.href ?? target.path ?? null);
+  const path = preview === 'missing' ? null : (shared?.href ?? target.path ?? null);
   const link = path === null ? null : prepared;
-  const title =
-    (state.shared === null ? null : sharedSentence(state.shared, t, locale)) ?? BRAND.displayName;
+  const title = (shared === null ? null : sharedSentence(shared, t, locale)) ?? BRAND.displayName;
   useEffect(() => {
     if (!open || !isPagePath(path)) return undefined;
     let current = true;
@@ -140,75 +111,6 @@ export function useShareSheet(
     };
   }, [open, path, title]);
 
-  const succeeded = useCallback(
-    ({ outcome, post, replaceable }: CreateShareResponse, sent: string | null): void => {
-      // This very share, whose first answer was lost: it stands, with the words that were sent.
-      const landed =
-        outcome === 'existing' && post.id === id && plain(post.caption) === plain(sent);
-      if (outcome === 'existing' && !landed) {
-        dispatch({
-          type: 'existing',
-          earlier: {
-            postId: post.id,
-            createdAt: post.createdAt,
-            note: post.caption,
-            replaceable,
-          },
-        });
-        return;
-      }
-      keepWords(target, '');
-      report('repost');
-      for (const filters of repostInvalidations()) void client.invalidateQueries(filters);
-      closeShare();
-      onNews(
-        post.status === 'processing' ? { kind: 'posting' } : { kind: 'shared', postId: post.id },
-      );
-    },
-    [client, id, onNews, report, target],
-  );
-
-  // An earlier share goes only when it was shown first, and one that is gone already is not named again.
-  const send = (note: string | null, replaces: string | null): void => {
-    void createShare({ id, type, key, note, replaces }).then((outcome) => {
-      if (outcome.ok) {
-        sending.current = false;
-        succeeded(outcome.value, note);
-        return;
-      }
-      const { failure } = outcome;
-      if (replaces !== null && failure.kind === 'api' && failure.fields.replaces !== undefined) {
-        send(note, null);
-        return;
-      }
-      sending.current = false;
-      if (answers(failure, 'unauthenticated')) {
-        dispatch({ type: 'askAccount' });
-      } else if (answers(failure, 'not_found')) {
-        dispatch({ type: 'notFound' });
-      } else if (answers(failure, 'shared_item_unavailable')) {
-        dispatch({ type: 'refused' });
-        setRound((count) => count + 1);
-      } else {
-        const problem = problemOf(failure);
-        // Nobody knows yet whether it was shared: a reload keeps the words too.
-        if (problem === 'offline' || problem === 'unknown') waitForAnswer(target);
-        dispatch({ type: 'failed', problem });
-      }
-    });
-  };
-
-  const onShare = (): void => {
-    if (sending.current) return;
-    if (presence === 'absent') {
-      dispatch({ type: 'askAccount' });
-      return;
-    }
-    sending.current = true;
-    dispatch({ type: 'send' });
-    send(plain(note), state.earlier?.replaceable === true ? state.earlier.postId : null);
-  };
-
   // Called before any await, while the tap still counts.
   const runLink = (call: (made: PreparedShare) => Promise<ShareOutcome>): void => {
     if (link === null) return;
@@ -219,13 +121,13 @@ export function useShareSheet(
         case 'downloaded':
           report('share');
           closeShare();
-          if (outcome === 'copied') onNews({ kind: 'copied' });
+          if (outcome === 'copied') onNews('copied');
           return;
         case 'cancelled':
           return;
         case 'unsupported':
         case 'failed':
-          onNews({ kind: 'failed' });
+          onNews('failed');
           return;
         default:
           assertNever(outcome);
@@ -236,44 +138,34 @@ export function useShareSheet(
     });
   };
 
-  const item = presence === 'absent' ? null : messageItem(target.message, state.shared);
+  const cardOf = (): ShareCardState => {
+    if (shared !== null) return { status: 'ready', shared };
+    switch (preview) {
+      case 'loading':
+        return { status: 'loading' };
+      case 'missing':
+        return { status: 'missing' };
+      case 'ready':
+        return { status: 'none' };
+      case 'failed':
+        return {
+          status: 'failed',
+          onRetry: () => {
+            setPreview('loading');
+            setRound((count) => count + 1);
+          },
+        };
+      default:
+        return assertNever(preview);
+    }
+  };
+
+  const item =
+    presence === 'absent' || preview === 'missing' ? null : messageItem(target.message, shared);
   return {
     open,
-    // While the share is on its way the window stays: its answer is said in it.
-    onClose: () => {
-      if (!sending.current) closeShare();
-    },
-    card:
-      state.shared !== null
-        ? { status: 'ready', shared: state.shared }
-        : state.preview === 'loading'
-          ? { status: 'loading' }
-          : state.preview === 'ready'
-            ? { status: 'none' }
-            : {
-                status: 'failed',
-                onRetry: () => {
-                  dispatch({ type: 'retryPreview' });
-                  setRound((count) => count + 1);
-                },
-              },
-    step: state.step,
-    note,
-    onNote: (text) => {
-      setNote(text);
-      keepWords(target, text);
-      dispatch({ type: 'edited' });
-    },
-    refusal: state.refusal,
-    earlier: state.earlier,
-    sending: state.sending,
-    problem: state.problem,
-    onShare,
-    onSeeEarlier: () => {
-      if (state.earlier === null) return;
-      closeShare();
-      navigateTo(`/p/${state.earlier.postId}`);
-    },
+    onClose: closeShare,
+    card: cardOf(),
     onMessage:
       item === null
         ? null
@@ -294,13 +186,5 @@ export function useShareSheet(
             runLink((made) => share.shareLink(made));
           }
         : null,
-    onAccount: () => {
-      closeShare();
-      waitForAccount(target);
-      navigateTo(signInHref(currentPath()));
-    },
-    onAccountBack: () => {
-      dispatch({ type: 'leaveAccount' });
-    },
   };
 }

@@ -14,7 +14,6 @@ import { resetRouterMock, routerCalls, setNavigatorReady, setRoute } from '@/tes
 
 import { resetSystemState, setBoot, setMinorEnded } from '../data/system-state';
 
-import { resetCreateDialog } from './create-dialog-store';
 import { useNavigationGuard } from './use-navigation-guard';
 
 // The window size jsdom starts with, restored after each test.
@@ -39,7 +38,6 @@ afterEach(() => {
   resetStartLink();
   resetSessionPresence();
   resetSystemState();
-  resetCreateDialog();
   setViewport(DEFAULT_VIEWPORT.width, DEFAULT_VIEWPORT.height);
   constants.extra.variant = 'development';
 });

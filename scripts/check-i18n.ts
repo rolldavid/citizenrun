@@ -117,6 +117,7 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'calendar',
   'forms',
   'native',
+  'feed', // what the server still writes of the feed, which has no folder in the app any more
   'desks', // the desks of contact points, a catalog apart so that it can load with their block
 ]);
 /** The namespaces a second locale reads in English: exempt from its completeness rule. */

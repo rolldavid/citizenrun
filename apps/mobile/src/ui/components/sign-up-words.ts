@@ -1,7 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from 'i18next';
 
-/** What a visitor pressed that needs an account; the kinds the pending action has, and Post. */
+/** What a visitor pressed that needs an account; the kinds the pending action has. */
 export type AccountActionKind =
   | 'run'
   | 'follow_office'
@@ -11,10 +11,7 @@ export type AccountActionKind =
   | 'discuss_person'
   | 'follow_user'
   | 'message'
-  | 'help'
-  | 'like_post'
-  | 'comment'
-  | 'post';
+  | 'help';
 
 /** What the sign-up prompt says of an action: its heading, and what happens after. */
 export function signUpWords(
@@ -40,12 +37,6 @@ export function signUpWords(
       return { title: t('ui.signUp.message', { name }), body: t('ui.signUp.messageBody') };
     case 'help':
       return { title: t('ui.signUp.help', { name }), body: t('ui.signUp.helpBody') };
-    case 'like_post':
-      return { title: t('ui.signUp.like'), body: t('ui.signUp.likeBody') };
-    case 'comment':
-      return { title: t('ui.signUp.comment'), body: t('ui.signUp.commentBody') };
-    case 'post':
-      return { title: t('ui.signUp.post'), body: t('ui.signUp.postBody') };
     default:
       return assertNever(kind);
   }
@@ -76,12 +67,6 @@ export function pendingWords(t: TFunction, kind: AccountActionKind, name: string
       return name === null ? t('ui.pending.messagePlain') : t('ui.pending.message', { name });
     case 'help':
       return name === null ? t('ui.pending.helpPlain') : t('ui.pending.help', { name });
-    case 'like_post':
-      return t('ui.pending.like');
-    case 'comment':
-      return t('ui.pending.comment');
-    case 'post':
-      return t('ui.pending.post');
     default:
       return assertNever(kind);
   }

@@ -389,12 +389,10 @@ describe('TEST-nudges', () => {
     closeBarNow();
     requestNudge('after_run', '/office/x/run');
     requestNudge('after_follow_office', '/office/x');
-    requestNudge('after_post', '/create');
     const slots: readonly [InlineNudgeId, string][] = [
       ['after_run', '/office/x/run'],
       ['after_follow_office', '/office/x'],
       ['messages_inbox', '/chats'],
-      ['after_post', '/'],
       ['activity_empty', '/activity'],
     ];
     for (const [slot, pathname] of slots) {

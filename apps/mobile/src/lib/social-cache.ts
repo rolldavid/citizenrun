@@ -76,35 +76,6 @@ function moved(count: number, up: boolean): number {
   return Math.max(0, count + (up ? 1 : -1));
 }
 
-/** Sets the viewer's like on the post with this id, and on every repost of it, wherever it sits in a cached value. */
-export function patchPostLiked(data: unknown, postId: string, liked: boolean): unknown {
-  return walk(data, (record) => {
-    const original = record['repostOf'];
-    const isPost = record['id'] === postId;
-    const isRepostOf =
-      record['kind'] === 'repost' && isPlain(original) && original['id'] === postId;
-    if (!isPost && !isRepostOf) {
-      return record;
-    }
-    const viewer = record['viewer'];
-    const counts = record['counts'];
-    if (
-      !isPlain(viewer) ||
-      typeof viewer['liked'] !== 'boolean' ||
-      !isPlain(counts) ||
-      typeof counts['likes'] !== 'number' ||
-      viewer['liked'] === liked
-    ) {
-      return record;
-    }
-    return {
-      ...record,
-      viewer: { ...viewer, liked },
-      counts: { ...counts, likes: moved(counts['likes'], liked) },
-    };
-  });
-}
-
 /** Sets the viewer's repost of the post with this id, and on every repost of it, wherever it sits in a cached value. */
 export function patchPostReposted(data: unknown, postId: string, reposted: boolean): unknown {
   return walk(data, (record) => {

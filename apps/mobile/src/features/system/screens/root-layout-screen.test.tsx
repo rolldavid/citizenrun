@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { useEffect } from 'react';
-import type { JSX, ReactElement } from 'react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { Fragment, useEffect } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev';
 import * as fixtures from '@/features/system/view-models/root.fixtures';
 import type { NavItem, RootViewModel } from '@/features/system/view-models/root.types';
@@ -35,11 +36,32 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// Exercise the shell with the real Home fixture synchronously, independent of route chunk timing.
-vi.mock(
-  '@/features/feed/screens/home-screen',
-  () => import('@/features/feed/screens/home-feed-screen'),
-);
+// jsdom lays nothing out, so the library draws no item there. A stand-in that draws every item
+// takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: {
+    data?: readonly unknown[];
+    renderItem?: (info: { item: unknown; index: number; target: string }) => ReactNode;
+    ListHeaderComponent?: ReactNode;
+  }): JSX.Element {
+    const { data = [], renderItem, ListHeaderComponent } = props;
+    return (
+      <>
+        {ListHeaderComponent}
+        {data.map((item, index) => (
+          <Fragment key={index}>{renderItem?.({ item, index, target: 'Cell' })}</Fragment>
+        ))}
+      </>
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// What draws a ready Explore is a chunk of its own: loaded before the first case draws it.
+beforeAll(async () => {
+  await loadOnDemandPages();
+}, 60_000);
 
 const FIXTURE_NAMES = [
   'rootStarting',
@@ -54,9 +76,6 @@ const FIXTURE_NAMES = [
   'rootSuspendedBanner',
 ] as const;
 
-/** Why Home shows the offices of its fixture: the header of each of its cards. */
-const HOME_REASON = 'In your districts';
-
 const NARROW = [360, 740] as const;
 const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
@@ -68,7 +87,7 @@ function sized(viewport: Viewport): void {
   setViewport(viewport[0], viewport[1]);
 }
 
-/** One fixture as the registry draws it: the layout around Home, with the system screen it names. */
+/** One fixture as the registry draws it: the layout around Explore, with the system screen it names. */
 function fixtureElement(name: (typeof FIXTURE_NAMES)[number]): ReactElement {
   const drawn = SCREEN_FIXTURES['root-layout']?.render(name) ?? null;
   if (drawn === null) {
@@ -138,6 +157,29 @@ function NavProbe(): JSX.Element {
   );
 }
 
+/** Explore as the layout shows it, its grid told a width: jsdom measures nothing. */
+function exploreShown(): HTMLElement {
+  const shown = screen.getByTestId('explore.screen');
+  const grid = [...shown.querySelectorAll('[data-testid="explore.grid"]')].find(
+    (part) => typeof Reflect.get(part, '__reactLayoutHandler') === 'function',
+  );
+  if (grid === undefined) {
+    throw new Error('the grid does not read its layout');
+  }
+  const handler = Reflect.get(grid, '__reactLayoutHandler') as (event: unknown) => void;
+  act(() => {
+    Reflect.apply(handler, grid, [
+      { nativeEvent: { layout: { x: 0, y: 0, width: 800, height: 800 } } },
+    ]);
+  });
+  return shown;
+}
+
+/** The box the layout keeps the stack in, round Explore's own box. */
+function boxOfExplore(): HTMLElement {
+  return stackBox(stackBox(screen.getByTestId('explore.screen')));
+}
+
 /** The box the layout keeps the stack in. */
 function stackBox(probe: HTMLElement): HTMLElement {
   const box = probe.parentElement;
@@ -191,7 +233,7 @@ describe('RootLayoutScreenView', () => {
     sized(COMPACT);
     draw('rootSignedInAccount');
     expect(screen.queryByTestId('shell.rail')).toBeNull();
-    expect(screen.getByTestId('feed.screen')).toBeTruthy();
+    expect(screen.getByTestId('explore.screen')).toBeTruthy();
 
     sized(MEDIUM);
     draw('rootSignedInAccount');
@@ -206,15 +248,12 @@ describe('RootLayoutScreenView', () => {
     expect(home.textContent).toBe('Explore');
     expect(home.getAttribute('aria-current')).toBe('page');
     expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBeNull();
-    // One page: the shell's slot is the main landmark, and Home's list of offices stands in it.
-    // A list of cards has no heading of its own, so the page has no second title to compete.
+    // One page: the shell's slot is the main landmark, and Explore's offices stand in it.
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
-    const shown = screen.getByTestId('feed.screen');
+    expect(screen.queryAllByRole('heading', { level: 1 }).length).toBeLessThanOrEqual(1);
+    const shown = exploreShown();
     expect(screen.getByRole('main').contains(shown)).toBe(true);
-    expect(within(shown).getByTestId('feed.list')).toBeTruthy();
-    expect(within(shown).getAllByTestId('feed.item').length).toBeGreaterThan(0);
-    expect(within(shown).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
+    expect(within(shown).getAllByRole('link').length).toBeGreaterThan(0);
   });
 
   it('draws a visitor their own bar and rail', () => {
@@ -237,13 +276,13 @@ describe('RootLayoutScreenView', () => {
     sized(EXPANDED);
     draw('rootStarting');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
-    expect(screen.queryByTestId('feed.screen')).toBeNull();
+    expect(screen.queryByTestId('explore.screen')).toBeNull();
     expect(screen.queryByTestId('system.update')).toBeNull();
     expect(screen.getByRole('main').textContent).toBe('');
 
     sized(COMPACT);
     draw('rootStarting');
-    expect(screen.queryByTestId('feed.screen')).toBeNull();
+    expect(screen.queryByTestId('explore.screen')).toBeNull();
   });
 
   it('the banner it is handed stands once over the screen', () => {
@@ -319,7 +358,7 @@ describe('RootLayoutScreenView', () => {
       expect(screen.queryByTestId('shell.rail')).toBeNull();
       expect(screen.queryByTestId('shell.skip-link')).toBeNull();
       // The stack is still there, out of reach.
-      const stack = stackBox(screen.getByTestId('feed.screen'));
+      const stack = boxOfExplore();
       expect(stack.getAttribute('aria-hidden')).toBe('true');
       expect(window.getComputedStyle(stack).pointerEvents).toBe('none');
       expect(stack.contains(update)).toBe(false);
@@ -328,9 +367,9 @@ describe('RootLayoutScreenView', () => {
       expect(screen.getAllByRole('heading', { level: 1 })).toEqual([
         update.querySelector('[role="heading"], h1'),
       ]);
-      // Home's cards are drawn under it, and none of their links can be reached.
-      const hidden = screen.getByTestId('feed.screen');
-      expect(within(hidden).getAllByTestId('feed.item').length).toBeGreaterThan(0);
+      // Explore's cards are drawn under it, and none of their links can be reached.
+      const hidden = exploreShown();
+      expect(hidden.querySelectorAll('a[href]').length).toBeGreaterThan(0);
       expect(within(hidden).queryAllByRole('link')).toHaveLength(0);
       expect(within(hidden).queryAllByRole('button')).toHaveLength(0);
     }
@@ -343,8 +382,8 @@ describe('RootLayoutScreenView', () => {
       const adultsOnly = screen.getByTestId('system.adults-only');
       expect(adultsOnly.textContent).toContain('This app is for adults.');
       expect(screen.queryByTestId('shell.rail')).toBeNull();
-      // Home is still there under it, out of reach of touch and of a screen reader.
-      const stack = stackBox(screen.getByTestId('feed.screen'));
+      // Explore is still there under it, out of reach of touch and of a screen reader.
+      const stack = boxOfExplore();
       expect(stack.getAttribute('aria-hidden')).toBe('true');
       expect(window.getComputedStyle(stack).pointerEvents).toBe('none');
       expect(stack.contains(adultsOnly)).toBe(false);
@@ -361,13 +400,11 @@ describe('RootLayoutScreenView', () => {
     draw('rootAgreements');
     const sheet = screen.getByTestId('system.agreements');
     expect(sheet.textContent).toContain('We updated our terms.');
-    const home = screen.getByTestId('feed.screen');
-    // Home is whole under the sheet: its list of office cards, each with its reason.
-    expect(within(home).getByTestId('feed.list')).toBeTruthy();
-    expect(within(home).getAllByTestId('feed.item').length).toBeGreaterThan(0);
-    expect(within(home).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
+    const home = exploreShown();
+    // Explore is whole under the sheet, with the links of its offices.
+    expect(within(home).getAllByRole('link').length).toBeGreaterThan(0);
     // The stack keeps its place and its chrome: the sheet is modal by itself.
-    const stack = stackBox(home);
+    const stack = boxOfExplore();
     expect(stack.getAttribute('aria-hidden')).not.toBe('true');
     expect(window.getComputedStyle(stack).pointerEvents).not.toBe('none');
     expect(stack.contains(sheet)).toBe(false);
@@ -380,9 +417,7 @@ describe('RootLayoutScreenView', () => {
     sized(COMPACT);
     draw('rootAgreements');
     expect(screen.getByTestId('system.agreements')).toBeTruthy();
-    expect(stackBox(screen.getByTestId('feed.screen')).getAttribute('aria-hidden')).not.toBe(
-      'true',
-    );
+    expect(boxOfExplore().getAttribute('aria-hidden')).not.toBe('true');
   });
 
   it('draws what it is handed and nothing of its own choosing', () => {
@@ -520,7 +555,7 @@ describe('RootLayoutScreenView', () => {
         >
           <Screen
             testID="probe.screen"
-            appBar={{ variant: 'screen', title: HOME_REASON, onBack: null }}
+            appBar={{ variant: 'screen', title: 'In your districts', onBack: null }}
           >
             <View testID="probe.held" />
           </Screen>
@@ -562,19 +597,20 @@ describe('RootLayoutScreenView', () => {
       expect(document.activeElement).toBe(pressed);
       view.rerender(fixtureElement('rootSuspendedBanner'));
       expect(screen.queryByTestId('system.suspended-continue')).toBeNull();
-      // Home draws no level 1 heading while it lists its offices: the page's main content takes
-      // the focus, so the next Tab goes into Home and not back to the top of the page.
+      // The level 1 heading of Explore takes the focus, so a screen reader says where the person is
+      // and the next Tab goes into Explore and not back to the top of the page.
       const active = document.activeElement;
       expect(active).not.toBe(document.body);
-      expect(active?.getAttribute('role')).toBe('main');
-      expect(active?.contains(screen.getByTestId('feed.screen'))).toBe(true);
+      expect(active).toBe(
+        within(screen.getByTestId('explore.screen')).getByRole('heading', { level: 1 }),
+      );
     }
   });
 
   it('the suspended screen keeps the keyboard on its own buttons', () => {
     sized(COMPACT);
     draw('rootSuspended');
-    expect(screen.getByTestId('feed.screen').closest('[inert]')).not.toBeNull();
+    expect(screen.getByTestId('explore.screen').closest('[inert]')).not.toBeNull();
     expect(screen.getByTestId('system.suspended-continue').closest('[inert]')).toBeNull();
   });
 
@@ -589,12 +625,11 @@ describe('RootLayoutScreenView', () => {
       // Continue: the system screen leaves, the stack it covered is shown under the banner.
       view.rerender(fixtureElement('rootSuspendedBanner'));
       expect(screen.queryByTestId('system.suspended-continue'), String(at[0])).toBeNull();
-      const home = screen.getByTestId('feed.screen');
-      // Home's bar holds no heading: the focus is on the box of the stack that shows it, not on
-      // nothing, and the next Tab reaches Home's first control.
+      const home = screen.getByTestId('explore.screen');
+      // The focus is on Explore's heading, not on nothing, and the next Tab goes on from there.
       const focused = document.activeElement;
       expect(focused, String(at[0])).not.toBe(document.body);
-      expect(focused instanceof HTMLElement && focused.contains(home), String(at[0])).toBe(true);
+      expect(focused instanceof HTMLElement && home.contains(focused), String(at[0])).toBe(true);
       expect(focused?.getAttribute('tabindex'), String(at[0])).toBe('-1');
       expect(focused?.closest('[inert]') ?? null, String(at[0])).toBeNull();
     }
