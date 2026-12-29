@@ -1,7 +1,10 @@
 export const feed = {
   documentTitle: 'Home',
   offices: { setLocation: 'Set location' },
-  card: { closesAtHour: 'Filing closes at {{time}}.' },
+  card: {
+    closesAtHour: 'Filing closes at {{time}}.',
+    closesNoHour: 'Filing closes today, hour not known.',
+  },
   suggestion: {
     coFollow: 'Followed by people you follow',
     declaredInDistrict: "Says they're running near you",

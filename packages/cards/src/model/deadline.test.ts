@@ -91,6 +91,7 @@ describe('buildDeadlineModel', () => {
     expect(buildDeadlineModel(data(), t, FIXTURE_CTX)).toEqual({
       kickerLabel: 'Filing deadline',
       days: 5,
+      today: null,
       open: true,
       caption: 'days left to file',
       closes: 'Filing closes Fri, Nov 20',
@@ -124,10 +125,20 @@ describe('buildDeadlineModel', () => {
     expect(altTextSentences(data({ filingDeadline: null }), t, FIXTURE_CTX)).toEqual([]);
   });
 
-  it('the last day is 0 days', () => {
-    const today = buildDeadlineModel(data(deadlineOn('2026-11-15')), t, FIXTURE_CTX);
-    expect(today?.days).toBe(0);
-    expect(today?.caption).toBe('days left to file');
+  it('the last day is said and not counted, with its hour or that nobody knows it', () => {
+    const last = data(deadlineOn('2026-11-15'));
+    expect(buildDeadlineModel(last, t, FIXTURE_CTX)).toMatchObject({
+      days: 0,
+      today: 'Today',
+      caption: 'last day to file',
+      closes: 'Filing closes Sun, Nov 15, hour not known',
+    });
+    const said = altText(last, t, FIXTURE_CTX);
+    expect(said).toMatch(/^Today is the last day to file for /u);
+    expect(said).toContain('Filing closes Sunday, November 15, 2026, hour not known.');
+    expect(said).not.toMatch(/\b0 days/u);
+    const timed = buildDeadlineModel(data(deadlineOn('2026-11-15', '17:00')), t, FIXTURE_CTX);
+    expect(timed?.closes).toBe('Filing closes Sun, Nov 15 at 5:00 pm Pacific');
     const one = buildDeadlineModel(data(deadlineOn('2026-11-16')), t, FIXTURE_CTX);
     expect(one?.caption).toBe('day left to file');
   });

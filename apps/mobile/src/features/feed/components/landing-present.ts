@@ -6,7 +6,13 @@ import {
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { CardContext, RunAgainstModel } from '@citizenrun/cards';
-import { RESOURCES, landingPromise, officeFilingStanding } from '@citizenrun/shared';
+import {
+  RESOURCES,
+  deadlineLabel,
+  landingPromise,
+  officeFilingStanding,
+  officeFilingWindow,
+} from '@citizenrun/shared';
 import type { LandingPromise, OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import { issueShortName } from '@/ui/present/issue-short-name';
@@ -47,9 +53,8 @@ export function presentPromise(
 function filingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const standing = officeFilingStanding(office, ctx.now);
   if (standing.state === 'open') {
-    return standing.daysLeft === 0
-      ? t('cards:deadline.closesToday')
-      : t('cards:deadline.closesIn', { count: standing.daysLeft });
+    const { closesTime, zone } = officeFilingWindow(office);
+    return deadlineLabel({ ...standing, closesTime }, zone, t);
   }
   return officeRowClosing(office, t, ctx).text;
 }

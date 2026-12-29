@@ -95,6 +95,21 @@ describe('presentDeadlineBlock', () => {
     expect(words).not.toMatch(/\d:\d\d|\bam\b|\bpm\b|noon|midnight|end of day|Eastern/iu);
   });
 
+  it('the last day is said and not counted, with its hour or that nobody knows it', () => {
+    expect(presentDeadlineBlock(input({ closesOn: '2026-11-15' }), t, ctx)).toMatchObject({
+      headline: 'Filing closes today, hour not known',
+      flagLabel: 'Closes today',
+      lines: ['Closes Sun, Nov 15, hour not known.'],
+    });
+    expect(
+      presentDeadlineBlock(input({ closesOn: '2026-11-15', closesTime: '17:00' }), t, ctx),
+    ).toMatchObject({
+      headline: 'Filing closes today at 5:00 pm Eastern',
+      flagLabel: 'Closes today',
+      lines: ['Closes Sun, Nov 15 at 5:00 pm Eastern.'],
+    });
+  });
+
   it('seven days flags', () => {
     const five = presentDeadlineBlock(input({ closesOn: '2026-11-20' }), t, ctx);
     expect(five.daysLeft).toBe(5);
@@ -107,13 +122,13 @@ describe('presentDeadlineBlock', () => {
       '1 day to file',
     );
     // A window that is not open is never flagged, however near it is.
-    const soon = input({ opensOn: '2026-11-16', closesOn: '2026-11-18' });
+    const soon = input({ status: 'not_open_yet', opensOn: '2026-11-16', closesOn: '2026-11-18' });
     expect(presentDeadlineBlock(soon, t, ctx).flagLabel).toBeNull();
   });
 
   it('not open yet', () => {
     const props = presentDeadlineBlock(
-      input({ opensOn: '2026-12-01', closesOn: '2026-12-15' }),
+      input({ status: 'not_open_yet', opensOn: '2026-12-01', closesOn: '2026-12-15' }),
       t,
       ctx,
     );
@@ -152,7 +167,7 @@ describe('presentDeadlineBlock', () => {
     expect(far.headline).toBe('Closes Nov 26, 2027.');
     expect(far.lines).toEqual([]);
     const ahead = presentDeadlineBlock(
-      input({ opensOn: '2027-11-19', closesOn: '2027-11-26' }),
+      input({ status: 'not_open_yet', opensOn: '2027-11-19', closesOn: '2027-11-26' }),
       t,
       ctx,
     );

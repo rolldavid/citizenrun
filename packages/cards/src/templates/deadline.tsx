@@ -86,6 +86,8 @@ const CLOSES_STEPS: readonly (readonly [number, number])[] = [
   [TYPE.caption, BLOCK.closesLines],
   [TYPE.caption, CLOSES_LINES_AT_SMALLEST],
 ];
+/** The word in the ring on the last day: 92, 76 or 64. */
+const TODAY_SIZES: readonly number[] = [TYPE.title[0][0], TYPE.title[1][0], TYPE.title[2][0]];
 const OFFICE_SIZE = TYPE.posterSecond;
 
 type Line = { text: string; baseline: number };
@@ -121,8 +123,9 @@ function ringArc(share: number): string {
 /** Every line of the Deadline canvas above its fact tiles, and the ring's arc. */
 export function layoutDeadline(model: DeadlineModel): DeadlineLayout {
   const share = Math.min(Math.max(model.days, 0), RING_DAYS) / RING_DAYS;
-  const countText = String(model.days);
-  const countSize = fitOneLine(countText, 'bold', TYPE.ringNumber, COUNT_WIDTH);
+  const countText = model.today ?? String(model.days);
+  const countSizes = model.today === null ? TYPE.ringNumber : TODAY_SIZES;
+  const countSize = fitOneLine(countText, 'bold', countSizes, COUNT_WIDTH);
 
   // The closing line takes the first step at which it wraps whole.
   const closes = fitWrapped(model.closes, 'title', CLOSES_STEPS, SIDE_WIDTH);

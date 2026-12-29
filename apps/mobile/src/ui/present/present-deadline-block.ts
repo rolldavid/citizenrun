@@ -1,5 +1,6 @@
 import {
   assertNever,
+  deadlineFlag,
   deadlineLabel,
   filingStanding,
   formatDate,
@@ -89,8 +90,12 @@ function closesLine(
   window: FilingWindowInput,
   t: TFunction,
   ctx: CardContext,
+  lastDay = false,
 ): string {
   const date = deadlineDate(closesOn, window.zone, ctx);
+  if (lastDay && window.closesTime === null) {
+    return t('common:deadline.closesOnNoHour', { date });
+  }
   return window.closesTime === null
     ? t('common:deadline.closesOn', { date })
     : t('common:deadline.closesOnAt', {
@@ -104,6 +109,7 @@ function linesOf(
   window: FilingWindowInput,
   t: TFunction,
   ctx: CardContext,
+  lastDay: boolean,
 ): string[] {
   const { opensOn, closesOn, zone } = window;
   // A window with no closing date is `unknown`, and has no date to print.
@@ -112,7 +118,7 @@ function linesOf(
   }
   switch (state) {
     case 'open':
-      return [closesLine(closesOn, window, t, ctx)];
+      return [closesLine(closesOn, window, t, ctx, lastDay)];
     case 'not_open':
       return [
         ...(opensOn === null
@@ -219,7 +225,7 @@ export function presentDeadlineBlock(
   const standing = filingStanding(window, ctx.now);
   const daysLeft = standing.state === 'open' ? standing.daysLeft : null;
   const state = stateOf(standing);
-  const lines = linesOf(state, window, t, ctx);
+  const lines = linesOf(state, window, t, ctx, daysLeft === 0);
   const counted = headlineOf(standing, window, t);
   // Nothing to count, or too far ahead to: the date is the headline.
   const [date] = counted === null ? lines : [];
@@ -227,10 +233,7 @@ export function presentDeadlineBlock(
     state,
     daysLeft,
     headline: counted ?? date ?? t('cards:deadline.unknown'),
-    flagLabel:
-      daysLeft !== null && daysLeft <= FLAG_FROM_DAYS
-        ? t('common:deadline.flag', { count: daysLeft })
-        : null,
+    flagLabel: daysLeft !== null && daysLeft <= FLAG_FROM_DAYS ? deadlineFlag(daysLeft, t) : null,
     lines: date === undefined ? lines : lines.slice(1),
     source:
       state === 'unknown' || proof === null

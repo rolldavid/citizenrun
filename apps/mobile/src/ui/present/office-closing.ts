@@ -1,4 +1,10 @@
-import { assertNever, formatLocalTime, officeFilingStanding, sentOrNull } from '@citizenrun/shared';
+import {
+  assertNever,
+  deadlineFlag,
+  formatLocalTime,
+  officeFilingStanding,
+  sentOrNull,
+} from '@citizenrun/shared';
 import type { FilingStanding, OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
@@ -17,7 +23,7 @@ export type OfficeClosing = {
   standing: FilingStanding;
   /** What the closing line is worded from. */
   input: ClosingInput;
-  /** "4 days to file": only while filing is open, in its last seven days. */
+  /** "4 days to file", or "Closes today": only while filing is open, in its last seven days. */
   flagLabel: string | null;
 };
 
@@ -57,11 +63,12 @@ export function officeClosing(
     case 'open':
       return {
         standing,
-        input: { state: 'open', ...closes },
-        flagLabel:
-          standing.daysLeft <= FLAG_FROM_DAYS
-            ? t('common:deadline.flag', { count: standing.daysLeft })
-            : null,
+        input: {
+          state: 'open',
+          ...closes,
+          ...(standing.daysLeft === 0 && closes.time === null ? { hourNotKnown: true } : {}),
+        },
+        flagLabel: standing.daysLeft <= FLAG_FROM_DAYS ? deadlineFlag(standing.daysLeft, t) : null,
       };
     default:
       return assertNever(standing);

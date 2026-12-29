@@ -137,9 +137,11 @@ function closingAndCost(
     return { closingLine: closingLineText(closing, t), costLine: cost };
   }
   const hour =
-    closing.time === null || canvasCloses === 'dateAndTime'
-      ? null
-      : t('feed:card.closesAtHour', { time: closing.time });
+    closing.hourNotKnown === true
+      ? t('feed:card.closesNoHour')
+      : closing.time === null || canvasCloses === 'dateAndTime'
+        ? null
+        : t('feed:card.closesAtHour', { time: closing.time });
   return {
     closingLine: null,
     costLine: [cost, hour, t('common:confirmBeforeFiling')]

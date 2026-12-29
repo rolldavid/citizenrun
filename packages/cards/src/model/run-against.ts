@@ -2,6 +2,7 @@ import {
   FEED_CONSTANTS,
   assertNever,
   formatDate,
+  formatLocalTime,
   payMinimum,
   payMinimumSentence,
   seatsNotKnown,
@@ -395,12 +396,15 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
       if (isFarDeadline(filing.days)) {
         return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
       }
-      return filing.days === 0
-        ? t('cards:alt.deadlineToday')
-        : t('cards:alt.deadlineOn', {
-            count: filing.days,
-            date: formatDate(filing.date, ctx.locale, 'weekday'),
-          });
+      if (filing.days === 0) {
+        return filing.time === null
+          ? t('cards:alt.deadlineToday')
+          : t('cards:alt.deadlineTodayAt', { time: formatLocalTime(filing.time, filing.zone, t) });
+      }
+      return t('cards:alt.deadlineOn', {
+        count: filing.days,
+        date: formatDate(filing.date, ctx.locale, 'weekday'),
+      });
     case 'opens':
       return t('cards:alt.opensAndCloses', {
         opens: formatDate(filing.opensOn, ctx.locale, 'weekday'),

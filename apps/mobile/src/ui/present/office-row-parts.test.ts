@@ -295,6 +295,25 @@ describe('officeRowClosing', () => {
         now,
       ),
     ).toEqual({ state: 'open', text: 'Closes Fri, Nov 20', flagLabel: '5 days to file' });
+    // The last day is said and not counted, and says so where nobody states its hour.
+    const last = (time: string | null, inLine = false): ReturnType<typeof officeRowClosing> =>
+      officeRowClosing(
+        office({ filingDeadline: { date: '2026-11-15', time, timezone: ZONE } }),
+        t,
+        now,
+        inLine,
+      );
+    expect(last(null)).toEqual({
+      state: 'open',
+      text: 'Closes Sun, Nov 15, hour not known',
+      flagLabel: 'Closes today',
+    });
+    expect(last(null, true).text).toBe('closes Sun, Nov 15, hour not known');
+    expect(last('17:00')).toEqual({
+      state: 'open',
+      text: 'Closes Sun, Nov 15 at 5:00 pm Pacific',
+      flagLabel: 'Closes today',
+    });
     expect(
       officeRowClosing(
         office({ filingDeadline: { date: '2026-11-27', time: null, timezone: ZONE } }),

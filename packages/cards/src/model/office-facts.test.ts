@@ -322,9 +322,10 @@ describe('officeFigures', () => {
       dateLine: null,
     });
     expect(days({ filingDeadline: deadlineOn('2026-11-15') })).toMatchObject({
-      value: '0',
+      value: 'Nov 15',
       flag: true,
-      label: 'Days to file',
+      label: 'Closes today',
+      dateLine: 'hour not known',
     });
     expect(days({ filingDeadline: deadlineOn('2026-11-16') })).toMatchObject({
       value: '1',
@@ -341,16 +342,27 @@ describe('officeFigures', () => {
     const before = { ...FIXTURE_CTX, now: new Date('2026-11-15T16:59:59Z') };
     const late = { ...FIXTURE_CTX, now: new Date('2026-11-16T07:59:59Z') };
 
-    expect(daysToFileFact(office, t, before)).toMatchObject({ value: '0', flag: true });
-    expect(deadlineAltSentence(office, t, before)).toBe('Filing closes today.');
+    // The last day is its date and its hour, never a count of none.
+    expect(daysToFileFact(office, t, before)).toMatchObject({
+      value: 'Nov 15',
+      label: 'Closes today',
+      dateLine: '9:00 am Pacific',
+      flag: true,
+    });
+    expect(deadlineAltSentence(office, t, before)).toBe('Filing closes today at 9:00 am Pacific.');
     for (const ctx of [FIXTURE_CTX, late]) {
       expect(daysToFileFact(office, t, ctx)).toMatchObject({ phrase: 'closed', dateLine: null });
       expect(deadlineAltSentence(office, t, ctx)).toBe('Filing is closed.');
     }
 
     const untimed = officeWith({ filingDeadline: deadline });
-    expect(daysToFileFact(untimed, t, late)).toMatchObject({ value: '0', flag: true });
-    expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today.');
+    expect(daysToFileFact(untimed, t, late)).toMatchObject({
+      value: 'Nov 15',
+      label: 'Closes today',
+      dateLine: 'hour not known',
+      flag: true,
+    });
+    expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today, hour not known.');
   });
 
   it('the sentence says the count the card shows, and the day alone where it shows none', () => {

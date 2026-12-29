@@ -1,6 +1,7 @@
 import type { CardContext } from '@citizenrun/cards';
 import {
   daysUntil,
+  deadlineFlag,
   districtTitle,
   filingStanding,
   filingWindowState,
@@ -167,21 +168,18 @@ export function stepDeadline(
   if (step.passed || filingWindowState(window, ctx.now).state === 'closed') {
     return { text: t('run:steps.wasDue', { date }), flagLabel: null };
   }
+  const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
+  const flagged = filingOpen && days >= 0 && days <= FLAG_FROM_DAYS;
   const text =
     deadline.time !== null && deadline.timezone !== null
       ? t('run:steps.dueAt', {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),
         })
-      : t('run:steps.due', { date });
-  const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
-  return {
-    text,
-    flagLabel:
-      filingOpen && days >= 0 && days <= FLAG_FROM_DAYS
-        ? t('common:deadline.flag', { count: days })
-        : null,
-  };
+      : flagged && days === 0 && deadline.time === null
+        ? t('run:steps.dueNoHour', { date })
+        : t('run:steps.due', { date });
+  return { text, flagLabel: flagged ? deadlineFlag(days, t) : null };
 }
 
 /** The words of a ballot line. A party is named by L-party-label, never by its key. */

@@ -862,6 +862,7 @@ export const office = {
     left_one: 'day left',
     left_other: 'days left',
     lastDay: 'Last day',
+    lastDayNoHour: 'Last day, hour not known',
     closes: 'Filing closes {{date}}',
     noSignatures: 'No signatures needed',
   },

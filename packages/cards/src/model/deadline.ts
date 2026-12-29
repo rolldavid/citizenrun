@@ -22,6 +22,8 @@ import type { FactModel, SourceLines } from './region-models.ts';
 export type DeadlineModel = {
   kickerLabel: string;
   days: number;
+  /** The word in the ring on the last day, in place of a count of none; null while days are counted. */
+  today: string | null;
   /** Filing is known to be open: the days are days to file, and the last seven stand on the flag. */
   open: boolean;
   caption: string;
@@ -81,8 +83,16 @@ function feeOf(data: DeadlineData, track: FilingTrack | null): number | null {
 }
 
 /** The closing line, with a closing time only where one is sourced; never converted to another zone. */
-function closesText(deadline: LocalDeadline, t: TFunction, ctx: CardContext): string {
+function closesText(
+  deadline: LocalDeadline,
+  lastDay: boolean,
+  t: TFunction,
+  ctx: CardContext,
+): string {
   const date = formatDate(deadline.date, ctx.locale, 'weekdayShort');
+  if (lastDay && deadline.time === null) {
+    return t('cards:deadline.closesOnNoHour', { date });
+  }
   return deadline.time === null
     ? t('cards:deadline.closesOn', { date })
     : t('cards:deadline.closesOnAt', {
@@ -187,11 +197,10 @@ export function buildDeadlineModel(
   return {
     kickerLabel: kickerLabel(data, t),
     days,
+    today: days === 0 ? t('cards:deadline.today') : null,
     open,
-    caption: open
-      ? t('cards:deadline.daysLeft', { count: days })
-      : t('cards:deadline.daysToClose', { count: days }),
-    closes: closesText(deadline, t, ctx),
+    caption: captionOf(days, open, t),
+    closes: closesText(deadline, days === 0, t, ctx),
     office: officeTitleText(office, t),
     place: t('cards:deadline.placeElection', {
       place: placeText(office, t),
@@ -200,6 +209,14 @@ export function buildDeadlineModel(
     facts: [signaturesFact(track, t, ctx), feeFact(feeOf(data, track), t, ctx)],
     sources: sourcesOf(track, t, ctx),
   };
+}
+
+/** What the count counts, or on the last day what the day is. */
+function captionOf(days: number, open: boolean, t: TFunction): string {
+  if (days === 0) return open ? t('cards:deadline.lastDayToFile') : t('cards:deadline.lastDay');
+  return open
+    ? t('cards:deadline.daysLeft', { count: days })
+    : t('cards:deadline.daysToClose', { count: days });
 }
 
 function kickerLabel(data: DeadlineData, t: TFunction): string {
@@ -228,11 +245,22 @@ export function altTextSentences(data: DeadlineData, t: TFunction, ctx: CardCont
   const date = formatDate(deadline.date, ctx.locale, 'weekday');
   const signatures = track?.signatures ?? null;
   const fee = feeOf(data, track);
-  const words = { count: days, office: office.title, place: placeAltText(office, t) };
+  const named = { office: office.title, place: placeAltText(office, t) };
+  const words = { count: days, ...named };
+  const lead =
+    days === 0
+      ? open
+        ? t('cards:alt.deadlineCardToday', named)
+        : t('cards:alt.deadlineCardClosesToday', named)
+      : open
+        ? t('cards:alt.deadlineCard', words)
+        : t('cards:alt.deadlineCardCloses', words);
   return [
-    open ? t('cards:alt.deadlineCard', words) : t('cards:alt.deadlineCardCloses', words),
+    lead,
     deadline.time === null
-      ? t('cards:alt.closesOn', { date })
+      ? days === 0
+        ? t('cards:alt.closesOnNoHour', { date })
+        : t('cards:alt.closesOn', { date })
       : t('cards:alt.closesOnAt', {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),

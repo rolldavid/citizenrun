@@ -48,7 +48,10 @@ describe('alt-text keys', () => {
   });
 
   it('deadline today', () => {
-    expect(t('cards:alt.deadlineToday')).toBe('Filing closes today.');
+    expect(t('cards:alt.deadlineToday')).toBe('Filing closes today, hour not known.');
+    expect(t('cards:alt.deadlineTodayAt', { time: '5:00 pm Eastern' })).toBe(
+      'Filing closes today at 5:00 pm Eastern.',
+    );
   });
 
   it('not open', () => {

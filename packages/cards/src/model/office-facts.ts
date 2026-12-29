@@ -2,6 +2,7 @@ import {
   assertNever,
   filledAt,
   formatDate,
+  formatLocalTime,
   formatNumber,
   isAbout,
   localDateTimeIn,
@@ -79,7 +80,7 @@ type ClosingDay = { days: number; date: string; zone: string | null };
 /** Where an office's filing stands for a day count. */
 export type FilingCount =
   /** Filing is open: the days left to file are counted. */
-  | ({ kind: 'countable' } & ClosingDay)
+  | ({ kind: 'countable'; time: string | null } & ClosingDay)
   /** Filing has not opened, and the day it opens is known. */
   | ({ kind: 'opens'; opensOn: string; opensInDays: number } & ClosingDay)
   /** Whether filing is open is not known: the closing day is said, and no day left to file. */
@@ -105,14 +106,14 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
   const deadline = office.filingDeadline;
   if (deadline !== null) {
     const standing = officeFilingStanding(office, ctx.now);
-    const { date, timezone: zone } = deadline;
+    const { date, time, timezone: zone } = deadline;
     const opensOn = sentOrNull(office.filingOpens);
     switch (standing.state) {
       case 'closed':
       case 'unknown':
         return { kind: standing.state };
       case 'open':
-        return { kind: 'countable', days: standing.daysLeft, date, zone };
+        return { kind: 'countable', days: standing.daysLeft, date, time, zone };
       case 'opens':
         return opensOn === null
           ? { kind: 'closes', days: standing.closesInDays, date, zone }
@@ -378,6 +379,17 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
       if (isFarDeadline(filing.days)) {
         return dayFact(t('cards:fact.filingCloses'), filing, ctx);
       }
+      // The last day is named, never counted, over its closing hour.
+      if (filing.days === 0) {
+        return {
+          ...dayFact(t('cards:fact.closesToday'), filing, ctx),
+          flag: true,
+          dateLine:
+            filing.time === null
+              ? t('cards:fact.hourNotKnown')
+              : formatLocalTime(filing.time, filing.zone, t),
+        };
+      }
       return {
         kind: 'figure',
         value: countText(filing.days, ctx),
@@ -530,8 +542,8 @@ export function officeFigures(
     };
   }
   const filing = filingCount(office, ctx);
-  // A deadline too far off to count is no number to lead with: it keeps its own tile.
-  if (filing.kind === 'countable' && !isFarDeadline(filing.days)) {
+  // A deadline too far off to count, or today, is no number to lead with: it keeps its own tile.
+  if (filing.kind === 'countable' && filing.days > 0 && !isFarDeadline(filing.days)) {
     return {
       big: bigFigure(
         countText(filing.days, ctx),

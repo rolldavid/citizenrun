@@ -27,6 +27,8 @@ export type ClosingInput = {
   state: 'none' | 'unknown' | 'opens' | 'closes' | 'open' | 'closed';
   date: string | null;
   time: string | null;
+  /** The last day of open filing, where no source states the closing hour: the line says so. */
+  hourNotKnown?: boolean;
 };
 
 /** The date of a state that names one. */
@@ -42,6 +44,9 @@ export function closingLineText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
     case 'closes':
+      if (input.hourNotKnown === true) {
+        return t('common:ui.closing.closesNoHour', { date: dateOf(input) });
+      }
       // A closing time is said only when a source states one.
       return input.time === null
         ? t('common:ui.closing.closes', { date: dateOf(input) })
@@ -64,6 +69,9 @@ export function closingRowText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
     case 'closes':
+      if (input.hourNotKnown === true) {
+        return t('common:ui.closingRow.closesNoHour', { date: dateOf(input) });
+      }
       // A closing time is said only when a source states one (D-641).
       return input.time === null
         ? t('common:ui.closingRow.closes', { date: dateOf(input) })
@@ -86,6 +94,9 @@ export function closingPartText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
     case 'closes':
+      if (input.hourNotKnown === true) {
+        return t('common:ui.closingPart.closesNoHour', { date: dateOf(input) });
+      }
       return input.time === null
         ? t('common:ui.closingPart.closes', { date: dateOf(input) })
         : t('common:ui.closingPart.closesAt', { date: dateOf(input), time: input.time });

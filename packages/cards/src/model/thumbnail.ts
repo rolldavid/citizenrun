@@ -100,6 +100,8 @@ export type ThumbModel =
   | {
       kind: 'deadline';
       days: number;
+      /** The word in place of the count on the last day; null while days are counted. */
+      today: string | null;
       /** What the count counts: "days left to file". */
       caption: string;
       /** The closing date, which the count never goes without. */
@@ -351,6 +353,14 @@ function dateOf(office: OfficeSummary, t: TFunction, ctx: CardContext): OfficeTh
   const date = pillDay(filing.date, days, ctx);
   if (isFarDeadline(days)) {
     return { text: date, soon: false };
+  }
+  // The last day is said, and as "today" only where its closing hour is known.
+  if (days === 0) {
+    return {
+      text:
+        filing.time === null ? t('cards:thumb.closes', { date }) : t('cards:thumb.today', { date }),
+      soon: true,
+    };
   }
   const whole = t('cards:thumb.daysDate', { count: days, date });
   return {

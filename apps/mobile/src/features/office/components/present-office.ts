@@ -3637,7 +3637,13 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: CardContext): Closin
   if (standing.state === 'open' && standing.daysLeft <= COUNTED_DAYS) {
     days =
       standing.daysLeft === 0
-        ? { count: null, words: t('office:actionCard.lastDay') }
+        ? {
+            count: null,
+            words:
+              window.closesTime === null
+                ? t('office:actionCard.lastDayNoHour')
+                : t('office:actionCard.lastDay'),
+          }
         : {
             count: formatNumber(standing.daysLeft, ctx.locale),
             words: t('office:actionCard.left', { count: standing.daysLeft }),

@@ -157,7 +157,7 @@ describe('presentLandingCard', () => {
   it('says today on the last day, and where filing stands on any other', () => {
     const today = { date: '2026-11-15', time: null, timezone: 'America/Chicago' };
     expect(presentLandingCard({ ...TREASURER, filingDeadline: today }, t, ctx).line).toBe(
-      'Filing closes today',
+      'Filing closes today, hour not known',
     );
     const unknown = { filingDeadline: null, filingStatus: 'dates_not_known' } as const;
     expect(presentLandingCard({ ...TREASURER, ...unknown }, t, ctx).line).toMatch(/not known yet/);

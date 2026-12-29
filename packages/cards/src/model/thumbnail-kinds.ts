@@ -65,6 +65,7 @@ export function buildDeadlineThumb(
   return {
     kind: 'deadline',
     days: card.days,
+    today: card.today,
     caption: card.caption,
     closes: t('cards:thumb.closes', {
       date: formatDate(deadline.date, ctx.locale, 'weekdayShort'),

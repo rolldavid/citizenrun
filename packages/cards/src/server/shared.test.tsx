@@ -206,6 +206,13 @@ describe('the words of a shared thing', () => {
     expect(linesOf('2027-04-15')).toEqual(['Filing closes in 90 days', 'Thu, Apr 15']);
     expect(linesOf('2027-04-16')).toEqual(['Filing closes Apr 16, 2027']);
     expect(linesOf('2028-01-14')).toEqual(['Filing closes Jan 14, 2028']);
+    // The last day is said, not counted, and in its words what nobody knows of it.
+    const last = buildSharedCard(officeClosingOn('2027-01-15'), tEn, SHARED_CTX, WITH_PHOTO);
+    expect(last).toMatchObject({
+      kicker: 'Filing closes today',
+      lines: [{ text: 'Fri, Jan 15, hour not known' }],
+      soon: true,
+    });
     // In a row the year is said where it is another one.
     const row = (date: string) => buildSharedRow(officeClosingOn(date), tEn, SHARED_CTX).lines[1];
     expect(row('2027-12-17')).toBe('Filing closes Dec 17');

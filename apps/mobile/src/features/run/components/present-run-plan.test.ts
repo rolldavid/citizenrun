@@ -265,7 +265,15 @@ describe('the run plan presenters', () => {
         t,
         ctx(),
       ),
-    ).toEqual({ text: 'Due Sun, Nov 15', flagLabel: '0 days to file' });
+    ).toEqual({ text: 'Due Sun, Nov 15, hour not known', flagLabel: 'Closes today' });
+    expect(
+      stepDeadline(
+        step({ deadline: { date: '2026-11-15', time: '17:00', timezone: ZONE } }),
+        true,
+        t,
+        ctx(),
+      ),
+    ).toEqual({ text: 'Due Sun, Nov 15 at 5:00 pm Eastern', flagLabel: 'Closes today' });
     // Tomorrow takes the singular.
     expect(
       stepDeadline(

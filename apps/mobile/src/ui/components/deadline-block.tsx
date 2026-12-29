@@ -105,7 +105,8 @@ export function DeadlineBlock({
 
   // A window nobody knows has no date to print: its headline stands alone.
   const shown = state === 'unknown' ? [] : lines;
-  const counted = open && daysLeft !== null && daysLeft <= COUNTED_DAYS;
+  // The last day has nothing left to count: its flag says it, and no ring stands beside a zero.
+  const counted = open && daysLeft !== null && daysLeft > 0 && daysLeft <= COUNTED_DAYS;
   const words = (
     <>
       {flagged ? (

@@ -167,7 +167,7 @@ describe('an answer that is older than the clock', () => {
     const of = office('open', {
       filingDeadline: { date: '2027-01-07', time: null, timezone: ZONE },
     });
-    expect(said(of, '2027-01-08T04:59:59.000Z').row).toBe('Closes Thu, Jan 7');
+    expect(said(of, '2027-01-08T04:59:59.000Z').row).toBe('Closes Thu, Jan 7, hour not known');
     expect(said(of, '2027-01-08T05:00:00.000Z').row).toBe('Closed Thu, Jan 7');
   });
 });

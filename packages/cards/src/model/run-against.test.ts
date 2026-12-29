@@ -380,7 +380,7 @@ describe('altText', () => {
         t,
         FIXTURE_CTX,
       ).at(-1),
-    ).toBe('Filing closes today.');
+    ).toBe('Filing closes today, hour not known.');
   });
 
   it('alt text unchanged', () => {

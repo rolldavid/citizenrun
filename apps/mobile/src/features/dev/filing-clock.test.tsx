@@ -294,7 +294,8 @@ describe('a screen held open over a change of filing', () => {
       focusManager.setFocused(false);
       focusManager.setFocused(true);
     });
-    expect(says('0 days to file')).toBe(true);
+    expect(says('Closes today')).toBe(true);
+    expect(says('0 days')).toBe(false);
     pass(1000);
     expect(says('Closed Thu, Jan 7')).toBe(true);
   });
