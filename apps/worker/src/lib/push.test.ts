@@ -330,24 +330,109 @@ describe('the Expo push client', () => {
       expect(2 * (PUSHES_PER_SECOND + PUSH_CHUNK_SIZE)).toBeLessThanOrEqual(600);
     });
 
-    it('a refused message fails its own job alone', async () => {
+    // A service that refuses each request with one of `refused` in it, and notes the size of every request.
+    function refusingExpo(refused: readonly string[], aloneStatus = 400) {
+      const sizes: number[] = [];
       const expo = fixtureExpo();
-      const send = vi
-        .spyOn(expo, 'sendPushNotificationsAsync')
-        .mockImplementation((chunk) =>
-          chunk.some(({ to }) => to === token(2))
-            ? Promise.reject(Object.assign(new Error('fixture'), { statusCode: 400 }))
-            : Promise.resolve(okTickets(chunk)),
-        );
-      const client = createExpoPushClient(expo);
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        sizes.push(chunk.length);
+        const statusCode = chunk.length === 1 ? aloneStatus : 400;
+        return chunk.some(({ to }) => refused.includes(String(to)))
+          ? Promise.reject(Object.assign(new Error('fixture'), { statusCode }))
+          : Promise.resolve(okTickets(chunk));
+      });
+      return { client: createExpoPushClient(expo), sizes };
+    }
+
+    it.each([400, 403])(
+      'a device refused by itself with %i, while the others are taken, is named',
+      async (status) => {
+        const { client } = refusingExpo([token(2)], status);
+        const { signal } = new AbortController();
+        const answers = await Promise.all([1, 2, 3].map((n) => client.send([message(n)], signal)));
+        expect(answers.flat().map((ticket) => ('code' in ticket ? ticket.code : 'ok'))).toEqual([
+          'ok',
+          'TokenRefused',
+          'ok',
+        ]);
+      },
+    );
+
+    it('a job refused with no other beside it fails, since the fault can be ours', async () => {
+      const { client, sizes } = refusingExpo([token(1)]);
       const { signal } = new AbortController();
-      const [first, second, third] = await Promise.allSettled(
-        [1, 2, 3].map((n) => client.send([message(n)], signal)),
+      expect(await rejectionOf(client.send([message(1)], signal))).toMatchObject({
+        reason: 'push_refused',
+      });
+      expect(sizes).toEqual([1]);
+    });
+
+    it('a refused request of a hundred is asked for again in halves, below the limit', async () => {
+      vi.useFakeTimers();
+      const { client, sizes } = refusingExpo([token(77)]);
+      const { signal } = new AbortController();
+      const sent = Promise.all(
+        Array.from({ length: 100 }, (_, n) => client.send([message(n)], signal)),
       );
-      expect(first?.status).toBe('fulfilled');
-      expect(third?.status).toBe('fulfilled');
-      expect(second).toMatchObject({ status: 'rejected', reason: { reason: 'push_refused' } });
-      expect(send).toHaveBeenCalledTimes(4);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(300);
+      await vi.advanceTimersByTimeAsync(5000);
+      const tickets = (await sent).flat();
+      expect(tickets.filter(({ status }) => status === 'ok')).toHaveLength(99);
+      expect(tickets[77]).toEqual({ status: 'error', code: 'TokenRefused' });
+      expect(sizes.length).toBeLessThanOrEqual(15);
+    });
+
+    it("a refused device of a job leaves the job's other device its push", async () => {
+      const { client } = refusingExpo([token(2)]);
+      const tickets = await client.send([message(1), message(2)], new AbortController().signal);
+      expect(tickets.map(({ status }) => status)).toEqual(['ok', 'error']);
+    });
+
+    it('after the stop nothing more is asked for, and what was taken stays taken', async () => {
+      vi.useFakeTimers();
+      const stop = new AbortController();
+      const expo = fixtureExpo();
+      const sizes: number[] = [];
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        sizes.push(chunk.length);
+        if (sizes.length === 1) {
+          return Promise.reject(Object.assign(new Error('fixture'), { statusCode: 400 }));
+        }
+        // Once the first half is taken.
+        setTimeout(() => {
+          stop.abort();
+        }, 1);
+        return Promise.resolve(okTickets(chunk));
+      });
+      const client = createExpoPushClient(expo);
+      const answers = Promise.allSettled(
+        [1, 2, 3, 4].map((n) => client.send([message(n)], stop.signal)),
+      );
+      await vi.advanceTimersByTimeAsync(5000);
+      expect((await answers).map(({ status }) => status)).toEqual([
+        'fulfilled',
+        'fulfilled',
+        'rejected',
+        'rejected',
+      ]);
+      expect(sizes).toEqual([4, 2]);
+    });
+
+    it('two workers that begin at once stay below the limit of the service', async () => {
+      vi.useFakeTimers();
+      const { expo, requests } = recordingExpo();
+      const { signal } = new AbortController();
+      for (const client of [createExpoPushClient(expo), createExpoPushClient(expo)]) {
+        for (let n = 0; n < 500; n += 1) {
+          void client.send([message(n)], signal);
+        }
+      }
+      await vi.advanceTimersByTimeAsync(1000);
+      const inFirst = requests.reduce((sum, { count }) => sum + count, 0);
+      expect(inFirst).toBeLessThan(600);
+      expect(inFirst).toBeGreaterThan(200);
+      await vi.advanceTimersByTimeAsync(20_000);
     });
 
     it.each([429, 500, 401])(

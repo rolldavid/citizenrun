@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import type { Pool, PoolConfig } from 'pg';
+import type { Pool, PoolClient, PoolConfig } from 'pg';
 
 export type Db = NodePgDatabase;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -119,6 +119,68 @@ export async function waitForDatabase(
     }
     await sleep(intervalMs);
   }
+}
+
+/**
+ * The same database for a kind of work that takes at most `connections` of the pool's connections at a
+ * time, so that the pool's other users always find one free. Work inside a transaction must stay on its
+ * connection.
+ */
+export function shareOfDb(db: Db, connections: number): Db {
+  const pool = (db as Db & { $client: Pool }).$client;
+  const waiting: (() => void)[] = [];
+  let taken = 0;
+  const free = (): void => {
+    const next = waiting.shift();
+    if (next === undefined) {
+      taken -= 1;
+    } else {
+      next();
+    }
+  };
+  const connect = async (): Promise<PoolClient> => {
+    if (taken < connections) {
+      taken += 1;
+    } else {
+      await new Promise<void>((resolve) => {
+        waiting.push(resolve);
+      });
+    }
+    let client: PoolClient;
+    try {
+      client = await pool.connect();
+    } catch (error) {
+      free();
+      throw error;
+    }
+    // The pool gives each checkout a release of its own.
+    const release = client.release.bind(client);
+    client.release = (error) => {
+      release(error);
+      free();
+    };
+    return client;
+  };
+  // A query without a transaction asks the pool for its connection as well.
+  const share = Object.create(pool, {
+    connect: {
+      value: (done?: (error: Error | undefined, client?: PoolClient) => void) => {
+        if (done === undefined) {
+          return connect();
+        }
+        connect().then(
+          (client) => {
+            done(undefined, client);
+          },
+          (error: unknown) => {
+            done(error instanceof Error ? error : new Error('no connection'));
+          },
+        );
+        return undefined;
+      },
+    },
+  }) as Pool;
+  return createDb(share);
 }
 
 /** A Drizzle database over `pool` with the `pg` driver and no relational schema (D-235). */

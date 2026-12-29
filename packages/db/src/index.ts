@@ -1,4 +1,10 @@
-export { createDb, createPool, DatabaseUnavailableError, waitForDatabase } from './client.ts';
+export {
+  createDb,
+  createPool,
+  DatabaseUnavailableError,
+  shareOfDb,
+  waitForDatabase,
+} from './client.ts';
 export type { Db, Tx } from './client.ts';
 export { MigrationConnectError, runMigrations } from './migrator.ts';
 export { createEnqueue, QueueMissingError } from './queue/enqueue.ts';

@@ -14,6 +14,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import type { NotificationsT } from '../../lib/email/render.ts';
+import { dbForPushes } from '../../lib/db.ts';
 import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
@@ -195,6 +196,12 @@ async function recordTicket(
     case 'DeviceNotRegistered':
       // At once (D-247); its tickets cascade.
       await tx.execute(sql`delete from push_tokens where token = ${token}`);
+      return;
+    case 'TokenRefused':
+      // Another project's device, say: it would hold up the pushes it is sent with each time. An app that
+      // is ours stores its token again when it opens.
+      await tx.execute(sql`delete from push_tokens where token = ${token}`);
+      ctx.log.warn('push.ticket_error', { errorCode: ticket.code });
       return;
     case 'InvalidCredentials':
     case 'MismatchSenderId':
@@ -527,7 +534,8 @@ export const notifyPush: JobDefinition<'notify.push'> = {
   name: 'notify.push',
   queue: QUEUE_OPTIONS['notify.push'].queue,
   work: QUEUE_OPTIONS['notify.push'].work,
-  async handle(payload, ctx) {
+  async handle(payload, context) {
+    const ctx = { ...context, db: dbForPushes(context.db) };
     const now = ctx.now();
     switch (payload.kind) {
       case 'notification':

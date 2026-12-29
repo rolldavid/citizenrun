@@ -41,6 +41,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { dbForPushes } from '../../lib/db.ts';
 import { createCapturePushClient } from '../../lib/push.ts';
 import type { PushClient, PushMessage } from '../../lib/push.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
@@ -428,6 +429,35 @@ describe('J-notify.push', () => {
     await run(single(notification.id), DAY, push);
     await run({ ...single(notification.id), sessionIds: [device.sessionId] }, DAY, push);
     expect(push.messages).toEqual([]);
+  });
+
+  it('the push jobs share a part of the connections', () => {
+    const share = dbForPushes(getTestDb());
+    expect(share).not.toBe(getTestDb());
+    expect(dbForPushes(getTestDb())).toBe(share);
+  });
+
+  it('a device the service refuses by itself is forgotten, and the row counts as pushed', async () => {
+    const target = await office();
+    const user = await recipient();
+    const kept = await token(user.id);
+    const foreign = await token(user.id);
+    const ownRun = await runOf(user.id, target.id);
+    const notification = await row(
+      user.id,
+      'deadline_changed',
+      changedTarget(target.id, ownRun),
+      DAY,
+    );
+    const push = new FakePush();
+    push.setTicket(foreign.token, 'TokenRefused');
+    await run(single(notification.id), DAY, push);
+    const left = await getTestDb().execute<{ token: string }>(
+      sql`select token from push_tokens`,
+      'objects',
+    );
+    expect(left.map((each) => each.token)).toEqual([kept.token]);
+    expect(await peekQueue('notify.push')).toEqual([]);
   });
 
   it('a pushed row is not pushed again', async () => {
