@@ -28,7 +28,7 @@ import {
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, noticeWanted, resolveNotificationSetting } from '@citizenrun/shared';
-import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
+import type { AccountNoticeKind, DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -1477,18 +1477,45 @@ async function tellFollowers(
   }
 }
 
-const FEED_EVENTS: ReadonlySet<NotifyEventPayload['event']> = new Set([
-  'like',
-  'comment_live',
-  'repost',
-  'post_live',
-]);
+// Whether an event tells of a post, or of what was done with one. Each has its line, so that a new
+// one is decided on before it is sent.
+const TELLS_OF_A_POST: Record<Exclude<NotifyEventPayload['event'], 'account_notice'>, boolean> = {
+  like: true,
+  comment_live: true,
+  repost: true,
+  post_live: true,
+  follow: false,
+  help_offer: false,
+  new_candidacy: false,
+  new_registration: false,
+  public_declaration: false,
+  deadline_changed: false,
+  claim_decided: false,
+  report_decided: false,
+  admin_alert: false,
+  new_votes: false,
+  new_money: false,
+  government_ends: false,
+  office_news: false,
+};
 
-/** Whether the event tells of a post, or of what was done with one: of none while the feed is not part of the app. */
+// The same of the notices about an account. A removal is told whatever was removed.
+const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
+  post_failed: true,
+  suspended: false,
+  restored: false,
+  content_removed: false,
+  export_ready: false,
+  profile_reset: false,
+  links_approved: false,
+  links_rejected: false,
+};
+
+/** Whether the event is told only while the feed is part of the app. */
 function isOfTheFeed(payload: NotifyEventPayload): boolean {
   return payload.event === 'account_notice'
-    ? payload.kind === 'post_failed'
-    : FEED_EVENTS.has(payload.event);
+    ? NOTICE_TELLS_OF_A_POST[payload.kind]
+    : TELLS_OF_A_POST[payload.event];
 }
 
 /**
