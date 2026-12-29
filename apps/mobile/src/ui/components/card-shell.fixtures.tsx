@@ -1,5 +1,5 @@
 import { repostHeaderLine } from '@citizenrun/cards';
-import type { JSX } from 'react';
+import { Suspense, type JSX } from 'react';
 
 import type { ColorToken } from '@/ui/tokens';
 
@@ -71,12 +71,14 @@ const POST_META = (
 function photo(testID: string): JSX.Element {
   return (
     <MediaTapLayer label="Photo by Dana Okafor" testID={testID}>
-      <MediaImage
-        source={FIXTURE_PHOTO_4X5.url}
-        recyclingKey={testID}
-        accessible={false}
-        style={{ width: '100%', height: '100%' }}
-      />
+      <Suspense fallback={null}>
+        <MediaImage
+          source={FIXTURE_PHOTO_4X5.url}
+          recyclingKey={testID}
+          accessible={false}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </Suspense>
     </MediaTapLayer>
   );
 }
