@@ -1,15 +1,21 @@
 import { follows } from '@citizenrun/db';
 import { insertBlock, insertPerson, insertRateCounter, makeFollow } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, LIMITS, NotifyEventSchema } from '@citizenrun/shared';
-import type { ErrorCode } from '@citizenrun/shared';
-import { and, eq } from 'drizzle-orm';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  FollowPersonResponseSchema,
+  LIMITS,
+  NotifyEventSchema,
+} from '@citizenrun/shared';
+import type { ErrorCode, NotifyEvent } from '@citizenrun/shared';
+import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { followPerson } from '../../services/people/follow-person.ts';
 import { candidateIn, memberOf } from '../../services/people/testing/candidates.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
 // E-PPL-03: TEST-api-PPL for POST /v1/people/:id/follow.
 const SECOND_MS = 1000;
@@ -57,8 +63,20 @@ async function followRows(userId: string, targetId?: string) {
     );
 }
 
-async function notifyJobs() {
-  return queuedJobs(testApp.deps.db, 'notify.event');
+/** Every queued notice, by the name of its event. */
+async function notifyEvents(): Promise<NotifyEvent[]> {
+  const jobs = await queuedJobs(testApp.deps.db, 'notify.event');
+  return jobs
+    .map(({ data }) => NotifyEventSchema.parse(data))
+    .sort((one, other) => one.event.localeCompare(other.event));
+}
+
+/** Follows, and gives the room of the chat it brought. */
+async function followedChat(personId: string, auth: TestAuth): Promise<string> {
+  const response = await follow(personId, { auth });
+  expect(response.status).toBe(200);
+  const { chat } = FollowPersonResponseSchema.parse(await response.json());
+  return chat?.roomId ?? '';
 }
 
 /** A claimed candidate and its owner. */
@@ -185,28 +203,27 @@ describe('POST /v1/people/:id/follow', () => {
     expect(await followRows(user.id, person.id)).toHaveLength(1);
   });
 
-  it('twice gives one row and one job', async () => {
+  it('twice gives one row, one job for the person and one for the chat', async () => {
     const { person } = await claimedCandidate();
     const { user, auth } = await memberOf(testApp);
-    expect((await follow(person.id, { auth })).status).toBe(200);
-    expect((await follow(person.id, { auth })).status).toBe(200);
+    const roomId = await followedChat(person.id, auth);
+    expect(await notifyEvents()).toEqual([
+      { event: 'discussion_added', userId: user.id, roomId },
+      { event: 'follow', followerId: user.id, targetType: 'person', targetId: person.id },
+    ]);
+
+    // Queued notices of chats are thrown together for some minutes, which would hide a second one.
+    await testApp.deps.db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
+    expect(await followedChat(person.id, auth)).toBe(roomId);
+    expect(await notifyEvents()).toEqual([]);
     expect(await followRows(user.id, person.id)).toHaveLength(1);
-    const jobs = await notifyJobs();
-    expect(jobs).toHaveLength(1);
-    const payload = NotifyEventSchema.parse(jobs[0]?.data);
-    expect(payload).toEqual({
-      event: 'follow',
-      followerId: user.id,
-      targetType: 'person',
-      targetId: person.id,
-    });
   });
 
-  it("an unclaimed person's follow enqueues nothing", async () => {
+  it("an unclaimed person's follow enqueues nothing but the notice of the chat", async () => {
     const person = await candidateIn(testApp);
-    const { auth } = await memberOf(testApp);
-    expect((await follow(person.id, { auth })).status).toBe(200);
-    expect(await notifyJobs()).toEqual([]);
+    const { user, auth } = await memberOf(testApp);
+    const roomId = await followedChat(person.id, auth);
+    expect(await notifyEvents()).toEqual([{ event: 'discussion_added', userId: user.id, roomId }]);
   });
 
   it('a follow of a merged person is written for the survivor', async () => {
@@ -216,8 +233,9 @@ describe('POST /v1/people/:id/follow', () => {
     expect((await follow(merged.id, { auth })).status).toBe(200);
     const rows = await followRows(user.id);
     expect(rows.map((row) => row.targetId)).toEqual([survivor.id]);
-    const [job] = await notifyJobs();
-    expect(job?.data).toMatchObject({ targetId: survivor.id });
+    expect((await notifyEvents()).filter(({ event }) => event === 'follow')).toEqual([
+      { event: 'follow', followerId: user.id, targetType: 'person', targetId: survivor.id },
+    ]);
     expect(owner.user.id).not.toBe(user.id);
   });
 
@@ -231,7 +249,7 @@ describe('POST /v1/people/:id/follow', () => {
       await expectEnvelope(await follow(person.id, { auth: viewer.auth }), 'forbidden');
       expect(await followRows(viewer.user.id)).toHaveLength(0);
     }
-    expect(await notifyJobs()).toEqual([]);
+    expect(await notifyEvents()).toEqual([]);
   });
 
   it('a retired person gets 422 person_retired', async () => {
@@ -285,6 +303,6 @@ describe('POST /v1/people/:id/follow', () => {
       }),
     ).rejects.toThrow('Fixture failure after the enqueue');
     expect(await followRows(user.id)).toHaveLength(0);
-    expect(await notifyJobs()).toEqual([]);
+    expect(await notifyEvents()).toEqual([]);
   });
 });
