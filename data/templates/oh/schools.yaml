@@ -84,6 +84,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -161,6 +165,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -256,6 +264,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -356,6 +368,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:

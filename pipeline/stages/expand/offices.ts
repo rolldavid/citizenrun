@@ -666,6 +666,8 @@ export function entryOffices(
         state: ctx.state,
         census_active: target.censusActive ?? null,
         source_key: identity,
+        seats: ref.seats,
+        seat_count_known: seatCountKnown,
         body_size: ref.body_size,
         template_key: entry.key,
         jurisdiction_key: target.jurisdictionKey,

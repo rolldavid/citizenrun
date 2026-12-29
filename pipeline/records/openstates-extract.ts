@@ -338,6 +338,9 @@ function billOf(row: DumpRow): RawBill {
     subject: row['subject'] ?? null,
     sessionId: row['legislative_session_id'] ?? null,
     fromOrgId: row['from_organization_id'] ?? null,
+    latestActionDescription: row['latest_action_description'] ?? null,
+    latestActionDate: row['latest_action_date'] ?? null,
+    latestPassageDate: row['latest_passage_date'] ?? null,
     abstracts: [],
     versions: [],
     sponsors: [],
@@ -723,6 +726,9 @@ type SpoolRecord =
       subject: string | null,
       sessionId: string | null,
       fromOrgId: string | null,
+      latestActionDescription?: string | null,
+      latestActionDate?: string | null,
+      latestPassageDate?: string | null,
     ]
   | readonly ['ba', billId: string, id: string, text: string]
   | readonly ['bv', billId: string, date: string | null, note: string | null]
@@ -863,7 +869,19 @@ async function readSpooled(
         events.get(record[1])?.sources.push(record[2]);
         break;
       case 'b': {
-        const [, id, identifier, title, classification, subject, sessionId, fromOrgId] = record;
+        const [
+          ,
+          id,
+          identifier,
+          title,
+          classification,
+          subject,
+          sessionId,
+          fromOrgId,
+          latestActionDescription,
+          latestActionDate,
+          latestPassageDate,
+        ] = record;
         bills.set(id, {
           id,
           identifier,
@@ -872,6 +890,9 @@ async function readSpooled(
           subject,
           sessionId,
           fromOrgId,
+          latestActionDescription: latestActionDescription ?? null,
+          latestActionDate: latestActionDate ?? null,
+          latestPassageDate: latestPassageDate ?? null,
           abstracts: [],
           versions: [],
           sponsors: [],
@@ -1030,6 +1051,9 @@ export async function readStateSessions(
             bill.subject,
             bill.sessionId,
             bill.fromOrgId,
+            bill.latestActionDescription ?? null,
+            bill.latestActionDate ?? null,
+            bill.latestPassageDate ?? null,
           ]);
         },
       },

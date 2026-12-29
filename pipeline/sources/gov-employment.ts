@@ -69,8 +69,17 @@ export const REPORTED_STAFF_FLAGS: ReadonlySet<string> = new Set([
   'Z',
 ]);
 
+/**
+ * Data flags accepted for function 029 (Other Government Administration) part-time rules.
+ * Excludes 'T', which is accepted only on whole-government total rows (function 000).
+ */
+export const LINE_029_REPORTED_FLAGS: ReadonlySet<string> = new Set(['C', 'K', 'R', 'U', 'V', 'Z']);
+
 /** Function code for whole-government total employment. */
 export const TOTAL_STAFF_FUNCTION = '000';
+
+/** Function code for Other Government Administration (elected officials and central staff). */
+export const GOV_ADMIN_FUNCTION = '029';
 
 /** Service categories mapped from 3-digit Census employment function codes. */
 export type EmploymentService =
@@ -239,6 +248,11 @@ export type UnitEmployment = {
   readonly year: number;
   /** Whole-government reported total (function 000), or null when not reported; zero is a valid count. */
   readonly total: StaffCount | null;
+  /**
+   * Reported Other Government Administration (function 029: elected officials and central staff)
+   * using LINE_029_REPORTED_FLAGS, or null when absent or imputed; zero is a valid count.
+   */
+  readonly govAdmin?: StaffCount | null;
   /** Reported staff counts by service (only services with total > 0 and no imputed component). */
   readonly services: ReadonlyMap<EmploymentService, ServiceStaffCount>;
 };
@@ -265,6 +279,7 @@ type UnitAccumulator = {
   type: number;
   pid6: string;
   total: StaffCount | null;
+  govAdmin: StaffCount | null;
   services: Map<EmploymentService, ServiceAccumulator>;
 };
 
@@ -307,6 +322,7 @@ export async function sumEmploymentFile(
             type: line.type,
             pid6: line.pid6,
             total: null,
+            govAdmin: null,
             services: new Map(),
           };
           raw.set(line.pid6, unit);
@@ -322,7 +338,19 @@ export async function sumEmploymentFile(
       continue;
     }
 
-    if (line.functionCode !== TOTAL_STAFF_FUNCTION && service === undefined) {
+    if (
+      line.functionCode !== TOTAL_STAFF_FUNCTION &&
+      line.functionCode !== GOV_ADMIN_FUNCTION &&
+      service === undefined
+    ) {
+      continue;
+    }
+
+    if (
+      line.functionCode === GOV_ADMIN_FUNCTION &&
+      (!LINE_029_REPORTED_FLAGS.has(line.fullTimeFlag) ||
+        !LINE_029_REPORTED_FLAGS.has(line.partTimeFlag))
+    ) {
       continue;
     }
 
@@ -333,6 +361,7 @@ export async function sumEmploymentFile(
         type: line.type,
         pid6: line.pid6,
         total: null,
+        govAdmin: null,
         services: new Map(),
       };
       raw.set(line.pid6, unit);
@@ -341,6 +370,13 @@ export async function sumEmploymentFile(
     if (line.functionCode === TOTAL_STAFF_FUNCTION) {
       // A zero total is a valid reported answer for a small municipality or special district.
       unit.total = {
+        fullTime: line.fullTime,
+        partTime: line.partTime,
+        total: line.fullTime + line.partTime,
+      };
+    } else if (line.functionCode === GOV_ADMIN_FUNCTION) {
+      // Zero full-time on function 029 is a valid reported count for part-time local boards.
+      unit.govAdmin = {
         fullTime: line.fullTime,
         partTime: line.partTime,
         total: line.fullTime + line.partTime,
@@ -372,13 +408,14 @@ export async function sumEmploymentFile(
         functionCodes: [...svc.codes].sort(),
       });
     }
-    if (acc.total !== null || services.size > 0) {
+    if (acc.total !== null || acc.govAdmin !== null || services.size > 0) {
       units.set(pid6, {
         stateCode: acc.stateCode,
         type: acc.type,
         pid6: acc.pid6,
         year,
         total: acc.total,
+        govAdmin: acc.govAdmin,
         services,
       });
     }
@@ -430,6 +467,10 @@ export type MergedUnitStaff = {
   readonly total: StaffYearEntry | null;
   /** All reported whole-government totals, newest first. */
   readonly totalHistory: readonly StaffYearEntry[];
+  /** Newest reported Other Government Administration (function 029) count, or null if none reported. */
+  readonly govAdmin?: StaffYearEntry | null;
+  /** All reported function 029 counts, newest first. */
+  readonly govAdminHistory?: readonly StaffYearEntry[];
   /** Newest reported staff count per service. */
   readonly services: ReadonlyMap<EmploymentService, ServiceStaffYearEntry>;
   /** All reported service counts per service, newest first. */
@@ -453,6 +494,7 @@ export function mergeEmploymentYears(
       type: number;
       pid6: string;
       totalsByYear: Map<number, StaffYearEntry>;
+      govAdminByYear: Map<number, StaffYearEntry>;
       servicesByKey: Map<EmploymentService, Map<number, ServiceStaffYearEntry>>;
     }
   >();
@@ -466,6 +508,7 @@ export function mergeEmploymentYears(
           type: unit.type,
           pid6: unit.pid6,
           totalsByYear: new Map(),
+          govAdminByYear: new Map(),
           servicesByKey: new Map(),
         };
         grouped.set(pid6, entry);
@@ -473,6 +516,19 @@ export function mergeEmploymentYears(
       if (unit.total !== null && !entry.totalsByYear.has(unit.year)) {
         entry.totalsByYear.set(unit.year, {
           ...unit.total,
+          year: unit.year,
+          dataset: file.spec.dataset,
+          sourceUrl: file.spec.url,
+          checkedAt: file.checkedAt,
+        });
+      }
+      if (
+        unit.govAdmin !== undefined &&
+        unit.govAdmin !== null &&
+        !entry.govAdminByYear.has(unit.year)
+      ) {
+        entry.govAdminByYear.set(unit.year, {
+          ...unit.govAdmin,
           year: unit.year,
           dataset: file.spec.dataset,
           sourceUrl: file.spec.url,
@@ -501,6 +557,7 @@ export function mergeEmploymentYears(
   const out = new Map<string, MergedUnitStaff>();
   for (const [pid6, entry] of grouped) {
     const totalHistory = [...entry.totalsByYear.values()].sort((a, b) => b.year - a.year);
+    const govAdminHistory = [...entry.govAdminByYear.values()].sort((a, b) => b.year - a.year);
     const services = new Map<EmploymentService, ServiceStaffYearEntry>();
     const serviceHistory = new Map<EmploymentService, readonly ServiceStaffYearEntry[]>();
     for (const [service, byYear] of entry.servicesByKey) {
@@ -517,6 +574,8 @@ export function mergeEmploymentYears(
       pid6: entry.pid6,
       total: totalHistory[0] ?? null,
       totalHistory,
+      govAdmin: govAdminHistory[0] ?? null,
+      govAdminHistory,
       services,
       serviceHistory,
     });

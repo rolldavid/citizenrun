@@ -111,6 +111,10 @@ government_types:
             citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.055'
+          quote: 'The county commissioners in all counties, except Hennepin and Ramsey, shall receive as compensation for services rendered by them for their respective counties, annual salaries and in addition may receive per diem payments and reimbursement for necessary expenses in performing the duties of the office as set by resolution of the county board.'
+          citation: 'Minn. Stat. 375.055, subd. 1'
         pay_range: null
         benefits: null
         eligibility:
@@ -338,6 +342,10 @@ government_types:
             citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.055'
+          quote: 'The county commissioners in all counties, except Hennepin and Ramsey, shall receive as compensation for services rendered by them for their respective counties, annual salaries and in addition may receive per diem payments and reimbursement for necessary expenses in performing the duties of the office as set by resolution of the county board.'
+          citation: 'Minn. Stat. 375.055, subd. 1'
         pay_range: null
         benefits: null
         eligibility:
@@ -454,6 +462,10 @@ government_types:
             citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.055'
+          quote: 'The county commissioners in all counties, except Hennepin and Ramsey, shall receive as compensation for services rendered by them for their respective counties, annual salaries and in addition may receive per diem payments and reimbursement for necessary expenses in performing the duties of the office as set by resolution of the county board.'
+          citation: 'Minn. Stat. 375.055, subd. 1'
         pay_range: null
         benefits: null
         eligibility:

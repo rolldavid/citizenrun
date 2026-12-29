@@ -42,12 +42,15 @@ import {
   StatutePayRowSchema,
 } from '../../pay/schema.ts';
 import type { PayRegisterRow, StatuteMark, StatutePart, StatutePayRow } from '../../pay/schema.ts';
+import type { MergedUnitStaff, StaffYearEntry } from '../../sources/gov-employment.ts';
 import { loadStageRows } from '../shared/stage-io.ts';
 import { patternMatches } from './match.ts';
 
 export type PayInputs = {
   readonly register: readonly PayRegisterRow[];
   readonly statute: readonly StatutePayRow[];
+  /** Census Public Employment & Payroll unit counts keyed by 6-digit PID6 (third source for full_time). */
+  readonly employment?: ReadonlyMap<string, MergedUnitStaff>;
 };
 
 /** No register row and no statute entry: every office keeps its template and county pay. */
@@ -130,6 +133,8 @@ export async function readPayInputs(
 export type DraftOfficeForPay = {
   readonly state?: string;
   readonly census_active?: boolean | null;
+  readonly seats?: number | null;
+  readonly seat_count_known?: boolean | null;
   readonly body_size?: number | null;
   readonly source_key: string;
   readonly template_key?: string;
@@ -655,6 +660,139 @@ function countyOnly(
     pay_annual_cents: annualCents(stated.amount_cents, stated.period),
   };
   return { columns, meta };
+}
+
+/** Office types that never receive a Census employment part-time mark. */
+const EMPLOYMENT_PART_TIME_EXCLUDED_TYPES: ReadonlySet<string> = new Set([
+  'sheriff',
+  'district-attorney',
+  'trial-judge',
+  'state-appellate-judge',
+  'justice-of-the-peace',
+  'county-row-other',
+  'county-treasurer',
+  'county-clerk',
+  'county-assessor',
+  'county-executive',
+]);
+
+/** Multi-seat local board types eligible for Census function 029 part-time rules. */
+const LINE_029_BOARD_TYPES: ReadonlySet<string> = new Set([
+  'city-council',
+  'township-board',
+  'county-commission',
+]);
+
+/** Titles excluded from all Census employment part-time rules. */
+const EMPLOYMENT_EXCLUDED_TITLE =
+  /\b(?:constable|tax\s+collector|collector|justice\s+of\s+the\s+peace|justice|sheriff|prosecutor|district\s+attorney|county\s+attorney|state'?s\s+attorney|judge|magistrate|first\s+selectman)\b/i;
+
+/** Single-officer titles excluded from Census function 029 part-time rules. */
+const LINE_029_SINGLE_OFFICER_TITLE = /\b(?:mayor|president|first\s+selectman)\b/i;
+
+/** Singular supervisor title (distinct from multi-seat "Board of Supervisors"). */
+const SINGULAR_SUPERVISOR_TITLE = /\b(?:township|town|county)?\s*supervisor\b/i;
+const BOARD_WORD = /\b(?:board|council|commission|commissioners|trustees|select\s+board)\b/i;
+
+/** Population ceiling for one-person offices under whole-government zero-full-time rule A. */
+const RULE_A_SINGLE_SEAT_MAX_POP = 15_000;
+
+export type EmploymentPartTimeRule =
+  'unit_zero_full_time' | 'line_029_zero_full_time' | 'line_029_below_seats';
+
+/**
+ * Conservative third-source part-time (`full_time: false`) derivation from Census Public Employment
+ * & Payroll counts. Only consulted when statute and template did not set `full_time`:
+ * - Rule A (`unit_zero_full_time`): function 000 reports 0 full-time and >= 1 part-time workers.
+ * - Rule B (`line_029_zero_full_time`): function 029 reports 0 full-time workers (multi-seat boards only).
+ * - Rule C (`line_029_below_seats`): function 029 reports fewer full-time workers than known board seats (>= 3).
+ * Never applies to constables, tax collectors, justices of the peace, sheriffs, prosecutors/district
+ * attorneys, judges, county row offices, or (for line 029) mayors and one-seat supervisors.
+ */
+export function employmentPartTimeMark(
+  office: DraftOfficeForPay,
+  employment: ReadonlyMap<string, MergedUnitStaff> | undefined,
+): { readonly rule: EmploymentPartTimeRule; readonly meta: FieldMetaRow } | null {
+  if (office.placeholder || employment === undefined || employment.size === 0) {
+    return null;
+  }
+  if (!office.jurisdiction_key.startsWith('census:')) {
+    return null;
+  }
+  if (
+    EMPLOYMENT_PART_TIME_EXCLUDED_TYPES.has(office.office_type_id) ||
+    EMPLOYMENT_EXCLUDED_TITLE.test(office.title)
+  ) {
+    return null;
+  }
+  const pid6 = office.jurisdiction_key.slice('census:'.length);
+  const unit = employment.get(pid6);
+  if (unit === undefined) {
+    return null;
+  }
+
+  const knownSeats =
+    office.seat_count_known === false ? null : (office.body_size ?? office.seats ?? null);
+  const isSingleSeat = knownSeats === 1;
+  const isMayor = office.office_type_id === 'mayor' || /\bmayor\b/i.test(office.title);
+
+  const buildProof = (
+    rule: EmploymentPartTimeRule,
+    fnCode: '000' | '029',
+    entry: StaffYearEntry,
+  ) => ({
+    rule,
+    meta: FieldMetaRowSchema.parse({
+      source_url: entry.sourceUrl,
+      quote: `Census Public Employment & Payroll (${String(entry.year)}), unit ${pid6}, function ${fnCode}: ${String(entry.fullTime)} full-time, ${String(entry.partTime)} part-time`,
+      confidence: 'low',
+      checked_at: entry.checkedAt,
+    }),
+  });
+
+  // Rule A: whole government reports 0 full-time and >= 1 part-time workers.
+  if (unit.total !== null && unit.total.fullTime === 0 && unit.total.partTime >= 1) {
+    const overPopSingleSeat =
+      (isSingleSeat || isMayor) &&
+      office.population !== null &&
+      office.population > RULE_A_SINGLE_SEAT_MAX_POP;
+    if (!overPopSingleSeat) {
+      return buildProof('unit_zero_full_time', '000', unit.total);
+    }
+  }
+
+  // Rules B & C (line 029): strictly multi-seat local boards only; never mayors or 1-seat supervisors.
+  const govAdmin = unit.govAdmin ?? null;
+  if (govAdmin === null) {
+    return null;
+  }
+  if (
+    isMayor ||
+    !LINE_029_BOARD_TYPES.has(office.office_type_id) ||
+    LINE_029_SINGLE_OFFICER_TITLE.test(office.title)
+  ) {
+    return null;
+  }
+  const singularSupervisor =
+    SINGULAR_SUPERVISOR_TITLE.test(office.title) && !BOARD_WORD.test(office.title);
+  if (isSingleSeat || singularSupervisor) {
+    return null;
+  }
+
+  // Rule B: line 029 reports 0 full-time workers on a multi-seat board (known >= 2 seats or
+  // unsized board whose seat count varies locally).
+  const eligibleBoardForB =
+    office.seat_count_known === false || (knownSeats !== null && knownSeats >= 2);
+  if (govAdmin.fullTime === 0 && eligibleBoardForB) {
+    return buildProof('line_029_zero_full_time', '029', govAdmin);
+  }
+
+  // Rule C: line 029 reports fewer full-time workers than the board's known seats (>= 3).
+  if (knownSeats !== null && knownSeats >= 3 && govAdmin.fullTime < knownSeats) {
+    return buildProof('line_029_below_seats', '029', govAdmin);
+  }
+
+  return null;
 }
 
 /**
@@ -1298,6 +1436,14 @@ export function officePay(input: OfficePayInput): OfficePay {
     counts['full_time_known'] = 1;
     const row = conflictRow(office.source_key, 'full_time', fullTime, String);
     if (row !== null) conflicts.push(row);
+  } else {
+    // Third source after statute and template: Census Public Employment & Payroll part-time mark.
+    const employmentMark = employmentPartTimeMark(office, inputs.employment);
+    if (employmentMark !== null) {
+      columns.full_time = false;
+      meta['full_time'] = employmentMark.meta;
+      counts['full_time_known'] = 1;
+    }
   }
   const hours = resolveComposite(
     'hours_per_week',
