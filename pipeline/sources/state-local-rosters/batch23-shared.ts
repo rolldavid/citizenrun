@@ -18,7 +18,7 @@ import type { DirectoryRead, DirectoryRow, FetchFailure, HolderName } from './ty
 import { pdfItems } from './va.ts';
 import type { PdfItem as VaPdfItem } from './va.ts';
 
-export type PdfItem = Omit<VaPdfItem, 'width'> & { readonly width?: number | undefined };
+export type PdfItem = VaPdfItem;
 export type PdfLine = readonly PdfItem[];
 
 const DEFAULT_MAX_BYTES = 8_000_000;

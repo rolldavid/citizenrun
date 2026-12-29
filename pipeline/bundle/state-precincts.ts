@@ -59,6 +59,7 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] =
     expected_count: FL_BROWARD_MAP.count,
     expected_counties: FL_BROWARD_MAP.counties.length,
     counties: [...FL_BROWARD_MAP.counties],
+    replaces_2020_vtd: true,
   },
   {
     state: ID_MAP.state,
