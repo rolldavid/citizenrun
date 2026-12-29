@@ -211,7 +211,7 @@ export function EmojiPanel({
         {asked === '' && groups.length > 0 ? (
           <View style={SIDES}>
             <Tabs
-              tabs={groups.map(({ id }) => ({ id, label: t(`post:studio.emojiGroup.${id}`) }))}
+              tabs={groups.map(({ id }) => ({ id, label: t(`messages:emoji.group.${id}`) }))}
               active={group}
               onChange={(id) => {
                 setGroup(id as EmojiGroupId); // the tabs are the groups

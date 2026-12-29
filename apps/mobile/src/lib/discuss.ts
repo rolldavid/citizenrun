@@ -20,7 +20,9 @@ export type DiscussionSubject = {
   kind: 'office' | 'person';
   id: string;
   slug: string;
+  /** The office's title, or the person's public name. */
   name: string;
+  /** Where the office is, or the one a person holds or runs for; null where it is not known. */
   place: string | null;
 };
 

@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/render';
 import { setScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 
-import { DiscussEntry } from './discuss-entry';
+import { DiscussEntry, discussSlot } from './discuss-entry';
 
 // Its effect of the page in front follows setScreenFocused, as the router's does.
 vi.mock('expo-router', async () => {
@@ -120,6 +120,17 @@ describe('Discuss on a record page', () => {
     expect(screen.getByText('Discuss')).toBeTruthy();
     unmount();
     draw(PERSON, 'icon');
+    press('Discuss Lee Park');
+    expect(discuss.open.mock.calls[0]?.[0]).toEqual(PERSON);
+  });
+
+  it('stands in the slot of a page in the form the page asks for', () => {
+    renderWithProviders(
+      <ToastHost>
+        {discussSlot({ subject: PERSON, look: 'icon', size: 'md', fullWidth: false })}
+      </ToastHost>,
+    );
+    expect(screen.queryByText('Discuss')).toBeNull();
     press('Discuss Lee Park');
     expect(discuss.open.mock.calls[0]?.[0]).toEqual(PERSON);
   });

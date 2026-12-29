@@ -19,6 +19,7 @@ import type {
   OfficeAnsweredData,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
@@ -3124,5 +3125,24 @@ describe('an office with little on file', () => {
       }
     }
     expect(sections).toBeGreaterThan(1);
+  });
+});
+
+describe('the slot for the discussion', () => {
+  it('is drawn for the office, and without one nothing stands there', () => {
+    setViewport(...COMPACT);
+    hook.vm = fixtures.officeReady;
+    const names: string[] = [];
+    const discuss: DiscussSlot = ({ subject }) => {
+      names.push(`${subject.kind} ${subject.id}`);
+      return createElement('button', { type: 'button' }, 'Discuss');
+    };
+    cleanup();
+    renderWithProviders(<OfficeScreen slug="county-treasurer-wren" discuss={discuss} />);
+    expect(screen.getAllByRole('button', { name: 'Discuss' })).toHaveLength(1);
+    expect(new Set(names)).toEqual(new Set([`office ${dataOf(fixtures.officeReady).office.id}`]));
+    cleanup();
+    renderWithProviders(<OfficeScreen slug="county-treasurer-wren" />);
+    expect(screen.queryByRole('button', { name: 'Discuss' })).toBeNull();
   });
 });

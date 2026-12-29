@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { useScreenFocused } from '@/lib/navigation';
 import { noteOpener } from '@/lib/opener';
 import { Button } from '@/ui/components/button';
@@ -132,3 +133,6 @@ export function DiscussEntry({
     />
   );
 }
+
+/** The entry in the slot an office's or a person's page has for it, as the page asks for it. */
+export const discussSlot: DiscussSlot = (entry) => <DiscussEntry {...entry} />;

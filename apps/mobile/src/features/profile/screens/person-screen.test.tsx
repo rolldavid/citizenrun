@@ -18,6 +18,7 @@ import type {
   PersonReadyData,
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { getI18n } from '@/lib/i18n';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { StubReply } from '@/test/api-stub';
@@ -2848,5 +2849,24 @@ describe('a person with little on file', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(50);
+  });
+});
+
+describe('the slot for the discussion', () => {
+  it('is drawn for the person, and without one nothing stands there', () => {
+    setViewport(...COMPACT);
+    hook.vm = fixtures.personOfficeholder;
+    const names: string[] = [];
+    const discuss: DiscussSlot = ({ subject }) => {
+      names.push(`${subject.kind} ${subject.id}`);
+      return createElement('button', { type: 'button' }, 'Discuss');
+    };
+    cleanup();
+    renderWithProviders(<PersonScreen slug="lee-park" discuss={discuss} />);
+    expect(screen.getAllByRole('button', { name: 'Discuss' })).toHaveLength(1);
+    expect(new Set(names)).toEqual(new Set([`person ${dataOf(fixtures.personOfficeholder).person.id}`]));
+    cleanup();
+    renderWithProviders(<PersonScreen slug="lee-park" />);
+    expect(screen.queryByRole('button', { name: 'Discuss' })).toBeNull();
   });
 });
