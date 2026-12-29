@@ -1,5 +1,6 @@
 import { resetSeatLine } from '@/features/share/view-models/seat-line';
 import type { ShareTarget } from '@/features/share';
+import { resetAsked } from '@/lib/one-question';
 import { hideShareWindow, setSharesOpen, shareWindow, showSharesOpen } from '@/lib/shares-open';
 
 /** Draws the pages with sharing open; the setup file closes it again after each test. */
@@ -18,6 +19,7 @@ export function takeShared(): ShareTarget | null {
 export function resetSharing(): void {
   hideShareWindow({ forget: true });
   resetSeatLine();
+  resetAsked();
   setSharesOpen(false);
   showSharesOpen(null);
 }

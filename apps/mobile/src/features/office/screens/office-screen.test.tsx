@@ -4521,25 +4521,39 @@ describe('the nudge after a follow', () => {
     }
   });
 
-  it('waits while the seat is offered in its place, and comes on the page of another office', () => {
+  it('neither the app nor the seat asks on the page of the office just followed', () => {
     const { office } = dataOf(fixtures.officeReady);
+    for (const viewport of [PHONE, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      openSharing();
+      draw(fixtures.officeReady);
+      act(() => {
+        requestNudge('after_follow_office', PATH);
+        offerSeat(office.id);
+      });
+      expect(nudges()).toEqual([]);
+      expect(screen.queryByTestId('share.seat-line')).toBeNull();
+      cleanup();
+      resetSharing();
+    }
+  });
+
+  it('comes on the page of another office where nobody can file, and then the seat never does', () => {
+    const { office } = dataOf(fixtures.officeReady);
+    const other = { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' };
     openSharing();
     act(() => {
       requestNudge('after_follow_office', PATH);
       offerSeat(office.id);
     });
-    draw(fixtures.officeReady);
-    expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
-    expect(nudges()).toEqual([]);
-    cleanup();
     setRoute('/office/another-office');
-    draw(
-      readyWith({
-        office: { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' },
-      }),
-    );
+    draw(readyWith({ office: { ...other, filingStatus: 'closed' } }));
     expect(screen.queryByTestId('share.seat-line')).toBeNull();
     expectOverBar();
+    cleanup();
+    draw(readyWith({ office: { ...other, id: '018f3a52-0000-7000-8000-00000000fffe' } }));
+    expect(screen.queryByTestId('share.seat-line')).toBeNull();
+    expect(nudges()).toEqual([]);
     resetSharing();
   });
 
@@ -5200,31 +5214,26 @@ describe('sharing from the office page', () => {
 
   it('a seat whose filing has closed is not offered', () => {
     openSharing();
-    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
     act(() => {
-      offerSeat(office.id);
+      offerSeat('018f3a52-0000-7000-8000-00000000ffff');
     });
+    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
     expect(screen.queryByTestId('share.seat-line')).toBeNull();
   });
 
-  it('after a follow the seat is offered in place of the app, on a phone and on a wide page', () => {
+  it('after a follow the seat of the next office is offered, on a phone and on a wide page', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       resetSharing();
       openSharing();
-      draw(fixtures.officeReady);
-      expect(screen.queryByTestId('share.seat-line')).toBeNull();
       act(() => {
-        offerSeat(office.id);
+        offerSeat('018f3a52-0000-7000-8000-00000000ffff');
       });
+      draw(fixtures.officeReady);
       expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
       fireEvent.click(screen.getByTestId('share.seat-line-button'));
       expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
-      // The app asks no second thing in the same place.
-      act(() => {
-        requestNudge('after_follow_office', `/office/${office.slug}`);
-      });
-      expect(screen.queryByTestId('nudge.after_follow_office')).toBeNull();
+      cleanup();
     }
   });
 

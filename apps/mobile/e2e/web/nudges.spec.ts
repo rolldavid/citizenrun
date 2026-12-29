@@ -33,7 +33,7 @@ import { shot } from './helpers/shot.ts';
 // dismissed, over nothing, and measured with nothing about the person. In all four projects, which
 // share one seeded database: every test first leaves the office not followed and not run for.
 
-const { activity, appbar, auth, explore, messages, office, run, share } = SELECTORS;
+const { activity, appbar, auth, explore, messages, office, run, share, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** The member who follows and runs here; no other journey reads what it does. */
@@ -116,22 +116,38 @@ test.describe('a member who acts', () => {
     await withdrawRun(page, officeWithDeadline);
   });
 
-  test('after a follow the seat is offered in the office footer slot, in place of a nudge', async ({
+  test('after a follow the page asks nothing, and the next office offers its seat', async ({
     page,
   }, testInfo) => {
+    const { officeWithDeadline } = readSeedFacts();
     await freezeClock(page);
-    await openOffice(page, readSeedFacts().officeWithDeadline);
+    await openOffice(page, officeWithDeadline);
     const dealLine = page.getByTestId(office.dealLine);
-    const actions = page.getByTestId(office.actions);
-    const prompt = page.getByTestId(share.seatLine);
-    await expect(prompt).toHaveCount(0);
-    // Measured once the bar has gone: the page moves up when the bar leaves, not when the line comes.
+    const seat = page.getByTestId(share.seatLine).filter({ visible: true });
+    // Measured once the bar has gone: the page moves up when the bar leaves, not at the follow.
     const before = await boxOf(dealLine);
     await follow(page);
-    await expect(prompt).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect(seat).toHaveCount(0);
     await expect(anyNudge(page)).toHaveCount(0);
+    const after = await boxOf(dealLine);
+    for (const side of ['x', 'y', 'width', 'height'] as const) {
+      expect(Math.abs(after[side] - before[side]), `the deal line's ${side}`).toBeLessThanOrEqual(
+        STILL_PX,
+      );
+    }
 
-    const place = await boxOf(prompt);
+    // Another office in the same visit, opened from Explore.
+    await page.getByTestId((isDesktop(testInfo) ? shell.rail : shell.tab).id('explore')).click();
+    const others = page
+      .getByTestId(explore.gridList)
+      .locator(`a[href^="/office/"]:not([href="/office/${officeWithDeadline}"])`);
+    await others.first().click();
+    await expect(page).toHaveURL((url) => url.pathname.startsWith('/office/'));
+    await expect(seat).toBeVisible();
+    await expect(anyNudge(page)).toHaveCount(0);
+    const place = await boxOf(seat);
+    const actions = page.getByTestId(office.actions).filter({ visible: true });
     const card = await boxOf(actions);
     if (isDesktop(testInfo)) {
       // Under the action card, in the card's column.
@@ -139,15 +155,10 @@ test.describe('a member who acts', () => {
       expect(place.x).toBeLessThan(card.x + card.width);
       expect(card.x).toBeLessThan(place.x + place.width);
     } else {
-      expect(await precedes(prompt, actions)).toBe(true);
+      expect(await precedes(seat, actions)).toBe(true);
       expect(place.y + place.height).toBeLessThanOrEqual(card.y);
     }
-    const after = await boxOf(dealLine);
-    for (const side of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(after[side] - before[side]), `the deal line's ${side}`).toBeLessThanOrEqual(
-        STILL_PX,
-      );
-    }
+    expect(await isUncovered(seat)).toBe(true);
     await expectNoCspViolations(page, 'the office page');
     // Taken before the page is scrolled to a row of it.
     await shot(page, 'nudges-after-follow-office');
@@ -220,13 +231,9 @@ test.describe('a member who acts', () => {
     await freezeClock(page);
     await openOffice(page, readSeedFacts().officeWithDeadline);
     await follow(page);
-    const afterFollow = page.getByTestId(share.seatLine);
-    await expect(afterFollow).toBeVisible();
-    expect(await isUncovered(afterFollow)).toBe(true);
-    expect(
-      boxesIntersect(await boxOf(afterFollow), await boxOf(page.getByTestId(office.actions))),
-    ).toBe(false);
-    await expectNoA11yViolationsAtRunners(page);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId(share.seatLine)).toHaveCount(0);
+    await expect(anyNudge(page)).toHaveCount(0);
 
     await pressRun(page);
     const afterRun = nudge(page, 'after_run');

@@ -5,6 +5,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Navigation from '@/lib/navigation';
+import { noteAsked } from '@/lib/one-question';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { setViewerPresence } from '@/lib/viewer';
 import { storage } from '@/platform/storage';
@@ -242,6 +243,25 @@ describe('TEST-nudges', () => {
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
+  it('one question a visit: no other nudge on another page, whoever asked first', () => {
+    closeBarNow();
+    setRoute('/chats');
+    const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    expect(shown('messages_inbox')).toBe(true);
+    first.unmount();
+    setRoute('/activity');
+    const second = renderWithProviders(<NudgeProbe slot="activity_empty" />);
+    expect(shown('activity_empty')).toBe(false);
+    second.unmount();
+
+    resetNudgeVisitForTests();
+    noteAsked();
+    renderWithProviders(<NudgeProbe slot="activity_empty" />);
+    expect(shown('activity_empty')).toBe(false);
+    advance(2_000);
+    expect(allEvents()).toEqual([]);
+  });
+
   it('dismissed stays quiet 30 days', () => {
     closeBarNow();
     setRoute('/chats');
@@ -320,6 +340,8 @@ describe('TEST-nudges', () => {
     }
     run.unmount();
 
+    // Another visit, which may ask again.
+    resetNudgeVisitForTests();
     setRoute('/chats');
     renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     act(() => {

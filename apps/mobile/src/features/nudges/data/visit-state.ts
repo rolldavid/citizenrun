@@ -1,5 +1,7 @@
 import type { NudgeId } from '@citizenrun/shared';
 
+import { resetAsked, subscribeAsked } from '@/lib/one-question';
+
 import { dropQueuedNudgeEvents } from './events';
 
 /** The nudges that follow an action. */
@@ -57,6 +59,9 @@ export function notifyVisit(): void {
   }
 }
 
+// Rule 2: whoever asks for something first, here or in another feature, is the only one in the visit.
+subscribeAsked(notifyVisit);
+
 /** storage.hydrate() has resolved: the bar, the card and the nudges read their stored keys again. */
 export function noteStorageHydrated(): void {
   notifyVisit();
@@ -65,6 +70,7 @@ export function noteStorageHydrated(): void {
 /** Test seam: starts a new visit. Production code never calls it. */
 export function resetNudgeVisitForTests(): void {
   state = freshVisit();
+  resetAsked();
   dropQueuedNudgeEvents();
   notifyVisit();
 }
