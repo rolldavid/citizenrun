@@ -366,11 +366,14 @@ function sourcesOf(
 
 /**
  * What the person gave and lent their own campaign in a period, after the five rule has left out
- * what it leaves out (withShownFigures). A reported zero is said as one, and never as not known.
+ * what it leaves out (withShownFigures). A reported zero is said as one, and never as not known. Of a
+ * person with several campaigns no zero is given: they may have paid into one that is not on file here.
  */
 function ownMoneyOf(name: string, pc: MoneyPersonCycleRow): OwnMoney | null {
-  const givenCents = pc.candidateContributionsCents;
-  const lentCents = pc.candidateLoansCents;
+  const several = hasSeveralCampaigns(pc);
+  const said = (cents: number | null): number | null => (several && cents === 0 ? null : cents);
+  const givenCents = said(pc.candidateContributionsCents);
+  const lentCents = said(pc.candidateLoansCents);
   if (givenCents === null && lentCents === null) {
     return null;
   }
@@ -1182,9 +1185,10 @@ export async function buildPersonMoney(
     fewGivers: (pc) => fewGivers.get(`${pc.scope}|${String(pc.cycle)}`) ?? 'none',
   };
   const defaultRow = cycles.find((c) => c.cycle === defaultCycle);
-  // The cash is read through the person's own campaign link, as the figures of the period are.
+  // The cash is read through the person's own campaign link, as the figures of the period are. It is
+  // of the campaign for the office held, which need not be the one the total is of.
   const cash =
-    defaultRow === undefined || disputed.figures(defaultRow)
+    defaultRow === undefined || disputed.figures(defaultRow) || hasSeveralCampaigns(defaultRow)
       ? null
       : await campaignCashOf(tx, person, scope);
   let periods: MoneyPeriod[];

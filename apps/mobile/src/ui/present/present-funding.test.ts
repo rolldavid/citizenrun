@@ -592,19 +592,63 @@ describe('presentFundingPeriod', () => {
       expect(glanceOf({ raised: null, noCommitteeMoney: HELD, totals: totals() })).toBeNull();
     });
 
-    it('say in the detail alone that some of the campaigns of a person may not be in them', () => {
+    it('say in the open that some of the campaigns of a person may not be in them', () => {
       const some = 'Some of their campaigns in this period may not be in these amounts.';
       const known = totals({ spentCents: 100, debtsCents: 12_300 });
       for (const level of ['federal', 'state'] as const) {
         const glance = glanceOf({ severalCampaigns: true, totals: known }, { level });
-        expect(glance?.detail?.lines.filter((words) => words === some)).toHaveLength(1);
-        expect(glance?.lines).toEqual(['Debts reported: $123.']);
+        expect(glance?.lines).toEqual([some, 'Debts reported: $123.']);
+        expect(glance?.detail?.lines ?? []).not.toContain(some);
       }
       for (const over of [{ severalCampaigns: false }, { severalCampaigns: null }, {}]) {
         const glance = glanceOf({ ...over, totals: known });
         expect(glance?.detail?.lines ?? []).not.toContain(some);
         expect(glance?.lines).toEqual(['The campaign owes $123.']);
       }
+    });
+
+    it('take no cash of the office held for a person with several campaigns', () => {
+      const cash = {
+        cents: 4_679_137,
+        asOf: '2026-06-30',
+        sourceUrl: 'https://www.fec.gov/data/candidate/H9ZZ88001/',
+        line: line('money.cash_on_hand', {
+          name: 'Dana Fixture',
+          amountCents: 4_679_137,
+          asOf: '2026-06-30',
+        }),
+      };
+      const known = totals({ spentCents: 100 });
+      const one = glanceOf({ totals: known }, { cash });
+      expect(one?.beside.map(({ value }) => value)).toEqual(['$1', '$46,791.37']);
+      const several = glanceOf({ severalCampaigns: true, totals: known }, { cash });
+      expect(several?.beside.map(({ value }) => value)).toEqual(['$1', null]);
+      expect(JSON.stringify(several)).not.toMatch(/46,791|cash-source/u);
+      // The cash of the reports themselves is of the same campaign as their total.
+      const own = glanceOf(
+        { severalCampaigns: true, totals: totals({ spentCents: 100, cashCents: 200 }) },
+        { cash },
+      );
+      expect(own?.beside.map(({ value }) => value)).toEqual(['$1', '$2']);
+    });
+
+    it('say no zero of the own money, loans or debts of a person with several campaigns', () => {
+      const ownMoney = {
+        givenCents: null,
+        lentCents: 700_000,
+        line: line('money.own_money', { name: 'Dana Fixture' }),
+      };
+      const known = totals({ spentCents: 100, debtsCents: 0, loansRepaidCents: 0 });
+      const groups = (severalCampaigns: boolean) =>
+        glanceOf({ severalCampaigns, ownMoney, totals: known })?.detail?.groups.map((group) => [
+          group.id,
+          group.facts.map(({ id }) => id),
+        ]);
+      expect(groups(true)).toEqual([['own', ['lent']]]);
+      expect(groups(false)).toEqual([
+        ['own', ['given', 'lent', 'repaid']],
+        ['owes', ['debts']],
+      ]);
     });
 
     it('say the day of the reports for a federal campaign alone', () => {

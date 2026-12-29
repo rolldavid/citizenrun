@@ -9,6 +9,7 @@ import {
   TRACK_ODD_YEAR,
   TRACK_STATE,
   VOTES_NOW,
+  federalFunding,
 } from '@/lib/view-models/__fixtures__/track-record';
 
 import { presentTrackRecord } from './present-track-record';
@@ -55,6 +56,15 @@ describe('a track record', () => {
         ?.lines;
     expect(lines('federal')).toContain('Reports through Sep 30, 2026');
     expect(lines('state')?.join(' ')).not.toContain('through');
+  });
+
+  it('says of a person with several campaigns that some may not be in the total', () => {
+    const some = 'Some of their campaigns in this period may not be in these amounts.';
+    const record = { votes: null, funding: federalFunding({ severalCampaigns: true }) };
+    for (const form of ['card', 'row'] as const) {
+      expect(present(record, form)?.money?.lines[0]).toBe(some);
+      expect(present(TRACK_KNOWN, form)?.money?.lines).not.toContain(some);
+    }
   });
 
   it('gifts of too few people leave the total alone, and nothing is called not known', () => {

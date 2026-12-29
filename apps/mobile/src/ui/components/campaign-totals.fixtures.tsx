@@ -105,12 +105,15 @@ export const STATES = {
   several: {
     raised: { label: 'Raised, 2025-26', value: '$6,500,000' },
     beside: [SPENT],
-    lines: ['Debts reported: $120,000.'],
+    lines: [
+      'Some of their campaigns in this period may not be in these amounts.',
+      'Debts reported: $120,000.',
+    ],
     day: DAY,
     detail: {
       labels: LABELS,
       groups: [],
-      lines: ['Some of their campaigns in this period may not be in these amounts.'],
+      lines: [],
       sources: [source('several')],
     },
     testID: 'gallery.campaign-totals-several',

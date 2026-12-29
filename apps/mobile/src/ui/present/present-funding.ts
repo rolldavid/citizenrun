@@ -547,8 +547,11 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     testID: OUTSIDE_ID,
   });
   const isDefault = period.cycle === bind.defaultCycle;
+  // The cash kept with the office held is of that office's campaign, and of several campaigns nothing
+  // says which one the total is of.
+  const officeCash = isDefault && period.severalCampaigns !== true ? (bind.cash ?? null) : null;
   const campaign = covered
-    ? presentCampaignMoney(period, isDefault ? (bind.cash ?? null) : null, t, ctx, CAMPAIGN_ID)
+    ? presentCampaignMoney(period, officeCash, t, ctx, CAMPAIGN_ID)
     : { props: null, dropped: 0 };
   dropped += gifts.dropped + outside.dropped + campaign.dropped;
 
@@ -839,7 +842,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
           totalCents: lead?.cents ?? null,
           lines: lead?.lines ?? [],
           conflict: leads ? conflict : null,
-          cash: isDefault ? (bind.cash ?? null) : null,
+          cash: officeCash,
           spendingLines: spent?.lines ?? [],
           sources: [source, agrees],
           testID: RAISED_ID,

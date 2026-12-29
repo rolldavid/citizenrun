@@ -691,6 +691,7 @@ export type WinPathPersonCycleRow = {
   cycle: number;
   electionId: string | null;
   candidateIds: string[];
+  linkedCommittees: unknown;
   campaignReportFiled: boolean;
   totalReceiptsCents: number | null;
   typeBreakdown: unknown;
@@ -738,6 +739,7 @@ type PersonCycleDbRow = {
   cycle: number;
   election_id: string | null;
   candidate_ids: string[];
+  linked_committees: unknown;
   campaign_report_filed: boolean;
   total_receipts_cents: number | string | null;
   type_breakdown: unknown;
@@ -801,7 +803,8 @@ async function personCycleRows(
             as ps(person_id, scope)
         )
         select pc.person_id, pc.scope, pc.cycle, pc.election_id, pc.candidate_ids,
-               pc.campaign_report_filed, pc.total_receipts_cents::float8 as total_receipts_cents,
+               pc.linked_committees, pc.campaign_report_filed,
+               pc.total_receipts_cents::float8 as total_receipts_cents,
                pc.type_breakdown, pc.individual_itemised_cents::float8 as individual_itemised_cents,
                pc.individual_unitemised_cents::float8 as individual_unitemised_cents,
                pc.candidate_contributions_cents::float8 as candidate_contributions_cents,
@@ -818,6 +821,7 @@ async function personCycleRows(
     cycle: row.cycle,
     electionId: row.election_id,
     candidateIds: row.candidate_ids,
+    linkedCommittees: row.linked_committees,
     campaignReportFiled: row.campaign_report_filed,
     totalReceiptsCents: cents(row.total_receipts_cents),
     typeBreakdown: row.type_breakdown,

@@ -24785,6 +24785,9 @@
                   "integer",
                   "null"
                 ]
+              },
+              "severalCampaigns": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -24798,7 +24801,8 @@
               "raisedCents",
               "smallDonorShareBp",
               "giftCount",
-              "averageGiftCents"
+              "averageGiftCents",
+              "severalCampaigns"
             ]
           }
         },

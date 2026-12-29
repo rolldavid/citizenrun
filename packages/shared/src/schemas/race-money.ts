@@ -51,6 +51,11 @@ const TrackRecordPeriodSchema = z.object({
   /** Itemised gifts and their average; null together, and always with fewer than five donors. */
   giftCount: z.number().int().min(5).nullable(),
   averageGiftCents: Cents.nullable(),
+  /**
+   * The person has several campaigns, or accounts, in the period, and nothing says which of them the
+   * money is of. An older answer sends none.
+   */
+  severalCampaigns: z.boolean(),
 });
 
 /** The money half of a person's track record, the same shape for every person listed (INV-76). */

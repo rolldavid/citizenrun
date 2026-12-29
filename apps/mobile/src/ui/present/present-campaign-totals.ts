@@ -144,6 +144,7 @@ export function presentCampaignTotals(
               ]),
         ];
 
+  // Of a person with several campaigns a zero may be of one of them alone, so none is said.
   const several = period.severalCampaigns === true;
   const debts = totals?.debtsCents ?? null;
   const own = period.ownMoney ?? null;
@@ -152,7 +153,9 @@ export function presentCampaignTotals(
   const repaid = totals?.loansRepaidCents ?? null;
   const said = (cents: number | null): string | null => (cents === null ? null : money(cents));
   const amount = (id: string, label: string, cents: number | null): MoneyFact | null =>
-    cents === null ? null : { id, label, value: money(cents) };
+    cents === null || (several && cents === 0) ? null : { id, label, value: money(cents) };
+  const ofOwn = (id: string, label: string, cents: number | null): MoneyFact | null =>
+    several ? amount(id, label, cents) : { id, label, value: said(cents) };
   const ofGifts = (unsure: number | null): string =>
     unsure === null || unsure === 0
       ? t('funding:ui.glance.ofNamed')
@@ -198,8 +201,8 @@ export function presentCampaignTotals(
       ...(own === null || ownNone
         ? []
         : [
-            { id: 'given', label: t('funding:ui.glance.given'), value: said(own.givenCents) },
-            { id: 'lent', label: t('funding:ui.glance.lent'), value: said(own.lentCents) },
+            ofOwn('given', t('funding:ui.glance.given'), own.givenCents),
+            ofOwn('lent', t('funding:ui.glance.lent'), own.lentCents),
           ]),
       // Nothing paid back is news only beside a loan.
       repaid === 0 && (own?.lentCents ?? 0) === 0
@@ -216,7 +219,6 @@ export function presentCampaignTotals(
     ...bind.lines,
     ...(ofItemized ? bind.spendingLines : []),
     ...(ownLine === null ? [] : [ownLine]),
-    ...(several ? [t('funding:ui.glance.someMissing')] : []),
     ...(coveredFrom === null ? [] : [t('funding:ui.glance.begins', { date: day(coveredFrom) })]),
   ];
   const sources = [
@@ -230,6 +232,7 @@ export function presentCampaignTotals(
     beside,
     lines: [
       ...(bind.conflict === null ? [] : [bind.conflict]),
+      ...(several ? [t('funding:ui.glance.someMissing')] : []),
       ...(debts === null || debts === 0
         ? []
         : [

@@ -45,6 +45,7 @@ export function federalFunding(over: Partial<FundingPeriod> = {}): TrackRecord['
       smallDonorShareBp: 2500,
       giftCount: 9_480,
       averageGiftCents: 19_432,
+      severalCampaigns: false,
       ...over,
     },
   };

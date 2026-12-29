@@ -87,6 +87,7 @@ function moneyOf(
       period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
     figure: formatMoney(period.raisedCents, ctx.locale),
     lines: [
+      ...(period.severalCampaigns ? [t('funding:ui.glance.someMissing')] : []),
       t('record:ui.track.campaign', {
         place: placeOf(period, t),
         period: periodName(period, t, ctx),

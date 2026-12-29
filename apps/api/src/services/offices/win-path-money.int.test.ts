@@ -417,6 +417,76 @@ describe('buildWinPathMoney', () => {
     expect(after.status).toBe('not_known');
   });
 
+  it('a person with several campaigns has no money for the seat, on the page or its card', async () => {
+    await fundingOn();
+    const o = await office('us-house');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    await link(p);
+    await spend('ie_support', 12_500_000);
+    const holder = holderOf(p, 'Fixture Holder', 4_679_137);
+    const read = () => buildWinPathMoney(testApp.deps, input(o, 'us-house', [holder]));
+    const line = async () =>
+      (
+        await buildWinLineMoney(testApp.deps, {
+          offices: [
+            { officeId: o.id, state: o.state, officeTypeId: 'us-house', level: 'federal', holder },
+          ],
+          publicPage: false,
+          now: now(),
+        })
+      ).get(o.id);
+    expect((await read()).status).toBe('known');
+    expect((await line())?.totalReceiptsCents).toBe(152_000_000);
+    // The money on file is of the Senate campaign.
+    await db.execute(
+      sql`update money_person_cycles set candidate_ids = array[${CANDIDATE}, 'S6ZZ00001'],
+            total_receipts_cents = 1338088033
+          where person_id = ${p.id}::uuid`,
+    );
+    const part = await read();
+    expect(part).toMatchObject({ status: 'not_known', checkUrl: FEC_CANDIDATES_URL });
+    expect(part.holders).toMatchObject([{ kinds: null, cashOnHandCents: null, cashAsOf: null }]);
+    expect(await line()).toBeNull();
+    // The money of someone else in the seat stands.
+    const other = await person('Fixture Other');
+    await w9Cycle(other);
+    const both = await buildWinPathMoney(
+      testApp.deps,
+      input(o, 'us-house', [holder, holderOf(other, 'Fixture Other')]),
+    );
+    expect(both.status).toBe('known');
+    expect(both.holders.map(({ kinds }) => kinds?.totalReceiptsCents ?? null)).toEqual([
+      null,
+      152_000_000,
+    ]);
+  });
+
+  it('a state holder with several filers has no money for the seat', async () => {
+    const o = await office('state-house');
+    await fundingOn(o.state);
+    const p = await person('Fixture Holder');
+    await insertMoneyPersonCycle(db, {
+      person: p,
+      scope: o.state,
+      cycle: 2026,
+      windowFrom: '2025-01-01',
+      windowTo: '2026-12-31',
+      coverage: 'covered',
+      campaignReportFiled: true,
+      totalReceiptsCents: 9_000_000,
+      linkedCommittees: [
+        { source_id: 'ZZ1', name: 'FIXTURE ONE' },
+        { source_id: 'ZZ2', name: 'FIXTURE TWO' },
+      ],
+    });
+    const part = await buildWinPathMoney(
+      testApp.deps,
+      input(o, 'state-house', [holderOf(p, 'Fixture Holder')]),
+    );
+    expect(part).toMatchObject({ status: 'not_known', holders: [{ kinds: null }] });
+  });
+
   it('no aggregate gives industries null', async () => {
     await fundingOn();
     const o = await office('us-house');
