@@ -611,7 +611,7 @@ describe('what a file in a chat is', () => {
     const dde = field(run('DDEAUTO a b'));
     const head = '<w:hdr xmlns:w="a">';
     const four = (text: string) =>
-      Buffer.concat([...text].map((sign) => Buffer.from([0, 0, 0, sign.charCodeAt(0)])));
+      Buffer.concat(Array.from(text, (sign) => Buffer.from([0, 0, 0, sign.charCodeAt(0)])));
     for (const [what, text] of [
       ['no end', `${head}${dde}<w:p`],
       ['a wrong end', `${head}${dde}</w:ftr>`],
