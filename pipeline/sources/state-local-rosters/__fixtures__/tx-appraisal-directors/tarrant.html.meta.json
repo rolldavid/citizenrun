@@ -1,0 +1,12 @@
+{
+  "url": "https://www.tad.org/about/board-of-directors",
+  "fetchedAt": "2026-12-27T09:45:48.688Z",
+  "sha256": "df6aa2425bf9458cf349329ead812a9253a3b7de6012e3442b700b8641be01a0",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a2e275c22e50d8f65b259c696fdffa59816c1c0a2fb3b8448713b6218b368f7a",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

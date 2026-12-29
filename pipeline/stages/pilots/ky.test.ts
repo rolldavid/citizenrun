@@ -167,8 +167,8 @@ describe('Kentucky, the merged template', () => {
     expect(
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
-      ['county', 'county', true, 11],
-      ['municipality', 'city', true, 23],
+      ['county', 'county', true, 20],
+      ['municipality', 'city', true, 25],
       ['school-district', 'school_district', true, 7],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
@@ -275,6 +275,13 @@ describe('Kentucky, the merged template', () => {
           ['Adair County Attorney', 'district-attorney', 1, false, adair],
           ['Adair County Circuit Court Clerk', 'county-row-other', 1, false, adair],
           ['Adair County Clerk', 'county-clerk', 1, false, adair],
+          ...Array.from({ length: 7 }, (_, i): Row => [
+            `Adair County Constable, District ${String(i + 1)}`,
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${ADAIR}:district-${String(i + 1)}`,
+          ]),
           ['Adair County Coroner', 'county-row-other', 1, false, adair],
           ['Adair County Jailer', 'county-row-other', 1, false, adair],
           ['Adair County Judge/Executive', 'county-executive', 1, false, adair],
@@ -296,6 +303,13 @@ describe('Kentucky, the merged template', () => {
           ['Jefferson County Attorney', 'district-attorney', 1, false, concity],
           ['Jefferson County Circuit Court Clerk', 'county-row-other', 1, false, concity],
           ['Jefferson County Clerk', 'county-clerk', 1, false, concity],
+          ...Array.from({ length: 3 }, (_, i): Row => [
+            `Jefferson County Constable, District ${String(i + 1)}`,
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-${String(i + 1)}`,
+          ]),
           ['Jefferson County Coroner', 'county-row-other', 1, false, concity],
           [
             'Jefferson County Property Valuation Administrator',
@@ -343,8 +357,21 @@ describe('Kentucky, the merged template', () => {
         ] as Row[]
       ).sort(byFirst),
     );
-    // Twelve council districts.
-    expect(lexington.filter((r) => r[4].startsWith('parent_fallback:'))).toHaveLength(12);
+    // Twelve council districts and three county constable districts.
+    expect(
+      lexington.filter((r) => r[1] === 'city-council' && r[4].startsWith('parent_fallback:')),
+    ).toHaveLength(12);
+    expect(
+      lexington.filter((r) => r[1] === 'county-row-other' && r[4].startsWith('parent_fallback:')),
+    ).toEqual(
+      Array.from({ length: 3 }, (_, i): Row => [
+        `Fayette County Constable, District ${String(i + 1)}`,
+        'county-row-other',
+        1,
+        false,
+        `parent_fallback:${LEXINGTON}:district-${String(i + 1)}`,
+      ]),
+    );
     // The municipal family's own capture gives the two governments the same metro and urban
     // county offices it gave them alone.
     expect(

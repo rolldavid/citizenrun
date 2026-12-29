@@ -338,6 +338,27 @@ describe('South Dakota counties family rules', () => {
     }
   });
 
+  it('districted county commissioners follow SDCL 7-8-1 even/odd cycles', () => {
+    const years = [2022, 2024, 2026, 2028, 2030];
+    const forDistrict = (n: number) =>
+      years.filter(
+        (year) =>
+          rules.contests({
+            office: {
+              ...office(COMMISSION, `dist-${String(n)}`),
+              templateKey: 'county-commissioners-district-5',
+              districtKey: `parent_fallback:census:134547:district-${String(n)}`,
+            },
+            year,
+          }).length > 0,
+      );
+    expect(forDistrict(1)).toEqual([2022, 2026, 2030]);
+    expect(forDistrict(2)).toEqual([2024, 2028]);
+    expect(forDistrict(3)).toEqual([2022, 2026, 2030]);
+    expect(forDistrict(4)).toEqual([2024, 2028]);
+    expect(forDistrict(5)).toEqual([2022, 2026, 2030]);
+  });
+
   it('no computed 2028 date in a fixture', () => {
     for (const fixture of SD_COUNTIES_FIXTURES) {
       expect(JSON.stringify(fixture)).not.toMatch(/2027-|2028-/);

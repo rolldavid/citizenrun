@@ -439,10 +439,14 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Twenty counties with an active elected coroner for 2027-2030 under Wis. Stat. 59.20(2)(b)
+      # and 59.34 (46 pre-2025 counties plus 6 counties abolishing the elective office effective
+      # on or before January 4, 2027 -- Ashland, Bayfield, Florence, Manitowoc, Outagamie, and
+      # Trempealeau -- operate under an appointed medical examiner instead).
       - key: 'coroner-ashland-to-kewaunee'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Ashland|Bayfield|Buffalo|Chippewa|Clark|Crawford|Florence|Grant|Green|Iowa|Iron|Kewaunee) County$'
+          name_pattern: '^(Buffalo|Chippewa|Clark|Crawford|Grant|Green|Iowa|Iron|Kewaunee) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Coroner'
@@ -504,7 +508,7 @@ government_types:
       - key: 'coroner-lafayette-to-wood'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(Lafayette|Langlade|Lincoln|Manitowoc|Outagamie|Pepin|Price|Richland|Sauk|Shawano|Trempealeau|Vernon|Washburn|Wood) County$'
+          name_pattern: '^(Lafayette|Langlade|Lincoln|Pepin|Price|Richland|Sauk|Shawano|Vernon|Washburn|Wood) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Coroner'

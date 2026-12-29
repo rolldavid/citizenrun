@@ -178,6 +178,7 @@ describe('Iowa, the merged template', () => {
     expect(template.government_types.map((g) => [g.key, g.kind])).toEqual([
       ['county', 'county'],
       ['city', 'city'],
+      ['township', 'township'],
       ['school-district', 'school_district'],
       ['merged-area', 'school_district'],
     ]);

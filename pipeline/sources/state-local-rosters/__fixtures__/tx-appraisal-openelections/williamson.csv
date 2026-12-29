@@ -1,0 +1,21 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day,provisional
+Williamson,116,Registered Voters,,,,1375,,,,
+Williamson,116,Ballots Cast,,,,906,24,775,107,0
+Williamson,116,U.S. Senate,,REP,Ken Paxton,302,6,239,57,0
+Williamson,116,U.S. Senate,,DEM,James Talarico,577,17,511,49,0
+Williamson,116,"Williamson Central Appraisal District Board of Directors, Place 1",,,Hope Hisle-Piper,323,9,284,30,0
+Williamson,116,"Williamson Central Appraisal District Board of Directors, Place 1",,,Clint Stephenson,171,4,152,15,0
+Williamson,116,"Williamson Central Appraisal District Board of Directors, Place 2",,,Stephan Zaparolli,309,5,272,32,0
+Williamson,116,"Williamson Central Appraisal District Board of Directors, Place 3",,,Mason Moses,301,5,266,30,0
+Williamson,117,"Williamson Central Appraisal District Board of Directors, Place 1",,,Hope Hisle-Piper,893,20,703,165,5
+Williamson,117,"Williamson Central Appraisal District Board of Directors, Place 1",,,Clint Stephenson,451,12,345,93,1
+Williamson,117,"Williamson Central Appraisal District Board of Directors, Place 2",,,Stephan Zaparolli,938,17,722,196,3
+Williamson,117,"Williamson Central Appraisal District Board of Directors, Place 3",,,Mason Moses,936,15,720,198,3
+Williamson,118,"Williamson Central Appraisal District Board of Directors, Place 1",,,Hope Hisle-Piper,695,21,599,75,0
+Williamson,118,"Williamson Central Appraisal District Board of Directors, Place 1",,,Clint Stephenson,385,11,336,38,0
+Williamson,118,"Williamson Central Appraisal District Board of Directors, Place 2",,,Stephan Zaparolli,684,17,583,84,0
+Williamson,118,"Williamson Central Appraisal District Board of Directors, Place 3",,,Mason Moses,687,15,587,85,0
+Williamson,119,"Williamson Central Appraisal District Board of Directors, Place 1",,,Hope Hisle-Piper,745,22,628,93,2
+Williamson,119,"Williamson Central Appraisal District Board of Directors, Place 1",,,Clint Stephenson,470,11,395,64,0
+Williamson,119,"Williamson Central Appraisal District Board of Directors, Place 2",,,Stephan Zaparolli,838,24,690,122,2
+Williamson,119,"Williamson Central Appraisal District Board of Directors, Place 3",,,Mason Moses,842,26,688,126,2

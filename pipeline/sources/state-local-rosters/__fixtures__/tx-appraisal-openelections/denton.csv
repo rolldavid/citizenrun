@@ -1,0 +1,21 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Denton,1000,Registered Voters,,,,3761,,,
+Denton,1000,Ballots Cast,,,,2242,,,
+Denton,1000,U.S. Senate,,REP,Ken Paxton,1654,34,1240,380
+Denton,1000,U.S. Senate,,DEM,James Talarico,523,16,423,84
+Denton,1000,Denton Central Appraisal District Board of Directors - Place 1,,,Angie Cox,1512,37,1105,370
+Denton,1000,Denton Central Appraisal District Board of Directors - Place 2,,,Curtiss Welker,1486,37,1082,367
+Denton,1000,Denton Central Appraisal District Board of Directors - Place 3,,,Rick Guzman,1532,35,1129,368
+Denton,1000,Denton Central Appraisal District Board of Directors - Place 3,,,Edwin Irungu,161,7,131,23
+Denton,1001,Denton Central Appraisal District Board of Directors - Place 1,,,Angie Cox,756,7,596,153
+Denton,1001,Denton Central Appraisal District Board of Directors - Place 2,,,Curtiss Welker,747,7,589,151
+Denton,1001,Denton Central Appraisal District Board of Directors - Place 3,,,Rick Guzman,765,8,615,142
+Denton,1001,Denton Central Appraisal District Board of Directors - Place 3,,,Edwin Irungu,88,0,74,14
+Denton,1002,Denton Central Appraisal District Board of Directors - Place 1,,,Angie Cox,74,2,55,17
+Denton,1002,Denton Central Appraisal District Board of Directors - Place 2,,,Curtiss Welker,76,2,56,18
+Denton,1002,Denton Central Appraisal District Board of Directors - Place 3,,,Rick Guzman,71,2,53,16
+Denton,1002,Denton Central Appraisal District Board of Directors - Place 3,,,Edwin Irungu,12,0,10,2
+Denton,1003,Denton Central Appraisal District Board of Directors - Place 1,,,Angie Cox,970,16,731,223
+Denton,1003,Denton Central Appraisal District Board of Directors - Place 2,,,Curtiss Welker,953,16,717,220
+Denton,1003,Denton Central Appraisal District Board of Directors - Place 3,,,Rick Guzman,958,16,716,226
+Denton,1003,Denton Central Appraisal District Board of Directors - Place 3,,,Edwin Irungu,135,2,108,25
