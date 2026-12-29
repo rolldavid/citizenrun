@@ -192,6 +192,8 @@ function explicitParameters(
       query: { after: '0' },
     })),
     // B's own chats and invitations.
+    listChats: [{ query: {} }],
+    getChatsUnread: [{ query: {} }],
     listInvitations: [{ query: {} }],
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
