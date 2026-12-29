@@ -15,6 +15,7 @@ import {
   isTxDistrictCanvassUrl,
   txDistrictCanvassQuote,
   txDistrictId,
+  txDistrictOfficeSpec,
   txDistrictQuote,
   txDistrictUrl,
 } from '../../sources/state-local-rosters/tx-district.ts';
@@ -107,20 +108,21 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     return true;
   }
 
-  // Statutory county courts: place name by name within each county's verified trial office.
+  // Statutory county courts: place name by name within each county's (or multicounty's) verified trial office.
   const law = new Map<string, DirectoryHolder[]>();
   for (const row of input.rows) {
     if (row.directory !== TX_STATUTORY || !row.seat) continue;
-    const kind = txStatutorySeat(row.seat);
+    const kind = txStatutorySeat(row.seat, row.unit_name);
     if (!kind) continue;
-    const template = kind.key + '-' + row.unit_name.toLowerCase().replaceAll(' ', '-');
+    const template =
+      kind.templateKey ?? kind.key + '-' + row.unit_name.toLowerCase().replaceAll(' ', '-');
     const part = law.get(template) ?? [];
     part.push(row);
     law.set(template, part);
   }
   for (const [template, entries] of law) {
     const first = entries[0];
-    const kind = first?.seat ? txStatutorySeat(first.seat) : null;
+    const kind = first?.seat ? txStatutorySeat(first.seat, first.unit_name) : null;
     const ref = refs.get(template);
     if (
       !first ||
@@ -136,19 +138,24 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     const county = first.unit_name;
     const office = input.records.get(ref.slug);
     const title =
+      kind.officeTitle ??
       county + (kind.type === 'Probate Court' ? ' County ' : ' ') + kind.type + ' Judge';
+    const expectedDistrictKey =
+      kind.districtKey ??
+      'county_union:TX:' + county.toLowerCase().replaceAll(' ', '-') + '-county';
     if (
       !office ||
       office.placeholder ||
       office.title !== title ||
       office.district_key !== ref.district_key ||
-      ref.district_key !==
-        'county_union:TX:' + county.toLowerCase().replaceAll(' ', '-') + '-county'
+      ref.district_key !== expectedDistrictKey
     )
       continue;
 
     // Count seat labels and person keys so any duplicate seat or duplicate person is excluded
-    // without blocking valid distinct seats on the same bench.
+    // without blocking valid distinct seats on the same bench. Non-contiguous court numbers
+    // (e.g. Hidalgo No. 10, Montgomery No. 6) and bare first courts alongside numbered seats
+    // (e.g. Ector County Court at Law, Dallas Probate Court) are accepted within `ref.seats`.
     const seatCounts = new Map<string, number>();
     const personCounts = new Map<string, number>();
     const candidates: DirectoryHolder[] = [];
@@ -157,12 +164,15 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
         !r.first ||
         !r.last ||
         !r.seat ||
-        r.unit_name !== county ||
+        (!kind.multicounty && r.unit_name !== county) ||
         !valid(r, 'statutory', txStatutoryCourtPeriod)
       )
         continue;
-      const n = txStatutorySeat(r.seat)?.n;
-      if (n === undefined || (ref.seats === 1 ? n !== null : n === null || n > ref.seats)) continue;
+      const seatSpec = txStatutorySeat(r.seat, r.unit_name);
+      const seatTemplate =
+        seatSpec?.templateKey ??
+        (seatSpec ? seatSpec.key + '-' + r.unit_name.toLowerCase().replaceAll(' ', '-') : null);
+      if (!seatSpec || seatTemplate !== template) continue;
       const key = nameKey(r.first, r.last);
       if (!key) continue;
       seatCounts.set(r.seat, (seatCounts.get(r.seat) ?? 0) + 1);
@@ -179,11 +189,11 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
     }
   }
 
-  // Numbered district courts.
+  // Numbered and special-named district courts.
   const unique = new Map<string, DirectoryHolder | null>();
   for (const row of input.rows) {
     if (row.directory !== TX_DISTRICT || !row.seat) continue;
-    const id = txDistrictId(row.seat);
+    const id = txDistrictId(row.seat, row.unit_name);
     if (id) unique.set(id, unique.has(id) ? null : row);
   }
   for (const [id, r] of unique) {
@@ -198,18 +208,15 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
       ref.county_geoid !== null
     )
       continue;
+    const spec = txDistrictOfficeSpec(id, r.seat);
     const county = 'county_union:TX:' + r.unit_name.toLowerCase().replaceAll(' ', '-') + '-county';
-    if (
-      ref.district_key !== county &&
-      ref.district_key !== 'county_union:TX:judicial-district-' + id
-    )
-      continue;
+    if (ref.district_key !== county && ref.district_key !== spec.districtKey) continue;
     const office = input.records.get(ref.slug);
     if (
       office &&
       !office.placeholder &&
       office.district_key === ref.district_key &&
-      office.title === 'District Judge, ' + r.seat.replace(' District Court', ' Judicial District')
+      office.title === spec.title
     )
       result.set(r, { unit, slug: ref.slug });
   }

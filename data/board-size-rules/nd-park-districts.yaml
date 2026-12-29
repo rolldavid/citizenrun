@@ -1,0 +1,1299 @@
+# Verified North Dakota park district board sizes from consecutive June municipal ballots
+# (2020, 2022, and 2024 Secretary of State official exports) matching statutory board sizes
+# of three or five commissioners (N.D.C.C. § 40-49-05).
+schema_version: 1
+sources:
+  - url: https://results.sos.nd.gov/ResultsExport.aspx?eid=ae0__NBsfOw.
+    quote: 'North Dakota Secretary of State official June 2020, June 2022, and June 2024 municipal ballot exports confirming three- or five-member park district boards under N.D.C.C. § 40-49-05.'
+sizes:
+  - state: ND
+    unit_key: census:110486
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110496
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110498
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110508
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110512
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110516
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110531
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110538
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110540
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110541
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110550
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110555
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110561
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110563
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110565
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110571
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110579
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110582
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110583
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110586
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110593
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110594
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110603
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:110607
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132194
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132197
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132210
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132214
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132226
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132250
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132260
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132270
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132271
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132272
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132275
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132277
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132284
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132286
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132287
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132289
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132292
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132296
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132300
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132302
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132303
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132321
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132325
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:132331
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:139525
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:139531
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:139534
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153589
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153630
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153641
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153645
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153647
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153650
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153651
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153668
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153677
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153686
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153694
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153695
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153697
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153704
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153708
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153709
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153717
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153718
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153722
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153731
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153740
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 1 + 2022: vote for 2 + 2024: vote for 1; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153754
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153757
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153779
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153786
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153792
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 1 + 2022: vote for 2 + 2024: vote for 1; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153812
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153815
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153816
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153829
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153838
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153839
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153849
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153850
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153856
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153862
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153873
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153879
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 1 + 2022: vote for 2 + 2024: vote for 1; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153881
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153884
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153887
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153888
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 1 + 2022: vote for 2 + 2024: vote for 1; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153895
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153896
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153897
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153909
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153912
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153914
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153918
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153950
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153955
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153962
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153963
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153965
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153977
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:153993
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:154000
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:154001
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:186887
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:186890
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:186898
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:186905
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:191129
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:191134
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:191135
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:191145
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:192818
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:192826
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:195031
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:195098
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:195101
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 3 + 2022: vote for 2 + 2024: vote for 3; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:202324
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:205110
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:205115
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:214945
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 1 + 2022: vote for 2 + 2024: vote for 1; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:219279
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:219280
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 1 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+  - state: ND
+    unit_key: census:237990
+    office_type_id: special-district-other
+    template_key: park-district-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2020: vote for 2 + 2022: vote for 3 + 2024: vote for 2; law says three or five (N.D.C.C. 40-49-05)'
+    arrangement: at_large
+    grade: A
+removals: []

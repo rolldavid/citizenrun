@@ -2028,13 +2028,21 @@ export type CanonicalRowOfficerFamily =
   | 'public_advocate'
   | 'police_chief'
   | 'board_of_assessment_appeals'
+  | 'board_of_assessors'
+  | 'board_of_health'
   | 'appraisal_district_director'
   | 'board_of_finance'
   | 'planning_and_zoning'
   | 'zoning_board_of_appeals'
   | 'library_board'
+  | 'park_commission'
+  | 'cemetery_commission'
   | 'police_fire_commission'
+  | 'water_commission'
+  | 'sewer_commission'
   | 'water_sewer_commission'
+  | 'municipal_light_board'
+  | 'public_works_board'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
@@ -2130,13 +2138,21 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   public_advocate: new Set(['city-officer']),
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
+  board_of_assessors: new Set(['township-officer', 'city-officer']),
+  board_of_health: new Set(['township-officer', 'city-officer']),
   appraisal_district_director: new Set(['board-of-review']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
   planning_and_zoning: new Set(['township-officer', 'city-officer']),
   zoning_board_of_appeals: new Set(['township-officer', 'city-officer']),
   library_board: new Set(['township-officer', 'city-officer']),
+  park_commission: new Set(['township-officer', 'city-officer']),
+  cemetery_commission: new Set(['township-officer', 'city-officer']),
   police_fire_commission: new Set(['township-officer', 'city-officer']),
+  water_commission: new Set(['township-officer', 'city-officer']),
+  sewer_commission: new Set(['township-officer', 'city-officer']),
   water_sewer_commission: new Set(['township-officer', 'city-officer']),
+  municipal_light_board: new Set(['township-officer', 'city-officer']),
+  public_works_board: new Set(['township-officer', 'city-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2149,21 +2165,30 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'assistant_judge',
   'auditor',
   'board_of_assessment_appeals',
+  'board_of_assessors',
   'board_of_finance',
+  'board_of_health',
+  'cemetery_commission',
   'checklist_supervisor',
   'city_judge',
   'constable',
   'county_judge',
   'elections_supervisor',
+  'highway_superintendent',
   'justice_of_the_peace',
   'library_board',
   'lister',
   'local_justice',
+  'municipal_light_board',
+  'park_commission',
   'planning_and_zoning',
   'police_fire_commission',
+  'public_works_board',
+  'sewer_commission',
   'town_justice',
   'trust_fund_trustee',
   'village_justice',
+  'water_commission',
   'water_sewer_commission',
   'zoning_board_of_appeals',
 ]);
@@ -2401,7 +2426,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:town|city)\s+)?tree\s+warden$/u, 'tree_warden'],
   [
-    /^(?:town(?:ship)?\s+)?(?:(?:highway|hwy|road)\s+(?:commissioners?|superintendent)|commissioners?\s+of\s+(?:roads|highways)|superintendent\s+of\s+highways)$/u,
+    /^(?:town(?:ship)?\s+)?(?:(?:highway|hwy|road)\s+(?:commissioners?|superintendent|surveyor)|commissioners?\s+of\s+(?:roads|highways)|superintendent\s+of\s+highways)$/u,
     'highway_superintendent',
   ],
   [
@@ -2424,7 +2449,15 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+commission)?(?:\s+member)?$/u,
+    /^(?:(?:town|city)\s+)?(?:board\s+of\s+assessors?|assessors)(?:\s+member)?$/u,
+    'board_of_assessors',
+  ],
+  [
+    /^(?:(?:town|city)\s+)?(?:board\s+of\s+health|health\s+board)(?:\s+member)?$/u,
+    'board_of_health',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+(?:commission|board))?(?:\s+member)?$/u,
     'planning_and_zoning',
   ],
   [
@@ -2436,12 +2469,36 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'library_board',
   ],
   [
+    /^(?:(?:town|city)\s+)?(?:board\s+of\s+)?(?:parks?(?:\s+and\s+recreation)?|recreation(?:\s+and\s+parks?)?)\s+(?:commission(?:ers?)?|board|committee)(?:\s+member)?$/u,
+    'park_commission',
+  ],
+  [
+    /^(?:(?:town|city)\s+)?(?:board\s+of\s+)?cemetery\s+(?:commission(?:ers?)?|trustees?|board)(?:\s+member)?$/u,
+    'cemetery_commission',
+  ],
+  [
     /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police|fire)(?:\s+(?:and|or)\s+(?:fire|police))?\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
     'police_fire_commission',
   ],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?(?:water\s+pollution\s+control\s+authority|water\s+(?:and|\/)\s+(?:sewer|wastewater)\s+(?:commission(?:ers?)?|authority|board)|sewer\s+(?:and|or|\/)\s+water\s+(?:commission(?:ers?)?|authority|board)|water\s+sewer\s+(?:commission(?:ers?)?|board))(?:\s+member)?$/u,
     'water_sewer_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough|municipal)\s+)?(?:board\s+of\s+)?water\s+(?:commission(?:ers?)?|board)(?:\s+member)?$/u,
+    'water_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough|municipal)\s+)?(?:board\s+of\s+)?(?:sewer|wastewater(?:\s+treatment)?)\s+(?:commission(?:ers?)?|board)(?:\s+member)?$/u,
+    'sewer_commission',
+  ],
+  [
+    /^(?:(?:town|city|municipal)\s+)?(?:board\s+of\s+)?(?:(?:electric|municipal)\s+)?light(?:\s+plant)?\s+(?:board|commission(?:ers?)?)(?:\s+member)?$/u,
+    'municipal_light_board',
+  ],
+  [
+    /^(?:(?:town|city)\s+)?(?:board\s+of\s+public\s+works|public\s+works\s+(?:board|commission(?:ers?)?))(?:\s+member)?$/u,
+    'public_works_board',
   ],
 
   // Justices of the peace and local trial court judges (strictly excluding Supreme Court, clerks,
@@ -2558,6 +2615,22 @@ function compatibleRowFamily(
   ) {
     return true;
   }
+  // Single-member title `Assessor` on a town roster matches the town's multi-seat Board of Assessors.
+  if (
+    (rowFamily === 'assessor' && officeFamily === 'board_of_assessors') ||
+    (rowFamily === 'board_of_assessors' &&
+      officeFamily === 'assessor' &&
+      officeTypeId === 'township-officer')
+  ) {
+    return true;
+  }
+  // Combined Water and Sewer Commission accepts Water or Sewer Commissioner rows when no separate board exists.
+  if (
+    officeFamily === 'water_sewer_commission' &&
+    (rowFamily === 'water_commission' || rowFamily === 'sewer_commission')
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -2671,12 +2744,14 @@ function matchSingleFamilyOffices(input: {
   const allowMultiSeat = MULTI_SEAT_ROW_FAMILIES.has(input.rowFamily);
   const allowPlaceholder = PLACEHOLDER_ROW_FAMILIES.has(input.rowFamily);
   for (const office of input.unitOffices) {
-    if (office.seats !== 1 && !allowMultiSeat) continue;
     const record = input.records.get(office.slug);
     if (record === undefined || (record.placeholder && !allowPlaceholder)) continue;
     if (!allowedTypes.has(office.officeTypeId)) continue;
     const officeFamily = classifyRowOfficerTitle(record.title, input.unitName, office.officeTypeId);
     if (officeFamily === null || officeFamily === 'local_justice') continue;
+    if (office.seats !== 1 && !allowMultiSeat && !MULTI_SEAT_ROW_FAMILIES.has(officeFamily)) {
+      continue;
+    }
     if (officeFamily === input.rowFamily) {
       exactFamilyMatches.push(office);
     } else if (
