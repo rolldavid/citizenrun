@@ -62,7 +62,7 @@ function mockStreamFetcher(routes: Readonly<Record<string, string | Buffer>>): F
     async stream(req, onBody) {
       const payload = routes[req.url];
       if (payload === undefined) {
-        return { kind: 'http', status: 404, retryAfter: null };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const bytes = typeof payload === 'string' ? Buffer.from(payload, 'utf8') : payload;
       const contentType = req.url.endsWith('.pdf')
@@ -74,6 +74,7 @@ function mockStreamFetcher(routes: Readonly<Record<string, string | Buffer>>): F
         status: 200,
         contentType,
         contentLength: bytes.byteLength,
+        contentRange: null,
         etag: null,
         lastModified: null,
       });
@@ -81,7 +82,6 @@ function mockStreamFetcher(routes: Readonly<Record<string, string | Buffer>>): F
         kind: 'streamed',
         status: 200,
         finalUrl: req.url,
-        contentType,
         aborted: decision === 'abort',
         bytes: bytes.byteLength,
       };

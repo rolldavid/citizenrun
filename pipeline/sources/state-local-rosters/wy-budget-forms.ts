@@ -1253,7 +1253,13 @@ export function preferWyBudgetFormHoldings<
     readonly kind: string;
     readonly officeKey: string;
     readonly directory?: string | null | undefined;
-    readonly proof?: { readonly as_of?: string | null | undefined } | null | undefined;
+    readonly proof?:
+      | {
+          readonly source_url?: string | null | undefined;
+          readonly as_of?: string | null | undefined;
+        }
+      | null
+      | undefined;
   },
 >(
   holdings: readonly T[],
@@ -1483,5 +1489,8 @@ export async function readWyBudgetForms(
     return { kind: 'deferred', directory: entry.directory };
   }
 
-  return finalizeDirectoryRead(entry.directory, rootUrl, allRows, documents, refused, failed);
+  return finalizeDirectoryRead(entry.directory, rootUrl, allRows, documents, [], {
+    refused,
+    failed,
+  });
 }

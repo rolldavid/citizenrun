@@ -609,13 +609,14 @@ describe('Wyoming Department of Audit special-district budget forms', () => {
         seenUrls.push(req.url);
         const body = responses.get(req.url);
         if (body === undefined) {
-          return { kind: 'http', status: 404, retryAfter: null };
+          return { kind: 'error', status: 404, reason: 'http_status' };
         }
         const buf = Buffer.from(body, 'utf8');
         await consume(Readable.from([buf]), {
           status: 200,
           contentType: 'text/html',
           contentLength: buf.byteLength,
+          contentRange: null,
           etag: null,
           lastModified: null,
         });
@@ -623,7 +624,6 @@ describe('Wyoming Department of Audit special-district budget forms', () => {
           kind: 'streamed',
           status: 200,
           finalUrl: req.url,
-          contentType: 'text/html',
           bytes: buf.byteLength,
           aborted: false,
         };
