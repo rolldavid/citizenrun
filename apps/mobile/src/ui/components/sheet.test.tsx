@@ -444,6 +444,18 @@ describe('Sheet', () => {
     ).toBeTruthy();
   });
 
+  it('stands at once where it takes the place of another', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(...viewport);
+      cleanup();
+      renderWithProviders(<Sheet {...STATES.open} takesOver={true} />);
+      const frame = screen.getByTestId('gallery.sheet-open');
+      expect(frame.style.transform).not.toBe('translateY(100%)');
+      expect(frame.style.opacity).not.toBe('0');
+      expect(scrimOf(frame).style.opacity).toBe('1');
+    }
+  });
+
   it('rises from under the bottom edge, and stays until it has gone back', () => {
     setViewport(...COMPACT);
     vi.useFakeTimers();

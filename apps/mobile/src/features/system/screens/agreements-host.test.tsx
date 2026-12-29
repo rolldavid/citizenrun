@@ -29,7 +29,9 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
   };
 });
 vi.mock('./agreements-screen', () => ({
-  AgreementsScreen: () => <div data-testid="system.agreements" />,
+  AgreementsScreen: ({ takesOver }: { takesOver: boolean }) => (
+    <div data-testid="system.agreements" data-takes-over={takesOver} />
+  ),
 }));
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -42,9 +44,20 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const FAILED = 'system.agreements-failed';
+const WAITING = 'system.agreements-waiting';
+
+/** A sheet stands, and the keys that close a sheet do nothing. */
+function expectHeld(testId: string): void {
+  expect(screen.getByTestId(testId).getAttribute('role')).toBe('dialog');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
+  expect(screen.getByTestId(testId)).toBeTruthy();
+}
 
 it('asks again where the code of the sheet did not come, and lets nobody past until it has', async () => {
   renderWithProviders(<AgreementsHost />);
+  // Nothing was drawn while the code was on its way, and the app under it could be used.
+  expectHeld(WAITING);
   expect(screen.queryByTestId(FAILED)).toBeNull();
   expect(code.asked).toHaveLength(1);
 
@@ -53,16 +66,19 @@ it('asks again where the code of the sheet did not come, and lets nobody past un
     await Promise.resolve();
   });
   expect(await screen.findByTestId(FAILED)).toBeTruthy();
-  fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
-  expect(screen.getByTestId(FAILED)).toBeTruthy();
+  expectHeld(FAILED);
 
   fireEvent.click(screen.getByTestId('system.agreements-retry'));
   expect(code.asked).toHaveLength(2);
+  expectHeld(WAITING);
+  expect(screen.queryByTestId(FAILED)).toBeNull();
   await act(async () => {
     code.asked[1]?.come();
     await Promise.resolve();
   });
-  expect(await screen.findByTestId('system.agreements')).toBeTruthy();
+  // It stands where the waiting one stood, with no entrance of its own.
+  const sheet = await screen.findByTestId('system.agreements');
+  expect(sheet.getAttribute('data-takes-over')).toBe('true');
   expect(screen.queryByTestId(FAILED)).toBeNull();
+  expect(screen.queryByTestId(WAITING)).toBeNull();
 });

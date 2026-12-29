@@ -41,6 +41,8 @@ export type SheetProps = {
   dialogWidth?: number;
   detents?: readonly ('content' | 'half' | 'full')[];
   dismissible?: boolean;
+  /** It takes the place of a sheet that is up already: it stands at once, with no entrance. */
+  takesOver?: boolean;
   footer?: ReactNode;
   /** From useSheetDrag: the grabber's row pulls the sheet down. */
   pull?: SheetPull;
@@ -135,9 +137,13 @@ function heightOf(detent: Detent, windowHeight: number, covered: number): ViewSt
   }
 }
 
-type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWidth'> & {
+type CompactSheetProps = Omit<
+  SheetProps,
+  'detents' | 'dismissible' | 'takesOver' | 'dialogWidth'
+> & {
   detents: readonly Detent[];
   dismissible: boolean;
+  takesOver: boolean;
 };
 
 /**
@@ -154,6 +160,7 @@ function CompactSheet({
   label,
   detents,
   dismissible,
+  takesOver,
   footer,
   pull,
   testID,
@@ -165,7 +172,7 @@ function CompactSheet({
   const windowTop = useWindowTopInset();
   const { t } = useTranslation('common');
   const titleId = useId();
-  const { mounted, shown } = usePresence(open, motion.duration.sheet);
+  const { mounted, shown } = usePresence(open, motion.duration.sheet, takesOver);
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [frameHeight, setFrameHeight] = useState(0);
   const [outletTop, setOutletTop] = useState(0);
@@ -334,6 +341,7 @@ export function Sheet({
   dialogWidth,
   detents = CONTENT_ONLY,
   dismissible = true,
+  takesOver = false,
   footer,
   pull,
   testID,
@@ -349,6 +357,7 @@ export function Sheet({
       onClose={onClose}
       detents={detents}
       dismissible={dismissible}
+      takesOver={takesOver}
       testID={testID}
       {...(title === undefined ? {} : { title })}
       {...(label === undefined ? {} : { label })}
@@ -366,6 +375,7 @@ export function Sheet({
       {...(label === undefined ? {} : { label })}
       {...(dialogWidth === undefined ? {} : { width: dialogWidth })}
       dismissible={dismissible}
+      takesOver={takesOver}
       ownScroll={true}
       testID={testID}
     >
