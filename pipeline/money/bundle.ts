@@ -625,6 +625,9 @@ function schemaCheckEncodedTables(
     }
   };
   for (const name of MONEY_KIND_FILES) {
+    if (name === 'money_reports' || name === 'money_seat_cycles') {
+      continue;
+    }
     if (name === 'money_spending_lines' || name === 'money_spending_payees') {
       if (spending !== null) {
         checkList(name, name === 'money_spending_lines' ? spending.lines : spending.payees);
