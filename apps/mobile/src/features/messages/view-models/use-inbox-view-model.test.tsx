@@ -104,6 +104,7 @@ function chatsPage(
     nextCursor,
     asOf: '2026-11-16T12:30:00.000Z',
     headChanged: false,
+    joinsOpen: true,
     addedByFollowsAt,
     refreshSeconds: 60,
   };

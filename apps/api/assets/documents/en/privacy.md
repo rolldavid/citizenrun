@@ -27,8 +27,8 @@ We collect only what the service needs to work:
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
-- **Direct messages.** The messages and photos you send and receive.
-- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages you write there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
+- **Direct messages.** The messages, photos, videos and files you send and receive.
+- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages, photos, videos and files you send there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
 - **Export files.** The file made when you ask to export your data.
@@ -86,7 +86,7 @@ Direct messages are not end-to-end encrypted. They are stored on our servers so 
 
 ## Messages in discussions and groups
 
-Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided.
+Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. For a file, the check looks at what kind of file it is and refuses the kinds of content we do not accept, such as macros. It does not tell whether a file is safe to open, so open one only from somebody you trust. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. The name and the members of a private group are open to admins while a report on it or on a message in it is undecided and for 30 days after the decision, while a message in it is held, and while a legal duty makes us keep something of it. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided.
 
 ## What admins can see
 
@@ -98,7 +98,7 @@ Search engines index our pages about offices, officials, candidates, political c
 
 ## How long we keep data
 
-Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. "Until deletion" means until you delete your account.
+Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. Once a week we also look for original uploads and chat files that were left behind, and delete those older than 48 hours. "Until deletion" means until you delete your account.
 
 ### Your account
 
@@ -134,7 +134,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - A discussion you are still to be added to after a follow: 7 days at most.
 - Private groups you are in: until you leave or are removed, and for 1 year after that, or until deletion.
 - Group invitations: open for 30 days, then deleted 30 days after they end, or at deletion.
-- Limits placed on you in a chat: 1 year after they are lifted, or until deletion.
+- Limits placed on you in a chat: 1 year after they are lifted or run out, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
 - Likes: until you unlike, or until deletion.
 
@@ -142,11 +142,11 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 
 - Posts and reposts: until you delete them, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
 - Link-preview images: 30 days, then up to 7 days in the holding area described below.
-- Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a blocked message photo is deleted after 24 hours.
+- Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a photo, video or file blocked in a message is deleted after 24 hours.
 - Image checks (scores and content hashes): as long as the photo or video.
 - Comments: until you or the post's author deletes them, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
-- Direct messages and their photos: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos then stay for up to 7 days in the holding area. Blocked photos are deleted after 24 hours, with no copy in the holding area.
-- Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A photo, video or file with it then stays for up to 7 days in the holding area. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
+- Direct messages, with their photos, videos and files: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos can then stay for up to 7 days in the holding area. Blocked photos, videos and files are deleted after 24 hours, with no copy in the holding area.
+- Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A photo, video or file with it goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
 
 ### Reports, claims and safety
 
@@ -180,7 +180,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - The log of what admins do: permanently.
 - The record of what AI screening costs: 24 months, with no user id.
 - Export files: 24 hours. The record of an export request: 30 days.
-- Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.
+- Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.
 - Database backups last up to 27 days. We also make a copy of the database each day and keep the last 14.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days.
 - Training files: rewritten every week, with no user id.
@@ -222,7 +222,7 @@ A few things are kept after deletion:
 
 ## Exporting your data
 
-You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
+You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, without the name of a private group you are no longer in, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
 
 ## Adults only
 

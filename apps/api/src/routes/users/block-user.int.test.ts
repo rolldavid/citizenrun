@@ -317,10 +317,12 @@ describe('POST /v1/users/:id/block', () => {
       expect((await block(b.id, { auth: a.auth })).status).toBe(200);
       expect((await block(c.id, { auth: a.auth })).status).toBe(200);
       await capture.flush();
-      // Each block refreshes both of its pair's badges, and what both read of rooms.
-      const pairs = [a.id, b.id, a.id, c.id];
+      // Each block refreshes both of its pair's badges, and what the one who blocks reads of rooms.
       expect(capture.events.map((event) => `${event.t}:${userOfEvent(event)}`).sort()).toEqual(
-        pairs.flatMap((id) => [`rooms_reset:${id}`, `unread:${id}`]).sort(),
+        [
+          ...[a.id, b.id, a.id, c.id].map((id) => `unread:${id}`),
+          ...[a.id, a.id].map((id) => `rooms_reset:${id}`),
+        ].sort(),
       );
     } finally {
       await capture.stop();

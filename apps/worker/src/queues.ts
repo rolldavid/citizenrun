@@ -54,7 +54,9 @@ import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
 import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
+import { roomsFill } from './jobs/rooms/fill.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
+import { roomsRefreshAuthor } from './jobs/rooms/refresh-author.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
@@ -100,6 +102,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   placesOverlapsJob,
   roomsSweepJoins,
   roomsReconcile,
+  roomsRefreshAuthor,
+  roomsFill,
   notifyEvent,
   notifyPush,
   notifyPushReceipts,
@@ -190,6 +194,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     cron: '15 7 * * *',
     data: { scope: 'nightly' },
     key: 'nightly',
+    missed: 'once',
+  },
+  // Weekly, for what lists a whole part of the bucket.
+  {
+    id: 'S-cleanup.retention.weekly',
+    queue: 'cleanup.retention',
+    cron: '45 8 * * 0',
+    data: { scope: 'weekly' },
+    key: 'weekly',
     missed: 'once',
   },
   // Every 5 minutes (D-1135); the next tick comes soon, so a missed one is skipped.

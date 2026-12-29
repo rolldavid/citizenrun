@@ -143,6 +143,15 @@ const COUNT_OF: Record<
   discussJoins: countDiscussJoins,
 };
 
+/**
+ * Holds the person's row to the end of the transaction, so that what they ask for at the same moment is
+ * counted one after another. Taken before the row of a room, of its seats or of a conversation.
+ */
+export async function countInTurn(tx: Tx, userId: string): Promise<void> {
+  // index: users_pkey
+  await tx.execute<never>(sql`select 1 from users where id = ${userId}::uuid for no key update`);
+}
+
 /** Whether the viewer may add one more row of `kind` in the 24 hours before `now`. */
 export async function checkDailyLimit(
   tx: Db | Tx,

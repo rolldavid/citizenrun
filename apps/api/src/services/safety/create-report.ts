@@ -3,7 +3,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { ModeratedTextKind, ReportInput } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { resolveMessageReportTarget } from '../messages/report-context.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
 import { applyReportHide } from './report-hide.ts';
@@ -63,6 +63,7 @@ async function createMessageReport(
 ): Promise<ReportResult> {
   const note = normalizeSocialText(body.note);
   return deps.db.transaction(async (tx) => {
+    await countInTurn(tx, viewer.userId);
     const target = await resolveMessageReportTarget(tx, {
       reporterId: viewer.userId,
       targetType: body.targetType,
@@ -133,13 +134,16 @@ export async function createReport(
   }
 
   const note = normalizeSocialText(body.note);
-  const allowed = await checkDailyLimit(deps.db, 'reports', viewer, now);
-  if (!allowed.ok) {
-    throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
-  }
-
   const enqueue = enqueueOf(deps);
   const id = await deps.db.transaction(async (tx) => {
+    await countInTurn(tx, viewer.userId);
+    if ((await existingReport(tx, viewer.userId, target)) !== null) {
+      return null;
+    }
+    const allowed = await checkDailyLimit(tx, 'reports', viewer, now);
+    if (!allowed.ok) {
+      throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
+    }
     const reportId = await insertReportRow(tx, {
       reporter: viewer,
       targetType: target.type,

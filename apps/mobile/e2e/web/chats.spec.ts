@@ -186,6 +186,8 @@ type Server = {
   history: Json[];
   changed: Json[];
   member: boolean;
+  /** Whether discussions and groups let anybody in. */
+  joinsOpen: boolean;
   members: Json[];
   invited: boolean;
   /** Every socket the page opened, and the rooms it asked to hear of. */
@@ -254,6 +256,7 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
     history: Array.from({ length: count }, (_, at) => message(at + 1)),
     changed: [],
     member: true,
+    joinsOpen: true,
     members: members(),
     invited: true,
     sockets: [],
@@ -304,6 +307,7 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
           nextCursor: from + PAGE < kept.length ? String(from + PAGE) : null,
           asOf: new Date(START).toISOString(),
           headChanged: false,
+          joinsOpen: server.joinsOpen,
           addedByFollowsAt: null,
           refreshSeconds: 60,
         });

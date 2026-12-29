@@ -4,7 +4,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
-import { waitingToJoin } from '../../testing/join-intents.ts';
+import { openJoins, waitingToJoin } from '../../testing/join-intents.ts';
 import { roomsReconcile } from './reconcile.ts';
 import { roomsSweepJoins } from './sweep-joins.ts';
 
@@ -17,6 +17,7 @@ function logged(event: string): Record<string, unknown>[] {
 describe('rooms.reconcile', () => {
   // It sets right a room that still counts an account deleted without freeing its seat.
   it('is idempotent', async () => {
+    await openJoins();
     const clock = new FakeClock();
     const { userIds } = await waitingToJoin(2, clock.now());
     await runJob(roomsSweepJoins, {}, { clock });

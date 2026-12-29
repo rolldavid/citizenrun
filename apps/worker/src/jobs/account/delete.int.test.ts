@@ -60,6 +60,7 @@ import {
   insertUser,
   listTestKeys,
   makeReport,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -308,7 +309,7 @@ async function scenario(clock: FakeClock, options: EveryKindOptions = {}): Promi
 }
 
 async function markDeleting(userId: string): Promise<void> {
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId, noJobs));
 }
 
 function lines(event: string): Record<string, unknown>[] {
@@ -637,7 +638,7 @@ describe('J-account.delete', () => {
     const enqueue = createEnqueue(await createTestBoss());
 
     await db.transaction(async (tx) => {
-      await markAccountDeleting(tx, kind.user.id);
+      await markAccountDeleting(tx, kind.user.id, noJobs);
       await enqueue('account.delete', { userId: kind.user.id, skipDeferral: false }, { tx });
     });
 

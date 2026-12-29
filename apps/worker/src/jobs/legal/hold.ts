@@ -142,7 +142,7 @@ export const legalHoldJob: JobDefinition<'legal.hold'> = {
         now,
       });
       if (suspendedUserId !== null) {
-        await notifyCounterparts(tx, suspendedUserId);
+        await notifyCounterparts(tx, suspendedUserId, ctx.enqueue);
       }
     });
 

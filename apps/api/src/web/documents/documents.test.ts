@@ -78,7 +78,7 @@ const CONTACT_PLACEHOLDERS = [
 const BACKUPS = 'Database backups last up to 27 days';
 const REPLAY_LOG = "A keyed hash of a deleted account's id stays in our restore log for 35 days";
 const MEDIA_TRASH =
-  'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.';
+  'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.';
 const MEDIA_TRASH_ON_DELETION =
   'When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.';
 const REQUEST_LOGS = 'Railway keeps its platform request logs for 30 days.';
@@ -122,7 +122,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Original uploads:', '24 hours'],
   ['Image checks (scores and content hashes):', 'as long as the photo or video'],
   ['Comments:', '30 days'],
-  ['Direct messages and their photos:', '14 days'],
+  ['Direct messages, with their photos, videos and files:', '14 days'],
   ['Messages you write in discussions and groups:', '14 days'],
   ['Copies of messages taken for a report:', '90 days after the decision'],
   ['Reports you file:', '1 year after the decision'],
@@ -686,6 +686,15 @@ describe('required content', () => {
     const kept = section(privacy, 'How long we keep data');
     expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
       `deleted after ${String(ROOM_ENDED_KEEP_DAYS)} days`,
+    );
+    for (const start of [
+      'Direct messages, with their photos, videos and files:',
+      'Messages you write in discussions and groups:',
+    ]) {
+      expect(itemOf(kept, start), start).toContain('deleted after 24 hours');
+    }
+    expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
+      'with no copy in the holding area',
     );
     expect(
       itemOf(section(privacy, 'Deleting your account'), 'An empty place where each message was'),

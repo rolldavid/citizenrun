@@ -41,6 +41,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   ann = await personOf(testApp);
   ben = await personOf(testApp);
@@ -175,7 +176,7 @@ describe('sending into a discussion', () => {
 
     expect(await sendOf()).toEqual({
       can: true,
-      attachments: ['photo', 'video', 'file'],
+      attachments: ['photo'],
       links: true,
       slowModeSeconds: 0,
       nextAt: null,

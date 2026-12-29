@@ -27,6 +27,7 @@ function page(threads: ChatThread[], changed: Partial<ChatsPage> = {}): ChatsPag
     nextCursor: null,
     asOf: at(59),
     headChanged: false,
+    joinsOpen: true,
     addedByFollowsAt: null,
     refreshSeconds: 30,
     ...changed,

@@ -103,7 +103,7 @@ export async function receiveAppleNotification(
           return;
         }
         // No way in is left, so the account is deleted (CTL-15).
-        await markAccountDeleting(tx, userId);
+        await markAccountDeleting(tx, userId, enqueueOf(deps));
         await enqueueOf(deps)('account.delete', { userId, skipDeferral: false }, { tx });
       });
       return;

@@ -5,12 +5,12 @@ import {
   readViewerDiscussions,
   subjectKey,
 } from '@citizenrun/db';
-import type { DiscussionSubjectRef, EnterResult } from '@citizenrun/db';
+import type { DiscussionSubjectRef, EnterResult, Tx } from '@citizenrun/db';
 import { ApiError, DISCUSS_LOCK_MS } from '@citizenrun/shared';
 import type { DiscussionDoor, LeftRoom } from '@citizenrun/shared';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { enterAs, roomTransaction } from './enter.ts';
 import { roomSubject } from './subjects.ts';
 
@@ -52,7 +52,13 @@ export async function openDoor(
 
 async function press(
   deps: Deps,
-  input: { viewer: RoomViewer; subject: DiscussionSubjectRef; rejoinEpoch?: number; now: Date },
+  input: {
+    viewer: RoomViewer;
+    subject: DiscussionSubjectRef;
+    rejoinEpoch?: number;
+    now: Date;
+    first?: (tx: Tx) => Promise<void>;
+  },
 ): Promise<EnterResult> {
   const { viewer, ...rest } = input;
   const result = await enterAs(deps, {
@@ -77,14 +83,32 @@ export async function joinDiscussion(
   input: { viewer: RoomViewer; subject: DiscussionSubjectRef; now: Date },
 ): Promise<DiscussionDoor> {
   const { viewer, subject, now } = input;
-  const before = await openDoor(deps, { viewerId: viewer.userId, subject, now });
-  if (before.state === 'none' || before.state === 'pending') {
-    const allowed = await checkDailyLimit(deps.db, 'discussJoins', viewer, now);
-    if (!allowed.ok) {
-      throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
-    }
-  }
-  const result = await press(deps, input);
+  const viewerId = viewer.userId;
+  const before = await openDoor(deps, { viewerId, subject, now });
+  const isNew = (state: string | undefined): boolean => state === 'none' || state === 'pending';
+  const result = await press(deps, {
+    ...input,
+    first: async (tx) => {
+      if (!isNew(before.state)) {
+        return;
+      }
+      await countInTurn(tx, viewerId);
+      // The same press, sent twice, is in by now and counts once.
+      const states = await readViewerDiscussions(tx, {
+        viewerId,
+        subjects: [subject],
+        joinsOpen: true,
+        now,
+      });
+      if (!isNew(states.get(subjectKey(subject))?.state)) {
+        return;
+      }
+      const allowed = await checkDailyLimit(tx, 'discussJoins', viewer, now);
+      if (!allowed.ok) {
+        throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
+      }
+    },
+  });
   const state = result.state === 'inactive' ? 'unavailable' : result.state;
   return { ...before, state, roomId: result.roomId, epoch: result.epoch };
 }

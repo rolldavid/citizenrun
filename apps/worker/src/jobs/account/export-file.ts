@@ -423,14 +423,18 @@ type ConversationSection = Parameters<Parameters<ExportFileWriter['conversations
 
 /**
  * The export's sections J-account.export reads and passes in: the feature's tables, and the
- * conversations it reads through the message-body module, `onPage` called after each page,
- * and the user's rooms.
+ * conversations it reads through the message-body module, with what is called after each page,
+ * the user's rooms and what they wrote there.
  */
 export type FeatureSections = {
   recordReportsFiled: ExportFile['recordReportsFiled'];
   repliesWritten: ExportFile['repliesWritten'];
   rooms: ExportFile['rooms'];
   conversations: (add: ConversationSection, afterPage: (tx: Tx) => Promise<void>) => Promise<void>;
+  roomMessages: (
+    add: (message: ExportElement<'roomMessages'>) => Promise<void>,
+    afterPage: (db: Db) => Promise<void>,
+  ) => Promise<void>;
 };
 
 /**
@@ -657,6 +661,9 @@ export async function writeExportFile(
   await out.section('recordReportsFiled', feature.recordReportsFiled);
   await out.section('repliesWritten', feature.repliesWritten);
   await out.section('rooms', feature.rooms);
+  await out.list('roomMessages', (add) =>
+    feature.roomMessages(add, (page) => stopWhenGone(source, page)),
+  );
   await stopWhenGone(source, db);
   return out.end();
 }

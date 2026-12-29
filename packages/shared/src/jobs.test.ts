@@ -151,6 +151,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'places.overlaps': {},
   'rooms.sweep-joins': {},
   'rooms.reconcile': {},
+  'rooms.refresh-author': { userId: SAMPLE_ID },
+  'rooms.fill': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -477,7 +479,8 @@ describe('the job list', () => {
     const schema = JOB_PAYLOADS['cleanup.retention'];
     expect(schema.safeParse({ scope: 'hourly' }).success).toBe(true);
     expect(schema.safeParse({ scope: 'nightly' }).success).toBe(true);
-    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'monthly' }).success).toBe(false);
     expect(schema.safeParse({}).success).toBe(false);
     expect(schema.safeParse({ scope: 'hourly', rule: 'H1' }).success).toBe(false);
   });
@@ -688,6 +691,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
     ]);
   });
 
@@ -785,6 +790,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');

@@ -14,6 +14,7 @@ import {
   insertPost,
   insertUser,
   listTestKeys,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -202,7 +203,7 @@ describe('the files of an export', () => {
         const transaction: Db['transaction'] = async (work, config) => {
           if (!asked) {
             asked = true;
-            await target.transaction((tx) => markAccountDeleting(tx, s.userId));
+            await target.transaction((tx) => markAccountDeleting(tx, s.userId, noJobs));
           }
           return target.transaction(work, config);
         };
@@ -393,7 +394,7 @@ describe('the files of an export', () => {
     for (const key of [lost, exportKey(s.userId, s.exportId)]) {
       await putTestObject('media', key, new TextEncoder().encode('{}'), 'application/json');
     }
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, s.userId));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, s.userId, noJobs));
     expect((await run(s)).outcome).toBe('completed');
     expect((await exportOf(s)).status).toBe('failed');
     expect(await files(s)).toEqual([]);

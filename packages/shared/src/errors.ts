@@ -150,7 +150,7 @@ export const ERROR_CODES = {
   room_read_only: { status: 403, message: 'Nothing can be written in this room.' },
   room_restricted: { status: 403, message: 'The member may not write in this room.' },
   slow_mode: { status: 429, message: 'The room has a pause between messages.' },
-  room_paused: { status: 503, message: 'Sending is paused.' },
+  room_paused: { status: 503, message: 'Chats are paused.' },
   snapshot_expired: {
     status: 409,
     message: "The feed snapshot is gone, expired or not the caller's.",

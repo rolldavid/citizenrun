@@ -26,6 +26,7 @@ import {
   insertRecordReport,
   insertUser,
   listTestKeys,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
@@ -152,6 +153,7 @@ describe('J-account.export', () => {
       'recordReportsFiled',
       'repliesWritten',
       'reportsFiled',
+      'roomMessages',
       'rooms',
       'signInMethods',
     ]);
@@ -209,6 +211,10 @@ describe('J-account.export', () => {
         { ...own, kind: 'discussion', title: null, role: 'member', leftAt: at },
         { ...own, kind: 'group', title: 'Fixture group one', role: 'owner', leftAt: null },
       ]),
+    );
+    // Their own two messages, and nothing of the one they took back or of the other user's.
+    expect(file.roomMessages.map(({ id }) => id).sort()).toEqual(
+      [kind.rooms.answerId, kind.rooms.groupMessageId].sort(),
     );
     expect(file.repliesWritten[0]?.body).toContain(marker());
     expect(lines('account.exported')).toEqual([
@@ -885,7 +891,7 @@ describe('J-account.export', () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
     const exportId = await queuedExport(kind.user.id);
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
 
     const result = await runJob(accountExport, { exportId }, { clock });
 
@@ -908,7 +914,7 @@ describe('J-account.export', () => {
         }
         return async (command: unknown, options?: unknown): Promise<unknown> => {
           if (command instanceof PutObjectCommand) {
-            await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+            await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
           }
           return send(command, options);
         };

@@ -39,6 +39,7 @@ function page(threads: ChatThread[], nextCursor: string | null, changed: Partial
     nextCursor,
     asOf: '2026-12-29T10:30:00.000Z',
     headChanged: false,
+    joinsOpen: true,
     addedByFollowsAt: null,
     refreshSeconds: 60,
     ...changed,

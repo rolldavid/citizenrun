@@ -14,6 +14,7 @@ import * as createPost from './create-post.ts';
 import * as posts from './posts.ts';
 import * as comments from './comments.ts';
 import * as safety from './safety.ts';
+import { ExportFileSocialSectionsSchema } from './export-file.ts';
 import * as me from './me.ts';
 import {
   FIXTURE_IDS,
@@ -187,6 +188,6 @@ describe('UserProfile', () => {
     }
     // The pieces that are spread into other shapes carry no component id of their own.
     expect(z.globalRegistry.get(me.MeSocialFieldsSchema)?.id).toBeUndefined();
-    expect(z.globalRegistry.get(me.ExportFileSocialSectionsSchema)?.id).toBeUndefined();
+    expect(z.globalRegistry.get(ExportFileSocialSectionsSchema)?.id).toBeUndefined();
   });
 });

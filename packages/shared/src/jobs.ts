@@ -75,6 +75,8 @@ export const JOB_NAMES = [
   // The rooms
   'rooms.sweep-joins',
   'rooms.reconcile',
+  'rooms.refresh-author',
+  'rooms.fill',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -145,6 +147,8 @@ export const JOB_POLICIES = {
   'places.overlaps': 'stately',
   'rooms.sweep-joins': 'stately',
   'rooms.reconcile': 'stately',
+  'rooms.refresh-author': 'standard',
+  'rooms.fill': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -170,6 +174,7 @@ export const OpsAlertKindSchema = z.enum([
   'legal_hold_expiring',
   'visitor_reading_high',
   'reads_degraded',
+  'sweep_stopped',
   'moderation_digest',
   'stuck_items',
   'data_digest',
@@ -554,7 +559,7 @@ export const JOB_PAYLOADS = {
   // skipDeferral: D-492.
   'account.delete': z.object({ userId: Id, skipDeferral: z.boolean().default(false) }).strict(),
   'account.export': z.object({ exportId: Id }).strict(),
-  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
+  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
@@ -661,6 +666,9 @@ export const JOB_PAYLOADS = {
     .strict(),
   'rooms.sweep-joins': Empty,
   'rooms.reconcile': Empty,
+  /** An account whose messages the others see no more, or see again. */
+  'rooms.refresh-author': z.object({ userId: Id }).strict(),
+  'rooms.fill': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

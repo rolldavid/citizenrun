@@ -54,6 +54,7 @@ function sample(over: Partial<ExportFile> = {}): ExportFile {
     recordReportsFiled: [],
     repliesWritten: [],
     rooms: [],
+    roomMessages: [],
     ...over,
   };
 }
@@ -106,6 +107,7 @@ const message = (body: string | null): ExportFile['conversations'][number]['mess
   fromMe: true,
   body,
   hasPhoto: false,
+  attachment: null,
   sharedType: null,
   sharedId: null,
   createdAt: AT,

@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import {
+  chatAttachments,
   insertAttachment,
   insertGroupRoom,
   insertWaitingRoomMessage,
   lockRoom,
+  messages,
+  placeRoomMessage,
   roomMembers,
   roomSeats,
   rooms,
@@ -22,6 +25,7 @@ import { newId } from '@citizenrun/shared';
 import type { UploadContentType } from '@citizenrun/shared';
 import { chatAttachmentKeys } from '@citizenrun/shared/storage';
 import type { FakeClock } from '@citizenrun/shared/testing';
+import { eq } from 'drizzle-orm';
 
 // A chat message that waits for its photo, video or file, as the API leaves it: a consumed `chat`
 // upload with its original under its `incoming/` key, the message, and the attachment.
@@ -151,4 +155,25 @@ export async function chatAttachment(
     await insertAttachment(tx, { ...carried, message: { roomMessageId: messageId } });
   });
   return { ...shared, chat: { roomId } };
+}
+
+/** Shows one that waits, as the job does when all is well with it. */
+export async function showChatAttachment(fixture: ChatFixture, now: Date): Promise<void> {
+  const { chat, messageId, sender, keys } = fixture;
+  await getTestDb().transaction(async (tx) => {
+    if ('roomId' in chat) {
+      await lockRoom(tx, chat.roomId);
+      const senderId = sender.id;
+      await placeRoomMessage(tx, { id: messageId, ...chat, senderId, status: 'sent', now });
+    } else {
+      await tx
+        .update(messages)
+        .set({ status: 'sent', mediaKey: keys.object })
+        .where(eq(messages.id, messageId));
+    }
+    await tx
+      .update(chatAttachments)
+      .set({ state: 'ready' })
+      .where(eq(chatAttachments.id, fixture.attachmentId));
+  });
 }

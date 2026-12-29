@@ -1,4 +1,5 @@
 import {
+  chatAttachments,
   createEnqueue,
   emitRoomChange,
   markAccountDeleting,
@@ -13,19 +14,32 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  getTestBucket,
   getTestDb,
   insertModerationFlag,
   insertReport,
   insertRoom,
   insertRoomMessageRow,
   insertUser,
+  listTestKeys,
+  noJobs,
+  putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { solidJpeg } from '../../lib/media/images.fixtures.ts';
+import {
+  chatAttachment,
+  roomOf,
+  showChatAttachment,
+} from '../../lib/media/testing/chat-attachment.ts';
+import type { ChatFixture } from '../../lib/media/testing/chat-attachment.ts';
+import { FakeClassifier } from '../../testing/fakes/classifier.ts';
 import { runJob } from '../../testing/job.ts';
+import { mediaProcessImage } from '../media/process-image.ts';
 import { accountDelete } from './delete.ts';
 
 // J-account.delete, the part in the rooms: what a going account wrote there, what a report keeps of it,
@@ -43,7 +57,7 @@ async function user(): Promise<string> {
 }
 
 async function markDeleting(userId: string): Promise<void> {
-  await db().transaction((tx) => markAccountDeleting(tx, userId));
+  await db().transaction((tx) => markAccountDeleting(tx, userId, noJobs));
 }
 
 async function run(userId: string, clock = new FakeClock(), outcome = 'completed'): Promise<void> {
@@ -72,6 +86,38 @@ async function roomRow(id: string) {
     throw new Error('The room is gone.');
   }
   return row;
+}
+
+/** A video somebody sent, with every object it may have in the store. */
+async function stored(
+  clock: FakeClock,
+  options: Pick<Parameters<typeof chatAttachment>[2], 'in' | 'roomId' | 'sender' | 'other'>,
+  state: 'processing' | 'ready' = 'ready',
+): Promise<ChatFixture> {
+  const bytes = new TextEncoder().encode('fixture video');
+  const sent = await chatAttachment(clock, bytes, {
+    ...options,
+    kind: 'video',
+    contentType: 'video/mp4',
+  });
+  for (const key of allOf(sent)) {
+    await putTestObject('media', key, bytes, 'video/mp4');
+  }
+  if (state === 'ready') {
+    await showChatAttachment(sent, clock.now());
+  }
+  return sent;
+}
+
+/** Every key of what was sent: the objects shown and the original. */
+function allOf({ keys, upload }: ChatFixture): string[] {
+  return [keys.object, keys.thumb, keys.poster, upload.key].filter((key) => key !== null).sort();
+}
+
+/** Those of its keys the store still holds. */
+async function listOf(sent: ChatFixture): Promise<string[]> {
+  const there = new Set(await listTestKeys('media', ''));
+  return allOf(sent).filter((key) => there.has(key));
 }
 
 /** Writes many messages of one person at the next places of a room, in one statement. */
@@ -103,6 +149,20 @@ async function decide(reportId: string): Promise<void> {
     .update(reports)
     .set({ status: 'dismissed', decidedAt: new Date() })
     .where(eq(reports.id, reportId));
+}
+
+/** Something one part of a test waits for until another gives it. */
+function signal(): { given: Promise<void>; give: () => void } {
+  let give = (): void => undefined;
+  const given = new Promise<void>((resolve) => {
+    give = resolve;
+  });
+  return {
+    given,
+    give: () => {
+      give();
+    },
+  };
 }
 
 /** Two people in a discussion; the one who goes wrote before and after the other. */
@@ -347,5 +407,152 @@ describe('J-account.delete in the rooms', () => {
         and(eq(roomMessages.roomId, group.id), ne(roomMessages.id, own.id)),
       ),
     ).toBe(1);
+  });
+
+  it('empties the store of all they sent and were sent, and of what was still looked at', async () => {
+    const clock = new FakeClock();
+    const [going, reader] = [await insertUser(db()), await insertUser(db())];
+    const both = { sender: going, other: reader };
+    const roomId = await roomOf('discussion', [going, reader], clock.now());
+    const own = await stored(clock, { ...both, in: 'discussion', roomId });
+    const waiting = await stored(clock, { ...both, in: 'discussion', roomId }, 'processing');
+    const theirs = await stored(clock, {
+      sender: reader,
+      other: going,
+      in: 'discussion',
+      roomId,
+    });
+    const direct = await stored(clock, { ...both, in: 'direct' });
+    const toThem = await stored(clock, {
+      sender: await insertUser(db()),
+      other: going,
+      in: 'direct',
+    });
+    const elsewhere = await stored(clock, { sender: reader, in: 'direct' });
+    await markDeleting(going.id);
+
+    await run(going.id, clock);
+
+    for (const gone of [own, waiting, direct, toThem]) {
+      expect(await listOf(gone)).toEqual([]);
+      expect(await db().$count(chatAttachments, eq(chatAttachments.id, gone.attachmentId))).toBe(0);
+    }
+    for (const kept of [theirs, elsewhere]) {
+      expect(await listOf(kept)).toEqual(allOf(kept));
+    }
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(captureLogs().lines.some((line) => line.raw.includes('chats/'))).toBe(false);
+  });
+
+  it('leaves nothing when a job was looking at a direct message meanwhile', async () => {
+    const clock = new FakeClock();
+    const [going, other] = [await insertUser(db()), await insertUser(db())];
+    const sent = await chatAttachment(clock, await solidJpeg(600, 400), {
+      in: 'direct',
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      sender: other,
+      other: going,
+    });
+    const classifier = new FakeClassifier();
+    const score = classifier.score.bind(classifier);
+    vi.spyOn(classifier, 'score').mockImplementation(async (...args) => {
+      await markDeleting(going.id);
+      await run(going.id, clock);
+      return score(...args);
+    });
+    await runJob(mediaProcessImage, sent.payload, { clock, classifier });
+    expect(await listTestKeys('media', '')).toEqual([]);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
+  });
+
+  it('leaves nothing when a job writes its files right after the deletion took them', async () => {
+    const clock = new FakeClock();
+    const [going, other] = [await insertUser(db()), await insertUser(db())];
+    const sent = await chatAttachment(clock, await solidJpeg(600, 400), {
+      in: 'direct',
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      sender: other,
+      other: going,
+    });
+    const taken = signal();
+    const written = signal();
+    const media = await getTestBucket('media');
+    const name = 'fixture-deletion-waits';
+    let first = true;
+    media.client.middlewareStack.add(
+      (next) => async (args) => {
+        const result = await next(args);
+        const { Delete } = args.input as { Delete?: { Objects?: { Key?: string }[] } };
+        // The first is the deletion's; the job then deletes what it wrote after it.
+        if (first && Delete?.Objects?.some(({ Key }) => Key === sent.keys.object) === true) {
+          first = false;
+          taken.give();
+          await written.given;
+        }
+        return result;
+      },
+      { step: 'initialize', name },
+    );
+    onTestFinished(() => {
+      media.client.middlewareStack.remove(name);
+    });
+    const classifier = new FakeClassifier();
+    const score = classifier.score.bind(classifier);
+    let deletion: Promise<void> = Promise.resolve();
+    vi.spyOn(classifier, 'score').mockImplementation(async (...args) => {
+      await markDeleting(going.id);
+      deletion = run(going.id, clock);
+      await taken.given;
+      return score(...args);
+    });
+
+    await runJob(mediaProcessImage, sent.payload, { clock, classifier });
+    written.give();
+    await deletion;
+
+    expect(await listTestKeys('media', '')).toEqual([]);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
+  });
+
+  it('keeps the file of a reported message, and its original for a report of child abuse', async () => {
+    const clock = new FakeClock();
+    const [going, reader] = [await insertUser(db()), await insertUser(db())];
+    const roomId = await roomOf('discussion', [going, reader], clock.now());
+    const both = { sender: going, other: reader };
+    const inRoom = await stored(clock, { ...both, in: 'discussion', roomId });
+    const unreported = await stored(clock, { ...both, in: 'discussion', roomId });
+    const direct = await stored(clock, { ...both, in: 'direct' });
+    const report = { reporterId: reader.id };
+    const first = await insertReport(db(), {
+      ...report,
+      targetType: 'room_message',
+      targetId: inRoom.messageId,
+      reason: 'child_safety',
+    });
+    const second = await insertReport(db(), {
+      ...report,
+      targetType: 'message',
+      targetId: direct.messageId,
+      reason: 'harassment',
+    });
+    await markDeleting(going.id);
+
+    await run(going.id, clock);
+
+    expect(await listOf(inRoom)).toEqual(allOf(inRoom));
+    expect(await listOf(unreported)).toEqual([]);
+    // The original is kept for a report of child abuse alone.
+    expect(await listOf(direct)).toEqual(allOf(direct).filter((key) => key !== direct.upload.key));
+
+    await decide(first.id);
+    await decide(second.id);
+    await run(going.id, clock);
+    expect(await listOf(inRoom)).toEqual([]);
+    expect(await listOf(direct)).toEqual([]);
+    expect(await listTestKeys('media', '')).toEqual([]);
+    expect(await db().$count(chatAttachments)).toBe(0);
+    expect(await db().$count(users, eq(users.id, going.id))).toBe(0);
   });
 });

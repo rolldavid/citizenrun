@@ -65,6 +65,8 @@ export const ChatsPageSchema = z
     headChanged: z.boolean(),
     /** When discussions of earlier follows were last added without a word; on the first page only. */
     addedByFollowsAt: InstantSchema.nullable(),
+    /** False while nobody is let into a room: chats open soon, or are paused. */
+    joinsOpen: z.boolean(),
     /** How often to ask while the list is open; it grows when the server is busy. */
     refreshSeconds: RefreshSecondsSchema,
   })

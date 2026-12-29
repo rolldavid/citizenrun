@@ -27,6 +27,7 @@ import {
   removalRequests,
   reports,
   reservedHandles,
+  messages,
   roomInvitations,
   roomMembers,
   roomMessages,
@@ -43,6 +44,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  ensureMonthPartition,
   getTestBucket,
   getTestDb,
   getTestObject,
@@ -55,7 +57,6 @@ import {
   insertConversation,
   insertDataBundle,
   insertDataExport,
-  ensureMonthPartition,
   insertFeedEvent,
   insertFeedFeature,
   insertFeedSeen,
@@ -84,6 +85,7 @@ import {
   insertUser,
   listTestKeys,
   monthPartitionName,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -92,9 +94,12 @@ import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/c
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { exportAttemptKey, exportKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { eq, sql } from 'drizzle-orm';
+import { eq, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { deleteKeys, listKeys } from '../../lib/bucket-ops.ts';
+import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachment.ts';
+import { chatAttachment, showChatAttachment } from '../../lib/media/testing/chat-attachment.ts';
+import type { ChatFixture } from '../../lib/media/testing/chat-attachment.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { accountDelete } from '../account/delete.ts';
 import { RETENTION_RULES, cleanupRetention } from './retention.ts';
@@ -154,14 +159,17 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N34: 'N34 record-report exports after ninety days',
   N35: 'N35 deletes a list 91 days old and keeps one 89 days old',
   H10: 'H10 owner uploads never completed are abandoned after a day, with their objects',
+  H12: 'H12 what a chat refused or left waiting, after a day, with its objects',
   H11: 'H11 export files no export became ready with',
   N36: 'N36 pipeline run records after 400 days',
   N37: 'N37 ops snapshots after thirty days',
-  N38: 'N38 sanctions of a room a year after they were lifted',
+  N38: 'N38 sanctions of a room a year after they were lifted or ran out',
   N39: 'N39 invitations 30 days after their end',
   N40: 'N40 memberships of a group a year after they ended',
   N41: 'N41 groups that nobody is in, 30 days after they were closed',
   N42: 'N42 the text and file of a removed message of a room after 14 days',
+  N43: 'N43 the row of a refused file of a direct message 14 days after its removal',
+  W1: 'W1 objects of chats that are on no row and originals nothing needs, once a week',
 };
 
 type Classification =
@@ -350,7 +358,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   room_invitations: { rules: ['N39'] },
   room_join_intents: { none: 'given up by the sweep of the joins after a week' },
   room_messages: { rules: ['N41', 'N42'] },
-  chat_attachments: { rules: ['N41', 'N42'] },
+  chat_attachments: { rules: ['H12', 'N41', 'N42', 'N43'] },
   room_backfills: 'permanent',
 };
 
@@ -583,9 +591,61 @@ async function insertOwnerUploadRow(
   return { id, mediaKey };
 }
 
-async function runScope(scope: 'hourly' | 'nightly', clock: FakeClock): Promise<void> {
+async function runScope(scope: 'hourly' | 'nightly' | 'weekly', clock: FakeClock): Promise<void> {
   const result = await runJob(cleanupRetention, { scope }, { clock });
   expect(result.outcome).toBe('completed');
+}
+
+/** A message of a chat that carries something, its objects and its original written to the store. */
+async function sentInChat(
+  clock: FakeClock,
+  options: {
+    in: 'discussion' | 'direct';
+    age: number;
+    state: 'processing' | 'ready' | 'blocked';
+    kind?: 'video' | 'file';
+  },
+): Promise<ChatFixture & { all: string[] }> {
+  const at = shift(clock.now(), -options.age);
+  const video = options.kind === 'video';
+  const fixture = await chatAttachment(new FakeClock(at), new TextEncoder().encode('fixture'), {
+    in: options.in,
+    kind: options.kind ?? 'file',
+    contentType: video ? 'video/mp4' : 'application/pdf',
+    name: `Fixture ${marker()}`,
+  });
+  const { object, thumb, poster } = fixture.keys;
+  const written = [object, thumb, poster].filter((key) => key !== null);
+  for (const key of written) {
+    await putObject(key);
+  }
+  const db = getTestDb();
+  if (options.state === 'ready') {
+    await showChatAttachment(fixture, at);
+  } else if (options.state === 'blocked') {
+    await db.transaction(async (tx) => {
+      const target = await lockAttachment(tx, fixture.attachmentId);
+      if (target !== null) {
+        await refuseAttachment(tx, target, at);
+      }
+    });
+  }
+  return { ...fixture, all: [...written, fixture.upload.key].sort() };
+}
+
+async function attachmentRow(id: string) {
+  const [row] = await getTestDb().select().from(chatAttachments).where(eq(chatAttachments.id, id));
+  return row;
+}
+
+async function stillStored(keys: readonly string[]): Promise<string[]> {
+  const there: string[] = [];
+  for (const key of keys) {
+    if (await objectExists(key)) {
+      there.push(key);
+    }
+  }
+  return there;
 }
 
 // The rows each rule reported in the log lines captured so far.
@@ -739,6 +799,42 @@ async function watchMedia(
   return () => {
     media.client.middlewareStack.remove(name);
   };
+}
+
+// Does something the moment the object `key` has been deleted, before the job goes on.
+async function onceDeleted(key: string, act: () => Promise<unknown>): Promise<void> {
+  const media = await getTestBucket('media');
+  const name = `fixture-deleted-${key}`;
+  let done = false;
+  media.client.middlewareStack.add(
+    (next) => async (args) => {
+      const result = await next(args);
+      const input = args.input;
+      if (!done && 'Delete' in input && input.Delete?.Objects?.some((item) => item.Key === key)) {
+        done = true;
+        await act();
+      }
+      return result;
+    },
+    { step: 'initialize', name },
+  );
+  onTestFinished(() => {
+    media.client.middlewareStack.remove(name);
+  });
+}
+
+// Puts `keys` into the first listing of `prefix`, as old as an object the sweep deletes.
+async function pretendStored(prefix: string, keys: readonly string[]): Promise<void> {
+  const stop = await watchMedia(`fixture-listed-${newId()}`, (input, output) => {
+    if ('Prefix' in input && input.Prefix === prefix && 'KeyCount' in output) {
+      const LastModified = new Date(Date.now() - 30 * DAY_MS);
+      output.Contents = [
+        ...(output.Contents ?? []),
+        ...keys.map((Key) => ({ Key, LastModified, Size: 1 })),
+      ];
+    }
+  });
+  onTestFinished(stop);
 }
 
 // The store's own write time of a media object.
@@ -2825,6 +2921,15 @@ describe('J-cleanup.retention', () => {
     const clock = new FakeClock();
     const now = clock.now();
     const roomId = await insertDiscussion();
+    const insertReadOnly = async (until: Date | null): Promise<string> => {
+      const id = newId();
+      const userId = (await insertUser(getTestDb())).id;
+      const createdAt = shift(now, -400 * DAY_MS);
+      await getTestDb()
+        .insert(roomSanctions)
+        .values({ id, roomId, userId, kind: 'read_only', reason: 'abuse', until, createdAt });
+      return id;
+    };
     const insertBan = async (liftedAt: Date | null): Promise<string> => {
       const id = newId();
       const userId = (await insertUser(getTestDb())).id;
@@ -2834,13 +2939,21 @@ describe('J-cleanup.retention', () => {
       return id;
     };
     await insertBan(shift(now, -365 * DAY_MS - MINUTE_MS));
-    const kept = [await insertBan(shift(now, -365 * DAY_MS + HOUR_MS)), await insertBan(null)];
+    // Nobody lifts one whose time ran out.
+    await insertReadOnly(shift(now, -365 * DAY_MS - MINUTE_MS));
+    const kept = [
+      await insertBan(shift(now, -365 * DAY_MS + HOUR_MS)),
+      await insertBan(null),
+      await insertReadOnly(shift(now, -365 * DAY_MS + HOUR_MS)),
+      await insertReadOnly(shift(now, DAY_MS)),
+      await insertReadOnly(null),
+    ];
     await runScope('nightly', clock);
     const ids = (await getTestDb().select({ id: roomSanctions.id }).from(roomSanctions)).map(
       (row) => row.id,
     );
     expect(ids.sort()).toEqual(kept.sort());
-    expect(ruleRows()['N38']).toBe(1);
+    expect(ruleRows()['N38']).toBe(2);
   });
 
   it(RULE_CASES.N39, async () => {
@@ -2997,6 +3110,419 @@ describe('J-cleanup.retention', () => {
     expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
   });
 
+  it('a closed group that a report or a hold comes to keep meanwhile keeps its files', async () => {
+    const clock = new FakeClock();
+    const old = shift(clock.now(), -31 * DAY_MS);
+    const ids = [
+      await insertGroup('archived', old),
+      await insertGroup('archived', old),
+      await insertGroup('archived', old),
+      await insertGroup('archived', old),
+    ].sort();
+    const [first, reported, beingHeld, last] = ids as [string, string, string, string];
+    const keys = new Map<string, string>();
+    for (const id of ids) {
+      keys.set(id, await insertRoomFile(id, null));
+    }
+    const keyOf = (id: string) => keys.get(id) ?? '';
+    await onceDeleted(keyOf(first), async () => {
+      await insertReport(getTestDb(), { targetType: 'room', targetId: reported });
+      await queueLegalHold(beingHeld);
+    });
+    // One that comes when the file is gone already still keeps what was written.
+    await onceDeleted(keyOf(last), () =>
+      insertReport(getTestDb(), { targetType: 'room', targetId: last }),
+    );
+
+    await runScope('nightly', clock);
+
+    expect(await objectExists(keyOf(first))).toBe(false);
+    expect(await stillStored([keyOf(reported), keyOf(beingHeld)])).toEqual([
+      keyOf(reported),
+      keyOf(beingHeld),
+    ]);
+    const rows = await getTestDb().select({ id: rooms.id }).from(rooms);
+    expect(rows.map(({ id }) => id).sort()).toEqual([reported, beingHeld, last]);
+    expect(await count('room_messages')).toBe(3);
+    expect(ruleRows()['N41']).toBe(1);
+  });
+
+  it('a removed message that a report or a hold comes to keep meanwhile keeps its file', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const written = async (minutes: number) => {
+      const roomId = await insertDiscussion();
+      const key = await insertRoomFile(roomId, shift(now, -15 * DAY_MS + minutes * MINUTE_MS));
+      const [message] = await getTestDb()
+        .select({ id: roomMessages.id })
+        .from(roomMessages)
+        .where(eq(roomMessages.roomId, roomId));
+      return { key, id: message?.id ?? '' };
+    };
+    // The one removed first goes first.
+    const first = await written(0);
+    const reported = await written(1);
+    const beingHeld = await written(2);
+    const last = await written(3);
+    await onceDeleted(first.key, async () => {
+      await insertReport(getTestDb(), { targetType: 'room_message', targetId: reported.id });
+      await queueLegalHold(beingHeld.id);
+    });
+    await onceDeleted(last.key, () =>
+      insertReport(getTestDb(), { targetType: 'room_message', targetId: last.id }),
+    );
+
+    await runScope('nightly', clock);
+
+    expect(await objectExists(first.key)).toBe(false);
+    expect(await stillStored([reported.key, beingHeld.key])).toEqual([reported.key, beingHeld.key]);
+    const purged = await getTestDb()
+      .select({ id: roomMessages.id })
+      .from(roomMessages)
+      .where(isNotNull(roomMessages.purgedAt));
+    expect(purged).toEqual([{ id: first.id }]);
+    expect(await count('chat_attachments')).toBe(3);
+  });
+
+  it('a refused file stays while a legal hold keeps the whole room', async () => {
+    const clock = new FakeClock();
+    const age = DAY_MS + 10 * MINUTE_MS;
+    const waiting = await sentInChat(clock, { in: 'discussion', age, state: 'processing' });
+    const refused = await sentInChat(clock, { in: 'discussion', age, state: 'blocked' });
+    const beingHeld = await sentInChat(clock, { in: 'discussion', age, state: 'blocked' });
+    const [heldRoom, otherRoom, copiedRoom] = await Promise.all(
+      [waiting, refused, beingHeld].map(async (each) => {
+        const [row] = await getTestDb()
+          .select({ roomId: roomMessages.roomId })
+          .from(roomMessages)
+          .where(eq(roomMessages.id, each.messageId));
+        return row?.roomId ?? '';
+      }),
+    );
+    for (const targetId of new Set([heldRoom ?? '', otherRoom ?? ''])) {
+      await insertLegalHold(getTestDb(), { targetType: 'room', targetId });
+    }
+    await queueLegalHold(copiedRoom ?? '');
+
+    await runScope('hourly', clock);
+
+    for (const kept of [waiting, refused, beingHeld]) {
+      expect(await stillStored(kept.all)).toEqual(kept.all);
+      expect((await attachmentRow(kept.attachmentId))?.objectDeletedAt).toBeNull();
+    }
+    expect(ruleRows()['H12']).toBe(0);
+  });
+
+  it(RULE_CASES.H12, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const old = DAY_MS + 10 * MINUTE_MS;
+    const gone = [
+      await sentInChat(clock, { in: 'discussion', age: old, state: 'blocked' }),
+      await sentInChat(clock, { in: 'discussion', age: old, state: 'processing', kind: 'video' }),
+      await sentInChat(clock, { in: 'direct', age: old, state: 'blocked', kind: 'video' }),
+      await sentInChat(clock, { in: 'direct', age: old, state: 'processing' }),
+    ];
+    const recent = { age: DAY_MS - 10 * MINUTE_MS, state: 'blocked' } as const;
+    const kept = [
+      await sentInChat(clock, { in: 'discussion', ...recent }),
+      await sentInChat(clock, { in: 'direct', ...recent }),
+      await sentInChat(clock, { in: 'discussion', age: old, state: 'ready' }),
+    ];
+    const held = await sentInChat(clock, { in: 'discussion', age: old, state: 'blocked' });
+    await insertLegalHold(getTestDb(), { targetType: 'room_message', targetId: held.messageId });
+    const heldDirect = await sentInChat(clock, { in: 'direct', age: old, state: 'blocked' });
+    await insertLegalHold(getTestDb(), { targetType: 'message', targetId: heldDirect.messageId });
+    const beingHeld = await sentInChat(clock, { in: 'discussion', age: old, state: 'blocked' });
+    await queueLegalHold(beingHeld.messageId);
+    kept.push(held, heldDirect, beingHeld);
+    // A photo of a direct message has the rule before this one, which finds the same original.
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    for (const each of gone) {
+      expect(await stillStored(each.all)).toEqual([]);
+      expect((await uploadDeletedAt(each.upload.id))?.getTime()).toBe(now.getTime());
+      expect(await attachmentRow(each.attachmentId)).toMatchObject({
+        state: 'blocked',
+        objectDeletedAt: now,
+      });
+    }
+    for (const each of kept) {
+      expect(await stillStored(each.all)).toEqual(each.all);
+      expect((await attachmentRow(each.attachmentId))?.objectDeletedAt).toBeNull();
+    }
+    const [waited] = await getTestDb()
+      .select({ status: roomMessages.status })
+      .from(roomMessages)
+      .where(eq(roomMessages.id, gone[1]?.messageId ?? ''));
+    expect(waited?.status).toBe('blocked');
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(ruleRows()['H12']).toBe(4);
+
+    await runScope('hourly', clock);
+    expect(ruleRows()['H12']).toBe(0);
+    expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
+    expect(captureLogs().lines.some((line) => line.raw.includes('chats/'))).toBe(false);
+  });
+
+  it(RULE_CASES.N43, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const refused = { in: 'direct', age: 20 * DAY_MS, state: 'blocked' } as const;
+    const removedAt = async (fixture: ChatFixture, daysAgo: number, body: string | null) => {
+      await getTestDb()
+        .update(messages)
+        .set({ deletedAt: shift(now, -daysAgo * DAY_MS), body })
+        .where(eq(messages.id, fixture.messageId));
+    };
+    const empty = await sentInChat(clock, refused);
+    await removedAt(empty, 15, null);
+    const withWords = await sentInChat(clock, refused);
+    await removedAt(withWords, 15, 'Fixture words');
+    const recent = await sentInChat(clock, refused);
+    await removedAt(recent, 13, null);
+    const never = await sentInChat(clock, refused);
+    const held = await sentInChat(clock, refused);
+    await removedAt(held, 15, null);
+
+    await runScope('hourly', clock);
+    await insertLegalHold(getTestDb(), { targetType: 'message', targetId: held.messageId });
+    captureLogs().clear();
+    await runScope('nightly', clock);
+
+    // The one with words goes by the rule for removed messages.
+    for (const gone of [empty, withWords]) {
+      expect(await attachmentRow(gone.attachmentId)).toBeUndefined();
+      expect(await stillStored(gone.all)).toEqual([]);
+    }
+    for (const kept of [recent, never, held]) {
+      expect(await attachmentRow(kept.attachmentId)).toBeDefined();
+    }
+    expect(ruleRows()['N43']).toBe(1);
+    expect(ruleRows()['N28']).toBe(1);
+  });
+
+  it('nothing sent in a chat leaves a copy in the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const direct = await sentInChat(clock, {
+      in: 'direct',
+      age: 20 * DAY_MS,
+      state: 'ready',
+      kind: 'video',
+    });
+    await getTestDb()
+      .update(messages)
+      .set({ deletedAt: shift(now, -15 * DAY_MS) })
+      .where(eq(messages.id, direct.messageId));
+    const inRoom = await sentInChat(clock, {
+      in: 'discussion',
+      age: 20 * DAY_MS,
+      state: 'ready',
+      kind: 'video',
+    });
+    await getTestDb()
+      .update(roomMessages)
+      .set({ deletedAt: shift(now, -15 * DAY_MS), removedBy: 'group_admin' })
+      .where(eq(roomMessages.id, inRoom.messageId));
+    const unsent = await insertUpload(getTestDb(), {
+      purpose: 'chat',
+      createdAt: shift(now, -25 * HOUR_MS),
+    });
+    await putObject(unsent.key);
+
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('media', 'chats/')).toEqual([]);
+    expect(await stillStored([...direct.all, ...inRoom.all, unsent.key])).toEqual([]);
+    expect(await count('chat_attachments')).toBe(0);
+    expect(await uploadDeletedAt(direct.upload.id)).toEqual(now);
+    expect(await uploadDeletedAt(inRoom.upload.id)).toEqual(now);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+  });
+
+  it(RULE_CASES.W1, async () => {
+    const clock = new FakeClock();
+    const shown = await sentInChat(clock, {
+      in: 'discussion',
+      age: HOUR_MS,
+      state: 'ready',
+      kind: 'video',
+    });
+    // Its objects were deleted, and a job that was slow wrote one again.
+    const late = await sentInChat(clock, { in: 'direct', age: HOUR_MS, state: 'blocked' });
+    await getTestDb()
+      .update(chatAttachments)
+      .set({ objectDeletedAt: clock.now() })
+      .where(eq(chatAttachments.id, late.attachmentId));
+    const noRow = [`chats/${newId()}/720.mp4`, `chats/${newId()}/file`];
+    const elsewhere = `messages/${newId()}/${newId()}/1080.jpg`;
+    for (const key of [...noRow, elsewhere]) {
+      await putObject(key);
+    }
+
+    const own = shown.all.filter((key) => key !== shown.upload.key);
+
+    clock.advance(47 * HOUR_MS);
+    await runScope('weekly', clock);
+    expect(ruleRows()['W1']).toBe(0);
+    expect(await stillStored([...noRow, shown.upload.key])).toEqual([...noRow, shown.upload.key]);
+
+    clock.advance(2 * HOUR_MS);
+    await runScope('weekly', clock);
+    // With the originals of both, whose messages wait for nothing any more.
+    expect(ruleRows()['W1']).toBe(5);
+    expect(await stillStored([...noRow, late.keys.object])).toEqual([]);
+    expect(await stillStored([shown.upload.key, late.upload.key])).toEqual([]);
+    expect(await uploadDeletedAt(shown.upload.id)).toEqual(clock.now());
+    expect(await stillStored([...own, elsewhere])).toEqual([...own, elsewhere]);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    // The rules of the night do not run with it.
+    expect(Object.keys(ruleRows())).toEqual(['W1']);
+  });
+
+  it('an original goes from the store unless something waits for it or keeps it', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const userId = (await insertUser(db)).id;
+    const original = async (
+      purpose: 'post' | 'avatar' | 'chat',
+      objectDeletedAt: Date | null = null,
+    ) => {
+      const upload = await insertUpload(db, { userId, purpose, consumedAt: now, objectDeletedAt });
+      await putObject(upload.key);
+      return upload;
+    };
+    const ofPost = async (
+      status: 'live' | 'processing' | 'held' | 'removed',
+      removedDaysAgo: number | null = null,
+    ) => {
+      const upload = await original('post');
+      const post = await insertPost(db, {
+        authorId: userId,
+        status,
+        removedAt: removedDaysAgo === null ? null : shift(now, -removedDaysAgo * DAY_MS),
+      });
+      await insertPostMedia(db, { postId: post.id, uploadId: upload.id });
+      return { key: upload.key, id: upload.id, postId: post.id };
+    };
+    // Sent again to its address after it was dealt with; deletions that failed; and one without a row.
+    const again = await original('chat', now);
+    const live = await ofPost('live');
+    const longRemoved = await ofPost('removed', 61);
+    const oldAvatar = await original('avatar');
+    const noRow = `incoming/${newId()}/${newId()}.jpg`;
+    await putObject(noRow);
+    const gone = [again.key, live.key, longRemoved.key, oldAvatar.key, noRow];
+
+    const reported = await ofPost('live');
+    await insertReport(db, { targetType: 'post', targetId: reported.postId });
+    const onHold = await ofPost('live');
+    await insertLegalHold(db, { targetType: 'post', targetId: onHold.postId });
+    const beingHeld = await ofPost('live');
+    await queueLegalHold(beingHeld.postId);
+    const pending = await original('avatar');
+    await db
+      .update(users)
+      .set({ avatarPendingKey: `avatars/${userId}/${pending.id}/1080.jpg` })
+      .where(eq(users.id, userId));
+    const waiting = await sentInChat(clock, {
+      in: 'discussion',
+      age: MINUTE_MS,
+      state: 'processing',
+    });
+    const inReported = await sentInChat(clock, { in: 'direct', age: MINUTE_MS, state: 'blocked' });
+    await insertReport(db, { targetType: 'message', targetId: inReported.messageId });
+    const inRoom = await sentInChat(clock, { in: 'discussion', age: MINUTE_MS, state: 'blocked' });
+    await insertReport(db, { targetType: 'room_message', targetId: inRoom.messageId });
+    const unused = await insertUpload(db, { userId, purpose: 'post' });
+    await putObject(unused.key);
+    const kept = [
+      (await ofPost('processing')).key,
+      (await ofPost('held')).key,
+      (await ofPost('removed', 57)).key,
+      reported.key,
+      onHold.key,
+      beingHeld.key,
+      pending.key,
+      waiting.upload.key,
+      inReported.upload.key,
+      inRoom.upload.key,
+      unused.key,
+    ];
+
+    clock.advance(47 * HOUR_MS);
+    await runScope('weekly', clock);
+    expect(await stillStored(gone)).toEqual(gone);
+
+    clock.advance(2 * HOUR_MS);
+    captureLogs().clear();
+    await runScope('weekly', clock);
+
+    expect(await stillStored(gone)).toEqual([]);
+    expect(await stillStored(kept)).toEqual(kept);
+    expect(ruleRows()['W1']).toBe(gone.length);
+    expect(await uploadDeletedAt(live.id)).toEqual(clock.now());
+    expect(await uploadDeletedAt(again.id)).toEqual(now);
+    // Of a post or a profile a copy stays for a week, as with every deletion of one; of a chat none.
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [live.key, longRemoved.key, oldAvatar.key].map((key) => trashed(key, clock.now())).sort(),
+    );
+    expect(captureLogs().lines.some((line) => line.raw.includes('incoming/'))).toBe(false);
+  });
+
+  it('the weekly sweep deletes nothing and raises an alert when it finds too much', async () => {
+    const clock = new FakeClock();
+    const [strayInChats, strayOriginal] = [
+      `chats/${newId()}/file`,
+      `incoming/${newId()}/${newId()}.jpg`,
+    ];
+    await putObject(strayInChats);
+    await putObject(strayOriginal);
+    const pretended = Array.from({ length: 500 }, () => `incoming/${newId()}/${newId()}.jpg`);
+    await pretendStored('incoming/', pretended);
+    clock.advance(3 * DAY_MS);
+
+    await runScope('weekly', clock);
+
+    // One more than the 500 that may go; the other place is none the worse for it.
+    expect(await stillStored([strayInChats, strayOriginal])).toEqual([strayOriginal]);
+    expect(ruleRows()['W1']).toBe(1);
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts.map((job) => job.data)).toEqual([
+      {
+        kind: 'sweep_stopped',
+        values: { place: 'incoming', found: 501, objects: 501, threshold: 500 },
+      },
+    ]);
+  });
+
+  it('the weekly sweep takes 500 in one run, and more out of many', async () => {
+    const clock = new FakeClock();
+    const stray = `incoming/${newId()}/${newId()}.jpg`;
+    await putObject(stray);
+    const upload = await insertUpload(getTestDb(), { purpose: 'post' });
+    const none = Array.from({ length: 499 }, () => `incoming/${newId()}/${newId()}.jpg`);
+    await pretendStored('incoming/', none);
+    clock.advance(3 * DAY_MS);
+    await runScope('weekly', clock);
+    expect(await objectExists(stray)).toBe(false);
+
+    // 600 of 30,500 are less than two in a hundred. The needed ones are one key, listed often.
+    await putObject(stray);
+    await pretendStored('incoming/', [
+      ...Array.from({ length: 100 }, () => `incoming/${newId()}/${newId()}.jpg`),
+      ...Array.from({ length: 29_900 }, () => upload.key),
+    ]);
+    await runScope('weekly', clock);
+    expect(await objectExists(stray)).toBe(false);
+    expect(await peekQueue('ops.alert')).toEqual([]);
+  });
+
   it(RULE_CASES.N42, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -3024,6 +3550,8 @@ describe('J-cleanup.retention', () => {
     const kept = [await write(null), await write(shift(now, -14 * DAY_MS + HOUR_MS))];
     const open = await write(old);
     await insertReport(getTestDb(), { targetType: 'room_message', targetId: open });
+    const underHold = await write(old);
+    await insertLegalHold(getTestDb(), { targetType: 'room_message', targetId: underHold });
     const recent = await write(old);
     await insertReport(getTestDb(), {
       targetType: 'room_message',
@@ -3041,7 +3569,7 @@ describe('J-cleanup.retention', () => {
       removedBy: 'author',
     });
     await insertLegalHold(getTestDb(), { targetType: 'room', targetId: heldRoom });
-    kept.push(open, recent, beingHeld, inHeldRoom.id);
+    kept.push(open, underHold, recent, beingHeld, inHeldRoom.id);
     const roomBefore = await getTestDb().select().from(rooms).where(eq(rooms.id, roomId));
 
     await runScope('nightly', clock);
@@ -3069,7 +3597,7 @@ describe('J-cleanup.retention', () => {
     ).toEqual(kept.sort());
     expect(await count('chat_attachments')).toBe(0);
     expect(await objectExists(key)).toBe(false);
-    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(key, now)]);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
     // Nobody sees a difference, so nobody is told to read again.
     expect(await getTestDb().select().from(rooms).where(eq(rooms.id, roomId))).toEqual(roomBefore);
     expect(ruleRows()['N42']).toBe(3);
@@ -3331,6 +3859,16 @@ describe('J-cleanup.retention', () => {
       });
     }
 
+    // Two that a chat refused, one in a direct message removed since, and an object on no row.
+    await sentInChat(clock, { in: 'discussion', age: 2 * DAY_MS, state: 'blocked' });
+    const refused = await sentInChat(clock, { in: 'direct', age: 20 * DAY_MS, state: 'blocked' });
+    await getTestDb()
+      .update(messages)
+      .set({ body: null, deletedAt: shift(now, -15 * DAY_MS) })
+      .where(eq(messages.id, refused.messageId));
+    const onNoRow = `chats/${newId()}/file`;
+    await putObject(onNoRow);
+
     // A media trash folder dated eight days ago (N30).
     await putObject(`trash/${isoDay(shift(now, -8 * DAY_MS))}/og/office/${newId()}/x.png`);
 
@@ -3341,7 +3879,7 @@ describe('J-cleanup.retention', () => {
     const stopAging = await watchMedia('fixture-aged-preview', (_input, output) => {
       if ('Contents' in output) {
         for (const item of output.Contents ?? []) {
-          if (item.Key === oldPreview && item.LastModified !== undefined) {
+          if ([oldPreview, onNoRow].includes(item.Key ?? '') && item.LastModified !== undefined) {
             item.LastModified = shift(item.LastModified, -31 * DAY_MS);
           }
         }
@@ -3362,6 +3900,7 @@ describe('J-cleanup.retention', () => {
 
     await runScope('hourly', clock);
     await runScope('nightly', clock);
+    await runScope('weekly', clock);
     const first = ruleRows();
     for (const rule of RETENTION_RULES) {
       expect({ rule: rule.id, changed: (first[rule.id] ?? 0) > 0 }).toEqual({
@@ -3376,6 +3915,7 @@ describe('J-cleanup.retention', () => {
     captureLogs().clear();
     await runScope('hourly', clock);
     await runScope('nightly', clock);
+    await runScope('weekly', clock);
     const second = ruleRows();
     expect(second).toEqual(Object.fromEntries(RETENTION_RULES.map((rule) => [rule.id, 0])));
     expect(await snapshot()).toEqual(afterFirst);
@@ -3396,6 +3936,7 @@ describe('J-cleanup.retention', () => {
       'H8',
       'H9',
       'H10',
+      'H12',
       'H11',
     ]);
     captureLogs().clear();
@@ -3441,8 +3982,12 @@ describe('J-cleanup.retention', () => {
       'N40',
       'N41',
       'N42',
+      'N43',
       'N30',
     ]);
+    captureLogs().clear();
+    await runScope('weekly', clock);
+    expect(Object.keys(ruleRows())).toEqual(['W1']);
   });
 
   it('unconsumed uploads move to the trash', async () => {
@@ -3784,7 +4329,7 @@ describe('J-cleanup.retention', () => {
       targetId: post.id,
     });
     const report = await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id, noJobs));
     const payload = { userId: author.id, skipDeferral: false };
     expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
     const state = async (): Promise<unknown> => ({

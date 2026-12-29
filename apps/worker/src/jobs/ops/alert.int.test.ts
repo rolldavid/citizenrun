@@ -76,6 +76,7 @@ const SAMPLES = {
     recordReportsOverdue: 1,
     recordHolds: 2,
   },
+  sweep_stopped: { place: 'incoming', found: 900, objects: 1200, threshold: 500 },
   stuck_items: { what: 'moderation', count: 21 },
   data_digest: {
     since: '2027-01-04',

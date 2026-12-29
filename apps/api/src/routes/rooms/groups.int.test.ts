@@ -58,6 +58,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   crew = [];
   for (let n = 0; n < 4; n += 1) {
@@ -159,6 +160,27 @@ describe('making a group', () => {
     // The same key of somebody else is another group.
     expect(groupOf(await tryGroup(testApp, c, [b], { createKey })).room.id).not.toBe(made.room.id);
     expect(await db().select().from(rooms)).toHaveLength(2);
+  });
+
+  it('waits while joining is closed, and so does coming into one', async () => {
+    const [a, b, c] = people();
+    const createKey = newId();
+    const made = groupOf(await tryGroup(testApp, a, [b, c], { createKey }));
+    const [first, second] = [await invitationOf(testApp, b), await invitationOf(testApp, c)];
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    await turn(testApp, 'room_joins_open', false);
+    expect(errorOf(await tryGroup(testApp, a, [b]))).toEqual([503, 'room_paused']);
+    expect(await db().select().from(rooms)).toHaveLength(1);
+    expect(errorOf(await accept(testApp, c, second))).toEqual([503, 'room_paused']);
+    await seatsMatch(made.room.id, 2);
+    // What was done before is answered as before, and the invitation is still there.
+    expect(groupOf(await tryGroup(testApp, a, [b, c], { createKey }), 200).room.id).toBe(
+      made.room.id,
+    );
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    expect(await inbox(c)).toHaveLength(1);
+    await turn(testApp, 'room_joins_open', true);
+    expect((await accept(testApp, c, second)).status).toBe(200);
   });
 
   it('refuses a bad name and somebody who takes no messages, and makes nothing', async () => {

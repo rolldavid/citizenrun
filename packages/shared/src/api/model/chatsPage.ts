@@ -14,6 +14,7 @@ export interface ChatsPage {
   headChanged: boolean;
   /** @nullable */
   addedByFollowsAt: string | null;
+  joinsOpen: boolean;
   /** @minimum 1 */
   refreshSeconds: number;
 }

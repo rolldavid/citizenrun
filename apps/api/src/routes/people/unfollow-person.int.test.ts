@@ -5,6 +5,7 @@ import type { ErrorCode } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { candidateIn, memberOf } from '../../services/people/testing/candidates.ts';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -21,6 +22,7 @@ let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   const now = testApp.deps.clock.now();
   testApp.deps.clock.set(
     new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS + 5 * SECOND_MS),

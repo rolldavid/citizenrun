@@ -4,7 +4,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
-import { waitingToJoin } from '../../testing/join-intents.ts';
+import { openJoins, waitingToJoin } from '../../testing/join-intents.ts';
 import { roomsSweepJoins } from './sweep-joins.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,6 +18,7 @@ function logged(event: string): Record<string, unknown>[] {
 describe('rooms.sweep-joins', () => {
   // It joins everybody who waits, once, and names nobody.
   it('is idempotent', async () => {
+    await openJoins();
     const clock = new FakeClock();
     const first = await waitingToJoin(3, clock.now());
     const second = await waitingToJoin(2, clock.now());
@@ -52,12 +53,20 @@ describe('rooms.sweep-joins', () => {
     expect(await getTestDb().select().from(roomMembers)).toHaveLength(5);
   });
 
-  it('leaves them waiting while joining is paused, and gives up after a week', async () => {
+  it('brings those who followed before chats were open', async () => {
     const clock = new FakeClock();
     await waitingToJoin(2, clock.now());
-    await getTestDb().execute(
-      sql`update app_flags set enabled = false where key = 'room_joins_open'`,
-    );
+    await runJob(roomsSweepJoins, {}, { clock });
+    expect(await getTestDb().select().from(roomMembers)).toEqual([]);
+    await openJoins();
+    await runJob(roomsSweepJoins, {}, { clock });
+    expect(await getTestDb().select().from(roomMembers)).toHaveLength(2);
+    expect(await getTestDb().select().from(roomJoinIntents)).toEqual([]);
+  });
+
+  it('leaves them waiting while joining is closed, and gives up after a week', async () => {
+    const clock = new FakeClock();
+    await waitingToJoin(2, clock.now());
 
     await runJob(roomsSweepJoins, {}, { clock });
     expect(await getTestDb().select().from(roomJoinIntents)).toHaveLength(2);

@@ -46,6 +46,7 @@ type OpsAlertName =
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
+  | 'sweepStopped'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -58,7 +59,9 @@ type CostLineBody =
   | 'bodyGeocodingDay'
   | 'bodyTileBuilds'
   | 'bodyLabels'
-  | 'bodyAiWorker';
+  | 'bodyAiWorker'
+  | 'bodyChatStorage'
+  | 'bodyChatAccountStorage';
 type DataDigestKey =
   | 'subject'
   | 'intro'
@@ -198,6 +201,11 @@ function subjectAndBody(
             ? t('notifications:opsAlert.readsDegraded.bodyLanding', options)
             : t('notifications:opsAlert.readsDegraded.bodyLastGood', options),
       };
+    case 'sweep_stopped':
+      return {
+        subject: t('notifications:opsAlert.sweepStopped.subject', options),
+        body: t('notifications:opsAlert.sweepStopped.body', options),
+      };
     case 'moderation_digest':
       return {
         subject: t('notifications:opsAlert.moderationDigest.subject', options),
@@ -265,7 +273,8 @@ function inUnits(
 /**
  * A cost line's body, with each number in its unit (D-852): `storage` in gigabytes and dollars a
  * month, `upload_growth` in gigabytes, the email lines in emails, the geocoding lines in requests,
- * `tile_builds` in tiles, `labels` in dollars from micro-USD, `ai_worker` in dollars. A line with
+ * `tile_builds` in tiles, `labels` in dollars from micro-USD, `ai_worker` in dollars, the chat
+ * lines in gigabytes. A line with
  * no body of its own reads the numbers as they were sent.
  */
 function costLineBody(replace: AlertReplace, t: Translate): string {
@@ -320,6 +329,16 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
       return t(
         'notifications:opsAlert.costProjection.bodyAiWorker',
         inUnits(replace, { value: usDollars, projected: usDollars, threshold: usDollars }),
+      );
+    case 'chat_storage':
+      return t(
+        'notifications:opsAlert.costProjection.bodyChatStorage',
+        inUnits(replace, { value: gigabytes, projected: gigabytes, threshold: gigabytes }),
+      );
+    case 'chat_account_storage':
+      return t(
+        'notifications:opsAlert.costProjection.bodyChatAccountStorage',
+        inUnits(replace, { value: gigabytes, projected: gigabytes, threshold: gigabytes }),
       );
     default:
       return t('notifications:opsAlert.costProjection.body', alertOptions(replace));

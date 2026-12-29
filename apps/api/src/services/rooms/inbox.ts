@@ -1,5 +1,6 @@
 import {
   countOpenInvitations,
+  fillFirst,
   readInboxRooms,
   readRoomNames,
   selectRoomExcerpts,
@@ -17,6 +18,7 @@ import type {
   ListChatsQuery,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
@@ -188,6 +190,9 @@ export async function listChats(
   const { filter, limit } = query;
   const after: Key | null = cursor === null ? null : { t: cursor.t, k: cursor.k, i: cursor.i };
 
+  if (cursor === null && filter === 'all') {
+    await fillFirst(deps.db, { userId: viewerId, now });
+  }
   const rooms =
     filter === 'dm'
       ? []
@@ -262,6 +267,7 @@ export async function listChats(
     asOf: millis(asOf),
     headChanged,
     addedByFollowsAt: added === null ? null : millis(added),
+    joinsOpen: await flagsOf(deps).isOn('room_joins_open'),
     refreshSeconds: refreshSecondsOf(deps.db, now),
   };
 }

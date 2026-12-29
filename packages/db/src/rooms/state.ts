@@ -69,11 +69,11 @@ function stateOf(input: {
   if (own?.status === 'left') {
     return 'left';
   }
-  if (input.waiting) {
-    return 'pending';
-  }
   if (!input.joinsOpen) {
     return 'paused';
+  }
+  if (input.waiting) {
+    return 'pending';
   }
   if (room !== undefined && room.activeCount >= room.memberLimit) {
     return 'full';

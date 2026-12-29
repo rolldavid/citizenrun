@@ -129,6 +129,7 @@ function listOf(row: Pick<ChatThread, 'id' | 'unread'>): ChatsList {
     nextCursor: null,
     asOf: '2026-12-29T10:00:00.000Z',
     headChanged: false,
+    joinsOpen: true,
     addedByFollowsAt: null,
     refreshSeconds: 30,
   });

@@ -43,10 +43,10 @@ export async function attachmentViews(
   return selectAttachments(deps.db, of, messageIds);
 }
 
-/** The kinds that may be sent now. Files have a switch of their own. */
+/** The kinds that may be sent now. Files and videos have a switch of their own. */
 export async function attachmentKindsNow(deps: Deps): Promise<AttachmentKind[]> {
   const files = await flagsOf(deps).isOn('room_files_open');
-  return files ? ['photo', 'video', 'file'] : ['photo', 'video'];
+  return files ? ['photo', 'video', 'file'] : ['photo'];
 }
 
 /** An upload that is now one message's. */
