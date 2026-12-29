@@ -4,10 +4,7 @@ import { disputedTurnoutWords, wholePercentBp } from './disputed-turnout.ts';
 
 const t = englishT();
 const said = (ballots: number, first: number, second: number): string =>
-  disputedTurnoutWords(ballots, [first, second], t).replace(
-    ' of registered voters. Sources differ on how many there are.',
-    '',
-  );
+  disputedTurnoutWords(ballots, [first, second], t).replace(' of registered voters.', '');
 
 describe('disputedTurnoutWords', () => {
   it('says about a whole percent of the first count while the two are near each other', () => {
