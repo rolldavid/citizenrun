@@ -3072,6 +3072,26 @@ describe('stage 9 beside stage 9b (B4)', () => {
       carried: true,
       proof: { checked_at: '2026-12-24T03:17:00.000Z' },
     });
+
+    // A refused host is treated like a failed read: carried rows stay with their original check timestamp.
+    const refused = placeDirectoryRows({
+      records,
+      units: [county],
+      offices,
+      rows: [holder],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'refused' },
+      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2027-01-15T03:17:00.000Z' },
+      retainedChecks: { [WA_PDC_OFFICIALS.key]: '2026-12-24T03:17:00.000Z' },
+      checkedAt: '2027-01-15T03:17:00.000Z',
+      today: '2027-01-15',
+    });
+    expect(refused.holdings).toHaveLength(1);
+    expect(refused.holdings[0]).toMatchObject({
+      officeKey: 'wa-king-prosecutor',
+      name: 'Avery Quinn',
+      carried: true,
+      proof: { checked_at: '2026-12-24T03:17:00.000Z' },
+    });
   });
 
   it('splits daily refresh cadence from retention constants and holds local holders 60 days past term end', () => {

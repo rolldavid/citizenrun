@@ -353,6 +353,7 @@ import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
 import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts';
 import { directOfficerSeats, sameOfficerSite } from './local/officer-sites.ts';
 import { GA_SHERIFFS, gaCurrent } from '../sources/state-local-rosters/ga-sheriffs.ts';
+import { GA_APPELLATE_JUDGES } from '../sources/state-local-rosters/ga-appellate-judges.ts';
 import { GA_TAX, gaTaxPeriod } from '../sources/state-local-rosters/ga-tax.ts';
 import { GA_CLERKS } from '../sources/state-local-rosters/ga-clerks.ts';
 import { singleCountySeats, singleCountySource, singleCountyParty } from './local/single-county.ts';
@@ -1339,6 +1340,11 @@ import {
   UT_USA_SHERIFFS,
   utUsaSheriffTitle,
 } from '../sources/state-local-rosters/ut-usa-sheriffs.ts';
+import {
+  UT_UAC_COUNTY_DIRECTORY,
+  isUtUacDailyRefreshDue,
+  utUacCountyTitle,
+} from '../sources/state-local-rosters/ut-uac-county-directory.ts';
 import { VA_VCCA_CLERKS, vaVccaClerkTitle } from '../sources/state-local-rosters/va-vcca-clerks.ts';
 import { WI_WCCA_CLERKS, wiWccaClerkTitle } from '../sources/state-local-rosters/wi-wcca-clerks.ts';
 import {
@@ -2864,6 +2870,7 @@ const exactTitles = new Map<
   [TN_TNDAGC_ATTORNEYS.key, tnTndagcAttorneyTitle],
   [TX_SAT_SHERIFFS.key, txSatSheriffTitle],
   [UT_USA_SHERIFFS.key, utUsaSheriffTitle],
+  [UT_UAC_COUNTY_DIRECTORY.key, utUacCountyTitle],
   [VA_VCCA_CLERKS.key, vaVccaClerkTitle],
   [WI_WCCA_CLERKS.key, wiWccaClerkTitle],
   [TN_CTAS_COUNTY_OFFICERS.key, tnCtasCountyOfficerTitle],
@@ -3136,10 +3143,6 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
-/** True while the printed end year of the row's term is not over. */
-const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): boolean =>
-  row.term_end !== null && row.term_end.slice(0, 4) >= today.slice(0, 4);
-
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
@@ -3656,13 +3659,12 @@ export function placeDirectoryRows(input: {
     } else if (
       (iowa?.has(row) === true &&
         (row.unit_kind === 'county' || row.unit_kind === 'special_district') &&
-        // One failed read does not end a term whose printed year is not over.
-        !(carried && original !== undefined && termYearRuns(row, input.today)) &&
+        // One failed or refused read does not drop carried rows with a verified prior check.
+        !(carried && original !== undefined && checkedAt.slice(0, 10) === row.read_on) &&
         (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
-      (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
+      (isWvOffice(row.directory) && !carried && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
-        (status !== 'ok' ||
-          original !== undefined ||
+        ((!carried && (status !== 'ok' || original !== undefined)) ||
           Date.parse(row.quote.split(' … ')[0] ?? '') > Date.parse(checkedAt))) ||
       ((isSiteKey(row.directory) ||
         isMunicipalMayor(row.directory) ||
@@ -6931,6 +6933,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     AR_COUNTY_UNOPPOSED_NOTICES.key,
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
+    UT_UAC_COUNTY_DIRECTORY.key,
   ]);
   const isPartialHolding = (holding: RosterHolding): boolean => {
     const partial =
@@ -9827,6 +9830,13 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[AZ_MARICOPA_JUSTICES.key] ?? stored?.read_at;
     return isAzMaricopaJusticesTermRefreshDue(checked, ctx.today);
   };
+  const utUacDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'UT') return false;
+    const status = stored?.payload.outcomes[UT_UAC_COUNTY_DIRECTORY.key];
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[UT_UAC_COUNTY_DIRECTORY.key] ?? stored?.read_at;
+    return isUtUacDailyRefreshDue(checked, ctx.now);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -10291,6 +10301,7 @@ async function runRosters(
           )) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
+        utUacDailyDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -10313,6 +10324,7 @@ async function runRosters(
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
       if (azMaricopaJusticesDue(stored)) skip.delete(AZ_MARICOPA_JUSTICES.key);
+      if (utUacDailyDue(stored)) skip.delete(UT_UAC_COUNTY_DIRECTORY.key);
       if (state === 'DC' && ancDailyDue(ctx.today, stored)) skip.delete(DC_ANC.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
@@ -10561,6 +10573,11 @@ async function runRosters(
             else freshHolders.push(stamped);
           }
         }
+        const priorStatus = stored?.payload.outcomes[key];
+        const priorAt =
+          priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
+            ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
+            : stored?.payload.retained_checks?.[key];
         let mergedSucceeded: Set<string> | null = null;
         if (key === TX_TCEQ_WATER_REPORTS.key) {
           mergedSucceeded = new Set<string>(txWaterSucceeded ?? []);
@@ -10580,6 +10597,32 @@ async function runRosters(
               directory: key,
               rows: kept.length,
             });
+        } else if (
+          key === GA_APPELLATE_JUDGES.key &&
+          (read.refused.length > 0 || read.failed.length > 0)
+        ) {
+          const refreshedTitles = new Set(
+            freshHolders
+              .map((row) => row.office_title)
+              .filter((title): title is string => title !== null),
+          );
+          const kept = previous
+            .filter((row) => row.office_title === null || !refreshedTitles.has(row.office_title))
+            .map((row) =>
+              row.saved_at !== undefined || priorAt === undefined
+                ? row
+                : { ...row, saved_at: priorAt },
+            );
+          appendAll(rows, freshHolders);
+          appendAll(rows, kept);
+          if (kept.length > 0) {
+            ctx.log.warn('local.directory_partial_kept', {
+              state,
+              directory: key,
+              freshRows: freshHolders.length,
+              keptRows: kept.length,
+            });
+          }
         } else {
           appendAll(rows, freshHolders);
         }
@@ -10598,11 +10641,6 @@ async function runRosters(
           }
         }
         const accepted = rows.length - start;
-        const priorStatus = stored?.payload.outcomes[key];
-        const priorAt =
-          priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
-            ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
-            : stored?.payload.retained_checks?.[key];
         const ancNewTermTransition =
           key === DC_ANC.key &&
           ctx.today >= ANC_TERM_START &&

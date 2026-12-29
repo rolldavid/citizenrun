@@ -6,10 +6,12 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   CA_GOV_JUDICIAL_APPOINTMENTS,
   caGovJudicialPageUrl,
+  hasInsufficientCaGovPosts,
   parseCaGovJudicialPosts,
   readCaGovJudicialAppointments,
   type CaGovWpPost,
 } from './ca-gov-judicial-appointments.ts';
+import { StoredDirectoriesSchema, writeRosterState } from '../../stages/local/state.ts';
 
 const SAMPLE_POSTS: readonly CaGovWpPost[] = [
   {
@@ -123,5 +125,86 @@ describe('California Governor judicial appointments adapter', () => {
       directory: CA_GOV_JUDICIAL_APPOINTMENTS.key,
       counts: { documents: 1, rows: 4, holders: 4, droppedContact: 0, unread: 1 },
     });
+  });
+
+  it('refuses a live response with fewer than half of the prior run appointment posts', async () => {
+    expect(hasInsufficientCaGovPosts(4, 10)).toBe(true);
+    expect(hasInsufficientCaGovPosts(5, 10)).toBe(false);
+    expect(hasInsufficientCaGovPosts(1, 3)).toBe(true);
+    expect(hasInsufficientCaGovPosts(2, 3)).toBe(false);
+    expect(hasInsufficientCaGovPosts(1, 1)).toBe(false);
+
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      now: new Date('2027-01-05T12:00:00.000Z'),
+    });
+    const priorRows = Array.from({ length: 6 }, (_, i) => ({
+      directory: CA_GOV_JUDICIAL_APPOINTMENTS.key,
+      unit_name: 'Alpine County',
+      unit_kind: 'county' as const,
+      office_title: 'Alpine County Superior Court Judge',
+      body_name: 'Superior Court of California, County of Alpine',
+      seat: null,
+      name: `Sample Judge ${String(i + 1)}`,
+      first: 'Sample',
+      middle: null,
+      last: `Judge ${String(i + 1)}`,
+      suffix: null,
+      role: 'Judge',
+      term_start: '2025-01-10',
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: `https://www.gov.ca.gov/2025/01/1${String(i)}/governor-announces-judicial-appointments/`,
+      quote: `Sample Judge ${String(i + 1)}`,
+      read_on: '2026-12-30',
+    }));
+    await writeRosterState(
+      ctx,
+      {
+        state: 'CA',
+        source: 'directories',
+        read_on: '2026-12-30',
+        read_at: '2026-12-30T04:00:00.000Z',
+        payload: { rows: priorRows, outcomes: { [CA_GOV_JUDICIAL_APPOINTMENTS.key]: 'ok' } },
+      },
+      StoredDirectoriesSchema,
+    );
+
+    // New governor's site answers with only 2 posts (< half of 6 prior posts): must be refused.
+    const payload = Buffer.from(JSON.stringify(SAMPLE_POSTS), 'utf8');
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('must use transientStream')),
+      download: () => Promise.reject(new Error('must use transientStream')),
+      async stream(req, consume) {
+        if (req.url === caGovJudicialPageUrl(1)) {
+          const outcome = await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: payload.length,
+            aborted: outcome === 'abort',
+          };
+        }
+        return { kind: 'error', status: 400, reason: 'http_status' };
+      },
+    };
+
+    const read = await readCaGovJudicialAppointments(
+      fixtureContext({ bucket, fetcher, now: new Date('2027-01-05T12:00:00.000Z') }),
+    );
+    expect(read.kind).toBe('format');
   });
 });
