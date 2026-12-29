@@ -15,8 +15,8 @@ import {
   fillLayersOf,
   isPlaceLevel,
   placeLineLayerOf,
-} from './layer-ids';
-import type { MapLevel } from './layer-ids';
+} from './layer-ids.ts';
+import type { MapLevel } from './layer-ids.ts';
 
 /** The shapes of the states, for the whole country under the first zoom of the tiles (`country.ts`). */
 export const COUNTRY_SOURCE = 'cr-country';
