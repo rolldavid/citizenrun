@@ -83,7 +83,7 @@ const cities = new Map([
       first: 87,
       last: 174,
       pages: 175,
-      contests: 536,
+      contests: 600,
       shift: 3,
     },
   ],
@@ -96,7 +96,7 @@ const cities = new Map([
       first: 94,
       last: 177,
       pages: 178,
-      contests: 549,
+      contests: 657,
       shift: 0,
     },
   ],
@@ -143,9 +143,32 @@ type Cell = { readonly x: number; readonly y: number; readonly text: string };
 const placeName = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.' -]{0,79}$/u;
 const numbered = /^[1-9]\d?$/u;
 
-/** One self-contained table page. A new parent column clears the subordinate carry fields.
- * Do not infer an at-large council's seat count. Clerk, attorney and treasurer share a single
- * city-officer inventory key, so keep those offices out until the key can distinguish them. */
+const ELECTED_CITY_OFFICER_ROLES: ReadonlySet<string> = new Set([
+  'CITY CLERK',
+  'CITY TREASURER',
+  'CITY ATTORNEY',
+  'CITY AUDITOR',
+  'CITY CONTROLLER',
+]);
+
+// City offices transitioned from elected to appointive by passed 2022/2024 ballot measures
+// reported in the same CEDA city election result editions (never recreate as elected offices).
+const APPOINTIVE_CITY_OFFICERS: ReadonlySet<string> = new Set([
+  'Corning|TEHAMA|CITY CLERK', // 2024 Measure O (Pass)
+  'Corning|TEHAMA|CITY TREASURER', // 2024 Measure O (Pass)
+  'Firebaugh|FRESNO|CITY CLERK', // 2024 Measure V (Pass)
+  'Pleasant Hill|CONTRA COSTA|CITY TREASURER', // 2022 Measure M (Pass)
+  'Plymouth|AMADOR|CITY CLERK', // 2024 Measure O (Pass)
+  'San Carlos|SAN MATEO|CITY TREASURER', // 2024 Measure L (Pass)
+  'Tehama|TEHAMA|CITY CLERK', // 2024 Measure N (Pass)
+  'Wasco|KERN|CITY CLERK', // 2022 Measure T (Pass)
+  'Wasco|KERN|CITY TREASURER', // 2022 Measure U (Pass)
+]);
+
+/** One self-contained table page. A new parent column clears the subordinate carry fields so a city
+ * name never carries across a date or county boundary. Do not infer an at-large council's seat
+ * count. Elected municipal officers (clerk, treasurer, attorney, auditor, controller) are included
+ * with distinct role-keyed inventory entries, excluding offices made appointive by passed measures. */
 export function cedaPage(id: Archive, cells: readonly Cell[], date: string): ContestTally[] {
   const report = editions(id).get(date);
   if (!report) throw new ResultsFormatError(id, 'unreviewed archive date');
@@ -245,7 +268,16 @@ export function cedaPage(id: Archive, cells: readonly Cell[], date: string): Con
     } else if (!placeName.test(city)) continue;
     else if (office === 'CITY COUNCIL') {
       if (seat === undefined || !numbered.test(seat)) continue;
-    } else if (role !== 'MAYOR' || seat !== undefined) continue;
+    } else if (role === 'MAYOR') {
+      if (seat !== undefined) continue;
+    } else if (
+      role !== undefined &&
+      ELECTED_CITY_OFFICER_ROLES.has(role) &&
+      seat === undefined &&
+      !APPOINTIVE_CITY_OFFICERS.has(`${city}|${county}|${role}`)
+    ) {
+      // Single-seat elected municipal officer (clerk, treasurer, attorney, auditor, controller).
+    } else continue;
     rows.push({
       contestName: office,
       jurisdictionText: school ? county : city + ', ' + county,
@@ -311,7 +343,7 @@ function archive(id: Archive): StateResultsSource {
     status: 'export',
     resolver: 'inventory',
     certifiedLabel: null,
-    parserVersion: 1,
+    parserVersion: id === CITY ? 2 : 1,
     inventoryOnly: true,
     listDates: () => Promise.resolve([...reports.keys()]),
     async fetchDate(ctx, date, previous) {

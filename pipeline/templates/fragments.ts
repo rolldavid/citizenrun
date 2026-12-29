@@ -30,12 +30,16 @@ const ARRAY_KEYS: ReadonlySet<string> = new Set([
   'statewide',
   'legislature',
   'calendar_pages',
+  'municipal_charters',
   'parties_with_primaries',
   'eligibility_common',
   'government_types',
   'county_sets',
   'special_districts',
 ]);
+
+/** Optional array keys omitted from the merged template when no fragment provides them. */
+const OPTIONAL_ARRAY_KEYS: ReadonlySet<string> = new Set(['municipal_charters']);
 
 /** Offices appended to the full government type with the same key. */
 export const GovernmentTypeExtensionSchema = z.strictObject({
@@ -542,6 +546,9 @@ export function mergeFragments(files: readonly FragmentFile[]): MergeResult {
           provenance.set(`${key}.${String(items.length)}`, at(file, `${key}.${String(j)}`));
           items.push(item);
         });
+      }
+      if (carriers.length === 0 && OPTIONAL_ARRAY_KEYS.has(key)) {
+        continue;
       }
       template[key] = items;
       if (carriers.length === 1 && carriers[0] !== undefined) {

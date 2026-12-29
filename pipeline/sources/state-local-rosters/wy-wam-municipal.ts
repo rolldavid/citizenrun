@@ -1,7 +1,7 @@
 // Wyoming sitting municipal Mayors and Councilmembers across all 99 Wyoming cities and towns,
 // together with official municipal websites, forms of government, and regular meeting schedules,
-// from the Wyoming Association of Municipalities 2026 Municipal Directory PDF
-// (`wyomuni.org/wp-content/uploads/2026/03/WAM-Directory-2026-rev.3.19.26.pdf`).
+// from the Wyoming Association of Municipalities Municipal Directory PDF discovered via the
+// association's public membership directory page (`https://wyomuni.org/about/membership-directory/`).
 //
 // Each municipality page prints the municipality heading (`CITY OF ...` / `TOWN OF ...`), county,
 // website, form of government, meeting time, and an `ELECTED OFFICIALS` table followed by
@@ -36,6 +36,7 @@ export const SOURCE_IDS = ['wy-wam-municipal'] as const;
 
 export const WY_WAM_PDF_URL =
   'https://wyomuni.org/wp-content/uploads/2026/03/WAM-Directory-2026-rev.3.19.26.pdf';
+export const WY_WAM_DIRECTORY_INDEX_URL = 'https://wyomuni.org/about/membership-directory/';
 export const WY_MUNICIPAL_MIN = 80;
 
 export const WY_WAM_MUNICIPAL: DirectorySource = {
@@ -419,15 +420,105 @@ export function parseWyWamPages(
   return { rows: allRows, unread: allUnread };
 }
 
-/** Fetches and parses the WAM 2026 Municipal Directory PDF. */
+const ANCHOR_RE = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/giu;
+const TAG_RE = /<[^>]+>/gu;
+
+function stripTags(raw: string): string {
+  return words(raw.replace(TAG_RE, ' '));
+}
+
+function pdfEditionRank(
+  url: string,
+  label: string,
+): { readonly year: number; readonly rev: number } {
+  const filename = url.split('/').pop() ?? '';
+  const yearMatch = /\b(20\d{2})\b/u.exec(filename) ?? /\b(20\d{2})\b/u.exec(label);
+  const year = yearMatch?.[1] ? Number(yearMatch[1]) : 0;
+  // Compare trailing revision / publication dates like `rev.3.19.26` or `2.10.26` within the same edition year.
+  const dateMatch = /(\d{1,2})\.(\d{1,2})\.(\d{2})(?:\.pdf)?$/iu.exec(filename);
+  const rev =
+    dateMatch?.[1] && dateMatch[2] && dateMatch[3]
+      ? Number(dateMatch[3]) * 10_000 + Number(dateMatch[1]) * 100 + Number(dateMatch[2])
+      : 0;
+  return { year, rev };
+}
+
+/**
+ * Selects the newest Wyoming Association of Municipalities Municipal Directory PDF URL from
+ * the association's public membership directory page HTML, keeping each PDF's verbatim `href`
+ * (never guessing the upload year/month folder). Returns `fallbackUrl` when no matching
+ * directory PDF link is found on `wyomuni.org`.
+ */
+export function selectLatestWyWamDirectoryUrl(
+  html: string,
+  baseUrl: string = WY_WAM_DIRECTORY_INDEX_URL,
+  fallbackUrl: string = WY_WAM_PDF_URL,
+): string {
+  let best: { readonly year: number; readonly rev: number; readonly url: string } | null = null;
+  for (const match of html.matchAll(ANCHOR_RE)) {
+    const rawHref = (match[1] ?? match[2] ?? match[3] ?? '').trim();
+    if (rawHref === '') continue;
+    let resolved: URL;
+    try {
+      resolved = new URL(rawHref, baseUrl);
+    } catch {
+      continue;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') continue;
+    if (resolved.hostname.toLowerCase() !== 'wyomuni.org') continue;
+    if (!/\.pdf$/iu.test(resolved.pathname)) continue;
+
+    const label = stripTags(match[4] ?? '');
+    const combined = `${label} ${resolved.pathname}`;
+    if (!/\bdirectory\b/iu.test(combined)) continue;
+    if (/\b(?:cover|agenda|presentation|partnership|survey)\b/iu.test(combined)) continue;
+
+    const rank = pdfEditionRank(resolved.href, label);
+    if (
+      best === null ||
+      rank.year > best.year ||
+      (rank.year === best.year && rank.rev > best.rev)
+    ) {
+      best = { year: rank.year, rev: rank.rev, url: resolved.href };
+    }
+  }
+  return best?.url ?? fallbackUrl;
+}
+
+/** Discovers the newest WAM Municipal Directory PDF from the public directory page when available. */
+async function resolveWyWamPdfUrl(ctx: RunContext, indexUrl: string): Promise<string> {
+  try {
+    const res = await ctx.fetcher.fetch({
+      url: indexUrl,
+      class: 'adapter',
+      maxBytes: 1_000_000,
+      state: 'WY',
+      transientStream: true,
+    });
+    if (res.kind !== 'ok') return WY_WAM_PDF_URL;
+    const bytes = await ctx.bucket.getBytes(res.cacheKey);
+    if (bytes === null) return WY_WAM_PDF_URL;
+    return selectLatestWyWamDirectoryUrl(
+      new TextDecoder('utf-8').decode(bytes),
+      res.finalUrl,
+      WY_WAM_PDF_URL,
+    );
+  } catch {
+    return WY_WAM_PDF_URL;
+  }
+}
+
+/** Fetches and parses the latest WAM Municipal Directory PDF. */
 export async function readWyWamMunicipal(
   ctx: RunContext,
   opts?: {
     readonly pdfUrl?: string;
+    readonly indexUrl?: string;
     readonly readPdf?: PdfItemsReader;
   },
 ): Promise<DirectoryRead> {
-  const url = opts?.pdfUrl ?? WY_WAM_PDF_URL;
+  const url =
+    opts?.pdfUrl ?? (await resolveWyWamPdfUrl(ctx, opts?.indexUrl ?? WY_WAM_DIRECTORY_INDEX_URL));
   const readPdf = opts?.readPdf ?? pdfItems;
 
   const fetched = await ctx.fetcher.fetch({

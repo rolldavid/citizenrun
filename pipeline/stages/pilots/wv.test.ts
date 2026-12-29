@@ -444,6 +444,7 @@ describe('West Virginia statute pass, merged', () => {
         ['registered_voter', CON],
         ['other', CON],
         ['other', CON],
+        ['other', CON],
       ]);
     }
   });

@@ -515,7 +515,7 @@ describe('placement of the measured local contests', () => {
     });
     expect(miPlace('Pontiac Mayor')).toMatchObject({ key: 'MI|census:166700|mayor|all' });
     expect(miPlace('Pontiac City Clerk')).toMatchObject({
-      key: 'MI|census:166700|city-officer|all',
+      key: 'MI|census:166700|city-officer|all|clerk',
     });
 
     const inUnits = units([

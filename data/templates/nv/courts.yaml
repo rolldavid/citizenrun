@@ -8719,9 +8719,354 @@ government_types:
         placeholder: true
   - key: 'city'
     offices:
+      # Charter cities whose municipal court judge election years are fixed in the city charter.
+      # Carlin is excluded from municipal-judge because the Carlin Township Justice of the Peace
+      # presides ex officio under the Carlin City Charter (CtyCarCC.html).
+      - key: 'henderson-municipal-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.leg.state.nv.us/CityCharters/CtyHCC.html'
+            quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election to be held for that purpose, a Municipal Judge for Department 2'
+            citation: 'Henderson City Charter § 5.020(3), (5), (6)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyHCC.html'
+          quote: 'On the first Tuesday after the first Monday in November 2026, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, a Municipal Judge for Department 1'
+          citation: 'Henderson City Charter § 5.020(3), (5), (6)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2026
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 2022
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyHCC.html'
+          quote: 'shall hold office for a period of 6 years and until his or her successor has been elected and qualified.'
+          citation: 'Henderson City Charter § 5.020(3)'
+        term_limit_terms: null
+        schedule: 'nv_court_municipal'
+        track_set: 'nv_court_municipal_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the State'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(a) Be a citizen of the State;'
+            citation: 'NRS 5.020(2)(a)'
+          - kind: 'residency'
+            value: 'a bona fide resident of the city for at least 1 year before the election, unless a special charter provides otherwise'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(b) Except as otherwise provided in the charter of a city organized under a special charter, have been a bona fide resident of the city for not less than 1 year next preceding his or her election;'
+            citation: 'NRS 5.020(2)(b)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector registered to vote in the city'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(d) Be registered to vote in the city; and'
+            citation: 'NRS 5.020(2)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'las-vegas-municipal-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+            quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, Municipal Judges for Departments 1, 4 and 6'
+            citation: 'Las Vegas City Charter § 5.020(3), (5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 6 years, there must be elected, at a general municipal election held for that purpose, Municipal Judges for Departments 2, 3 and 5'
+          citation: 'Las Vegas City Charter § 5.020(3), (5)'
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 6
+            first: 2022
+          - group: 'B'
+            seats: 3
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html'
+          quote: 'who shall hold office for a period of 6 years and until their successors have been elected and qualified.'
+          citation: 'Las Vegas City Charter § 5.020(3)'
+        term_limit_terms: null
+        schedule: 'nv_court_municipal'
+        track_set: 'nv_court_municipal_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the State'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(a) Be a citizen of the State;'
+            citation: 'NRS 5.020(2)(a)'
+          - kind: 'residency'
+            value: 'a bona fide resident of the city for at least 1 year before the election, unless a special charter provides otherwise'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(b) Except as otherwise provided in the charter of a city organized under a special charter, have been a bona fide resident of the city for not less than 1 year next preceding his or her election;'
+            citation: 'NRS 5.020(2)(b)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector registered to vote in the city'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(d) Be registered to vote in the city; and'
+            citation: 'NRS 5.020(2)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'north-las-vegas-municipal-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 6 years, there must be elected, at a general municipal election to be held for that purpose, a Municipal Judge who shall hold office for a period of 6 years and until his or her successor has been elected and qualified.'
+          citation: 'North Las Vegas City Charter § 5.010(3)'
+        term_limit_terms: null
+        schedule: 'nv_court_municipal'
+        track_set: 'nv_court_municipal_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the State'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(a) Be a citizen of the State;'
+            citation: 'NRS 5.020(2)(a)'
+          - kind: 'residency'
+            value: 'a bona fide resident of the city for at least 1 year before the election, unless a special charter provides otherwise'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(b) Except as otherwise provided in the charter of a city organized under a special charter, have been a bona fide resident of the city for not less than 1 year next preceding his or her election;'
+            citation: 'NRS 5.020(2)(b)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector registered to vote in the city'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(d) Be registered to vote in the city; and'
+            citation: 'NRS 5.020(2)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: 'reno-municipal-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyRCC.html'
+          quote: 'On the date fixed by the election laws of the State for the statewide general election in November 2002, and at each successive interval of 6 years, there must be elected at the general election, a Municipal Judge, who holds office for a term of 6 years and until his or her successor has been elected and qualified.'
+          citation: 'Reno City Charter § 5.010(1), (3)'
+        term_limit_terms: null
+        schedule: 'nv_court_municipal'
+        track_set: 'nv_court_municipal_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the State'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(a) Be a citizen of the State;'
+            citation: 'NRS 5.020(2)(a)'
+          - kind: 'residency'
+            value: 'a bona fide resident of the city for at least 1 year before the election, unless a special charter provides otherwise'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(b) Except as otherwise provided in the charter of a city organized under a special charter, have been a bona fide resident of the city for not less than 1 year next preceding his or her election;'
+            citation: 'NRS 5.020(2)(b)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector registered to vote in the city'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(d) Be registered to vote in the city; and'
+            citation: 'NRS 5.020(2)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: 'sparks-municipal-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+            quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 6 years, there must be elected, at the general election, a Municipal Judge for Department 2, who holds office for a term of 6 years and until his or her successor has been elected and qualified.'
+            citation: 'Sparks City Charter § 5.010(3), (4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'On the Tuesday after the first Monday in November 2008, and at each successive interval of 6 years, there must be elected, at the general election, a Municipal Judge for Department 1, who holds office for a term of 6 years and until his or her successor has been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(3), (4)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2024
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+          quote: 'who holds office for a term of 6 years and until his or her successor has been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(3)'
+        term_limit_terms: null
+        schedule: 'nv_court_municipal'
+        track_set: 'nv_court_municipal_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
+            citation: 'NRS 5.050(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the State'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(a) Be a citizen of the State;'
+            citation: 'NRS 5.020(2)(a)'
+          - kind: 'residency'
+            value: 'a bona fide resident of the city for at least 1 year before the election, unless a special charter provides otherwise'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(b) Except as otherwise provided in the charter of a city organized under a special charter, have been a bona fide resident of the city for not less than 1 year next preceding his or her election;'
+            citation: 'NRS 5.020(2)(b)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector registered to vote in the city'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
+            quote: '(d) Be registered to vote in the city; and'
+            citation: 'NRS 5.020(2)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'municipal-judge'
         office_type: 'trial-judge'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(Carlin|Henderson|Las Vegas|North Las Vegas|Reno|Sparks) city$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'

@@ -280,13 +280,16 @@ function schoolTracks(
 const CERTIFICATION = cite(
   'Ark. Code § 6-14-115(a)',
   CALENDAR_2026,
-  'no later than the 15th calendar day after the Annual School Election',
-  ACT_503_FROM,
+  'no later than the 15th calendar day after the Annual School Election (by law, not later than day 15; safe upper bound for pre-2025 10-day elections as well)',
+  '2016-01-01',
 );
 
 /** The county board's last day to declare the results: the 15th calendar day after the election. */
 function schoolCertification(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
-  if (office.schedule !== AR_SCHOOL_BOARD || contest.date < ACT_503_FROM) {
+  if (
+    office.schedule !== AR_SCHOOL_BOARD ||
+    (contest.kind !== 'general' && contest.kind !== 'general_runoff')
+  ) {
     return null;
   }
   return computed(addDays(contest.date, 15), CERTIFICATION);

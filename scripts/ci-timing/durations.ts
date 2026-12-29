@@ -33,7 +33,8 @@ export function readDurationTable(file: string = DURATIONS_FILE): DurationTable 
 }
 
 /**
- * The table after a run: every module of the results takes its measured duration; a file the
+ * The table after a run: every module of the results takes its measured duration, and the least of
+ * them when several runs are given, since a slow runner adds to a file's time; a file the
  * suites no longer discover is dropped when `discovered` is given; other entries are kept.
  */
 export function mergeDurations(
@@ -47,10 +48,15 @@ export function mergeDurations(
       merged[id] = ms;
     }
   }
+  const measured = new Map<string, number>();
   for (const result of results) {
     for (const module of result.modules) {
-      merged[module.id] = Math.max(0, Math.round(module.durationMs));
+      const ms = Math.max(0, Math.round(module.durationMs));
+      measured.set(module.id, Math.min(ms, measured.get(module.id) ?? ms));
     }
+  }
+  for (const [id, ms] of measured) {
+    merged[id] = ms;
   }
   return Object.fromEntries(
     Object.entries(merged).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),

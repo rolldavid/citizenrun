@@ -36,6 +36,51 @@
       "district_text": null,
       "jurisdiction_text": "Berkeley, ALAMEDA",
       "key": "CA|census:123092|mayor|all"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY CLERK",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-officer|all|city-clerk"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY TREASURER",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-officer|all|city-treasurer"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY ATTORNEY",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-officer|all|city-attorney"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY AUDITOR",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-officer|all|city-auditor"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY CONTROLLER",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-officer|all|city-controller"
     }
   ],
   "unplaced": [],

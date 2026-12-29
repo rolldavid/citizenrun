@@ -812,6 +812,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mt-maco-county-websites',
     'mt-democratic-county-officers',
     'mt-opi-trustees',
+    'mt-lgs-reports',
     'mt-missoula-schools',
     'mt-carter-schools',
     'mt-silver-bow-precinct-committee',
@@ -859,6 +860,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ne-judicial-district-clerks',
     'ne-judicial-judges',
     'ne-democratic-county-chairs',
+    'ne-budget-minutes',
   ],
   NH: [
     'nh-nhacd-conservation-websites',
@@ -920,6 +922,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nv-doe-school-websites',
     'nv-naco-officials',
     'nv-league-municipal',
+    'nv-dcnr-conservation-reports',
     'nv-democratic-state-central-committee',
     'nv-republican-county-chairs',
     'nv-douglas-unopposed-2026',
@@ -1220,6 +1223,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ri-sos-municipal-officials',
     'ri-pawtucket-council',
     'ri-eastprovidence-council',
+    'ri-foster-canvassers',
     'ri-ev-party-committees',
   ],
   SC: [

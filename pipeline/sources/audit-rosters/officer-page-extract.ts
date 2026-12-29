@@ -3,6 +3,11 @@
 // officer worksheets of XLSX workbooks, enforces mandatory post-election freshness
 // (`asOfDate >= lastElectionDate` or explicit `termEnd > today`), rejects appointed boards and
 // receiverships, and strips all personal contact data immediately in memory.
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { looksPersonal } from '@citizenrun/shared';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import { readSheetsSync } from '../../lib/xlsx-sync.ts';
@@ -16,7 +21,11 @@ import {
   type HolderName,
 } from '../state-local-rosters/types.ts';
 
-/** Maximum number of front-matter pages scanned in an audit or budget PDF by default. */
+const execFileAsync = promisify(execFile);
+const DEFAULT_OCR_LONG_SIDE_PX = 1700;
+const DEFAULT_OCR_TIMEOUT_MS = 30_000;
+
+/** Maximum number of front-matter pages scanned in an audit or budget PDF. */
 export const MAX_OFFICER_PAGES = 30;
 /** Front-matter window used when scanning full audit reports (including back-matter board pages). */
 export const AUDIT_FRONT_WINDOW = 45;
@@ -75,7 +84,7 @@ export type AuditOfficerExtractionResult = {
 
 const EMAIL_G = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/giu;
 const PHONE_G =
-  /(?:\b(?:tel|telephone|phone|ph|cell|mobile|fax)\s*[:.#-]?\s*)?(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
+  /(?:\b(?:tel|telephone|phone|ph|cell|mobile|fax)\s*[:.#-]?\s*)?(?:\+?1[\s.-]?)?(?:\([2-9]\d{2}\)|\b[2-9]\d{2}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
 const PO_BOX_G =
   /\b(?:p\.?\s*o\.?\s*box|post\s+office\s+box|rr\s+\d+\s+box|hc\s+\d+\s+box)\s+[a-z0-9-]+(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
 const STREET_WITH_CITY_G =
@@ -116,7 +125,7 @@ export function stripInlinePii(text: string): {
   out = replaceCount(out, STREET_WITH_CITY_G);
 
   const cleaned = out
-    .replace(/\(\s*\)/gu, ' ')
+    .replace(/\(\s*[,;:\s-]*\)/gu, ' ')
     .replace(/\s*[,;|]\s*(?=[,;|]|$)/gu, ' ')
     .replace(/[ \t]+/gu, ' ')
     .trim();
@@ -1397,4 +1406,417 @@ export function extractOfficersFromXlsxBytes(
 ): AuditOfficerExtractionResult {
   const sheets = readSheetsSync(bytes);
   return extractOfficersFromWorkbookRows(sheets, options);
+}
+
+// --- Shared PDF OCR & Meeting Minutes Roll-Call Helpers -----------------------------------------
+
+/**
+ * Runs local `pdftoppm` + `tesseract` OCR on PDF pages inside an isolated temporary directory
+ * (always deleted in `finally`). Returns an empty array if local OCR binaries are unavailable.
+ */
+export async function ocrPdfPages(
+  bytes: Uint8Array,
+  opts: {
+    readonly firstPage?: number;
+    readonly lastPage?: number;
+    readonly maxPages?: number;
+    readonly longSidePx?: number;
+    readonly timeoutMs?: number;
+  } = {},
+): Promise<readonly string[]> {
+  const maxPages = opts.maxPages ?? MAX_OFFICER_PAGES;
+  const firstPage = Math.max(1, opts.firstPage ?? 1);
+  const lastPage = Math.max(firstPage, opts.lastPage ?? firstPage + maxPages - 1);
+  const longSidePx = opts.longSidePx ?? DEFAULT_OCR_LONG_SIDE_PX;
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_OCR_TIMEOUT_MS;
+
+  const dir = await mkdtemp(join(tmpdir(), 'audit-ocr-'));
+  try {
+    const pdfPath = join(dir, 'input.pdf');
+    await writeFile(pdfPath, bytes);
+    const prefix = join(dir, 'page');
+    try {
+      await execFileAsync(
+        'pdftoppm',
+        [
+          '-png',
+          '-scale-to',
+          String(longSidePx),
+          '-f',
+          String(firstPage),
+          '-l',
+          String(lastPage),
+          pdfPath,
+          prefix,
+        ],
+        { timeout: timeoutMs },
+      );
+    } catch {
+      return [];
+    }
+
+    const files = (await readdir(dir))
+      .filter((name) => name.startsWith('page-') && name.endsWith('.png'))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    const out: string[] = [];
+    for (const file of files.slice(0, maxPages)) {
+      try {
+        const { stdout } = await execFileAsync(
+          'tesseract',
+          [join(dir, file), 'stdout', '--psm', '6'],
+          { timeout: timeoutMs, maxBuffer: 4_000_000 },
+        );
+        out.push(stdout);
+      } catch {
+        out.push('');
+      }
+    }
+    return out;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Heuristic guard for handwritten or severely garbled OCR minutes pages so callers take nothing
+ * rather than guessing misread names.
+ */
+export function isLikelyHandwrittenOrGarbled(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed === '') return true;
+  if (/\b(?:handwritten|illegible)\b/iu.test(trimmed)) return true;
+
+  const tokens = trimmed.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 4) return true;
+
+  const cleanWordCount = tokens.filter((tok) =>
+    /^[A-Za-z][A-Za-z'’.-]{1,25}[,:;.]?$/u.test(tok),
+  ).length;
+  const singleCharCount = tokens.filter(
+    (tok) => tok.length === 1 && !/^[A-Za-z0-9]$/u.test(tok),
+  ).length;
+  const weirdSymbolCount = (
+    trimmed.match(/[~`^|\\_=<>@#]{2,}|[^\x20-\x7E\u00A0-\u024F\u2013-\u2019\n\r\t]/gu) ?? []
+  ).length;
+
+  if (cleanWordCount / tokens.length < 0.45) return true;
+  if (singleCharCount / tokens.length > 0.25) return true;
+  if (weirdSymbolCount >= 6) return true;
+  return false;
+}
+
+export type MinutesRollCallMember = {
+  readonly holder: HolderName;
+  readonly role: string | null;
+  readonly attendance: 'present' | 'absent';
+  readonly quote: string;
+};
+
+export type MinutesRollCallResult = {
+  readonly members: readonly MinutesRollCallMember[];
+  readonly presentCount: number;
+  readonly absentCount: number;
+  readonly surnameOnlyTokens: readonly string[];
+  readonly excludedNonBoardNames: readonly string[];
+  readonly isGeneralAttendanceList: boolean;
+  readonly isHandwrittenOrGarbled: boolean;
+  readonly minutesDate: string | null;
+  readonly piiTokensStripped: number;
+};
+
+const GENERAL_ATTENDANCE_LINE_RE =
+  /\b(?:residents?|taxpayers?|voters?|citizens?|patrons?|electors?|neighbors?|neighbours?|community\s+members?|attendees|general\s+public|property\s+owners?)\s+(?:present|in\s+attendance|attending)\b|\bannual\s+meeting\s+attendance\b/iu;
+
+const NON_BOARD_CLAUSE_START_RE =
+  /\b(?:also\s+present|others?\s+present|guests?|visitors?|public|staff|non-?members?|clerk(?:\/treasurer)?|bookkeeper|preparer|paid\s+preparer|accountant|cpa|auditor|attorney|legal\s+counsel|fire\s+chief|chief|superintendent|manager|administrator|engineer|operator|sexton|caretaker|residents?|taxpayers?|voters?|citizens?|patrons?|neighbors?|neighbours?)\s*[:-]/iu;
+
+const NON_BOARD_ROLE_TOKEN_RE =
+  /\b(?:clerk(?:[-/\s]+treasurer)?|recording\s+secretary|deputy\s+clerk|assistant\s+clerk|bookkeeper|preparer|paid\s+preparer|accountant|cpa|auditor|attorney|counsel|fire\s+chief|assistant\s+chief|chief|guest|visitor|visitors|public|staff|superintendent|manager|administrator|engineer|sexton|caretaker|resident|taxpayer|voter|citizen|patron|neighbor|neighbour|observer|ex[-\s]?officio)\b/iu;
+
+const MINUTES_ROLL_CALL_LINE_RE =
+  /^\s*(?:roll\s+call\s*[:-]?\s*)?(?:(?:board|fire\s+board|cemetery\s+board|airport\s+board|hospital\s+board|road\s+board)\s+)?(?:(?:board\s+)?(?:members?|trustees?|directors?|commissioners?)\s+)?(present|absent|excused)\s*[:-]\s*(.+)$/iu;
+
+const MINUTES_DATE_CUES: readonly RegExp[] = [
+  /\b(?:meeting\s+)?minutes\s*(?:of|for|[-–—,:])?\s*([a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2})\b/iu,
+  /\b(?:held\s+on|met\s+(?:in\s+(?:regular|special|annual)\s+session\s+)?on|called\s+to\s+order\s+on|dated?)\s*:?\s*([a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2})\b/iu,
+  /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}\b/iu,
+];
+
+function extractMinutesPageDate(pageText: string): string | null {
+  const head = pageText.split(/\r?\n/u).slice(0, 18).join('\n');
+  for (const re of MINUTES_DATE_CUES) {
+    const m = re.exec(head);
+    const raw = m?.[1] ?? m?.[0];
+    if (raw !== undefined) {
+      const normalized = normalizeAuditDate(raw);
+      if (normalized !== null && /^\d{4}-\d{2}-\d{2}$/u.test(normalized)) {
+        return normalized;
+      }
+    }
+  }
+  return extractAsOfDateFromText(head);
+}
+
+function parseMinutesNameList(
+  rawSegment: string,
+  attendance: 'present' | 'absent',
+): {
+  readonly members: readonly MinutesRollCallMember[];
+  readonly surnameOnly: readonly string[];
+  readonly excludedNonBoard: readonly string[];
+} {
+  const members: MinutesRollCallMember[] = [];
+  const surnameOnly: string[] = [];
+  const excludedNonBoard: string[] = [];
+
+  // Cut off anything after non-board attendance labels on the same line (e.g. "Also present: ...").
+  const cutoffMatch = NON_BOARD_CLAUSE_START_RE.exec(rawSegment);
+  const boardPart = cutoffMatch !== null ? rawSegment.slice(0, cutoffMatch.index) : rawSegment;
+  const trailingPart = cutoffMatch !== null ? rawSegment.slice(cutoffMatch.index) : '';
+
+  if (trailingPart !== '') {
+    for (const part of trailingPart.split(/[,;]/u)) {
+      const cleaned = words(part.replace(NON_BOARD_CLAUSE_START_RE, ''));
+      if (cleaned !== '') excludedNonBoard.push(cleaned);
+    }
+  }
+
+  const trimmedBoard = boardPart.trim();
+  if (trimmedBoard === '' || /^(?:none|n\/a|nobody|0|zero)\.?$/iu.test(trimmedBoard)) {
+    return { members, surnameOnly, excludedNonBoard };
+  }
+
+  // Split by comma, semicolon, or " and " while preserving generational suffixes.
+  const tokens = trimmedBoard
+    .replace(/,\s*(?=(?:Jr\.?|Sr\.?|II|III|IV|V)\b)/giu, ' ')
+    .split(/[,;]|\band\b|&/iu)
+    .map((part) => words(part).replace(/\.$/u, ''))
+    .filter(Boolean);
+
+  for (const rawToken of tokens) {
+    if (/^(?:none|n\/a|vacant|vacancy|open|absent|present|excused)$/iu.test(rawToken)) {
+      continue;
+    }
+
+    // Drop any token tagged with a clerk, guest, preparer, chief, or staff role (e.g. "Pat Doe (Clerk)" or "Clerk Pat Doe").
+    if (NON_BOARD_ROLE_TOKEN_RE.test(rawToken)) {
+      excludedNonBoard.push(rawToken);
+      continue;
+    }
+
+    let working = rawToken;
+    let role: string | null = null;
+
+    const prefixRole =
+      /^(?:board\s+)?(president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?|secretary[-\s/]treasurer|secretary|treasurer|trustee|director|member)\s+(.+)$/iu.exec(
+        working,
+      );
+    const suffixRole =
+      /^(.+?)\s*(?:\(|[-–—]\s*)(president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?|secretary[-\s/]treasurer|secretary|treasurer|trustee|director|member)\)?$/iu.exec(
+        working,
+      );
+
+    if (prefixRole?.[1] !== undefined && prefixRole[2] !== undefined) {
+      const r = words(prefixRole[1]);
+      role = /^(?:trustee|director|member)$/iu.test(r) ? null : r;
+      working = words(prefixRole[2]);
+    } else if (suffixRole?.[1] !== undefined && suffixRole[2] !== undefined) {
+      const r = words(suffixRole[2]);
+      role = /^(?:trustee|director|member)$/iu.test(r) ? null : r;
+      working = words(suffixRole[1]);
+    }
+
+    // Strip plural board prefixes like "Trustees Jane Doe" or "Directors John Smith"
+    working = working.replace(
+      /^(?:board\s+)?(?:members|trustees|directors|commissioners)\s+/iu,
+      '',
+    );
+
+    const parsed = parseOfficerHolder(working);
+    if (parsed !== null) {
+      members.push({
+        holder: parsed,
+        role,
+        attendance,
+        quote: words(
+          `${attendance === 'present' ? 'Present' : 'Absent'}: ${role ? `${role} ` : ''}${parsed.full}`,
+        ),
+      });
+      continue;
+    }
+
+    if (/^[A-Z][\p{L}'’-]{1,30}$/u.test(working)) {
+      surnameOnly.push(working);
+    }
+  }
+
+  return { members, surnameOnly, excludedNonBoard };
+}
+
+/**
+ * Extracts `Present` and `Absent` board members from meeting minutes text (such as Nebraska
+ * special-district budget hearing minutes). Strips all inline PII first, detects handwritten/
+ * garbled OCR and general-meeting neighbour attendance lists, and excludes clerks, guests, and
+ * paid preparers.
+ */
+export function extractMinutesRollCall(pageText: string): MinutesRollCallResult {
+  const minutesDate = extractMinutesPageDate(pageText);
+  let piiTokensStripped = 0;
+
+  const rawLines = pageText.split(/\r?\n/u);
+  const cleanLines: string[] = [];
+  for (const rawLine of rawLines) {
+    const res = stripInlinePii(rawLine);
+    piiTokensStripped += res.stripped;
+    if (res.cleaned !== '') cleanLines.push(res.cleaned);
+  }
+
+  const joined = cleanLines.join('\n');
+  if (isLikelyHandwrittenOrGarbled(joined)) {
+    return {
+      members: [],
+      presentCount: 0,
+      absentCount: 0,
+      surnameOnlyTokens: [],
+      excludedNonBoardNames: [],
+      isGeneralAttendanceList: false,
+      isHandwrittenOrGarbled: true,
+      minutesDate,
+      piiTokensStripped,
+    };
+  }
+
+  let isGeneralAttendanceList = false;
+  const members: MinutesRollCallMember[] = [];
+  const seenKeys = new Set<string>();
+  const surnameOnlySet = new Set<string>();
+  const excludedSet = new Set<string>();
+
+  for (const line of cleanLines) {
+    if (GENERAL_ATTENDANCE_LINE_RE.test(line)) {
+      isGeneralAttendanceList = true;
+      continue;
+    }
+
+    // Split inline "Present: ... Absent: ..." on the same line into two separate roll-call clauses.
+    const splitInline = line.replace(
+      /\s*(?:[;|•]|[-–—])\s*(?=(?:(?:board\s+)?(?:members?|trustees?|directors?)\s+)?(?:absent|excused)\s*[:-])/giu,
+      '\n',
+    );
+    const expanded = splitInline.replace(
+      /\s+(?=(?:(?:board\s+)?(?:members?|trustees?|directors?)\s+)?absent\s*[:-])/giu,
+      '\n',
+    );
+
+    for (const subLine of expanded.split('\n')) {
+      const trimmed = subLine.trim();
+      const match = MINUTES_ROLL_CALL_LINE_RE.exec(trimmed);
+      if (match?.[1] === undefined || match[2] === undefined) continue;
+
+      const attendance: 'present' | 'absent' = /present/iu.test(match[1]) ? 'present' : 'absent';
+      const parsed = parseMinutesNameList(match[2], attendance);
+      for (const excluded of parsed.excludedNonBoard) excludedSet.add(excluded);
+      for (const surname of parsed.surnameOnly) surnameOnlySet.add(surname);
+      for (const member of parsed.members) {
+        const key = member.holder.full.toLowerCase();
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          members.push(member);
+        }
+      }
+    }
+  }
+
+  // If the same person was explicitly named as Clerk/Preparer/Guest on another line of the
+  // minutes (e.g. a non-member clerk whose name also appears near Present), exclude them unless
+  // they carry an explicit board officer role.
+  const excludedLower = new Set(
+    [...excludedSet]
+      .map((s) =>
+        parseOfficerHolder(s.replace(NON_BOARD_ROLE_TOKEN_RE, '').trim())?.full.toLowerCase(),
+      )
+      .filter((s): s is string => s !== undefined),
+  );
+
+  const filteredMembers = members.filter(
+    (m) => m.role !== null || !excludedLower.has(m.holder.full.toLowerCase()),
+  );
+
+  const presentCount = filteredMembers.filter((m) => m.attendance === 'present').length;
+  const absentCount = filteredMembers.filter((m) => m.attendance === 'absent').length;
+
+  return {
+    members: filteredMembers,
+    presentCount,
+    absentCount,
+    surnameOnlyTokens: [...surnameOnlySet],
+    excludedNonBoardNames: [...excludedSet],
+    isGeneralAttendanceList,
+    isHandwrittenOrGarbled: false,
+    minutesDate,
+    piiTokensStripped,
+  };
+}
+
+const REPLACEMENT_PATTERNS: readonly RegExp[] = [
+  /\b([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\s+(?:was\s+)?elected\s+(?:as\s+(?:a\s+)?(?:director|trustee|board\s+member)\s+)?(?:to\s+replace|replacing|in\s+place\s+of|to\s+succeed|succeeding)\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\b/gu,
+  /\belected\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\s+(?:to\s+replace|replacing|in\s+place\s+of|to\s+succeed|succeeding)\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\b/gu,
+  /\b([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\s+(?:was\s+)?replaced\s+by\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?\s+[A-Z][\p{L}'’-]+)\b/gu,
+];
+
+/**
+ * Applies annual-meeting board election outcomes recorded in the same minutes: when voters at the
+ * annual meeting elect a successor to replace a director who was named present at the start of
+ * the meeting, swaps out the outgoing director and seats the newly elected director.
+ */
+export function applyAnnualMeetingElectionReplacements(
+  members: readonly MinutesRollCallMember[],
+  minutesText: string,
+): {
+  readonly members: readonly MinutesRollCallMember[];
+  readonly replacements: readonly { readonly outgoing: string; readonly incoming: string }[];
+} {
+  const { cleaned } = stripInlinePii(minutesText);
+  const working = [...members];
+  const replacements: { readonly outgoing: string; readonly incoming: string }[] = [];
+
+  for (let pIdx = 0; pIdx < REPLACEMENT_PATTERNS.length; pIdx += 1) {
+    const baseRe = REPLACEMENT_PATTERNS[pIdx];
+    if (baseRe === undefined) continue;
+    const re = new RegExp(baseRe.source, baseRe.flags);
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(cleaned)) !== null) {
+      const rawIncoming = pIdx === 2 ? match[2] : match[1];
+      const rawOutgoing = pIdx === 2 ? match[1] : match[2];
+      if (!rawIncoming || !rawOutgoing) continue;
+
+      const incoming = parseOfficerHolder(rawIncoming);
+      const outgoing = parseOfficerHolder(rawOutgoing);
+      if (incoming === null || outgoing === null) continue;
+      if (incoming.full.toLowerCase() === outgoing.full.toLowerCase()) continue;
+
+      const outIdx = working.findIndex(
+        (m) => m.holder.full.toLowerCase() === outgoing.full.toLowerCase(),
+      );
+      if (outIdx < 0) continue;
+
+      const alreadySeated = working.some(
+        (m) => m.holder.full.toLowerCase() === incoming.full.toLowerCase(),
+      );
+      if (alreadySeated) {
+        working.splice(outIdx, 1);
+      } else {
+        working[outIdx] = {
+          holder: incoming,
+          role: null,
+          attendance: 'present',
+          quote: words(`Elected at annual meeting replacing ${outgoing.full}: ${incoming.full}`),
+        };
+      }
+      replacements.push({ outgoing: outgoing.full, incoming: incoming.full });
+    }
+  }
+
+  return { members: working, replacements };
 }

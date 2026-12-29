@@ -7,7 +7,7 @@
 // write-in candidate for an election the board of supervisors may cancel (16-410: every title 48
 // election) files by the 106th day (16-312(B)(2), as amended by chapter 230 of 2021). The last day
 // moves to the next business day when it is a holiday (1-303); the first day does not move.
-import { daysBefore, novemberElectionDay, roll } from '../../dates.ts';
+import { addDays, daysBefore, novemberElectionDay, roll } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -251,6 +251,22 @@ function runPlan(
   return track === null || track === 'nonpartisan' ? PLAN : null;
 }
 
+const DISTRICT_CANVASS: Citation = {
+  citation: 'A.R.S. § 16-642(A)(3)',
+  sourceUrl: `${ARS}16/00642.htm`,
+  quote:
+    'The governing body of a city, town or special district shall meet and canvass the election not less than six days and not more than twenty days following the election (by law, not later than day 20).',
+  validFrom: '2016-01-01',
+  validTo: null,
+};
+
+function districtCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general' && contest.kind !== 'primary') {
+    return null;
+  }
+  return computed(addDays(contest.date, 20), DISTRICT_CANVASS);
+}
+
 export const azSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
   schedules: [AZ_DISTRICT_FIRE, AZ_DISTRICT_HOSPITAL, AZ_DISTRICT_GENERAL],
@@ -263,7 +279,6 @@ export const azSpecialDistrictsPart: StateRulesPart = {
     }
     return nonpartisanTracks(contestRef, holidays);
   },
-  // The canvass of 16-642 sets a latest day, not the day it is certified: none is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => districtCertificationDate(contest),
   runPlan,
 };

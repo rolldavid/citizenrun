@@ -8116,8 +8116,6 @@ special_districts:
         - census:136284
         - census:136289
         - census:136290
-        - census:136324
-        - census:136325
         - census:136340
         - census:140705
         - census:140736
@@ -8162,92 +8160,35 @@ special_districts:
         - census:237175
         - census:240188
     offices: []
+  # Held without seats pending Wahkiakum County auditor confirmation: under RCW 85.38.010(3),
+  # 85.38.100, and 85.38.105, special district voters must own land in the district (two votes per
+  # landowner) and elections are held in February of even-numbered years. The state race list names
+  # a Diking District 1 and Grays River Flood Control District in Wahkiakum County; whether they
+  # correspond to census:136324 and census:136325 is unconfirmed. Lexington Flood Control Zone
+  # District is governed separately under RCW 86.15.050 and is not excluded here.
   - key: diking-flood-elected-district
     enabling_statute:
-      value: Title 85 / Chapter 86.15 RCW (diking and flood control districts elected on the general ballot)
-      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-      quote: Each special district shall be governed by a three-member governing body.
-      citation: RCW 85.38.070
+      value: RCW 85.38.010, 85.38.100, 85.38.105 (diking and drainage districts; landowner-elected in February of even-numbered years; census:136324 and census:136325 held without seats pending county auditor confirmation)
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive two votes at any election
+      citation: RCW 85.38.105
     elected:
-      value: true
-      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-      quote: Special district elections shall be held in odd-numbered years.
-      citation: RCW 85.38.070
+      value: false
+      source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=85.38&full=true
+      quote: The owner of land located in a special district who is a qualified voter of the special district shall receive two votes at any election
+      citation: RCW 85.38.105
     classifier:
       function_names:
         - 51 - DRAINAGE
         - 63 - FLOOD CONTROL
       name_patterns:
-        - ^lexington flood control zone district$
+        - ^wahkiakum county (?:consolidated )?diking district (?:no\.?\s*)?[15]$
         - ^grays river flood control district$
         - ^grays river habitat enhancement district$
-    offices:
-      - key: diking-flood-commissioner
-        office_type: special-district-other
-        applies_to: null
-        title: '{jurisdiction} Commissioner'
-        seats:
-          arrangement: at_large
-          count:
-            value: 3
-            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-            quote: Each special district shall be governed by a three-member governing body.
-            citation: RCW 85.38.070
-          district_count: null
-          label_pattern: null
-        body_size:
-          value: 3
-          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-          quote: Each special district shall be governed by a three-member governing body.
-          citation: RCW 85.38.070
-        stagger: []
-        term_years:
-          value: 6
-          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-          quote: Governing body members shall serve staggered six-year terms of office.
-          citation: RCW 85.38.070
-        term_limit_terms: null
-        term_start:
-          value:
-            month: 1
-            day: 1
-            nth_weekday: null
-            year_offset: 1
-          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
-          quote: the term commences immediately after December 31st following the election
-          citation: RCW 29A.60.280(2)
-        schedule: wa_local_odd_year
-        track_set: wa_filing_week
-        partisan:
-          value: false
-          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
-          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
-          citation: RCW 29A.52.231
-        powers: []
-        pay:
-          local: true
-        pay_range: null
-        benefits: null
-        eligibility:
-          - kind: registered_voter
-            value: elector of the county, district, municipality or other subdivision of the office
-            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
-            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
-            citation: RCW 42.04.020
-          - kind: other
-            value: citizen of the United States and of Washington
-            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
-            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
-            citation: RCW 42.04.020
-        job_restrictions: []
-        district: null
-        wikidata_position: null
-        roster_url: null
-        elected_in_part:
-          value: true
-          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
-          quote: Governing body members shall serve staggered six-year terms of office.
-          citation: RCW 85.38.070
+      extra_unit_keys:
+        - census:136324
+        - census:136325
+    offices: []
   - key: irrigation-diking-or-drainage-district
     enabling_statute:
       value: RCW 85.38.105; 87.03 (irrigation, diking or drainage district)

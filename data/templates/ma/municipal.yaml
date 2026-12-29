@@ -453,6 +453,58 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: springfield-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Springfield city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section48
+            quote: There shall be a mayor, elected by and from the qualified voters of the city, who shall be the chief executive officer of the city.
+            citation: M.G.L. c. 43, § 48
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.springfield-ma.gov/cos/mayor0/
+          quote: Now in his historic sixth term, the fourth four-year mayoral term in the City’s history
+          citation: City of Springfield, Office of the Mayor
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: any county, city, town, district, or other political subdivision acting through its chief executive officer
+            citation: 'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: M.G.L. c. 43, § 48)'
+          - power: school-governance
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: The school committee shall consist of the mayor, who shall be the chairman
+            citation: St. 2007, c. 125, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: springfield-council-at-large
         office_type: city-council
         applies_to:
@@ -941,9 +993,17 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # Natick Home Rule Charter § 6-5 (amended by Amendment 48 on March 28, 2023; April 2023
+      # charter) provides that the Town Administrator appoints the Town Clerk for a three-year term.
+      # Section 3-1 still lists the clerk among elected posts, but newer § 6-5 and Amendment 48 govern.
       - key: town-clerk
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:166526
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large

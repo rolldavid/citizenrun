@@ -192,9 +192,9 @@ describe('Nevada courts family', () => {
 
   it('ids carry the family prefix, and every schedule and track set of the fragment is the part own', () => {
     const entries = courtEntries();
-    // Seven justices, three appeals judges, 83 district entries, the justice of the peace and the
-    // municipal judge.
-    expect(entries).toHaveLength(95);
+    // Seven justices, three appeals judges, 83 district entries, the justice of the peace, the
+    // five charter municipal judge entries, and the fallback municipal judge.
+    expect(entries).toHaveLength(100);
     const named = new Set(entries.flatMap((e) => [e.schedule, e.track_set]));
     expect([...named].sort()).toEqual(
       [...new Set([...nvCourtsPart.schedules, ...nvCourtsPart.trackSets])].sort(),
@@ -309,7 +309,11 @@ describe('Nevada courts family', () => {
     const municipal = offices('city').find((o) => o.key === 'municipal-judge');
     expect(municipal).toMatchObject({
       office_type: 'trial-judge',
-      applies_to: null,
+      applies_to: {
+        name_pattern: '^(?!(Carlin|Henderson|Las Vegas|North Las Vegas|Reno|Sparks) city$).*$',
+        population_min: null,
+        population_max: null,
+      },
       title: '{jurisdiction} Municipal Judge',
       seats: { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       term_years: null,
@@ -317,6 +321,17 @@ describe('Nevada courts family', () => {
       track_set: 'nv_court_municipal_filing',
       placeholder: true,
     });
+    expect(
+      offices('city')
+        .filter((o) => o.key.endsWith('-municipal-judge'))
+        .map((o) => [o.key, o.seats.count?.value ?? null, o.term_years?.value ?? null]),
+    ).toEqual([
+      ['henderson-municipal-judge', 3, 6],
+      ['las-vegas-municipal-judge', 6, 6],
+      ['north-las-vegas-municipal-judge', null, 6],
+      ['reno-municipal-judge', null, 6],
+      ['sparks-municipal-judge', 2, 6],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -552,7 +567,7 @@ describe('Nevada statute pass, court', () => {
     // Every court entry of the family has a quoted list, so no court office keeps a bare default;
     // NRS 5.050 gives a municipal court no eviction case, so its list leaves housing-court out.
     const courts = courtEntries();
-    expect(courts).toHaveLength(95);
+    expect(courts).toHaveLength(100);
     expect(courts.every((e) => e.powers.length > 0)).toBe(true);
     const statewideCourts = officesOf(merged, STATE_KEY).filter((o) =>
       COURT_TYPES.has(o.office_type_id),

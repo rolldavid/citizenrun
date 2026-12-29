@@ -371,14 +371,40 @@ describe('MI municipal part', () => {
     expect(unknown?.alternatives).toEqual([]);
   });
 
-  it('an independent township candidate files a qualifying petition', () => {
-    // MCL 168.590b(1), 168.590c(2): 2% of the last gubernatorial vote, 110 days before the general.
+  it('an independent township candidate files a qualifying petition by population', () => {
+    // MCL 168.544f and 168.590b(1): 15 to 30 signatures under 10,000 people (9-30 table with the
+    // 15-signature floor), 60 to 150 for 10,000-24,999, 300 to 600 for 50,000-74,999, null when
+    // population is unknown; due 110 days before the general (MCL 168.590c(2)).
     const [qualifying] = rules.filingTracks({ office: SUPERVISOR, contest: general('2024-11-05') });
-    expect([qualifying?.track, qualifying?.closesOn.value, qualifying?.signatures?.value]).toEqual([
+    expect([
+      qualifying?.track,
+      qualifying?.closesOn.value,
+      qualifying?.signatures?.value,
+      qualifying?.signatures?.citation.citation,
+    ]).toEqual([
       'independent',
       '2024-07-18',
-      { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
+      { kind: 'range', min: 15, max: 30 },
+      'MCL 168.544f; MCL 168.590b(1)',
     ]);
+    const [mid] = rules.filingTracks({
+      office: office({ population: 15_000 }),
+      contest: general('2024-11-05'),
+    });
+    expect([mid?.signatures?.value, mid?.signatures?.citation.citation]).toEqual([
+      { kind: 'range', min: 60, max: 150 },
+      'MCL 168.544f',
+    ]);
+    const [large] = rules.filingTracks({
+      office: office({ population: 60_000 }),
+      contest: general('2024-11-05'),
+    });
+    expect(large?.signatures?.value).toEqual({ kind: 'range', min: 300, max: 600 });
+    const [unknown] = rules.filingTracks({
+      office: office({ population: null }),
+      contest: general('2024-11-05'),
+    });
+    expect(unknown?.signatures).toBeNull();
   });
 
   it('villages are elected at every even year general, with no primary', () => {

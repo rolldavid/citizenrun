@@ -181,7 +181,12 @@ describe('AL special-district rules', () => {
     expect(
       rules.filingTracks({ office, contest: { date: '2026-09-08', kind: 'primary', party: null } }),
     ).toEqual([]);
-    expect(rules.certificationDate({ office, contest: general('2026-09-08') })).toBeNull();
+    const cert = rules.certificationDate({ office, contest: general('2026-09-08') });
+    expect(cert?.value).toBe('2026-10-01');
+    expect(cert?.citation.citation).toBe('Ala. Code § 45-58-140.09(a)');
+    expect(rules.certificationDate({ office, contest: general('2026-11-03') })?.value).toBe(
+      '2027-10-01',
+    );
   });
 
   it('one track of each kind', () => {

@@ -119433,7 +119433,7 @@ sizes:
     seats: 40
     basis: charter_or_official_record
     source: 634
-    derived_from: 'own page, sentence read by hand: The Vice Mayor serves as the president of the Council, which is comprised of 35 district members and five members serving at-large'
+    derived_from: 'own page, sentence read by hand: The Vice Mayor serves as the president of the Council, which is comprised of 35 district members and five members serving at-large (Tennessee Supreme Court upheld T.C.A. 7-1-113 20-member cap on 2026-11-02; keep 40 sitting members until term end and emit no 40-seat contest pending council restructuring)'
     grade: A
   - state: TN
     unit_key: census:175733

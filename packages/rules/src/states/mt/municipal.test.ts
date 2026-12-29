@@ -25,6 +25,7 @@ import {
   MT_MUNI_UNANCHORED,
   WINDOW_2025,
   WRITE_IN_2025,
+  mtMayorNextCycle,
   mtMunicipalPart,
 } from './municipal.ts';
 
@@ -271,6 +272,48 @@ describe('Montana municipal family', () => {
     const cert = rules.certificationDate({ office: COUNCIL, contest: general('2027-11-02') });
     expect(cert?.value).toBe('2027-11-16');
     expect(cert?.citation.citation).toContain('13-15-401');
+  });
+
+  it('derives the next odd-year mayor cycle from official results or candidate lists', () => {
+    const regular = mtMayorNextCycle({
+      electionDate: '2025-11-04',
+      contestTitle: 'City of Fixture Mayor',
+      sourceUrl: 'https://flatheadcounty.gov/elections/2025-municipal-results',
+    });
+    expect(regular).toMatchObject({ first: 2025, every: 4 });
+    expect(contestsOf(office({ ...MAYOR, derivedCycle: regular }), 2029)).toEqual([
+      ['2029-09-11', 'primary', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(contestsOf(office({ ...MAYOR, derivedCycle: regular }), 2027)).toEqual([]);
+
+    const candidateList = mtMayorNextCycle({
+      electionDate: '2025-11-04',
+      contestTitle: 'Mayor - Unexpired Term',
+      sourceUrl: 'https://yellowstonecountymt.gov/elections/2025-candidates',
+      sourceKind: 'candidate_list',
+    });
+    expect(candidateList).toMatchObject({
+      first: 2027,
+      every: 4,
+      citation: { citation: 'Official 2025 municipal candidate list; MCA 7-4-4302' },
+    });
+
+    // Rejects even-year dates, non-November dates, and private sites.
+    expect(
+      mtMayorNextCycle({
+        electionDate: '2026-11-03',
+        contestTitle: 'Mayor',
+        sourceUrl: 'https://flatheadcounty.gov/results',
+      }),
+    ).toBeNull();
+    expect(
+      mtMayorNextCycle({
+        electionDate: '2025-11-04',
+        contestTitle: 'Mayor',
+        sourceUrl: 'https://example.invalid/results',
+      }),
+    ).toBeNull();
   });
 
   it('run plans pass the shared check', () => {

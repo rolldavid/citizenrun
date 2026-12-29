@@ -52,6 +52,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: 'other'
+          replaces_common: true
           value: 'qualifications fixed by the party’s state executive committee'
           source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
           quote: 'The state committee of each political party may fix the political or other qualifications of its own members and may determine who is qualified to be a candidate or to vote in the primary.'
@@ -92,6 +93,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: 'other'
+          replaces_common: true
           value: 'qualifications fixed by the party’s state executive committee'
           source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
           quote: 'The state committee of each political party may fix the political or other qualifications of its own members and may determine who is qualified to be a candidate or to vote in the primary.'
