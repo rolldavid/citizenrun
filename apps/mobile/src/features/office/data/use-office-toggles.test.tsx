@@ -44,6 +44,13 @@ afterEach(() => {
 });
 
 describe('useOfficeToggles', () => {
+  it('is the same at every drawing, so what is drawn with it stays as it is', () => {
+    const { result, rerender } = renderHookWithClient(() => useOfficeToggles());
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
+  });
+
   it('tells the shell of an unfollow, and its Undo follows again', async () => {
     const chat = { state: 'joined', roomId: null };
     stub.use([

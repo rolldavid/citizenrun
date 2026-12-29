@@ -94,7 +94,7 @@ tags:
       id: 'messages.composer'
     timeout: 20000
 - assertVisible:
-    id: 'messages.send'
+    id: 'messages.emoji'
 - takeScreenshot: text-scale-thread
 # Settings, down to the last action.
 - openLink: ${APP_SCHEME}://settings

@@ -31,7 +31,7 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
-import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
+import * as chatRowFixtures from '@/ui/components/chat-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
@@ -478,9 +478,9 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(notificationRowFixtures.STATES),
   },
   {
-    id: 'C-ConversationRow',
-    slug: 'conversation-row',
-    states: Object.keys(conversationRowFixtures.STATES),
+    id: 'C-ChatRow',
+    slug: 'chat-row',
+    states: Object.keys(chatRowFixtures.STATES),
   },
   {
     id: 'C-MessageBubble',
@@ -924,7 +924,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
-      'C-ConversationRow',
+      'C-ChatRow',
       'C-MessageBubble',
       'C-SharedItemCard',
       'C-ReportSheet',

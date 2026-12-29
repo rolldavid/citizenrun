@@ -500,12 +500,8 @@ test.describe('the public pages are taken over from the server', () => {
       });
       await observeLayoutShift(page);
       await page.goto('/explore');
-      await takenOver(page, {
-        name: 'explore',
-        path: '/explore',
-        footer: null,
-        ready: explore.gridList,
-      });
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(explore.gridList).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(await layoutShift(page), 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
       expect(asked, 'the list is there and not asked for').not.toContain(

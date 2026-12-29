@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DiscussionDoor, DiscussionState } from '@citizenrun/shared';
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { endSession } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -67,6 +70,24 @@ describe('openDiscussion', () => {
       vi.unstubAllGlobals();
     });
 
+    it('a chat that was joined is read into Campaigns, the inbox and the count', async () => {
+      stub.use([
+        { method: 'POST', path: JOIN, reply: json(200, door('joined')) },
+        { method: 'GET', path: DOOR, reply: json(200, door('left', 4)) },
+      ]);
+      const client = queryClient.get();
+      const keys = [
+        [...CAMPAIGNS_KEY, 'as read'],
+        [...liveKeys.chats(), 'as read'],
+        liveKeys.chatsUnread(),
+      ];
+      for (const queryKey of keys) client.setQueryData(queryKey, {});
+      await openDiscussion(OFFICE);
+      for (const queryKey of keys) {
+        expect(client.getQueryState(queryKey)?.isInvalidated, String(queryKey[0])).toBe(true);
+      }
+    });
+
     it('joins with one request and opens the room', async () => {
       stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('joined')) }]);
       await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'joined', roomId: ROOM });
@@ -76,15 +97,23 @@ describe('openDiscussion', () => {
     });
 
     it.each([
-      ['left', { status: 'left_before' }],
+      ['left', { status: 'left_before', roomId: ROOM }],
       ['full', { status: 'full' }],
-      ['paused', { status: 'paused' }],
       ['closed', { status: 'unavailable' }],
       ['unavailable', { status: 'unavailable' }],
       ['chat_limit', { status: 'failed', code: 'chat_limit' }],
     ] as const)('%s opens nothing', async (state, outcome) => {
       stub.use([{ method: 'POST', path: JOIN, reply: json(200, door(state)) }]);
       await expect(openDiscussion(OFFICE)).resolves.toEqual(outcome);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('opens the page of the subject itself while nobody is let in', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('paused')) }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'paused' });
+      expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/office-${OFFICE.id}` }]);
+      routerCalls.length = 0;
+      await openDiscussion(OFFICE, { isWanted: () => false });
       expect(routerCalls).toEqual([]);
     });
 
@@ -130,6 +159,42 @@ describe('openDiscussion', () => {
         roomId: ROOM,
       });
       expect(sent()).toEqual([`GET ${DOOR}`, `POST ${REJOIN}`, `GET ${DOOR}`]);
+    });
+
+    it('waits for its turn where many come at once, and says nothing of it', async () => {
+      vi.useFakeTimers();
+      try {
+        let turns = 0;
+        stub.use([
+          {
+            method: 'POST',
+            path: JOIN,
+            reply: () => {
+              turns += 1;
+              return turns === 1
+                ? apiError(503, 'unavailable', { retryAfterSeconds: 2 })
+                : json(200, door('joined'));
+            },
+          },
+        ]);
+        const came = openDiscussion(OFFICE);
+        await vi.advanceTimersByTimeAsync(1_900);
+        expect(turns).toBe(1);
+        await vi.advanceTimersByTimeAsync(200);
+        await expect(came).resolves.toEqual({ status: 'joined', roomId: ROOM });
+        expect(routerCalls).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('opens nothing for somebody who does not wait for it any more', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('joined')) }]);
+      await expect(openDiscussion(OFFICE, { isWanted: () => false })).resolves.toEqual({
+        status: 'joined',
+        roomId: ROOM,
+      });
+      expect(routerCalls).toEqual([]);
     });
 
     it('opens nothing in the session after the one it was pressed in', async () => {

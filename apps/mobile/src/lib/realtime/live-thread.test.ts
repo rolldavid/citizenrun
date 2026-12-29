@@ -20,7 +20,12 @@ describe('showWhileForeground', () => {
   it('the filter hides a push for the open conversation', () => {
     liveThread.set('c1');
     expect(showWhileForeground({ url: '/messages/c1', nid: null, t: 'message' })).toBe(false);
-    expect(showWhileForeground({ url: '/chats/dm/c1', nid: null, t: 'message' })).toBe(false);
+    for (const kind of ['dm', 'group', 'discussion']) {
+      expect(showWhileForeground({ url: `/chats/${kind}/c1`, nid: null, t: 'message' })).toBe(
+        false,
+      );
+      expect(showWhileForeground({ url: `/chats/${kind}/c2`, nid: null, t: 'message' })).toBe(true);
+    }
   });
 
   it('hides a push of the open group or discussion', () => {

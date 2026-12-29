@@ -92,6 +92,7 @@ const SET = [
   'tag',
   'camera',
   'image',
+  'smile',
   'text',
   'move',
   'alignLeft',
@@ -193,8 +194,8 @@ describe('Icon', () => {
     expect(GROUND).toEqual({ inverse: 'inverseBg' });
   });
 
-  it("the set is exactly C-Icon's 80 names", () => {
-    expect(SET).toHaveLength(80);
+  it("the set is exactly C-Icon's 81 names", () => {
+    expect(SET).toHaveLength(81);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });

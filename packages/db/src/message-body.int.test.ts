@@ -28,6 +28,7 @@ import {
   selectThreadPage,
   trimHeldConversations,
 } from './message-body.ts';
+import type { ExportMessage } from './message-body.ts';
 import { insertAttachment } from './room-body.ts';
 import { users } from './schema/accounts.ts';
 import { reports } from './schema/moderation.ts';
@@ -909,10 +910,8 @@ describe('L-message-body: report context', () => {
 
 // The pages of an export's messages, as the conversations they are of.
 async function exportedConversations(userId: string) {
-  type Exported = Parameters<Parameters<typeof selectExportMessages>[2]>[0][number];
-  const out: (Pick<Exported, 'conversationId' | 'otherHandle'> & {
-    messages: Omit<Exported, 'conversationId' | 'otherHandle'>[];
-  })[] = [];
+  type Message = Omit<ExportMessage, 'conversationId' | 'otherHandle'>;
+  const out: { conversationId: string; otherHandle: string | null; messages: Message[] }[] = [];
   await selectExportMessages(db(), userId, (page) => {
     for (const { conversationId, otherHandle, ...message } of page) {
       const last = out.at(-1);

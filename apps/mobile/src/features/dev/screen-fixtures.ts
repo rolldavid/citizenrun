@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import type { ComponentType, ReactElement } from 'react';
+import type { ComponentProps, ComponentType, ReactElement } from 'react';
 
 import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
@@ -24,11 +24,17 @@ import {
   personSectionFixtures,
 } from '@/features/funding/fixtures';
 import {
+  GroupPreview,
   InboxScreenView,
   MessagesSplitPreview,
+  NewChatPreview,
   RequestsScreenView,
+  RoomScreenPreview,
   ThreadScreenPreview,
+  groupFixtures,
   inboxFixtures,
+  newChatFixtures,
+  roomFixtures,
   threadFixtures,
 } from '@/features/messages/fixtures';
 import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
@@ -300,13 +306,21 @@ function inboxBeside(thread: ThreadFixture): InboxFixture {
     return list;
   }
   const { conversation, other } = thread.data;
-  const row = list.data.conversations.items.find(
-    (entry) => entry.conversation.other.id === other.user.id,
-  );
+  const row = list.data.chats.list.items.find(({ thread: { title } }) => title === other.user.name);
   return {
     ...list,
-    data: { ...list.data, selectedId: row?.conversation.id ?? conversation?.id ?? null },
+    data: { ...list.data, selectedId: row?.thread.id ?? conversation?.id ?? null },
   };
+}
+
+type RoomViewModel = ComponentProps<typeof RoomScreenPreview>['vm'];
+
+/** The list beside a room, with the room's row marked. */
+function roomsInbox(): InboxFixture {
+  const list = inboxFixtures.inboxReady;
+  if (list.status !== 'ready') return list;
+  const row = list.data.chats.list.items.find(({ thread: { kind } }) => kind === 'discussion');
+  return { ...list, data: { ...list.data, selectedId: row?.thread.id ?? null } };
 }
 
 /**
@@ -613,6 +627,30 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     ThreadScreenPreview,
     threadFixtures,
     (vm) => ({ vm, list: inboxBeside(vm) }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // Every state of a group and a discussion, beside the list where there is room.
+  'messages-room': definePairedScreen<RoomViewModel, ComponentProps<typeof RoomScreenPreview>>(
+    RoomScreenPreview,
+    roomFixtures,
+    (vm) => ({ vm, list: roomsInbox() }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // Every step of New chat, over the list.
+  'messages-new': definePairedScreen(
+    NewChatPreview,
+    newChatFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // Every step of the sheet of a group, over its chat.
+  'messages-group': definePairedScreen(
+    GroupPreview,
+    groupFixtures,
+    (vm) => ({ vm, room: roomFixtures.roomGroup, list: roomsInbox() }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),

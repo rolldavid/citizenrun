@@ -15,7 +15,13 @@ import {
   personFundingFixtures,
   personSectionFixtures,
 } from '@/features/funding/fixtures';
-import { inboxFixtures, threadFixtures } from '@/features/messages/fixtures';
+import {
+  groupFixtures,
+  inboxFixtures,
+  newChatFixtures,
+  roomFixtures,
+  threadFixtures,
+} from '@/features/messages/fixtures';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
 import { nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
@@ -374,6 +380,9 @@ describe('the registry', () => {
         .filter((name) => name.startsWith('requests'))
         .sort(),
       'messages-id': Object.keys(threadFixtures).sort(),
+      'messages-room': Object.keys(roomFixtures).sort(),
+      'messages-new': Object.keys(newChatFixtures).sort(),
+      'messages-group': Object.keys(groupFixtures).sort(),
       'messages-split': ['inboxExpanded'],
       landing: Object.keys(landingFixtures).sort(),
       nudges: Object.keys(nudgesFixtures).sort(),

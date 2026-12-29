@@ -1,7 +1,7 @@
 import type { UploadTicket } from '@citizenrun/shared';
 
 import { UPLOAD_STALL_MS } from './constants';
-import type { PreparedFile, SendOutcome, SendProgress } from './types';
+import type { SendOutcome, SendProgress, SendableFile } from './types';
 
 // Sends one prepared file straight to the bucket under its ticket (PM-upload, D-248). One
 // XMLHttpRequest on every platform, so upload progress is available everywhere. The ticket's URL,
@@ -32,7 +32,7 @@ function outcomeOf(status: number, expiresAt: number, key: string): SendOutcome 
  * platform gives one a time limit of its own.
  */
 export function sendWithXhr(
-  file: PreparedFile,
+  file: SendableFile,
   ticket: UploadTicket,
   filePart: unknown,
   opts: { onProgress: (p: SendProgress) => void; signal: AbortSignal },

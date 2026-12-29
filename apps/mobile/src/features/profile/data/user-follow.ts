@@ -1,5 +1,6 @@
 import type { UserSummary } from '@citizenrun/shared';
 import { followUser, unfollowUser } from '@citizenrun/shared/api';
+import { useCallback } from 'react';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
@@ -22,7 +23,7 @@ const USERS = { predicate: isCacheUnder(USER_CACHE_PREFIXES) };
 export function useUserFollowToggle(): { toggle: (user: UserSummary) => void; pending: boolean } {
   const online = useIsOnline();
   // E-USR-05 / E-USR-06
-  const follow = useOptimisticToggle<FollowVars>({
+  const { toggle: change, pending } = useOptimisticToggle<FollowVars>({
     mutationFn: ({ userId, following }) => (following ? followUser(userId) : unfollowUser(userId)),
     action: ({ following }) => (following ? 'follow' : 'unfollow'),
     places: ({ userId, following }) => [
@@ -39,20 +40,22 @@ export function useUserFollowToggle(): { toggle: (user: UserSummary) => void; pe
         response,
         isStillHere: vars.isStillHere,
         onUndo: () => {
-          follow.toggle({ ...vars, following: true, isStillHere: holdSession() });
+          change({ ...vars, following: true, isStillHere: holdSession() });
         },
       });
     },
   });
-  return {
-    toggle: (user) => {
+  // The same at every drawing: rows are built with it.
+  const toggle = useCallback(
+    (user: UserSummary) => {
       if (!online) return;
-      follow.toggle({
+      change({
         userId: user.id,
         following: !user.viewer.following,
         isStillHere: holdSession(),
       });
     },
-    pending: follow.pending,
-  };
+    [online, change],
+  );
+  return { toggle, pending };
 }

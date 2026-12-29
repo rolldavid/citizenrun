@@ -10,10 +10,10 @@ import { IconButton } from '@/ui/components/icon-button';
 import { Text } from '@/ui/components/text';
 import { useFade } from '@/ui/motion';
 import { size, space, z } from '@/ui/tokens';
+import { useKeepsFocus } from '@/ui/use-keeps-focus';
 
 import { presentPost } from '../present-create';
 import type { StudioLayout } from './studio-layout';
-import { useKeepsFocus } from './use-keeps-focus';
 
 const HEADER: ViewStyle = {
   flexDirection: 'row',

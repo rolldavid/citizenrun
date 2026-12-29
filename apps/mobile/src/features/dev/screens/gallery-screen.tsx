@@ -32,7 +32,7 @@ import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
 import { CommentRow } from '@/ui/components/comment-row';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
-import { ConversationRow } from '@/ui/components/conversation-row';
+import { ChatRow } from '@/ui/components/chat-row';
 import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
@@ -282,7 +282,7 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
-import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
+import * as chatRowFixtures from '@/ui/components/chat-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
@@ -2860,13 +2860,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     NotificationRow,
     notificationRowFixtures,
   ),
-  section(
-    'C-ConversationRow',
-    'conversation-row',
-    'wide',
-    ConversationRow,
-    conversationRowFixtures,
-  ),
+  section('C-ChatRow', 'chat-row', 'wide', ChatRow, chatRowFixtures),
   messageBubbleSection(),
   fixtureSection<SharedItemCardProps>(
     'C-SharedItemCard',

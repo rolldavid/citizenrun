@@ -18,6 +18,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 import { useAnnouncer } from '@/ui/use-announcer';
+import { useKeepsFocus } from '@/ui/use-keeps-focus';
 
 import { CreateNotice, PausedBanner } from '../create-notice';
 import type { CaptureMode } from '../create-notice';
@@ -43,7 +44,6 @@ import { Travel } from './travel';
 import { useBoxSteps } from './use-box-steps';
 import { useCrossfade } from './use-crossfade';
 import { useFocusKept } from './use-focus-kept';
-import { useKeepsFocus } from './use-keeps-focus';
 import type { StageShown } from './use-stage-gestures';
 import { useStudioToasts } from './use-studio-toasts';
 

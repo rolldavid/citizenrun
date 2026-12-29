@@ -29,12 +29,34 @@ vi.mock('./web-media', () => ({
   readVideoMetadata: vi.fn(),
   measureImage: vi.fn(),
 }));
+/** The system's file picker, and what was deleted. */
+const disk = vi.hoisted(() => ({
+  os: 'ios',
+  asked: [] as unknown[],
+  answer: (): Promise<unknown> => Promise.resolve({ canceled: true }),
+  deleted: [] as string[],
+}));
+vi.mock('react-native', () => ({
+  Platform: {
+    get OS() {
+      return disk.os;
+    },
+  },
+}));
 vi.mock('expo-file-system', () => {
   class File {
     readonly exists = true;
     readonly size = 1;
+    readonly uri: string;
+    constructor(uri: string) {
+      this.uri = uri;
+    }
     delete(): void {
-      // nothing on disk in these cases
+      disk.deleted.push(this.uri);
+    }
+    static pickFileAsync(options: unknown): Promise<unknown> {
+      disk.asked.push(options);
+      return disk.answer();
     }
   }
   return { File };
@@ -65,6 +87,9 @@ async function load(file: 'native' | 'web'): Promise<UploadModule> {
 }
 
 beforeEach(() => {
+  disk.os = 'ios';
+  disk.asked = [];
+  disk.deleted = [];
   pick.mockReset();
   permission.mockReset();
   videoMetadata.mockReset();
@@ -174,7 +199,9 @@ describe('both files', () => {
       'dropSupported',
       'getCameraPermission',
       'pickAvatarPhoto',
+      'pickFile',
       'pickPostMedia',
+      'pickVideo',
       'preparePhoto',
       'prepareVideo',
       'release',
@@ -573,5 +600,105 @@ describe('pickPostMedia', () => {
         items: [{ width: 0, height: 0, durationMs: null }],
       });
     });
+  });
+});
+
+describe.each(['native', 'web'] as const)('pickVideo (%s)', (file) => {
+  it('takes one video from the library', async () => {
+    pick.mockResolvedValue({
+      canceled: false,
+      // A browser tells seconds, a phone milliseconds.
+      assets: [
+        { ...ASSET, uri: 'blob:fixture/clip', type: 'video', duration: file === 'web' ? 4 : 4_000 },
+      ],
+    });
+    await expect((await load(file)).pickVideo()).resolves.toMatchObject({
+      kind: 'picked',
+      items: [{ kind: 'video', previewUri: 'blob:fixture/clip', durationMs: 4_000 }],
+    });
+    expect(pick.mock.calls).toEqual([
+      [{ mediaTypes: ['videos'], allowsMultipleSelection: false, quality: 1, exif: false }],
+    ]);
+    pick.mockResolvedValue({ canceled: true, assets: null });
+    await expect((await load(file)).pickVideo()).resolves.toEqual({ kind: 'cancelled' });
+  });
+});
+
+describe('pickFile', () => {
+  const TYPES = ['application/pdf', 'text/csv'];
+
+  it.each([
+    ['ios', ['file:///copy/agenda.pdf']],
+    // Android hands over the document itself, which is not the app's to delete.
+    ['android', []],
+  ])('on phones the system picker names the file (%s)', async (os, deleted) => {
+    disk.os = os;
+    disk.answer = () =>
+      Promise.resolve({
+        canceled: false,
+        result: { uri: 'file:///copy/agenda.pdf', name: 'Agenda.pdf', type: '', size: 184_000 },
+      });
+    const upload = await load('native');
+    const outcome = await upload.pickFile(TYPES);
+    expect(disk.asked).toEqual([{ mimeTypes: TYPES }]);
+    expect(outcome).toEqual({
+      kind: 'picked',
+      item: {
+        kind: 'file',
+        previewUri: 'file:///copy/agenda.pdf',
+        name: 'Agenda.pdf',
+        mimeType: null,
+        fileSize: 184_000,
+      },
+    });
+    upload.release([{ previewUri: 'file:///copy/agenda.pdf' }]);
+    expect(disk.deleted).toEqual(deleted);
+  });
+
+  it('on phones a closed picker is no failure, and a broken one is', async () => {
+    disk.answer = () => Promise.resolve({ canceled: true });
+    const upload = await load('native');
+    await expect(upload.pickFile(TYPES)).resolves.toEqual({ kind: 'cancelled' });
+    disk.answer = () => Promise.reject(new Error('fixture picker failure'));
+    await expect(upload.pickFile(TYPES)).resolves.toEqual({
+      kind: 'failed',
+      code: 'upload.picker_failed',
+    });
+  });
+
+  it("the web opens the browser's dialog inside the press", async () => {
+    const heard = new Map<string, () => void>();
+    const input = {
+      type: '',
+      accept: '',
+      files: [] as File[],
+      clicks: 0,
+      addEventListener: (type: string, listener: () => void) => heard.set(type, listener),
+      click: () => {
+        input.clicks += 1;
+      },
+    };
+    vi.stubGlobal('document', { createElement: () => input });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fixture/agenda');
+    const upload = await load('web');
+    const chosen = upload.pickFile(TYPES);
+    expect(input).toMatchObject({ clicks: 1, type: 'file', accept: 'application/pdf,text/csv' });
+    input.files = [new File(['fixture'], 'Agenda.pdf', { type: 'application/pdf' })];
+    heard.get('change')?.();
+    await expect(chosen).resolves.toEqual({
+      kind: 'picked',
+      item: {
+        kind: 'file',
+        previewUri: 'blob:fixture/agenda',
+        name: 'Agenda.pdf',
+        mimeType: 'application/pdf',
+        fileSize: 7,
+      },
+    });
+    const closed = upload.pickFile(TYPES);
+    heard.get('cancel')?.();
+    await expect(closed).resolves.toEqual({ kind: 'cancelled' });
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 });

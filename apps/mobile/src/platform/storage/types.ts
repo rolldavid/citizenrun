@@ -63,6 +63,7 @@ export type StorageEntries = {
   'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
+  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'session.epoch': SessionEpoch; // web; what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {

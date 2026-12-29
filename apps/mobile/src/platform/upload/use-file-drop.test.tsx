@@ -86,6 +86,96 @@ afterEach(() => {
 });
 
 describe('useWindowFileDrop', () => {
+  it('a document goes to the page that takes documents, by its name, and a photo as before', async () => {
+    const onDrop = vi.fn<(outcome: PickOutcome) => void>();
+    const onFile = vi.fn();
+    const remember = vi.fn();
+    const withFiles: { onFile?: typeof onFile } = { onFile };
+    const { rerender } = renderHook(
+      (opts: typeof withFiles) => useWindowFileDrop({ enabled: true, onDrop, ...opts }, remember),
+      { initialProps: withFiles },
+    );
+    const agenda = new File(['fixture'], 'Agenda.pdf', { type: 'application/pdf' });
+    fire(dragEvent('drop', { types: ['Files'], files: [agenda] }));
+    expect(onFile).toHaveBeenCalledWith({
+      kind: 'file',
+      previewUri: made[0],
+      name: 'Agenda.pdf',
+      mimeType: 'application/pdf',
+      fileSize: 7,
+    });
+    expect(remember).toHaveBeenCalledWith(made[0], agenda);
+    fire(dragEvent('drop', { types: ['Files'], files: [image('a.jpg')] }));
+    await waitFor(() => {
+      expect(onDrop).toHaveBeenCalledTimes(1);
+    });
+    expect(onDrop.mock.calls[0]?.[0].kind).toBe('picked');
+    expect(onFile).toHaveBeenCalledTimes(1);
+    // Where no page takes documents, one is what it was: nothing that can be used.
+    rerender({});
+    fire(dragEvent('drop', { types: ['Files'], files: [agenda] }));
+    await waitFor(() => {
+      expect(onDrop).toHaveBeenCalledTimes(2);
+    });
+    expect(onDrop.mock.calls[1]?.[0].kind).not.toBe('picked');
+  });
+
+  describe('pasting', () => {
+    function pasteEvent(files: File[], text = ''): Event {
+      const event = new Event('paste', { cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: { files, getData: () => text } });
+      return event;
+    }
+
+    it('a pasted photo comes as a dropped one does, where that is asked for', async () => {
+      const onDrop = vi.fn<(outcome: PickOutcome) => void>();
+      const { rerender } = renderHook(
+        (opts: { pastes: boolean }) =>
+          useWindowFileDrop({ enabled: true, onDrop, ...opts }, () => undefined),
+        { initialProps: { pastes: false } },
+      );
+      expect(fire(pasteEvent([image('a.png')])).defaultPrevented).toBe(false);
+      rerender({ pastes: true });
+      expect(fire(pasteEvent([image('b.png', 30, 40)])).defaultPrevented).toBe(true);
+      await waitFor(() => {
+        expect(onDrop).toHaveBeenCalledTimes(1);
+      });
+      expect(onDrop.mock.calls[0]?.[0]).toMatchObject({
+        kind: 'picked',
+        items: [{ kind: 'photo', width: 30, height: 40 }],
+      });
+    });
+
+    it('words stay words, also when a picture of them comes along', () => {
+      const onDrop = vi.fn<(outcome: PickOutcome) => void>();
+      renderHook(() => useWindowFileDrop({ enabled: true, onDrop, pastes: true }, () => undefined));
+      expect(fire(pasteEvent([], 'Hello')).defaultPrevented).toBe(false);
+      expect(fire(pasteEvent([image('words.png')], 'Hello')).defaultPrevented).toBe(false);
+      expect(made).toEqual([]);
+    });
+  });
+
+  it('where nothing is taken, a dropped file does not carry the page away', () => {
+    const onDrop = vi.fn<(outcome: PickOutcome) => void>();
+    const { result, rerender, unmount } = renderHook(
+      (opts: { guards: boolean }) =>
+        useWindowFileDrop({ enabled: false, onDrop, pastes: true, ...opts }, () => undefined),
+      { initialProps: { guards: false } },
+    );
+    const files = [image('a.jpg')];
+    expect(fire(dragEvent('drop', { types: ['Files'], files })).defaultPrevented).toBe(false);
+    rerender({ guards: true });
+    expect(fire(dragEvent('dragover', { types: ['Files'] })).defaultPrevented).toBe(true);
+    expect(fire(dragEvent('drop', { types: ['Files'], files })).defaultPrevented).toBe(true);
+    expect(result.current.dragging).toBe(false);
+    // Words dragged from one place to another are the browser's own.
+    expect(fire(dragEvent('drop', { types: ['text/plain'] })).defaultPrevented).toBe(false);
+    expect(made).toEqual([]);
+    unmount();
+    expect(fire(dragEvent('drop', { types: ['Files'], files })).defaultPrevented).toBe(false);
+    expect(onDrop).not.toHaveBeenCalled();
+  });
+
   it('dragging follows files over the window', () => {
     const { result } = renderHook(() =>
       useWindowFileDrop({ enabled: true, onDrop: () => undefined }, () => undefined),

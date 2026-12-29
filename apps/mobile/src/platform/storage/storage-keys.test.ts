@@ -24,6 +24,7 @@ describe('storage keys', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
       'action.pending',
       'appBar.closedAt',
+      'chats.addedSeen',
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
@@ -48,6 +49,7 @@ describe('storage keys', () => {
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
       | 'appBar.closedAt'
+      | 'chats.addedSeen'
       | 'session.epoch'
       | 'session.ending'
     >();
@@ -106,6 +108,14 @@ describe('storage keys', () => {
     expect(APP_BAR_RETURN_DAYS).toBe(14);
   });
 
+  it('what was told of the filling of Chats goes with the person', () => {
+    const rule = STORAGE_KEY_RULES['chats.addedSeen'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: true });
+    expect(rule.isValid('2027-03-10T12:00:00.000Z')).toBe(true);
+    expect(rule.isValid('2027-03-10')).toBe(false);
+    expect(rule.isExpired()).toBe(false);
+  });
+
   it('a message draft needs a conversation id', () => {
     const held = { text: 'fixture draft', savedAt: NOW.toISOString() };
     const draft = { owner: CONVERSATION_ID, value: held };
@@ -156,6 +166,7 @@ describe('storage keys', () => {
       'explore.topicsUsed',
       'action.pending',
       'share.waiting',
+      'chats.addedSeen',
     ]);
     // It says that a heart was pressed, and never which.
     expect(STORAGE_KEY_RULES['explore.topicsUsed'].isValid(true)).toBe(true);

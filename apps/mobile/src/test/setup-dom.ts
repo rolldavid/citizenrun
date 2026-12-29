@@ -5,6 +5,7 @@ import './match-media';
 
 import {
   loadCalendarWords,
+  loadMessageCatalogs,
   loadOfficePageWords,
   loadRecordCatalogs,
   loadShareCatalogs,
@@ -64,14 +65,15 @@ vi.mock('expo-router', async () => {
   };
 });
 
-// The record, funding and method catalogs and the words of shared things, of the phone's calendar and
-// of the office page's parts load on demand in the app; here they are loaded before any test file
-// runs, so every i18next instance a test makes, the app's included, holds them.
+// The record, funding and method catalogs and the words of shared things, of the phone's calendar,
+// of the office page's parts and of an open chat load on demand in the app; here they are loaded
+// before any test file runs, so every i18next instance a test makes, the app's included, holds them.
 await Promise.all([
   loadRecordCatalogs(),
   loadShareCatalogs(),
   loadCalendarWords(),
   loadOfficePageWords(),
+  loadMessageCatalogs(),
 ]);
 
 resetSharing();

@@ -1,7 +1,6 @@
 import { layoutSlide, SlideBoxDrawing } from '@citizenrun/cards/slide';
-import { LIMITS } from '@citizenrun/shared';
+import { LIMITS, loadEmojis } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { loadEmojis } from '@citizenrun/shared/slide';
 import type {
   EmojiEntry,
   EmojiGroup,

@@ -337,6 +337,13 @@ export const STORAGE_KEY_RULES = {
         ? { ...value, note: cutText(value.note, LIMITS.repostNoteChars) }
         : value,
   },
+  'chats.addedSeen': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isIsoInstant,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
   'appBar.closedAt': {
     scope: 'persistent',
     userData: false,

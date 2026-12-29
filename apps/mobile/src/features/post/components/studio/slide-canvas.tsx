@@ -26,6 +26,7 @@ import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { gesture as timing, radius, rule, size, space } from '@/ui/tokens';
+import { pageElement } from '@/ui/page-element';
 
 import { FOCUS_REST } from '../use-stage-focus';
 import { cursorFor } from './box-geometry';
@@ -33,7 +34,6 @@ import type { BoxPlace } from './box-geometry';
 import { useLiveBox, useLivePhoto } from './live-box';
 import { byKeyboard } from './by-keyboard';
 import { KeyLine } from './key-line';
-import { pageElement } from './page-element';
 import { PhotoLayer, photoView, Thirds } from './photo-layer';
 import { Bin, DegreeChip, Guide, SelectionFrame, TurnGuide } from './selection-frame';
 import { SlideBoxStop, SlideBoxView } from './slide-box';

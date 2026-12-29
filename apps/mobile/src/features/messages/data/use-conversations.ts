@@ -33,7 +33,7 @@ async function limited<T>(client: QueryClient, read: Promise<T>): Promise<T> {
 }
 
 function conversationPageFn(client: QueryClient, box: ConversationBox) {
-  const rules: ListRules<ConversationView, ConversationPage> = {
+  const rules: ListRules<ConversationPage['items'][number], ConversationPage> = {
     read: (cursor, signal) =>
       limited(
         client,

@@ -8,6 +8,7 @@ import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { ImageRef } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
 import { Video, getVideoMetaData } from 'react-native-compressor';
 
 import { fromExpoPermission } from '@/platform/shared';
@@ -23,6 +24,7 @@ import { assetToPicked, classifyPicked } from './selection';
 import { sendWithXhr } from './send';
 import type {
   CropRect,
+  PickFileOutcome,
   PickOutcome,
   PickedPhoto,
   PickedVideo,
@@ -146,6 +148,60 @@ async function pickPostMedia(): Promise<PickOutcome> {
     return classifyPicked(result.assets.map(assetToPicked));
   } catch (error: unknown) {
     return pickFailure(error);
+  }
+}
+
+async function pickVideo(): Promise<PickOutcome> {
+  try {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['videos'],
+      allowsMultipleSelection: false,
+      quality: 1,
+      exif: false,
+    });
+    if (result.canceled) {
+      return { kind: 'cancelled' };
+    }
+    return result.assets.length === 0
+      ? PICKER_FAILED
+      : classifyPicked(result.assets.slice(0, 1).map(assetToPicked));
+  } catch (error: unknown) {
+    return pickFailure(error);
+  }
+}
+
+/** What the system's file picker answers (SDK 58). */
+type PickedDocument = {
+  readonly uri: string;
+  readonly name: string;
+  readonly type: string | null;
+  readonly size: number | null;
+};
+type FilePicker = {
+  pickFileAsync(options: {
+    mimeTypes: string[];
+  }): Promise<{ canceled: true } | { canceled: false; result: PickedDocument }>;
+};
+
+async function pickFile(contentTypes: readonly string[]): Promise<PickFileOutcome> {
+  try {
+    const picker: unknown = File; // the web type-check reads the library's web typing, which has no picker
+    const answer = await (picker as FilePicker).pickFileAsync({ mimeTypes: [...contentTypes] });
+    if (answer.canceled) {
+      return { kind: 'cancelled' };
+    }
+    const { uri, name, type, size } = answer.result;
+    // iOS hands over a copy, which is this module's to delete; Android the document itself.
+    if (Platform.OS === 'ios') {
+      written.add(uri);
+    }
+    const mimeType = type === null || type === '' ? null : type;
+    return {
+      kind: 'picked',
+      item: { kind: 'file', previewUri: uri, name, mimeType, fileSize: size },
+    };
+  } catch {
+    return { kind: 'failed', code: 'upload.picker_failed' };
   }
 }
 
@@ -361,14 +417,23 @@ async function prepareVideo(
   }
 }
 
+type PictureType = keyof typeof UPLOAD_EXTENSIONS;
+
+function isPictureType(type: string): type is PictureType {
+  return type in UPLOAD_EXTENSIONS;
+}
+
 const send: UploadModule['send'] = (file, ticket, opts) => {
   if (!exists(file.previewUri)) {
     return Promise.resolve({ kind: 'failed', code: 'upload.file_missing' });
   }
-  // React Native's multipart file form: the file by its URI, with a name and a type
+  // React Native's multipart file form: the file by its URI, with a name and a type. What the device
+  // calls a document is not said here.
   const part = {
     uri: file.previewUri,
-    name: `upload.${UPLOAD_EXTENSIONS[file.contentType]}`,
+    name: isPictureType(file.contentType)
+      ? `upload.${UPLOAD_EXTENSIONS[file.contentType]}`
+      : 'upload',
     type: file.contentType,
   };
   return sendWithXhr(file, ticket, part, opts);
@@ -396,6 +461,8 @@ export const upload: UploadModule = {
   getCameraPermission,
   requestCameraPermission,
   prepareVideo,
+  pickVideo,
+  pickFile,
   // Phones have no drop; no hook state is held, so the rules of hooks are kept.
   useFileDrop: () => ({ dragging: false }),
 };

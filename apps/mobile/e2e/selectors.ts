@@ -400,24 +400,44 @@ export const SELECTORS = {
     claimAction: 'activity.claim-action',
   },
   messages: {
-    // The list of conversations of the inbox, and of Requests.
+    // The list of chats of the inbox, and of requests; the quiet row that leads to them.
     inbox: 'messages.inbox',
     requestsList: 'messages.requests',
-    requestsTab: 'messages.requests-tab',
+    requestsRow: 'messages.requests-row',
+    filterAll: 'messages.filter-all',
+    filterDm: 'messages.filter-dm',
+    filterGroup: 'messages.filter-group',
+    filterDiscussion: 'messages.filter-discussion',
     newMessage: 'messages.new',
-    // Each conversation row.
+    // Each chat, and each request.
     row: 'messages.row',
-    // The recipient picker's field, and each account in it.
+    // New chat: a person, a group, or a discussion; then its steps.
+    newDirect: 'messages.new-direct',
+    newGroup: 'messages.new-group',
+    newDiscussion: 'messages.new-discussion',
+    newNext: 'messages.new-next',
+    newCreate: 'messages.new-create',
+    chosenPerson: 'messages.chosen',
+    groupName: 'messages.group-name',
+    // The picker's field, and each account in it.
     pickerSearch: 'messages.picker-search',
     pickerRow: 'messages.picker-row',
     // The thread: its list of messages, each bubble, and "Seen" under the last one read.
     thread: 'messages.thread',
     bubble: 'messages.bubble',
     seen: 'messages.seen',
-    // The composer's field, its send button and its photo button.
+    // The message bar: its foot, its field, the arrow that is there with something to send, the
+    // photo button and the emojis.
+    bar: 'messages.composer-row',
     composer: 'messages.composer',
     send: 'messages.send',
     attach: 'messages.attach',
+    // What stands over the bar until it is sent, and a file in a message.
+    attachment: 'messages.attachment',
+    file: 'messages.file',
+    emoji: 'messages.emoji',
+    emojiPanel: 'messages.emoji-panel',
+    emojiItem: 'messages.emoji-item',
     // The line that stands in the composer's place while a reply is awaited.
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
@@ -427,12 +447,41 @@ export const SELECTORS = {
     requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
+    // In a room: the line over what is new, the way to the newest message, the way in for somebody
+    // outside, and the question before one leaves.
+    newLine: 'messages.new-line',
+    toNewest: 'messages.to-newest',
+    join: 'messages.join',
+    outsideSentence: 'messages.outside-sentence',
+    reportDiscussion: 'messages.report-discussion',
+    // The line over the chats while groups and discussions let nobody in.
+    roomsSoon: 'messages.rooms-soon',
+    leaveDialog: 'messages.leave-dialog',
+    leaveStay: 'messages.leave-stay',
+    leaveConfirm: 'messages.leave-confirm',
+    // The invitations in Requests, with their two answers.
+    invitation: 'messages.invitation',
+    invitationAccept: 'messages.invitation-accept',
+    invitationDecline: 'messages.invitation-decline',
+    // The sheet of a group: its members, what can be done about one, and the question before it.
+    group: 'messages.group',
+    groupBody: 'messages.group-body',
+    groupRename: 'messages.group-rename',
+    groupSave: 'messages.group-save',
+    member: 'messages.member',
+    memberRemove: 'messages.member-remove',
+    groupStay: 'messages.group-stay',
+    groupConfirm: 'messages.group-confirm',
     // The unread count on the Messages entry point: Home's app bar, or the rail.
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.
     listPane: 'messages.list-pane',
     // The button of the pane beside the list while no conversation is open.
     paneNew: 'messages.pane-new',
+    paneCampaigns: 'messages.pane-campaigns',
+    // The ways on from an empty list.
+    emptyNew: 'messages.empty-new',
+    emptyExplore: 'messages.empty-explore',
   },
   profile: {
     screen: 'profile.screen',

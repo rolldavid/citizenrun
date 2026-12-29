@@ -5,7 +5,7 @@ import type { DiscussOutcome } from '@/lib/discuss';
 import { useScreenFocused } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { Screen } from '@/ui/components/screen';
-import { showToast } from '@/ui/components/toast';
+import { hideToast, showToast } from '@/ui/components/toast';
 import { useFocusBackOnReturn } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useAnnouncer } from '@/ui/use-announcer';
@@ -63,6 +63,9 @@ export function CampaignsScreenView({ vm }: { vm: CampaignsViewModel }): JSX.Ele
   );
 }
 
+/** What stands with a way back into a chat, while this page is the one in front. */
+const NOTICE = 'campaigns.notice';
+
 /** The route's screen. Its title names the page and never what is followed or searched for. */
 export function CampaignsScreen(): JSX.Element {
   const t = useCampaignsT();
@@ -71,12 +74,14 @@ export function CampaignsScreen(): JSX.Element {
       switch (outcome.status) {
         case 'joined':
         case 'signIn':
+        case 'paused':
           // Another screen is open.
           return;
         case 'left_before':
           showToast({
             kind: 'info',
             text: t('campaigns:discussion.left'),
+            testID: NOTICE,
             action: {
               label: t('campaigns:discussion.rejoin'),
               onPress: onRejoin,
@@ -86,9 +91,6 @@ export function CampaignsScreen(): JSX.Element {
           return;
         case 'full':
           showToast({ kind: 'info', text: t('campaigns:discussion.full') });
-          return;
-        case 'paused':
-          showToast({ kind: 'info', text: t('campaigns:discussion.paused') });
           return;
         case 'unavailable':
           showToast({ kind: 'info', text: t('campaigns:discussion.unavailable') });
@@ -100,7 +102,15 @@ export function CampaignsScreen(): JSX.Element {
     [t],
   );
   const vm = useCampaignsViewModel({ onDiscussAnswer });
-  useFocusBackOnReturn(useScreenFocused());
+  const inFront = useScreenFocused();
+  useFocusBackOnReturn(inFront);
+  // Its button acts for this page alone.
+  useEffect(() => {
+    if (!inFront) return undefined;
+    return () => {
+      hideToast(NOTICE);
+    };
+  }, [inFront]);
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('campaigns:title') })}</head.Title>

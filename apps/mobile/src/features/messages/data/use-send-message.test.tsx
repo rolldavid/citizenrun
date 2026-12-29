@@ -19,7 +19,8 @@ import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
 import { renderHookWithClient } from '@/test/render-hook';
 
-import { useMessagePhoto } from './use-message-photo';
+import { localFileOf } from './local-files';
+import { useChatAttachment } from './use-chat-attachment';
 import {
   SEND_MESSAGE_KEY,
   SEND_RETRY_DELAYS_MS,
@@ -66,7 +67,7 @@ function variables(minute: number, fields: Partial<LocalSend['input']> = {}): Lo
     conversationId: CONVERSATION,
     recipientId: OTHER,
     input: { id: idAt(minute), body: `fixture ${String(minute)}`, ...fields },
-    local: { photo: null, sharing: null },
+    local: { attachment: null, sharing: null },
   };
 }
 
@@ -127,7 +128,7 @@ function render() {
   return renderHookWithClient(() => ({
     sender: useSendMessage(CONVERSATION),
     local: useLocalSends({ conversationId: CONVERSATION, recipientId: null }),
-    photo: useMessagePhoto(() => undefined),
+    photo: useChatAttachment(false, () => undefined),
   }));
 }
 
@@ -311,7 +312,7 @@ describe('useSendMessage', () => {
     storageFake.seed({ [DRAFT_KEY]: { text: 'fixture draft', savedAt: new Date().toISOString() } });
 
     // A photo picked, uploaded and handed to the send.
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -335,13 +336,13 @@ describe('useSendMessage', () => {
     ]);
     const hook = render();
     act(() => {
-      hook.result.current.photo.pick();
+      hook.result.current.photo.attachment.pick('photo');
     });
     await flush();
-    expect(hook.result.current.photo.attachment?.status).toBe('ready');
+    expect(hook.result.current.photo.chosen?.status).toBe('ready');
     let uploadKey: string | null = null;
     act(() => {
-      uploadKey = hook.result.current.photo.handOff(idAt(4))?.uploadKey ?? null;
+      uploadKey = hook.result.current.photo.attachment.handOff(idAt(4))?.uploadKey ?? null;
     });
     expect(uploadKey).toBe('incoming/fixture/photo.jpg');
     const releasesBefore = uploadFake.calls.filter(
@@ -361,9 +362,11 @@ describe('useSendMessage', () => {
     expect(client.getQueryState(getListConversationsInfiniteQueryKey())?.isInvalidated).toBe(true);
     expect(storage.get(DRAFT_KEY)).toBeNull();
     expect(storageFake.calls).toContainEqual({ op: 'remove', key: DRAFT_KEY });
+    // Its photo stays for this visit: the message goes on being drawn from the device.
     expect(uploadFake.calls.filter((call) => 'op' in call && call.op === 'release').length).toBe(
-      releasesBefore + 1,
+      releasesBefore,
     );
+    expect(localFileOf(idAt(4))?.uri).toBe('blob:fixture');
     expect(hook.result.current.local).toEqual([]);
 
     // A refetch that already holds the message: the answer is not put in twice.
@@ -401,7 +404,7 @@ describe('useSendMessage', () => {
   });
 
   it('discard', async () => {
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -425,11 +428,11 @@ describe('useSendMessage', () => {
     ]);
     const hook = render();
     act(() => {
-      hook.result.current.photo.pick();
+      hook.result.current.photo.attachment.pick('photo');
     });
     await flush();
     act(() => {
-      hook.result.current.photo.handOff(idAt(3));
+      hook.result.current.photo.attachment.handOff(idAt(3));
     });
     act(() => {
       hook.result.current.sender.send(

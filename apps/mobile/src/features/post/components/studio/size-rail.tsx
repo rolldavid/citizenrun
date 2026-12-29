@@ -16,9 +16,9 @@ import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { fixed, opacity, radius, size, space } from '@/ui/tokens';
+import { useKeepsFocus } from '@/ui/use-keeps-focus';
 
 import { sizeAt, sizePlace } from './amounts';
-import { useKeepsFocus } from './use-keeps-focus';
 
 const MOST = 100;
 const STEP = 5;
