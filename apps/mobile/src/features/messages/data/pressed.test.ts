@@ -51,15 +51,15 @@ describe('what a person pressed', () => {
 
   it('tells nobody once that person has signed out, and asks no more', async () => {
     const answers = [
-      Promise.resolve('made'),
-      Promise.reject(new ApiError('group_full')),
-      Promise.reject(new ApiError('unavailable', { retryAfterSeconds: 2 })),
+      () => Promise.resolve('made'),
+      () => Promise.reject(new ApiError('group_full')),
+      () => Promise.reject(new ApiError('unavailable', { retryAfterSeconds: 2 })),
     ];
     for (const answer of answers) {
       client.setQueryData(liveKeys.me(), { id: 'one' });
       const ask = vi.fn(async () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
-        return answer;
+        return answer();
       });
       const seen = follow(pressed(client, ask));
       client.clear();
