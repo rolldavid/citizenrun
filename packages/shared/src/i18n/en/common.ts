@@ -155,15 +155,10 @@ export const common = {
       webAlternative:
         'Push notifications come to the phone app. On the web, get deadline reminders by email.',
     },
+    // The words of what an add came to, and of the dates that stay, load with what says them
+    // (`on-demand/common.ts`).
     calendar: {
       add: 'Add to calendar',
-      added_one: 'Added {{count}} date to your calendar.',
-      added_other: 'Added {{count}} dates to your calendar.',
-      noUpdatesIos:
-        "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
-      blocked:
-        'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
-      failed: "We couldn't add the dates. Try again, or download the calendar file.",
       download: 'Download calendar file',
       subscribe: 'Subscribe to your deadlines',
       subscribeNote:
@@ -189,6 +184,8 @@ export const common = {
       fillFailed: "We couldn't fill this form. Use the official link.",
       outputFailed: "We couldn't open the form. Try again.",
       rememberFailed: "We couldn't save your details on this device.",
+      forgetFailed:
+        "We couldn't remove all your details from this phone yet. We'll try again the next time you open the app.",
     },
     video: {
       failed: "This video can't play right now.",
@@ -475,7 +472,21 @@ export const common = {
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
       none: 'Next election not known yet.',
     },
+    // A line of its own under a row's words.
     closingRow: {
+      closes: 'Closes {{date}}',
+      closesAt: 'Closes {{date}} at {{time}}',
+      opens: 'Opens {{date}}',
+      closed: 'Closed {{date}}',
+      unknown: 'Filing deadline not known yet',
+      none: 'Next election not known yet',
+      ended: 'Government ended {{date}}',
+      retired: 'No longer listed',
+      caucus: 'Filled at a party caucus',
+      partyMeeting: 'Filled at a party meeting',
+    },
+    // The same words after others in one line.
+    closingPart: {
       closes: 'closes {{date}}',
       closesAt: 'closes {{date}} at {{time}}',
       opens: 'opens {{date}}',
@@ -483,6 +494,9 @@ export const common = {
       unknown: 'filing deadline not known yet',
       none: 'next election not known yet',
       ended: 'government ended {{date}}',
+      retired: 'no longer listed',
+      caucus: 'filled at a party caucus',
+      partyMeeting: 'filled at a party meeting',
     },
     actions: {
       run: 'Run',
@@ -511,6 +525,9 @@ export const common = {
       unbookmark: 'Bookmark was not removed. Try again.',
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
+      // The device is logged out, and the server could not be told yet.
+      logOutUnconfirmed:
+        "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
       repost: 'Repost did not go through. Try again.',
       unrepost: 'Repost was not removed. Try again.',

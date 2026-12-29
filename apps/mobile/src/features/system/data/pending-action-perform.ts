@@ -16,6 +16,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { currentPath } from '@/lib/navigation';
 import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
 import { askToRun } from '@/lib/run-request';
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
@@ -94,13 +95,14 @@ async function askAboutRun(
   from: string,
   client: QueryClient,
 ): Promise<PerformOutcome> {
+  const isSameSession = holdSession();
   const read = await attempt(() => getOffice(slug));
   if (!read.ok) {
     return { ok: false, code: failureCode(read.failure) };
   }
   // The answer to the visitor said "not running" of everything; each screen reads it again.
   void client.invalidateQueries();
-  if (getSessionPresence() !== 'present') {
+  if (!isSameSession() || getSessionPresence() !== 'present') {
     return { ok: true, opens: null };
   }
   // They went somewhere else meanwhile: nothing opens over that page, nor when they come back later.

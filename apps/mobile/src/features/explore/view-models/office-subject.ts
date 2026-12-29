@@ -11,5 +11,5 @@ export function officeSubjectDetail(office: OfficeSummary, t: TFunction, ctx: Ca
   const place = officeRowPlace(office, t);
   return office.filingDeadline === null
     ? place
-    : [place, officeRowClosing(office, t, ctx).text].join(BETWEEN);
+    : [place, officeRowClosing(office, t, ctx, true).text].join(BETWEEN);
 }

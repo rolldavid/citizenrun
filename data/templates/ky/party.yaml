@@ -35,6 +35,8 @@ party_committee:
     # The number of members is the party's to set: no count is written.
     - key: county-executive-committee-member
       office_type: party-committee
+      # KRS 118.015(1) says what a political party is; no section says how the committee is chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Executive Committee Member'
       seats:

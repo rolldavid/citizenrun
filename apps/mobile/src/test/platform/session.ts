@@ -1,9 +1,11 @@
+import { advanceSession, endSession } from '@/lib/session-generation';
 import type {
   ClientInfo,
   Session,
   SessionCallbacks,
   SessionEndReason,
   SessionPresence,
+  UnconfirmedEnd,
 } from '@/platform/session/types';
 
 import { FakeWebSocket } from './fake-web-socket';
@@ -29,6 +31,7 @@ const state: {
   presence: SessionPresence;
   /** When set, openRealtimeSocket throws it. */
   openThrows: Error | null;
+  ends: readonly UnconfirmedEnd[];
 } = {
   credential: 'bearer',
   client: DEFAULT_CLIENT,
@@ -36,7 +39,25 @@ const state: {
   callbacks: null,
   presence: 'absent',
   openThrows: null,
+  ends: [],
 };
+
+function endOf(
+  signedInAt: string | null,
+  init: RequestInit = {},
+  personId: string | null = null,
+): UnconfirmedEnd {
+  const end: UnconfirmedEnd = {
+    signedInAt,
+    personId,
+    init,
+    settle: () => {
+      state.ends = state.ends.filter((other) => other !== end);
+      return Promise.resolve();
+    },
+  };
+  return end;
+}
 
 // Accessor properties, so a test can vi.spyOn(session, 'client', 'get').
 export const session: Session = {
@@ -55,13 +76,18 @@ export const session: Session = {
   },
   hydrate: () => Promise.resolve(state.presence),
   adopt: (info) => {
+    if (info.token !== null || state.credential === 'cookie') advanceSession();
+    if (state.credential === 'cookie') state.ends = [];
     calls.push({ op: 'adopt', hasToken: info.token !== null });
     return Promise.resolve();
   },
   endLocal: (reason) => {
+    endSession();
+    if (reason === 'logout') state.ends = [...state.ends, endOf(null)];
     calls.push({ op: 'endLocal', reason });
     return Promise.resolve();
   },
+  unconfirmedEnds: () => Promise.resolve(state.ends),
   openRealtimeSocket: (clientHeader) => {
     calls.push({ op: 'openRealtimeSocket', clientHeader });
     if (state.openThrows !== null) {
@@ -98,6 +124,15 @@ export const sessionFake = {
   scriptOpenThrows: (error: Error | null): void => {
     state.openThrows = error;
   },
+  /** A session logged out of earlier that the server has not confirmed. */
+  scriptUnconfirmedEnd: (
+    signedInAt: string | null,
+    init?: RequestInit,
+    personId?: string | null,
+  ): void => {
+    state.ends = [...state.ends, endOf(signedInAt, init, personId)];
+  },
+  unconfirmedCount: (): number => state.ends.length,
   reset: (): void => {
     calls.length = 0;
     state.credential = 'bearer';
@@ -106,6 +141,7 @@ export const sessionFake = {
     state.callbacks = null;
     state.presence = 'absent';
     state.openThrows = null;
+    state.ends = [];
     sockets.length = 0;
   },
 };

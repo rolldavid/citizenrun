@@ -221,12 +221,30 @@ export const RestoreSessionBodySchema = z
 
 export type RestoreSessionBody = z.infer<typeof RestoreSessionBodySchema>;
 
-/** The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one. */
+/**
+ * The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one;
+ * `signedInAt`, the `authenticatedAt` of the session that is to end, so that a late request never ends
+ * one that began since; `again` on a later try, whose answer leaves the browser's cookie alone.
+ */
 export const LogoutBodySchema = z
-  .object({ pushToken: z.string().min(1).max(256).optional() })
+  .object({
+    pushToken: z.string().min(1).max(256).optional(),
+    signedInAt: InstantSchema.optional(),
+    again: z.boolean().optional(),
+  })
   .meta({ id: 'LogoutBody' });
 
 export type LogoutBody = z.infer<typeof LogoutBodySchema>;
+
+/**
+ * The 200 of `POST /v1/auth/logout` (E-AUTH-09): nothing ended, because the request came with another
+ * session than the one it names. Whose it is and when it was signed in, as its own Me says.
+ */
+export const LogoutResultSchema = z
+  .object({ ended: z.literal(false), personId: z.uuid(), signedInAt: InstantSchema })
+  .meta({ id: 'LogoutResult' });
+
+export type LogoutResult = z.infer<typeof LogoutResultSchema>;
 
 /** The body of `POST /v1/auth/logout-all` (E-AUTH-10): empty. */
 export const LogoutAllBodySchema = z.object({}).meta({ id: 'LogoutAllBody' });

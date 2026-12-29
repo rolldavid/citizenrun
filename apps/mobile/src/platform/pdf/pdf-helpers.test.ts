@@ -19,10 +19,13 @@ const EMPTY: FormFillValues = {
   party: null,
 };
 
+const OWNER = '01890000-0000-7000-8000-000000004001';
+
 const encoder = new TextEncoder();
 
 function jsonOf(values: FormFillValues): string {
   return JSON.stringify({
+    owner: OWNER,
     name: values.name,
     address: values.address,
     office: values.office,
@@ -70,19 +73,19 @@ describe('pdf helpers', () => {
 
   it('chunks of ASCII', () => {
     const values: FormFillValues = { ...EMPTY, address: 'a'.repeat(1700) };
-    const chunks = encodeRemembered(values);
+    const chunks = encodeRemembered({ owner: OWNER, values });
     expect(chunks).not.toBeNull();
     if (chunks === null) return;
     expect(chunks.length).toBeGreaterThan(1);
     expectChunksFit(chunks);
     expect(chunks.join('')).toBe(jsonOf(values));
-    expect(decodeRemembered(chunks)).toEqual(values);
+    expect(decodeRemembered(chunks)).toEqual({ owner: OWNER, values });
   });
 
   it('chunks never cut a surrogate pair', () => {
     const emoji = '\u{1F5F3}'; // outside the basic plane: two UTF-16 units, four UTF-8 bytes
     const values: FormFillValues = { ...EMPTY, name: emoji.repeat(600) };
-    const chunks = encodeRemembered(values);
+    const chunks = encodeRemembered({ owner: OWNER, values });
     expect(chunks).not.toBeNull();
     if (chunks === null) return;
     expectChunksFit(chunks);
@@ -92,7 +95,7 @@ describe('pdf helpers', () => {
       expect(first >= 0xdc00 && first <= 0xdfff).toBe(false);
       expect(last >= 0xd800 && last <= 0xdbff).toBe(false);
     }
-    expect(decodeRemembered(chunks)).toEqual(values);
+    expect(decodeRemembered(chunks)).toEqual({ owner: OWNER, values });
   });
 
   it('too much to remember', () => {
@@ -100,11 +103,11 @@ describe('pdf helpers', () => {
     const fill = 50_001 - Array.from(base).length;
     const values: FormFillValues = { ...EMPTY, address: 'a'.repeat(fill) };
     expect(Array.from(jsonOf(values))).toHaveLength(50_001);
-    expect(encodeRemembered(values)).toBeNull();
+    expect(encodeRemembered({ owner: OWNER, values })).toBeNull();
 
     // exactly 100 chunks still fit
     const most: FormFillValues = { ...EMPTY, address: 'a'.repeat(fill - 1) };
-    expect(encodeRemembered(most)).toHaveLength(100);
+    expect(encodeRemembered({ owner: OWNER, values: most })).toHaveLength(100);
   });
 
   it('the remembered schema', () => {
@@ -127,6 +130,9 @@ describe('pdf helpers', () => {
       false,
     );
     expect(decodeRemembered(['{"name":'])).toBeNull();
-    expect(decodeRemembered([JSON.stringify({ ...EMPTY, extra: null })])).toBeNull();
+    expect(decodeRemembered([JSON.stringify({ owner: OWNER, ...EMPTY, extra: null })])).toBeNull();
+    // details of an earlier version name nobody, so they are nobody's
+    expect(decodeRemembered([JSON.stringify(EMPTY)])).toBeNull();
+    expect(decodeRemembered([JSON.stringify({ owner: 'x', ...EMPTY })])).toBeNull();
   });
 });

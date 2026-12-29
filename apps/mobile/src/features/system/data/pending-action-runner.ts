@@ -8,6 +8,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { currentPath, navigateTo, replaceWith } from '@/lib/navigation';
 import {
   dropPendingAction,
+  keepPendingActionFor,
   keptPendingAction,
   pageOfAction,
   requestCommentFocus,
@@ -15,6 +16,7 @@ import {
   setPendingActionResult,
 } from '@/lib/pending-action';
 import type { PendingAction, PendingActionRecord, ReturnOptions } from '@/lib/pending-action';
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence } from '@/lib/session-state';
 import type { Href } from '@/lib/view-models/common.types';
 import { attempt, failureCode } from '@/lib/view-models/query';
@@ -31,20 +33,34 @@ export function prepareKeptAction(): void {
   }
 }
 
-/** Does it with the code that can, which loads for this press; a file that does not come is its failure. */
+/** Holds on to the person who is here now; the answer says whether they still are, in the same session. */
+function holdPerson(): () => boolean {
+  const isSameSession = holdSession();
+  return () => isSameSession() && getSessionPresence() === 'present';
+}
+
+/**
+ * Does it with the code that can, which loads for this press; a file that does not come is its failure.
+ * Null when the person has gone by the time it is here: nothing is done in the session of the next one.
+ */
 async function carryOut(
   record: PendingActionRecord,
   path: Href,
   from: string,
   client: QueryClient,
-): Promise<PerformOutcome> {
+  isStillHere: () => boolean,
+): Promise<PerformOutcome | null> {
   const code = await loadCode();
+  if (!isStillHere()) {
+    return null;
+  }
   return code.ok
     ? code.value.perform(record, path, from, client)
     : { ok: false, code: failureCode(code.failure) };
 }
 
-let running = false;
+// The person whose press is being done. One who has gone holds up nobody else.
+let running: (() => boolean) | null = null;
 // The kept press whose code is on its way, by the instant it was made.
 let loadingFor: string | null = null;
 
@@ -54,31 +70,33 @@ function stopLoading(record: PendingActionRecord): void {
   }
 }
 
+/** Does a press, or does it again, for the person who is here as it is called. */
 async function finish(
   record: PendingActionRecord,
   path: Href,
   client: QueryClient,
   from: string = currentPath(),
 ): Promise<void> {
-  if (running) {
+  if (running?.() === true) {
     return;
   }
-  running = true;
+  const isStillHere = holdPerson();
+  running = isStillHere;
   setPendingActionResult(null);
-  const outcome = await carryOut(record, path, from, client).finally(() => {
-    running = false;
+  const outcome = await carryOut(record, path, from, client, isStillHere).finally(() => {
+    if (running === isStillHere) {
+      running = null;
+    }
   });
   // The session ended while the request ran: nothing is shown and nothing opens.
-  if (getSessionPresence() !== 'present' || (!outcome.ok && outcome.code === 'unauthenticated')) {
+  if (outcome === null || !isStillHere() || (!outcome.ok && outcome.code === 'unauthenticated')) {
     return;
   }
   const { action } = record;
   const onDismiss = (): void => {
     setPendingActionResult(null);
   };
-  const onRetry = (): void => {
-    void finish(record, path, client);
-  };
+  const onRetry = tryAgain(isStillHere, () => finish(record, path, client));
   if (!outcome.ok) {
     setPendingActionResult({
       action,
@@ -99,6 +117,17 @@ async function finish(
   }
 }
 
+/** "Try again", which does nothing for whoever comes after the person it was said to. */
+function tryAgain(isStillHere: () => boolean, again: () => Promise<void>): () => void {
+  return () => {
+    if (isStillHere()) {
+      void again();
+    } else {
+      setPendingActionResult(null);
+    }
+  };
+}
+
 /** A person cannot follow, message or help themselves: the press was made on the account they signed in to. */
 function isOwnAccount(action: PendingAction, me: Me): boolean {
   return 'userId' in action && action.userId === me.id;
@@ -115,7 +144,9 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   if (record === null || loadingFor === record.savedAt) {
     return;
   }
-  if (isOwnAccount(record.action, me)) {
+  // The page loaded again while it was being done for somebody else, or it is about this very account.
+  const isOthers = record.person !== undefined && record.person !== me.id;
+  if (isOthers || isOwnAccount(record.action, me)) {
     dropPendingAction();
     return;
   }
@@ -132,6 +163,8 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
     return;
   }
   loadingFor = record.savedAt;
+  keepPendingActionFor(record, me.id);
+  const isStillHere = holdPerson();
   let code = await loadCode();
   if (!code.ok) {
     code = await loadCode();
@@ -142,7 +175,7 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
     return;
   }
   // Who pressed is not here any more.
-  if (getSessionPresence() !== 'present') {
+  if (!isStillHere()) {
     stopLoading(record);
     dropPendingAction();
     return;
@@ -164,9 +197,7 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
     action: record.action,
     status: 'failed',
     errorCode: failureCode(code.failure),
-    onRetry: () => {
-      void finish(record, path, client);
-    },
+    onRetry: tryAgain(isStillHere, () => finish(record, path, client)),
     onDismiss: () => {
       setPendingActionResult(null);
     },
@@ -203,6 +234,6 @@ export async function runActionNow(
 
 /** Allows the next run. Called by tests. */
 export function resetPendingActionRunner(): void {
-  running = false;
+  running = null;
   loadingFor = null;
 }

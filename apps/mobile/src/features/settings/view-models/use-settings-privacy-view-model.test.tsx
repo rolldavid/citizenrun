@@ -2,14 +2,15 @@ import type { UserProfile } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readMeFromCache, writeMeToCache } from '@/features/system';
+import { adoptMe, readMeFromCache, writeMeToCache } from '@/features/system';
 import { resetNavigationState } from '@/lib/navigation';
-import { resetSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import type { ViewState } from '@/lib/view-state';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -436,5 +437,65 @@ describe('useSettingsPrivacyViewModel', () => {
         errorCode: 'rate_limited',
       });
     });
+  });
+});
+
+describe('a change that is answered in another session', () => {
+  const OTHER = fixtureMe({
+    id: '01890000-0000-7000-8000-000000009902',
+    handle: 'test_somebody_else',
+  });
+  const AGAIN = fixtureMe({ tagPolicy: 'following' });
+
+  it.each([
+    ['nobody', null],
+    ['somebody else', OTHER],
+    ['the same person again', AGAIN],
+  ])('changes nothing for %s, whatever the answer is', async (_name, next) => {
+    const client = queryClient.get();
+    for (const late of [
+      json(200, fixtureMe({ tagPolicy: 'none' })),
+      apiError(401, 'unauthenticated'),
+      apiError(500, 'internal'),
+      { kind: 'network_error' },
+    ] satisfies StubReply[]) {
+      const onUnauthorized = vi.fn();
+      configureTestApiClient({ onUnauthorized });
+      let answer = (): void => undefined;
+      const ready = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      answerPatch({ kind: 'held', ready, reply: late });
+      setSessionPresence('present');
+      adoptMe(client, ME);
+      const hook = renderHookWithClient(() => useSettingsPrivacyViewModel());
+      act(() => {
+        dataOf(hook.result.current).onSetTagPolicy('none');
+      });
+      const before = stub.requests.length;
+      await waitFor(() => {
+        expect(patches().length).toBeGreaterThan(0);
+      });
+
+      setSessionPresence('absent');
+      await session.endLocal('logout');
+      act(() => {
+        client.clear();
+      });
+      if (next !== null) {
+        await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+        adoptMe(client, next);
+        setSessionPresence('present');
+      }
+      await act(async () => {
+        answer();
+        await ready;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(readMeFromCache(client)).toEqual(next);
+      expect(onUnauthorized).not.toHaveBeenCalled();
+      expect(stub.requests.length).toBeLessThanOrEqual(before + 1);
+      hook.unmount();
+    }
   });
 });

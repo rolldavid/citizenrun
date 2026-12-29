@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, ERROR_CODES, FIELD_CODES } from '../errors.ts';
 import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 import {
+  acrossSessionsInit,
   ApiResponseBodyError,
   apiFetch,
   apiResponseStatus,
   asSession,
   configureApiClient,
   envelopeParts,
+  SessionOverError,
 } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 
@@ -15,6 +17,22 @@ type Answer = { status: number; body?: string; headers?: Record<string, string> 
 type Recorded = { url: string; init: RequestInit };
 
 const ORIGIN = 'https://api.example.test';
+
+type Deferred<T> = {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (error: Error) => void;
+};
+
+function deferred<T>(): Deferred<T> {
+  let resolve: (value: T) => void = () => undefined;
+  let reject: (error: Error) => void = () => undefined;
+  const promise = new Promise<T>((done, failed) => {
+    resolve = done;
+    reject = failed;
+  });
+  return { promise, resolve, reject };
+}
 
 function envelope(code: string, fields: Record<string, string> = {}): string {
   return JSON.stringify({ error: { code, message: 'x', fields } });
@@ -352,5 +370,106 @@ describe('lastRequestId', () => {
       'Network request failed',
     );
     expect(fresh.lastRequestId()).toBe('a');
+  });
+});
+
+describe('an answer of a session that is over', () => {
+  let generation = 0;
+  let onUnauthorized: () => void;
+  let onUpgradeRequired: () => void;
+
+  beforeEach(() => {
+    generation = 0;
+    onUnauthorized = vi.fn();
+    onUpgradeRequired = vi.fn();
+    configureApiClient(
+      config({ onUnauthorized, onUpgradeRequired, sessionGeneration: () => generation }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** Sends a request, moves the session on, and only then lets the answer come. */
+  async function answeredLate(answer: Response | Error, init: RequestInit = {}): Promise<unknown> {
+    const held = deferred<Response>();
+    vi.stubGlobal('fetch', () => held.promise);
+    const asked = apiFetch('/v1/me', { method: 'GET', ...init }).then(
+      (value) => ({ value }),
+      (error: unknown) => error,
+    );
+    generation += 1;
+    if (answer instanceof Error) held.reject(answer);
+    else held.resolve(answer);
+    return asked;
+  }
+
+  it('is not told, whatever it is, and a late 401 ends nothing', async () => {
+    const answers = [
+      new Response('{"id":"a"}', { status: 200 }),
+      new Response('{', { status: 200 }),
+      new Response(null, { status: 204 }),
+      new Response(envelope('unauthenticated'), { status: 401 }),
+      new Response(envelope('internal'), { status: 500 }),
+      new TypeError('fixture network failure'),
+    ];
+    for (const answer of answers) {
+      const outcome = await answeredLate(answer);
+      expect(outcome).toBeInstanceOf(SessionOverError);
+      expect(outcome).toMatchObject({ name: 'AbortError' });
+    }
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('is not told when the session ends while the body is read', async () => {
+    const response = new Response('{"id":"a"}', { status: 200 });
+    vi.spyOn(response, 'json').mockImplementation(() => {
+      generation += 1;
+      return Promise.resolve({ id: 'a' });
+    });
+    vi.stubGlobal('fetch', () => Promise.resolve(response));
+    await expect(apiFetch('/v1/me', { method: 'GET' })).rejects.toBeInstanceOf(SessionOverError);
+  });
+
+  it('a 401 of the session that is here ends it once', async () => {
+    generation = 7;
+    fakeFetch({ status: 401, body: envelope('unauthenticated') });
+    expect((await rejection(apiFetch('/v1/me', { method: 'GET' }))).code).toBe('unauthenticated');
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('a late 426 still counts: it is about the version', async () => {
+    await answeredLate(new Response(envelope('upgrade_required'), { status: 426 }));
+    expect(onUpgradeRequired).toHaveBeenCalledTimes(1);
+  });
+
+  it('a request that speaks for a session of its own, or for any, is answered', async () => {
+    for (const init of [asSession('other'), acrossSessionsInit({})]) {
+      const ok = await answeredLate(new Response('{"id":"a"}', { status: 200 }), init);
+      expect(ok).toEqual({ value: { id: 'a' } });
+      const refused = await answeredLate(
+        new Response(envelope('unauthenticated'), { status: 401 }),
+        init,
+      );
+      expect(refused).toMatchObject({ code: 'unauthenticated' });
+    }
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('a 401 in the same session ends it for a request of any session too, but not for another one', async () => {
+    fakeFetch({ status: 401, body: envelope('unauthenticated') });
+    await rejection(apiFetch('/v1/declarations/a', acrossSessionsInit({ method: 'DELETE' })));
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('a path that must go without the cookie does', async () => {
+    configureApiClient(
+      config({ credentials: 'same-origin', isCookieless: (path) => path !== '/v1/auth/logout' }),
+    );
+    const calls = fakeFetch({ status: 204 }, { status: 204 });
+    await apiFetch('/v1/feed', { method: 'GET' });
+    await apiFetch('/v1/auth/logout', { method: 'POST' });
+    expect(calls.map((call) => call.init.credentials)).toEqual(['omit', 'same-origin']);
   });
 });

@@ -13,6 +13,7 @@ import {
 import type { PendingAction } from '@/lib/pending-action';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { linksFake } from '@/test/platform/links';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -20,10 +21,17 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import {
   prepareKeptAction,
   resetPendingActionRunner,
+  runActionNow,
   runPendingAction,
 } from './pending-action-runner';
 
-const code = vi.hoisted(() => ({ asked: 0, missing: true, performed: [] as unknown[] }));
+const code = vi.hoisted(() => ({
+  asked: 0,
+  missing: true,
+  performed: [] as unknown[],
+  /** What the next press waits for before it is done. */
+  slow: null as Promise<void> | null,
+}));
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -32,9 +40,12 @@ vi.mock('./pending-action-perform', () => {
   code.asked += 1;
   if (code.missing) throw new Error('Loading module failed.');
   return {
-    perform: (record: unknown) => {
+    perform: async (record: unknown) => {
       code.performed.push(record);
-      return Promise.resolve({ ok: true, opens: null });
+      const { slow } = code;
+      code.slow = null;
+      await slow;
+      return { ok: true, opens: null };
     },
   };
 });
@@ -56,6 +67,7 @@ beforeEach(() => {
   code.asked = 0;
   code.missing = true;
   code.performed.length = 0;
+  code.slow = null;
 });
 
 afterEach(() => {
@@ -91,6 +103,13 @@ function nextVisitorPresses(): void {
   askForAccount(OTHER);
 }
 
+/** Another session takes the place of the one that is here; what the device keeps stays. */
+function sessionIsReplaced(): void {
+  void session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+}
+
+const NEXT_PERSON = fixtureMe({ id: '01890000-0000-7000-8000-000000009903' });
+
 // The tests without the file come first: once it is here it stays.
 it('a press whose code is gone with an older release stays kept, and the page loads again', async () => {
   pressAndSignIn('/');
@@ -112,6 +131,48 @@ it('while the page is about to load again, nothing starts the press a second tim
   expect(reloads()).toHaveLength(1);
   expect(pendingActionResult()).toBeNull();
   expect(keptPendingAction()).toMatchObject({ action: ACTION });
+});
+
+it('the press that waits for the page to load again is done for nobody but who signed in', async () => {
+  pressAndSignIn('/');
+  await runPendingAction(fixtureMe(), new QueryClient());
+  expect(keptPendingAction()).toMatchObject({ action: ACTION, person: fixtureMe().id });
+
+  // The page has loaded again, with somebody else signed in.
+  resetPendingActionRunner();
+  resetRouterMock();
+  code.asked = 0;
+  await runPendingAction(NEXT_PERSON, new QueryClient());
+  expect(code.asked).toBe(0);
+  expect(routerCalls).toEqual([]);
+  expect(pendingActionResult()).toBeNull();
+  expect(keptPendingAction()).toBeNull();
+});
+
+it('a session that is replaced while the code does not come hears nothing and is not loaded again', async () => {
+  pressAndSignIn(PAGE);
+  const run = runPendingAction(fixtureMe(), new QueryClient());
+  sessionIsReplaced();
+  await run;
+  expect(reloads()).toEqual([]);
+  expect(pendingActionResult()).toBeNull();
+  expect(keptPendingAction()).toBeNull();
+});
+
+it('Try again does nothing in the session of the next person', async () => {
+  onlineManager.setOnline(false);
+  pressAndSignIn(PAGE);
+  await runPendingAction(fixtureMe(), new QueryClient());
+  const onRetry = pendingActionResult()?.onRetry;
+  code.asked = 0;
+  sessionIsReplaced();
+  onRetry?.();
+  // Long enough for the file to be asked for.
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
+  expect(code.asked).toBe(0);
+  expect(pendingActionResult()).toBeNull();
 });
 
 it('the page is not loaded again under a person who has gone on, who only hears of it', async () => {
@@ -229,4 +290,61 @@ it('a person who signs in meanwhile without a press gets none', async () => {
   setSessionPresence('present');
   await run;
   expect(code.performed).toEqual([]);
+});
+
+it('a session that is replaced while the code loads does nothing of the one before', async () => {
+  code.missing = false;
+  pressAndSignIn(PAGE);
+  const run = runPendingAction(fixtureMe(), new QueryClient());
+  sessionIsReplaced();
+  await run;
+  expect(code.performed).toEqual([]);
+  expect(pendingActionResult()).toBeNull();
+  expect(keptPendingAction()).toBeNull();
+});
+
+it('a press made with an account is not done in the session that replaces it', async () => {
+  code.missing = false;
+  pressAndSignIn(PAGE);
+  const run = runActionNow(ACTION, {}, fixtureMe(), new QueryClient());
+  sessionIsReplaced();
+  await run;
+  expect(code.performed).toEqual([]);
+  expect(pendingActionResult()).toBeNull();
+});
+
+it('a press of the person before that is still on its way holds up nobody else', async () => {
+  code.missing = false;
+  let done = (): void => undefined;
+  code.slow = new Promise((resolve) => {
+    done = resolve;
+  });
+  pressAndSignIn(PAGE);
+  const client = new QueryClient();
+  const first = runPendingAction(fixtureMe(), client);
+  await vi.waitFor(() => {
+    expect(code.performed).toHaveLength(1);
+  });
+  sessionIsReplaced();
+  await runActionNow(OTHER, {}, NEXT_PERSON, client);
+  expect(code.performed).toMatchObject([{ action: ACTION }, { action: OTHER }]);
+  expect(pendingActionResult()).toMatchObject({ action: OTHER, status: 'done' });
+  // The late answer says nothing to the person who is here now.
+  done();
+  await first;
+  expect(pendingActionResult()).toMatchObject({ action: OTHER });
+});
+
+it('a press kept by the version before, with no person beside it, is still done', async () => {
+  code.missing = false;
+  storage.set('action.pending', {
+    action: ACTION,
+    from: 'page',
+    savedAt: new Date().toISOString(),
+  });
+  markNavigationReady();
+  setSessionPresence('present');
+  trackCurrentPath(PAGE);
+  await runPendingAction(fixtureMe(), new QueryClient());
+  expect(code.performed).toMatchObject([{ action: ACTION }]);
 });

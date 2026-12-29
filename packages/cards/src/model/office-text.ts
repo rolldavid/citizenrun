@@ -1,5 +1,6 @@
 import {
   assertNever,
+  filledAt,
   formatDate,
   isIssueId,
   partyLabel,
@@ -94,7 +95,8 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
  * The election line: the next election by its kind with its date. With no election it says why
  * only where the office does: the next one is not known yet (D-1168), or filing has closed. Every
  * other office with no election gets '', and the canvas draws no line. An office whose government
- * ended has the day it ended in this line's place (D-1111).
+ * ended has the day it ended in this line's place (D-1111), and a party seat that no election fills
+ * says where it is filled.
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const endedOn = sentOrNull(office.endedOn);
@@ -103,10 +105,17 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   }
   const election = office.nextElection;
   if (election === null) {
+    if (office.filingStatus === 'no_election' && office.retiredAt !== null) {
+      // Of an office that is no longer listed no next election is looked for.
+      return '';
+    }
+    const filled = filledAt(office);
+    if (filled !== null) {
+      return filled === 'caucus' ? t('cards:election.caucus') : t('cards:election.partyMeeting');
+    }
     switch (office.filingStatus) {
       case 'no_election':
-        // Of an office that is no longer listed no next election is looked for.
-        return office.retiredAt === null ? t('cards:election.none') : '';
+        return t('cards:election.none');
       case 'closed':
         return t('cards:election.filingClosed');
       case 'dates_not_known':

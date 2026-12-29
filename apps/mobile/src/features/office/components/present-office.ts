@@ -10,6 +10,7 @@ import {
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  filledAt,
   firstSentence,
   formatCompact,
   formatDate,
@@ -49,10 +50,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
-import {
-  filledWithoutFiling,
-  OFFICE_SECTION_ORDER,
-} from '@/features/office/view-models/office-sections';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
@@ -697,7 +695,7 @@ export function presentSignUpSubject(
   const closes =
     window === null || window.closesOn === null || office.filingStatus !== 'open'
       ? null
-      : t('common:ui.closingRow.closes', {
+      : t('common:ui.closingPart.closes', {
           date: deadlineDate(window.closesOn, window.zone, ctx),
         });
   return {
@@ -997,7 +995,7 @@ export function presentHero(
   const election =
     vote !== undefined
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
-      : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
+      : (office.filingStatus === 'no_election' && filledAt(office) === null) ||
           office.filingStatus === 'closed'
         ? model.electionLine
         : null;
@@ -1155,7 +1153,7 @@ export function presentNotices(
     office.filingStatus === 'no_election' &&
     office.retiredAt === null &&
     !office.placeholder &&
-    !filledWithoutFiling(office)
+    filledAt(office) === null
   ) {
     notices.push({
       key: 'no-election',
@@ -2722,20 +2720,11 @@ function partySeatOf(
   ctx: CardContext,
   page: OfficePageActions,
 ): FilingProps['partySeat'] {
-  let sentence: string;
-  switch (office.partySelection) {
-    case 'caucus':
-      sentence = t('office:partySelection.caucus');
-      break;
-    case 'party_meeting':
-      sentence = t('office:partySelection.partyMeeting');
-      break;
-    case 'primary_ballot':
-    case null:
-      return null;
-    default:
-      return assertNever(office.partySelection);
-  }
+  // With an election known the seat has a deadline, whatever the party's own rule says.
+  const at = filledAt(office);
+  if (at === null) return null;
+  const sentence =
+    at === 'caucus' ? t('office:partySelection.caucus') : t('office:partySelection.partyMeeting');
   const proof = office.fieldMeta.partySelection ?? null;
   const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);
@@ -3447,7 +3436,7 @@ export type RunningProps = {
   /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
-  /** The sentence that says nobody has filed; null where somebody has. */
+  /** The sentence that says who has filed is not known; null where somebody is on file. */
   none: string | null;
   /** The people who say they are running, under their own head; null where nobody does. */
   declared: {
@@ -3561,7 +3550,7 @@ export function presentRunning(
             onPress: onShowAll,
             testID: OFFICE_TEST_IDS.runningShowAll,
           },
-    // Filing is what the sentence speaks of: a person who says they are running has not filed.
+    // Filing is what the sentence speaks of: a person who says they are running may not have filed.
     none: candidates.total === 0 ? t('office:running.none') : null,
     declared: presentDeclared(declaredRunners, t, ctx),
   };

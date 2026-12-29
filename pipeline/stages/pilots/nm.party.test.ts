@@ -216,7 +216,7 @@ describe('New Mexico party family', () => {
             'party-committee',
             1,
             null,
-            'party_meeting',
+            null,
             true,
             `county_approx:${key}`,
           ],
@@ -251,8 +251,12 @@ describe('New Mexico party family', () => {
         const offices = officesOf(run, `party:NM:${geoid}:${party}`);
         expect(offices).toHaveLength(2);
         for (const office of offices) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('NMSA 1978, § 1-7-3(H)');
+          // Only the delegates' meetings are in the code: it says nothing of the committee's members.
+          const delegate = office.office_type_id === 'party-precinct-committee';
+          expect(office.party_selection).toBe(delegate ? 'party_meeting' : null);
+          expect(office.field_meta['party_selection']?.rule_citation).toBe(
+            delegate ? 'NMSA 1978, § 1-7-3(H)' : undefined,
+          );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -324,7 +328,7 @@ describe('New Mexico statute pass, party', () => {
           offices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
           jurisdiction,
         ).toEqual([
-          ['party-committee', 'party_meeting', null],
+          ['party-committee', null, null],
           ['party-precinct-committee', 'party_meeting', null],
         ]);
         for (const office of offices) {

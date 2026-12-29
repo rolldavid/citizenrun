@@ -69,6 +69,8 @@ party_committee:
     # set (§ 1-8-8(C)); no count is written.
     - key: county-central-committee-member
       office_type: party-committee
+      # § 1-7-3(H) is about officers and delegates; the party's rules say how members are chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Central Committee Member'
       seats:

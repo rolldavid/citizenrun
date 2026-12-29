@@ -42,6 +42,11 @@ export const storage: AppStorage = {
       }
     }
   },
+  dropOthersData: () => undefined,
+  isSessionElsewhere: () => false,
+  announceSession: () => undefined,
+  lastSignIn: () => null,
+  onSessionChangedElsewhere: () => () => undefined,
   flush: () => {
     if (state.failNextFlush) {
       state.failNextFlush = false;

@@ -804,6 +804,21 @@ describe('app hand-over', () => {
     }
   });
 
+  it("a page written for an account this browser has logged out of is read as a visitor's", async () => {
+    storage.set('session.ending', { signedInAt: null });
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('visitor');
+    const el = element(JSON.stringify(LANDING_DATA));
+    pageWith('os-page-data', el);
+    const fresh = await freshWeb();
+    (await import('@/platform/storage')).storage.set('session.ending', { signedInAt: null });
+    expect(fresh.readPublicPageData()).toBeNull();
+    expect(el.remove).toHaveBeenCalledTimes(1);
+    storage.remove('session.ending');
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('account');
+  });
+
   it('the page says who asked for it, and a word it does not know is none', () => {
     const said = (content: string | null): unknown => ({ getAttribute: () => content });
     for (const viewer of ['account', 'visitor'] as const) {

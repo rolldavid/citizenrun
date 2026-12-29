@@ -1,13 +1,14 @@
 # Hawaii: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
 # HRS chapter 11, part V requires every political party to maintain a regularly constituted central
-# committee and county committees in each county other than Kalawao (HRS § 11-61(a)), to file its rules
-# with the chief election officer (§ 11-63) and to list the officers of those committees with the chief
-# election officer and the county clerks (§ 11-64). No section puts a party office on a public ballot
-# (the primary nominates candidates for elective office, §§ 12-1 and 12-2) or says how the committees are
-# chosen: they are the party's own bodies, so the selection is the party's meeting and no office has an
-# election or a filing (D-318). `none` would state that Hawaii's parties have no committees, which
-# § 11-61(a) contradicts (D-670). The code names no precinct body, and fixes neither the number of a
-# committee's officers nor their term.
+# committee and county committees in each county other than Kalawao (HRS § 11-61(a)), to file its
+# rules with the chief election officer (§ 11-63) and to list the officers of those committees with
+# the chief election officer and the county clerks (§ 11-64). No section puts a party office on a
+# public ballot (the primary nominates candidates for elective office, §§ 12-1 and 12-2) or says how
+# the committees are chosen: they are the party's own bodies, so the block says that no public ballot
+# fills them, the entry states no way of its own, and no office has an election or a filing (D-318).
+# `none` would state that Hawaii's parties have no committees, which § 11-61(a) contradicts (D-670).
+# The code names no precinct body, and fixes neither the number of a committee's officers nor their
+# term.
 schema_version: 1
 state: HI
 calendar_pages:
@@ -40,6 +41,9 @@ party_committee:
     # entry leaves out the party jurisdictions of Kalawao County.
     - key: county-committee-officer
       office_type: party-committee
+      # § 11-61(a) requires the committee and § 11-63 the filing of the party's rules: neither says how
+      # its officers are chosen.
+      selection: null
       applies_to:
         name_pattern: '^(?!Kalawao County ).+'
         population_min: null

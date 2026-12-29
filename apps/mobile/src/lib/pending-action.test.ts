@@ -149,6 +149,15 @@ describe('what the device keeps', () => {
     expect(next.get('action.pending', NOW)).toEqual(help);
   });
 
+  it('may name by id who it is done for, and nothing else about them', () => {
+    const noted = { ...record, person: ID };
+    expect(rule?.isValid(noted)).toBe(true);
+    expect(rule?.normalize(noted)).toEqual(noted);
+    for (const person of ['dana@example.test', '', null, 7]) {
+      expect(rule?.isValid({ ...record, person }), String(person)).toBe(false);
+    }
+  });
+
   it('refuses a value that is not one, so none can name another page', () => {
     const wrong: unknown[] = [
       null,

@@ -14,7 +14,8 @@ import type { ShareMenuExtraId } from '@/lib/share-menu';
 export type Href = string;
 
 /** Why Run cannot be taken. Decided by the view-model, never by a component (C-ActionRow). */
-export type RunUnavailableReason = 'placeholder' | 'ended' | 'retired' | 'noElection' | 'closed';
+export type RunUnavailableReason =
+  'placeholder' | 'ended' | 'retired' | 'caucus' | 'partyMeeting' | 'noElection' | 'closed';
 
 export type OfficeActions = {
   runState: 'idle' | 'running' | 'unavailable';

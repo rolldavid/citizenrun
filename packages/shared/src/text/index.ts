@@ -1,13 +1,16 @@
 export { isAbout } from './about.ts';
 export { deadlineLabel } from './deadline-label.ts';
 export { dealLine } from './deal-line.ts';
+export { districtTitle } from './district-title.ts';
 export { leanLabel } from './lean-label.ts';
 export { licenseInCredit } from './license-in-credit.ts';
 export { officeHoursLines } from './office-hours.ts';
 export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
 export { reasonLabelKey } from './reason-label.ts';
-export { holdersNotKnownText, seatsNotKnown } from './seats-known.ts';
+export { filledAt } from './filled-at.ts';
+export { issuesOnFile } from './issues-on-file.ts';
+export { holdersNotKnownText, saysSeatsNotKnown, seatsNotKnown } from './seats-known.ts';
 export { capitalized, firstSentence } from './sentence.ts';
 export { sentOrNull } from './sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './unnamed-seats.ts';

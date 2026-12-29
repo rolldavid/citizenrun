@@ -1,9 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { calendar } from '@/platform/calendar';
+import type { CalendarAddOutcome } from '@/platform/calendar';
 import { calendarFake } from '@/test/platform/calendar';
-import { sessionFake } from '@/test/platform/session';
+import { session, sessionFake } from '@/test/platform/session';
 
 import type { RunCalendarEvent } from './calendar-events';
 import type { RunCalendarTexts } from './run-flows.types';
@@ -62,6 +64,7 @@ function renderFlow(events: readonly RunCalendarEvent[] = EVENTS) {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  resetSessionPresence();
 });
 
 describe('useCalendarFlow', () => {
@@ -167,6 +170,70 @@ describe('useCalendarFlow', () => {
     await waitFor(() => {
       expect(result.current.status).toBe('failed');
     });
+  });
+
+  it.each([
+    [{ kind: 'done', added: 0, updated: 1, unchanged: 3 }, 'updated', [0, 4, 0]],
+    [{ kind: 'done', added: 1, updated: 0, unchanged: 3 }, 'added', [1, 4, 0]],
+    [{ kind: 'done', added: 0, updated: 0, unchanged: 4 }, 'already', [0, 4, 0]],
+    [
+      {
+        kind: 'partial',
+        added: 2,
+        updated: 0,
+        unchanged: 1,
+        remaining: ['election'],
+        code: 'calendar.create_failed',
+      },
+      'partial',
+      [2, 3, 0],
+    ],
+    [
+      {
+        kind: 'partial',
+        added: 0,
+        updated: 0,
+        unchanged: 3,
+        remaining: ['deadline'],
+        code: 'calendar.check_failed',
+      },
+      'unchecked',
+      [0, 3, 0],
+    ],
+    [{ kind: 'changed', added: 1, unchanged: 2, changed: ['deadline'] }, 'changed', [1, 3, 1]],
+    [{ kind: 'failed', code: 'calendar.check_failed' }, 'unchecked', [0, 0, 0]],
+  ] as const)('%o is told as %s', async (outcome, status, [added, done, changed]) => {
+    calendarFake.scriptAddEvents(outcome);
+    const { result } = renderFlow();
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe(status);
+    });
+    expect(result.current.tally).toEqual({
+      added,
+      done,
+      changed,
+      total: outcome.kind === 'failed' ? 0 : 4,
+    });
+  });
+
+  it('a copy is asked for only when the person asks', async () => {
+    const { result } = renderFlow(EVENTS.slice(0, 1));
+    for (const repeat of [undefined, 'changed', 'all'] as const) {
+      act(() => {
+        result.current.onAdd(TEXTS, repeat);
+      });
+      await waitFor(() => {
+        expect(result.current.status).toBe('added');
+      });
+    }
+    expect(calendarFake.calls.map((call) => ('repeat' in call ? call.repeat : null))).toEqual([
+      null,
+      'changed',
+      'all',
+    ]);
   });
 
   it('a refusal at the calendar is shown as blocked or denied', async () => {
@@ -277,5 +344,62 @@ describe('useCalendarFlow', () => {
     expect(calendarFake.calls).toEqual([
       { op: 'downloadDeclarationFile', declarationId: DECLARATION_ID },
     ]);
+  });
+
+  it('adds nothing for a session that ended during the question', async () => {
+    setSessionPresence('present');
+    calendarFake.scriptPermission('undetermined');
+    const ask = vi.spyOn(calendar, 'requestPermission').mockImplementation(() => {
+      void session.endLocal('logout');
+      return Promise.resolve('granted');
+    });
+    const { result } = renderFlow();
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    expect(ask).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(result.current.status).toBe('idle');
+    });
+    expect(calendarFake.calls).toEqual([]);
+  });
+
+  it('the last answer stands until the next one comes', async () => {
+    calendarFake.scriptAddEvents({
+      kind: 'partial',
+      added: 1,
+      updated: 0,
+      unchanged: 0,
+      remaining: ['deadline', 'petition', 'election'],
+      code: 'calendar.create_failed',
+    });
+    const { result } = renderFlow();
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.said).toBe('partial');
+    });
+    const { tally } = result.current;
+    let answer: (outcome: CalendarAddOutcome) => void = () => undefined;
+    vi.spyOn(calendar, 'addEvents').mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('adding');
+    });
+    expect(result.current).toMatchObject({ said: 'partial', tally });
+    act(() => {
+      answer({ kind: 'done', added: 3, updated: 0, unchanged: 1 });
+    });
+    await waitFor(() => {
+      expect(result.current).toMatchObject({ status: 'added', said: 'added' });
+    });
   });
 });

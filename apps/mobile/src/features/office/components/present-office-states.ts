@@ -14,14 +14,20 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 const UNKNOWN: DisplayValue = { text: null, about: false };
 const words = (text: string): DisplayValue => ({ text, about: false });
 
-// The widest word of the column's head fits it.
-const NUMBER_WIDTH = size.target * 2 + space.x1;
+/** The widest word of the column's head fits it. */
+export const NUMBER_WIDTH = size.target * 2 + space.x1;
 
 /** The states that choose electors: the fifty and the District of Columbia, which STATE_CODES lists first. */
 const ELECTOR_STATES: readonly string[] = STATE_CODES.slice(0, 51);
 
 /** One state, or one district of a state that chooses electors by district, in two lines. */
-export type StateLine = { id: string; place: string; votes: string; winner: string };
+export type StateLine = {
+  id: string;
+  place: string;
+  votes: string;
+  /** Null before the vote: the state then has one line. */
+  winner: string | null;
+};
 
 export type StateResultsProps =
   | { kind: 'not_known'; text: string }
@@ -57,8 +63,8 @@ function winnerOf(contest: ElectorContestView, t: TFunction): string | null {
 }
 
 /** Each page the contests cite once, with the earliest day one of them was checked at it. */
-function sourcesOf(
-  contests: readonly ElectorContestView[],
+export function sourcesOf(
+  contests: readonly Pick<ElectorContestView, 'sourceUrl' | 'checkedAt'>[],
   t: TFunction,
   ctx: CardContext,
 ): { text: string; url: string }[] {
@@ -86,6 +92,56 @@ function sourcesOf(
   }));
 }
 
+const stateName = (state: string, t: TFunction): string =>
+  t(`common:state.${state.toLowerCase()}`, { defaultValue: state });
+
+/**
+ * The contests of one election by the name of the state, each with the name of its place: a state that
+ * chooses electors by district has one for the whole state and one for each district.
+ */
+export function placesOf(
+  contests: readonly ElectorContestView[],
+  t: TFunction,
+  { locale }: Pick<CardContext, 'locale'>,
+): { contest: ElectorContestView; place: string }[] {
+  const split = new Set(contests.filter((each) => districtOf(each) > 0).map((each) => each.state));
+  return [...contests]
+    .sort(
+      (a, b) =>
+        stateName(a.state, t).localeCompare(stateName(b.state, t), locale) ||
+        districtOf(a) - districtOf(b),
+    )
+    .map((contest) => {
+      const state = stateName(contest.state, t);
+      const number = districtOf(contest);
+      if (number > 0) {
+        return {
+          contest,
+          place: t('office:electoral.states.district', { state, number: String(number) }),
+        };
+      }
+      return {
+        contest,
+        place: split.has(contest.state) ? t('office:electoral.states.statewide', { state }) : state,
+      };
+    });
+}
+
+/** The names of the states that no contest stands for, as one list; null when each has one. */
+export function absentStates(
+  contests: readonly ElectorContestView[],
+  t: TFunction,
+  { locale }: Pick<CardContext, 'locale'>,
+): string | null {
+  const absent = ELECTOR_STATES.filter((state) => !contests.some((each) => each.state === state));
+  return absent.length === 0
+    ? null
+    : formatList(
+        absent.map((state) => stateName(state, t)).sort((a, b) => a.localeCompare(b, locale)),
+        t,
+      );
+}
+
 /**
  * How each state voted in the newest presidential election that has a winner on file, by the name of
  * the state. Every contest of that day has its row, so the electoral votes add up: a state that
@@ -104,30 +160,17 @@ export function presentStateResults(
   if (newest === '') {
     return { kind: 'not_known', text: t('office:electoral.states.notKnown') };
   }
-  const nameOf = (state: string): string =>
-    t(`common:state.${state.toLowerCase()}`, { defaultValue: state });
-  const byName = (a: string, b: string): number => a.localeCompare(b, ctx.locale);
   const year = newest.slice(0, 4);
   const shown = contests.filter((contest) => contest.electionDate === newest);
-  const split = new Set(shown.filter((each) => districtOf(each) > 0).map((each) => each.state));
-  const placeOf = (contest: ElectorContestView): string => {
-    const state = nameOf(contest.state);
-    if (districtOf(contest) > 0) {
-      return t('office:electoral.states.district', { state, number: String(districtOf(contest)) });
-    }
-    return split.has(contest.state) ? t('office:electoral.states.statewide', { state }) : state;
-  };
-  const rows = [...shown]
-    .sort((a, b) => byName(nameOf(a.state), nameOf(b.state)) || districtOf(a) - districtOf(b))
-    .map((contest) => ({
-      id: contest.id,
-      place: placeOf(contest),
-      votes: contest.electoralVotes,
-      winner: winnerOf(contest, t),
-      points: contest.marginPoints?.toFixed(1) ?? null,
-    }));
+  const rows = placesOf(shown, t, ctx).map(({ contest, place }) => ({
+    id: contest.id,
+    place,
+    votes: contest.electoralVotes,
+    winner: winnerOf(contest, t),
+    points: contest.marginPoints?.toFixed(1) ?? null,
+  }));
   const withMargin = rows.some((row) => row.points !== null);
-  const absent = ELECTOR_STATES.filter((state) => !shown.some((each) => each.state === state));
+  const absent = absentStates(shown, t, ctx);
   return {
     kind: 'known',
     labels: {
@@ -181,12 +224,7 @@ export function presentStateResults(
             ? winner
             : t('office:electoral.states.winnerBy', { name: winner, points }),
     })),
-    missing:
-      absent.length === 0
-        ? null
-        : t('office:electoral.states.missing', {
-            states: formatList(absent.map(nameOf).sort(byName), t),
-          }),
+    missing: absent === null ? null : t('office:electoral.states.missing', { states: absent }),
     sources: sourcesOf(shown, t, ctx),
   };
 }

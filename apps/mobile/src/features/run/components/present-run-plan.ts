@@ -1,6 +1,7 @@
 import type { CardContext } from '@citizenrun/cards';
 import {
   daysUntil,
+  districtTitle,
   formatDate,
   formatLocalTime,
   formatMoney,
@@ -349,7 +350,7 @@ export function presentCalendarTexts(
       continue;
     }
     const closing =
-      event.closesTime !== null && event.timezone !== null
+      event.closesTime !== null
         ? t('calendar:closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
         : t('calendar:closingTimeNotKnown');
     byKey[key] = { title, notes: `${closing}\n${caution}` };
@@ -455,7 +456,7 @@ export function formInitialValues(
     name: input.remembered?.name ?? '',
     address: input.remembered?.address ?? '',
     office: declaration.office.title,
-    district: declaration.office.district.name,
+    district: districtTitle(declaration.office.district.name),
     election_date: electionDate === null ? '' : formatDate(electionDate, ctx.locale, 'long'),
     // Only a party line has a party.
     party:

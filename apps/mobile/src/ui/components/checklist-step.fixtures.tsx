@@ -5,8 +5,8 @@ import type { InteractionPreviewState } from './pressable';
 
 const DECLARATION = 'Prepare your declaration of candidacy';
 const PETITION = 'Collect petition signatures';
-const CLOSES = { text: 'closes Fri, Nov 27', flagLabel: null };
-const CLOSES_SOON = { text: 'closes Fri, Nov 20', flagLabel: '5 days to file' };
+const CLOSES = { text: 'Closes Fri, Nov 27', flagLabel: null };
+const CLOSES_SOON = { text: 'Closes Fri, Nov 20', flagLabel: '5 days to file' };
 
 const toggle = (): void => undefined;
 const open = (): void => undefined;
@@ -111,7 +111,7 @@ export const STATES = {
     done: false,
     current: false,
     onToggle: toggle,
-    deadline: { text: 'filing deadline not known yet', flagLabel: null },
+    deadline: { text: 'Filing deadline not known yet', flagLabel: null },
     href: null,
     onOpen: open,
     testID: 'gallery.checklist-step-deadline-unknown',

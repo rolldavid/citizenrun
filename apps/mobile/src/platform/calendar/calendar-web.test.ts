@@ -132,7 +132,15 @@ describe('calendar on the web', () => {
         'Fixture deadlines',
       ),
     ).resolves.toEqual({ kind: 'unsupported' });
-    await expect(calendar.removeDeclarationEvents(DECLARATION)).resolves.toBeUndefined();
+    await expect(
+      calendar.removeDeclarationEvents(DECLARATION, {
+        ownCalendarName: 'Fixture',
+        titles: [],
+        reportTitleEnd: ' due',
+        lastLine: 'Fixture',
+      }),
+    ).resolves.toBe('unsupported');
+    await expect(calendar.finishRemovals()).resolves.toBeUndefined();
     expect(doc.createElement).not.toHaveBeenCalled();
   });
 
@@ -204,7 +212,12 @@ describe('calendar on the web', () => {
     await calendar.getPermission();
     await calendar.requestPermission();
     await calendar.addEvents([], 'Fixture deadlines');
-    await calendar.removeDeclarationEvents(DECLARATION);
+    await calendar.removeDeclarationEvents(DECLARATION, {
+      ownCalendarName: 'Fixture',
+      titles: [],
+      reportTitleEnd: ' due',
+      lastLine: 'Fixture',
+    });
     for (const stub of [local, session]) {
       expect(stub.setItem).not.toHaveBeenCalled();
     }

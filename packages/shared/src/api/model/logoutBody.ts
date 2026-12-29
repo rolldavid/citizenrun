@@ -8,4 +8,6 @@ export interface LogoutBody {
    * @maxLength 256
    */
   pushToken?: string;
+  signedInAt?: string;
+  again?: boolean;
 }

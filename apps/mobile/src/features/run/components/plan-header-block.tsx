@@ -1,4 +1,4 @@
-import { formatDate, sentOrNull } from '@citizenrun/shared';
+import { filledAt, formatDate, sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -122,7 +122,17 @@ export function PlanHeaderBlock({
     notices.push({ key: 'retired', kind: 'warning', text: t('office:notice.retired') });
   }
   if (!retired && endedOn === null && endsOn === null && plan.election === null) {
-    notices.push({ key: 'no-election', kind: 'info', text: t('run:notice.noElection') });
+    const filled = filledAt(declaration.office);
+    notices.push({
+      key: 'no-election',
+      kind: 'info',
+      text:
+        filled === null
+          ? t('run:notice.noElection')
+          : filled === 'caucus'
+            ? t('office:partySelection.caucus')
+            : t('office:partySelection.partyMeeting'),
+    });
   }
   if (declaration.hiddenAt !== null) {
     notices.push({ key: 'hidden', kind: 'info', text: t('run:notice.hidden') });

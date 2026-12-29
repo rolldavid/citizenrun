@@ -194,14 +194,7 @@ describe('Hawaii party family', () => {
           ]),
           key,
         ).toEqual([
-          [
-            `${name} Committee Officer`,
-            'party-committee',
-            1,
-            null,
-            'party_meeting',
-            `county_approx:${key}`,
-          ],
+          [`${name} Committee Officer`, 'party-committee', 1, null, null, `county_approx:${key}`],
         ]);
       }
     }
@@ -238,8 +231,8 @@ describe('Hawaii party family', () => {
       const offices = officesOf(run, `party:HI:15009:${party}`);
       expect(offices).toHaveLength(1);
       for (const office of offices) {
-        expect(office.party_selection).toBe('party_meeting');
-        expect(office.field_meta['party_selection']?.rule_citation).toBe('HRS § 11-61(a)');
+        expect(office.party_selection).toBeNull();
+        expect(office.field_meta).not.toHaveProperty('party_selection');
         expect(electionsOf(run, office.slug)).toEqual([]);
       }
     }

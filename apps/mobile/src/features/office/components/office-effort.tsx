@@ -1,3 +1,4 @@
+import { issuesOnFile } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -94,7 +95,8 @@ export function OfficeEffort({
   ];
   // What nobody knows is named once, in the page's last card.
   const facts = all.filter(isKnown);
-  const hasMeter = office.ease !== null || office.impact !== null;
+  const impact = issuesOnFile(office) ? office.impact : null;
+  const hasMeter = office.ease !== null || impact !== null;
   return (
     <View>
       <SectionHeader label={t('office:section.effort')} />
@@ -131,12 +133,12 @@ export function OfficeEffort({
             ) : null}
           </View>
         )}
-        {office.impact === null ? null : (
+        {impact === null ? null : (
           <View>
             <Meter
               form="page"
               name={t('office:meter.impactName')}
-              score={office.impact}
+              score={impact}
               phrase={presentImpactPhrase(office, t)}
               expanded={panels.impact}
               onPress={() => {

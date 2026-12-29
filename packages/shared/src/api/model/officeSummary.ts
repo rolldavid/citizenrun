@@ -22,6 +22,7 @@ import type { OfficeSummaryOpenSeat } from './officeSummaryOpenSeat.ts';
 import type { OfficeSummaryOutline } from './officeSummaryOutline.ts';
 import type { OfficeSummaryViewer } from './officeSummaryViewer.ts';
 import type { OfficeWinLine } from './officeWinLine.ts';
+import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayMaxPeriod } from './payMaxPeriod.ts';
 import type { PayPeriod } from './payPeriod.ts';
@@ -45,6 +46,7 @@ export interface OfficeSummary {
   completeness: OfficeSummaryCompleteness;
   /** @nullable */
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   seatsKnown: boolean;
   /** @nullable */

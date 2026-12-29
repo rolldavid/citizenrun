@@ -84,6 +84,8 @@ export function presentLastBallot(
     return null;
   }
   const { people, peopleCount, electionDate, electionDateMeta } = ballot;
+  // Each election of the day has its own proof; an older answer sends the first alone.
+  const dayMetas = [electionDateMeta, ...(sentOrNull(ballot.otherDateMetas) ?? [])];
   const title = wereOnBallot(ballot)
     ? t('office:lastBallot.onBallot')
     : t('office:lastBallot.filed');
@@ -127,23 +129,27 @@ export function presentLastBallot(
       confidence: electionDateMeta.confidence,
       text: sourceLine(electionDateMeta, t, ctx),
       onPress: () => {
-        const day = plainProof(
-          {
-            label: title,
-            value: date,
-            sourceUrl: electionDateMeta.sourceUrl,
-            quote: electionDateMeta.quote,
-            checkedAt: electionDateMeta.checkedAt,
-            confidence: electionDateMeta.confidence,
-            sourceWithheld: electionDateMeta.sourceWithheld === true,
-          },
-          t,
-          ctx,
-          page.proofBind('election_date'),
-        );
+        const proofOf = (meta: typeof electionDateMeta) =>
+          plainProof(
+            {
+              label: title,
+              value: date,
+              sourceUrl: meta.sourceUrl,
+              quote: meta.quote,
+              checkedAt: meta.checkedAt,
+              confidence: meta.confidence,
+              sourceWithheld: meta.sourceWithheld === true,
+            },
+            t,
+            ctx,
+            page.proofBind('election_date'),
+          );
         page.openProof({
-          ...day,
-          sources: [...day.sources, ...nameSources(ballot, t, ctx, page)],
+          ...proofOf(electionDateMeta),
+          sources: [
+            ...dayMetas.flatMap((meta) => proofOf(meta).sources),
+            ...nameSources(ballot, t, ctx, page),
+          ],
           ruleCitation: electionDateMeta.ruleCitation,
         });
       },

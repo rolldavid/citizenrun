@@ -1,4 +1,4 @@
-import { ApiError } from '@citizenrun/shared';
+import { ApiError, SessionOverError } from '@citizenrun/shared';
 import { QueryClient } from '@tanstack/react-query';
 
 export const QUERY_RETRY_LIMIT = 2; // PM-query-client
@@ -25,7 +25,11 @@ export function createAppQueryClient(): QueryClient {
         refetchOnReconnect: true,
         networkMode: 'online',
         retry: (failureCount, error) => failureCount < QUERY_RETRY_LIMIT && isRetryable(error),
-        retryDelay: (attempt) => Math.min(QUERY_RETRY_BASE_MS * 2 ** attempt, QUERY_RETRY_MAX_MS),
+        // A question asked in a session that is over is asked again at once in the one that is here.
+        retryDelay: (attempt, error) =>
+          error instanceof SessionOverError
+            ? 0
+            : Math.min(QUERY_RETRY_BASE_MS * 2 ** attempt, QUERY_RETRY_MAX_MS),
       },
       mutations: { retry: 0, networkMode: 'online' },
     },

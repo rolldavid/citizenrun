@@ -801,6 +801,15 @@ describe('the toast of a failed toggle', () => {
     expect(within(toast()).getByText(t('errors:rate_limited'))).toBeDefined();
   });
 
+  it('a logout the server has not heard of is said calmly, not as an error', () => {
+    mount();
+    fail({ action: 'logOutUnconfirmed', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText(t('ui.optimistic.logOutUnconfirmed'))).toBeDefined();
+    expect(toast().getAttribute('role')).not.toBe('alert');
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
   it('unsubscribes on unmount', () => {
     mount();
     cleanup();

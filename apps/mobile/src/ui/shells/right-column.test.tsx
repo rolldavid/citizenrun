@@ -42,7 +42,7 @@ const STATE_NAMES = [
 /** Words each state draws. */
 const WORDS: Readonly<Record<(typeof STATE_NAMES)[number], readonly string[]>> = {
   twoModules: ['Deadlines near you', 'People in your races'],
-  officeActionCard: ['Follow', '12', 'closes Fri, Nov 27'],
+  officeActionCard: ['Follow', '12', 'Closes Fri, Nov 27'],
   homeModules: [
     'Deadlines near you',
     'City Council Ward 3',
@@ -150,7 +150,7 @@ describe('RightColumn', () => {
 
       // The day count as a numeral, with the date it counts to beside it at full contrast.
       const days = within(column).getByText('12');
-      const closes = within(column).getByText('closes Fri, Nov 27');
+      const closes = within(column).getByText('Closes Fri, Nov 27');
       expect(card.children[1]?.contains(days)).toBe(true);
       expect(days.style.fontFamily).toBe(typography.numeralTitle.style.fontFamily);
       expect(closes.style.fontFamily).toBe(typography.caption.style.fontFamily);

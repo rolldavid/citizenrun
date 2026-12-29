@@ -252,7 +252,9 @@ function partySeatOf(office: OfficeDetail): OfficeDepth['partySeat'] {
   return {
     party,
     precinctLabel: office.district.name,
-    proof: proofOf(office.fieldMeta.partySelection),
+    // What the law says of a caucus or a meeting is no footing for a primary.
+    proof:
+      office.partySelection === 'primary_ballot' ? proofOf(office.fieldMeta.partySelection) : null,
   };
 }
 

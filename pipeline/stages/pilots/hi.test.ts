@@ -448,7 +448,7 @@ describe('Hawaii, the merged template', () => {
         expect(
           officesOf(r, key).map((o) => [o.title, o.office_type_id, o.party_selection]),
           key,
-        ).toEqual([[`${name} Committee Officer`, 'party-committee', 'party_meeting']]);
+        ).toEqual([[`${name} Committee Officer`, 'party-committee', null]]);
         for (const office of officesOf(r, key)) {
           expect(electionsOf(r, office.slug)).toEqual([]);
         }
