@@ -250,6 +250,17 @@ describe('the head and the data block', () => {
     );
   });
 
+  it("Explore's data carries the first page of the list", () => {
+    const page = { items: [], nextCursor: null };
+    expect(buildPublicPageData({ route: 'explore', data: page })).toEqual({
+      v: 1,
+      route: 'explore',
+      params: {},
+      mode: 'initial',
+      data: page,
+    });
+  });
+
   it('the not-found head is title and robots only', () => {
     const meta = notFoundPageMeta({
       t: pageTranslator('Fixture App'),

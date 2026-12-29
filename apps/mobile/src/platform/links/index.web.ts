@@ -198,6 +198,7 @@ const PAGE_DATA_SHAPES = {
   user: { param: 'handle', mode: 'initial' },
   post: { param: 'id', mode: 'initial' },
   landing: { param: null, mode: 'initial' },
+  explore: { param: null, mode: 'initial' },
 } as const satisfies Record<PublicPageData['route'], { param: string | null; mode: string }>;
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

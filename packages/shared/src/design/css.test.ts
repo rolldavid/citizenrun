@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
+  EXPLORE_HERO_CSS,
   FONT_FACE_CSS,
   LANDING_HERO_CSS,
   NO_SCROLLBAR_CSS,
@@ -10,6 +11,8 @@ import {
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { issue } from './issues.ts';
+import { level } from './levels.ts';
 import {
   color,
   elevation,
@@ -373,12 +376,15 @@ describe('server CSS from tokens', () => {
       ...Object.values(color.dark),
       ...Object.values(fixed).flat(),
       ...GRADIENT_STOPS,
+      ...Object.values(issue).flatMap((one) => Object.values(one)),
+      ...Object.values(level).flatMap((one) => Object.values(one)),
     ]);
     const sources = [
       tokensCss(),
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
       LANDING_HERO_CSS,
+      EXPLORE_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;
@@ -464,6 +470,23 @@ describe('server CSS from tokens', () => {
     expect(rules).toContain('@media (min-width:696px)');
     const handOver = publicHeroRules().split('\n').slice(-4);
     expect(rules.split('\n').slice(-4)).toEqual(handOver);
+  });
+
+  it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
+    expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
+    const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
+    for (const [, name] of rules.matchAll(/var\((--[\w-]+)\)/g)) {
+      expect(EXPLORE_HERO_CSS, name).toContain(`${name ?? ''}:`);
+    }
+    const [light, dark] = rules.split('\n');
+    const named = (line = ''): string[] =>
+      [...line.matchAll(/(--[\w-]+):/g)].map(([, n]) => n ?? '');
+    expect(named(light).length).toBeGreaterThan(0);
+    expect(named(dark)).toEqual(named(light));
+    const handOver = publicHeroRules().split('\n').slice(-4);
+    expect(rules).toContain(handOver.join('\n'));
+    // The bar the server may write above the app stands above this view too.
+    expect(rules).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
   });
 
   it('PUBLIC_HERO_CSS starts with the token properties', () => {
