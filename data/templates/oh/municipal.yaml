@@ -62,6 +62,10 @@ government_types:
             citation: 'R.C. 737.15'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -170,6 +174,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -236,6 +244,10 @@ government_types:
             citation: 'R.C. 733.28'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -297,6 +309,10 @@ government_types:
             citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -359,6 +375,10 @@ government_types:
             citation: 'R.C. 737.15'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -463,6 +483,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -525,6 +549,10 @@ government_types:
             citation: 'R.C. 733.28'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -582,6 +610,10 @@ government_types:
             citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.13'
+          quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
+          citation: 'ORC 731.13'
         pay_range: null
         benefits: null
         eligibility:
@@ -654,6 +686,10 @@ government_types:
             citation: 'R.C. 731.27'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -756,6 +792,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -863,6 +903,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -970,6 +1014,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1077,6 +1125,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1184,6 +1236,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1291,6 +1347,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1398,6 +1458,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1505,6 +1569,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1612,6 +1680,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1719,6 +1791,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1826,6 +1902,10 @@ government_types:
             citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1898,6 +1978,10 @@ government_types:
             citation: 'R.C. 733.09(A)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -1958,6 +2042,10 @@ government_types:
             citation: 'R.C. 731.57'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -2019,6 +2107,10 @@ government_types:
             citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:
@@ -2079,6 +2171,10 @@ government_types:
             citation: 'R.C. 733.52'
         pay:
           local: true
+          set_by: council
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.08'
+          quote: 'Except as otherwise provided in Title VII of the Revised Code, the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
+          citation: 'ORC 731.08'
         pay_range: null
         benefits: null
         eligibility:

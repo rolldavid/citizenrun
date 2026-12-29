@@ -4573,6 +4573,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
@@ -4611,6 +4617,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 

@@ -4,6 +4,7 @@ import {
   BElectionSchema,
   BOfficeSchema,
   BPartySchema,
+  BPersonMergeSchema,
   BPersonSchema,
   BResultSchema,
   BUNDLE_LOAD_STATUS_KEY,
@@ -11,8 +12,16 @@ import {
   BundleManifestSchema,
   FILE_FIRST_REVISION,
   partsBehindOf,
+  personPairKey,
 } from '@citizenrun/shared';
-import type { BFiling, BOffice, BOfficeholder, BParty, BResult } from '@citizenrun/shared';
+import type {
+  BFiling,
+  BOffice,
+  BOfficeholder,
+  BParty,
+  BPersonMerge,
+  BResult,
+} from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
 import { runFilings } from '../filings/run.ts';
@@ -1614,6 +1623,137 @@ describe('bundle writer lightweight metadata extraction and early memory release
     expect(zzHolderKeys.size).toBe(15);
     for (const ended of extraHolders.filter((entry) => entry.isEnded)) {
       expect(zzHolderKeys.has(ended.personKey)).toBe(false);
+    }
+  }, 60_000);
+
+  it('writes proof-gated person_merges at revision 42, refuses unproven pairs, excludes old_key from people, and omits empty files', async () => {
+    const bucket = createMemoryBucket();
+    await writeZzStageOutputs(bucket);
+    const revision = FILE_FIRST_REVISION.person_merges;
+    await bucket.putBytes(
+      bucketKeys.loaderInfo(),
+      Buffer.from(
+        JSON.stringify({
+          schema_version: 1,
+          schema_revision: revision,
+          updated_at: '2026-12-21T14:00:00.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    const templatesDir = await zzTemplatesDir();
+    tempDirs.push(templatesDir);
+
+    const probeCtx = await zzContext(bucket, new Date(PROCESS_START), 'pm-probe');
+    const peopleRows =
+      (await loadStageRows(probeCtx, 's09-people', 'ZZ', 'people', BPersonSchema)) ?? [];
+    const targetPerson = peopleRows[0];
+    if (targetPerson === undefined) {
+      throw new Error('Fixture ZZ outputs lack a person row');
+    }
+
+    // 1. Zero verified pairs: person_merges.ndjson.gz is omitted cleanly and bundle stays valid.
+    const emptyCtx = await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'pm-empty');
+    const emptyRes = await runBundle(
+      emptyCtx,
+      { kind: 'full', dryRun: false, states: [] },
+      zzBundleDeps(templatesDir, { writerRevision: revision }),
+    );
+    expect(emptyRes).toMatchObject({ status: 'published' });
+    if (emptyRes.status !== 'published' || emptyRes.fullVersion === null) {
+      throw new Error('expected published bundle');
+    }
+    const emptyManifest = await bucket.getJson(
+      bucketKeys.bundleFile(emptyRes.fullVersion, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(emptyManifest?.files.some((f) => f.name === 'person_merges')).toBe(false);
+
+    // 2. Mix of proven and unproven candidates: only proven shared_id/official_page pairs whose
+    //    old_key is absent from people are emitted; unproven pairs are refused and counted.
+    const withPairsCtx = await zzContext(
+      bucket,
+      new Date('2026-12-21T19:00:00.000Z'),
+      'pm-verified',
+    );
+    const withPairsRes = await runBundle(
+      withPairsCtx,
+      { kind: 'full', dryRun: false, states: [] },
+      zzBundleDeps(templatesDir, {
+        writerRevision: revision,
+        personMerges: () =>
+          Promise.resolve([
+            {
+              old_key: 'roster:zz-elm-mayor:retired-1',
+              new_key: targetPerson.source_key,
+              proof: 'shared_id',
+              source_url: 'https://example.invalid/register/filers',
+              quote: 'Filer ID 7781 matches state official record.',
+            },
+            {
+              old_key: 'wikidata:Q8880002',
+              new_key: targetPerson.source_key,
+              proof: 'official_page',
+              source_url: 'https://example.invalid/gov/official-bio',
+              quote: 'Official page names former surname Vale.',
+              former_surname: 'Vale',
+            },
+            {
+              old_key: 'roster:zz-elm-mayor:unproven',
+              new_key: targetPerson.source_key,
+              proof: null,
+              source_url: null,
+              quote: null,
+            },
+            {
+              old_key: targetPerson.source_key,
+              new_key: 'openstates:ocd-person/missing',
+              proof: 'shared_id',
+              source_url: 'https://example.invalid/register/still-listed',
+              quote: 'Still listed in people.',
+            },
+          ]),
+      }),
+    );
+    expect(withPairsRes).toMatchObject({ status: 'published' });
+    if (withPairsRes.status !== 'published' || withPairsRes.fullVersion === null) {
+      throw new Error('expected published bundle');
+    }
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(withPairsRes.fullVersion, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.files.find((f) => f.name === 'person_merges')?.rows).toBe(2);
+    expect(manifest?.checks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'person_merges',
+          passed: true,
+          detail: 'emitted=2 refused=2 not_proven=1 still_listed=1',
+        }),
+      ]),
+    );
+    const emittedMerges = (
+      await readNdjsonRows<BPersonMerge>(
+        bucket,
+        bucketKeys.bundleFile(withPairsRes.fullVersion, 'person_merges.ndjson.gz'),
+      )
+    ).map((row) => BPersonMergeSchema.parse(row));
+    expect(emittedMerges).toHaveLength(2);
+    expect(emittedMerges.map((r) => r.source_key)).toEqual([
+      personPairKey('roster:zz-elm-mayor:retired-1', targetPerson.source_key),
+      personPairKey('wikidata:Q8880002', targetPerson.source_key),
+    ]);
+
+    // Guarantee none of the emitted old_key values appear in the edition's people file.
+    const emittedPeople = await readNdjsonRows<{ source_key: string }>(
+      bucket,
+      bucketKeys.bundleFile(withPairsRes.fullVersion, 'people.ndjson.gz'),
+    );
+    const emittedPeopleKeys = new Set(emittedPeople.map((p) => p.source_key));
+    for (const merge of emittedMerges) {
+      expect(emittedPeopleKeys.has(merge.old_key)).toBe(false);
+      expect(emittedPeopleKeys.has(merge.new_key)).toBe(true);
     }
   }, 60_000);
 });

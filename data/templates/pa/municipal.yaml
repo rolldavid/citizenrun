@@ -79,6 +79,10 @@ government_types:
             citation: 8 Pa.C.S. § 1123.1(a)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -215,6 +219,10 @@ government_types:
             citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -302,6 +310,10 @@ government_types:
             citation: 72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -398,6 +410,10 @@ government_types:
             citation: 8 Pa.C.S. § 1041(b)(1)-(2)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range:
           min_cents: 0
           max_cents: 200000
@@ -495,6 +511,10 @@ government_types:
             citation: 11 Pa.C.S. § 12007
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.112.008.000..HTM'
+          quote: "Council shall, by ordinance, fix the amount of salary to be paid to the mayor for the mayor's services"
+          citation: '11 Pa.C.S. 11208(a)(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -624,6 +644,10 @@ government_types:
             citation: 11 Pa.C.S. § 11804.1(b)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.110.016.000..HTM'
+          quote: "Except as provided in subsection (b), a council member shall receive an annual salary for the member's service during the member's term. The salary shall be fixed by ordinance and payable in regular installments."
+          citation: '11 Pa.C.S. 11016(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -696,6 +720,10 @@ government_types:
             citation: 11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.117.001.000..HTM'
+          quote: 'The city controller shall receive a fixed annual salary set by ordinance in an amount not less than the compensation paid to members of council.'
+          citation: '11 Pa.C.S. 11701(c)'
         pay_range: null
         benefits: null
         eligibility:

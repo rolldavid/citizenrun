@@ -31,6 +31,7 @@ import type {
   BParty,
   BPerson,
   BPersonAlias,
+  BPersonMerge,
   BPowerPhrases,
   BResult,
   BSearchSynonym,
@@ -60,6 +61,8 @@ import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { combinePersonMergeCandidates } from './person-merges.ts';
+import type { PersonMergeCandidate } from './person-merges.ts';
 import { RECORD_ACTIVITY_ON, withRecordActivity } from './record-activity.ts';
 import type { PowerIssues, RecordActivityRecords } from './record-activity.ts';
 
@@ -93,6 +96,8 @@ export type AssembledRows = {
   committee_memberships?: BCommitteeMembership[];
   /** Official contact points written from revision 35; sorted by key. */
   contact_points?: BContactPoint[];
+  /** Proof-gated person merge pairs written from revision 42; sorted by key. */
+  person_merges?: BPersonMerge[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -129,6 +134,8 @@ export type AssembledState = {
   readonly origins: OriginIndex;
   /** Explicit seat states (`empty_since`, `leaves_on`, `suspended`) passed from stage 10. */
   readonly seatStates?: readonly SeatStateRow[];
+  /** Candidate person merges collected during assembly, evaluated by the writer's proof gate. */
+  readonly personMergeCandidates?: readonly PersonMergeCandidate[];
   /**
    * This step's counts for the coverage stats (`holder_office_missing`, `holder_left_to_local`,
    * `fact_row_missing`, `known_elections_superseded`).
@@ -153,6 +160,8 @@ export type Assembled = {
   readonly electorContests: readonly BElectorContest[];
   /** The nation's own rows of the people it leaves to a state's row, by key. */
   readonly nationPeople: ReadonlyMap<string, BPerson>;
+  /** Candidate person merges passed to the bundle writer's strict proof gate. */
+  readonly personMergeCandidates?: readonly PersonMergeCandidate[];
 };
 
 /** The coverage counters of the nation (PIPE-coverage-stats, `US`). */
@@ -1061,6 +1070,7 @@ function assembleState(
   let matchedMayors = 0;
   let withheldMayors = 0;
   const mayorsKept: Record<string, number> = {};
+  const mayorCandidates: PersonMergeCandidate[] = [];
   if (today && local) {
     const mayor = mayorAssignments({
       today,
@@ -1085,7 +1095,17 @@ function assembleState(
       origins.delete('officeholders|' + before.source_key);
       origins.set('officeholders|' + after.source_key, origin);
     }
-    for (const key of mayor.joined.keys()) origins.delete('people|' + key);
+    for (const [oldKey, newKey] of mayor.joined.entries()) {
+      origins.delete('people|' + oldKey);
+      mayorCandidates.push({
+        old_key: oldKey,
+        new_key: newKey,
+        proof: null,
+        source_url: null,
+        quote: null,
+        same_office_same_week: true,
+      });
+    }
   }
   // Suppress unsupported simultaneous assignments only after the sourced
   // merge, so a result-derived link cannot replace a disputed annual roster.
@@ -1117,6 +1137,7 @@ function assembleState(
       facts,
       origins,
       ...(seatStates.length > 0 ? { seatStates } : {}),
+      ...(mayorCandidates.length > 0 ? { personMergeCandidates: mayorCandidates } : {}),
       counts:
         derive === undefined
           ? joinedCounts
@@ -1192,9 +1213,14 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
       assets.set(asset.path, asset);
     }
   }
+  const personMergeCandidates = combinePersonMergeCandidates(
+    ...states.map((state) => state.personMergeCandidates),
+    inputs.personMerges,
+  );
   return {
     electorContests,
     nationPeople,
+    ...(personMergeCandidates.length > 0 ? { personMergeCandidates } : {}),
     states,
     givenNameAliases: [...inputs.givenNameAliases],
     powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({

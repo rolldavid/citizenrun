@@ -384,6 +384,9 @@ function joinInventoryPay(
     const result = officePay({
       office: {
         source_key: office.slug,
+        seats: office.seats,
+        seat_count_known: office.seat_count_known ?? true,
+        body_size: office.body_size,
         jurisdiction_key: office.jurisdiction_key,
         jurisdiction_kind: unit.kind,
         special_district_function: unit.functionName,

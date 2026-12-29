@@ -84,6 +84,10 @@ government_types:
             citation: Wis. Stat. 7.30(4)(a)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.09'
+          quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
+          citation: 'Wis. Stat. 62.09(6)(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -147,6 +151,10 @@ government_types:
             citation: Wis. Stat. § 62.23(7)(am)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.09'
+          quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
+          citation: 'Wis. Stat. 62.09(6)(a)'
         pay_range: null
         benefits: null
         eligibility:
