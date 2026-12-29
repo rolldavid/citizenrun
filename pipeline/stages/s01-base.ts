@@ -42,6 +42,7 @@ import { scratchServerUrl } from '../lib/scratch-db.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES, stateByCode } from '../lib/states.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
+import { ipedsCollegeBoardsForState, ipedsWebsiteForUnit } from '../lib/ipeds-college-boards.ts';
 import type { TimezoneRegister } from '../lib/timezones.ts';
 import {
   ACS_DATASET,
@@ -177,6 +178,7 @@ import {
   JOIN_KINDS,
   cityCousubs,
   featureId,
+  iowaTownshipCousubs,
   joinRateCheck,
   joinUnits,
   refusedPlaceOverrides,
@@ -185,6 +187,7 @@ import {
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
+  cousubTownshipJurisdictionRow,
   jurisdictionName,
   stateJurisdictionRow,
   stateKey,
@@ -1024,6 +1027,26 @@ export async function runState(
   if (townRefs.length > 0) {
     ctx.log.info('districts.unjoined_towns', { state, count: townRefs.length });
   }
+  const iaTownships = iowaTownshipCousubs(
+    state,
+    layers.features.get('cousub') ?? [],
+    joined.owners,
+  );
+  for (const township of iaTownships) {
+    const key = districtKey('cousub', township.geoid);
+    if (exact.has(key)) continue;
+    exact.set(key, {
+      key,
+      layer: 'cousub',
+      geoid: township.geoid,
+      jurisdictionKey: key,
+      level: 'local',
+    });
+  }
+  if (iaTownships.length > 0) {
+    coverage.set('units:ia_township_cousub', iaTownships.length);
+    ctx.log.info('districts.ia_townships', { state, count: iaTownships.length });
+  }
 
   // Approximate and fallback districts, and the county districts they stand in through.
   const unitNames = new Map<string, string>();
@@ -1412,6 +1435,37 @@ export async function runState(
     );
   }
   coverage.set('parent_unmatched', parentUnmatched);
+  if (iaTownships.length > 0) {
+    const countyKeyByGeoid = new Map<string, string>();
+    for (const unit of units) {
+      if (unit.kind === 'county' && unit.row.fips_county !== null) {
+        countyKeyByGeoid.set(
+          `${unit.row.fips_state}${unit.row.fips_county}`,
+          unitKey(unit.row.pid6),
+        );
+      }
+    }
+    for (const township of iaTownships) {
+      const key = districtKey('cousub', township.geoid);
+      const district = districtByKey.get(key);
+      const popMeta = district?.field_meta['population'];
+      jurisdictions.push(
+        cousubTownshipJurisdictionRow({
+          state,
+          geoid: township.geoid,
+          name: township.namelsad,
+          parentKey: countyKeyByGeoid.get(township.geoid.slice(0, 5)) ?? null,
+          population:
+            district !== undefined && district.population !== null && popMeta !== undefined
+              ? { value: district.population, meta: popMeta }
+              : null,
+          register,
+          label: labelOf(key),
+          checkedAt,
+        }),
+      );
+    }
+  }
   const stateDistrict = districtKey('state', fips);
   const statePopulation =
     acs.fileUrl === null ? null : acsPopulation(index, 'state', fips, acs.fileUrl, checkedAt);
@@ -1876,17 +1930,46 @@ async function websiteStep(
     const primaryFromNces = unit.webAddress === null;
     const primaryAddress = unit.webAddress ?? unit.nces?.address ?? '';
     const ncesFallback = unit.nces;
-    let verdict = await validateWebsiteWithHygiene(
-      ctx.fetcher,
-      { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
-      state,
-      { bucket: ctx.bucket },
-    );
+    const ipedsOffer = ipedsWebsiteForUnit(unit.pid6, checkedAt, state);
+    const preferIpedsDistrictOffice =
+      !primaryFromNces &&
+      ipedsOffer !== null &&
+      ipedsOffer.sector === 0 &&
+      websiteRequestUrl(ipedsOffer.address) !== websiteRequestUrl(primaryAddress);
+
+    let verdict = preferIpedsDistrictOffice
+      ? await validateWebsiteWithHygiene(
+          ctx.fetcher,
+          { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+          state,
+          { bucket: ctx.bucket },
+        )
+      : await validateWebsiteWithHygiene(
+          ctx.fetcher,
+          { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
+          state,
+          { bucket: ctx.bucket },
+        );
     let usedNces = primaryFromNces;
+    let usedIpeds = preferIpedsDistrictOffice && verdict.kind === 'valid';
     let freshMeta = (): FieldMetaRow =>
-      primaryFromNces && ncesFallback !== null
-        ? ncesFallback.meta
-        : websiteMeta(unit.pid6, primaryAddress, checkedAt);
+      usedIpeds && ipedsOffer !== null
+        ? ipedsOffer.meta
+        : primaryFromNces && ncesFallback !== null
+          ? ncesFallback.meta
+          : websiteMeta(unit.pid6, primaryAddress, checkedAt);
+
+    // If the SECTOR 0 district-office candidate did not validate, fall back to the listed address.
+    if (preferIpedsDistrictOffice && verdict.kind !== 'valid') {
+      verdict = await validateWebsiteWithHygiene(
+        ctx.fetcher,
+        { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
+        state,
+        { bucket: ctx.bucket },
+      );
+      usedIpeds = false;
+    }
+
     // When a school district's Census listing address is dead, fall back to its operating NCES
     // directory website if NCES provides a different URL.
     if (
@@ -1907,8 +1990,34 @@ async function websiteStep(
         freshMeta = () => ncesFallback.meta;
       }
     }
+
+    // When a public college board's listed Census address is dead, fall back to its IPEDS HD2024
+    // official website if IPEDS provides a different URL.
+    if (
+      !usedIpeds &&
+      !preferIpedsDistrictOffice &&
+      verdict.kind === 'invalid' &&
+      ipedsOffer !== null &&
+      websiteRequestUrl(ipedsOffer.address) !== websiteRequestUrl(primaryAddress)
+    ) {
+      const fallbackVerdict = await validateWebsiteWithHygiene(
+        ctx.fetcher,
+        { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
+        state,
+        { bucket: ctx.bucket },
+      );
+      if (fallbackVerdict.kind !== 'invalid') {
+        verdict = fallbackVerdict;
+        usedIpeds = true;
+        freshMeta = () => ipedsOffer.meta;
+      }
+    }
+
     if (usedNces) {
       coverage.add('units_website_from_nces');
+    }
+    if (usedIpeds) {
+      coverage.add('website_discovered:ipeds');
     }
     const before = previous.get(unitKey(unit.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
@@ -1946,6 +2055,7 @@ async function websiteStep(
     units: discoveryUnits,
     dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
     wikidata,
+    ipeds: ipedsCollegeBoardsForState(state),
     validate: (address) =>
       validateWebsite(recorder.fetcher, address, state, { bucket: ctx.bucket }),
     fetchHome: async (address) => {

@@ -160,13 +160,33 @@ describe('Idaho, the merged template', () => {
       STATE_DISTRICT,
     ]);
 
-    // Counties: Ada County's seven elected officers (31-2001) and the courts family's magistrate
-    // placeholder, each on the county.
+    // Counties: Ada County's three commissioner districts, six countywide officers (31-2001),
+    // and the courts family's magistrate judges.
     const ada = 'tiger:county:16001';
     expect(rows(capture('counties'), ADA_COUNTY)).toEqual([
       ['Ada County Assessor', 'county-assessor', 1, false, ada],
-      ['Ada County Board of County Commissioners', 'county-commission', 3, false, ada],
       ['Ada County Clerk of the District Court', 'county-clerk', 1, false, ada],
+      [
+        'Ada County Commissioner, District 1',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${ADA_COUNTY}:district-1`,
+      ],
+      [
+        'Ada County Commissioner, District 2',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${ADA_COUNTY}:district-2`,
+      ],
+      [
+        'Ada County Commissioner, District 3',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${ADA_COUNTY}:district-3`,
+      ],
       ['Ada County Coroner', 'county-row-other', 1, false, ada],
       ['Ada County Magistrate Judge', 'trial-judge', 21, false, ada],
       ['Ada County Prosecuting Attorney', 'district-attorney', 1, false, ada],

@@ -107,7 +107,8 @@ export type CountyOfficeFamily =
   | 'County Auditor'
   | 'Sheriff'
   | 'Coroner'
-  | 'Township Clerk';
+  | 'Township Clerk'
+  | 'Appraisal District Director';
 
 export type CountyResultProvenance = 'archive_copy' | 'primary_county';
 
@@ -285,6 +286,12 @@ export function classifyCountyOffice(rawOffice: string): CountyOfficeFamily | nu
   }
   if (/\b(?:county\s+)?coroner\b/iu.test(text)) {
     return 'Coroner';
+  }
+  if (
+    /\b(?:appraisal\s+district|cad|hcad|mcad)\b/iu.test(text) &&
+    /\b(?:board|director|directors|place|position)\b/iu.test(text)
+  ) {
+    return 'Appraisal District Director';
   }
   return null;
 }

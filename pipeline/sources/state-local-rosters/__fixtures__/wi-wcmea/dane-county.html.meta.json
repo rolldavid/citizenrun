@@ -1,0 +1,11 @@
+{
+  "url": "https://wcmea.com/find-your-coroner-or-medical-examiner/dane-county",
+  "fetchedAt": "2026-12-27T10:03:22.831Z",
+  "sha256": "00688c2f0608991d9f769f7787a5b6f6299519198f74d14058863db40864f98d",
+  "contentType": "text/html",
+  "originalSha256": "966ef016bd6fd24f08a213f7adbf6a5cbe8757ecc84eb2356504470628fadb1f",
+  "transformations": [
+    "Extracted county profile article keeping only county heading, Name, and Title fields",
+    "Removed all address, phone, fax, dispatch, and email contact fields"
+  ]
+}

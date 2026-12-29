@@ -619,8 +619,175 @@ describe('KY results contest map', () => {
     ).toBe('ky-somerset-city-city-council-012');
   });
 
-  it('rejects presidential, constables, amendments, and wrong state', () => {
-    expect(resolveOffice(row('Kenton County Judge-Executive'), PARSE)).toBe('ky-kenton-je');
+  it('resolves county constables across numeric, ordinal, compass, and consolidated districts without coroner collisions', () => {
+    const kentonKey =
+      PARSE.jurisdictions.find((j) => j.kind === 'county' && j.name === 'Kenton County')?.key ??
+      'census:210117';
+    const jeffersonKey =
+      PARSE.jurisdictions.find(
+        (j) => j.kind === 'city' && /louisville\/jefferson county metro/iu.test(j.name),
+      )?.key ?? 'census:165866';
+    const fayetteKey =
+      PARSE.jurisdictions.find(
+        (j) => j.kind === 'city' && /lexington-fayette urban county/iu.test(j.name),
+      )?.key ?? 'census:165831';
+    const withConstables: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:210005', kind: 'county', name: 'Barren County', parentKey: null },
+        { key: 'census:210059', kind: 'county', name: 'Daviess County', parentKey: null },
+        { key: 'census:210149', kind: 'county', name: 'McLean County', parentKey: null },
+        { key: 'census:210213', kind: 'county', name: 'Simpson County', parentKey: null },
+        ...(PARSE.jurisdictions.some((j) => j.key === jeffersonKey)
+          ? []
+          : [
+              {
+                key: jeffersonKey,
+                kind: 'city' as const,
+                name: 'Louisville/Jefferson County metro government',
+                parentKey: null,
+              },
+            ]),
+        ...(PARSE.jurisdictions.some((j) => j.key === fayetteKey)
+          ? []
+          : [
+              {
+                key: fayetteKey,
+                kind: 'city' as const,
+                name: 'Lexington-Fayette urban county',
+                parentKey: null,
+              },
+            ]),
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'ky-barren-county-coroner',
+          title: 'Barren County Coroner',
+          jurisdictionKey: 'census:210005',
+          districtKey: 'tiger:county:21009',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-barren-county-constable-district-1',
+          title: 'Barren County Constable, District 1',
+          jurisdictionKey: 'census:210005',
+          districtKey: 'parent_fallback:census:210005:district-1',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-daviess-county-constable-central-district',
+          title: 'Daviess County Constable, Central District',
+          jurisdictionKey: 'census:210059',
+          districtKey: 'parent_fallback:census:210059:central-district',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-mclean-county-constable-northeast-district',
+          title: 'McLean County Constable, Northeast District',
+          jurisdictionKey: 'census:210149',
+          districtKey: 'parent_fallback:census:210149:northeast-district',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-simpson-county-constable-west-district',
+          title: 'Simpson County Constable, West District',
+          jurisdictionKey: 'census:210213',
+          districtKey: 'parent_fallback:census:210213:west-district',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-kenton-county-constable-district-2',
+          title: 'Kenton County Constable, District 2',
+          jurisdictionKey: kentonKey,
+          districtKey: `parent_fallback:${kentonKey}:district-2`,
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-jefferson-county-constable-district-1',
+          title: 'Jefferson County Constable, District 1',
+          jurisdictionKey: jeffersonKey,
+          districtKey: `parent_fallback:${jeffersonKey}:district-1`,
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-fayette-county-constable-district-3',
+          title: 'Fayette County Constable, District 3',
+          jurisdictionKey: fayetteKey,
+          districtKey: `parent_fallback:${fayetteKey}:district-3`,
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('CONSTABLE 1st Magisterial District', { jurisdiction_text: 'Barren' }),
+        withConstables,
+      ),
+    ).toBe('ky-barren-county-constable-district-1');
+    expect(
+      resolveOffice(
+        row('CONSTABLE District 1', { jurisdiction_text: 'Barren County' }),
+        withConstables,
+      ),
+    ).toBe('ky-barren-county-constable-district-1');
+    expect(
+      resolveOffice(
+        row('CONSTABLE Central Magisterial District', { jurisdiction_text: 'Daviess' }),
+        withConstables,
+      ),
+    ).toBe('ky-daviess-county-constable-central-district');
+    expect(
+      resolveOffice(
+        row('CONSTABLE Northeast Magisterial District', { jurisdiction_text: 'McLean' }),
+        withConstables,
+      ),
+    ).toBe('ky-mclean-county-constable-northeast-district');
+    expect(
+      resolveOffice(
+        row('CONSTABLE West Magisterial District', { jurisdiction_text: 'Simpson' }),
+        withConstables,
+      ),
+    ).toBe('ky-simpson-county-constable-west-district');
+    expect(
+      resolveOffice(
+        row('CONSTABLE, 2nd District 2nd District', { jurisdiction_text: 'Kenton' }),
+        withConstables,
+      ),
+    ).toBe('ky-kenton-county-constable-district-2');
+    expect(
+      resolveOffice(
+        row('CONSTABLE - DISTRICT 1 District A', { jurisdiction_text: 'Jefferson' }),
+        withConstables,
+      ),
+    ).toBe('ky-jefferson-county-constable-district-1');
+    expect(
+      resolveOffice(row('CONSTABLE District 3', { jurisdiction_text: 'Fayette' }), withConstables),
+    ).toBe('ky-fayette-county-constable-district-3');
+    // Bare "Constable" with no district never collapses onto coroner or a numbered constable seat.
+    expect(
+      resolveOffice(row('Constable', { jurisdiction_text: 'Barren' }), withConstables),
+    ).toBeNull();
+  });
+
+  it('rejects presidential, unnumbered constables, amendments, and wrong state', () => {
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();

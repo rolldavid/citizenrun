@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__williamson__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:34.056Z",
+  "sha256": "49b4c8696eef2dafcd56f3c802f1699e06b04c6fd5c332814fe346c8627a4aeb",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "2f52c1c8e4e554d683f2d730f181300b87f5544fd48b2515db3759f76a365ae5",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

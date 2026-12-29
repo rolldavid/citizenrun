@@ -1,0 +1,11 @@
+{
+  "url": "https://wcmea.com/find-your-coroner-or-medical-examiner/sauk-county",
+  "fetchedAt": "2026-12-27T10:03:23.140Z",
+  "sha256": "f29a52afc0ed8dbe539134c2b37a419ec52d7696de0db519559155866235ca9c",
+  "contentType": "text/html",
+  "originalSha256": "0ee4d6ce0a7a49d7f59efb198c0b1f01573d788cbb4669b41f87ed8d327eb5c9",
+  "transformations": [
+    "Extracted county profile article keeping only county heading, Name, and Title fields",
+    "Removed all address, phone, fax, dispatch, and email contact fields"
+  ]
+}

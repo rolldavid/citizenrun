@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__fort_bend__precinct.csv",
+  "fetchedAt": "2026-12-27T09:45:49.410Z",
+  "sha256": "a8fd6ba2f5db54c0d77b3e0725d005bfadd407e316a9aa8c09bb49e76d50c44e",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "2675b83f5f0fb670db6dcbb773b5f48a5898eb2b39ec705eff4483e6a009fdd2",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

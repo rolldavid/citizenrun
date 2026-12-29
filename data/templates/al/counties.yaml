@@ -545,6 +545,1151 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'barbour-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Barbour County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 13
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Barbour County workbook): 13 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Barbour County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 1'
+            - 'Precinct 2'
+            - 'Precinct 3'
+            - 'Precinct 4'
+            - 'Precinct 5'
+            - 'Precinct 6'
+            - 'Precinct 7'
+            - 'Precinct 8'
+            - 'Precinct 8A'
+            - 'Precinct 9'
+            - 'Precinct 10'
+            - 'Precinct 10A'
+            - 'Precinct 11'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'choctaw-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Choctaw County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 34
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Choctaw County workbook): 34 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Choctaw County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct Crossroads'
+            - 'Precinct Cullomburg'
+            - 'Precinct Gilbertown'
+            - 'Precinct Halsell'
+            - 'Precinct Hurricane'
+            - 'Precinct Intersection'
+            - 'Precinct Isney'
+            - 'Precinct Lavaca'
+            - 'Precinct Lisman'
+            - 'Precinct Lusk'
+            - 'Precinct Melvin'
+            - 'Precinct Mt. Sterling'
+            - 'Precinct Pelham'
+            - 'Precinct Pennington'
+            - 'Precinct Pleasant Hill'
+            - 'Precinct Pushmataha'
+            - 'Precinct Ararat'
+            - 'Precinct Barrytown'
+            - 'Precinct Bladon Springs'
+            - 'Precinct Bogueloosa'
+            - 'Precinct Branch'
+            - 'Precinct Butler, Dist. 1'
+            - 'Precinct Butler, Dist. 2'
+            - 'Precinct Butler, Dist. 3, 4'
+            - 'Precinct Chappell Hill'
+            - 'Precinct Cromwell'
+            - 'Precinct Riderwood'
+            - 'Precinct Rock Springs'
+            - 'Precinct Silas'
+            - 'Precinct Souwilpa'
+            - 'Precinct Toomey'
+            - 'Precinct Toxey'
+            - 'Precinct Womack Hill'
+            - 'Precinct Yantley'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'conecuh-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Conecuh County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 16
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Conecuh County workbook): 16 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Conecuh County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 1'
+            - 'Precinct 2'
+            - 'Precinct 3'
+            - 'Precinct 4'
+            - 'Precinct 5'
+            - 'Precinct 6'
+            - 'Precinct 7'
+            - 'Precinct 8'
+            - 'Precinct 9'
+            - 'Precinct 10'
+            - 'Precinct 11'
+            - 'Precinct 12'
+            - 'Precinct 13'
+            - 'Precinct 14'
+            - 'Precinct 15'
+            - 'Precinct 16'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coosa-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Coosa County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 19
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Coosa County workbook): 19 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Coosa County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 111'
+            - 'Precinct 302'
+            - 'Precinct 306'
+            - 'Precinct 401'
+            - 'Precinct 404'
+            - 'Precinct 420'
+            - 'Precinct 603'
+            - 'Precinct 614'
+            - 'Precinct 710'
+            - 'Precinct 712'
+            - 'Precinct 721'
+            - 'Precinct 1117'
+            - 'Precinct 1205'
+            - 'Precinct 1215'
+            - 'Precinct 1216'
+            - 'Precinct 1318'
+            - 'Precinct 1522'
+            - 'Precinct 1707'
+            - 'Precinct 1909'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dallas-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Dallas County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 30
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Dallas County workbook): 30 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Dallas County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 0101'
+            - 'Precinct 0201'
+            - 'Precinct 0302'
+            - 'Precinct 0401'
+            - 'Precinct 0402'
+            - 'Precinct 0501'
+            - 'Precinct 0502'
+            - 'Precinct 0601'
+            - 'Precinct 0701'
+            - 'Precinct 0801'
+            - 'Precinct 0901'
+            - 'Precinct 1001'
+            - 'Precinct 1101'
+            - 'Precinct 1201'
+            - 'Precinct 1301'
+            - 'Precinct 1401'
+            - 'Precinct 1501'
+            - 'Precinct D13S'
+            - 'Precinct D18E'
+            - 'Precinct D18W'
+            - 'Precinct D34E'
+            - 'Precinct D34W'
+            - 'Precinct D35E'
+            - 'Precinct D36W'
+            - 'Precinct D37E'
+            - 'Precinct D51E'
+            - 'Precinct D51W'
+            - 'Precinct D52S'
+            - 'Precinct D53N'
+            - 'Precinct D54Q'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dekalb-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^DeKalb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (DeKalb County workbook): 4 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (DeKalb County)'
+          label_pattern: null
+          district_labels:
+            - 'District 1'
+            - 'District 2'
+            - 'District 3'
+            - 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'franklin-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Franklin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 24
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Franklin County workbook): 24 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Franklin County)'
+          label_pattern: null
+          district_labels:
+            - 'Beat 1'
+            - 'Beat 2-1'
+            - 'Beat 2-2'
+            - 'Beat 2-3'
+            - 'Beat 2-4'
+            - 'Beat 2-5'
+            - 'Beat 3'
+            - 'Beat 4'
+            - 'Beat 5'
+            - 'Beat 6'
+            - 'Beat 7'
+            - 'Beat 8'
+            - 'Beat 9'
+            - 'Beat 10'
+            - 'Beat 11'
+            - 'Beat 12'
+            - 'Beat 13'
+            - 'Beat 14'
+            - 'Beat 15'
+            - 'Beat 16'
+            - 'Beat 17'
+            - 'Beat 18'
+            - 'Beat 19'
+            - 'Beat 20'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greene-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Greene County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Greene County workbook): 5 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Greene County)'
+          label_pattern: null
+          district_labels:
+            - 'District 1'
+            - 'District 2'
+            - 'District 3'
+            - 'District 4'
+            - 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 16
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Jefferson County workbook): 16 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Jefferson County)'
+          label_pattern: null
+          district_labels:
+            - 'District 15'
+            - 'District 16'
+            - 'District 44'
+            - 'District 45'
+            - 'District 46'
+            - 'District 47'
+            - 'District 48'
+            - 'District 51'
+            - 'District 52'
+            - 'District 54'
+            - 'District 55'
+            - 'District 56'
+            - 'District 57'
+            - 'District 58'
+            - 'District 59'
+            - 'District 60'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Marion County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 23
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Marion County workbook): 23 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Marion County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 1A'
+            - 'Precinct 2'
+            - 'Precinct 3'
+            - 'Precinct 4'
+            - 'Precinct 5'
+            - 'Precinct 6'
+            - 'Precinct 7'
+            - 'Precinct 8'
+            - 'Precinct 9 North'
+            - 'Precinct 10'
+            - 'Precinct 11'
+            - 'Precinct 12'
+            - 'Precinct 13'
+            - 'Precinct 14'
+            - 'Precinct 15'
+            - 'Precinct 16'
+            - 'Precinct 17'
+            - 'Precinct 18'
+            - 'Precinct 19'
+            - 'Precinct 1B'
+            - 'Precinct 1C'
+            - 'Precinct 1D'
+            - 'Precinct 9 South'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mobile-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Mobile County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 80
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Mobile County workbook): 80 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Mobile County)'
+          label_pattern: 'Precinct {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'monroe-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Monroe County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 14
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Monroe County workbook): 14 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Monroe County)'
+          label_pattern: null
+          district_labels:
+            - 'Beat 1'
+            - 'Beat 2'
+            - 'Beat 3'
+            - 'Beat 4'
+            - 'Beat 5'
+            - 'Beat 6'
+            - 'Beat 7'
+            - 'Beat 8'
+            - 'Beat 9'
+            - 'Beat 10'
+            - 'Beat 11'
+            - 'Beat 12'
+            - 'Beat 13'
+            - 'Beat 14'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'russell-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Russell County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 18
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Russell County workbook): 18 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Russell County)'
+          label_pattern: null
+          district_labels:
+            - 'District 1, Box 1'
+            - 'District 2, Box 1'
+            - 'District 3, Box 1'
+            - 'District 3, Box 2'
+            - 'District 4, Box 1'
+            - 'District 4, Box 2'
+            - 'District 4, Box 3'
+            - 'District 5, Box 1'
+            - 'District 5, Box 2'
+            - 'District 6, Box 1'
+            - 'District 6, Box 2'
+            - 'District 6, Box 3'
+            - 'District 7, Box 1'
+            - 'District 7, Box 2'
+            - 'District 7, Box 3'
+            - 'District 7, Box 4'
+            - 'District 7, Box 5'
+            - 'District 7, Box 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'walker-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Walker County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 45
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Walker County workbook): 45 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Walker County)'
+          label_pattern: null
+          district_labels:
+            - 'Beat 1'
+            - 'Beat 2'
+            - 'Beat 3'
+            - 'Beat 4'
+            - 'Beat 5'
+            - 'Beat 6'
+            - 'Beat 7'
+            - 'Beat 8'
+            - 'Beat 9'
+            - 'Beat 10'
+            - 'Beat 11'
+            - 'Beat 12'
+            - 'Beat 13'
+            - 'Beat 14'
+            - 'Beat 15'
+            - 'Beat 16'
+            - 'Beat 17'
+            - 'Beat 18'
+            - 'Beat 19'
+            - 'Beat 20'
+            - 'Beat 21'
+            - 'Beat 22'
+            - 'Beat 23'
+            - 'Beat 24'
+            - 'Beat 25'
+            - 'Beat 26'
+            - 'Beat 27'
+            - 'Beat 28'
+            - 'Beat 29'
+            - 'Beat 30'
+            - 'Beat 31'
+            - 'Beat 32'
+            - 'Beat 33'
+            - 'Beat 34'
+            - 'Beat 35'
+            - 'Beat 36'
+            - 'Beat 37'
+            - 'Beat 38'
+            - 'Beat 39'
+            - 'Beat 40'
+            - 'Beat 41'
+            - 'Beat 42'
+            - 'Beat 43'
+            - 'Beat 44'
+            - 'Beat 45'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'wilcox-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Wilcox County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 35
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Wilcox County workbook): 35 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Wilcox County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 1, Box 1'
+            - 'Precinct 1, Box 3'
+            - 'Precinct 1, Box 4'
+            - 'Precinct 1, Box 5'
+            - 'Precinct 1, Box 6'
+            - 'Precinct 1, Box 7'
+            - 'Precinct 1, Box 9'
+            - 'Precinct 2, Box 1'
+            - 'Precinct 2, Box 2, 5, 8'
+            - 'Precinct 2, Box 3'
+            - 'Precinct 2, Box 4'
+            - 'Precinct 2, Box 6'
+            - 'Precinct 2, Box 7'
+            - 'Precinct 2, Box 9'
+            - 'Precinct 3, Box 1'
+            - 'Precinct 3, Box 2'
+            - 'Precinct 3, Box 3'
+            - 'Precinct 3, Box 4'
+            - 'Precinct 3, Box 6'
+            - 'Precinct 4, Box 1'
+            - 'Precinct 4, Box 2'
+            - 'Precinct 4, Box 3'
+            - 'Precinct 4, Box 4'
+            - 'Precinct 4, Box 5'
+            - 'Precinct 5, Box 1'
+            - 'Precinct 5, Box 2'
+            - 'Precinct 5, Box 3'
+            - 'Precinct 5, Box 4'
+            - 'Precinct 5, Box 5'
+            - 'Precinct 5, Box 6'
+            - 'Precinct 6, Box 1'
+            - 'Precinct 6, Box 2'
+            - 'Precinct 6, Box 3'
+            - 'Precinct 6, Box 4'
+            - 'Precinct 6, Box 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'winston-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Winston County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 18
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-12/2024-General%20Precinct%20Level%20Results.zip'
+            quote: 'Alabama Secretary of State 2024 General Election Precinct Level Results (Winston County workbook): 18 constable contests.'
+            citation: 'Alabama Secretary of State, 2024 General Election Precinct Level Results (Winston County)'
+          label_pattern: null
+          district_labels:
+            - 'Precinct 1'
+            - 'Precinct 2'
+            - 'Precinct 3'
+            - 'Precinct 4'
+            - 'Precinct 5'
+            - 'Precinct 6'
+            - 'Precinct 7'
+            - 'Precinct 8'
+            - 'Precinct 9'
+            - 'Precinct 10'
+            - 'Precinct 11'
+            - 'Precinct 12'
+            - 'Precinct 13'
+            - 'Precinct 14'
+            - 'Precinct 15'
+            - 'Precinct 16'
+            - 'Precinct 17'
+            - 'Precinct 18'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026); Ala. Code § 36-23-1(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 14
+            weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code § 36-23-1(a)'
+        schedule: 'al_county_presidential_quadrennial'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 county_sets:
   - id: 'da-circuit-1'
     name: '1st Judicial Circuit'
