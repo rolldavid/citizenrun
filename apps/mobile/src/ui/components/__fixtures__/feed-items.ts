@@ -407,11 +407,6 @@ export const newFiling: Variant<'new_filing'> = {
   filedCount: 2,
 };
 
-/** A year of pay in cents, on each key that says it. */
-function paid(cents: number): Pick<OfficeSummary, 'payAnnualCents' | 'payAmountCents'> {
-  return { payAnnualCents: cents, payAmountCents: cents };
-}
-
 /** What a prompt for the viewer's place is shown for. */
 const PROMPT_REASON: Reason = {
   code: 'district',

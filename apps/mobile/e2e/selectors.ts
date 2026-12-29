@@ -77,12 +77,6 @@ export const SELECTORS = {
     revealApproximate: 'onboarding.reveal-approximate',
     revealContinue: 'onboarding.reveal-continue',
   },
-  // Each office card's action row. The row derives each part's id from its own: Follow and Bookmark.
-  feed: {
-    item: 'feed.item',
-    itemFollow: derived<'follow'>('feed.item', () => 'feed.item-follow'),
-    itemBookmark: derived<'bookmark'>('feed.item', () => 'feed.item-bookmark'),
-  },
   // The window that shares an office, a person, a vote, a period's money or a result.
   share: {
     sheet: 'share.sheet',
