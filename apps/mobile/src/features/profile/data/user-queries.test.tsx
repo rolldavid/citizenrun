@@ -1,12 +1,8 @@
-import type { Page, PostView, UserSummary } from '@citizenrun/shared';
+import type { Page, UserSummary } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  fixturePost,
-  fixtureUser,
-  fixtureUserProfile,
-} from '@/lib/view-models/__fixtures__/social';
+import { fixtureUser, fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -17,18 +13,12 @@ import {
   useFollowerPages,
   useFollowingPages,
 } from './follow-list-queries';
-import { usePersonPostPages } from './person-posts';
 import { useUserProfileQuery } from './user-queries';
 
 const HANDLE = 'test_ames';
 const PROFILE_PATH = `/v1/users/${HANDLE}`;
 const FOLLOWERS_PATH = `/v1/users/${HANDLE}/followers`;
 const FOLLOWING_PATH = `/v1/users/${HANDLE}/following`;
-const PERSON_ID = '01890000-0000-7000-8000-000000000703';
-const PERSON_POSTS_PATH = `/v1/people/${PERSON_ID}/posts`;
-
-const FIRST = fixturePost({ id: '01890000-0000-7000-8000-000000009501' });
-const SECOND = fixturePost({ id: '01890000-0000-7000-8000-000000009502' });
 
 let stub: ApiStub;
 
@@ -54,15 +44,6 @@ async function settle(): Promise<void> {
       });
     });
   }
-}
-
-/** Two pages: FIRST with a cursor, then SECOND at the end. */
-function twoPages(request: RecordedRequest) {
-  const page: Page<PostView> =
-    request.query.cursor === undefined
-      ? { items: [FIRST], nextCursor: 'c1' }
-      : { items: [SECOND], nextCursor: null };
-  return json(200, page);
 }
 
 describe('useUserProfileQuery', () => {
@@ -97,24 +78,6 @@ describe('useUserProfileQuery', () => {
 
   it('asks nothing without a handle', async () => {
     renderHookWithClient(() => useUserProfileQuery(''));
-    await settle();
-    expect(stub.requests).toEqual([]);
-  });
-});
-
-describe('usePersonPostPages', () => {
-  it('reads the posts that tag the person', async () => {
-    stub.use([{ method: 'GET', path: PERSON_POSTS_PATH, reply: twoPages }]);
-    const hook = renderHookWithClient(() => usePersonPostPages(PERSON_ID));
-    await settle();
-    expect(requestsTo(PERSON_POSTS_PATH).map((request) => request.query)).toEqual([
-      { limit: '24' },
-    ]);
-    expect(hook.result.current.posts).toEqual([FIRST]);
-  });
-
-  it('asks nothing without a person', async () => {
-    renderHookWithClient(() => usePersonPostPages(null));
     await settle();
     expect(stub.requests).toEqual([]);
   });

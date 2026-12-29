@@ -127,18 +127,16 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__avatar{order:-1;width:80px;height:80px;border-radius:50%;background:var(--well);object-fit:cover}',
   '.os-hero__title{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__subtitle,.os-hero__author{font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
-  '.os-hero__lines{list-style:none;padding:8px 0 0;font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__caption{padding-top:8px}',
   '.os-hero__timeline{list-style:none;padding:8px 0 0;font:600 14px/18px var(--font-sans)}',
-  '.os-hero__timeline li{padding:8px 0;border-top:1px solid var(--rule-soft)}',
-  '.os-hero__link a,.os-hero__source{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
-  '.os-hero__facts{margin-top:24px;border-top:1px solid var(--rule-soft);padding-top:12px}',
+  '.os-hero__timeline li{padding:8px 0}',
+  '.os-hero__link a,.os-hero__out{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
+  '.os-hero__facts{margin-top:16px}',
   '.os-hero__facts dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 16px}',
-  '.os-hero__facts dt,.os-hero__facts dd{padding:12px 0;border-top:1px solid var(--rule-soft)}',
+  '.os-hero__facts dt,.os-hero__facts dd{padding:12px 0}',
   '.os-hero__facts dt{color:var(--text-secondary)}',
   '.os-hero__facts dd{font-weight:600;text-align:right}',
-  '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
-  '.os-hero__confidence,.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
+  '.os-hero__out{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
   '.os-hero__group{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary)}',
   '.os-hero__names{list-style:none;padding:0}',
   '.os-hero__names li{padding-top:4px}',
@@ -165,13 +163,11 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__title',
   '.os-hero__subtitle',
   '.os-hero__author',
-  '.os-hero__lines',
   '.os-hero__caption',
   '.os-hero__timeline',
   '.os-hero__link',
-  '.os-hero__source',
+  '.os-hero__out',
   '.os-hero__facts',
-  '.os-hero__confidence',
   '.os-hero__group',
   '.os-hero__names',
   '.os-hero__more',
@@ -501,7 +497,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(43);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(41);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));

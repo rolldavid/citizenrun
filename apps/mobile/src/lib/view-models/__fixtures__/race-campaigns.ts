@@ -87,51 +87,6 @@ export const CAMPAIGNS_KNOWN: RaceCampaigns = {
   unread: 0,
 };
 
-/**
- * A race in which not every amount is known: a person with several campaigns, a report whose day is
- * not known, spending without cash, a reason why there is none, and two who no longer run.
- */
-export const CAMPAIGNS_MIXED: RaceCampaigns = {
-  status: 'known',
-  measure: 'raised',
-  campaigns: [
-    raceCampaign(2, 'Luis Marrero', { basis: 'several' }),
-    raceCampaign(1, 'Carol Wynn', {
-      raisedCents: 428_250_000,
-      spentCents: 320_411_800,
-      cashCents: 107_838_200,
-      balancesAsOf: '2026-09-30',
-    }),
-    raceCampaign(3, 'Dana Okafor', { raisedCents: 96_400_000, spentCents: 80_120_000, through: null }),
-    raceCampaign(4, 'Morgan Sample', {
-      coverage: 'no_report',
-      basis: null,
-      coverageLine: line('money.no_report_exempt', {}),
-      through: null,
-      sourceUrl: null,
-    }),
-    raceCampaign(5, 'Robin Example', { running: false, raisedCents: 51_200_000 }),
-    raceCampaign(6, 'Casey Fixture', { running: false, raisedCents: 0, spentCents: 1_240_000 }),
-  ],
-  unread: 0,
-};
-
-/** A race with candidates and no amount known of any of them. */
-export const CAMPAIGNS_NOT_KNOWN: RaceCampaigns = {
-  status: 'not_known',
-  measure: 'raised',
-  campaigns: ['Carol Wynn', 'Luis Marrero'].map((name, index) =>
-    raceCampaign(index + 1, name, {
-      coverage: 'not_covered',
-      basis: null,
-      coverageLine: line('money.not_covered', {}),
-      through: null,
-      sourceUrl: null,
-    }),
-  ),
-  unread: 0,
-};
-
 /** The last two races of the seat: one with both amounts and its votes, one with less. */
 export const SEAT_KNOWN: SeatCampaigns = {
   measure: 'raised',
@@ -190,22 +145,4 @@ export const SEAT_KNOWN: SeatCampaigns = {
       ],
     },
   ],
-};
-
-/** The same races with no certified result of the newest one, and a tie in the one before. */
-export const SEAT_UNPROVEN: SeatCampaigns = {
-  measure: 'raised',
-  races: SEAT_KNOWN.races.map((race, index) => ({
-    ...race,
-    kind: index === 0 ? ('general' as const) : ('special' as const),
-    last: false,
-    marginBp: null,
-    tied: index > 0,
-    campaigns: race.campaigns.map((each) => ({
-      ...each,
-      finish: index === 0 ? null : each.finish,
-      votes: null,
-      spentPerVoteCents: null,
-    })),
-  })),
 };

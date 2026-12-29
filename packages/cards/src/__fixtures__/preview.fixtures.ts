@@ -25,7 +25,7 @@ const host = PREVIEW_FIXTURE_HOST;
 /** The seven preview inputs. `postImage` is the JPEG data URI the server test reads from __fixtures__/photo.jpg. */
 export function previewFixtures(postImage: string): Record<PreviewFixtureName, PreviewFrameInput> {
   return {
-    // A known office: its canvas, its title and place, the whole deal and the caution line.
+    // A known office: its canvas, its title and place, and the whole deal.
     office: {
       type: 'office',
       format: 'preview',
@@ -45,7 +45,7 @@ export function previewFixtures(postImage: string): Record<PreviewFixtureName, P
       photoDataUri: null,
       link: { host, path: '/c/fixture-candidate-lee' },
     },
-    // A person with no candidacy and no seat: the empty chair and the public-records line.
+    // A person with no candidacy and no seat: the empty chair and the name alone.
     candidateNoOffice: {
       type: 'person',
       format: 'preview',

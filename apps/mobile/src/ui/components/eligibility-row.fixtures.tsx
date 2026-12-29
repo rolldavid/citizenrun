@@ -23,14 +23,6 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.eligibility-row-check',
   },
-  // Nobody found the rule: the tag says so, and the mark's column stays empty.
-  unknown: {
-    requirement: 'Registered voter in the district',
-    status: 'unknown',
-    statusLabel: 'We could not find the rule. Ask your election office.',
-    onPress: press,
-    testID: 'gallery.eligibility-row-unknown',
-  },
   longRequirement: {
     requirement:
       'Lived in Wren County for at least one full year before the first day of the filing period, and stayed registered to vote at one home address inside the district for that whole year',

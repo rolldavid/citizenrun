@@ -11,8 +11,6 @@ import { openSharing } from '@/test/shares';
 import * as fixtures from '../view-models/measure.fixtures';
 import type { MeasureReadyData, MeasureViewModel } from '../view-models/measure.types';
 import { publicPageVisitor } from '../view-models/public-page-states';
-import { reportIdleSignedIn } from '../view-models/report-flow-states';
-import type { ReportSheetTarget } from '../view-models/shared.types';
 
 import { MeasureScreenView } from './measure-screen';
 
@@ -113,7 +111,6 @@ describe('MeasureScreenView', () => {
           ).toEqual([vm.data.measure.identifier]);
           expect(screen.getByTestId('measure.header'), at).toBeTruthy();
           expect(screen.getByTestId('measure.versions'), at).toBeTruthy();
-          expect(screen.getByTestId('measure.changes'), at).toBeTruthy();
           expect(screen.getByTestId('measure.share'), at).toBeTruthy();
         }
       }
@@ -122,6 +119,21 @@ describe('MeasureScreenView', () => {
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
     warnings.mockRestore();
+  });
+
+  it('says nothing of how it was read, checked or labelled, and asks for no report', () => {
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      const root = draw(vm);
+      expect(root.textContent, name).not.toMatch(
+        /under review|report a|rubric|\bAI\b|checked|counted|not known yet|how this is|corrected|label changed/i,
+      );
+    }
+  });
+
+  it('tells the visitor page once that it has drawn', () => {
+    const onReady = vi.fn<() => void>();
+    draw(withData(fixtures.measureLoggedOut, { publicPage: { ...publicPageVisitor, onReady } }));
+    expect(onReady).toHaveBeenCalledTimes(1);
   });
 
   it('no member list', () => {
@@ -137,63 +149,54 @@ describe('MeasureScreenView', () => {
     }
   });
 
-  it('two versions', () => {
+  it('two texts, each the link that opens it, and two topics by name', () => {
     draw(fixtures.measureTwoVersions);
-    const table = screen.getByTestId('measure.versions');
-    const text = table.textContent;
-    expect(text.indexOf('ih')).toBeLessThan(text.indexOf('eh'));
-    expect(screen.getByTestId('measure.label-0').textContent).toContain('From version ih');
-    expect(screen.getByTestId('measure.label-1').textContent).toContain('From version eh');
+    const texts = within(screen.getByTestId('measure.versions')).getAllByRole('link');
+    expect(texts.map((link) => link.getAttribute('data-testid'))).toEqual([
+      'measure.version-text-ih',
+      'measure.version-text-eh',
+    ]);
+    for (const link of texts) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+        '44px',
+      );
+    }
+    expect(screen.getByTestId('measure.topic-0').textContent).toContain('Fixture topic A');
+    expect(screen.getByTestId('measure.topic-1').textContent).toContain('Fixture topic B');
     expect(screen.getByTestId('measure.roll-call-0').textContent).toContain('On version eh');
     expect(screen.getByTestId('measure.roll-call-1').textContent).toContain('On version ih');
   });
 
-  it('held labels', () => {
+  it('a measure whose topics are held draws the rest of the page and no empty block', () => {
     draw(fixtures.measureUnderReview);
-    const label = screen.getByTestId('measure.label-0');
-    expect(label.textContent).toContain('Fixture topic A');
-    expect(label.textContent).toContain('Under review');
-    expect(label.textContent).not.toContain('Tagged by an AI model');
-    expect(label.textContent).not.toContain('From version');
+    expect(screen.queryByTestId('measure.topic-0')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Topics' })).toBeNull();
+    expect(screen.getByTestId('measure.roll-call-0')).toBeTruthy();
   });
 
   it('listed', () => {
     draw(fixtures.measureListed);
-    const label = screen.getByTestId('measure.label-0');
-    expect(label.textContent).not.toContain('A measure that would');
-    const roll = screen.getByTestId('measure.roll-call-0');
-    expect(roll.textContent).not.toContain('Counted under our rules.');
+    expect(screen.getByTestId('measure.topic-0').textContent).toBe('Fixture topic A');
   });
 
-  it('the versions table cuts no date, basis or link short', () => {
-    draw(fixtures.measureTwoVersions);
-    const table = screen.getByTestId('measure.versions');
-    const cut = [...table.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
-      (node) => window.getComputedStyle(node).whiteSpace === 'nowrap',
-    );
-    // Only a version's code stays on one line; it names its row.
-    expect(cut.map((node) => node.textContent)).toEqual(['ih', 'eh']);
-    expect(table.textContent).toContain('The whole text');
-  });
-
-  it('unknown values', () => {
+  it('a text with no date is named alone, and a roll call with no result says nothing for it', () => {
     draw(fixtures.measureAllUnknown);
-    expect(screen.getByTestId('measure.versions').textContent).toContain('not known yet');
-    expect(screen.getByTestId('measure.roll-call-0').textContent).toContain('not known yet');
+    expect(screen.getByTestId('measure.versions').textContent).not.toMatch(/\d{4}/u);
+    expect(screen.getByTestId('measure.roll-call-0').textContent).not.toContain('Result');
   });
 
-  it('no roll calls and no changes sentences', () => {
+  it('no roll calls, no block for them', () => {
     draw(fixtures.measureNoRollCalls);
-    expect(screen.getByText('No roll calls loaded for this measure.')).toBeTruthy();
-    expect(screen.getByText('No changes recorded.')).toBeTruthy();
-
-    draw(fixtures.measureChanged);
-    expect(screen.getByTestId('measure.change-0').textContent).toContain('Label changed on');
+    expect(screen.queryByRole('heading', { name: 'Roll calls' })).toBeNull();
+    expect(screen.queryByTestId('measure.roll-call-0')).toBeNull();
+    draw(fixtures.measureReady);
+    expect(screen.getByRole('heading', { name: 'Roll calls' })).toBeTruthy();
   });
 
-  it('label focus', () => {
+  it('a link to a topic lands on the topics', () => {
     draw(fixtures.measureLabelFocused);
-    const label = screen.getByTestId('measure.label-0');
+    const label = screen.getByTestId('measure.topic-0');
     expect(document.activeElement?.contains(label)).toBe(true);
     expect(document.activeElement).not.toBe(document.body);
   });
@@ -227,37 +230,6 @@ describe('MeasureScreenView', () => {
         expect(numerals, `${name}: ${node.textContent}`).not.toContain(s);
       }
     }
-  });
-
-  it('report control and stale form', () => {
-    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
-    draw(
-      withData(fixtures.measureReady, {
-        report: { ...reportIdleSignedIn, onOpen },
-      }),
-    );
-    const control = screen.getByTestId('measure.report');
-    expect(control.textContent).toBe('Report a problem');
-    fireEvent.click(control);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-
-    // Logged out: correction form link.
-    const onReady = vi.fn<() => void>();
-    draw(
-      withData(fixtures.measureLoggedOut, {
-        publicPage: { ...publicPageVisitor, onReady },
-      }),
-    );
-    expect(onReady).toHaveBeenCalledTimes(1);
-    const formLink = screen.getByTestId('measure.report');
-    expect(nameOf(formLink)).toBe('Report a problem with the correction form');
-    expect(formLink.getAttribute('href')).toMatch(/\/support$/u);
-
-    // Stale: disabled button reading Needs a connection.
-    draw(fixtures.measureStale);
-    const staleControl = screen.getByTestId('measure.report');
-    expect(staleControl.textContent).toBe('Needs a connection');
-    expect(staleControl.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('not found, error and offline', () => {

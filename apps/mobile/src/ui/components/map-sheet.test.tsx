@@ -419,12 +419,12 @@ describe('MapSheet', () => {
       illustration: 'us-president',
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
     });
   });
 
   it('payUpTo and president states render the line', async () => {
-    const CLOSING = { payUpTo: 'Closes Fri, Nov 27', president: 'Filing deadline not known yet' };
+    const CLOSING = { payUpTo: 'Closes Fri, Nov 27', president: 'Filing closes: date unavailable' };
     for (const state of ['payUpTo', 'president'] as const) {
       const props = STATES[state];
       const [first] = props.offices;
@@ -605,9 +605,9 @@ describe('MapSheet', () => {
     const { testID } = STATES.half;
     await open(STATES.half);
     const water = part(testID, 'fixture-office-3');
-    // An unknown deadline is said and never guessed; an unknown pay is left out.
+    // An unknown closing day is said and never guessed; an unknown pay is left out.
     expect(water.textContent).not.toMatch(/pay/iu);
-    expect(water.textContent).toContain('Filing deadline not known yet');
+    expect(water.textContent).toContain('Filing closes: date unavailable');
     // A day count never stands without its date.
     for (const state of ['half', 'myIssues', 'longTitles'] as const) {
       await open(ALL[state]);

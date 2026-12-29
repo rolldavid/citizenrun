@@ -1,7 +1,10 @@
 import type { MoneyGroupName, MoneyHistoryEntry, PersonMoney } from '@citizenrun/shared';
 import { parseMoneyRowKey } from '@citizenrun/shared/funding';
+import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { ItemFocus } from '@/features/record';
+
+import { NO_REPORT } from '@/ui/present/present-money-depth';
 
 import { FEDERAL_SCOPE, TOPIC_ROWS_MAX_KEYS } from './constants';
 import type { ShowAllEntry, TopicRowsEntry } from './funding-section.types';
@@ -28,6 +31,21 @@ export function historyOf(money: {
   readonly history?: readonly MoneyHistoryEntry[];
 }): readonly MoneyHistoryEntry[] {
   return money.history ?? [];
+}
+
+/** Why the person has no report at all, where the law asks for none; null for any other reason. */
+export function noReportLine(money: Pick<PersonMoney, 'coverageLine'>): RenderedLine | null {
+  return money.coverageLine?.template.startsWith(NO_REPORT) === true ? money.coverageLine : null;
+}
+
+/** Whether the section has something to read: a period, a report by a lobbyist, or why there is none. */
+export function holdsMoney(money: PersonMoney): boolean {
+  return (
+    money.periods.length > 0 ||
+    money.lobbying.length > 0 ||
+    historyOf(money).length > 0 ||
+    noReportLine(money) !== null
+  );
 }
 
 /** The level of the scope the answer is of; the scope's code says it where no view of it was sent. */

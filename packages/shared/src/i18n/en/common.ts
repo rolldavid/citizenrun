@@ -1,7 +1,8 @@
 export const common = {
   notKnownYet: 'not known yet',
+  dateUnavailable: 'Date unavailable',
   /** Said of a holder whose term ended by law while no successor is on file (D-1111). */
-  termEnded: 'Term ended, successor not confirmed',
+  termEnded: 'Term ended',
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',
@@ -46,18 +47,13 @@ export const common = {
     roleIn: '{{role}}, {{office}}',
     since: 'Since {{date}}',
     chosenBy: 'Chosen by {{who}}',
-    rolePay: 'Pay as {{role}}: {{amount}} a year',
-    noLink: 'No link to the source',
-    checkedNotKnown: 'The day this was checked is not known yet',
+    rolePay: '{{amount}} a year',
   },
   source: {
-    line: '{{domain}}. Checked {{date}}.',
     // The day in words that end without a full stop, and below them a range that ends with one.
     lineDay: '{{domain}}. {{day}}.',
     lineRuleDay: '{{citation}}. {{day}}.',
     lineNoLinkDay: 'No link to the source. {{day}}.',
-    // A holder's name worked out from who won: no page names the holder.
-    lineResult: 'From the election result. {{day}}.',
     lineChecked: '{{domain}}. {{checked}}',
     lineRuleChecked: '{{citation}}. {{checked}}',
     lineNoLinkChecked: 'No link to the source. {{checked}}',
@@ -73,20 +69,7 @@ export const common = {
     /** On the last day, where no source states the closing hour. */
     closesOnNoHour: 'Closes {{date}}, hour not known.',
     opensOn: 'Opens {{date}}.',
-    /** Under a closing day where nobody knows the day filing opens. */
-    opensUnknown: 'The day filing opens is not known yet.',
     closedOn: 'Closed {{date}}.',
-    conflict:
-      'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
-    conflictNoCitation:
-      'Two sources give different dates: {{computed}} by the rule, and {{scraped}} from {{domain}}. The earlier date is shown.',
-    stepConflict:
-      'Two sources give different dates. The rule in {{citation}} gives {{computed}}. {{domain}} lists {{scraped}}.',
-    stepConflictNoCitation:
-      'Two sources give different dates. The rule gives {{computed}}. {{domain}} lists {{scraped}}.',
-    stepConflictPlain: 'Two sources give different dates, {{computed}} and {{scraped}}.',
-    conflictPlain:
-      'Two sources give different dates: {{computed}} and {{scraped}}. The earlier date is shown.',
   },
   /** A person's line where they run for the office and do not hold it. */
   runningFor: 'Running for {{office}}',
@@ -332,94 +315,32 @@ export const common = {
     green: 'Green',
     independent: 'Independent',
     nonpartisan: 'Nonpartisan',
-    unknown: 'Party not known yet',
-    noneListed: 'No party listed',
-    sourcesDiffer: 'Sources differ on party.',
     fusionJoin: ', ',
     lines: '{{parties}}',
   },
   proof: {
-    hint: 'Shows the source',
     checked: 'Checked {{date}}',
     checkedToday: 'Checked today',
     lastConfirmed: 'Last confirmed {{date}}',
-    // The names stand on a list of an earlier month or year: its day first, then the day it was read.
-    listToday: 'List of {{list}}, checked today.',
-    listChecked: 'List of {{list}}, checked {{date}}.',
-    listConfirmed: 'List of {{list}}, last confirmed {{date}}.',
-    // In the sheet, over the day of the check: what states the day of the list, the list or its file.
-    listPrinted: 'List dated {{date}}. {{checked}}',
-    listFile: 'File of the list dated {{date}}. {{checked}}',
     checkedRange: 'Checked {{from}} to {{to}}.',
     checkedDays: 'Checked {{from}} to {{to}}',
-    noSource: 'A default value with no source yet',
-    withheld: 'Address not shown because it holds personal details',
-    report: 'Report a mistake',
-    disputed: 'These sources disagree. We show both until one is corrected.',
-    holderNamed: 'Named as the holder',
-    // The name was worked out from a result: no page says that this person holds the office.
-    holderWon: 'Named as the winner',
-    holderDisputed: 'Sources differ on who holds this office.',
-    // A date in the sheet of a name, with how it was worked out: "Term ends Jan 4, 2027. Worked out ..."
-    workedOut: '{{said}}. {{derived}}',
-    derived: {
-      result: 'Worked out from the {{year}} result.',
-      resultUndated: 'Worked out from an election result.',
-      termCount: 'Worked out by counting the terms served against the limit set by law.',
-      candidateList: 'Worked out from the {{year}} candidate list.',
-      candidateListUndated: 'Worked out from the candidate list.',
-    },
-    cadence: {
-      nightly: 'Checked every night',
-      hourlyInFilingWindow: 'Checked every hour while filing is open',
-      daily: 'Checked daily',
-      weekly: 'Checked weekly',
-      monthly: 'Checked monthly',
-      onPublication: 'Checked when the source publishes',
-      yearly: 'Updated each year',
-    },
     stale: 'Last confirmed {{date}}, not confirmed since',
     staleDays: 'Last confirmed {{from}} to {{to}}, not confirmed since',
     someStale: 'Some facts are out of date ·',
   },
-  mark: {
-    derived: {
-      result: 'From the {{year}} result.',
-      resultUndated: 'From an election result.',
-      termCount: 'From the terms served.',
-      candidateList: 'From the {{year}} candidate list.',
-      candidateListUndated: 'From the candidate list.',
-    },
-    disputed: 'Sources differ.',
-    stale: 'Last confirmed {{date}}.',
-  },
   position: {
-    quotes: 'What it is based on',
-    basedOn: 'Based on {{list}}.',
-    basisVotes_one: '{{count, number}} vote',
-    basisVotes_other: '{{count, number}} votes',
-    basisBills_one: '{{count, number}} bill',
-    basisBills_other: '{{count, number}} bills',
-    basisStatements_one: '{{count, number}} statement',
-    basisStatements_other: '{{count, number}} statements',
-    byModel: 'Summarized by an AI model from the record. Medium confidence.',
-    byRule: 'Written from the record by a fixed rule.',
-    kind: { statement: 'Statement' },
-    kindDated: '{{kind}}, {{date}}',
-  },
-  win: {
-    whereWeLook: 'Where we look:',
+    byAi: 'Written by AI',
+    quotes: 'In their own words',
+    read: 'Read the whole statement',
   },
   qualifier: {
     upTo: 'up to',
-    upToValue: 'up to {{value}}',
     atLeast: 'at least',
-    atLeastValue: 'at least {{value}}',
   },
   ui: {
     loading: 'Loading',
     retry: 'Try again',
-    offline: 'No connection. This may be out of date.',
+    offline: 'No connection.',
     refresh: 'Refresh',
     close: 'Close',
     clear: 'Clear',
@@ -465,7 +386,6 @@ export const common = {
     factRow: { label: '{{label}}: {{value}}' },
     factTile: { withCaption: '{{name}}. {{caption}}' },
     sources: { quote: '“{{quote}}”' },
-    deal: { opensInputs: 'Shows how this is worked out' },
     meter: { outOfTen: '{{name}}: {{phrase}}. {{count}} of 10.' },
     closing: {
       closes: 'Filing closes {{date}}. Confirm with your election office.',
@@ -473,7 +393,8 @@ export const common = {
       closesNoHour: 'Filing closes {{date}}, hour not known. Confirm with your election office.',
       opens: 'Filing opens {{date}}. Confirm with your election office.',
       closed: 'Filing closed {{date}}.',
-      unknown: 'Filing deadline not known yet. Confirm with your election office.',
+      closedNoDay: 'Filing closed.',
+      unknown: 'Filing closes: date unavailable.',
       none: 'Next election not known yet.',
     },
     // A line of its own under a row's words.
@@ -483,7 +404,8 @@ export const common = {
       closesNoHour: 'Closes {{date}}, hour not known',
       opens: 'Opens {{date}}',
       closed: 'Closed {{date}}',
-      unknown: 'Filing deadline not known yet',
+      closedNoDay: 'Filing closed',
+      unknown: 'Filing closes: date unavailable',
       none: 'Next election not known yet',
       ended: 'Government ended {{date}}',
       retired: 'No longer listed',
@@ -497,7 +419,8 @@ export const common = {
       closesNoHour: 'closes {{date}}, hour not known',
       opens: 'opens {{date}}',
       closed: 'closed {{date}}',
-      unknown: 'filing deadline not known yet',
+      closedNoDay: 'filing closed',
+      unknown: 'filing closes: date unavailable',
       none: 'next election not known yet',
       ended: 'government ended {{date}}',
       retired: 'no longer listed',
@@ -653,7 +576,6 @@ export const common = {
     },
     eligibility: {
       row: '{{requirement}}. {{status}}',
-      rowUnknown: '{{requirement}}. Not known yet. {{status}}',
     },
     petition: {
       ofNeeded_one: 'of {{needed}} signature',

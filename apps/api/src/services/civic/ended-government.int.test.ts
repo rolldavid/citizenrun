@@ -360,10 +360,6 @@ describe('an office whose government has ended', () => {
     expect(html).toContain('This government ended on June 30, 2026.');
     expect(html).toContain(`Its successor is ${NEXT}, ZZ.`);
     expect(html).toMatch(/<a href="\/office\/[^"]+">See Fixture Town Selectman<\/a>/);
-    expect(html).toContain(`href="${PROOF.source_url}"`);
-    expect(html).toContain('Source: example.test</a>');
-    // The notice says it, so the card's sentences do not say it again.
-    expect(html).not.toContain('<ul class="os-hero__lines"');
     expect(html).toContain('Who held it last');
     expect(html).toContain(HOLDER);
     expect(html).toMatch(/<meta name="robots" content="noindex/);

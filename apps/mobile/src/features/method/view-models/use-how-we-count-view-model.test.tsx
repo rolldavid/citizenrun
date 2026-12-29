@@ -4,7 +4,7 @@ import { line } from '@citizenrun/shared/record';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -15,7 +15,7 @@ import type { HowWeCountViewModel } from './how-we-count.types';
 import { useHowWeCountViewModel } from './use-how-we-count-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
-// The record feature's index, which this view-model reads its support link from, also holds the
+// The record feature's index, which this view-model reads through, also holds the
 // record screens, so loading it loads what they draw with.
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -130,8 +130,6 @@ function topicPage(issueId: string, first: number, nextCursor: string | null): T
 const MONEY_PATH = '/v1/money/method';
 const RUBRIC_PATH = '/v1/rubric';
 const COVERAGE_PATH = '/v1/records/coverage';
-const REPORTS_PATH = '/v1/record-reports';
-const OFFICIAL = 'https://docquery.fec.gov/cgi-bin/forms/C99999901/1234567/';
 
 let stub: ApiStub;
 
@@ -155,19 +153,13 @@ function topicPaths(): { method: 'GET'; path: string; reply: typeof topicPages }
 }
 
 function answer(
-  replies: { money?: StubReply; rubric?: StubReply; coverage?: StubReply; report?: StubReply } = {},
+  replies: { money?: StubReply; rubric?: StubReply; coverage?: StubReply } = {},
 ): void {
   stub.use([
     { method: 'GET', path: MONEY_PATH, reply: replies.money ?? json(200, METHOD_WITH_TOPICS) },
     { method: 'GET', path: RUBRIC_PATH, reply: replies.rubric ?? json(200, RUBRIC) },
     { method: 'GET', path: COVERAGE_PATH, reply: replies.coverage ?? json(200, COVERAGE) },
     ...topicPaths(),
-    {
-      method: 'POST',
-      path: REPORTS_PATH,
-      reply:
-        replies.report ?? json(201, { id: 'r1', held: true, dueAt: '2027-03-20T17:00:00.000Z' }),
-    },
   ]);
 }
 
@@ -237,7 +229,6 @@ describe('useHowWeCountViewModel', () => {
     expect(data.topicLists).toEqual({});
     expect(data.correctionsHref).toBe('/corrections');
     expect(data.committeeHref('C99999901')).toBe('/committees/C99999901');
-    expect(data.supportHref).toBe('http://api.test/support');
     expect(data.anchor).toBeNull();
     expect(data.publicPage).toBeNull();
     expect(data.basis.item).toBeNull();
@@ -427,43 +418,6 @@ describe('useHowWeCountViewModel', () => {
       setRoute('/how-we-count', { '#': 'topic-1' });
     });
     expect(readyData(hook.result.current).anchor).toBeNull();
-  });
-
-  it('a held report refetches the lists', async () => {
-    setSessionPresence('present');
-    answer();
-    const hook = renderHookWithClient(() => useHowWeCountViewModel());
-    await settle();
-    act(() => {
-      readyData(hook.result.current).onOpenTopic('climate');
-    });
-    await settle();
-    const item = readyData(hook.result.current).topicLists.climate?.list?.items[0];
-    if (item === undefined) throw new Error('expected a listed committee');
-    act(() => {
-      readyData(hook.result.current).report.onOpen({
-        targetType: item.reportTarget.targetType,
-        targetKey: item.reportTarget.targetKey,
-        subject: item.name,
-      });
-    });
-    const moneyBefore = requestsTo(MONEY_PATH).length;
-    const listBefore = requestsTo('/v1/money/topics/climate').length;
-    const rubricBefore = requestsTo(RUBRIC_PATH).length;
-    act(() => {
-      readyData(hook.result.current).report.onSubmit({
-        reason: 'wrong_placement',
-        sourceUrl: OFFICIAL,
-        note: null,
-      });
-    });
-    await settle();
-    expect(requestsTo(REPORTS_PATH)).toHaveLength(1);
-    expect(readyData(hook.result.current).report.result).toMatchObject({ held: true });
-    expect(requestsTo(MONEY_PATH).length).toBe(moneyBefore + 1);
-    expect(requestsTo('/v1/money/topics/climate').length).toBeGreaterThan(listBefore);
-    expect(requestsTo(RUBRIC_PATH).length).toBe(rubricBefore);
-    expect(requestsTo('/v1/money/topics/healthcare')).toHaveLength(0);
   });
 
   it('basis keeps its issue', async () => {

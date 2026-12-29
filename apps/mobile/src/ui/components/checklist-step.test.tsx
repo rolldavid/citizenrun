@@ -186,7 +186,7 @@ describe('ChecklistStep', () => {
     }
     expect(STATES.longTitle.title).toHaveLength(120);
     expect(STATES.routeStep.href).toBe('/settings/notifications');
-    expect(STATES.deadlineUnknown.deadline.text).toBe('Filing deadline not known yet');
+    expect(STATES.deadlineUnknown.deadline.text).toBe('Filing closes: date unavailable');
     expect(PREVIEW).toEqual({
       hovered: { hovered: true },
       pressed: { pressed: true },
@@ -375,7 +375,7 @@ describe('ChecklistStep', () => {
     expect(screen.queryByTestId('gallery.checklist-step-no-deadline-deadline')).toBeNull();
     // A date nobody knows is said in words, in the text color.
     drawState('deadlineUnknown');
-    expect(screen.getByText('Filing deadline not known yet').style.color).toBe(
+    expect(screen.getByText('Filing closes: date unavailable').style.color).toBe(
       written(color.light.text),
     );
   });

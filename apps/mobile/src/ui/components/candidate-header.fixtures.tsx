@@ -1,20 +1,29 @@
+import { Fragment } from 'react';
 import type { ReactElement } from 'react';
+import { View } from 'react-native';
 
 import type { ColorToken } from '@/ui/tokens';
 
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
+import { discussStandIn } from './__fixtures__/discuss-stand-in';
 import { Button } from './button';
 import type { CandidateHeaderProps } from './candidate-header';
 import { FollowButton } from './follow-button';
 import { IconButton } from './icon-button';
 import type { InteractionPreviewState } from './pressable';
-import { QuietRow } from './quiet-row';
-import { Tag } from './tag';
 import { Text } from './text';
 
-/** A line under the name; a screen draws its office as a link. */
-function words(text: string): ReactElement {
-  return <Text role="body">{text}</Text>;
+/** An office or a race under the name; a screen draws its office as a link. */
+function line(text: string, under: string, duty?: string): ReactElement {
+  return (
+    <View key={text}>
+      <Text role="body">{text}</Text>
+      {duty === undefined ? null : <Text role="body">{duty}</Text>}
+      <Text role="caption" tone="secondary">
+        {under}
+      </Text>
+    </View>
+  );
 }
 
 /** A follow button; it does nothing here. */
@@ -56,10 +65,14 @@ function more(testID: string): ReactElement {
 const UNCLAIMED = {
   image: null,
   name: 'Carol Wynn',
-  tag: <Tag label="Filed" variant="solid" />,
-  line: words('Running for County Treasurer · Fixture Wren County, ZZ · Independent'),
+  lines: [
+    line(
+      'Running for County Treasurer · Fixture Wren County, ZZ · Independent',
+      'Filed · Election on Tue, Nov 2, 2027',
+    ),
+  ],
   meta: null,
-  notes: [{ text: 'Created from public filings', testID: 'gallery.candidate-header-origin' }],
+  notes: [],
   bio: null,
   link: null,
   photoCredit: null,
@@ -72,12 +85,27 @@ const CLAIMED = {
   ...UNCLAIMED,
   image: AVATAR_PHOTO_FIXTURE,
   name: 'Dana Okafor',
-  tag: <Tag label="Qualified" variant="solid" />,
+  lines: [
+    line(
+      'Running for County Treasurer · Fixture Wren County, ZZ · Independent',
+      'Qualified · Election on Tue, Nov 2, 2027',
+    ),
+  ],
   meta: '@test_dana · 31 followers',
-  notes: [],
   bio: 'Bus rider and renter. Running so the county books are open to read.',
   link: { href: 'https://example.test/okafor', domain: 'example.test' },
 } as const;
+
+/** The buttons with the way into the discussion beside the first of them. */
+function withDiscuss(actions: readonly ReactElement[], testID: string): ReactElement[] {
+  return [
+    ...actions.slice(0, 1),
+    <Fragment key="discuss">
+      {discussStandIn(testID)({ look: 'button', size: 'md', fullWidth: false })}
+    </Fragment>,
+    ...actions.slice(1),
+  ];
+}
 
 /** What a visitor can do on a claimed page, before and after following and offering to help. */
 function claimedButtons(
@@ -120,6 +148,17 @@ export const STATES = {
     linkTestID: 'gallery.candidate-header-claimed-link',
     testID: 'gallery.candidate-header-claimed',
   },
+  // Follow and Discuss together, then the offer of help.
+  discuss: {
+    ...CLAIMED,
+    ...claimedButtons(false, 'gallery.candidate-header-discuss'),
+    actions: withDiscuss(
+      claimedButtons(false, 'gallery.candidate-header-discuss').actions,
+      'gallery.candidate-header-discuss-entry',
+    ),
+    linkTestID: 'gallery.candidate-header-discuss-link',
+    testID: 'gallery.candidate-header-discuss',
+  },
   // Following, and an offer made.
   claimedDone: {
     ...CLAIMED,
@@ -153,45 +192,44 @@ export const STATES = {
   officeholder: {
     ...UNCLAIMED,
     image: AVATAR_PHOTO_FIXTURE,
-    tag: <Tag label="In office" variant="solid" />,
-    line: words('County Treasurer · Fixture Wren County, ZZ · Party not known yet'),
+    lines: [
+      line(
+        'County Treasurer · Fixture Wren County, ZZ',
+        'In office since 2019 · Next election Tue, Nov 2, 2027',
+      ),
+    ],
     photoCredit: 'Fixture Photographer, CC BY 4.0, cropped',
     actions: [follow(false, 'Carol Wynn', 'gallery.candidate-header-officeholder')],
     linkTestID: 'gallery.candidate-header-officeholder-link',
     testID: 'gallery.candidate-header-officeholder',
   },
-  // The same with what they do inside the body they sit in, one press from its source.
+  // What they do inside the body they sit in, and the race they are in for another office.
   duty: {
     ...UNCLAIMED,
-    tag: <Tag label="In office" variant="solid" />,
-    line: words('Council member · Fixture Wren County, ZZ · Nonpartisan'),
-    duty: (
-      <QuietRow
-        label={null}
-        text="Council president"
-        form="line"
-        onPress={() => undefined}
-        testID="gallery.candidate-header-duty-duty"
-      />
-    ),
+    lines: [
+      line('Council member · Fixture Wren County, ZZ', 'In office since 2023', 'Council president'),
+      line('Running for Mayor · Fixture Wren County, ZZ', 'Filed · Election on Tue, Nov 2, 2027'),
+    ],
     linkTestID: 'gallery.candidate-header-duty-link',
     testID: 'gallery.candidate-header-duty',
   },
-  // No seat and no race on record, and a profile that takes nothing: the name and where it is from.
+  // No seat and no race on record, and a profile that takes nothing: the name alone.
   bare: {
     ...UNCLAIMED,
-    tag: null,
-    line: null,
+    lines: [],
     linkTestID: 'gallery.candidate-header-bare-link',
     testID: 'gallery.candidate-header-bare',
   },
-  // A name of 50 characters and an office that wraps: the tag moves under the name.
+  // A name of 50 characters and an office that wraps.
   longText: {
     ...CLAIMED,
     name: 'Maximiliana Featherstonehaugh-Montgomery Abernathy',
-    line: words(
-      'Running for County Treasurer and Clerk of the Board of Equalization, Fixture Wren County · Fixture Wren County, ZZ · Fixture Working Families',
-    ),
+    lines: [
+      line(
+        'Running for County Treasurer and Clerk of the Board of Equalization, Fixture Wren County · Fixture Wren County, ZZ · Fixture Working Families',
+        'Qualified · Election on Tue, Nov 2, 2027',
+      ),
+    ],
     ...claimedButtons(
       false,
       'gallery.candidate-header-long-text',

@@ -1,7 +1,6 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import type { FactTileProps } from './fact-tile';
-import { STATES as PROOFS } from './field-proof-sheet.fixtures';
 import type { InteractionPreviewState } from './pressable';
 
 export const STATES = {
@@ -66,24 +65,6 @@ export const STATES = {
     form: 'split',
     daysLeft: { count: '12', words: 'days left' },
   },
-  pressable: {
-    label: 'Term',
-    icon: 'calendar',
-    value: { text: '4 years', about: false },
-    valueRole: 'heading',
-    line: 'Next election Tue, Nov 3, 2026',
-    onPress: () => undefined,
-    testID: 'gallery.fact-tile-pressable',
-  },
-  hovered: {
-    label: 'Term',
-    icon: 'calendar',
-    value: { text: '4 years', about: false },
-    valueRole: 'heading',
-    line: 'Next election Tue, Nov 3, 2026',
-    onPress: () => undefined,
-    testID: 'gallery.fact-tile-hovered',
-  },
   long: {
     label: 'What the office controls',
     icon: 'info',
@@ -111,49 +92,6 @@ export const STATES = {
     form: 'wash',
     qualifier: 'atLeast',
   },
-  // A value that was worked out: one caption says from what, and the tile opens its footing.
-  derived: {
-    label: 'Holder since',
-    icon: 'calendar',
-    value: { text: '2025', about: false },
-    valueRole: 'heading',
-    line: null,
-    mark: { kind: 'derived', text: 'From the 2024 result.' },
-    proof: PROOFS.derived.proof,
-    testID: 'gallery.fact-tile-derived',
-  },
-  // Sources that differ: the tile keeps the value it was sent, and the caption says they differ.
-  disputed: {
-    label: 'Pays',
-    icon: 'coins',
-    value: { text: '$52,900 a year', about: false },
-    valueRole: 'heading',
-    line: 'From the 2026 county budget',
-    mark: { kind: 'disputed', text: 'Sources differ.' },
-    proof: PROOFS.disputed.proof,
-    testID: 'gallery.fact-tile-disputed',
-  },
-  // A value past its freshness target keeps its place and its color, and says when it was checked.
-  stale: {
-    label: 'Hours',
-    icon: 'clock',
-    value: { text: '20 a week', about: false },
-    valueRole: 'heading',
-    line: null,
-    mark: { kind: 'stale', text: 'Last confirmed Mon, Mar 2.' },
-    proof: PROOFS.stale.proof,
-    testID: 'gallery.fact-tile-stale',
-  },
-  // A sourced value: the whole tile opens its footing, and nothing on it says so.
-  withProof: {
-    label: 'Pays',
-    icon: 'coins',
-    value: { text: '$52,900 a year', about: false },
-    valueRole: 'heading',
-    line: 'From the 2026 county budget',
-    proof: PROOFS.single.proof,
-    testID: 'gallery.fact-tile-with-proof',
-  },
   // One of the page's first two facts.
   lead: {
     label: 'Term',
@@ -165,8 +103,6 @@ export const STATES = {
   },
 } as const satisfies Readonly<Record<string, FactTileProps>>;
 
-export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
-  hovered: { hovered: true },
-};
+export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
 
 export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};

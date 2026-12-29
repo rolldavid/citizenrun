@@ -3,9 +3,6 @@ import type { TFunction } from '../i18n/format/t-function.ts';
 import type { OfficeDetail } from '../schemas/civic.ts';
 import { sentOrNull } from './sent-or-null.ts';
 
-/** Why the next election has no date: a short line, and the sentence of the notice. */
-export type NoDateText = { line: string; sentence: string };
-
 type MonthDay = {
   month: string;
   day: string;
@@ -54,29 +51,25 @@ type Place = Pick<OfficeDetail['jurisdiction'], 'kind' | 'name'>;
 const PLANTATION = / plantation$/i;
 
 /** Who sets the day, as the words name them. */
-function setLocally({ kind, name }: Place, t: TFunction): NoDateText {
+function setLocally({ kind, name }: Place, t: TFunction): string {
   if (kind === 'township' && !PLANTATION.test(name)) {
-    return { line: t('office:noDate.town.line'), sentence: t('office:noDate.town.sentence') };
+    return t('office:noDate.town');
   }
-  if (kind === 'special_district' || kind === 'school_district') {
-    return {
-      line: t('office:noDate.district.line'),
-      sentence: t('office:noDate.district.sentence'),
-    };
-  }
-  return { line: t('office:noDate.local.line'), sentence: t('office:noDate.local.sentence') };
+  return kind === 'special_district' || kind === 'school_district'
+    ? t('office:noDate.district')
+    : t('office:noDate.local');
 }
 
 /**
- * Why the next election of an office has no date, in the one wording of the app and the public pages.
- * Null where the server gives no reason, or one of a later version: the next election is then said to
- * be not known yet, and never that none is planned (D-1168).
+ * Why the next election of an office has no date, in the one wording of the app and the public pages:
+ * who sets the day, or in which weeks of a year it falls. Null for every other reason and where the
+ * server gives none: there is then nothing to say of the day, and never that none is planned (D-1168).
  */
 export function noDateText(
   office: { noDate?: OfficeDetail['noDate']; jurisdiction: Place },
   t: TFunction,
   locale: string,
-): NoDateText | null {
+): string | null {
   const noDate = sentOrNull(office.noDate);
   if (noDate === null) {
     return null;
@@ -85,20 +78,10 @@ export function noDateText(
   switch (reason) {
     case 'set_locally':
       return setLocally(office.jurisdiction, t);
-    case 'window': {
-      if (from === null || to === null) {
-        return null;
-      }
-      const when = windowText(from, to, t, locale);
-      return {
-        line: t('office:noDate.window.line', { when }),
-        sentence: t('office:noDate.window.sentence', { when }),
-      };
-    }
-    case 'year_unknown':
-      return { line: t('office:noDate.year.line'), sentence: t('office:noDate.year.sentence') };
-    case 'part_unknown':
-      return { line: t('office:noDate.part.line'), sentence: t('office:noDate.part.sentence') };
+    case 'window':
+      return from === null || to === null
+        ? null
+        : t('office:noDate.window', { when: windowText(from, to, t, locale) });
     default:
       return null;
   }

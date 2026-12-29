@@ -29,20 +29,18 @@ function entry(
     amount: '$2,876,109',
     shownAbove: null,
     office: null,
-    lines: [`Raised, in reports through ${through}`],
+    lines: [`Raised, through ${through}`],
     figures: [],
     covered: null,
     outside: [],
     outsideLabel: 'Spent by others, not received by the campaign',
-    outsideNone: null,
-    source: { text: 'Source: fec.gov', url: 'https://www.fec.gov/', testID: `${testID}-source` },
     testID,
     ...over,
   };
 }
 const FULL: Partial<MoneyHistoryEntryProps> = {
   amount: '$4,123,456',
-  lines: ['Raised, in reports through Wednesday, September 30, 2026'],
+  lines: ['Raised, through Wednesday, September 30, 2026'],
   figures: [
     {
       id: 'small',
@@ -79,34 +77,33 @@ export const STATES = {
           testID: 'gallery.money-history-default-0-office',
         },
       }),
-      entry('default', 1, {
-        outsideNone: 'Spending by others for this period could not be checked yet.',
-      }),
+      entry('default', 1, {}),
     ],
     showAll: 'Show all 2 campaigns',
     toggleTestID: 'gallery.money-history-default-all',
     testID: 'gallery.money-history-default',
   },
-  notKnown: {
+  // A period with no total, and why there is none.
+  noTotal: {
     ...HEAD,
     notes: [],
     entries: [
-      entry('not-known', 0, { amount: null, lines: ['The total raised is not known yet.'] }),
-      entry('not-known', 1, {
+      entry('no-total', 0, { amount: null, lines: [], outside: [INDEPENDENT] }),
+      entry('no-total', 1, {
         amount: null,
         lines: ['The campaign declared it would stay under $1,000.'],
       }),
     ],
     showAll: 'Show all 2 campaigns',
-    toggleTestID: 'gallery.money-history-not-known-all',
-    testID: 'gallery.money-history-not-known',
+    toggleTestID: 'gallery.money-history-no-total-all',
+    testID: 'gallery.money-history-no-total',
   },
   // The period the page shows in full is its head alone; a state's period is its own days.
   shownAbove: {
     ...HEAD,
     notes: [],
     entries: [
-      entry('shown-above', 0, { lines: [], source: null, shownAbove: 'Shown above' }),
+      entry('shown-above', 0, { lines: [], shownAbove: 'Shown above' }),
       entry('shown-above', 1, {
         heading: '2024 election year · Louisiana',
         amount: '$184,500',

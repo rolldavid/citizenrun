@@ -21,7 +21,6 @@ export const cards = {
     generalRunoff: 'Runoff {{date}}',
     special: 'Special election {{date}}',
     retention: 'Retention election {{date}}',
-    none: 'Election not known yet',
     filingClosed: 'Filing has closed',
     ended: 'Ended {{date}}',
     // A party seat that no election fills.
@@ -35,12 +34,6 @@ export const cards = {
   },
   holder: {
     openSeat: 'Open seat',
-    likelyOpenSeat: 'Likely open seat',
-    // Both are worked out here: from who filed, and from the terms served. The hero has room for more.
-    notRunning: 'holder not on the list',
-    notRunningFull: 'holder not on the list of candidates',
-    termLimited: 'term limit, by our count',
-    termLimitedFull: 'holder at the term limit, by our count',
     vacant: 'seat is vacant',
     since: 'holder since {{year}}',
     current: 'current holder',
@@ -55,9 +48,8 @@ export const cards = {
     partyLastKnown: '{{party}} · last known holder',
     nonpartisanTook: 'Nonpartisan · took office {{year}}',
     nonpartisanLastKnown: 'Nonpartisan · last known holder',
-    // A term that ended by law with no successor on file: the two lines read as one sentence.
-    ended: 'Term ended',
-    notConfirmed: 'successor not confirmed',
+    // A term that ended by law with no successor on file.
+    ended: "holder's term ended",
   },
   run: {
     captionYearFullTime: 'a year · full time',
@@ -85,7 +77,6 @@ export const cards = {
     captionVotes: 'votes to win',
     captionDays_one: 'day to file · closes {{date}}',
     captionDays_other: 'days to file · closes {{date}}',
-    captionPayOnly: 'pay',
   },
   thumb: {
     captionYear: 'a year',
@@ -121,9 +112,6 @@ export const cards = {
     captionYears_other: 'years',
     filed: 'Filed',
   },
-  caution: {
-    shared: 'Check filing details with your election office.',
-  },
   // The link preview: a person's line by the newest candidacy, and the default preview's title.
   preview: {
     committee: 'Registered a committee for {{office}}',
@@ -131,11 +119,8 @@ export const cards = {
     won: 'Won {{office}}',
     holds: 'Holds {{office}}',
     held: 'Held {{office}}',
-    termEnded: 'Term ended, successor not confirmed',
     ended: 'Term ended',
     governmentEnded: 'Ended {{date}}. No one can run for this office.',
-    notConfirmed: 'Successor not confirmed.',
-    publicRecords: 'From public records',
     defaultTitle: 'See the offices you could run for.',
   },
   fact: {
@@ -187,7 +172,6 @@ export const cards = {
   },
   sticker: {
     openSeat: 'Open seat',
-    likelyOpenSeat: 'Likely open seat',
     uncontested: 'Uncontested {{year}}',
     wonBy_one: 'Won by {{count, number}} vote',
     wonBy_other: 'Won by {{count, number}} votes',
@@ -342,14 +326,10 @@ export const cards = {
   },
   alt: {
     title: '{{office}}, {{place}}.',
-    openSeat: 'Open seat: {{why}}.',
-    likelyOpenSeat: 'Likely open seat: {{why}}.',
-    openSeatVacant: 'it is vacant',
-    openSeatTermLimited: 'by our count, the holder has reached the term limit',
-    openSeatNotRunning: 'the holder is not on the list of candidates',
+    openSeat: 'Open seat: it is vacant.',
     holderSince: 'Held by {{name}} since {{year}}.',
     holder: 'Held by {{name}}.',
-    holderTermEnded: "{{name}}'s term ended, successor not confirmed.",
+    holderTermEnded: "{{name}}'s term ended.",
     holderParty: '{{name}}, {{party}}, holds it.',
     holderPartySince: '{{name}}, {{party}}, has held it since {{year}}.',
     holderTook: '{{name}} took office in {{year}}.',

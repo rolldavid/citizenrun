@@ -7,6 +7,7 @@ import {
 } from '../../__fixtures__/office.fixtures.ts';
 import type { CanvasColors } from '../../colors.ts';
 import { buildRunAgainstModel } from '../../model/run-against.ts';
+import type { BigNumberModel } from '../../model/region-models.ts';
 import type { RunAgainstData, RunAgainstModel } from '../../model/run-against.ts';
 
 // What the tests of the regions and the models share.
@@ -93,4 +94,12 @@ export function modelOf(data: RunAgainstData): RunAgainstModel {
 /** A filing deadline in the fixture county's zone. */
 export function deadlineOn(date: string): NonNullable<OfficeSummary['filingDeadline']> {
   return { date, time: null, timezone: 'America/Los_Angeles' };
+}
+
+/** The figure tile of a card that has one. */
+export function bigOf(model: { big: BigNumberModel | null }): BigNumberModel {
+  if (model.big === null) {
+    throw new Error('the card has no figure tile');
+  }
+  return model.big;
 }

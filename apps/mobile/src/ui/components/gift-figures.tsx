@@ -8,8 +8,6 @@ import { WordSpace } from './fact-row';
 import { FigureCard, FigureHead } from './figure-head';
 import { FigureSet } from './figure-set';
 import type { SetFigure } from './figure-set';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
 import { Text } from './text';
 
 export type GiftFiguresProps = {
@@ -28,8 +26,6 @@ export type GiftFiguresProps = {
     figures: readonly SetFigure[];
     /** How many donors, and which gifts the figures cover. */
     lines: readonly string[];
-    /** The page of the law behind the amount the lines name. */
-    rule: SourceLineProps | null;
   } | null;
   testID: string;
 };
@@ -72,7 +68,6 @@ export function GiftFigures({ smallDonors, gifts, testID }: GiftFiguresProps): J
               </Text>
             </View>
           ))}
-          {gifts.rule === null ? null : <SourceLine {...gifts.rule} />}
         </FigureCard>
       )}
     </View>

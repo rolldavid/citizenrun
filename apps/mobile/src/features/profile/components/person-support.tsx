@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -32,37 +31,23 @@ const ITEM: ViewStyle = {
 };
 // The words under the link are part of its target: a press on them falls through.
 const LINK_ROOM = { top: space.x1 };
-// The source's sentence and its pages wrap as one line of words.
-const SOURCE: ViewStyle = {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  columnGap: space.x1,
-};
-const PAGE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
-// The words stand in the middle of a target's height, and the room that keeps under them reaches
-// into the gap under the block.
-const SOURCE_TARGET: ViewStyle = {
-  minHeight: size.target,
-  alignContent: 'center',
-  marginBottom: -space.x1,
-};
-
 /**
  * The campaign's own pages (D-948): its site and, where it publishes them, its donation and
- * volunteer pages, each a plain outside link with the site it opens printed under it, then where
- * the links were read and when, on one card. The same form for every candidate; the app takes no part in what
+ * volunteer pages, each a plain outside link with the site it opens printed under it,
+ * on one card. The same form for every candidate; the app takes no part in what
  * happens on those pages.
  */
-export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.Element {
+export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.Element | null {
   const linkTarget = useLineTarget('label');
-  const pageTarget = useLineTarget('meta');
+  // The donation and volunteer pages stand in the header: with those alone there is no card.
+  if (support.links.length === 0) {
+    return null;
+  }
   return (
     <View testID={PERSON_TEST_IDS.support}>
       <GroupCard>
         <View style={BLOCK}>
-          {/* With the donation and volunteer pages in the header, their source may stand here alone. */}
-          <View style={support.links.length === 0 ? null : LINKS}>
+          <View style={LINKS}>
             {support.links.map((link, index) => (
               <View key={link.id} style={ITEM}>
                 {index === 0 ? null : <WordSpace />}
@@ -83,28 +68,6 @@ export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.El
                   </Text>
                 </View>
               </View>
-            ))}
-          </View>
-          {/* A source's page is a target of its own: with one, the line is as high as a target. */}
-          <View style={[SOURCE, support.source.pages.length === 0 ? null : SOURCE_TARGET]}>
-            <WordSpace />
-            <Text role="meta" tone="secondary">
-              {support.source.text}
-            </Text>
-            {support.source.pages.map((page) => (
-              <Fragment key={page.testID}>
-                <WordSpace />
-                <Link
-                  href={page.href}
-                  external={true}
-                  label={page.label}
-                  // Where two may stand one over the other, each keeps a target's height to itself.
-                  {...(support.source.pages.length > 1 ? { row: PAGE } : { drawn: pageTarget })}
-                  testID={page.testID}
-                >
-                  <Text role="meta">{page.label}</Text>
-                </Link>
-              </Fragment>
             ))}
           </View>
         </View>

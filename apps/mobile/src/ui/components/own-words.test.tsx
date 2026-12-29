@@ -25,7 +25,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['current', 'withHistory', 'underReview', 'loggedOut'] as const;
+const STATE_NAMES = ['current', 'withHistory'] as const;
 
 const ALL: Readonly<Record<StateName, OwnWordsProps>> = STATES;
 
@@ -33,7 +33,6 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const OFFLINE = 'Needs a connection';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -102,42 +101,21 @@ describe('OwnWords', () => {
           const root = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const inside = within(root);
-          let last: Element | null = null;
-          if (fixture.line !== null) {
-            // The words as sent, in body.
-            const line = inside.getByText(fixture.line);
-            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
-            expect(line.style.color, name).toBe(written(color[theme].textSecondary));
-            // Nothing stands before the quote.
-            expect(root.textContent.startsWith(fixture.line), name).toBe(true);
-            last = line;
+          // The words as sent, in body, with nothing before the quote.
+          const line = inside.getByText(fixture.line);
+          expect(parseFloat(line.style.fontSize), name).toBeCloseTo(13 * scale);
+          expect(line.style.color, name).toBe(written(color[theme].textSecondary));
+          expect(root.textContent.startsWith(fixture.line), name).toBe(true);
+          const source = inside.getByTestId(`${fixture.testID}-source`);
+          expect(source.textContent, name).toBe(fixture.source.label);
+          expect(follows(line, source), name).toBe(true);
+          const history = inside.queryByTestId(`${fixture.testID}-history`);
+          expect(history === null, name).toBe(fixture.history === null);
+          if (history !== null) {
+            expect(follows(source, history), name).toBe(true);
           }
-          if (fixture.source !== null) {
-            const source = inside.getByTestId(`${fixture.testID}-source`);
-            expect(source.textContent, name).toBe(fixture.source.label);
-            expect(last !== null && follows(last, source), name).toBe(true);
-            last = source;
-          }
-          if (fixture.underReview !== null) {
-            last = inside.getByRole('status');
-            expect(last.textContent, name).toBe(fixture.underReview);
-          }
-          // The date the page was checked, in the secondary meta line, then the controls.
-          if (fixture.checked !== null) {
-            const checked = inside.getByText(fixture.checked);
-            expect(parseFloat(checked.style.fontSize), name).toBeCloseTo(12 * scale);
-            expect(checked.style.color, name).toBe(written(color[theme].textSecondary));
-            expect(last !== null && follows(last, checked), name).toBe(true);
-            last = checked;
-          }
-          for (const part of ['history', 'report'] as const) {
-            const control = inside.queryByTestId(`${fixture.testID}-${part}`);
-            expect(control === null, name).toBe(fixture[part] === null);
-            if (control !== null) {
-              expect(last !== null && follows(last, control), name).toBe(true);
-              last = control;
-            }
-          }
+          // No site is named as proof, no day of a check stands under the words, no report.
+          expect(root.textContent, name).not.toMatch(/example\.org|checked|report a problem/i);
         }
       }
     }
@@ -154,11 +132,6 @@ describe('OwnWords', () => {
     }
     expect(STATES.current.history).toBeNull();
     expect(STATES.withHistory.history).not.toBeNull();
-    // A held quote carries neither its words nor its source.
-    expect(STATES.underReview.line).toBeNull();
-    expect(STATES.underReview.source).toBeNull();
-    expect(STATES.underReview.underReview).toBe('Under review');
-    expect('href' in STATES.loggedOut.report).toBe(true);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -167,23 +140,14 @@ describe('OwnWords', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const inside = within(draw(fixture));
-      if (fixture.source !== null) {
-        // The source says what it opens and that it opens outside the app.
-        const anchor = inside.getByRole('link', {
-          name: `${fixture.source.label}, opens in your browser`,
-        });
-        expect(anchor.getAttribute('href'), state).toBe(fixture.source.url);
-        expect(anchor.getAttribute('rel'), state).toBe('noopener noreferrer nofollow');
-      }
+      // The source says what it opens and that it opens outside the app.
+      const anchor = inside.getByRole('link', {
+        name: `${fixture.source.label}, opens in your browser`,
+      });
+      expect(anchor.getAttribute('href'), state).toBe(fixture.source.url);
+      expect(anchor.getAttribute('rel'), state).toBe('noopener noreferrer nofollow');
       if (fixture.history !== null) {
         expect(inside.getByRole('button', { name: fixture.history.label }), state).toBeDefined();
-      }
-      // The report control is a button, or for a reader with no session a link to the form.
-      if (fixture.report !== null && 'href' in fixture.report) {
-        const form = inside.getByRole('link', { name: fixture.report.label });
-        expect(form.getAttribute('href'), state).toBe(fixture.report.href);
-      } else if (fixture.report !== null) {
-        expect(inside.getByRole('button', { name: fixture.report.label }), state).toBeDefined();
       }
     }
   });
@@ -220,21 +184,17 @@ describe('OwnWords', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const inside = within(draw(fixture));
-      // The small buttons are pressed past their drawing, up to a target's height.
-      for (const part of ['history', 'report']) {
-        const control = inside.queryByTestId(`${fixture.testID}-${part}`);
-        if (control !== null) {
-          expect(targetHeight(control), `${state} ${part}`).toBeGreaterThanOrEqual(size.target);
-        }
+      // The small button is pressed past its drawing, up to a target's height.
+      const history = inside.queryByTestId(`${fixture.testID}-history`);
+      if (history !== null) {
+        expect(targetHeight(history), state).toBeGreaterThanOrEqual(size.target);
       }
       // The source keeps a target's height to itself.
-      const source = inside.queryByTestId(`${fixture.testID}-source`);
-      if (source !== null) {
-        expect(
-          source.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight,
-          state,
-        ).toBe(`${String(size.target)}px`);
-      }
+      const source = inside.getByTestId(`${fixture.testID}-source`);
+      expect(
+        source.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight,
+        state,
+      ).toBe(`${String(size.target)}px`);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });
@@ -244,79 +204,29 @@ describe('OwnWords', () => {
       const fixture = ALL[state];
       const root = draw(fixture, { textScale: 1.3 });
       // The quote wraps and grows whatever its length: nothing cuts it.
-      for (const text of [fixture.line, fixture.checked]) {
-        if (text === null) {
-          continue;
-        }
-        const node = within(root).getByText(text);
-        expect(node.style.height, state).toBe('');
-        expect(node.style.maxHeight, state).toBe('');
-        expect(node.style.cssText, state).not.toContain('line-clamp');
-      }
+      const node = within(root).getByText(fixture.line);
+      expect(node.style.height, state).toBe('');
+      expect(node.style.maxHeight, state).toBe('');
+      expect(node.style.cssText, state).not.toContain('line-clamp');
       for (const frame of root.querySelectorAll<HTMLElement>('[style*="min-height"]')) {
         expect(frame.style.height, state).toBe('');
       }
     }
   });
 
-  it('offline form is disabled', () => {
+  it('the earlier statements reach the caller, and the source opens by itself', () => {
     const onHistory = vi.fn<() => void>();
-    const root = draw({
-      ...STATES.withHistory,
-      history: { label: 'Earlier statements', onPress: onHistory },
-      report: { label: OFFLINE, disabled: true },
-    });
-    // The control keeps its id and says why it cannot be used; no press reaches anything.
-    const control = screen.getByTestId(`${STATES.withHistory.testID}-report`);
-    expect(control.getAttribute('role')).toBe('button');
-    expect(control.getAttribute('aria-disabled')).toBe('true');
-    expect(control.getAttribute('href')).toBeNull();
-    expect(control.textContent).toBe(OFFLINE);
-    fireEvent.click(control);
-    // The words, their source and the earlier statements stay as they were.
-    expect(within(root).getByText(STATES.withHistory.line)).toBeDefined();
-    expect(screen.getByTestId(`${STATES.withHistory.testID}-source`)).toBeDefined();
-    fireEvent.click(screen.getByTestId(`${STATES.withHistory.testID}-history`));
-    expect(onHistory).toHaveBeenCalledTimes(1);
-  });
-
-  it('a held quote shows neither its words nor its source', () => {
-    // A held quote sent with its words and its source still draws neither.
-    const full: OwnWordsProps = {
-      ...STATES.current,
-      underReview: 'Under review',
-      testID: 'gallery.own-words-under-review',
-    };
-    for (const fixture of [STATES.underReview, full]) {
-      const root = draw(fixture);
-      expect(within(root).getByRole('status').textContent).toBe('Under review');
-      expect(root.textContent).not.toContain('Has said');
-      expect(root.textContent).not.toContain('campaign.example.org');
-      expect(screen.queryByTestId(`${fixture.testID}-source`)).toBeNull();
-      expect(within(root).queryByRole('link')).toBeNull();
-    }
-  });
-
-  it('the controls reach the caller, and the source opens by itself', () => {
-    const onHistory = vi.fn<() => void>();
-    const onReport = vi.fn<() => void>();
-    const onOpen = vi.fn<(url: string) => void>();
     const fetched = vi.spyOn(globalThis, 'fetch');
     const root = draw({
       ...STATES.withHistory,
       history: { label: 'Earlier statements', onPress: onHistory },
-      report: { label: 'Report a problem', onPress: onReport },
-      onOpen,
     });
     fireEvent.click(screen.getByTestId(`${STATES.withHistory.testID}-history`));
     expect(onHistory).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByTestId(`${STATES.withHistory.testID}-report`));
-    expect(onReport).toHaveBeenCalledTimes(1);
-    // The source is a link the browser follows: nothing is fetched and no caller opens it.
+    // The source is a link the browser follows: nothing is fetched.
     withoutLeaving(() => {
       fireEvent.click(screen.getByTestId(`${STATES.withHistory.testID}-source`));
     });
-    expect(onOpen).not.toHaveBeenCalled();
     expect(fetched).not.toHaveBeenCalled();
     expect(root.querySelectorAll('img, iframe')).toHaveLength(0);
     fetched.mockRestore();

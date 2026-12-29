@@ -196,7 +196,7 @@ describe('CorrectionsScreenView', () => {
     expect(onRetry).toHaveBeenCalledTimes(2);
 
     // Shown from the cache with no connection: the offline line stands under the bar.
-    const stale = 'No connection. This may be out of date.';
+    const stale = 'No connection.';
     expect(draw(fixtures.correctionsStale).textContent).toContain(stale);
     expect(draw(fixtures.correctionsList).textContent).not.toContain(stale);
   });

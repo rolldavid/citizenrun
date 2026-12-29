@@ -10,20 +10,17 @@ import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { QUIET_FOCUS } from '@/ui/components/more-rows';
 import type { WebFocusProps } from '@/ui/components/more-rows';
 import { RowsCard } from '@/ui/components/rows-card';
-import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
 import { focusTarget } from '@/ui/focus';
 import { space } from '@/ui/tokens';
 
-import { useOfficeSheets } from './office-sheets';
-import type { OfficeBlockProps } from './office-sheets';
+import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { pastSourceText, presentPastHolders, presentPastProof } from './present-past-holders';
+import { presentPastHolders } from './present-past-holders';
 import type { PastHolderRow } from './present-past-holders';
 
 const MORE: ViewStyle = { alignItems: 'flex-start', gap: space.x2, marginTop: space.x3 };
-const SOURCE: ViewStyle = { marginTop: space.x1 };
 const LANDING: WebFocusProps = { tabIndex: -1 };
 
 /** One person: the name, the seat and the years; a link and its arrow only where there is a page. */
@@ -56,15 +53,12 @@ function PastRow({ row: { name, line, href, testID } }: { row: PastHolderRow }):
 /**
  * The people who held the office before, the newest first: the first ten, and the rest after one
  * press. The first row that comes takes the focus, because the control that brought it can leave.
- * Under them one line leads to the sources of every name on show.
  */
 export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element {
-  const page = useOfficeSheets();
   const { pastHolders, office } = data;
   const { entries, total, onShowMore, more } = pastHolders;
   const seats = office.seats > 1 || new Set(entries.map((entry) => entry.seatLabel)).size > 1;
   const rows = presentPastHolders(pastHolders, t, seats);
-  const source = pastSourceText(pastHolders, t, ctx);
 
   // The place of the first row the press brings; null until somebody asks for more.
   const [landing, setLanding] = useState<number | null>(null);
@@ -131,18 +125,6 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
               onShowMore();
             }}
             testID={OFFICE_TEST_IDS.pastMore}
-          />
-        </View>
-      )}
-      {source === null ? null : (
-        <View style={SOURCE}>
-          <SourceLink
-            confidence={null}
-            text={source}
-            onPress={() => {
-              page.openProof(presentPastProof(pastHolders, t, ctx, page.proofBind(null)));
-            }}
-            testID={OFFICE_TEST_IDS.pastSources}
           />
         </View>
       )}

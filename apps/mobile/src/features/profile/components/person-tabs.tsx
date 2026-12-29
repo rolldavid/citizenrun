@@ -33,15 +33,8 @@ const ENTRY: ViewStyle = {
   paddingHorizontal: space.x3,
 };
 
-/** The posts at hand, on their tab: they may come after the page opened on another. */
-function postCount({ posts }: PersonReadyData): { count: number; countIsPart: boolean } | null {
-  return posts === null ? null : { count: posts.items.length, countIsPart: posts.status !== 'end' };
-}
-
 function tabLabel(tab: PersonTab, t: TFunction): string {
   switch (tab) {
-    case 'posts':
-      return t('profile:person.tabPosts');
     case 'record':
       return t('profile:person.tabRecord');
     case 'funding':
@@ -97,27 +90,33 @@ export function PersonTabs({
   active: PersonTab | null;
   onChange: (tab: PersonTab) => void;
   t: TFunction;
-}): JSX.Element {
+}): JSX.Element | null {
   const { record, funding, soliciting } = data;
   const tabs = personTabsOf(data);
+  const entries = soliciting && (record !== null || funding !== null);
+  // One section alone is the page, and so is none: there is nothing to choose.
+  if (tabs.length <= 1 && !entries) {
+    return null;
+  }
   return (
     <View style={ROW}>
-      <View style={TABS}>
-        <Tabs
-          tabs={tabs.map((id) => ({
-            id,
-            label: tabLabel(id, t),
-            ...(id === 'posts' ? postCount(data) : null),
-          }))}
-          active={active ?? ''}
-          onChange={(id) => {
-            const next = tabs.find((tab) => tab === id);
-            if (next !== undefined) onChange(next);
-          }}
-          label={t('profile:tabs.sections')}
-          testID={PERSON_TEST_IDS.tab}
-        />
-      </View>
+      {tabs.length === 0 ? null : (
+        <View style={TABS}>
+          <Tabs
+            tabs={tabs.map((id) => ({
+              id,
+              label: tabLabel(id, t),
+            }))}
+            active={active ?? ''}
+            onChange={(id) => {
+              const next = tabs.find((tab) => tab === id);
+              if (next !== undefined) onChange(next);
+            }}
+            label={t('profile:tabs.sections')}
+            testID={PERSON_TEST_IDS.tab}
+          />
+        </View>
+      )}
       {!soliciting || record === null ? null : (
         <Entry
           word={tabLabel('record', t)}

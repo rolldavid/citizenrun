@@ -54,7 +54,6 @@ function report(change: Partial<CalendarReport> = {}): CalendarReport {
     ...on('2027-10-22'),
     key: 'zz_pre_general-general-2027',
     name: 'Pre-general report',
-    disputed: false,
     changedAt: CHANGED,
     ...change,
   };
@@ -162,25 +161,23 @@ describe('L-ics', () => {
     expect(early).toContain('DTSTAMP:20251231T230000Z');
   });
 
-  it('source and caution', async () => {
+  it('source, and no caution', async () => {
     await eachZone(() => {
       const body = unfolded([declaration()]);
       const description = eventOf(body, 'deadline').find((line) => line.startsWith('DESCRIPTION'));
-      expect(description).toBe(
-        `DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}\\nConfirm with your election office.`,
-      );
+      expect(description).toBe(`DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}`);
       expect(eventOf(body, 'deadline').join('\n')).toMatch(
         /^URL[;:].*https:\/\/example\.test\/fixture-calendar$/m,
       );
       const opens = eventOf(body, 'opens').find((line) => line.startsWith('DESCRIPTION'));
-      expect(opens).toBe(`DESCRIPTION:${SOURCE}\\nConfirm with your election office.`);
+      expect(opens).toBe(`DESCRIPTION:${SOURCE}`);
 
       const noTime = eventOf(
         unfolded([declaration({ deadline: { ...on('2027-03-05'), closesTime: null } })]),
         'deadline',
       );
       expect(noTime.find((line) => line.startsWith('DESCRIPTION'))).toBe(
-        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}\\nConfirm with your election office.`,
+        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}`,
       );
 
       const noSource = eventOf(
@@ -332,9 +329,7 @@ describe('L-ics', () => {
     expect(event).toContain(
       'SUMMARY:Pre-general report due: Fixture County Treasurer\\, Fixture County',
     );
-    expect(event.find((line) => line.startsWith('DESCRIPTION'))).toBe(
-      `DESCRIPTION:${SOURCE}\\n${t('common:confirmBeforeFiling')}`,
-    );
+    expect(event.find((line) => line.startsWith('DESCRIPTION'))).toBe(`DESCRIPTION:${SOURCE}`);
     const moved = eventOf(
       unfolded([
         declaration({
@@ -347,11 +342,8 @@ describe('L-ics', () => {
       Number(lines.find((line) => line.startsWith('SEQUENCE:'))?.slice(9));
     expect(moved).toContain('DTSTART;VALUE=DATE:20271025');
     expect(sequence(moved)).toBeGreaterThan(sequence(event));
-    // A disputed due date says so.
-    const disputed = unfolded([declaration({ reports: [report({ disputed: true })] })]);
-    expect(eventOf(disputed, `report-${key}`).join('')).toContain(
-      "The agency's own calendar gives another day. Check with the agency.",
-    );
+    // No entry sends its reader to ask somebody else.
+    expect(body).not.toContain(t('common:confirmBeforeFiling'));
   });
 
   it('an expected election day of a declaration says it is not confirmed', () => {

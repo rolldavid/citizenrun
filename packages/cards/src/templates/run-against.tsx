@@ -1,20 +1,20 @@
 import type { JSX } from 'react';
-import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
+import { G, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import { WIN_LINE_STYLE } from '../model/run-against.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
 import { useCanvasId } from '../primitives/gradients.tsx';
-import { BigNumberRegion, layoutBigNumber } from '../regions/big-number.tsx';
+import { BigNumberRegion, FIGURE_TILE_TOP, lowerTop } from '../regions/big-number.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
-import { FactsRegion } from '../regions/facts.tsx';
+import { FACT_TILE_TOP, FactsRegion } from '../regions/facts.tsx';
 import { holderLineClear, layoutOfficeTop, OfficeTopRegion } from '../regions/office-top.tsx';
-import { SourcesRegion } from '../regions/sources.tsx';
 import { Sticker, stickerPlacement } from '../regions/sticker.tsx';
 
 // CARD-run-against: the canvas of an office someone could run for, on paper. Top to bottom: the
-// office top beside the whole drawing, the figure in its wash tile, the two fact tiles, the source
-// lines. It declares two gradients, the wash and the drawing's body, each under an id of its own.
+// office top beside the whole drawing, the figure in its wash tile and the fact tiles. Only what is
+// known has a tile. It declares two gradients, the wash and the drawing's body, each under an id of
+// its own.
 // A status the card may show stands in the holder slot as a sticker, where its rules allow one.
 // The win line stands under the holder block on one baseline, where the figure tile leaves it room.
 
@@ -41,7 +41,7 @@ export function winLinePlace(model: RunAgainstModel): { x: number; baseline: num
   if (model.winLine == null) {
     return null;
   }
-  const { capTop } = layoutBigNumber(model.big);
+  const capTop = lowerTop(model);
   const top = layoutOfficeTop(model.top, capTop, stickerPlacement(model));
   const baseline = Math.max(top.bottom + WIN_LINE.step, top.holderTop + WIN_LINE.underHolderTop);
   if (!holderLineClear(baseline, capTop)) {
@@ -60,12 +60,14 @@ export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
   const id = useCanvasId();
   const sticker = stickerPlacement(model);
   const winLine = winLinePlace(model);
+  const { big } = model;
+  const facts = <FactsRegion facts={model.facts} colors={colors} ground="paper" />;
   return (
     <>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
       <OfficeTopRegion
         model={model.top}
-        capTop={layoutBigNumber(model.big).capTop}
+        capTop={lowerTop(model)}
         colors={colors}
         gradientId={`${id}a`}
         sticker={sticker}
@@ -84,9 +86,15 @@ export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
           {model.winLine}
         </CanvasText>
       )}
-      <BigNumberRegion model={model.big} colors={colors} gradientId={`${id}w`} />
-      <FactsRegion facts={model.facts} colors={colors} ground="paper" />
-      <SourcesRegion lines={model.sources} colors={colors} ground="paper" />
+      {big === null ? (
+        // Without a figure tile the facts stand in its place.
+        <G transform={`translate(0 ${String(FIGURE_TILE_TOP - FACT_TILE_TOP)})`}>{facts}</G>
+      ) : (
+        <>
+          <BigNumberRegion model={big} colors={colors} gradientId={`${id}w`} />
+          {facts}
+        </>
+      )}
     </>
   );
 }

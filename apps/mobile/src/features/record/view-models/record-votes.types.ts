@@ -3,15 +3,11 @@ import type { ErrorCode, PersonVoteRow } from '@citizenrun/shared';
 import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
-import type { RecordReportFlow } from './shared.types';
-
 export type RecordVotesReadyData = {
   person: { name: string; slug: string; href: Href; recordHref: Href };
   votes: Paged<PersonVoteRow>; // E-REC-16's pages, newest first, in the order sent
   fromVote: string | null; // the vote the address names, when the list starts at it
   newestHref: Href; // the same list from its newest vote
-  report: RecordReportFlow;
-  onOpenLink: (url: string) => void; // links.openExternal
   onRefresh: () => void;
 };
 

@@ -150,7 +150,7 @@ export function isAboutDeadline({ closesOn, confidence }: Filing): boolean {
 
 /**
  * The statement of a shared thing as a whole sentence, in fixed words: neutral, and never with a
- * value that is not known. A filing deadline carries the caution line with it.
+ * value that is not known.
  */
 export function shareSentence(statement: ShareStatement, t: TFunction, locale: string): string {
   const day = (date: string): string => formatDate(date, locale, 'long');
@@ -163,10 +163,9 @@ export function shareSentence(statement: ShareStatement, t: TFunction, locale: s
       const said = { office, place: placeWithState(statement.values.place, state, t) };
       if (statement.template === 'share.office_filing') {
         const closes = { ...said, date: day(statement.values.closesOn) };
-        const sentence = isAboutDeadline(statement.values)
+        return isAboutDeadline(statement.values)
           ? t('cards:share.officeFilingAbout', closes)
           : t('cards:share.officeFiling', closes);
-        return [sentence, t('common:confirmBeforeFiling')].join(' ');
       }
       if (statement.template === 'share.office_ended') {
         return t('cards:share.officeEnded', { ...said, date: day(statement.values.endedOn) });

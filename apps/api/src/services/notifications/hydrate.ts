@@ -8,6 +8,7 @@ import {
   governmentEndSourceSql,
   listedNotificationSql,
   loadReminderElections,
+  reminderUnsettled,
   officeZoneSql,
   ownComment,
   ownPost,
@@ -892,25 +893,40 @@ export async function hydrateGroups(
         }
         const stored = { closesOn: parsed.data.closes_on, closesTime: parsed.data.closes_time };
         const run = parsed.data.declaration_id;
-        const current = currentDeadline(
-          reminderElections.get(parsed.data.id),
-          stored,
+        const election = reminderElections.get(parsed.data.id);
+        const declared =
           run === null || !ballotLines.has(run)
             ? null
-            : { ballotLine: ballotLines.get(run) ?? null },
+            : { ballotLine: ballotLines.get(run) ?? null };
+        const about = {
+          office: officeRefOf(office),
+          electionId: parsed.data.id,
+          declarationId: run,
+        };
+        if (reminderUnsettled(election, stored.closesOn, declared)) {
+          views.push({ ...common, type: 'deadline_unsettled', ...about });
+          break;
+        }
+        const current = currentDeadline(
+          election,
+          stored,
+          declared,
           localDateTimeIn(office.timezone, ctx.now).date,
         );
+        const wasUnsettled = parsed.data.unsettled === true;
+        // The row of an unsettled day names the day once it is settled, and goes where none is.
+        if (wasUnsettled && current === null) {
+          break;
+        }
+        const closesOn = wasUnsettled && current !== null ? current.closesOn : stored.closesOn;
         views.push({
           ...common,
           type: 'deadline_reminder',
-          office: officeRefOf(office),
-          electionId: parsed.data.id,
-          declarationId: parsed.data.declaration_id,
+          ...about,
           days: parsed.data.days,
-          closesOn: stored.closesOn,
+          closesOn,
           // The hour of the stored day as it stands now; a deadline that moved leaves the row as written.
-          closesTime:
-            current?.closesOn === stored.closesOn ? current.closesTime : stored.closesTime,
+          closesTime: current?.closesOn === closesOn ? current.closesTime : stored.closesTime,
           timezone: office.timezone,
         });
         break;

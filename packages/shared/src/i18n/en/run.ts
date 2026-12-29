@@ -2,14 +2,11 @@ export const run = {
   title: 'Your run plan',
   notice: {
     deadlinePassed: 'The filing deadline has passed.',
-    noElection:
-      "We don't know the next election date for this line yet. We are still looking for it.",
+    noElection: 'The date of the next election is unavailable.',
     hidden: 'This listing was hidden by a moderator.',
     ended: 'This run has ended.',
     governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
     governmentEnds: 'This government ends on {{date}}.',
-    governmentEndsNoElection:
-      'This government ends on {{date}}. We know of no election for this line before then.',
   },
   track: {
     incumbent: 'For the current officeholder',
@@ -23,11 +20,9 @@ export const run = {
     line: 'Ballot line',
     eligibility: 'Check you can run',
     steps: 'Steps',
-    forms: 'Paperwork',
     calendar: 'Calendar',
     petition: 'Petition',
     win: 'Votes to win',
-    cost: 'Cost to run',
     training: 'Training',
     public: 'Going public',
   },
@@ -37,7 +32,7 @@ export const run = {
     independent: 'Independent',
     writeIn: 'Write-in',
     nonpartisan: 'Nonpartisan',
-    unavailable: 'Dates for this line not known yet',
+    unavailable: 'Date unavailable',
     private: 'Only you can see this choice.',
   },
   alerts: {
@@ -49,12 +44,12 @@ export const run = {
   eligibility: {
     hatch:
       'Federal employees, and some state and local employees in jobs paid with federal money, may not run in partisan elections. Check with your employer before you file.',
-    unknown: 'The rules for running for this office are not known yet. Ask your election office.',
+    unknown: 'Ask your election office who can run for this office.',
     unanswered: 'Not answered yet',
     meets: 'You said you meet this',
     check: 'Check this before you file',
     notSure: 'Not sure yet. Ask your election office.',
-    noSource: 'We could not find the rule. Ask your election office.',
+    askOffice: 'Ask your election office about this.',
     sheetTitle: 'This rule',
     kind: {
       minAge: 'Minimum age: {{value}}',
@@ -73,7 +68,6 @@ export const run = {
     },
   },
   steps: {
-    conflicting: 'Sources disagree on the date',
     hideDone: 'Hide completed',
     showDone: 'Show completed',
     next: 'Next step',
@@ -82,9 +76,9 @@ export const run = {
     dueAt: 'Due {{date}} at {{time}}',
     dueNoHour: 'Due {{date}}, hour not known',
     wasDue: 'Was due {{date}}',
-    dateUnknown: 'Date not known yet',
-    sourceNotKnown: 'Source not known yet.',
     formsHead: 'Forms for this step',
+    officeHead: 'Your election office',
+    whereToFile: 'Where to file',
     checkEligibility: {
       title: 'Check you can run',
       body: 'Read each rule and answer it for yourself. Your answers stay on this device.',
@@ -133,11 +127,18 @@ export const run = {
     },
     other: {
       title: 'Another step',
-      body: 'Read the source for what this step asks.',
+      body: 'Ask your election office what this step asks.',
     },
   },
+  // The names of the links to an official text, for a reader who does not see the icon.
+  rule: {
+    eligibility: 'Read the official eligibility rule',
+    step: 'Read the official rule for this step',
+    fee: 'Read the official rule on the fee',
+    signatures: 'Read the official rule on signatures',
+    where: 'Read the official filing instructions',
+  },
   forms: {
-    checked: 'Official form, checked {{date}}',
     sheets_one: 'Print {{count, number}} sheet',
     sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
@@ -157,7 +158,6 @@ export const run = {
     instructions: 'State election office guidance',
     confirmEdition:
       'Check the office and election year before using a form. Older forms may still be listed.',
-    none: 'No official forms loaded for this office. Use the links in each step.',
     loadFailed: "We couldn't load the official forms.",
     make: 'Fill the form',
     checkByHand: 'Check every field against the official instructions.',
@@ -171,8 +171,7 @@ export const run = {
     petition: 'Petitions due',
     election: 'Election day',
     report: '{{report}} due',
-    reportDisputed: "The agency's own calendar gives another day.",
-    expected: 'Expected, not confirmed yet.',
+    expected: 'Expected date.',
     closesAt: 'Closes at {{time}}.',
     denied: 'Allow calendar access to add these dates.',
   },
@@ -181,9 +180,8 @@ export const run = {
     knownDue: '{{collected}} of {{needed}} signatures collected. Due {{date}}.',
     about: '{{collected}} of about {{needed}} signatures collected.',
     aboutDue: '{{collected}} of about {{needed}} signatures collected. Due {{date}}.',
-    unknown: '{{collected}} signatures collected. The number needed is not known yet.',
-    unknownDue:
-      '{{collected}} signatures collected. The number needed is not known yet. Due {{date}}.',
+    unknown: '{{collected}} signatures collected.',
+    unknownDue: '{{collected}} signatures collected. Due {{date}}.',
     due: 'Due {{date}}',
     edit: 'Update count',
     dialogTitle: 'Signatures collected',
@@ -194,22 +192,17 @@ export const run = {
   },
   win: {
     label: 'votes to win',
-    range: 'Likely between {{low}} and {{high}}',
     context:
       'The number of votes needed depends on turnout and how the vote splits among candidates.',
     accessible: '{{value}} votes to win.',
     accessibleAbout: 'About {{value}} votes to win.',
-    accessibleUnknown: 'Votes to win not known yet.',
   },
   cost: {
     fee: 'Filing fee',
-    time: 'Campaign time',
-    hours_one: '{{count, number}} hour',
-    hours_other: '{{count, number}} hours',
-    estimate: 'Estimated cost',
     notarization: 'Notarization',
     notices: 'Required notices',
     childcare: {
+      label: 'Childcare',
       allowed: 'Campaign funds can pay for childcare.',
       notAllowed: 'Campaign funds cannot pay for childcare.',
     },
@@ -247,7 +240,7 @@ export const run = {
   question: {
     title: 'Run for this office?',
     closes: 'Filing closes {{date}}',
-    plan: 'You get a run plan with the dates, forms and costs.',
+    plan: 'You get a run plan with the dates, the steps and the forms.',
     private: 'Only you see it, unless you make it public.',
     yours: 'You file with the election office yourself. You can stop at any time.',
     yes: "Yes, I'm running",

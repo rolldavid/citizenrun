@@ -1,6 +1,13 @@
 export { isAbout } from './about.ts';
 export { deadlineFlag, deadlineLabel } from './deadline-label.ts';
 export { dealLine } from './deal-line.ts';
+export {
+  electionWindow,
+  headlineDispute,
+  standingWindow,
+  sureWindow,
+  trackDispute,
+} from './disputed-window.ts';
 export { districtTitle } from './district-title.ts';
 export { leanLabel } from './lean-label.ts';
 export { licenseInCredit } from './license-in-credit.ts';
@@ -16,12 +23,12 @@ export { capitalized, firstSentence } from './sentence.ts';
 export { sentOrNull } from './sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './unnamed-seats.ts';
 export { formatUsPhone, normaliseUsPhone, usPhoneHref } from './us-phone.ts';
-export { winLineText, winPathSentences } from './win-path.ts';
+export { recordTopicSentences, winLineText, winPathSentences } from './win-path.ts';
 export type { DealInput } from './deal-line.ts';
-export type { NoDateText } from './no-date.ts';
+export type { WindowConflicts, WindowDispute, WindowTrack } from './disputed-window.ts';
 export type { PayMinimum, PayMinimumInput } from './pay-minimum.ts';
 export type { UnnamedSeatLine } from './unnamed-seats.ts';
-export type { WinPathText } from './win-path.ts';
+export type { OfficeLine, WinPathText } from './win-path.ts';
 export {
   appleDisplayName,
   normalizeBio,

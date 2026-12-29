@@ -73,19 +73,18 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
   },
   noDeadline: {
     altText:
-      'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing deadline not known yet.',
+      'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win.',
     title: 'City Council, Ward 3',
     lines: ['Fixture Alder, ZZ · pays $18,400 a year'],
   },
   estimate: {
     altText:
-      'Water District Board, Fixture Pike Landing, ZZ. Pay not known yet. About 2,100 votes to win. Filing closes in 5 days, on Friday, November 20, 2026.',
+      'Water District Board, Fixture Pike Landing, ZZ. About 2,100 votes to win. Filing closes in 5 days, on Friday, November 20, 2026.',
     title: 'Water District Board',
     lines: ['Fixture Pike Landing, ZZ', 'Closes Fri, Nov 20'],
   },
   allUnknown: {
-    altText:
-      'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
+    altText: 'School Board, Fixture Alder, ZZ.',
     title: 'School Board',
     lines: ['Fixture Alder, ZZ'],
   },

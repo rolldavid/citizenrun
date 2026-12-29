@@ -31,15 +31,8 @@ onFlowComplete:
     visible:
       id: 'office.run-button'
     timeout: 30000
-# Below the first screen on a small phone.
-- scrollUntilVisible:
-    element:
-      id: 'office.deal-line'
-- scrollUntilVisible:
-    element:
-      id: 'office.sources-open-1'
-    direction: DOWN
-    timeout: 120000
+- assertVisible:
+    id: 'office.now'
 # Seed user 01 is one account for every run: an earlier run's follow and bookmark are undone first.
 - runFlow:
     when:
@@ -89,10 +82,8 @@ onFlowComplete:
     visible:
       id: 'office.run-button'
     timeout: 30000
-# Below the first screen on a small phone.
-- scrollUntilVisible:
-    element:
-      id: 'office.deal-line'
+- assertVisible:
+    id: 'office.now'
 - extendedWaitUntil:
     visible:
       id: 'office.follow-button'
@@ -101,21 +92,7 @@ onFlowComplete:
 - assertVisible:
     id: 'office.bookmark-button'
     text: 'Bookmarked'
-# In the middle of the screen: at its foot the action bar lies over the row and takes the tap.
-- scrollUntilVisible:
-    element:
-      id: 'office.sources-open-1'
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn:
-    id: 'office.sources-open-1'
-- extendedWaitUntil:
-    visible:
-      id: 'office.sources-sheet'
-    timeout: 15000
-# Run stands in the action bar beside Follow and Bookmark. The page is opened again, so no sheet
-# lies over the bar.
+# Run stands in the action bar beside Follow and Bookmark. The page is opened again.
 - stopApp
 - launchApp
 # The app is still starting: the link opens its page once it has.

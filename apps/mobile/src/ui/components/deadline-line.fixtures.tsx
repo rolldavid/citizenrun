@@ -17,7 +17,7 @@ export const STATES = {
   },
   cardUnknown: {
     variant: 'card',
-    text: 'Filing deadline not known yet. Confirm with your election office.',
+    text: 'Filing closes: date unavailable.',
     testID: 'gallery.deadline-line-card-unknown',
   },
   row: { variant: 'row', text: 'Closes Fri, Nov 27', testID: 'gallery.deadline-line-row' },

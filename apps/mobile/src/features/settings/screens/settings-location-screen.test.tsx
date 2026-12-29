@@ -464,7 +464,7 @@ describe('SettingsLocationScreenView', () => {
     // Shown from the cache: the place as it was, and nothing that writes takes a press.
     const onUseDevice = vi.fn<() => void>();
     const stale = draw(withData(fixtures.settingsLocationStale, { onUseDevice }));
-    expect(stale.textContent).toContain('No connection. This may be out of date.');
+    expect(stale.textContent).toContain('No connection.');
     expect(stale.textContent).toContain('4 districts');
     const device = screen.getByTestId('settings.location-device');
     expect(isDisabled(device)).toBe(true);

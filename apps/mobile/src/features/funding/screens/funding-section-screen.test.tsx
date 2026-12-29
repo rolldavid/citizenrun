@@ -4,8 +4,6 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record/fixtures';
-import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -68,8 +66,9 @@ const SMALL = [360, 740] as const;
 const EXPANDED = [1440, 900] as const;
 
 const SECTION = 'funding.section';
-const DETAIL = 'funding.detail';
-const REPORT_FORM = 'Report a problem with the correction form';
+/** Words about how the amounts were gathered, which no section says (D-1175). */
+const NOTES =
+  /under review|not known|source:|checked|could not be|as filed\.|matched to this|filings ·|how this is counted|report a/iu;
 
 type ReadyModel = Extract<FundingSectionModel, { status: 'ready' }>;
 
@@ -96,18 +95,6 @@ function readyOf(vm: FundingSectionModel): ReadyModel {
 function withData(vm: FundingSectionModel, over: Partial<FundingSectionData>): ReadyModel {
   const ready = readyOf(vm);
   return { ...ready, data: { ...ready.data, ...over } };
-}
-
-/** A report flow that records what it is asked to open. */
-function signedIn(onOpen: (target: ReportSheetTarget) => void): RecordReportFlow {
-  return { ...reportFlowStates.reportIdleSignedIn, onOpen };
-}
-
-/** Lets a sheet that was closed finish leaving. */
-function settle(): void {
-  act(() => {
-    vi.advanceTimersByTime(2_000);
-  });
 }
 
 afterEach(() => {
@@ -254,12 +241,9 @@ describe('FundingSectionScreenView', () => {
           );
         }
         if (vm?.status === 'ready') {
-          // The fixed footer and the way to the method stand in every ready section.
+          // The fixed footer stands in every ready section, and nothing of how it was gathered.
           expect(within(section).getByTestId('funding.footer'), name).toBeTruthy();
-          expect(
-            within(section).getByTestId('funding.method-link').getAttribute('href'),
-            name,
-          ).toBe(vm.data.methodHref);
+          expect(section.textContent, name).not.toMatch(NOTES);
         }
       }
     }
@@ -276,7 +260,7 @@ describe('FundingSectionScreenView', () => {
     }
   });
 
-  it('scopes under the names sent, with the system each is filed with', () => {
+  it('scopes under the names sent', () => {
     // A county beside its state: each under the name sent for it, in the order sent.
     draw(fixtures.fundingLocalScope);
     const scope = screen.getByTestId('funding.scope');
@@ -287,14 +271,7 @@ describe('FundingSectionScreenView', () => {
     expect(within(scope).getByRole('radio', { name: 'Fixture County', checked: true })).toBe(
       screen.getByTestId('funding.scope-WA-FIXCO'),
     );
-    // Under the control, the system the selected scope is filed with, as sent.
-    const system = screen.getByTestId('funding.scope-system');
-    expect(system.textContent).toBe('Filed with Fixture County Elections Office');
-    expect(scope.compareDocumentPosition(system)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(system.compareDocumentPosition(screen.getByTestId('funding.section-period'))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    // The county's rows as filed, with the county's own site after them.
+    // The county's rows as filed.
     const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
     expect(
       rows.map((row) =>
@@ -310,27 +287,16 @@ describe('FundingSectionScreenView', () => {
       'Fixture Neighborhood Alliance $4,200 (7 contributions)',
       'Fixture Small Business Council $2,600 (5 contributions)',
     ]);
-    expect(screen.getByTestId('funding.state-see-all').getAttribute('href')).toBe(
-      'https://elections.fixturecounty.example.org/search',
-    );
-
     // A statewide scope beside the federal one.
     draw(fixtures.fundingStatewideScope);
     expect(within(screen.getByTestId('funding.scope')).getAllByRole('radio').map(nameOf)).toEqual([
       'Federal',
       'Washington',
     ]);
-    expect(screen.getByTestId('funding.scope-system').textContent).toBe(
-      'Filed with Fixture Disclosure Commission',
-    );
-    // A scope sent with no system: no line, and no word in its place.
-    draw(fixtures.fundingState);
-    expect(screen.queryByTestId('funding.scope-system')).toBeNull();
     expect(screen.getByTestId(SECTION).textContent).not.toContain('Filed with');
-    // One scope: no control and no line.
+    // One scope: no control.
     draw(fixtures.fundingReady);
     expect(screen.queryByTestId('funding.scope')).toBeNull();
-    expect(screen.queryByTestId('funding.scope-system')).toBeNull();
   });
 
   it('new groups under their headings', () => {
@@ -361,10 +327,9 @@ describe('FundingSectionScreenView', () => {
       'Fixture Office Leasing: $960 for Staff, salaries and overhead, Tuesday, September 1, 2026.',
       'Payments to people: $18,400.',
     ]);
-    // A payment keeps its filing one tap away; a subtotal and the people's total open nothing.
-    expect(rows.map((row) => within(row).queryAllByRole('button').length)).toEqual([
-      0, 1, 1, 0, 1, 0,
-    ]);
+    // No row opens anything.
+    expect(within(spending).queryAllByRole('button')).toHaveLength(0);
+    expect(within(spending).queryAllByRole('link')).toHaveLength(0);
     // Every row with a name is drawn the same, whatever its purpose and whoever was paid.
     const styles = rows.slice(0, -1).map((row) => {
       const line = words(row)[0];
@@ -372,21 +337,6 @@ describe('FundingSectionScreenView', () => {
     });
     expect(new Set(styles).size).toBe(1);
     expect(spending.querySelector('img, svg:not([role="button"] svg), [role="meter"]')).toBeNull();
-
-    // One tap behind a payment: its sentence again and the filing, with its host.
-    fireEvent.click(screen.getByTestId('funding.group-spending-row-1-receipt'));
-    const detail = screen.getByTestId(DETAIL);
-    expect(within(detail).getByRole('heading').textContent).toBe(
-      'How the campaign spent, as filed',
-    );
-    expect(detail.textContent).toContain(
-      'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
-    );
-    const filing = screen.getByTestId('funding.detail-link-0');
-    expect(filing.textContent).toBe('The payments as filed');
-    expect(filing.getAttribute('href')).toBe('https://disclosure.example.org/filings/spend-1');
-    expect(filing.getAttribute('target')).toBe('_blank');
-    expect(detail.textContent).toContain('disclosure.example.org');
 
     // People only: the heading and the one total, which names no one.
     draw(fixtures.fundingSpendingPeopleOnly);
@@ -409,21 +359,13 @@ describe('FundingSectionScreenView', () => {
       'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
       'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
     ]);
-    // One tap behind a report: the organisation, the sentence, where it is and when it was read.
-    fireEvent.click(screen.getByTestId('funding.group-lobbying-row-0-receipt'));
-    const report = screen.getByTestId(DETAIL);
-    expect(within(report).getByRole('heading').textContent).toBe('Fixture Growers Council');
-    expect(report.textContent).toContain('disclosure.example.org. Checked Oct 30.');
-    expect(screen.getByTestId('funding.detail-link-0').getAttribute('href')).toBe(
-      'https://disclosure.example.org/lobbying/lobby-1',
-    );
     // No group where nothing is sent: a heading never stands over nothing.
     draw(fixtures.fundingReady);
     expect(screen.queryByTestId('funding.group-spending')).toBeNull();
     expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
   });
 
-  it('lobbying reports stand where no campaign money is known, and the page still says so', () => {
+  it('lobbying reports stand where no campaign money is on file, and nothing says that it is not', () => {
     const uncovered = readyOf(fixtures.fundingNotCovered);
     const { lobbying } = readyOf(fixtures.fundingLobbying).data.money;
     const money = { ...uncovered.data.money, lobbying };
@@ -431,17 +373,11 @@ describe('FundingSectionScreenView', () => {
     expect(
       within(screen.getByTestId('funding.group-lobbying')).getAllByRole('listitem'),
     ).toHaveLength(lobbying.length);
-    const said = screen.getByTestId('funding.section-screen').textContent;
+    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/covered|not known/u);
+    // An address of the page with nothing on file opens it, finished and short.
     draw(fixtures.fundingNotCovered);
-    const alone = screen.getByTestId('funding.section-screen').textContent;
-    // The coverage line that opens the section is the same with the reports and without them.
-    expect(said.slice(0, 60)).toBe(alone.slice(0, 60));
-    expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
-    // Under it stands the way to the places that are covered, a page of the app.
-    const link = screen.getByTestId('funding.coverage-link');
-    expect(link.textContent).toBe('Where campaign money is covered');
-    expect(link.getAttribute('href')).toBe('/how-we-count#places');
-    expect(link.getAttribute('target')).toBeNull();
+    expect(screen.getByTestId(SECTION).textContent).toContain('No amounts to show.');
+    expect(within(screen.getByTestId(SECTION)).queryAllByRole('link')).toHaveLength(0);
   });
 
   it('where the money comes from', () => {
@@ -459,7 +395,6 @@ describe('FundingSectionScreenView', () => {
     expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
       'Where the money comes from',
     );
-    expect(block.textContent).toContain('72.0% of itemized receipts could be classified.');
     // The sum of the named gifts stands once, in the period's own sentence.
     expect(block.textContent).not.toContain('$1,842,200');
     // The shares as sent, largest first as sent, the not-classified share last.
@@ -479,26 +414,14 @@ describe('FundingSectionScreenView', () => {
       ['Environmental groups', '10.0%'],
       ['Not classified', '28.0%'],
     ]);
-    // How the groups were made, and the way to the rule.
-    expect(block.textContent).toContain(
-      'Grouped by employer and occupation; some with an AI model.',
-    );
-    const method = screen.getByTestId('funding.sources-method');
-    expect(method.textContent).toBe('How donors are grouped');
-    expect(method.getAttribute('href')).toBe('/how-we-count#sources');
-    // The filing the breakdown was read from, with the date it was checked.
-    const receipt = screen.getByTestId('funding.sources-receipt');
-    expect(receipt.textContent).toBe('docquery.fec.gov. Checked Oct 30.');
-    expect(receipt.getAttribute('href')).toBe(
-      'https://docquery.fec.gov/cgi-bin/forms/C00000099/1234567/',
-    );
-    expect(receipt.getAttribute('target')).toBe('_blank');
+    // How the groups were made, how many could be and what they were read from is not said.
+    expect(within(block).queryByRole('link')).toBeNull();
+    expect(block.textContent).not.toMatch(/AI model|Checked|fec\.gov|classified\./u);
 
     // Few could be classified: the same table, and the not-classified share is the largest row
     // and still the last.
     draw(fixtures.fundingSourcesFewClassified);
     const few = screen.getByTestId('funding.sources');
-    expect(few.textContent).toContain('18.0% of itemized receipts could be classified.');
     expect(
       within(few)
         .getAllByRole('row')
@@ -563,17 +486,7 @@ describe('FundingSectionScreenView', () => {
     expect(said()).toEqual(three);
     fireEvent.click(within(state).getByTestId('funding.show-all-state'));
     expect(said()).toEqual([...three, 'Fixture Utility Company $5,500 (5 contributions)']);
-    const link = within(state).getByTestId('funding.state-see-all');
-    expect(link.textContent).toContain('disclosure.example.org');
-    expect(link.getAttribute('href')).toBe('https://disclosure.example.org/search');
-    expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
-    fireEvent.click(screen.getByTestId('funding.group-state-row-0-receipt'));
-    const detail = screen.getByTestId(DETAIL);
-    expect(detail.textContent).toContain(
-      'The report as filed with the Fixture Disclosure Commission.',
-    );
-    expect(detail.textContent).toContain('disclosure.example.org');
+    expect(within(state).queryAllByRole('link')).toHaveLength(0);
   });
 
   it.each([
@@ -581,33 +494,21 @@ describe('FundingSectionScreenView', () => {
     ['a Louisiana section with no summary', 'fundingStateAsFiledNoSummary'],
   ] as const)('%s', (_title, name) => {
     draw(FIXTURES[name] ?? null);
-    const summary = name === 'fundingStateAsFiled';
     expect(screen.queryByTestId('funding.scope')).toBeNull();
     const period = screen.getByTestId('funding.section-period');
-    const asFiled = within(period).getByText('Totals for this state are shown as filed.');
-    if (summary) {
-      const lead = screen.getByTestId('funding.raised');
-      expect(lead.compareDocumentPosition(asFiled)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    if (name === 'fundingStateAsFiled') {
       openAmounts();
       expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
         '$98,700 in contributions',
       );
     } else {
-      expect(words(period)[0]).toBe(asFiled);
       expect(period.textContent).not.toContain('$98,700 in contributions');
+      expect(period.textContent).not.toContain('by the categories the campaign filed');
     }
-    if (!summary) expect(period.textContent).not.toContain('by the categories the campaign filed');
+    // The rows say who gave what, and not how they were filed or matched.
     const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
     expect(rows).toHaveLength(3);
-    for (const row of rows) {
-      expect(words(row).at(-2)?.textContent).toBe(
-        'Matched to this person by name, office and district.',
-      );
-      expect(words(row).at(-1)?.textContent).toContain('Filings');
-    }
-    const site = screen.getByTestId('funding.state-see-all');
-    expect(site.textContent).toContain('ethics.example.org');
-    expect(site.getAttribute('href')).toBe('https://ethics.example.org/search');
+    expect(period.textContent).not.toMatch(/shown as filed|Matched to this person|Filings/u);
   });
 
   it('a platform total', () => {
@@ -635,18 +536,9 @@ describe('FundingSectionScreenView', () => {
     expect(within(group).getByRole('heading', { name: 'Reported on FEC Form 3L' })).toBeTruthy();
     const rows = within(group).getAllByRole('listitem');
     expect(rows).toHaveLength(3);
-    rows.forEach((row, index) => {
-      expect(within(row).getByRole('button', { name: /Filings/u })).toBe(
-        screen.getByTestId(`funding.group-bundled-row-${String(index)}-receipt`),
-      );
-    });
     expect(rows[1]?.textContent).toContain('7 registered lobbyists');
     expect(rows[2]?.textContent).toContain('fewer than 5 registered lobbyists');
     expect(rows[2]?.textContent).not.toContain('$');
-    fireEvent.click(screen.getByTestId('funding.group-bundled-row-0-receipt'));
-    const detail = screen.getByTestId(DETAIL);
-    expect(detail.textContent).toContain('The Form 3L');
-    expect(detail.textContent).toContain('docquery.fec.gov');
   });
 
   it('a switch keeps the control', () => {
@@ -737,7 +629,6 @@ describe('FundingSectionScreenView', () => {
     const { money, all } = readyOf(fixtures.fundingUnderFloor).data;
     const campaign = all['2026:campaign'];
     if (campaign === undefined) throw new Error('missing campaign rows');
-    // A shared receipt key makes a leaked detail visible even after the person changes.
     const shortList = moneyGroup('campaign', campaign.rows.slice(0, 2), {
       rowCount: campaign.rows.length,
       showAll: true,
@@ -786,9 +677,6 @@ describe('FundingSectionScreenView', () => {
       within(screen.getByTestId('funding.group-campaign')).getAllByRole('listitem');
     expect(rows()).toHaveLength(7);
     expect(screen.getByTestId('funding.show-fewer-campaign')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    expect(screen.getByTestId(DETAIL)).toBeTruthy();
-
     hook.rerender(other.personId);
     expect(readyOf(hook.result.current).refreshing).toBe(true);
     expect(readyOf(hook.result.current).data).toMatchObject({ money: other, selectedCycle: 2026 });
@@ -797,7 +685,6 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.show-fewer-campaign')).toBeNull();
     expect(screen.getByTestId('funding.show-all-campaign')).toBeTruthy();
     expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
     expect(rows()).toHaveLength(2);
 
     await waitFor(() => {
@@ -814,17 +701,13 @@ describe('FundingSectionScreenView', () => {
     ]);
   });
 
-  it('resets expanded groups and the open detail when a different scope arrives', () => {
+  it('resets expanded groups when a different scope arrives', () => {
     const federal = readyOf(fixtures.fundingUnderFloor);
     const view = renderWithProviders(<FundingSectionScreenView vm={federal} />);
     expect(screen.getByTestId('funding.show-fewer-campaign')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    expect(screen.getByTestId(DETAIL)).toBeTruthy();
     view.rerender(<FundingSectionScreenView vm={fixtures.fundingState} />);
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
     view.rerender(<FundingSectionScreenView vm={federal} />);
     expect(screen.getByTestId('funding.show-all-campaign')).toBeTruthy();
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
   });
 
   it('restores Show all when returning to Federal before Washington answers', () => {
@@ -867,12 +750,11 @@ describe('FundingSectionScreenView', () => {
     expect(campaignRows()).toHaveLength(7);
   });
 
-  it('keeps keyboard focus on the scope control when returning to a linked receipt', () => {
-    vi.useFakeTimers();
+  it('keeps keyboard focus on the scope control when returning to a linked row', () => {
     setViewport(...COMPACT);
     const state = fixtures.fundingState.data.money;
     const row = state.periods[0]?.groups.find((group) => group.group === 'state')?.rows[0];
-    if (row === undefined) throw new Error('missing state receipt');
+    if (row === undefined) throw new Error('missing state row');
     const federal = { ...readyOf(fixtures.fundingReady).data.money, scopes: state.scopes };
     const onSelect = vi.fn<(value: string) => void>();
     const frame = (money: PersonMoney, value = money.scope): JSX.Element => (
@@ -888,13 +770,8 @@ describe('FundingSectionScreenView', () => {
       />
     );
     const view = renderWithProviders(frame(federal), { reducedMotion: true });
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
     view.rerender(frame(federal, 'WA'));
     view.rerender(frame(state));
-    expect(screen.getByTestId(DETAIL).textContent).toContain(row.committee.name);
-    fireEvent.click(screen.getByTestId(`${DETAIL}-scrim`));
-    settle();
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
     expect(document.activeElement).toBe(screen.getByTestId('funding.group-state-row-0'));
 
     const washingtonCell = screen.getByTestId('funding.scope-WA');
@@ -914,7 +791,6 @@ describe('FundingSectionScreenView', () => {
     expect(screen.getByTestId('funding.group-state-row-0').textContent).toContain(
       row.committee.name,
     );
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
     expect(document.activeElement).toBe(washingtonCell);
   });
 
@@ -950,31 +826,23 @@ describe('FundingSectionScreenView', () => {
     expect(screen.getByTestId(SECTION).textContent).not.toMatch(/\b20\d\d-\d\d\b/u);
   });
 
-  it("a state's earlier period has its own total over its short entry, and its conflict once", () => {
+  it("a state's earlier period has its own total over its short entry, and one total alone", () => {
     draw(fixtures.fundingEarlierPeriod);
-    const section = screen.getByTestId(SECTION);
     const lead = screen.getByTestId('funding.raised');
     expect(lead.textContent).toContain('$98,700');
-    expect(lead.textContent).toContain('$99,900');
+    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/\$99,900|another total/u);
     const entries = within(screen.getByTestId('funding.history')).getAllByRole('listitem');
     expect(entries.map((each) => each.textContent.includes('Shown above'))).toEqual([false, true]);
     expect(entries[1]?.textContent).toContain('$98,700');
-    expect(section.textContent).not.toContain(
-      "The reports' own summary pages state another total.",
-    );
   });
 
-  it("an earlier state period says its own total, and that the reports' summaries agree", () => {
+  it('an earlier state period says its own total and where it begins', () => {
     draw(fixtures.fundingEarlierAgrees);
     const lead = screen.getByTestId('funding.raised');
     expect(lead.textContent).toContain('$98,700');
     openAmounts();
     expect(lead.textContent).toContain('From Sunday, January 1, 2017');
-    const agrees = screen.getByTestId('funding.period-agrees');
-    expect(agrees.textContent).toContain("The reports' summary pages agree with this total");
-    expect(agrees.getAttribute('href')).toMatch(/\/summary$/u);
-    draw(fixtures.fundingEarlierPeriod);
-    expect(screen.queryByTestId('funding.period-agrees')).toBeNull();
+    expect(lead.textContent).not.toMatch(/agree|summary pages/u);
   });
 
   it('says what the campaign spent, what it had left and what the person put in, each apart', () => {
@@ -988,7 +856,6 @@ describe('FundingSectionScreenView', () => {
     const detail = screen.getByTestId('funding.raised-detail');
     expect(detail.textContent).toMatch(/Own money\s*Gifts\s*\$25,000\s*Loans\s*\$150,000/u);
     expect(detail.textContent).toContain('A further $84,120 appears');
-    expect(screen.getByTestId('funding.raised-cash-source')).toBeTruthy();
     fireEvent.click(screen.getByTestId('funding.campaign-money-purposes'));
     const table = screen.getByTestId('funding.campaign-money-purposes-table');
     expect(table.textContent).toContain('Advertising');
@@ -1009,7 +876,7 @@ describe('FundingSectionScreenView', () => {
     expect(detail).toMatch(
       /From their state\s*Of the named gifts with the giver's state on file\s*64%/u,
     );
-    expect(detail).toMatch(/From their district.*the district is not known for 4\.5%\s*38%/u);
+    expect(detail).toMatch(/From their district\s*At least this much of the named gifts.*\s*38%/u);
     expect(detail).toMatch(/Loans paid back\s*\$30,000/u);
     expect(detail).toContain('The amounts begin on Jan 1, 2025.');
     // What it was spent on says which sum its rows are of.
@@ -1032,19 +899,14 @@ describe('FundingSectionScreenView', () => {
     });
     const lead = screen.getByTestId('funding.raised');
     expect(lead.textContent).toContain('Spent, itemized');
-    expect(lead.textContent).toMatch(/Cash on hand\s*not known yet/iu);
-    expect(lead.textContent).not.toContain('$512,300');
+    expect(lead.textContent).not.toMatch(/Cash on hand|\$512,300/u);
   });
 
-  it('gives one sum of the named gifts, and the other behind a control', () => {
+  it('gives one sum of the named gifts, and the committees behind a control', () => {
     draw(fixtures.fundingCampaignMoney);
     const sources = screen.getByTestId('funding.sources');
     expect(screen.getByTestId(SECTION).textContent).not.toContain('$1,900,050');
-    fireEvent.click(screen.getByTestId('funding.sources-basis'));
-    expect(sources.textContent).toContain(
-      "The shares are of $1,900,050 in named gifts, added up from the gifts the campaign's reports list. The campaign's own summary gives $1,842,200.",
-    );
-    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/gave \$[\d,]+ in total/u);
+    expect(sources.textContent).not.toContain('The shares are of');
     // The committees that gave are a block of their own, behind a control.
     expect(sources.textContent).not.toContain('Labor unions');
     fireEvent.click(screen.getByTestId('funding.sources-committees'));
@@ -1053,11 +915,11 @@ describe('FundingSectionScreenView', () => {
     expect(committees.textContent).toContain('Contributions from committees: $964,000.');
   });
 
-  it('says why no industries are shown, and that the person put nothing in', () => {
+  it('draws no industries where too few gave, and says that the person put nothing in', () => {
     draw(fixtures.fundingFewGivers);
-    const sources = screen.getByTestId('funding.sources');
-    expect(sources.textContent).toContain('Too few donors in any one industry to show this.');
-    expect(within(sources).queryByTestId('funding.sources-table')).toBeNull();
+    const sources = screen.getByTestId('funding.sources').textContent;
+    expect(sources).toContain('Labor unions');
+    expect(sources).not.toMatch(/too few/iu);
     openAmounts();
     expect(screen.getByTestId('funding.raised-detail').textContent).toContain(
       'Dana Fixture reported putting in no money of their own.',
@@ -1068,6 +930,31 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingNoReport);
     fireEvent.click(screen.getByTestId('funding.history-link'));
     expect(screen.getByTestId('funding.history').contains(document.activeElement)).toBe(true);
+  });
+
+  it('counts the campaigns the list draws, and links to no list of one', () => {
+    const { fundingNoReport: model } = fixtures;
+    if (model?.status !== 'ready') throw new Error('not ready');
+    const onRecord = model.data.money.history ?? [];
+    // On record with neither an amount, a line nor a figure: the list has nothing to draw of it.
+    const silent = {
+      coverage: 'covered',
+      raisedCents: null,
+      raisedNotKnown: null,
+      smallDonors: null,
+      gifts: null,
+    } as const;
+    const said = (spoken: number): void => {
+      const history = onRecord.map((entry, index) =>
+        index < spoken ? entry : { ...entry, ...silent, outside: [] },
+      );
+      draw({ ...model, data: { ...model.data, money: { ...model.data.money, history } } });
+    };
+    expect(onRecord.length).toBeGreaterThan(2);
+    said(2);
+    expect(screen.getByTestId('funding.history-link').textContent).toContain('(2)');
+    said(1);
+    expect(screen.queryByTestId('funding.history-link')).toBeNull();
   });
 
   it('draws nothing for a section that is off', () => {
@@ -1166,8 +1053,8 @@ describe('FundingSectionScreenView', () => {
       // No meter, ring or picture: a row's bar says what its sentence says, and is hidden.
       if (vm?.status === 'ready') {
         expect(section.querySelector('img, [role="meter"]'), name).toBeNull();
-        // The only drawings are the chevron of something to press and the mark of a notice: a
-        // held item, or pages that did not load.
+        // The only drawings are the chevron of something to press and the mark of pages that did
+        // not load.
         for (const drawing of section.querySelectorAll<HTMLElement>('svg')) {
           expect(
             inControl(drawing) ||
@@ -1224,24 +1111,20 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.ie-none')).toBeNull();
     expect(screen.getByTestId(SECTION).textContent).not.toMatch(/independent expenditure/iu);
 
-    draw(fixtures.fundingSpendingUnchecked);
-    expect(screen.getByTestId('funding.ie-unchecked').textContent).not.toBe('');
-    expect(screen.queryByTestId('funding.ie-none')).toBeNull();
+    // Nor from a line that says there was none, or that nobody could check.
+    for (const model of [fixtures.fundingSpendingUnchecked, fixtures.fundingNoSpending]) {
+      expect(readyOf(model).data.money.periods[0]?.ieNone).not.toBeNull();
+      draw(model);
+      expect(screen.queryByTestId('funding.group-others')).toBeNull();
+      expect(screen.getByTestId(SECTION).textContent).not.toMatch(
+        /independent (?:spending|expenditure)|could not be/iu,
+      );
+    }
 
-    // The line stands only where it was sent.
-    draw(fixtures.fundingNoSpending);
-    const sent = readyOf(fixtures.fundingNoSpending).data.money.periods[0]?.ieNone;
-    expect(sent).not.toBeNull();
-    const none = screen.getByTestId('funding.ie-none').textContent;
-    draw(fixtures.fundingSpendingUnchecked);
-    expect(screen.getByTestId(SECTION).textContent).not.toContain(none);
-
-    // A period with no group and no coverage line says nothing of its own.
+    // A period with nothing in it says that alone.
     draw(sectionReady(personMoney({ periods: [moneyPeriod({ groups: [] })] })));
     const section = screen.getByTestId(SECTION);
-    for (const node of words(section)) {
-      expect(node.textContent).not.toMatch(/\bNo /u);
-    }
+    expect(section.textContent).toContain('No amounts to show.');
     expect(idsIn(section).filter((id) => id.startsWith('funding.group-'))).toEqual([]);
   });
 
@@ -1344,36 +1227,25 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByText(note)).toBeNull();
   });
 
-  it('under review hides the value', () => {
+  it('a row under review is left out, and nothing says so', () => {
     setViewport(...COMPACT);
+    const held = readyOf(fixtures.fundingUnderReview).data.money.periods[0]?.groups[0]?.rows ?? [];
+    expect(held.map((row) => row.underReview)).toEqual([false, true, false, false]);
+    for (const model of [fixtures.fundingUnderReview, fixtures.fundingNoneUnderReview]) {
+      draw(model);
+      expect(screen.getByTestId(SECTION).textContent).not.toMatch(/review/iu);
+    }
     draw(fixtures.fundingUnderReview);
     const rows = screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u);
-    // The held row keeps its place among its siblings.
     expect(rows).toHaveLength(3);
-    const held = rows[1];
-    expect(held?.textContent).toBe('Under review');
-    expect(held?.querySelector('a, [role="button"], [role="link"]')).toBeNull();
-    expect(held?.textContent).not.toMatch(/\$|\d/u);
-    expect(screen.queryByTestId('funding.group-campaign-row-1-receipt')).toBeNull();
-    expect(rows[0]?.textContent).toMatch(/\$/u);
-    expect(rows[2]?.textContent).toMatch(/\$/u);
-
-    draw(fixtures.fundingNoneUnderReview);
-    const none = screen.getByTestId('funding.ie-none');
-    expect(none.textContent).toBe('Under review');
-    expect(screen.queryByTestId('funding.ie-none-report')).toBeNull();
-    expect(none.querySelector('a, [role="button"], [role="link"]')).toBeNull();
-    // It stands where the line stands when it is not held: after the campaign's own group.
-    const ids = idsIn(screen.getByTestId(SECTION));
-    expect(ids.indexOf('funding.ie-none')).toBeGreaterThan(ids.indexOf('funding.group-campaign'));
+    for (const row of rows) expect(row.textContent).toMatch(/\$/u);
   });
 
   it('small group', () => {
     setViewport(...COMPACT);
     draw(fixtures.fundingSmallGroup);
-    // The link into the page opened the row's detail.
-    const detail = screen.getByTestId(DETAIL);
-    expect(within(detail).getAllByTestId(/^funding\.detail-link-\d+$/u)).toHaveLength(1);
+    // The link into the page leads to the row.
+    expect(document.activeElement).toBe(screen.getByTestId('funding.group-earmarked-row-1'));
     const row = screen.getByTestId('funding.group-earmarked-row-1');
     expect(row.textContent).not.toMatch(/\$/u);
     expect(row.textContent).not.toMatch(/\d{1,3}(?:,\d{3})+/u);
@@ -1478,102 +1350,6 @@ describe('FundingSectionScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('report control by session', () => {
-    vi.useFakeTimers();
-    setViewport(...COMPACT);
-    // With no session each control is the correction form's link, and no sheet is drawn.
-    draw(withData(fixtures.fundingNoSpending, { report: reportFlowStates.reportLoggedOut }));
-    const noneReport = screen.getByTestId('funding.ie-none-report');
-    expect(noneReport.getAttribute('role') ?? noneReport.tagName.toLowerCase()).toMatch(
-      /link|^a$/u,
-    );
-    expect(nameOf(noneReport)).toBe(REPORT_FORM);
-    expect(noneReport.getAttribute('href')).toMatch(/\/support$/u);
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    const formLink = screen.getByTestId('funding.detail-report');
-    expect(nameOf(formLink)).toBe(REPORT_FORM);
-    expect(formLink.getAttribute('href')).toMatch(/\/support$/u);
-    expect(screen.queryByTestId('record.report-sheet')).toBeNull();
-
-    // With a session it opens the sheet for the row, named by the row's committee.
-    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
-    const vm = withData(fixtures.fundingNoSpending, { report: signedIn(onOpen) });
-    draw(vm);
-    const row = vm.data.money.periods[0]?.groups[0]?.rows[0];
-    if (row === undefined) {
-      throw new Error('the fixture has no row');
-    }
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    const open = screen.getByTestId('funding.detail-report');
-    expect(nameOf(open)).toBe('Report a problem');
-    expect(open.getAttribute('href')).toBeNull();
-    fireEvent.click(open);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenLastCalledWith({
-      targetType: row.reportTarget.targetType,
-      targetKey: row.reportTarget.targetKey,
-      subject: row.committee.name,
-    });
-    // One overlay at a time: asking for the sheet closes the detail.
-    settle();
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
-
-    // The line that says no spending was found is reported under the person's name.
-    fireEvent.click(screen.getByTestId('funding.ie-none-report'));
-    const target = vm.data.money.periods[0]?.noneReportTargets.ie;
-    expect(target).not.toBeNull();
-    expect(onOpen).toHaveBeenLastCalledWith({
-      targetType: target?.targetType,
-      targetKey: target?.targetKey,
-      subject: FIXTURE_PERSON.name,
-    });
-  });
-
-  it('report sheet takes the entry as typed and starts again for each item', () => {
-    setViewport(...COMPACT);
-    const onSubmit = vi.fn<RecordReportFlow['onSubmit']>();
-    const open: RecordReportFlow = { ...reportFlowStates.reportOpenMoneyRow, onSubmit };
-    const vm = withData(fixtures.fundingNoSpending, { report: open });
-    cleanup();
-    const view = renderWithProviders(
-      <NowOverrideContext.Provider value={NOW}>
-        <FundingSectionScreenView vm={vm} />
-      </NowOverrideContext.Provider>,
-    );
-    const sheet = screen.getByTestId('record.report-sheet');
-    expect(screen.getAllByTestId('record.report-sheet')).toHaveLength(1);
-    const source = within(sheet).getByTestId('record.report-sheet-source');
-    const note = within(sheet).getByTestId('record.report-sheet-note');
-    const reason = open.reasons[1];
-    if (reason === undefined) {
-      throw new Error('the flow offers one reason only');
-    }
-    fireEvent.click(within(sheet).getByTestId(`record.report-sheet-reason-${reason}`));
-    fireEvent.change(source, { target: { value: 'https://www.fec.gov/data/receipts/' } });
-    fireEvent.change(note, { target: { value: ' The refund is on page 4. ' } });
-    fireEvent.click(within(sheet).getByTestId('record.report-sheet-send'));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit).toHaveBeenLastCalledWith({
-      reason,
-      sourceUrl: 'https://www.fec.gov/data/receipts/',
-      note: ' The refund is on page 4. ',
-    });
-
-    // Another item: nothing of the last entry is left.
-    view.rerender(
-      <NowOverrideContext.Provider value={NOW}>
-        <FundingSectionScreenView
-          vm={withData(vm, { report: { ...reportFlowStates.reportOpenPlatform, onSubmit } })}
-        />
-      </NowOverrideContext.Provider>,
-    );
-    const next = screen.getByTestId('record.report-sheet');
-    expect(within(next).getByTestId<HTMLInputElement>('record.report-sheet-source').value).toBe('');
-    expect(within(next).getByTestId<HTMLTextAreaElement>('record.report-sheet-note').value).toBe(
-      '',
-    );
-  });
-
   it('show all', () => {
     setViewport(...COMPACT);
     const onShowAll = vi.fn<FundingSectionData['onShowAll']>();
@@ -1609,8 +1385,7 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.period')).toBeNull();
   });
 
-  it('focus opens the detail', () => {
-    vi.useFakeTimers();
+  it('a link to a row lands on it once', () => {
     setViewport(...COMPACT);
     for (const [vm, rowId] of [
       [fixtures.fundingLagging, 'funding.group-campaign-row-0'],
@@ -1624,46 +1399,38 @@ describe('FundingSectionScreenView', () => {
         </NowOverrideContext.Provider>
       );
       const view = renderWithProviders(frame(ready), { reducedMotion: true });
-      const key = ready.data.focus?.value;
-      const row = [
-        ...(ready.data.money.periods[0]?.groups ?? []).flatMap((group) => group.rows),
-      ].find((each) => each.key === key);
-      if (row === undefined) {
-        throw new Error('the fixture names no row it holds');
-      }
-      // The row is in the page and its detail is open, named by the row's committee.
-      expect(screen.getByTestId(rowId)).toBeTruthy();
-      const detail = screen.getByTestId(DETAIL);
-      expect(within(detail).getByRole('heading', { name: row.committee.name })).toBeTruthy();
-      expect(screen.getAllByTestId(DETAIL)).toHaveLength(1);
-
-      // Closed, it stays closed: a later answer never lands the reader again.
-      fireEvent.click(screen.getByTestId(`${DETAIL}-scrim`));
-      settle();
-      expect(screen.queryByTestId(DETAIL)).toBeNull();
+      const row = screen.getByTestId(rowId);
+      expect(document.activeElement).toBe(row);
+      // A later answer never lands the reader again.
+      act(() => {
+        row.blur();
+      });
       view.rerender(frame(withData(ready, { money: { ...ready.data.money } })));
       view.rerender(frame({ ...ready, refreshing: true }));
-      settle();
-      expect(screen.queryByTestId(DETAIL)).toBeNull();
+      expect(document.activeElement).toBe(document.body);
+      expect(screen.queryByRole('dialog')).toBeNull();
     }
-
-    // A link to a row the page does not have opens nothing.
-    draw(withData(fixtures.fundingReady, { focus: { param: 'row', value: 'fec:none' } }));
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
-    // A link to the none line or to the totals opens nothing either.
-    draw(withData(fixtures.fundingNoSpending, { focus: { param: 'none', value: 'ie_none' } }));
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
-    draw(withData(fixtures.fundingReady, { focus: { param: 'link', value: 'raised' } }));
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    // A row the page does not draw is ignored, and a link to a part of the section opens the section.
+    const links = [
+      [fixtures.fundingReady, { param: 'row', value: 'fec:none' }, false],
+      [fixtures.fundingNoSpending, { param: 'none', value: 'ie_none' }, true],
+      [fixtures.fundingReady, { param: 'link', value: 'raised' }, true],
+    ] as const;
+    for (const [vm, focus, lands] of links) {
+      draw(withData(vm, { focus }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByTestId(SECTION).contains(document.activeElement)).toBe(false);
+      expect(document.activeElement !== document.body, focus.param).toBe(lands);
+    }
   });
 
-  it('a held row opens no detail from a link', () => {
+  it('a link to a row under review opens the page where it starts', () => {
     setViewport(...COMPACT);
     const ready = readyOf(fixtures.fundingUnderReview);
     const held = ready.data.money.periods[0]?.groups[0]?.rows[1];
     expect(held?.underReview).toBe(true);
     draw(withData(ready, { focus: { param: 'row', value: held?.key ?? '' } }));
-    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('topic rows list the named committees with the note and focus the first named row', () => {
@@ -1695,51 +1462,6 @@ describe('FundingSectionScreenView', () => {
     );
     fireEvent.click(screen.getByTestId('funding.show-more-campaign-retry'));
     expect(onRetry).toHaveBeenCalledTimes(1);
-  });
-
-  it('stale disables the report controls', () => {
-    setViewport(...COMPACT);
-    vi.useFakeTimers();
-    const onOpen = vi.fn<() => void>();
-    const stale = readyOf(fixtures.fundingStale);
-    draw({
-      ...stale,
-      data: {
-        ...stale.data,
-        report: { ...stale.data.report, onOpen },
-      },
-    });
-    // Opening a row's detail while stale shows the disabled offline button.
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    settle();
-    const detailReport = screen.getByTestId('funding.detail-report');
-    expect(detailReport.textContent).toBe('Needs a connection');
-    expect(detailReport.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(detailReport);
-    expect(onOpen).not.toHaveBeenCalled();
-
-    // A none-line report control while stale is also disabled.
-    const staleNoSpending = readyOf(fixtures.fundingNoSpending);
-    draw({
-      ...staleNoSpending,
-      stale: true,
-      data: {
-        ...staleNoSpending.data,
-        report: { ...staleNoSpending.data.report, onOpen },
-      },
-    });
-    const ieReport = screen.getByTestId('funding.ie-none-report');
-    expect(ieReport.textContent).toBe('Needs a connection');
-    expect(ieReport.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(ieReport);
-    expect(onOpen).not.toHaveBeenCalled();
-
-    // When fresh, the same control opens the report flow as usual.
-    draw(fixtures.fundingReady);
-    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    settle();
-    expect(screen.getByTestId('funding.detail-report').textContent).toBe('Report a problem');
-    expect(screen.getByTestId('funding.detail-report').getAttribute('aria-disabled')).toBeNull();
   });
 });
 

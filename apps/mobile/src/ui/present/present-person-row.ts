@@ -10,25 +10,13 @@ import type { CardContext } from '@citizenrun/cards';
 import type { PersonEntry, PersonOffice } from '@/lib/view-models/common.types';
 import { partyFactsOf } from '@/lib/view-models/depth';
 import type { PartyFacts } from '@/lib/view-models/depth.types';
-import type { PersonRowProps, PersonRowTag } from '@/ui/components/person-row';
+import type { PersonRowProps } from '@/ui/components/person-row';
 
 import { personOfficeLine } from './person-office-line';
-import { presentPartyFacts } from './present-party';
-import type { PartyTags } from './present-party';
+import { joinDots } from './present-over-time';
+import { partyWords } from './present-party';
 
 export type PersonRowInput =
-  | {
-      kind: 'holder';
-      entry: PersonEntry;
-      /** Whether the office is partisan; null when that is not known. */
-      partisan: boolean | null;
-      /** The day the holder took the seat, as a calendar date. */
-      since: string | null;
-      seatLabel: string | null;
-      /** The party as this seat reads it, where the page holds it; else the person's own is read. */
-      party?: PartyFacts;
-      testID: string;
-    }
   | {
       kind: 'candidate';
       entry: PersonEntry;
@@ -49,104 +37,51 @@ export type PersonRowInput =
   | {
       kind: 'account';
       user: UserSummary;
-      /**
-       * The current status of the candidacy of the person the account owns, where the caller holds
-       * it; null or absent: not known, and no tag is drawn.
-       */
-      claimedStatus?: CandidacyView['status'] | null;
       /** Where the row leads; null draws a row that is not a link (a blocked account). */
       href: string | null;
       testID: string;
     };
 
-const NO_PARTY: PartyTags = { tags: [], note: null };
-
-/** A candidacy's status as a tag: solid while the person is in the race or has won it (PC6A-14). */
-function statusTag(status: CandidacyView['status'], t: TFunction): PersonRowTag {
-  switch (status) {
+/** How far a filing got, in words: "Filed Nov 12", "Qualified", "Withdrawn". */
+export function candidacyWords(candidacy: CandidacyView, t: TFunction, ctx: CardContext): string {
+  switch (candidacy.status) {
     case 'committee_registered':
-      return { text: t('common:candidacy.committeeRegistered'), variant: 'neutral' };
-    case 'filed':
-      return { text: t('common:candidacy.filed'), variant: 'solid' };
+      // A registered committee is not a filing, and is never worded as one.
+      return t('office:candidate.committee');
+    case 'filed': {
+      const filed = filingDay(candidacy);
+      return filed === null
+        ? t('common:candidacy.filed')
+        : t('office:candidate.filedOn', { date: formatDate(filed, ctx.locale, 'short') });
+    }
     case 'qualified':
-      return { text: t('common:candidacy.qualified'), variant: 'solid' };
+      return t('common:candidacy.qualified');
     case 'on_ballot':
-      return { text: t('common:candidacy.onBallot'), variant: 'solid' };
+      return t('common:candidacy.onBallot');
     case 'advanced':
-      return { text: t('common:candidacy.advanced'), variant: 'solid' };
+      return t('common:candidacy.advanced');
     case 'withdrawn':
-      return { text: t('common:candidacy.withdrawn'), variant: 'neutral' };
+      return t('common:candidacy.withdrawn');
     case 'disqualified':
-      return { text: t('common:candidacy.disqualified'), variant: 'neutral' };
+      return t('common:candidacy.disqualified');
     case 'won':
-      return { text: t('common:candidacy.won'), variant: 'solid' };
+      return t('common:candidacy.won');
     case 'lost':
-      return { text: t('common:candidacy.lost'), variant: 'neutral' };
+      return t('common:candidacy.lost');
     default: {
       // A status this build does not know is stored data, shown as it is sent.
-      const sent: string = status;
-      return { text: sent.replaceAll('_', ' '), variant: 'neutral' };
+      const sent: string = candidacy.status;
+      return sent.replaceAll('_', ' ');
     }
   }
 }
 
 /**
- * The party tags of a person in a seat or a race (D-944): from the party facts the page holds, else
- * from the person's own party under the seat's reading of its ballot. With neither there is no seat
- * to read the party in, and no tag.
- */
-function partyTags(
-  entry: PersonEntry,
-  facts: PartyFacts | undefined,
-  partisan: boolean | null,
-  t: TFunction,
-): PartyTags {
-  if (facts !== undefined) {
-    return presentPartyFacts(facts, t);
-  }
-  return partisan === null ? NO_PARTY : presentPartyFacts(partyFactsOf(entry.person, partisan), t);
-}
-
-/** The status tag, then the party tags, and the one-tag form of the two for a row that reads it. */
-function tagged(
-  status: PersonRowTag | null,
-  party: PartyTags,
-): Pick<PersonRowProps, 'tags' | 'note' | 'tag'> {
-  // The one tag a row drew before it drew several: the status, else a party every source agrees on.
-  const one =
-    status ?? (party.tags.length === 1 && party.note === null ? (party.tags[0] ?? null) : null);
-  return {
-    tags: status === null ? party.tags : [status, ...party.tags],
-    note: party.note,
-    tag:
-      one === null || one.variant === 'unknown'
-        ? null
-        : { label: one.text, variant: one.variant === 'solid' ? 'solid' : 'outline' },
-  };
-}
-
-function candidateLine(candidacy: CandidacyView, t: TFunction, ctx: CardContext): string {
-  // A registered committee is not a filing, and is never worded as one.
-  if (candidacy.status === 'committee_registered') {
-    return t('office:candidate.committee');
-  }
-  const filed = filingDay(candidacy);
-  return filed === null
-    ? t('office:candidate.fromFilings')
-    : t('office:candidate.filedOn', { date: formatDate(filed, ctx.locale, 'short') });
-}
-
-/**
- * C-PersonRow's props for a holder, a candidate or a declared runner of an office, for a person
- * alone, or for an account. A holder's tags are the party words; a candidate's are the filing
- * status, then the party words (D-944); a declared runner's says the run is not verified (PC6A-14)
- * and names no party. `partisan` is the seat's reading of its ballot for a row that gives no party
- * facts of its own: a holder's row falls back to its office's, and a row with no reading draws no
- * party tag. A person alone is the picture and the name, with no line and no tag. An account shows
- * its avatar, its name and its handle, or the handle alone where it has no name, and no line; one
- * that owns a person carries that person's filing status as a candidate's row does, where the
- * caller knows it. No photo draws the initials. `tag` is the one-tag form of `tags`, for a row that
- * still reads it.
+ * C-PersonRow's props for a candidate, a declared runner of an office, a person alone, or an
+ * account. A candidate's line says how far the filing got and the party in words; a declared
+ * runner's tag says the run is not verified (PC6A-14) and names no party. A person alone is the
+ * picture and the name, with the office where the caller knows it. An account shows its avatar, its
+ * name and its handle, or the handle alone where it has no name. No photo draws the initials.
  */
 export function presentPersonRow(
   input: PersonRowInput,
@@ -154,28 +89,15 @@ export function presentPersonRow(
   ctx: CardContext,
   partisan: boolean | null = null,
 ): PersonRowProps {
-  if (input.kind === 'declaration') {
-    const { user } = input.declaration;
-    return {
-      image: user.avatar === null ? null : { key: user.avatar.key, url: user.avatar.url },
-      name: user.name,
-      handle: user.handle,
-      line: t('office:running.declared'),
-      ...tagged({ text: t('common:notVerifiedTag'), variant: 'neutral' }, NO_PARTY),
-      action: null,
-      href: input.href,
-      testID: input.testID,
-    };
-  }
-  if (input.kind === 'account') {
-    const { user } = input;
-    const status = user.claimedPerson === null ? null : (input.claimedStatus ?? null);
+  if (input.kind === 'declaration' || input.kind === 'account') {
+    const { user } = input.kind === 'account' ? input : input.declaration;
+    const declared = input.kind === 'declaration';
     return {
       image: user.avatar === null ? null : { key: user.avatar.key, url: user.avatar.url },
       name: user.name,
       handle: user.handle,
       line: null,
-      ...tagged(status === null ? null : statusTag(status, t), NO_PARTY),
+      tag: declared ? { label: t('common:notVerifiedTag'), variant: 'outline' } : null,
       action: null,
       href: input.href,
       testID: input.testID,
@@ -186,39 +108,26 @@ export function presentPersonRow(
     image: person.photo === null ? null : { key: person.photo.key, url: person.photo.url },
     name: person.name,
     handle: null,
+    tag: null,
     action: null,
     href: input.entry.href,
     testID: input.testID,
   };
-  if (input.kind === 'candidate') {
-    return {
-      ...shared,
-      line: candidateLine(input.candidacy, t, ctx),
-      ...tagged(
-        statusTag(input.candidacy.status, t),
-        partyTags(input.entry, input.party, partisan, t),
-      ),
-    };
-  }
   if (input.kind === 'person') {
     // An office that is not known is not made up, and the row says nothing of it.
     const office = input.office ?? null;
-    return {
-      ...shared,
-      line: office === null ? null : personOfficeLine(office, t),
-      ...tagged(null, NO_PARTY),
-    };
+    return { ...shared, line: office === null ? null : personOfficeLine(office, t) };
   }
-  let line: string;
-  if (input.since !== null) {
-    // The year of a calendar date; no date is built.
-    line = t('office:holder.since', { year: input.since.slice(0, 4) });
-  } else {
-    line = input.seatLabel ?? t('office:holder.current');
-  }
+  const party =
+    input.party ?? (partisan === null ? null : partyFactsOf(input.entry.person, partisan));
   return {
     ...shared,
-    line,
-    ...tagged(null, partyTags(input.entry, input.party, partisan ?? input.partisan, t)),
+    line: joinDots(
+      [
+        candidacyWords(input.candidacy, t, ctx),
+        ...(party === null ? [] : [partyWords(party, t)]),
+      ].filter((part): part is string => part !== null),
+      t,
+    ),
   };
 }

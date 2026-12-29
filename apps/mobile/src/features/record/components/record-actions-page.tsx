@@ -7,7 +7,6 @@ import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { Text } from '@/ui/components/text';
 import { presentExecActionRow } from '@/ui/present/present-record';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
 
 import type { RecordActionsViewModel } from '../view-models/record-actions.types';
@@ -15,15 +14,11 @@ import type { RecordActionsViewModel } from '../view-models/record-actions.types
 import { ExecActionRow } from './exec-action-row';
 import { ACTIONS_TEST_IDS, COLUMN } from './record-actions-parts';
 import { useRecordWords } from './record-words';
-import { ReportSheetHost } from './report-sheet-host';
 
 // What the screen draws once the list has answered. It loads it on demand, by
 // './record-actions-page-loader' (D-448).
 
 type ReadyActions = Extract<RecordActionsViewModel, { status: 'ready' }>;
-
-/** The report sheet has one id on every screen that draws it. */
-const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
 // A card's shadow reaches past its edge, and a list clips at its own. So the list stands a step
 // wider than the column, and each of its parts keeps the column's edge with the same step inside.
@@ -49,13 +44,11 @@ const END: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.
  * nothing here counts, sorts or filters the list.
  */
 export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
-  const { t, record: recordT, report: reportT, ctx } = useRecordWords();
-  const { person, items, report } = vm.data;
+  const { t, record: recordT } = useRecordWords();
+  const { person, items } = vm.data;
 
-  // Each act carries the control on its own target; a held one is the notice alone.
   const presented = items.items.map((row, index) =>
-    presentExecActionRow(row, recordT, ctx, {
-      report: reportControl(report, row.reportTarget, row.title, reportT, vm.stale),
+    presentExecActionRow(row, recordT, {
       testID: `${ACTIONS_TEST_IDS.row}-${String(index)}`,
     }),
   );
@@ -99,7 +92,7 @@ export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
           items={items.items}
           renderItem={(_row, index) => {
             const props = presented[index]?.props ?? null;
-            // An act this build has no words for keeps its place and draws nothing.
+            // A held act and one this build has no words for draw nothing.
             return props === null ? (
               <View />
             ) : (
@@ -122,7 +115,6 @@ export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
           testID={ACTIONS_TEST_IDS.list}
         />
       </View>
-      <ReportSheetHost flow={report} testID={REPORT_SHEET_TEST_ID} />
     </>
   );
 }

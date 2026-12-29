@@ -24,14 +24,13 @@ function pagedStatus(q: {
 
 /**
  * A topic's quote history (E-REC-08), on demand: closed until a topic is opened, then its pages, 20
- * at a time, newest first as sent. `refetch` reads the open topic again, so a held quote reads
- * Under review at once; it does nothing while the history is closed.
+ * at a time, newest first as sent.
  */
 export function useQuoteHistory(
   personId: string | null,
   enabled: boolean,
   route: string | null = personId,
-): { history: RecordSectionData['quoteHistory']; refetch: () => void } {
+): RecordSectionData['quoteHistory'] {
   const [opened, setOpened] = useState<{ route: string | null; issueId: string } | null>(null);
   const issueId = opened?.route === route ? opened.issueId : null;
   if (opened !== null && opened.route !== route) setOpened(null);
@@ -60,9 +59,6 @@ export function useQuoteHistory(
   const onClose = useCallback(() => {
     setOpened(null);
   }, []);
-  const refetchOpen = useCallback(() => {
-    if (open) void refetch();
-  }, [open, refetch]);
 
   const status = pagedStatus({
     hasPage,
@@ -71,7 +67,7 @@ export function useQuoteHistory(
     isFetchNextPageError,
     hasNextPage,
   });
-  const history = useMemo<RecordSectionData['quoteHistory']>(
+  return useMemo<RecordSectionData['quoteHistory']>(
     () => ({
       issueId,
       quotes: { items: open ? items : [], status, onEndReached, onRetryMore },
@@ -80,5 +76,4 @@ export function useQuoteHistory(
     }),
     [issueId, open, items, status, onEndReached, onRetryMore, onOpen, onClose],
   );
-  return { history, refetch: refetchOpen };
 }

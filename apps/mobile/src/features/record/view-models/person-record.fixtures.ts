@@ -9,7 +9,6 @@ import { publicPageVisitor } from './public-page-states';
 import { DANA, LEE, SENATE_SEAT } from './record-fixture-builders';
 import * as section from './record-section.fixtures';
 import type { RecordSectionData, RecordSectionModel } from './record-section.types';
-import { reportLoggedOut } from './report-flow-states';
 import type { SectionState } from './shared.types';
 
 // SCR-c-slug-record's states: Dana Fixture, a senator of the invented state ZZ.
@@ -62,11 +61,9 @@ export const personRecordLoading: PersonRecordViewModel = { status: 'loading' };
 
 export const personRecordReady: PersonRecordViewModel = ready(READY_DATA);
 
-// The web with no session: the public footer, the topics in the fixed issue order, and "Report a
-// problem" is the correction form's link.
+// The web with no session: the public footer, the topics in the fixed issue order.
 export const personRecordLoggedOut: PersonRecordViewModel = ready({
   ...READY_DATA,
-  section: { ...SECTION, data: { ...SECTION.data, report: reportLoggedOut } },
   publicPage: publicPageVisitor,
 });
 

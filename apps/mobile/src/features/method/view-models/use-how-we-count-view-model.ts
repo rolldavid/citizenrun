@@ -3,7 +3,6 @@ import type { IssueId } from '@citizenrun/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { supportHref, useRecordReportFlow } from '@/features/record';
 import { searchParamOf } from '@/lib/navigation';
 import { useIsOnline } from '@/lib/view-models/query';
 
@@ -123,13 +122,6 @@ export function useHowWeCountViewModel(): HowWeCountViewModel {
       void pages.refetch();
     }
   };
-  // A report that placed a hold reads the placement as under review at once.
-  const report = useRecordReportFlow({
-    refetch: () => {
-      void money.refetch();
-      refetchLists();
-    },
-  });
   const onRefresh = (): void => {
     void money.refetch();
     void rubric.refetch();
@@ -202,7 +194,6 @@ export function useHowWeCountViewModel(): HowWeCountViewModel {
       onOpenTopic,
       committeeHref,
       correctionsHref: CORRECTIONS_HREF,
-      supportHref: supportHref(),
       anchor,
       basis: {
         item: basis.item,
@@ -210,7 +201,6 @@ export function useHowWeCountViewModel(): HowWeCountViewModel {
         onOpen: onOpenBasis,
         onClose: onCloseBasis,
       },
-      report,
       // The public-page chrome comes from the nudges feature, which does not exist yet.
       publicPage: null,
       onRefresh,

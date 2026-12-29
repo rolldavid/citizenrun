@@ -11,13 +11,10 @@ import type {
   BlockFlow,
   Href,
   ItemMenu,
-  Paged,
   ReportFlow,
   ShareMenuViewModel,
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
-
-import type { PostCell } from './user-profile.types';
 
 // SCR-c-slug
 export type PersonPhotoFailure =
@@ -110,8 +107,6 @@ export type PersonReadyData = {
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting
   positions: readonly PositionView[] | null; // "On your issues": starred first; null while the Record section does not show, [] when no issue has a summary
   support: SupportLinks | null; // the campaign's own site, donation and volunteer pages (D-948); null when it publishes none
-  posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
-  onRetryPosts: (() => void) | null; // asks for the first page again after it failed; null otherwise
   share: (() => void) | null;
   shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)
   menu: ItemMenu; // Share; Report when signed in
@@ -125,8 +120,6 @@ export type PersonReadyData = {
 
 /** The keys the page's social layer fills in, beside the person builder's. */
 export type PersonSocialKey =
-  | 'posts'
-  | 'onRetryPosts'
   | 'share'
   | 'shareMenu'
   | 'menu'

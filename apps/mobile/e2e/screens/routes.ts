@@ -202,41 +202,10 @@ async function reauthCodeAtRest(page: Page): Promise<void> {
   await reauthSheetAtRest(page);
 }
 
-/** Opens one sheet of the office page with its own button, and waits until it is where it rests. */
-function openOfficeSheet(control: string, sheet: string): (page: Page) => Promise<void> {
-  return async (page) => {
-    await page.getByTestId(control).click();
-    await layerAtRest(page.getByTestId(sheet));
-  };
-}
-
-const openOfficeSources = openOfficeSheet('office.sources-open-1', 'office.sources-sheet');
-const openOfficeSteps = openOfficeSheet('office.steps-open', 'office.steps-sheet');
-const openOfficeReport = openOfficeSheet('office.report-open', 'office.report-sheet');
-
-/** Presses one of the office page's meters and waits for its inputs panel. */
-function openOfficeInputs(meter: string, panel: string): (page: Page) => Promise<void> {
-  return async (page) => {
-    await page.getByTestId(meter).click();
-    await expect(page.getByTestId(panel)).toBeVisible();
-  };
-}
-
 /** Opens an office's pay by year and waits for its table, which is loaded then. */
 async function openPayYears(page: Page): Promise<void> {
   await page.getByTestId('office.pay-years').click();
   await page.getByTestId('office.pay-years-table').waitFor();
-}
-
-/**
- * Opens the field-report sheet and scrolls its own list to the end, where the state a fixture is
- * named for shows: Send busy, the error notice or the link's error under its field.
- */
-async function openOfficeReportForm(page: Page): Promise<void> {
-  await openOfficeReport(page);
-  const send = page.getByTestId('office.report-send');
-  await send.scrollIntoViewIfNeeded();
-  await expect(send).toBeInViewport();
 }
 
 /** The add-email sheet has faded in and, on a phone, risen to where it rests. */
@@ -815,12 +784,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-field-proof-sheet',
-    path: '/dev/gallery?only=field-proof-sheet',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-prose',
     path: '/dev/gallery?only=prose',
     auth: 'none',
@@ -851,26 +814,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deal-line',
-    path: '/dev/gallery?only=deal-line',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-meter',
     path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-meter-inputs',
-    path: '/dev/gallery?only=meter-inputs',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-win-path',
-    path: '/dev/gallery?only=win-path',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1163,6 +1108,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-official-link',
+    path: '/dev/gallery?only=official-link',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-eligibility-row',
     path: '/dev/gallery?only=eligibility-row',
     auth: 'none',
@@ -1307,18 +1258,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-money-row-detail',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-receipt-links',
-    path: '/dev/gallery?only=receipt-links',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-funding-footer',
     path: '/dev/gallery?only=funding-footer',
     auth: 'none',
@@ -1355,32 +1294,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-race-money',
-    path: '/dev/gallery?only=race-money',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-seat-money',
-    path: '/dev/gallery?only=seat-money',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-race-outside',
-    path: '/dev/gallery?only=race-outside',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-track-record',
     path: '/dev/gallery?only=track-record',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-funding-pointer',
-    path: '/dev/gallery?only=funding-pointer',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1411,12 +1326,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-basis-sheet',
     path: '/dev/gallery?only=basis-sheet',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-report-sheet',
-    path: '/dev/gallery?only=record-report-sheet',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1505,12 +1414,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-record-footers',
-    path: '/dev/gallery?only=record-footers',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-record-coverage',
     path: '/dev/gallery?only=record-coverage',
     auth: 'none',
@@ -1525,12 +1428,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-reply-editor',
     path: '/dev/gallery?only=reply-editor',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-pointer',
-    path: '/dev/gallery?only=record-pointer',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1957,12 +1854,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-field-proof-sheet-x130',
-    path: '/dev/gallery?only=field-proof-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-prose-x130',
     path: '/dev/gallery?only=prose&textScale=1.3',
     auth: 'none',
@@ -1993,26 +1884,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deal-line-x130',
-    path: '/dev/gallery?only=deal-line&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-meter-x130',
     path: '/dev/gallery?only=meter&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-meter-inputs-x130',
-    path: '/dev/gallery?only=meter-inputs&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-win-path-x130',
-    path: '/dev/gallery?only=win-path&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2305,6 +2178,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-official-link-x130',
+    path: '/dev/gallery?only=official-link&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-eligibility-row-x130',
     path: '/dev/gallery?only=eligibility-row&textScale=1.3',
     auth: 'none',
@@ -2449,18 +2328,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-money-row-detail-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-receipt-links-x130',
-    path: '/dev/gallery?only=receipt-links&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-funding-footer-x130',
     path: '/dev/gallery?only=funding-footer&textScale=1.3',
     auth: 'none',
@@ -2497,32 +2364,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-race-money-x130',
-    path: '/dev/gallery?only=race-money&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-seat-money-x130',
-    path: '/dev/gallery?only=seat-money&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-race-outside-x130',
-    path: '/dev/gallery?only=race-outside&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-track-record-x130',
     path: '/dev/gallery?only=track-record&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-funding-pointer-x130',
-    path: '/dev/gallery?only=funding-pointer&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2553,12 +2396,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-basis-sheet-x130',
     path: '/dev/gallery?only=basis-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-report-sheet-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2647,12 +2484,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-record-footers-x130',
-    path: '/dev/gallery?only=record-footers&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-record-coverage-x130',
     path: '/dev/gallery?only=record-coverage&textScale=1.3',
     auth: 'none',
@@ -2667,12 +2498,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-reply-editor-x130',
     path: '/dev/gallery?only=reply-editor&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-pointer-x130',
-    path: '/dev/gallery?only=record-pointer&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2835,78 +2660,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openGallerySelect('gallery.select-long-list'),
   },
   // The detail sheet of a money row and the report sheet, each state open over its section.
-  {
-    id: 'dev-gallery-money-row-detail-raw',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-raw'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-bulk',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-bulk'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-small-group',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-small-group'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-no-page',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-no-page'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-logged-out',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-logged-out'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-idle',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-idle'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-one-reason',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-one-reason'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-invalid-link',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-invalid-link'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sending',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sending'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-error',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-error'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sent-held',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sent-held'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sent-queued',
-    path: '/dev/gallery?only=record-report-sheet',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sent-queued'),
-  },
   // Each overlay again at 130% text: the section entries at that size show only its opener.
   {
     id: 'dev-gallery-sheet-open-x130',
@@ -3003,78 +2756,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/gallery?only=select&textScale=1.3',
     auth: 'none',
     prepare: openGallerySelect('gallery.select-long-list'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-raw-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-raw'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-bulk-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-bulk'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-small-group-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-small-group'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-no-page-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-no-page'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-logged-out-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-logged-out'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-idle-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-idle'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-one-reason-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-one-reason'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-invalid-link-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-invalid-link'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sending-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sending'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-error-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-error'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sent-held-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sent-held'),
-  },
-  {
-    id: 'dev-gallery-record-report-sheet-sent-queued-x130',
-    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('record-report-sheet-sent-queued'),
   },
   {
     id: 'root-layout-root-starting',
@@ -3772,24 +3453,6 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'office-slug-office-store', path: '/dev/screens/office-slug/officeStore', auth: 'none' },
   { id: 'office-slug-office-gaps', path: '/dev/screens/office-slug/officeGaps', auth: 'none' },
   {
-    id: 'office-slug-office-ready-sources',
-    path: '/dev/screens/office-slug/officeReady',
-    auth: 'none',
-    prepare: openOfficeSources,
-  },
-  {
-    id: 'office-slug-office-ready-steps',
-    path: '/dev/screens/office-slug/officeReady',
-    auth: 'none',
-    prepare: openOfficeSteps,
-  },
-  {
-    id: 'office-slug-office-ready-report',
-    path: '/dev/screens/office-slug/officeReady',
-    auth: 'none',
-    prepare: openOfficeReport,
-  },
-  {
     id: 'office-slug-office-signed-out',
     path: '/dev/screens/office-slug/officeSignedOut',
     auth: 'none',
@@ -3912,6 +3575,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-coming-votes',
+    path: '/dev/screens/office-slug/officeComingVotes',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-council',
     path: '/dev/screens/office-slug/officeCouncil',
     auth: 'none',
@@ -3942,36 +3610,14 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-council-listed-proof',
-    path: '/dev/screens/office-slug/officeCouncilListed',
-    auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
-  },
-  {
     id: 'office-slug-office-vacant',
     path: '/dev/screens/office-slug/officeVacant',
     auth: 'none',
   },
   {
-    id: 'office-slug-office-vacant-proof',
-    path: '/dev/screens/office-slug/officeVacant',
-    auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
-  },
-  {
-    id: 'office-slug-office-vacant-no-quote-proof',
+    id: 'office-slug-office-vacant-no-quote',
     path: '/dev/screens/office-slug/officeVacantNoQuote',
     auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
   },
   {
     id: 'office-slug-office-incoming',
@@ -4075,11 +3721,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-candidate-report',
-    path: '/dev/screens/office-slug/officeCandidateReport',
-    auth: 'none',
-  },
-  {
     id: 'office-slug-office-candidates-signed-out',
     path: '/dev/screens/office-slug/officeCandidatesSignedOut',
     auth: 'none',
@@ -4110,30 +3751,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-report-sending',
-    path: '/dev/screens/office-slug/officeReportSending',
-    auth: 'none',
-    prepare: openOfficeReportForm,
-  },
-  {
-    id: 'office-slug-office-report-sent',
-    path: '/dev/screens/office-slug/officeReportSent',
-    auth: 'none',
-    prepare: openOfficeReport,
-  },
-  {
-    id: 'office-slug-office-report-error',
-    path: '/dev/screens/office-slug/officeReportError',
-    auth: 'none',
-    prepare: openOfficeReportForm,
-  },
-  {
-    id: 'office-slug-office-report-link-invalid',
-    path: '/dev/screens/office-slug/officeReportLinkInvalid',
-    auth: 'none',
-    prepare: openOfficeReportForm,
-  },
-  {
     id: 'office-slug-office-primary-decides',
     path: '/dev/screens/office-slug/officePrimaryDecides',
     auth: 'none',
@@ -4144,18 +3761,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   // The two page meters' inputs panels, each opened by its meter.
-  {
-    id: 'office-slug-office-ready-ease-open',
-    path: '/dev/screens/office-slug/officeReady',
-    auth: 'none',
-    prepare: openOfficeInputs('office.meter-ease', 'office.ease-inputs'),
-  },
-  {
-    id: 'office-slug-office-ready-impact-open',
-    path: '/dev/screens/office-slug/officeReady',
-    auth: 'none',
-    prepare: openOfficeInputs('office.meter-impact', 'office.impact-inputs'),
-  },
   // Run in the office page's action row, and the people who say they are running.
   {
     id: 'office-slug-office-running',
@@ -5536,11 +5141,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'how-we-count-how-we-count-report-open',
-    path: '/dev/screens/how-we-count/howWeCountReportOpen',
-    auth: 'none',
-  },
-  {
     id: 'corrections-corrections-loading',
     path: '/dev/screens/corrections/correctionsLoading',
     auth: 'none',
@@ -5755,11 +5355,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-logged-out',
     path: '/dev/screens/committees-id/committeeLoggedOut',
-    auth: 'none',
-  },
-  {
-    id: 'committees-id-report-unavailable',
-    path: '/dev/screens/committees-id/reportUnavailable',
     auth: 'none',
   },
   {
@@ -6405,11 +6000,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'record-section-record-report-claim',
-    path: '/dev/screens/record-section/recordReportClaim',
-    auth: 'none',
-  },
-  {
     id: 'record-section-record-error',
     path: '/dev/screens/record-section/recordError',
     auth: 'none',
@@ -6691,16 +6281,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-issue-record-issue-vote-focused',
     path: '/dev/screens/c-slug-record-issue/recordIssueVoteFocused',
-    auth: 'none',
-  },
-  {
-    id: 'c-slug-record-issue-record-issue-report-label',
-    path: '/dev/screens/c-slug-record-issue/recordIssueReportLabel',
-    auth: 'none',
-  },
-  {
-    id: 'c-slug-record-issue-record-issue-recently-reviewed',
-    path: '/dev/screens/c-slug-record-issue/recordIssueRecentlyReviewed',
     auth: 'none',
   },
   {
@@ -7566,9 +7146,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/profile/ownProfileFollowers',
     auth: 'none',
   },
-  // An officeholder's posts and overlays.
-  { id: 'c-slug-person-posts', path: '/dev/screens/c-slug/personPosts', auth: 'none' },
-  { id: 'c-slug-person-no-posts', path: '/dev/screens/c-slug/personNoPosts', auth: 'none' },
+  // An officeholder's overlays.
   { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
   // The Message slot of the actions.
@@ -8017,7 +7595,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityClaimSent',
     auth: 'none',
   },
-  { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
   {
     id: 'office-slug-office-share-dialog',
     path: '/dev/screens/office-slug/officeShareDialog',
@@ -8244,11 +7821,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openPastHolders,
   },
   {
-    id: 'office-slug-office-report-sheet',
-    path: '/dev/screens/office-slug/officeReportSheet',
-    auth: 'none',
-  },
-  {
     id: 'office-slug-office-track-records',
     path: '/dev/screens/office-slug/officeTrackRecords',
     auth: 'none',
@@ -8259,28 +7831,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-race-money-mixed',
-    path: '/dev/screens/office-slug/officeRaceMoneyMixed',
-    auth: 'none',
-  },
-  {
-    id: 'office-slug-office-race-money-not-known',
-    path: '/dev/screens/office-slug/officeRaceMoneyNotKnown',
-    auth: 'none',
-  },
-  {
     id: 'office-slug-office-race-outside',
     path: '/dev/screens/office-slug/officeRaceOutside',
-    auth: 'none',
-  },
-  {
-    id: 'office-slug-office-race-outside-many',
-    path: '/dev/screens/office-slug/officeRaceOutsideMany',
-    auth: 'none',
-  },
-  {
-    id: 'office-slug-office-race-outside-not-known',
-    path: '/dev/screens/office-slug/officeRaceOutsideNotKnown',
     auth: 'none',
   },
   // Messages: the inbox and Requests, in the app's shell with Messages active.

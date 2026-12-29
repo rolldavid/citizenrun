@@ -274,7 +274,7 @@ export const FIXTURE_ALT_TEXT: Readonly<Record<FixtureCanvasVariant, string>> = 
   known:
     'County Treasurer, Fixture Wren County, ZZ. Held by Carol Wynn since 2019. Pays $52,900 a year. About 2,100 votes to win. Filing closes in 12 days, on Friday, November 27, 2026.',
   allUnknown:
-    'County Treasurer, Fixture Wren County, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
+    'County Treasurer, Fixture Wren County, ZZ. Election Apr 6, 2027.',
 };
 
 /** What every fixture canvas is built with: no sticker, and no photo (the photo slot is off). */

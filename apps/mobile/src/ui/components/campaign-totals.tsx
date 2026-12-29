@@ -13,21 +13,16 @@ import { Icon } from './icon';
 import { MoneyFacts } from './money-facts';
 import type { MoneyFactsProps } from './money-facts';
 import { Pressable } from './pressable';
-import { Tag } from './tag';
 import { Text } from './text';
 import { useLargerText } from './crowded-beside';
 import { WordSpace } from './word-space';
 
 export type CampaignTotalsProps = {
-  /** What was raised, or what the state calls it, with its period; null where it is said elsewhere. */
-  raised: {
-    label: string;
-    /** Null reads "not known yet". */
-    value: string | null;
-  } | null;
+  /** What was raised, or what the state calls it, with its period; null where it is said elsewhere or not on file. */
+  raised: { label: string; value: string } | null;
   /** What was spent and what was left, side by side; none where the block has the first amount alone. */
   beside: readonly SetFigure[];
-  /** What the campaign owes, only where it owes something; and which amounts nobody knows. */
+  /** What the campaign owes, only where it owes something; and what the amounts leave out. */
   lines: readonly string[];
   /** The day the amounts are of, said once; null where none is stated. */
   day: string | null;
@@ -73,8 +68,8 @@ const LARGE_MAX_LARGER_TEXT = 9;
 /**
  * C-CampaignTotals: the money of one campaign at a glance. What was raised, large, over what was
  * spent and what was left; what is owed, only where something is; and the day once. Everything
- * behind these amounts is one press away, in the same block. An amount nobody filed says so, and a
- * reported zero is a zero.
+ * behind these amounts is one press away, in the same block. An amount nobody filed has no place, and
+ * a reported zero is a zero.
  */
 export function CampaignTotals({
   raised,
@@ -101,17 +96,13 @@ export function CampaignTotals({
             </View>
             <WordSpace />
             <View style={VALUE}>
-              {raised.value === null ? (
-                <Tag variant="unknown" />
-              ) : (
-                <Text
-                  role={raised.value.length > most ? 'numeralTitle' : 'numeralDisplay'}
-                  tabular={true}
-                  selectable={true}
-                >
-                  {raised.value}
-                </Text>
-              )}
+              <Text
+                role={raised.value.length > most ? 'numeralTitle' : 'numeralDisplay'}
+                tabular={true}
+                selectable={true}
+              >
+                {raised.value}
+              </Text>
             </View>
           </>
         )}
@@ -163,7 +154,7 @@ export function CampaignTotals({
               style={[DETAIL, { backgroundColor: theme.color.surface }]}
               testID={`${testID}-detail`}
             >
-              <MoneyFacts groups={detail.groups} lines={detail.lines} sources={detail.sources} />
+              <MoneyFacts groups={detail.groups} lines={detail.lines} />
             </View>
           ) : null}
         </>

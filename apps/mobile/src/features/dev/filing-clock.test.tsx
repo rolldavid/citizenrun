@@ -9,7 +9,6 @@ import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { ExploreScreenView, loadExploreMapParts } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { loadOfficeFundingPointer } from '@/features/office';
 import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
 import { OwnProfileScreenView } from '@/features/profile';
@@ -27,6 +26,7 @@ import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
+vi.mock('expo-image', () => ({ Image: () => null }));
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
@@ -119,7 +119,7 @@ const SCREENS: readonly Screen[] = [
     name: 'the office',
     draw: (at) => <OfficeScreenView vm={closingAt(officeFixtures.officeReady, at)} />,
     before: 'Last day',
-    after: 'Filing closed Thu, Jan 7.',
+    after: 'Filing closed',
   },
   {
     name: 'the offices an account runs for',
@@ -153,7 +153,6 @@ const says = (words: string): boolean => text().includes(words);
 beforeAll(async () => {
   await loadGestureParts();
   await loadExploreMapParts();
-  await loadOfficeFundingPointer();
   await loadOnDemandPages();
 }, 60_000);
 

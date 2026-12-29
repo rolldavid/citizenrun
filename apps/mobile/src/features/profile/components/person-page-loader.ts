@@ -4,7 +4,7 @@ import { loadTrackRecordParts } from '@/features/track-record';
 
 import type * as PersonPageModule from './person-page';
 
-/** What the screen draws a loaded person with: the header, the offices held and the posts. */
+/** What the screen draws a loaded person with: the header, the offices held and the sections. */
 export type PersonPageParts = typeof PersonPageModule;
 
 /** The parts when they have loaded, whether the last try failed, and a way to try again. */

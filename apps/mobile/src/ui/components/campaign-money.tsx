@@ -9,8 +9,6 @@ import { WordSpace } from './fact-row';
 import { FigureCard } from './figure-head';
 import { FigureSet } from './figure-set';
 import type { SetFigure } from './figure-set';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
 import { Table } from './table';
 import { Text } from './text';
 
@@ -18,9 +16,8 @@ export type CampaignMoneyProps = {
   /** What the campaign spent and what it had left; null when neither is known. */
   spent: {
     figures: readonly SetFigure[];
-    /** What the amount spent leaves out, or the other amount the reports state. */
+    /** What the amount spent leaves out. */
     lines: readonly string[];
-    source: SourceLineProps | null;
   } | null;
   /** What the money was spent on, behind a control; null where only the total is known. */
   purposes: {
@@ -28,7 +25,6 @@ export type CampaignMoneyProps = {
     columns: { purpose: string; amount: string };
     rows: readonly { id: string; name: string; detail: string | null; amount: string }[];
     notes: readonly string[];
-    sources: readonly SourceLineProps[];
   } | null;
   /** What the person gave and lent their own campaign; no figure where they reported nothing. */
   own: { figures: readonly SetFigure[]; line: string } | null;
@@ -37,8 +33,6 @@ export type CampaignMoneyProps = {
 
 const CARDS: ViewStyle = { gap: space.x2 + space.pip };
 const LINE: ViewStyle = { marginTop: space.x2 };
-// A source line gives back the room under its words: the card after it keeps its distance.
-const SOURCES: ViewStyle = { paddingBottom: space.x2 };
 // A name may run to several lines: it keeps room over and under it inside its row.
 const NAME: ViewStyle = { paddingVertical: space.x2 };
 /** The room the amounts keep: a nine-figure sum with its sign, at any text size. */
@@ -68,7 +62,6 @@ export function CampaignMoney({ spent, purposes, own, testID }: CampaignMoneyPro
           {spent.lines.map((line) => (
             <Caption key={line} text={line} />
           ))}
-          {spent.source === null ? null : <SourceLine {...spent.source} />}
         </FigureCard>
       )}
       {purposes === null ? null : (
@@ -110,11 +103,6 @@ export function CampaignMoney({ spent, purposes, own, testID }: CampaignMoneyPro
           {purposes.notes.map((note) => (
             <Caption key={note} text={note} />
           ))}
-          <View style={SOURCES}>
-            {purposes.sources.map((source) => (
-              <SourceLine key={source.testID} {...source} />
-            ))}
-          </View>
         </Disclosure>
       )}
       {own === null ? null : (

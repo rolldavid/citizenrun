@@ -343,7 +343,7 @@ describe('SettingsBlockedScreenView', () => {
     const onUnblock = vi.fn<() => void>();
     const stale: Ready = { ...withRows(fixtures.blockedList, () => ({ onUnblock })), stale: true };
     const root = draw(stale);
-    expect(root.textContent).toContain('No connection. This may be out of date.');
+    expect(root.textContent).toContain('No connection.');
     const buttons = screen.getAllByTestId(UNBLOCK);
     for (const button of buttons) {
       expect(button.getAttribute('aria-disabled')).toBe('true');

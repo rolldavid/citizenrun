@@ -5,10 +5,8 @@ import { createElement, Fragment } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { OfficeActions, OfficeEntry } from '@/lib/view-models/common.types';
-import { winLineOf } from '@/lib/view-models/win';
 import { closingLineText } from '@/ui/components/deadline-line';
 
-import { WIN_LINE_BUDGET } from './office-win-line';
 import {
   LAST_RESULT_FIXTURES,
   OFFICE_DEPTH_FIXTURES,
@@ -18,7 +16,6 @@ import {
 import { presentLastResult } from './present-last-result';
 import { presentOfficeCard } from './present-office-card';
 import type { OfficeCardContext } from './present-office-card';
-import { presentWinLine } from './present-win';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
 // modules only a page or a phone can, and this project has neither; the text needs none of them.
@@ -181,8 +178,6 @@ function present(
   return presentOfficeCard(entry, CANVAS, t, ctx, { ...CARD, ...card });
 }
 
-/** What stands between two clauses of a win line. */
-const SEPARATOR = ' · ';
 /** A contested general on record. */
 const WON_BY = LAST_RESULT_FIXTURES.wonBy.lastResult;
 /** The treasurer with no win line and no result on record. */
@@ -263,7 +258,7 @@ describe('presentOfficeCard', () => {
   it("the win line in the result line's place", () => {
     const civic = cardOf(WIN_LINE_FIXTURES.civic);
     expect(civic.winLine).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026',
     );
     // The line stands where the last result stood: nothing else of the office changes with it.
     const { winLine: _line, ...withLine } = civic;
@@ -281,71 +276,39 @@ describe('presentOfficeCard', () => {
     );
     // Neither a line nor a result: no row.
     expect(cardOf(PLAIN).winLine).toBeNull();
-    // A ballot clause with nothing in it says nothing, so the result stands.
+    // A line that holds no more than a fee says nothing here, so the result stands.
     const hollow = {
       ...PLAIN,
       lastResult: WON_BY,
       winLine: {
         ...PLAIN.winLine,
-        ballot: { deadline: null, feeCents: null, signatures: null },
+        ballot: { deadline: null, feeCents: 5_000, signatures: 25 },
       },
     };
     expect(cardOf(hollow).winLine).toBe('Won by 10.4 points (5,400 votes) in 2024.');
   });
 
   it('a long win line keeps every figure whole', () => {
-    const whole = presentWinLine(winLineOf(WIN_LINE_FIXTURES.long), t, ctx.locale) ?? '';
-    const clauses = whole.split(SEPARATOR);
-    const drawn = cardOf(WIN_LINE_FIXTURES.long).winLine ?? '';
-    const kept = drawn.split(SEPARATOR);
-    // Shorter than the whole line, within its room, and made of whole clauses in their order.
-    expect(drawn.length).toBeLessThan(whole.length);
-    expect(drawn.length).toBeLessThanOrEqual(WIN_LINE_BUDGET.card);
-    expect(drawn).not.toMatch(/…|\.\.\./u);
-    expect(kept.every((clause) => clauses.includes(clause))).toBe(true);
-    expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
-    // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
-    expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
-    expect(drawn.endsWith('File by November 27, 2026 · $1,250 fee · 1,500 signatures')).toBe(true);
-    expect(drawn).not.toMatch(/Voted yes|raised/u);
-    // A line of one clause is never shortened to nothing, whatever its length.
-    const lone = {
-      ...WIN_LINE_FIXTURES.long,
-      winLine: {
-        ...WIN_LINE_FIXTURES.long.winLine,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-      },
-    };
-    expect(cardOf(lone).winLine).toBe(
-      'Carolina Wynn-Abernathy Featherstonehaugh raised $1,152,000 (winners: about $980,000)',
+    expect(cardOf(WIN_LINE_FIXTURES.long).winLine).toBe(
+      'Won by 3,402 votes in 2024 · 31.0% turnout · 12,100 votes to win · File by November 27, 2026',
     );
   });
 
-  it('money and record clauses are drawn when sent and absent when null', () => {
+  it("a holder's money and record are never in the line, whatever the API sends", () => {
     const sent = WIN_LINE_FIXTURES.moneyRecord;
-    const roomy = {
+    const told = cardOf(sent).winLine;
+    expect(told).toContain('Unopposed in 2024');
+    expect(told).not.toMatch(/raised|Voted|Dana Okafor/u);
+    // With nothing else in the line, the last result stands in its place, else there is no row.
+    const alone = {
       ...sent,
-      winLine: { ...sent.winLine, turnout: null, votes: null, ballot: null },
+      lastResult: null,
+      winLine: { ...sent.winLine, result: null, turnout: null, votes: null, ballot: null },
     };
-    // As the API sends them, in the line's order, with no word of the app's own.
-    expect(cardOf(roomy).winLine).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)' +
-        ' · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
+    expect(cardOf(alone).winLine).toBeNull();
+    expect(cardOf({ ...alone, lastResult: WON_BY }).winLine).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
     );
-    const recordOnly = { ...roomy, winLine: { ...roomy.winLine, money: null } };
-    expect(cardOf(recordOnly).winLine).toBe(
-      'Unopposed in 2024 · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
-    );
-    const moneyOnly = { ...roomy, winLine: { ...roomy.winLine, record: null } };
-    expect(cardOf(moneyOnly).winLine).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    // Switched off or held: sent null, and nothing of them is drawn.
-    expect(cardOf(WIN_LINE_FIXTURES.civic).winLine).not.toMatch(/raised|Voted|Dana Okafor/u);
   });
 
   it('the header says why the office is shown and which of the viewer’s issues it decides', () => {
@@ -528,7 +491,7 @@ describe('presentOfficeCard', () => {
     ).toBe('Filing closed Mon, Nov 2.');
 
     expect(present({ filingStatus: 'dates_not_known', filingDeadline: null }).closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
+      'Filing closes: date unavailable.',
     );
     // A party seat says where it is filled, and only while no next election is known.
     const seat = {
@@ -539,9 +502,7 @@ describe('presentOfficeCard', () => {
     expect(present({ ...seat, nextElection: null }).closingLine).toBe(
       'Filled at a party meeting, not by filing.',
     );
-    expect(present(seat).closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
-    );
+    expect(present(seat).closingLine).toBe('Filing closes: date unavailable.');
     // A date in another year carries the year.
     expect(
       present({ filingDeadline: { date: '2027-02-05', time: null, timezone: null } }).closingLine,
@@ -563,9 +524,7 @@ describe('presentOfficeCard', () => {
     const president = present(OFFICE_DEPTH_FIXTURES.president);
     expect(president.costLine).toBeNull();
     expect(president.header.illustration).toBe('us-president');
-    expect(president.closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
-    );
+    expect(president.closingLine).toBe('Filing closes: date unavailable.');
   });
 
   it('the cost line of a pay maximum', () => {
@@ -644,7 +603,7 @@ describe('presentOfficeCard', () => {
       costLine: '$50 to file.',
     });
     expect(rows({ filingDeadline: null }, 'date').closingLine).toBe(
-      'Filing deadline not known yet. Confirm with your election office.',
+      'Filing closes: date unavailable.',
     );
   });
 

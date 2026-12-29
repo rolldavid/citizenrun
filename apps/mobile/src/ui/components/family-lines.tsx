@@ -3,11 +3,9 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
-import type { ReportControl } from '@/ui/present/present-funding';
 import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
-import { Button } from './button';
 import { WordSpace } from './fact-row';
 import { FigureHead } from './figure-head';
 import { Icon } from './icon';
@@ -16,7 +14,6 @@ import { Pressable } from './pressable';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { useKeptForm } from './use-kept-form';
-import { UnderReview } from './under-review';
 
 export type FamilyLinesProps = {
   /** The body's name, where a person's lines come from more than one body. */
@@ -33,13 +30,6 @@ export type FamilyLinesProps = {
    * which opens `text`; `label` names that control.
    */
   sideRule: { index: number; text: string; label: string } | null;
-  /** A held family: the notice with `lines[0]`, in the family's place. */
-  underReview: boolean;
-  /**
-   * Opens the report sheet, or with `href` the correction form for a reader with no session;
-   * offline it is the disabled form.
-   */
-  report: ReportControl;
   testID: string;
 };
 
@@ -49,8 +39,6 @@ const FIGURE: ViewStyle = { marginBottom: space.x2 };
 // The side line with its mark after it; a sentence that wraps gives the mark its room.
 const SIDE_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const GIVES_WAY: ViewStyle = { flexShrink: 1 };
-// The small button keeps its own width, under the sentences.
-const CONTROL: ViewStyle = { marginTop: space.x1, marginLeft: -space.x2, alignItems: 'flex-start' };
 
 /**
  * What the side line draws: one line of caption text. Its target reaches past that, above and below,
@@ -66,7 +54,7 @@ const SIDE_LINE_DRAWN = {
  * in that order, every one in the same type. The counts are "7 of 9" with a thin bar in the text's
  * ink, and are those a sentence under them states; they look alike whichever way they fall. The category, where there is one, is a sentence like the others, and
  * "for" and "against" look alike. The side line opens the rule that places a vote on a side: a
- * popover by the line, and a sheet on a phone. A held family is the notice and nothing else.
+ * popover by the line, and a sheet on a phone.
  * Nothing is counted or compared here.
  */
 export function FamilyLines({
@@ -74,8 +62,6 @@ export function FamilyLines({
   figure,
   lines,
   sideRule,
-  underReview,
-  report,
   testID,
 }: FamilyLinesProps): JSX.Element | null {
   const sideLine = useRef<ViewInstance>(null);
@@ -94,16 +80,6 @@ export function FamilyLines({
         </Text>
       </View>
     );
-
-  if (underReview) {
-    const held = lines[0];
-    return held === undefined ? null : (
-      <View testID={testID}>
-        {name}
-        <UnderReview text={held} />
-      </View>
-    );
-  }
 
   const opens = sideRule !== null && sideRule.index >= 0 && sideRule.index < lines.length;
   const rule = opens ? (
@@ -158,35 +134,6 @@ export function FamilyLines({
           ),
         )}
       </View>
-      {report === null ? null : (
-        <View style={CONTROL}>
-          {'disabled' in report ? (
-            <Button
-              variant="quiet"
-              size="sm"
-              label={report.label}
-              disabled={true}
-              testID={`${testID}-report`}
-            />
-          ) : 'href' in report ? (
-            <Button
-              variant="quiet"
-              size="sm"
-              label={report.label}
-              href={report.href}
-              testID={`${testID}-report`}
-            />
-          ) : (
-            <Button
-              variant="quiet"
-              size="sm"
-              label={report.label}
-              onPress={report.onPress}
-              testID={`${testID}-report`}
-            />
-          )}
-        </View>
-      )}
       {!opens ? null : isSheet ? (
         <Sheet
           open={open}

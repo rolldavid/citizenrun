@@ -52,11 +52,11 @@ function rolesOf(vm: PersonViewModel): PersonReadyData['roles'] {
   return vm.data.roles;
 }
 
-/** The names of the lines of facts that stand. */
-const lines = (): (string | null)[] =>
+/** The lines of facts that stand, each as it reads. */
+const lines = (): string[] =>
   within(screen.getByTestId('person.about'))
     .getAllByTestId(/^person\.about-(?!more)/u)
-    .map((line) => line.getAttribute('aria-label'));
+    .map((line) => line.textContent.trim());
 
 beforeAll(async () => {
   await Promise.all([loadPersonPage(), loadTrackRecordParts()]);
@@ -67,30 +67,24 @@ beforeEach(() => {
 });
 
 describe('the role on the page of a person', () => {
-  it('stands under the office and opens its source', () => {
+  it('stands under the office, as words', () => {
     draw(fixtures.personFacts);
     const duty = within(screen.getByTestId('person.header')).getByTestId('person.duty');
-    expect(duty.getAttribute('aria-label')).toBe('Board president');
+    expect(duty.textContent).toBe('Board president');
     const office = screen.getByTestId('person.office');
     expect(office.compareDocumentPosition(duty) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    fireEvent.click(duty);
-    const sheet = within(screen.getByTestId(DEPTH_TEST_IDS.fieldProofSheet));
-    expect(sheet.getByRole('heading', { name: 'Board president' })).toBeTruthy();
-    expect(sheet.getByText('Since Jan 2026 · Chosen by the board')).toBeTruthy();
-    expect(sheet.getByText('“Carol Wynn, Board president”')).toBeTruthy();
+    // Nothing to press: it opens no source.
+    expect(duty.closest('[role="button"], [role="link"]')).toBeNull();
   });
 
-  it('says its age where it was not confirmed since', () => {
+  it('says nothing of its age or of how sure it is', () => {
     const roles = rolesOf(fixtures.personFacts).map((line) => ({
       ...line,
       source: { ...line.source, checkedOn: '2023-02-03', stale: true, confidence: 'low' as const },
     }));
     draw(withData(fixtures.personFacts, { roles }));
-    const duty = screen.getByTestId('person.duty');
-    expect(duty.textContent).toBe('Board president Last confirmed Feb 3, 2023.');
-    expect(duty.getAttribute('aria-label')).toBe('Board president. Last confirmed Feb 3, 2023.');
-    draw(fixtures.personFacts);
     expect(screen.getByTestId('person.duty').textContent).toBe('Board president');
+    expect(document.body.textContent).not.toMatch(/confirmed|confidence|2023/iu);
   });
 
   it('is nowhere for a person with none', () => {
@@ -98,13 +92,12 @@ describe('the role on the page of a person', () => {
     expect(screen.queryByTestId('person.duty')).toBeNull();
   });
 
-  it('says the most important of several, and the rest after one press', () => {
+  it('says the most important of several, and the rest with what is known of the person', () => {
     draw(fixtures.personFactsLong);
-    const duty = screen.getByTestId('person.duty');
-    expect(duty.getAttribute('aria-label')).toBe('Board president ·\u00a02\u00a0more');
-    fireEvent.click(duty);
-    const sheet = within(screen.getByTestId(DEPTH_TEST_IDS.fieldProofSheet));
-    expect(sheet.getByText('Clerk of the Pension Board')).toBeTruthy();
+    expect(screen.getByTestId('person.duty').textContent).toBe('Board president');
+    const roles = screen.getByTestId('person.about-roles').textContent;
+    expect(roles).toContain('Clerk of the Pension Board');
+    expect(roles).toContain('Lower Alder Reservoir');
   });
 
   it('says which office it belongs to where the header names another', () => {
@@ -113,9 +106,7 @@ describe('the role on the page of a person', () => {
       office: { id: 'another', title: 'County Board' },
     }));
     draw(withData(fixtures.personFacts, { roles }));
-    expect(screen.getByTestId('person.duty').getAttribute('aria-label')).toBe(
-      'Board president, County Board',
-    );
+    expect(screen.getByTestId('person.duty').textContent).toBe('Board president, County Board');
   });
 });
 
@@ -127,36 +118,32 @@ describe('the facts about a person', () => {
 
   it('are one line where one is known, with nothing more to open', () => {
     draw(fixtures.personFactOne);
-    expect(lines()).toEqual(['Job: Certified public accountant']);
+    expect(lines()).toEqual(['Job Certified public accountant']);
     expect(screen.queryByTestId('person.about-more')).toBeNull();
   });
 
   it('are three lines under the header, and the rest after one press', () => {
     draw(fixtures.personFacts);
     expect(lines()).toEqual([
-      'Job: Certified public accountant',
-      'Education: Master of Public Policy, Fixture State University, 2004 ·\u00a01\u00a0more',
-      'Military service: Captain, Fixture Coast Guard Reserve, 2001',
+      'Role Board president · Since Jan 2026 · Chosen by the board',
+      'Job Certified public accountant',
+      'Education Master of Public Policy, Fixture State University, 2004 · B.A. in economics, Wren College, 1998',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show 3 more' }));
     expect(lines().slice(3)).toEqual([
-      'Public service: Library board · Planning commission · Fire district',
-      'Evaluation: Fixture Commission on Judicial Performance, 2024: Meets performance standards',
+      'Military service Captain, Fixture Coast Guard Reserve, 2001',
+      'Public service Library board · Planning commission · Fire district · From their campaign site',
+      'Evaluation Fixture Commission on Judicial Performance, 2024: Meets performance standards',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
     expect(lines()).toHaveLength(3);
   });
 
-  it('open their source, quote and who states them in one press', () => {
+  it('are words, with no source to open', () => {
     draw(fixtures.personFacts);
-    fireEvent.click(screen.getByTestId('person.about-education'));
-    const sheet = within(screen.getByTestId(DEPTH_TEST_IDS.fieldProofSheet));
-    expect(sheet.getByText('“M.P.P., Fixture State University, 2004”')).toBeTruthy();
-    expect(
-      sheet.getByText('B.A. in economics, Wren College, 1998 · Stated on an official page'),
-    ).toBeTruthy();
-    expect(sheet.getAllByRole('link', { name: /^wrencounty\.example/u })).toHaveLength(2);
-    expect(sheet.getAllByText('Checked Nov 9, 2026')).toHaveLength(2);
+    const about = within(screen.getByTestId('person.about'));
+    expect(about.getAllByRole('button').map((each) => each.textContent)).toEqual(['Show 3 more']);
+    expect(about.queryAllByRole('link')).toEqual([]);
   });
 
   it('are drawn whole with larger text, at every width, in both themes', () => {

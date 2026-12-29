@@ -136,6 +136,7 @@ export {
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
+  windowTracksSql,
 } from './sql/civic.ts';
 export type {
   DeclaredRunnerRow,

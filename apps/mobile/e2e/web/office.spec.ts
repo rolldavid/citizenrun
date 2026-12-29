@@ -11,12 +11,12 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
-import { cards, common, t } from './helpers/catalog.ts';
+import { cards, common } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-office: the office page of a seeded office with a known deadline, its sources, Follow and
+// TEST-e2e-office: the office page of a seeded office with a known deadline, its sections, Follow and
 // Bookmark, an office whose pay is not known, and Run in the action bar beside Follow and Bookmark,
 // as seed user 01 in all four projects; then the same page for a visitor with no session.
 
@@ -35,25 +35,9 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 /** The saved session of the seed user, shared by the four projects; git-ignored. */
 const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
-/** The act-on fields: each is drawn with its source and confidence, or named once as missing. */
-const ACT_ON_FIELDS = [
-  'payAmountCents',
-  'filingFeeCents',
-  'signaturesRequired',
-  'whereToFile',
-  'filingDeadline',
-] as const;
-type ActOnField = (typeof ACT_ON_FIELDS)[number];
-/** The source rows of each field's section: the pay section's, or the filing section's and the deadline's. */
-const SECTION_ROWS: Readonly<Record<ActOnField, string>> = {
-  payAmountCents: `[data-testid^="${office.sourceLink.id('pay-')}"]`,
-  filingFeeCents: filingRows(),
-  signaturesRequired: filingRows(),
-  whereToFile: filingRows(),
-  filingDeadline: filingRows(),
-};
-/** The day a source was checked, as a source line words it: today, a date, or past its target. */
-const CHECKED = /Checked today|(?:Checked|Last confirmed) [A-Z][a-z]{2}[ \u00a0]\d{1,2}/g;
+/** What a page never says of its own facts, in any part (D-1175). */
+const TALK =
+  /not known yet|confidence|checked (?:today|[A-Z][a-z]{2} \d)|public records|still collecting|report a (?:problem|mistake)|all sources|may be out of date/i;
 
 const SeedFactsSchema = z.object({
   durhamPoint: z.object({ lat: z.number(), lng: z.number() }),
@@ -61,13 +45,6 @@ const SeedFactsSchema = z.object({
   officeNotKnown: z.string().min(1),
 });
 const OfficeIdSchema = z.object({ id: z.string().min(1) });
-
-function filingRows(): string {
-  return [
-    `[data-testid^="${office.sourceLink.id('filing-')}"]`,
-    `[data-testid="${office.sourceLink.id('deadline')}"]`,
-  ].join(', ');
-}
 
 /** The seed facts; a missing file or key fails the journey. */
 function seedFacts(): z.infer<typeof SeedFactsSchema> {
@@ -151,55 +128,6 @@ test.use({
   },
 });
 
-/** Whether a text holds one of the three confidence words, and which. */
-function confidenceIn(text: string): string | null {
-  const { high, medium, low } = common.ui.confidence;
-  return [high, medium, low].find((word) => text.includes(word)) ?? null;
-}
-
-function saysNotKnown(text: string): boolean {
-  return text.toLowerCase().includes(common.notKnownYet.toLowerCase());
-}
-
-/**
- * An act-on field passes when it is not drawn and the page says what it does not know, when its
- * section shows a source row with its confidence, or when pressing it opens the sources sheet with a confidence and, above the low
- * one, an `https` link.
- */
-async function unknownOrSourced(page: Page, field: ActOnField): Promise<void> {
-  const element = page.getByTestId(office.field.id(field));
-  if ((await element.count()) === 0) {
-    // A value nobody knows has no tile: its section's line names it, or the last card its section.
-    const section = field === 'payAmountCents' ? 'pay' : 'filing';
-    const line = page.getByTestId(office.missing.id(section));
-    const card = page.getByTestId(office.stillCollecting);
-    await expect(line.or(card).first(), `${field} is named as missing`).toBeVisible();
-    return;
-  }
-  await expect(element, field).toBeVisible();
-  expect(saysNotKnown(await element.innerText()), `${field} is drawn with its value`).toBe(false);
-  const rows = await page.locator(SECTION_ROWS[field]).allInnerTexts();
-  if (rows.some((text) => confidenceIn(text) !== null)) {
-    return;
-  }
-  await element.click();
-  const sheet = page.getByTestId(office.sourcesSheet);
-  await expect(sheet, `${field} opens its sources`).toBeVisible();
-  const word = confidenceIn(await sheet.innerText());
-  expect(word, `${field} shows the confidence of its source`).not.toBeNull();
-  if (word !== common.ui.confidence.low) {
-    const hrefs = await sheet
-      .locator('a[href]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
-    expect(
-      hrefs.some((href) => href.startsWith('https://')),
-      `${field} links its source`,
-    ).toBe(true);
-  }
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
-}
-
 /** Scrolls every scrolling element of the page, and the window, to its end or back to its top. */
 async function scrollPage(page: Page, to: 'end' | 'top'): Promise<void> {
   await page.evaluate((where) => {
@@ -270,24 +198,22 @@ test.beforeEach(async ({ page }) => {
   await freezeClock(page);
 });
 
-test('step 1: the office page shows the deal and every act-on field', async ({
-  page,
-}, testInfo) => {
+test('step 1: the office page answers at a glance', async ({ page }, testInfo) => {
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
-  await expect(page.getByTestId(office.dealLine)).toBeVisible();
+  await expect(page.getByTestId(office.now)).toBeVisible();
   // The page is shot with the office neither followed nor bookmarked, whatever ran before.
   await resetToggles(page, officeWithDeadline);
   await page.reload();
-  const deal = page.getByTestId(office.dealLine);
-  await expect(deal).toBeVisible();
+  const facts = page.getByTestId(office.now);
+  await expect(facts).toBeVisible();
+  await expect(page.getByTestId(office.nextDate)).toBeVisible();
   await expect(page.getByTestId(office.followButton)).toHaveText(common.ui.actions.follow);
   await expect(page.getByTestId(office.bookmarkButton)).toHaveAccessibleName(
     common.ui.actions.bookmark,
   );
-  for (const field of ACT_ON_FIELDS) {
-    await unknownOrSourced(page, field);
-  }
+  // Nothing on it is about the data: no source, no check, no gap and nothing to report.
+  await expect(page.getByTestId(office.screen)).not.toContainText(TALK);
   const viewport = page.viewportSize();
   if (viewport === null) {
     throw new Error('The project has no viewport');
@@ -296,9 +222,9 @@ test('step 1: the office page shows the deal and every act-on field', async ({
     // Two columns, the action card in the right one, and it stays in view.
     const card = page.getByTestId(office.actionCard);
     await expect(card).toBeVisible();
-    const dealBox = await boxOf(deal, office.dealLine);
+    const factsBox = await boxOf(facts, office.now);
     expect((await boxOf(card, office.actionCard)).x).toBeGreaterThanOrEqual(
-      dealBox.x + dealBox.width,
+      factsBox.x + factsBox.width,
     );
     await scrollPage(page, 'end');
     await expect
@@ -322,39 +248,26 @@ test('step 1: the office page shows the deal and every act-on field', async ({
   await shot(page, 'office-top');
 });
 
-test('step 2: the sources sheet links each source with its date', async ({ page }) => {
+test('step 2: a section link opens its part and closes it', async ({ page }) => {
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
-  await expect(page.getByTestId(office.dealLine)).toBeVisible();
-  // The posts load after the page and their grid takes its height a pass later. A press before
-  // then scrolls a shorter page, and the page behind the sheet stands elsewhere in the capture.
-  await expect(page.getByTestId(office.postGrid)).toBeVisible();
-  await page.getByTestId(office.sourcesOpen.id('1')).click();
-  const sheet = page.getByTestId(office.sourcesSheet);
-  await expect(sheet).toBeVisible();
-  const hrefs = await sheet
-    .locator('a')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
-  expect(hrefs.length, 'the sheet links its sources').toBeGreaterThan(0);
-  expect(hrefs.filter((href) => !href.startsWith('https://'))).toEqual([]);
-  // Each entry shows its confidence in words and the date its source was checked.
-  const text = await sheet.innerText();
-  const { high, medium, low } = common.ui.confidence;
-  const entries = [high, medium, low].reduce(
-    (count, word) => count + text.split(word).length - 1,
-    0,
-  );
-  expect(entries, 'the sheet lists its sources').toBeGreaterThan(0);
-  expect(text.match(CHECKED)?.length ?? 0).toBeGreaterThanOrEqual(entries);
-  await expect(sheet.getByText(common.confirmBeforeFiling, { exact: true })).toBeVisible();
+  await expect(page.getByTestId(office.now)).toBeVisible();
+  const links = page.locator(`[data-testid^="${office.detail.id('')}"][aria-expanded]`);
+  const link = links.first();
+  await expect(link).toHaveAttribute('aria-expanded', 'false');
+  await link.click();
+  await expect(link).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId(office.screen)).not.toContainText(TALK);
   await expectNoA11yViolations(page);
-  await shot(page, 'office-sources');
+  await shot(page, 'office-section');
+  await link.click();
+  await expect(link).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('step 3: Follow and Bookmark change at once and persist', async ({ page }) => {
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
-  await expect(page.getByTestId(office.dealLine)).toBeVisible();
+  await expect(page.getByTestId(office.now)).toBeVisible();
   const officeId = await resetToggles(page, officeWithDeadline);
   try {
     await page.reload();
@@ -398,33 +311,33 @@ test('step 3: Follow and Bookmark change at once and persist', async ({ page }) 
   }
 });
 
-test('step 4: an office whose pay is not known names it once', async ({ page }) => {
+test('step 4: an office whose pay is not known says nothing of it', async ({ page }) => {
   const { officeNotKnown } = seedFacts();
   await page.goto(`/office/${officeNotKnown}`);
-  // No tile and no sentence stands for the pay, and a deal with nothing known in it is not drawn: the
-  // last card names the pay among what is not known yet, once on the page.
-  const card = page.getByTestId(office.stillCollecting);
-  await expect(card).toContainText(t('office:missing.section.pay'));
-  await expect(page.getByTestId(office.missing.id('pay'))).toHaveCount(0);
+  await expect(page.getByTestId(office.runButton).filter({ visible: true })).toBeVisible();
   await expect(page.getByTestId(office.field.id('payAmountCents'))).toHaveCount(0);
-  await expect(page.getByTestId(office.dealLine)).toHaveCount(0);
+  await expect(page.getByTestId(office.screen)).not.toContainText(TALK);
   await expect(page.getByTestId(office.screen)).not.toContainText(cards.deal.payUnknown);
   await expectNoA11yViolations(page);
   await shot(page, 'office-not-known');
 });
 
-test('step 5: Run stands in the action bar before Follow and Bookmark', async ({ page }) => {
+test('step 5: Run stands in the action bar before Follow, and Bookmark in the bar of the page', async ({
+  page,
+}) => {
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
-  await expect(page.getByTestId(office.dealLine)).toBeVisible();
+  await expect(page.getByTestId(office.now)).toBeVisible();
   // The sticky bar on a phone, the action card on a desktop: the one that is drawn.
   const actions = page.locator(`[data-testid="${office.actions}"]:visible`);
   await expect(actions).toHaveCount(1);
-  const parts = [office.runButton, office.followButton, office.bookmarkButton];
+  const parts = [office.runButton, office.followButton];
   const order = await actions
     .locator(parts.map((id) => `[data-testid="${id}"]`).join(', '))
     .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-testid')));
-  expect(order, 'Run, Follow and Bookmark in that order').toEqual(parts);
+  expect(order, 'Run and Follow in that order').toEqual(parts);
+  await expect(page.getByTestId(office.bookmarkButton).filter({ visible: true })).toHaveCount(1);
+  await expect(actions.getByTestId(office.bookmarkButton)).toHaveCount(0);
   const run = actions.getByTestId(office.runButton);
   await expect(run).toBeEnabled();
   // The seed may have the user running for the office: Running keeps Run's name after its own.
@@ -449,7 +362,7 @@ test('step 6: a visitor with no session has the same actions and signs up in pla
     const page = await context.newPage();
     await freezeClock(page);
     await page.goto(path);
-    await expect(page.getByTestId(office.dealLine)).toBeVisible();
+    await expect(page.getByTestId(office.now)).toBeVisible();
     await expect(page.locator('#os-hero')).toHaveCount(0);
     // The actions everyone has, and the announcement bar.
     const follow = page.getByTestId(office.followButton).filter({ visible: true });

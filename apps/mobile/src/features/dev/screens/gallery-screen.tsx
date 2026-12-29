@@ -42,9 +42,9 @@ import { DeadlineCard } from '@/ui/components/deadline-card';
 import { DeadlineLedger } from '@/ui/components/deadline-ledger';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
-import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
 import { ElectionOfficeRow } from '@/ui/components/election-office-row';
+import { OfficialLink } from '@/ui/components/official-link';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
@@ -53,8 +53,6 @@ import { FactRow } from '@/ui/components/fact-row';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { FamilyLines } from '@/ui/components/family-lines';
-import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
-import type { FieldProofSheetProps } from '@/ui/components/field-proof-sheet';
 import { FeaturedCard } from '@/ui/components/featured-card';
 import { FeedEnd } from '@/ui/components/feed-end';
 import { FeedRule } from '@/ui/components/feed-rule';
@@ -74,7 +72,6 @@ import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { FormField } from '@/ui/components/form-field';
 import { FundingFooter } from '@/ui/components/funding-footer';
 import { FundingPeriod } from '@/ui/components/funding-period';
-import { FundingPointer } from '@/ui/components/funding-pointer';
 import { FundingSection } from '@/ui/components/funding-section';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { GroupCard } from '@/ui/components/group-card';
@@ -101,19 +98,14 @@ import { MessageBubble, ThreadStamp } from '@/ui/components/message-bubble';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
-import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { CampaignMoney } from '@/ui/components/campaign-money';
 import { CampaignTotals } from '@/ui/components/campaign-totals';
 import { GiftFigures } from '@/ui/components/gift-figures';
 import { MoneyHistory } from '@/ui/components/money-history';
 import { OutsideTotals } from '@/ui/components/outside-totals';
-import { RaceMoney } from '@/ui/components/race-money';
-import { SeatMoney } from '@/ui/components/seat-money';
-import { RaceOutside } from '@/ui/components/race-outside';
 import { TrackRecord } from '@/ui/components/track-record';
 import { MoneyRow } from '@/ui/components/money-row';
-import { MoneyRowDetail } from '@/ui/components/money-row-detail';
 import { Notice } from '@/ui/components/notice';
 import { NotificationRow } from '@/ui/components/notification-row';
 import { OfficeCard } from '@/ui/components/office-card';
@@ -146,14 +138,10 @@ import { ProgressRing } from '@/ui/components/progress-ring';
 import { Prose } from '@/ui/components/prose';
 import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
-import { ReceiptLinks } from '@/ui/components/receipt-links';
-import { RecordReportSheet } from '@/ui/components/record-report-sheet';
 import { RecordSection } from '@/ui/components/record-section';
 import { RecordSummary } from '@/ui/components/record-summary';
 import { RecordTopic } from '@/ui/components/record-topic';
 import { RecordCoverage } from '@/ui/components/record-coverage';
-import { RecordFooters } from '@/ui/components/record-footers';
-import { RecordPointer } from '@/ui/components/record-pointer';
 import { CompositionLine } from '@/ui/components/composition-line';
 import { PageDots } from '@/ui/components/page-dots';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
@@ -199,8 +187,6 @@ import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
 import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
-import { WinPath } from '@/ui/components/win-path';
-import type { WinPathProps } from '@/ui/components/win-path';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -242,7 +228,6 @@ import type {
   MediaGridProps,
   MenuProps,
   MessageBubbleProps,
-  MoneyRowDetailProps,
   MoneyRowProps,
   NamedShadow,
   NudgeProps,
@@ -255,7 +240,6 @@ import type {
   RadioGroupProps,
   ReplyEditorProps,
   RadioProps,
-  RecordReportSheetProps,
   ReportSheetProps,
   RightColumnProps,
   SearchFieldProps,
@@ -308,9 +292,9 @@ import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
 import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
-import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
+import * as officialLinkFixtures from '@/ui/components/official-link.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -321,7 +305,6 @@ import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
-import * as fieldProofSheetFixtures from '@/ui/components/field-proof-sheet.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
@@ -337,7 +320,6 @@ import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
 import * as fundingFooterFixtures from '@/ui/components/funding-footer.fixtures';
 import * as fundingPeriodFixtures from '@/ui/components/funding-period.fixtures';
-import * as fundingPointerFixtures from '@/ui/components/funding-pointer.fixtures';
 import * as fundingSectionFixtures from '@/ui/components/funding-section.fixtures';
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
@@ -355,7 +337,6 @@ import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
-import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
@@ -366,15 +347,11 @@ import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
-import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
 import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
 import * as campaignTotalsFixtures from '@/ui/components/campaign-totals.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
-import * as raceMoneyFixtures from '@/ui/components/race-money.fixtures';
-import * as seatMoneyFixtures from '@/ui/components/seat-money.fixtures';
-import * as raceOutsideFixtures from '@/ui/components/race-outside.fixtures';
 import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
@@ -407,14 +384,10 @@ import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
-import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
-import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
-import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
-import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
 import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
@@ -459,7 +432,6 @@ import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
 import { ZipField } from '@/ui/components/zip-field';
 import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
-import * as winPathFixtures from '@/ui/components/win-path.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -760,65 +732,6 @@ function SourcesSheetSpecimen({
         {...(footer === undefined ? {} : { footer: closingFooter(footer, close) })}
       />
     </>
-  );
-}
-
-/**
- * One state of C-FieldProofSheet: the button that opens it, and the sheet, closed until then: a
- * sheet with no proof is closed.
- */
-function FieldProofSheetSpecimen({
-  state,
-  fixture,
-}: {
-  state: string;
-  fixture: FieldProofSheetProps;
-}): JSX.Element {
-  const [open, setOpen] = useState(false);
-  const { proof, testID } = fixture;
-  return (
-    <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-field-proof-sheet-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <FieldProofSheet
-        testID={testID}
-        proof={
-          open && proof !== null
-            ? {
-                ...proof,
-                onClose: () => {
-                  setOpen(false);
-                },
-              }
-            : null
-        }
-      />
-    </>
-  );
-}
-
-/** One state of C-WinPath in a column as wide as a feed's, holding the part that is open. */
-function WinPathSpecimen({ fixture }: { fixture: WinPathProps }): JSX.Element {
-  const [open, setOpen] = useState(fixture.parts.find((part) => part.open)?.key ?? null);
-  return (
-    <View style={FEED_COLUMN}>
-      <WinPath
-        {...fixture}
-        parts={fixture.parts.map((part) => ({
-          ...part,
-          open: part.key === open,
-          onToggle: () => {
-            setOpen((held) => (held === part.key ? null : part.key));
-          },
-        }))}
-      />
-    </View>
   );
 }
 
@@ -1539,9 +1452,14 @@ function ActionRowSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Elemen
         onToggleFollow={() => {
           setFollowing(!following);
         }}
-        onToggleBookmark={() => {
-          setBookmarked(!bookmarked);
-        }}
+        // The office page has Save on its hero, and none in its bar.
+        onToggleBookmark={
+          fixture.onToggleBookmark === null
+            ? null
+            : () => {
+                setBookmarked(!bookmarked);
+              }
+        }
       />
     </View>
   );
@@ -2184,39 +2102,6 @@ function FilterSheetSpecimen({
 }
 
 /**
- * One state of C-MoneyRowDetail: the button that opens it, and the sheet, closed until then. An
- * open overlay would cover the page, so none is open when the gallery loads.
- */
-function MoneyRowDetailSpecimen({
-  state,
-  fixture,
-}: {
-  state: string;
-  fixture: MoneyRowDetailProps;
-}): JSX.Element {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-money-row-detail-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <MoneyRowDetail
-        {...fixture}
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-      />
-    </>
-  );
-}
-
-/**
  * One state of C-BasisSheet: the button that opens it, and the sheet, closed until then. An open
  * overlay would cover the page, so none is open when the gallery loads. The closed state is drawn
  * as it is given: nothing.
@@ -2319,50 +2204,6 @@ function ReplyEditorSpecimen({
           setOpen(false);
           setValue(fixture.value);
         }}
-      />
-    </>
-  );
-}
-
-/**
- * One state of C-RecordReportSheet: the button that opens it, and the sheet, closed until then. The
- * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
- * nothing is sent, and closing the sheet puts the state's values back.
- */
-function RecordReportSheetSpecimen({
-  state,
-  fixture,
-}: {
-  state: string;
-  fixture: RecordReportSheetProps;
-}): JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(fixture.reason);
-  const [source, setSource] = useState(fixture.source.value);
-  const [note, setNote] = useState(fixture.note.value);
-  return (
-    <>
-      <Button
-        variant="secondary"
-        label={`Open ${state}`}
-        testID={`gallery.open-record-report-sheet-${kebab(state)}`}
-        onPress={() => {
-          setOpen(true);
-        }}
-      />
-      <RecordReportSheet
-        {...fixture}
-        open={open}
-        onClose={() => {
-          setOpen(false);
-          setReason(fixture.reason);
-          setSource(fixture.source.value);
-          setNote(fixture.note.value);
-        }}
-        reason={reason}
-        onReasonChange={setReason}
-        source={{ ...fixture.source, value: source, onChange: setSource }}
-        note={{ ...fixture.note, value: note, onChange: setNote }}
       />
     </>
   );
@@ -2804,24 +2645,12 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     const fixture = SOURCES_SHEET_STATES[state];
     return fixture === undefined ? null : <SourcesSheetSpecimen state={state} fixture={fixture} />;
   }),
-  fixtureSection<FieldProofSheetProps>(
-    'C-FieldProofSheet',
-    'field-proof-sheet',
-    'wide',
-    fieldProofSheetFixtures,
-    (fixture, state) => <FieldProofSheetSpecimen state={state} fixture={fixture} />,
-  ),
   section('C-Prose', 'prose', 'full', Prose, proseFixtures),
   section('C-PhotoCredit', 'photo-credit', 'narrow', PhotoCredit, photoCreditFixtures),
   section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
   section('C-FilingTimeline', 'filing-timeline', 'wide', FilingTimeline, filingTimelineFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
-  section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
-  section('C-MeterInputs', 'meter-inputs', 'wide', MeterInputs, meterInputsFixtures),
-  fixtureSection<WinPathProps>('C-WinPath', 'win-path', 'full', winPathFixtures, (fixture) => (
-    <WinPathSpecimen fixture={fixture} />
-  )),
   fixtureSection<PositionSummaryProps>(
     'C-PositionSummary',
     'position-summary',
@@ -3086,6 +2915,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     ElectionOfficeRow,
     electionOfficeRowFixtures,
   ),
+  section('C-OfficialLink', 'official-link', 'narrow', OfficialLink, officialLinkFixtures),
   section('C-EligibilityRow', 'eligibility-row', 'wide', EligibilityRow, eligibilityRowFixtures),
   section(
     'C-PetitionTracker',
@@ -3158,25 +2988,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   fixtureSection<MoneyRowProps>('C-MoneyRow', 'money-row', 'wide', moneyRowFixtures, (fixture) => (
     <MoneyRow {...fixture} focused={false} />
   )),
-  fixtureSection<MoneyRowDetailProps>(
-    'C-MoneyRowDetail',
-    'money-row-detail',
-    'wide',
-    moneyRowDetailFixtures,
-    (fixture, state) => <MoneyRowDetailSpecimen state={state} fixture={fixture} />,
-  ),
-  section('C-ReceiptLinks', 'receipt-links', 'wide', ReceiptLinks, receiptLinksFixtures),
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
   section('C-CampaignTotals', 'campaign-totals', 'full', CampaignTotals, campaignTotalsFixtures),
   section('C-CampaignMoney', 'campaign-money', 'wide', CampaignMoney, campaignMoneyFixtures),
   section('C-GiftFigures', 'gift-figures', 'wide', GiftFigures, giftFiguresFixtures),
   section('C-MoneyHistory', 'money-history', 'wide', MoneyHistory, moneyHistoryFixtures),
   section('C-OutsideTotals', 'outside-totals', 'wide', OutsideTotals, outsideTotalsFixtures),
-  section('C-RaceMoney', 'race-money', 'full', RaceMoney, raceMoneyFixtures),
-  section('C-SeatMoney', 'seat-money', 'full', SeatMoney, seatMoneyFixtures),
-  section('C-RaceOutside', 'race-outside', 'wide', RaceOutside, raceOutsideFixtures),
   section('C-TrackRecord', 'track-record', 'wide', TrackRecord, trackRecordFixtures),
-  section('C-FundingPointer', 'funding-pointer', 'wide', FundingPointer, fundingPointerFixtures),
   section('C-UnderReview', 'under-review', 'wide', UnderReview, underReviewFixtures),
   // The committee, dispute and method components.
   section(
@@ -3201,13 +3019,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'wide',
     basisSheetFixtures,
     (fixture, state) => <BasisSheetSpecimen state={state} fixture={fixture} />,
-  ),
-  fixtureSection<RecordReportSheetProps>(
-    'C-RecordReportSheet',
-    'record-report-sheet',
-    'wide',
-    recordReportSheetFixtures,
-    (fixture, state) => <RecordReportSheetSpecimen state={state} fixture={fixture} />,
   ),
   section('C-LabelChangeRow', 'label-change-row', 'wide', LabelChangeRow, labelChangeRowFixtures),
   section('C-MethodSection', 'method-section', 'full', MethodSection, methodSectionFixtures),
@@ -3240,7 +3051,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     CompositionLine,
     compositionLineFixtures,
   ),
-  section('C-RecordFooters', 'record-footers', 'wide', RecordFooters, recordFootersFixtures),
   section('C-RecordCoverage', 'record-coverage', 'wide', RecordCoverage, recordCoverageFixtures),
   section('C-TopicMoneyLine', 'topic-money-line', 'wide', TopicMoneyLine, topicMoneyLineFixtures),
   fixtureSection<ReplyEditorProps>(
@@ -3250,7 +3060,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     replyEditorFixtures,
     (fixture, state) => <ReplyEditorSpecimen state={state} fixture={fixture} />,
   ),
-  section('C-RecordPointer', 'record-pointer', 'wide', RecordPointer, recordPointerFixtures),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };

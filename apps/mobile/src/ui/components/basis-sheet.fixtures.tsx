@@ -7,7 +7,6 @@ const press = (): void => undefined;
 
 // Every committee, organization, topic and quotation here is invented.
 const TOPIC = 'Fixture Topic A';
-const REPORT = { label: 'Report a problem', onPress: press };
 const REVIEWED = 'Reviewed Tuesday, March 2, 2027';
 
 /** The longest quotation a basis may carry: 300 characters. */
@@ -28,7 +27,6 @@ export const STATES = {
     underReview: null,
     reviewedOn: REVIEWED,
     committee: { label: 'Fixture Committee A PAC', href: '/committees/C99999901' },
-    report: REPORT,
     testID: 'gallery.basis-sheet-name',
   },
   // Placed by its own published words, at the longest a quotation may be.
@@ -41,7 +39,6 @@ export const STATES = {
     underReview: null,
     reviewedOn: 'Reviewed Wednesday, March 3, 2027',
     committee: { label: 'Fixture Committee B Fund', href: '/committees/C99999902' },
-    report: REPORT,
     testID: 'gallery.basis-sheet-own-statement',
   },
   // Placed by the published words of the organization its registration names.
@@ -55,7 +52,6 @@ export const STATES = {
     underReview: null,
     reviewedOn: 'Reviewed Thursday, March 4, 2027',
     committee: { label: 'Fixture Committee C Action Fund', href: '/committees/C99999903' },
-    report: REPORT,
     testID: 'gallery.basis-sheet-connected-org',
   },
   // A held placement: nothing of the basis is drawn.
@@ -68,21 +64,7 @@ export const STATES = {
     underReview: 'Under review',
     reviewedOn: null,
     committee: { label: 'Fixture Committee D Council', href: '/committees/C99999904' },
-    report: REPORT,
     testID: 'gallery.basis-sheet-under-review',
-  },
-  // A reader with no session: the report control is a link to the correction form.
-  loggedOut: {
-    open: true,
-    onClose: press,
-    title: 'Fixture Committee A PAC',
-    topic: TOPIC,
-    basis: "On this topic's list because its name includes 'fixture term one'.",
-    underReview: null,
-    reviewedOn: REVIEWED,
-    committee: { label: 'Fixture Committee A PAC', href: '/committees/C99999901' },
-    report: { label: 'Report a problem with the correction form', href: '/support' },
-    testID: 'gallery.basis-sheet-logged-out',
   },
   // Closed: the sheet draws nothing.
   closed: {
@@ -94,7 +76,6 @@ export const STATES = {
     underReview: null,
     reviewedOn: REVIEWED,
     committee: { label: 'Fixture Committee A PAC', href: '/committees/C99999901' },
-    report: REPORT,
     testID: 'gallery.basis-sheet-closed',
   },
 } as const satisfies Readonly<Record<string, BasisSheetProps>>;

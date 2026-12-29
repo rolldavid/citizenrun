@@ -11,7 +11,7 @@ import type { FeedCanvasOptions } from '../feed.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { buildRunAgainstModel } from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
-import { layoutBigNumber } from './big-number.tsx';
+import { lowerTop } from './big-number.tsx';
 import { layoutOfficeTop, STICKER_MAX_WIDTH, stickerWidth } from './office-top.tsx';
 import { Sticker, stickerPlacement } from './sticker.tsx';
 import { COLORS, deadlineOn, LABEL, t } from './testing/support.ts';
@@ -48,7 +48,7 @@ function wonBy(margin: number, total: number): RunAgainstData {
 }
 
 function holderTopOf(model: RunAgainstModel): number {
-  return layoutOfficeTop(model.top, layoutBigNumber(model.big).capTop).holderTop;
+  return layoutOfficeTop(model.top, lowerTop(model)).holderTop;
 }
 
 describe('stickerPlacement', () => {
@@ -97,9 +97,7 @@ describe('stickerPlacement', () => {
     const model = allowed(inSlotWith({ title }));
     expect(model.top.sticker).toBe('Uncontested 2023');
     expect(model.top.holder).not.toBeNull();
-    expect(layoutOfficeTop(model.top, layoutBigNumber(model.big).capTop).title.lines).toHaveLength(
-      4,
-    );
+    expect(layoutOfficeTop(model.top, lowerTop(model)).title.lines).toHaveLength(4);
     expect(stickerPlacement(model)).toBeNull();
   });
 
@@ -135,7 +133,7 @@ describe('stickerPlacement', () => {
     // A two-line title over a one-line place: the pill's clear line, 55 under the holder top,
     // keeps its 40 units over the figure tile.
     const short = allowed(IN_SLOT);
-    const capTop = layoutBigNumber(short.big).capTop;
+    const capTop = lowerTop(short);
     expect(capTop).toBe(620);
     expect(holderTopOf(short)).toBe(476);
     expect(476 + 55 + 40).toBeLessThanOrEqual(capTop);
@@ -144,11 +142,11 @@ describe('stickerPlacement', () => {
     // A three-line title over a two-line place pushes the holder block down until it does not.
     const { title, jurisdiction } = FEED_RUN_AGAINST_FIXTURES.holderGivesWay.data.office;
     const tall = allowed(inSlotWith({ title, jurisdiction }));
-    const layout = layoutOfficeTop(tall.top, layoutBigNumber(tall.big).capTop);
+    const layout = layoutOfficeTop(tall.top, lowerTop(tall));
     expect(layout.title.lines).toHaveLength(3);
     expect(layout.place.lines).toHaveLength(2);
     expect(layout.holderTop).toBe(533.7);
-    expect(533.7 + 55 + 40).toBeGreaterThan(layoutBigNumber(tall.big).capTop);
+    expect(533.7 + 55 + 40).toBeGreaterThan(lowerTop(tall));
     expect(tall.top.sticker).toBe('Uncontested 2023');
     expect(stickerPlacement(tall)).toBeNull();
     // The block then falls back to the holder's name, which still clears the tile.

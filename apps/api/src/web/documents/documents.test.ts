@@ -737,7 +737,6 @@ describe('required content', () => {
       "never show or list an individual donor's name",
       'fewer than five individuals',
       'marked as written by AI',
-      'Report a problem',
       '[Support](/support)',
     ]) {
       expect(records, text).toContain(text);

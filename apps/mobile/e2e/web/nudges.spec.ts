@@ -122,17 +122,17 @@ test.describe('a member who acts', () => {
     const { officeWithDeadline } = readSeedFacts();
     await freezeClock(page);
     await openOffice(page, officeWithDeadline);
-    const dealLine = page.getByTestId(office.dealLine);
+    const now = page.getByTestId(office.now);
     const seat = page.getByTestId(share.seatLine).filter({ visible: true });
     // Measured once the bar has gone: the page moves up when the bar leaves, not at the follow.
-    const before = await boxOf(dealLine);
+    const before = await boxOf(now);
     await follow(page);
     await page.waitForLoadState('networkidle');
     await expect(seat).toHaveCount(0);
     await expect(anyNudge(page)).toHaveCount(0);
-    const after = await boxOf(dealLine);
+    const after = await boxOf(now);
     for (const side of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(after[side] - before[side]), `the deal line's ${side}`).toBeLessThanOrEqual(
+      expect(Math.abs(after[side] - before[side]), `${side} of who holds the office`).toBeLessThanOrEqual(
         STILL_PX,
       );
     }

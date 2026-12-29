@@ -1,6 +1,14 @@
 import { electionStandsSql, officeZoneSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { FALLBACK_TIME_ZONE, LIMITS, createI18n, sendableAddress } from '@citizenrun/shared';
+import {
+  FALLBACK_TIME_ZONE,
+  LIMITS,
+  createI18n,
+  electionWindow,
+  sendableAddress,
+  sureWindow,
+  trackDispute,
+} from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack } from '@citizenrun/shared';
 import { buildCalendar } from '@citizenrun/shared/calendar';
 import type {
@@ -110,12 +118,15 @@ function isExpected(proof: FieldMeta | null | undefined): boolean {
   );
 }
 
+/** A day or an hour the election's sources differ on is no event (D-1175). */
 function datesFromTrack(election: ElectionView, track: FilingTrack): Dates {
-  const deadline = dated(track.closesOn, track.fieldMeta.closesOn);
+  const dispute = trackDispute(track, election.deadlineConflict);
+  const { opensOn, closesOn, closesTime } = sureWindow(track, dispute);
+  const deadline = dated(closesOn, track.fieldMeta.closesOn);
   return {
-    opens: dated(track.opensOn, track.fieldMeta.opensOn),
-    deadline: deadline === null ? null : { ...deadline, closesTime: track.closesTime },
-    petition: dated(track.petitionDue, track.fieldMeta.petitionDue),
+    opens: dated(opensOn, track.fieldMeta.opensOn),
+    deadline: deadline === null ? null : { ...deadline, closesTime },
+    petition: dispute.petition ? null : dated(track.petitionDue, track.fieldMeta.petitionDue),
     election: dated(election.electionDate, election.electionDateMeta),
     electionExpected: isExpected(election.electionDateMeta),
   };
@@ -131,14 +142,13 @@ function datesFromHeadline(election: ElectionView): Dates {
     headline !== null && headline.petitionDue === election.petitionDue
       ? headline.fieldMeta.petitionDue
       : null;
-  const filing = election.filingDeadline;
-  const deadline =
-    filing === null ? null : dated(filing.date, headline?.fieldMeta.closesOn ?? null);
+  const { dispute, ...main } = electionWindow(election);
+  const { opensOn, closesOn, closesTime } = sureWindow(main, dispute);
+  const deadline = dated(closesOn, headline?.fieldMeta.closesOn ?? null);
   return {
-    opens: dated(election.filingOpens, opensProof),
-    deadline:
-      deadline === null || filing === null ? null : { ...deadline, closesTime: filing.time },
-    petition: dated(election.petitionDue, petitionProof),
+    opens: dated(opensOn, opensProof),
+    deadline: deadline === null ? null : { ...deadline, closesTime },
+    petition: dispute.petition ? null : dated(election.petitionDue, petitionProof),
     election: dated(election.electionDate, election.electionDateMeta),
     electionExpected: isExpected(election.electionDateMeta),
   };
@@ -286,14 +296,16 @@ export async function buildCalendarBody(
           now: input.now,
           ctx: input.ctx,
         });
-        reports = due.map(({ view, changedAt }) => ({
-          key: view.key,
-          name: view.name,
-          date: view.dueOn,
-          sourceUrl: view.sourceUrl,
-          disputed: view.calendarAgrees === false,
-          changedAt: changedAt ?? office.changedAt,
-        }));
+        // A due day the agency's own calendar gives differently is no entry.
+        reports = due
+          .filter(({ view }) => view.calendarAgrees !== false)
+          .map(({ view, changedAt }) => ({
+            key: view.key,
+            name: view.name,
+            date: view.dueOn,
+            sourceUrl: view.sourceUrl,
+            changedAt: changedAt ?? office.changedAt,
+          }));
       }
     }
     calendarDeclarations.push({
